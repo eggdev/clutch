@@ -33,8 +33,8 @@ type Parts<M, R> = SelectParts<
   R
 >;
 type Options<M, R> = CompoundSelectOptions<M, Parts<M, R>, View.Input<M, R>>;
-function elements<M, R>(h: ThemedH<M>, ...inputs: Array<View.Input<M, R>>) {
-  const result: Array<Exclude<View.Node<M, R>, View.Text>> = [];
+function elements<M, R>(h: ThemedH<M>, ...inputs: View.Input<M, R>[]) {
+  const result: Exclude<View.Node<M, R>, View.Text>[] = [];
   const list = (input: View.Input<M, R>): input is View.Children<M, R> => Array.isArray(input);
   for (const input of inputs) {
     if (list(input)) {

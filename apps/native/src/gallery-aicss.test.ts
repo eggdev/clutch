@@ -11,7 +11,7 @@ import { aicssSampleText, galleryAicss } from '@/src/gallery-aicss';
 
 type Name = 'aicss-code-block' | 'aicss-data-table' | 'aicss-streaming-text';
 const code = 'const a = 1;\n\nconst b = 2;';
-const writes: Array<string> = [];
+const writes: string[] = [];
 
 const Sample = (name: Name | 'copy') =>
   Native.component({

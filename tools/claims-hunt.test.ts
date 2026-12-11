@@ -6,7 +6,7 @@ import path from 'node:path';
 import { brokenClaims, huntClaims, newSeed } from '@tools/claims-hunt';
 import type { RunProof } from '@tools/claims-hunt';
 
-const scratch: Array<string> = [];
+const scratch: string[] = [];
 
 afterAll(async () => {
   await Promise.all(scratch.map((folder) => rm(folder, { recursive: true, force: true })));
@@ -39,8 +39,8 @@ test('a broken claim fails the hunt, and names the package, the claim, the seed 
   const folder = await mkdtemp(path.join(tmpdir(), 'claims-hunt-'));
   scratch.push(folder);
   const summary = path.join(folder, 'summary.md');
-  const lines: Array<string> = [];
-  const seen: Array<string> = [];
+  const lines: string[] = [];
+  const seen: string[] = [];
   const run: RunProof = (file, seed, runs) => {
     seen.push(`${file} ${seed} ${runs}`);
     const proved = 'The contract access was proved with seed 7 and 400 runs of each command.';
@@ -69,7 +69,7 @@ test('a broken claim fails the hunt, and names the package, the claim, the seed 
 });
 
 test('a hunt in which each claim holds passes, and still prints the seed', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const code = huntClaims([notes], 11, 5, { env: {}, log: (line) => lines.push(line) }, (file) => ({
     file,
     passed: true,
@@ -85,7 +85,7 @@ test('a proof that passes with another seed or count, or that is skipped, fails 
     'The contract notes was proved with seed 532 and 5 runs of each command.',
     'The contract notes was proved with seed 11 and 40 runs of each command.',
   ]) {
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     const code = huntClaims(
       [notes],
       11,
@@ -101,7 +101,7 @@ test('a proof that passes with another seed or count, or that is skipped, fails 
 });
 
 test('a proof file that fails with no named claim gets its own title', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const code = huntClaims([notes], 11, 5, { env: {}, log: (line) => lines.push(line) }, (file) => ({
     file,
     passed: false,
@@ -117,7 +117,7 @@ test('the real proof of the access package says the seed and the count that the 
   const folder = await mkdtemp(path.join(tmpdir(), 'claims-hunt-'));
   scratch.push(folder);
   const summary = path.join(folder, 'summary.md');
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const code = huntClaims([access], 7, 60, {
     env: { GITHUB_STEP_SUMMARY: summary },
     log: (line) => lines.push(line),
@@ -128,7 +128,7 @@ test('the real proof of the access package says the seed and the count that the 
 });
 
 test('a proof that fails with no broken claim still fails the hunt', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const code = huntClaims([notes], 3, 5, { env: {}, log: (line) => lines.push(line) }, (file) => ({
     file,
     passed: false,

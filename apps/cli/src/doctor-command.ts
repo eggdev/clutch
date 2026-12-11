@@ -54,7 +54,7 @@ async function rulesetStates(root: string, repo: string | undefined) {
   }
 }
 
-function rulesetFindings(states: Array<RulesetState> | string) {
+function rulesetFindings(states: RulesetState[] | string) {
   if (typeof states === 'string') {
     return [];
   }
@@ -88,7 +88,7 @@ async function detectCapabilities(
   return { probe, detections };
 }
 
-async function run(args: Array<string>, cwd: string): Promise<number> {
+async function run(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -214,6 +214,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch doctor`: which capabilities a repository has, next to what its clutch.yaml declares. */
-export function doctorCommand(args: Array<string>, cwd: string): Promise<number> {
+export function doctorCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), args.includes('--json'));
 }

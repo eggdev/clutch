@@ -28,7 +28,7 @@ const bodies = [
   ]),
 ];
 
-const reviews = bodies.map((body, index) => parseReview(body, index + 1)) as Array<AgentReview>;
+const reviews = bodies.map((body, index) => parseReview(body, index + 1)) as AgentReview[];
 
 test('a review comment parses by its marker and head line, and anything else is no review', () => {
   expect(reviews[1]).toEqual({
@@ -74,7 +74,7 @@ test('a review comment parses by its marker and head line, and anything else is 
 });
 
 test('a marked comment in any other shape is malformed, so no reader trusts it', () => {
-  const malformed = (lines: Array<string>, body = agentReview(head, lines)) =>
+  const malformed = (lines: string[], body = agentReview(head, lines)) =>
     parseReview(body)?.malformed;
   // The case from review: a finding with no rule separator.
   expect(malformed(['- blocking `a.ts:1`: Broken authorization'])).toBe(
@@ -148,7 +148,7 @@ test('the report names each finding, and gives a template for the unanswered one
 });
 
 /** `gh` for PR 17 with the reviews above, then `notes`, as its PR comments. */
-function prWith(notes: Array<string>) {
+function prWith(notes: string[]) {
   return fake([
     ['gh api user', { out: 'eggdev\n' }],
     trunk,

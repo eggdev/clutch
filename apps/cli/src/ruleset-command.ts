@@ -7,7 +7,7 @@ import { commandResult } from '@/command-result';
 import { originRepo, runGh } from '@/doctor/remote';
 import { applyRulesets, compareRulesets, renderRulesets } from '@/ruleset/ruleset';
 
-async function run(args: Array<string>, cwd: string): Promise<number> {
+async function run(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -49,6 +49,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch ruleset`: compare the ruleset files with GitHub, and with --apply, create or update them. */
-export function rulesetCommand(args: Array<string>, cwd: string): Promise<number> {
+export function rulesetCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), args.includes('--json'));
 }

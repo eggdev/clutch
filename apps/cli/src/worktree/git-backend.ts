@@ -40,7 +40,7 @@ export function parsePorcelain(text: string) {
 
 /** The worktree backend on plain `git worktree`, for the repository at `root`. */
 export function gitBackend(root: string): WorktreeBackend {
-  const list = async (): Promise<Array<WorktreeRecord>> => {
+  const list = async (): Promise<WorktreeRecord[]> => {
     const entries = parsePorcelain(await gitOrThrow(root, 'worktree', 'list', '--porcelain'));
     return Promise.all(
       entries.map(async ({ path, head, branch }) => ({

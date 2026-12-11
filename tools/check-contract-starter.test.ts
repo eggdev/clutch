@@ -6,7 +6,7 @@ import { checkContract, writeSnapshot } from '@tools/check-contract';
 
 /** The contract check against the template's starter: see `starterAt` in tools/kickoff-strip.ts. */
 const root = path.resolve(import.meta.dir, '..');
-const scratch: Array<string> = [];
+const scratch: string[] = [];
 afterAll(() => Promise.all(scratch.map((dir) => rm(dir, { recursive: true, force: true }))));
 
 /** Writes `files` under `.data/`, so the contract files read the real engine, in a new git repository. */
@@ -21,7 +21,7 @@ async function repository(files: Record<string, string>) {
   return folder;
 }
 
-const git = (folder: string, ...args: Array<string>) =>
+const git = (folder: string, ...args: string[]) =>
   Bun.spawnSync(['git', '-C', folder, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args])
     .stdout.toString()
     .trim();

@@ -19,7 +19,7 @@ const readme = 'README.md';
 const machineSuffix = '.machine.ts';
 const proofSuffixes = ['.machine.dfy', '.machine.dfy.gen'];
 
-async function listDir(dir: string): Promise<Array<Dirent>> {
+async function listDir(dir: string): Promise<Dirent[]> {
   try {
     const items = await readdir(dir, { withFileTypes: true });
     return items
@@ -58,7 +58,7 @@ function checkSkills(
   config: WorkflowDefinition | undefined,
   project: string,
   file: string,
-  problems: Array<Problem>,
+  problems: Problem[],
 ) {
   for (const step of config?.steps ?? []) {
     if (
@@ -82,15 +82,15 @@ function checkSkills(
 export async function readWorkflows(
   factoryRoot: string,
   project: string,
-  problems: Array<Problem>,
-): Promise<Array<WorkflowEntry>> {
+  problems: Problem[],
+): Promise<WorkflowEntry[]> {
   const dir = path.join(factoryRoot, 'workflows');
   const items = await listDir(dir);
   if (items.length === 0) {
     return [];
   }
   const manifest = await readProofManifest(project);
-  const workflows: Array<WorkflowEntry> = [];
+  const workflows: WorkflowEntry[] = [];
   const machineNames = new Set<string>();
 
   for (const item of items) {

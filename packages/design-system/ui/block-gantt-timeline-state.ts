@@ -161,7 +161,7 @@ export function blockGanttTimelineView(model: BlockGanttTimelineModel) {
   const at = (t: GanttTask) => ganttPlaced(model.drag, t);
   const byId = new Map(model.tasks.map((t) => [t.id, t]));
 
-  const rows: ReadonlyArray<GanttRow> = GANTT_GROUPS.flatMap((g): Array<GanttRow> => [
+  const rows: ReadonlyArray<GanttRow> = GANTT_GROUPS.flatMap((g): GanttRow[] => [
     { kind: 'group', group: g },
     ...(hidden(g.id)
       ? []

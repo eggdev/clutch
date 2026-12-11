@@ -109,7 +109,7 @@ const heading = 'Observed checks (they never block):';
 const passed = 'The blocking checks passed, so validate exits with code 0.';
 
 test('an observed check with a finding prints a warning, and validate still passes', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const targets = ['check-fake', 'check-clean', 'check-crash', 'check-killed'];
   // Outside CI. The test names it, so the form does not follow the machine that runs the test.
   expect(runObserved(0, targets, fakeRun, (line) => lines.push(line), false)).toBe(0);
@@ -123,7 +123,7 @@ test('an observed check with a finding prints a warning, and validate still pass
 });
 
 test('in CI an observed warning is an escaped annotation, and a blocking failure still fails', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   expect(
     runObserved(
       1,
@@ -140,8 +140,8 @@ test('in CI an observed warning is an escaped annotation, and a blocking failure
 });
 
 test('with no observed targets, nothing runs and nothing prints', () => {
-  const lines: Array<string> = [];
-  const runs: Array<string> = [];
+  const lines: string[] = [];
+  const runs: string[] = [];
   const run = (target: string) => runs.push(target);
   expect(runObserved(0, [], run, (line) => lines.push(line))).toBe(0);
   expect([...runs, ...lines]).toEqual([]);
@@ -168,7 +168,7 @@ test('validate runs a real observed target with Nx, and stops one at its limit',
       JSON.stringify({ name: 'fake', nx: { targets } }),
     );
     const env = { ...process.env, NX_DAEMON: 'false', GITHUB_ACTIONS: '' };
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     const options = { targets: ['check-fails', 'check-hangs'], cwd: root, limitSeconds: 3 };
     expect(await observe(0, env, options, (line) => lines.push(line))).toBe(0);
     expect(lines[1]).toContain('check-fails would block: it exited with code 1.');

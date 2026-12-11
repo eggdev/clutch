@@ -51,7 +51,7 @@ function renderDrawer<M>(
     h.div
       .class(stylex.props(styles.list, padded && styles.snapList).className)
       .children(rows.map((row) => h.div.class(stylex.props(styles.item).className).children(row)));
-  const flow = (children: Array<View.Input<M>>) =>
+  const flow = (children: View.Input<M>[]) =>
     h.span.style({ display: 'contents' }).children(...children);
 
   return {

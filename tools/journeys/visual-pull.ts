@@ -23,7 +23,7 @@ export const artifactName = 'visual-screenshots';
 const usage = 'Usage: mise exec -- bun run visual pull <pr number>';
 
 /** Each file under `folder`, as a path relative to it. */
-async function filesIn(folder: string): Promise<Array<string>> {
+async function filesIn(folder: string): Promise<string[]> {
   const entries = await readdir(folder, { recursive: true, withFileTypes: true });
   const files = entries
     .filter((entry) => entry.isFile())
@@ -38,8 +38,8 @@ export const isBaseline = (file: string) =>
 
 /** Copies each baseline in `from` to `root`. Returns the paths it added and changed. */
 export async function copyShots(from: string, root: string) {
-  const added: Array<string> = [];
-  const changed: Array<string> = [];
+  const added: string[] = [];
+  const changed: string[] = [];
   const files = await filesIn(from);
   for (const file of files.map((item) => item.split(path.sep).join('/'))) {
     if (!isBaseline(file)) {

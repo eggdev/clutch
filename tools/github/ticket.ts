@@ -13,7 +13,7 @@ export function ticketOf(branch: string) {
   return match ? Option.getOrThrow(Option.fromUndefinedOr(match[1])).toUpperCase() : undefined;
 }
 
-type Ticket = { id: string; acceptance: Array<string> };
+type Ticket = { id: string; acceptance: string[] };
 
 /**
  * The ticket of a branch, from the store of the project. Undefined when the

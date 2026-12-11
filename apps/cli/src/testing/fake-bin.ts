@@ -7,10 +7,7 @@ import path from 'node:path';
  * Each one appends its folder and arguments as a JSON line to `calls.jsonl`,
  * runs the shell command `run` when one is given, then exits with `exitCode`.
  */
-export async function fakeBin(
-  names: Array<string>,
-  options: { exitCode?: number; run?: string } = {},
-) {
+export async function fakeBin(names: string[], options: { exitCode?: number; run?: string } = {}) {
   const dir = await realpath(await mkdtemp(path.join(tmpdir(), 'cli-bin-')));
   const log = path.join(dir, 'calls.jsonl');
   for (const name of names) {
@@ -35,7 +32,7 @@ export async function fakeBin(
       return text
         .trim()
         .split('\n')
-        .map((line) => JSON.parse(line) as { name: string; cwd: string; args: Array<string> });
+        .map((line) => JSON.parse(line) as { name: string; cwd: string; args: string[] });
     },
     [Symbol.asyncDispose]: () => rm(dir, { recursive: true, force: true }),
   };

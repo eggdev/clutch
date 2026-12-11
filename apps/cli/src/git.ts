@@ -52,7 +52,7 @@ export const gitProgram = gitProgramOf({
 });
 
 /** Runs git in `cwd`. Returns the exit status and stdout without its trailing newline. */
-export async function git(cwd: string, ...args: Array<string>) {
+export async function git(cwd: string, ...args: string[]) {
   const proc = Bun.spawn([gitProgram, ...args], { cwd, stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -63,7 +63,7 @@ export async function git(cwd: string, ...args: Array<string>) {
 }
 
 /** Runs git in `cwd` and throws with git's message when it fails. */
-export async function gitOrThrow(cwd: string, ...args: Array<string>) {
+export async function gitOrThrow(cwd: string, ...args: string[]) {
   const result = await git(cwd, ...args);
   if (!result.ok) {
     throw new Error(`git ${args.join(' ')} failed in ${cwd}: ${result.err}`);

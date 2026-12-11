@@ -15,7 +15,7 @@ test('Effect UI stream queries follow optimistic creates, renames and rejection 
   const queryLayers = Layer.merge(NoteIds.layer, Note.layer).pipe(
     Layer.provide(ClientSync.layer(pool)),
   );
-  const seen: Array<string | undefined> = [];
+  const seen: (string | undefined)[] = [];
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {

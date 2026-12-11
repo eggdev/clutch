@@ -112,7 +112,7 @@ function poolWithRecords(random: Random, proven: Proven): Pool {
       throw new Error(`The object pool reported: ${line}`);
     },
   });
-  const tables: Record<string, Array<RecordRow>> = {};
+  const tables: Record<string, RecordRow[]> = {};
   for (const declared of proven.contract.records) {
     tables[declared.name] = words
       .filter(() => random() < 0.7)
@@ -156,8 +156,8 @@ type Checker = {
   readonly fail: (claim: string, run: number, input: unknown, why: string) => void;
   /** Fails the claim with an error that a run threw. A `NoValidInputError` stops the command instead. */
   readonly threw: (claim: string, run: number, input: unknown, error: unknown) => void;
-  readonly checked: Array<string>;
-  readonly unchecked: Array<string>;
+  readonly checked: string[];
+  readonly unchecked: string[];
 };
 
 /** Checks that each input outside a declared limit is refused, and that it changes nothing. */
@@ -328,7 +328,7 @@ export function proveClaims(
 ): ClaimsReport {
   const seed = claimsSeed(options.seed);
   const runCount = claimsRuns(options.runs);
-  const failures: Array<string> = [];
+  const failures: string[] = [];
   // The first failing run of each claim of one command, and how many runs broke it.
   let broken = new Map<string, { text: string; runs: number }>();
   const check: Checker = {

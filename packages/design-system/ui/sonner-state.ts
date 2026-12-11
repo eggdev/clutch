@@ -151,7 +151,7 @@ function leave(
   matches: (entry: SonnerEntry) => Leaving | undefined,
   entries: ReadonlyArray<SonnerEntry> = $.model.entries,
 ) {
-  const calls: Array<() => void> = [];
+  const calls: (() => void)[] = [];
   const gone = new Set<SonnerId>();
   const next = entries.map((entry) => {
     const leaving = entry.removed ? undefined : matches(entry);

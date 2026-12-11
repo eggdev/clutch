@@ -11,8 +11,8 @@ import { Locator, TestHost } from 'effect/ui/testing';
 
 import { galleryStreaming } from '@/src/gallery-streaming';
 
-const written: Array<string> = [];
-const followed: Array<string> = [];
+const written: string[] = [];
+const followed: string[] = [];
 const record = (item: string): undefined => {
   followed.push(item);
 };

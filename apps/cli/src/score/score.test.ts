@@ -45,12 +45,12 @@ const files = [
   { filename: 'a.ts', status: 'modified', additions: 1, deletions: 0, patch: '@@ -1 +1 @@\n+x' },
 ];
 
-type Call = { args: Array<string> };
+type Call = { args: string[] };
 
 /** A `gh` that answers the routes of one pull request, and records each call. */
-function fakeGh(extra: (args: Array<string>) => string | null = () => null) {
-  const calls: Array<Call> = [];
-  const answer = (args: Array<string>) => {
+function fakeGh(extra: (args: string[]) => string | null = () => null) {
+  const calls: Call[] = [];
+  const answer = (args: string[]) => {
     const extraOut = extra(args);
     if (extraOut !== null) {
       return { ok: true, out: extraOut, err: '' };
@@ -75,8 +75,8 @@ function fakeGh(extra: (args: Array<string>) => string | null = () => null) {
 }
 
 /** An OpenAI-compatible server that gives each reply in turn, and records each request body. */
-function fakeServer(replies: Array<string>) {
-  const bodies: Array<Record<string, unknown>> = [];
+function fakeServer(replies: string[]) {
+  const bodies: Record<string, unknown>[] = [];
   const server = Bun.serve({
     port: 0,
     async fetch(request) {
@@ -241,10 +241,10 @@ test('scorePull sends the PR to the judge, and asks again after a bad reply', as
     response_format: { type: 'json_object' },
     stream: true,
   });
-  const user = defined((defined(first)['messages'] as Array<{ content: string }>)[1]).content;
+  const user = defined((defined(first)['messages'] as { content: string }[])[1]).content;
   expect(user).toContain('<work-item file=".clutch/issues/CL-426.md">');
   expect(user).toContain('+x');
-  const retry = (defined(second)['messages'] as Array<{ role: string; content: string }>).slice(2);
+  const retry = (defined(second)['messages'] as { role: string; content: string }[]).slice(2);
   expect(retry).toEqual([
     { role: 'assistant', content: '{"label": "great"}' },
     {

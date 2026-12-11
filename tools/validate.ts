@@ -35,7 +35,7 @@ export const validateTargets = [
  * a blocking list. check-scope holds that rule. See
  * docs/contributing/setup/checks.md#observed-checks.
  */
-export const observedTargets: Array<string> = [
+export const observedTargets: string[] = [
   'check-proofs',
   'check-sentences',
   'check-terms',
@@ -55,7 +55,7 @@ export const changedBudgetSeconds = 60;
 export const checkTargets = ['typecheck', 'lint', 'format-check'];
 
 /** The `nx` arguments that run `targets` and print only failing tasks in full. */
-export const runManyArgs = (targets: Array<string>) => [
+export const runManyArgs = (targets: string[]) => [
   'run-many',
   '--outputStyle=static-failures-only',
   '-t',
@@ -83,7 +83,7 @@ export function defaultParallelCount(cores = availableParallelism(), memoryBytes
 }
 
 /** Runs Nx. `stdout` is `inherit`, or 2 to send its output to standard error. */
-function runNx(args: Array<string>, env: Env, stdout: 'inherit' | 2 = 'inherit') {
+function runNx(args: string[], env: Env, stdout: 'inherit' | 2 = 'inherit') {
   const parallel = loadAdjustedParallel(defaultParallelCount());
   return Bun.spawnSync([process.execPath, 'x', 'nx', ...args], {
     env: validateEnv({ NX_PARALLEL: String(parallel), ...env }),
@@ -93,7 +93,7 @@ function runNx(args: Array<string>, env: Env, stdout: 'inherit' | 2 = 'inherit')
 }
 
 /** Runs `targets` with Nx and returns its exit code. */
-export function runTargets(targets: Array<string>, env: Env) {
+export function runTargets(targets: string[], env: Env) {
   return runNx(runManyArgs(targets), env);
 }
 
@@ -264,7 +264,7 @@ export async function observe(
  */
 export function findingsDocument(
   exitCode: number,
-  byCheck: Record<string, Array<Finding>>,
+  byCheck: Record<string, Finding[]>,
   expected: ReadonlyArray<string> = findingChecks,
 ) {
   return {
@@ -306,7 +306,7 @@ function validateJson(root: string, env: Record<string, string | undefined>) {
  * root checks. Any other change runs the validate targets of the affected Nx
  * projects, and the root checks, which read the whole tree.
  */
-export function changedPlan(base: string | null, files: Array<string> | null) {
+export function changedPlan(base: string | null, files: string[] | null) {
   if (base === null || files === null) {
     return { kind: 'full' as const, steps: [runManyArgs(validateTargets)] };
   }
@@ -345,7 +345,7 @@ async function validateChanged(root: string, explicitBase?: string, extraEnv: En
     ? Math.max(2, Math.floor(parallel / plan.steps.length))
     : parallel;
   const env = validateEnv(process.env, { NX_PARALLEL: String(stepParallel), CI: '1', ...extraEnv });
-  const runStep = (step: Array<string>) =>
+  const runStep = (step: string[]) =>
     Bun.spawn([process.execPath, 'x', 'nx', ...step], { env, stdout: 'inherit', stderr: 'inherit' })
       .exited;
   const exits = concurrent ? await Promise.all(plan.steps.map(runStep)) : [];

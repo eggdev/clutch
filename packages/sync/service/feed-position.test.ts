@@ -57,7 +57,7 @@ const open = (
 /** Takes messages from `seen` until one holds. */
 const until = (seen: Queue.Queue<SyncMessage>, holds: (message: SyncMessage) => boolean) =>
   Effect.gen(function* () {
-    const taken: Array<SyncMessage> = [];
+    const taken: SyncMessage[] = [];
     let message = yield* Queue.take(seen);
     taken.push(message);
     while (!holds(message)) {

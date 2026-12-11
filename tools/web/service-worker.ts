@@ -26,7 +26,7 @@ export type Manifest = Record<
 export const syncChunksMarker = 'const syncChunks = [];';
 
 /** Each file of a built client folder, as a path from it. A folder that starts with a dot holds build data, not a file to serve. */
-export function builtFiles(dist: string, folder = ''): Array<string> {
+export function builtFiles(dist: string, folder = ''): string[] {
   return readdirSync(path.join(dist, folder), { withFileTypes: true }).flatMap((entry) => {
     const name = path.posix.join(folder, entry.name);
     if (entry.isDirectory()) {
@@ -37,7 +37,7 @@ export function builtFiles(dist: string, folder = ''): Array<string> {
 }
 
 /** Every URL of the build: each page, chunk, style sheet and asset, and `/` for the home page. */
-export function precacheList(files: ReadonlyArray<string>): Array<string> {
+export function precacheList(files: ReadonlyArray<string>): string[] {
   const urls = files.map((file) => `/${file}`);
   return [...new Set(urls.includes('/index.html') ? ['/', ...urls] : urls)].toSorted();
 }
@@ -47,7 +47,7 @@ export function precacheList(files: ReadonlyArray<string>): Array<string> {
  * `packages/sync/runtime/transport.ts` and each chunk it imports, without the
  * chunks that the first screen of the page already loads.
  */
-export function syncChunks(manifest: Manifest, html: string): Array<string> {
+export function syncChunks(manifest: Manifest, html: string): string[] {
   const first = new Set(firstScreen(html, manifest));
   const found = new Set<string>();
   const visit = (key: string) => {

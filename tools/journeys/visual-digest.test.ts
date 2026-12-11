@@ -8,7 +8,7 @@ import { inRepo } from '@tools/testing/in-repo';
 
 const shots = 'features/notes/journeys/__screenshots__';
 
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args], {
     env: {
       ...process.env,
@@ -78,7 +78,7 @@ test('changesIn reads the baseline changes of the checkout, newest first', async
 });
 
 test('the sheet shows before at the parent commit and after at the commit', () => {
-  const changes: Array<Change> = [
+  const changes: Change[] = [
     {
       sha: 'abcdef1234',
       subject: 'fix: a | b',

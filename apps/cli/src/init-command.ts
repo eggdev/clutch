@@ -52,7 +52,7 @@ function configText(input: { project: string; repo: string; decisions: Record<st
   return doc.toString();
 }
 
-async function run(args: Array<string>, cwd: string, template: string): Promise<number> {
+async function run(args: string[], cwd: string, template: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -139,7 +139,7 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
 }
 
 /** `clutch init`: adopts Clutch in a repository. */
-export function initCommand(args: Array<string>, cwd: string, checkout?: string): Promise<number> {
+export function initCommand(args: string[], cwd: string, checkout?: string): Promise<number> {
   return commandResult(
     async () => await run(args, cwd, checkout ?? (await clutchCheckout())),
     false,

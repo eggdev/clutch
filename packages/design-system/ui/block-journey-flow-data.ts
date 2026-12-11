@@ -105,7 +105,7 @@ function layoutOf(input: JourneyInput) {
     height: ((totals[k] ?? 0) - (totals[k + 1] ?? 0)) * scale,
   }));
 
-  const links: Array<JourneyLink> = [];
+  const links: JourneyLink[] = [];
   let offset = 0;
   for (const [i, c] of input.channels.entries()) {
     const first = c.counts[0] ?? 0;

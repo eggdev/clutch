@@ -39,7 +39,7 @@ afterEach(async () => {
 
 test('merge refuses a PR whose head has no trusted agent review, with or without --owner', async () => {
   // Astra's case: a trusted validate only, no agent-review context or comment.
-  const bare: Array<[string, Partial<Result>]> = [
+  const bare: [string, Partial<Result>][] = [
     [
       `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
       { out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'eggdev' }) },
@@ -68,7 +68,7 @@ test('merge refuses a PR whose head has no trusted agent review, with or without
 
 test('merge refuses a head whose agent review ended in an error, as #411 and #413 did, even on the owner word', async () => {
   // Local CI posted an error status and no comment, because the host CLI was logged out.
-  const errored: Array<[string, Partial<Result>]> = [
+  const errored: [string, Partial<Result>][] = [
     [
       `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
       {
@@ -101,7 +101,7 @@ test('merge refuses a head whose agent review ended in an error, as #411 and #41
 });
 
 test('merge refuses a head whose agent review has a blocking finding', async () => {
-  const blocked: Array<[string, Partial<Result>]> = [
+  const blocked: [string, Partial<Result>][] = [
     [
       `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
       {

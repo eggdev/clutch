@@ -14,7 +14,7 @@ import {
 import type { Change, Result, Run } from '@tools/journeys/visual-review';
 
 const shots = 'features/notes/journeys/__screenshots__';
-const changes: Array<Change> = [
+const changes: Change[] = [
   { path: `${shots}/home-mobile-light.png`, status: 'changed' },
   { path: `${shots}/notes-open-desktop-dark.png`, status: 'added' },
   { path: `${shots}/old-mobile-dark.png`, status: 'removed' },
@@ -105,7 +105,7 @@ test('the comment shows before at the base and after at the head', () => {
 /** Runs `report` against a fake `gh` that has `existing` as the comment ids. */
 async function reportWith(existing: string) {
   const out = await mkdtemp(path.join(tmpdir(), 'visual-review-'));
-  const calls: Array<Array<string>> = [];
+  const calls: string[][] = [];
   const run: Run = (command) => {
     calls.push(command);
     return Promise.resolve({

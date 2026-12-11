@@ -46,7 +46,7 @@ export function computeValueDomain(props: AdvancedBarProps): readonly [number, n
 }
 
 function squarePositions(lengthPx: number, size: number, gap: number, fit: boolean) {
-  const empty: Array<number> = [];
+  const empty: number[] = [];
   if (lengthPx <= 0 || size <= 0) {
     return { count: 0, positions: empty, height: 0 };
   }
@@ -194,12 +194,12 @@ function computeSquaresForBox(
   box: RectBox,
   i: number,
   sIdx: number,
-  tracks: Array<{
+  tracks: {
     readonly key: string;
     readonly x: number;
     readonly y: number;
     readonly size: number;
-  }>,
+  }[],
 ) {
   if (!props.squares || !basis.isVertical) {
     return;
@@ -239,13 +239,13 @@ export function buildBars(props: AdvancedBarProps, basis: PlotBasis) {
   const maxDepth = props.depth
     ? Math.min(subSize * 0.22, Math.max(0, basis.step - basis.bandSize - 1), depthMaxPx)
     : 0;
-  const bars: Array<BarRect> = [];
-  const squareTracks: Array<{
+  const bars: BarRect[] = [];
+  const squareTracks: {
     readonly key: string;
     readonly x: number;
     readonly y: number;
     readonly size: number;
-  }> = [];
+  }[] = [];
 
   for (let i = 0; i < props.rows.length; i++) {
     const start = basis.bandStart(i);

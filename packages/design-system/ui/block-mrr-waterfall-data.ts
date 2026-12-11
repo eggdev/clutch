@@ -68,7 +68,7 @@ export const stepsOf = (
   kinds: ReadonlyArray<{ readonly kind: WaterfallKind; readonly label: string }>,
   ends: { readonly start: string; readonly end: string },
 ): ReadonlyArray<WaterfallStep> => {
-  const out: Array<WaterfallStep> = [
+  const out: WaterfallStep[] = [
     { id: 'start', label: ends.start, from: 0, to: p.start, amount: p.start, tone: 'total' },
   ];
   let run = p.start;

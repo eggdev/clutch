@@ -1,7 +1,7 @@
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
-export function moveReorderItem<T>(list: ReadonlyArray<T>, from: number, to: number): Array<T> {
+export function moveReorderItem<T>(list: ReadonlyArray<T>, from: number, to: number): T[] {
   if (from < 0 || from >= list.length || to < 0 || to >= list.length || from === to) {
     return [...list];
   }

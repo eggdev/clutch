@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dir, '../..');
 
 /** Lints a fake repository with `repo-components/no-fixtures` alone, and lists `file` for each finding. */
-async function lint(files: Record<string, string>): Promise<Array<string>> {
+async function lint(files: Record<string, string>): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'no-fixtures-'));
   try {
     for (const [name, source] of Object.entries({

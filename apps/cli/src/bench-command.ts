@@ -36,7 +36,7 @@ function removeOnSignal() {
  * task of the suite with each config, one pair at a time. A run of the whole
  * suite writes its result file. A run with --config or --task only prints.
  */
-export async function benchCommand(args: Array<string>, cwd: string) {
+export async function benchCommand(args: string[], cwd: string) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -71,7 +71,7 @@ export async function benchCommand(args: Array<string>, cwd: string) {
   progress(
     `Running ${tasks.length} tasks with ${configs.length} configs. Each agent run stops after ${limits.minutes} minutes or ${limits.turns} turns. Logs: ${logs}`,
   );
-  const runs: Array<PairResult> = [];
+  const runs: PairResult[] = [];
   const stopHandling = removeOnSignal();
   try {
     for (const task of tasks) {

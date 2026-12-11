@@ -145,7 +145,7 @@ function linkOf(servers: ReadonlyArray<DevServer>, options: LinkOptions) {
 }
 
 /** The forward of the device port of the build machine to the dev proxy port of this machine. */
-function forwardOf(device: string, local: string, ssh: string): Array<string> {
+function forwardOf(device: string, local: string, ssh: string): string[] {
   return [
     'ssh',
     '-f',

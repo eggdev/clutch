@@ -56,7 +56,7 @@ const flag = (on: boolean | undefined) => (on === true ? 'true' : undefined);
 
 /** The classes and style of a cell's modifiers, as react-day-picker's `getClassNamesForModifiers` and `getStyleForModifiers`. */
 function modifierLook(settings: CalendarSettings, web: CalendarWebParts, modifiers: DayModifiers) {
-  const classes: Array<string> = [];
+  const classes: string[] = [];
   const style: Record<string, string | number> = { ...web.styles?.['day'] };
   for (const [name, on] of Object.entries(modifiers)) {
     if (on === true) {

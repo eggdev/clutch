@@ -6,7 +6,7 @@ import { world } from '@tools/sprig/fake-world';
 import type { World } from '@tools/sprig/fake-world';
 import { tick } from '@tools/sprig/promote';
 
-let open: Array<World> = [];
+let open: World[] = [];
 afterEach(async () => {
   await Promise.all(open.map((each) => each.cleanup()));
   open = [];

@@ -219,7 +219,7 @@ const reading = (h: H, model: WizardModel) =>
     .children(model.model === 2 ? 'Checking two sources' : 'Reading sources');
 
 const answerPanel = (h: H, model: WizardModel, v: View) => {
-  const body: Array<Ui.Content<typeof Message.Type, never> | string> = [];
+  const body: (Ui.Content<typeof Message.Type, never> | string)[] = [];
   for (const [i, p] of v.shown.entries()) {
     body.push('t' in p ? p.t : h.span.key(`c-${i}`).children(chip(h, p.c)));
   }

@@ -48,7 +48,7 @@ function applyLayout(
   urgentFilter: boolean | null,
 ): ReadonlyArray<KanbanCard> {
   const byId = new Map(cards.map((c) => [c.id, c]));
-  const updated: Array<KanbanCard> = [];
+  const updated: KanbanCard[] = [];
   const seen = new Set<string>();
   for (const { id, ids } of layout) {
     for (const cardId of ids) {

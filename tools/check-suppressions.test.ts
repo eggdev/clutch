@@ -4,7 +4,7 @@ import { checkSuppressions } from '@tools/check-suppressions';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** Joins a directive from parts, so this file does not match the check itself. */
-const directive = (...parts: Array<string>) => parts.join('-');
+const directive = (...parts: string[]) => parts.join('-');
 
 test('each lint and type suppression fails, in source, tooling and root config files', async () => {
   const matches = await inRepo(

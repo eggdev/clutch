@@ -20,13 +20,13 @@ const manifest = JSON.stringify({
 });
 
 /** A built page that names each file as a module script, and the first also as a preload. */
-const page = (...files: Array<string>) =>
+const page = (...files: string[]) =>
   [
     `<link rel="modulepreload" fetchPriority="low" href="/${files[0] ?? ''}"/>`,
     ...files.map((file) => `<script type="module" src="/${file}" async=""></script>`),
   ].join('');
 
-type Modules = { entry: Array<string>; vendor: Array<string>; notes: Array<string> };
+type Modules = { entry: string[]; vendor: string[]; notes: string[] };
 
 /** A built client folder: a home page, a notes page that loads one more chunk, and a chunk that loads later. */
 const dist = (modules: Modules, later = ['node_modules/effect/dist/Effect.js']) => ({

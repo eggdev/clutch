@@ -95,7 +95,7 @@ export type LatticeCell = {
 };
 
 export function latticeCells(v: LatticeVariant): ReadonlyArray<LatticeCell> {
-  const cells: Array<LatticeCell> = [];
+  const cells: LatticeCell[] = [];
   for (let y = 0; y < N; y++) {
     for (let x = 0; x < N; x++) {
       const still = (v === 'S3' || v === 'S5') && !RING_INDEX.has(`${x},${y}`);
@@ -244,7 +244,7 @@ export type GlobeDot = {
 };
 
 export function globeDots(v: HelixVariant): ReadonlyArray<GlobeDot> {
-  const dots: Array<GlobeDot> = [];
+  const dots: GlobeDot[] = [];
   let idx = 0;
   for (const [ringIndex, lat] of GLOBE_LATS.entries()) {
     const latRad = (lat * Math.PI) / 180;

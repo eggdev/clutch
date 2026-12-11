@@ -219,7 +219,7 @@ export function buildGlobeScene(
     return { x: cx + rx * radius, y: cy - ry * radius, z: rz };
   };
 
-  const dots: Array<{ readonly x: number; readonly y: number; readonly alpha: number }> = [];
+  const dots: { readonly x: number; readonly y: number; readonly alpha: number }[] = [];
   for (const d of LAND_DOTS) {
     const [rx, ry, rz] = rotate(d[0], d[1], d[2], model.yaw, model.pitch);
     if (rz <= 0.03) {
@@ -238,14 +238,14 @@ export function buildGlobeScene(
   const recentPayments = globe.payments
     .filter((p) => p.at <= model.t && p.at > model.t - 90)
     .slice(-8);
-  const arcs: Array<{ readonly d: string; readonly slot: number }> = [];
+  const arcs: { readonly d: string; readonly slot: number }[] = [];
   for (const p of recentPayments) {
     const c = props.cities[p.city];
     if (c === undefined) {
       continue;
     }
     const from = unit(c.lon, c.lat);
-    const pts: Array<string> = [];
+    const pts: string[] = [];
     for (let k = 0; k <= 12; k++) {
       const s = k / 12;
       const pt = proj(slerp(from, globe.hqUnit, s), 1 + 0.16 * Math.sin(Math.PI * s));
@@ -258,7 +258,7 @@ export function buildGlobeScene(
     }
   }
 
-  const cityDots: Array<GlobeScene['cities'][number]> = [];
+  const cityDots: GlobeScene['cities'][number][] = [];
   for (const [i, c] of props.cities.entries()) {
     const p = proj(unit(c.lon, c.lat));
     if (p.z <= 0.04) {

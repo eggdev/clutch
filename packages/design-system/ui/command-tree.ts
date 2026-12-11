@@ -33,7 +33,7 @@ export type Tree = {
 type Flat = { readonly node: CommandNode; readonly container: string };
 
 function flatten(tree: Tree): ReadonlyArray<Flat> {
-  const out: Array<Flat> = [];
+  const out: Flat[] = [];
   const add = (nodes: ReadonlyArray<CommandNode>, container: string) => {
     for (const node of nodes) {
       out.push({ node, container });
@@ -154,7 +154,7 @@ export function itemsInOrder(
   containers: ReadonlyArray<string> = [ROOT, LIST],
 ): ReadonlyArray<CommandItemNode> {
   const byId = new Map(flatten(tree).map(({ node }) => [node.id, node] as const));
-  const out: Array<CommandItemNode> = [];
+  const out: CommandItemNode[] = [];
   const walk = (container: string) => {
     const ids = new Set(siblingsOf(tree, container).map((node) => node.id));
     for (const id of dom) {
@@ -175,7 +175,7 @@ export function itemsInOrder(
 }
 
 export function initialDom(tree: Tree, resolved: Resolved): ReadonlyArray<string> {
-  const out: Array<string> = [];
+  const out: string[] = [];
   for (const container of containersOf(tree)) {
     for (const node of siblingsOf(tree, container)) {
       if (resolved.mounted.has(node.id)) {

@@ -9,7 +9,7 @@ export type Result = { ok: boolean; out: string; err: string };
  * `cwd` runs it in another folder than the repository root.
  */
 export type Run = (
-  command: Array<string>,
+  command: string[],
   options?: { inherit?: boolean; env?: Record<string, string>; cwd?: string },
 ) => Promise<Result>;
 
@@ -32,8 +32,8 @@ export type OpenPr = { number: number; base: string };
 export async function stackAbove(
   head: string,
   prWithBase: (branch: string) => Promise<{ number: number; head: string } | undefined>,
-  found: Array<number> = [],
-): Promise<Array<number>> {
+  found: number[] = [],
+): Promise<number[]> {
   if (found.length >= 20) {
     throw new Error(`The stack is deeper than 20 PRs above ${head}. Check the PR bases.`);
   }
@@ -51,8 +51,8 @@ export async function openBelow(
   base: string,
   defaultBranch: string,
   openWithHead: (branch: string) => Promise<OpenPr | undefined>,
-  above: Array<number> = [],
-): Promise<{ below: Array<number>; root: string }> {
+  above: number[] = [],
+): Promise<{ below: number[]; root: string }> {
   if (base === defaultBranch) {
     return { below: above, root: base };
   }
@@ -157,7 +157,7 @@ async function retargetAbove(run: Run, branch: string, trunk: string, log: (line
     );
     return;
   }
-  for (const { number } of JSON.parse(list.out.trim() || '[]') as Array<{ number: number }>) {
+  for (const { number } of JSON.parse(list.out.trim() || '[]') as { number: number }[]) {
     const edited = await run(['gh', 'pr', 'edit', String(number), '--base', trunk]);
     log(
       edited.ok

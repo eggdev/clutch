@@ -67,7 +67,7 @@ const runs = <M>(
 ) => {
   const s = blockAiAnswer(h.reads.theme);
   const r = blockReply(h.reads.theme);
-  const out: Array<View.Input<M>> = [];
+  const out: View.Input<M>[] = [];
   let used = 0;
   let pending = '';
   const flush = () => {
@@ -130,7 +130,7 @@ const list = <M>(
 ) => {
   const s = blockAiAnswer(h.reads.theme);
   let used = 0;
-  const items: Array<Native.NoTextInput<M>> = [];
+  const items: Native.NoTextInput<M>[] = [];
   for (const [ii, item] of block.items.entries()) {
     const units = runUnits(item);
     const shown = Math.max(0, Math.min(units, n - used));
@@ -233,7 +233,7 @@ export const renderAnswerBlocks = <M>(
 ) => {
   const s = blockAiAnswer(h.reads.theme);
   let before = 0;
-  const out: Array<Native.NoTextInput<M>> = [];
+  const out: Native.NoTextInput<M>[] = [];
   const total = totalAnswerUnits(blocks);
   for (const [bi, block] of blocks.entries()) {
     const size = answerUnits(block);

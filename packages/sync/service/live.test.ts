@@ -37,7 +37,7 @@ type Warning = { readonly message: unknown; readonly annotations: Record<string,
 
 /** Runs the program with a logger that keeps each warning, and gives its result and the warnings. */
 function withWarnings<A, E>(program: Effect.Effect<A, E>) {
-  const warnings: Array<Warning> = [];
+  const warnings: Warning[] = [];
   const keep = Logger.make(({ logLevel, message, fiber }) => {
     if (logLevel === 'Warn') {
       warnings.push({ message, annotations: fiber.getRef(References.CurrentLogAnnotations) });

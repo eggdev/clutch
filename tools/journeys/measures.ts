@@ -30,7 +30,7 @@ export type Attempt = {
   retry: number;
   status: 'passed' | 'failed';
   durationMs: number;
-  outcomes?: Array<{ name: string }>;
+  outcomes?: { name: string }[];
   /** What failed a web try: a budget (`layout-shift`, `click-budget`, `axe`), or a `crash`, `timeout` or `assertion`. */
   failure?: Failure | null;
   [measure: string]: unknown;
@@ -43,14 +43,14 @@ export type DeviceRun = {
   result: 'passed' | 'failed';
   /** The measured budget that a try failed, when one did. */
   budgetFailure?: Failure;
-  attempts: Array<Attempt>;
+  attempts: Attempt[];
 };
 
 type Measures = {
   schemaVersion: 1;
   journey: string;
   file: string;
-  runs: Array<DeviceRun>;
+  runs: DeviceRun[];
 };
 
 /** Where the measures files of the latest run are. */
@@ -61,7 +61,7 @@ const measuresDir = (root: string) => path.join(root, 'test-results/journeys/mea
  * their result. A run passes only when each of its tries passed and none
  * failed a measured budget.
  */
-export function deviceRuns(platform: Platform, attempts: ReadonlyArray<Attempt>): Array<DeviceRun> {
+export function deviceRuns(platform: Platform, attempts: ReadonlyArray<Attempt>): DeviceRun[] {
   const byDevice = Map.groupBy(attempts, (attempt) => attempt.device);
   return [...byDevice.entries()].map(([device, list]) => {
     const tries = list.toSorted((a, b) => a.retry - b.retry);
@@ -93,7 +93,7 @@ export function failedRuns(journey: Journey, runs: ReadonlyArray<DeviceRun>, whe
 }
 
 /** The web tries of a journey that the journey test wrote under `dir/<id>/`. */
-export function webAttempts(dir: string, journey: Journey): Array<Attempt> {
+export function webAttempts(dir: string, journey: Journey): Attempt[] {
   const folder = path.join(dir, journey.id);
   if (!existsSync(folder)) {
     return [];
@@ -104,7 +104,7 @@ export function webAttempts(dir: string, journey: Journey): Array<Attempt> {
 }
 
 /** Writes the measures file of a journey, and returns its repository path. */
-export function writeMeasures(root: string, journey: Journey, runs: Array<DeviceRun>) {
+export function writeMeasures(root: string, journey: Journey, runs: DeviceRun[]) {
   const native = runs.find((run) => run.platform !== 'web')?.platform;
   const name = native ? `${journey.id}.${native}.json` : `${journey.id}.json`;
   const measures: Measures = {

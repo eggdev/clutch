@@ -28,7 +28,7 @@ const opened = { AGENT_DEVICE: bound };
 
 /** A pool host on a fake bound command, and a fake build. Each keeps its calls in `calls`. */
 function fakes(env: NodeJS.ProcessEnv = opened) {
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const host = poolHost({
     env,
     exists: (file) => file === bound,
@@ -45,9 +45,9 @@ function fakes(env: NodeJS.ProcessEnv = opened) {
 }
 
 /** Runs `native:build` in a temporary repository and returns its exit code, log and record. */
-function runBuild(files: Record<string, string>, args: Array<string>, options = {}) {
+function runBuild(files: Record<string, string>, args: string[], options = {}) {
   return inRepo(files, async (root) => {
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     const exitCode = await nativeBuild({
       root,
       args,

@@ -210,7 +210,7 @@ export const workingDay = (n: number) => {
 export const wordsOf = (title: string) => title.split(' ').filter(Boolean);
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export const moveItem = <T>(list: ReadonlyArray<T>, from: number, to: number): Array<T> => {
+export const moveItem = <T>(list: ReadonlyArray<T>, from: number, to: number): T[] => {
   const next = [...list];
   const [taken] = next.splice(from, 1);
   if (taken !== undefined) {

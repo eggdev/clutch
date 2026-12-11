@@ -12,7 +12,7 @@ function isContentList<M, R>(
 
 export function checkboxContent<M, R>(
   content: CheckboxGroupContent<M, R>,
-): Array<string | View.Content<M, R>> {
+): (string | View.Content<M, R>)[] {
   if (isContentList(content)) {
     return content.flatMap((item) => checkboxContent(item));
   }

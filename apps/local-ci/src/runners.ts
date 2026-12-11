@@ -11,7 +11,7 @@ import { stickyCaches, stickyRoot } from '@/sandbox-options';
 
 export type RunnerRepoConfig = {
   image: string;
-  labels: Array<string>;
+  labels: string[];
   cpus?: number;
   memory?: string;
   shm_size?: string;
@@ -30,7 +30,7 @@ export type RunnersConfig = {
 };
 
 type WorkflowRun = { id: number; event: string; status: string; created_at?: string };
-type WorkflowJob = { id: number; status: string; labels: Array<string>; created_at?: string };
+type WorkflowJob = { id: number; status: string; labels: string[]; created_at?: string };
 type FetchResult = { status: number; etag?: string | null | undefined; data?: unknown };
 type QueuedJob = {
   repo: string;
@@ -44,11 +44,7 @@ export type RunnersIo = {
   fetchJson: (token: string, route: string, etag?: string) => Promise<FetchResult>;
   postJson: (token: string, route: string, body?: unknown) => Promise<unknown>;
   del: (token: string, route: string) => Promise<void>;
-  spawnRunner: (
-    args: Array<string>,
-    stdin: string,
-    extraEnv: Record<string, string>,
-  ) => Promise<number>;
+  spawnRunner: (args: string[], stdin: string, extraEnv: Record<string, string>) => Promise<number>;
   readPrivate: (file: string) => string;
   mkdir: (dir: string) => Promise<unknown>;
   exists: (file: string) => boolean;
@@ -95,11 +91,7 @@ async function githubFetch(
   };
 }
 
-async function liveSpawnRunner(
-  args: Array<string>,
-  stdin: string,
-  extraEnv: Record<string, string>,
-) {
+async function liveSpawnRunner(args: string[], stdin: string, extraEnv: Record<string, string>) {
   const proc = Bun.spawn(['docker', ...args], {
     stdin: new Blob([stdin]),
     stdout: 'ignore',
@@ -163,7 +155,7 @@ function buildRunnerArgs(
   if (config.docker_network) {
     args.push('--network', config.docker_network);
   }
-  const hostDirs: Array<string> = [];
+  const hostDirs: string[] = [];
   if (rc.sticky_caches ?? true) {
     const root = stickyRoot(repo, cacheBase);
     const slots = config.nx_cache_url ? stickyCaches.filter((s) => s.key !== 'nx') : stickyCaches;
@@ -196,7 +188,7 @@ function buildRunnerArgs(
 export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
   const io: RunnersIo = { ...defaultIo, ...overrides };
   const etags = new Map<string, string>();
-  const cached = new Map<string, Array<unknown>>();
+  const cached = new Map<string, unknown[]>();
   const activeSlots = new Map<number, Promise<void>>();
   const claimedJobs = new Map<number, number>();
   const lastCleanup = new Map<string, number>();
@@ -207,7 +199,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     }
     lastCleanup.set(repo, io.now());
     const res = await quiet(io.fetchJson(token, `/repos/${repo}/actions/runners?per_page=100`));
-    const list = (res?.data as { runners?: Array<{ id: number; name: string; status: string }> })
+    const list = (res?.data as { runners?: { id: number; name: string; status: string }[] })
       ?.runners;
     await Promise.all(
       (list ?? [])
@@ -219,8 +211,8 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
   async function fetchCached<T>(
     token: string,
     route: string,
-    extract: (data: unknown) => Array<T>,
-  ): Promise<Array<T>> {
+    extract: (data: unknown) => T[],
+  ): Promise<T[]> {
     const res = await io.fetchJson(token, route, etags.get(route));
     if (res.status !== 304) {
       if (res.etag) {
@@ -228,22 +220,22 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
       }
       cached.set(route, extract(res.data));
     }
-    return (cached.get(route) as Array<T> | undefined) ?? [];
+    return (cached.get(route) as T[] | undefined) ?? [];
   }
 
   async function listQueuedForRepo(repo: string, rc: RunnerRepoConfig, token: string) {
     const runs = await fetchCached<WorkflowRun>(
       token,
       `/repos/${repo}/actions/runs?per_page=30`,
-      (d) => (d as { workflow_runs?: Array<WorkflowRun> })?.workflow_runs ?? [],
+      (d) => (d as { workflow_runs?: WorkflowRun[] })?.workflow_runs ?? [],
     );
     const allowed = new Set(rc.labels);
-    const out: Array<QueuedJob> = [];
+    const out: QueuedJob[] = [];
     for (const run of runs.filter((r) => r.status === 'queued' || r.status === 'in_progress')) {
       const jobs = await fetchCached<WorkflowJob>(
         token,
         `/repos/${repo}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`,
-        (d) => (d as { jobs?: Array<WorkflowJob> })?.jobs ?? [],
+        (d) => (d as { jobs?: WorkflowJob[] })?.jobs ?? [],
       );
       for (const job of jobs) {
         if (
@@ -267,7 +259,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
 
   async function launchSlot(
     slot: number,
-    args: Array<string>,
+    args: string[],
     jitConfig: string,
     extraEnv: Record<string, string>,
     jobId: number,
@@ -287,7 +279,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
         claimedJobs.delete(id);
       }
     }
-    const candidates: Array<QueuedJob> = [];
+    const candidates: QueuedJob[] = [];
     for (const [repo, rc] of Object.entries(config.repos)) {
       try {
         candidates.push(...(await listQueuedForRepo(repo, rc, token)));

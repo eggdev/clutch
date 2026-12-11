@@ -28,7 +28,7 @@ function dailySeries(
   noise = 0.09,
 ): ReadonlyArray<number> {
   const rand = rng(seed);
-  const out: Array<number> = [];
+  const out: number[] = [];
   for (let i = 0; i < KPI_HISTORY; i++) {
     const day = kpiAddDays(KPI_TODAY, i - (KPI_HISTORY - 1));
     const growth = 1 + trend * (i / Math.max(1, KPI_HISTORY - 1));

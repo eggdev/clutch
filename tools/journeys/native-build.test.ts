@@ -18,7 +18,7 @@ test('embedded Release proof rejects stale or dirty JavaScript even when native 
       'apps/mobile/package.json': JSON.stringify({ dependencies: { expo: '1.0.0' } }),
     },
     async (root) => {
-      const git = (...args: Array<string>) => {
+      const git = (...args: string[]) => {
         const run = Bun.spawnSync(
           [
             'git',

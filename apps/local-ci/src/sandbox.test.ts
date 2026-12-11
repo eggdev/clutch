@@ -6,7 +6,7 @@ import path from 'node:path';
 import { checkout, ensureCommit } from '@/sandbox';
 import { sandboxOptions, stickyCaches, stickyRoot } from '@/sandbox-options';
 
-const git = async (...args: Array<string>) => {
+const git = async (...args: string[]) => {
   const run = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const text = await new Response(run.stdout).text();
   expect(await run.exited).toBe(0);

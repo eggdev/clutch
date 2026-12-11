@@ -33,7 +33,7 @@ type Segment = { readonly value: string; readonly start: number };
 
 /** Consecutive equal values collapse into one segment of the date pill's rolling stack. */
 function segments(values: ReadonlyArray<string>) {
-  const result: Array<Segment> = [];
+  const result: Segment[] = [];
   for (const [start, value] of values.entries()) {
     if (result.at(-1)?.value !== value) {
       result.push({ value, start });

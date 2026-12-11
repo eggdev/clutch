@@ -9,7 +9,7 @@ export type Reply = {
   readonly blocks: ReadonlyArray<Block>;
 };
 
-const REPLIES: readonly [Reply, ...Array<Reply>] = [
+const REPLIES: readonly [Reply, ...Reply[]] = [
   {
     seconds: 4,
     thought:

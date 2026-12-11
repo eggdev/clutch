@@ -106,7 +106,7 @@ function buildValueLabels(
     ),
   );
   const compact = spec.valueLabelFormat === 'compact';
-  const result: Array<OverlayValueLabel> = [];
+  const result: OverlayValueLabel[] = [];
   for (let i = 0; i < points.length; i += step) {
     const point = points[i];
     const value = values[i];
@@ -132,7 +132,7 @@ export function buildBackgroundPath(
   scale: number,
 ) {
   const step = Math.max(10, Math.round(16 * scale));
-  const parts: Array<string> = [];
+  const parts: string[] = [];
   if (pattern === 'grid') {
     for (let x = 0; x <= width; x += step) {
       parts.push(`M${x},0 V${height}`);
@@ -152,7 +152,7 @@ export function buildBackgroundPath(
 }
 
 function buildDiagonalHatch(x0: number, x1: number, height: number): string {
-  const parts: Array<string> = [];
+  const parts: string[] = [];
   for (let start = x0 - height; start < x1; start += 8) {
     const sx = Math.max(x0, start);
     const sy = sx > start ? sx - start : 0;
@@ -165,7 +165,7 @@ function buildDiagonalHatch(x0: number, x1: number, height: number): string {
 }
 
 export function collectValues(rows: ReadonlyArray<Row>, options: AdvancedLineOverlayChartOptions) {
-  const out: Array<number> = [];
+  const out: number[] = [];
   for (const row of rows) {
     for (const s of options.series) {
       const v = numeric(row[s.key]);
@@ -197,7 +197,7 @@ export function buildSeriesList(
 ): ReadonlyArray<OverlaySeriesGeometry> {
   return options.series.map((spec) => {
     const values = rows.map((row) => numeric(row[spec.key]));
-    const points: Array<Point> = [];
+    const points: Point[] = [];
     for (let i = 0; i < rows.length; i++) {
       const v = values[i];
       if (v !== null && v !== undefined) {
@@ -240,7 +240,7 @@ export function buildBand(
   const upperValues = rows.map((row) => numeric(row[spec.upperKey]));
   const lowerValues = rows.map((row) => numeric(row[spec.lowerKey]));
   type BandRow = { readonly x: number; readonly u: number | null; readonly l: number | null };
-  const bandRows: Array<BandRow> = rows.map((_, i) => ({
+  const bandRows: BandRow[] = rows.map((_, i) => ({
     x: xs[i] ?? 0,
     u: upperValues[i] ?? null,
     l: lowerValues[i] ?? null,

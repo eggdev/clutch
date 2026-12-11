@@ -60,7 +60,7 @@ export async function ask(run: Run, title?: string, bodyFile?: string) {
     '--json',
     'title,url',
   ]);
-  const asked = (JSON.parse(open || '[]') as Array<{ title: string; url: string }>).find(
+  const asked = (JSON.parse(open || '[]') as { title: string; url: string }[]).find(
     (item) => item.title === title,
   );
   if (asked) {

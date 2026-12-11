@@ -5,9 +5,9 @@ import { runPr } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 const syncAnswers = (
-  rebase: Array<Partial<Result>>,
-  conflicted: Array<Partial<Result>>,
-  extra: Array<[string, Partial<Result>]> = [],
+  rebase: Partial<Result>[],
+  conflicted: Partial<Result>[],
+  extra: [string, Partial<Result>][] = [],
 ) =>
   fake([
     ...extra,
@@ -51,7 +51,7 @@ const syncAnswers = (
 
 test('sync takes the base copy of a conflicted tracker, validates and pushes with a lease', async () => {
   const gh = syncAnswers([{ ok: false, err: 'CONFLICT' }], [{ out: '.clutch/TRACKER.md\n' }]);
-  const logged: Array<string> = [];
+  const logged: string[] = [];
   const original = console.log;
   console.log = (text: string) => logged.push(text);
   try {
@@ -132,7 +132,7 @@ test('sync drops a fork point that the branch no longer contains', async () => {
 });
 
 /** PR 9 on branch mid, in the stack 8 (low) -> 9 (mid) -> 11 (top). */
-const middleOfStack = (extra: Array<[string, Partial<Result>]>) =>
+const middleOfStack = (extra: [string, Partial<Result>][]) =>
   fake([
     ...extra,
     trunk,

@@ -128,7 +128,7 @@ const closedMenu = {
   hoveredModel: '',
 } as const;
 
-const appendSkill = (skills: ReadonlyArray<string>, id: string): Array<string> =>
+const appendSkill = (skills: ReadonlyArray<string>, id: string): string[] =>
   skills.includes(id) ? [...skills] : [...skills, id];
 
 const applySlashSkill = ($: Update, id: string) =>

@@ -9,8 +9,8 @@ import type { Result, Run } from '@tools/github/stack';
 import { allowConsole } from '@tools/testing/console-guard';
 
 /** A fake runner. It answers each command from `answers` by prefix and records the calls. */
-function fake(answers: Array<[string, Partial<Result>]>) {
-  const calls: Array<string> = [];
+function fake(answers: [string, Partial<Result>][]) {
+  const calls: string[] = [];
   const run: Run = (command) => {
     const line = command.join(' ');
     calls.push(line);
@@ -21,7 +21,7 @@ function fake(answers: Array<[string, Partial<Result>]>) {
 }
 
 /** A fake writer that records each file instead of writing it. */
-const written: Array<string> = [];
+const written: string[] = [];
 const noWrite = (file: string) => {
   written.push(file);
   return Promise.resolve();
@@ -294,7 +294,7 @@ test('open captures the screens of a visible change, and puts them on the eviden
         0x42, 0x60, 0x82,
       ]),
     );
-    const ran: Array<string> = [];
+    const ran: string[] = [];
     const camera: Camera = (_root, selected) => {
       ran.push(...selected.map((journey) => journey.id));
       return Promise.resolve([

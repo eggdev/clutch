@@ -9,7 +9,7 @@ import { classProblem, splitClass, tokenProblem } from '@tools/lint/class-policy
 const root = path.resolve(import.meta.dir, '../..');
 
 /** Lints one TSX file and lists `rule token` for each class diagnostic. */
-async function lint(source: string): Promise<Array<string>> {
+async function lint(source: string): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'class-rule-'));
   try {
     await writeFile(path.join(directory, 'screen.tsx'), source);
@@ -188,7 +188,7 @@ const tailwindDefaults = [
  * Lints files of a fake repository that holds `roles`, with every rule of
  * this plugin, and lists `file rule message` for each diagnostic.
  */
-async function lintRepository(files: Record<string, string>): Promise<Array<string>> {
+async function lintRepository(files: Record<string, string>): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'class-repo-'));
   try {
     for (const [name, source] of Object.entries({

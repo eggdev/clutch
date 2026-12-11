@@ -22,7 +22,7 @@ export type Pull = {
   branch: string;
   /** The head commit. */
   head: string;
-  files: Array<PullFile>;
+  files: PullFile[];
   /** Nothing when the PR names no issue id, or the head has no file for it. */
   issue?: WorkItem;
 };
@@ -57,10 +57,10 @@ export async function readPull(gh: Gh, repo: string, number: number): Promise<Pu
   }
 
   const pull = await json<ApiPull>(`repos/${repo}/pulls/${number}`);
-  const files: Array<PullFile> = [];
+  const files: PullFile[] = [];
   // GitHub lists at most 3,000 files, 100 to a page.
   for (let page = 1; page <= 30; page += 1) {
-    const found = await json<Array<PullFile>>(
+    const found = await json<PullFile[]>(
       `repos/${repo}/pulls/${number}/files?per_page=100&page=${page}`,
     );
     files.push(...found);

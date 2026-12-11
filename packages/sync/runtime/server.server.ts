@@ -191,7 +191,7 @@ export function SyncServer<R>(
                 ),
               );
             }
-            const outcomes: Array<Outcome> = [];
+            const outcomes: Outcome[] = [];
             for (const transaction of transactions) {
               const outcome = yield* push(transaction, client, headers).pipe(
                 Effect.catchTag('ServerUnavailable', () => Effect.void),

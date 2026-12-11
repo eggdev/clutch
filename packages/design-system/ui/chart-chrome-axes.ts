@@ -116,8 +116,8 @@ export function axisShapes(
   plot: Plot,
   side: Side,
 ) {
-  const paths: Array<MiniPath> = [];
-  const texts: Array<MiniText> = [];
+  const paths: MiniPath[] = [];
+  const texts: MiniText[] = [];
   if (axis.hide) {
     return { paths, texts };
   }

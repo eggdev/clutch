@@ -34,7 +34,7 @@ type Exec = { code: number; timedOut: boolean; stdout: string };
  * `minutes`, so no child of an agent outlives the run. Output goes to `log`.
  */
 function exec(
-  command: Array<string>,
+  command: string[],
   options: { cwd: string; env: Record<string, string>; input?: string; minutes: number },
   log: WriteStream,
 ) {
@@ -136,7 +136,7 @@ async function changed(dir: string, commit: string) {
  * from the clone's own clutch.yaml, as `clutch worktree new` runs them. Null
  * when that clutch.yaml is not valid.
  */
-async function setupOf(dir: string, runnerSetup: Array<string>, log: WriteStream) {
+async function setupOf(dir: string, runnerSetup: string[], log: WriteStream) {
   try {
     const { setup } = await worktreeSettings(dir);
     return [...runnerSetup, ...setup];

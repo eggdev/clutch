@@ -41,7 +41,7 @@ function commitOf(gitDir: string, name: string) {
   return resolved.exitCode === 0 ? resolved.stdout.toString().trim() : null;
 }
 
-export async function main(args: Array<string>) {
+export async function main(args: string[]) {
   const { values } = parseArgs({
     args,
     options: {

@@ -37,7 +37,7 @@ const createDepth = 50;
  * no verdict of its own takes its parent's. The verified commit before the
  * range is green.
  */
-function judge(range: Array<Commit>, checks: Map<string, Checks>): Array<Judged> {
+function judge(range: Commit[], checks: Map<string, Checks>): Judged[] {
   let parent: Verdict = 'green';
   const judged = range.map((commit) => {
     const own = verdictOf(checks.get(commit.sha) ?? {});
@@ -57,7 +57,7 @@ function judge(range: Array<Commit>, checks: Map<string, Checks>): Array<Judged>
  * The newest green commit with no red before it. A Sprig revert answers each
  * red before it, so a green commit after the revert can move up.
  */
-function promotionTarget(judged: Array<Judged>) {
+function promotionTarget(judged: Judged[]) {
   let blocked = false;
   let target: Judged | undefined;
   for (const commit of judged) {
@@ -74,7 +74,7 @@ function promotionTarget(judged: Array<Judged>) {
   return target;
 }
 
-const git = (context: Context, ...args: Array<string>) =>
+const git = (context: Context, ...args: string[]) =>
   must(context.run, ['git', '-C', context.root, ...args]);
 
 /** The text of the clutch.yaml of `sha`, or null. */
@@ -113,7 +113,7 @@ async function pushBranch(context: Context, branch: string, sha: string) {
 }
 
 /** Creates the verified branch at the newest commit whose checks of main all passed. */
-async function createVerified(context: Context, branch: string, tip: string, names: Array<string>) {
+async function createVerified(context: Context, branch: string, tip: string, names: string[]) {
   const listed = await git(
     context,
     'rev-list',
@@ -174,7 +174,7 @@ async function ship(context: Context, target: Judged, tip: string) {
 const unanswered = (commit: Judged) => commit.verdict === 'red' && !commit.excused;
 
 /** Forgets the reruns and the bisect of commits that left the range. */
-function prune(state: State, judged: Array<Judged>) {
+function prune(state: State, judged: Judged[]) {
   const shas = new Set(judged.map((commit) => commit.sha));
   state.reruns = Object.fromEntries(
     Object.entries(state.reruns).filter(([key]) => shas.has(key.split(' ')[0] ?? '')),
@@ -238,7 +238,7 @@ async function read(context: Context) {
 async function advance(
   context: Context,
   state: State,
-  view: { tip: string; sprig: Sprig; verified: string; judged: Array<Judged> },
+  view: { tip: string; sprig: Sprig; verified: string; judged: Judged[] },
 ) {
   const { tip, sprig, judged } = view;
   prune(state, judged);

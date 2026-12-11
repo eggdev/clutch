@@ -33,8 +33,8 @@ type State = {
   refuse: number;
   blobs: Map<string, string>;
   trees: Map<string, Record<string, string>>;
-  commits: Map<string, { tree: string; parents: Array<string>; message: string }>;
-  comments: Array<Comment>;
+  commits: Map<string, { tree: string; parents: string[]; message: string }>;
+  comments: Comment[];
 };
 type Request = {
   route: string;
@@ -45,7 +45,7 @@ type Answer = { ok: boolean; out: string; err: string };
 type Route = [method: string, match: RegExp, answer: (request: Request) => Answer];
 
 /** The REST routes of repository `o/r`, with pull request 7, over `state`. */
-function routes(state: State, id: (kind: string) => string): Array<Route> {
+function routes(state: State, id: (kind: string) => string): Route[] {
   const comment = (request: Request) =>
     state.comments.find((one) => `${one.id}` === request.route.split('/').at(-1));
   return [
@@ -77,7 +77,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       /^repos\/o\/r\/git\/trees$/u,
       ({ body }) => {
         const base = state.trees.get(String(body['base_tree'])) ?? {};
-        const entries = body['tree'] as Array<{ path: string; sha: string }>;
+        const entries = body['tree'] as { path: string; sha: string }[];
         const sha = id('t');
         state.trees.set(sha, {
           ...base,
@@ -91,7 +91,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       /^repos\/o\/r\/git\/commits$/u,
       ({ body }) => {
         const sha = id('c');
-        const parents = body['parents'] as Array<string>;
+        const parents = body['parents'] as string[];
         state.commits.set(sha, {
           tree: String(body['tree']),
           parents,
@@ -159,7 +159,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
 }
 
 /** Splits the arguments of `gh api` into the method, the route, the JSON body and the fields. */
-function parseApi(args: Array<string>) {
+function parseApi(args: string[]) {
   if (args[0] !== 'api') {
     throw new Error(`The fake gh answers only gh api, not gh ${args.join(' ')}.`);
   }
@@ -193,7 +193,7 @@ function parseApi(args: Array<string>) {
  * run moved the branch first.
  */
 export function fakeGitHub() {
-  const calls: Array<Call> = [];
+  const calls: Call[] = [];
   const state: State = {
     head,
     refuse: 0,

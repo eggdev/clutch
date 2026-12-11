@@ -21,7 +21,7 @@ const valid = {
   ],
 };
 
-const problems = (capabilities: Array<unknown>) =>
+const problems = (capabilities: unknown[]) =>
   validateRegistry({ version: 1, capabilities }).errors.map((error) => [error.id, error.field]);
 
 test('a valid registry gives its entries', () => {

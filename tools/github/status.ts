@@ -128,7 +128,7 @@ async function requiredChecks(run: Run, branch: string) {
     '--jq',
     '[.[] | .parameters.required_status_checks[]?.context]',
   ]);
-  return result.ok ? (JSON.parse(result.out || '[]') as Array<string>) : [];
+  return result.ok ? (JSON.parse(result.out || '[]') as string[]) : [];
 }
 
 /** The verdict of a dry-run comment. */
@@ -204,7 +204,7 @@ export async function prStatus(run: Run, number: string) {
     reviewDecision?: string;
     mergeable: string;
     mergeStateStatus: string;
-    statusCheckRollup: Array<Rollup> | null;
+    statusCheckRollup: Rollup[] | null;
     body?: string;
   };
   const checks = (pr.statusCheckRollup ?? []).map(checkOf);

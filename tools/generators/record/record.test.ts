@@ -29,7 +29,7 @@ async function ledger(): Promise<Tree> {
 }
 
 /** Each oxlint diagnostic in the generated package, with the real config. */
-async function lint(tree: Tree): Promise<Array<string>> {
+async function lint(tree: Tree): Promise<string[]> {
   const folder = await mkdtemp(path.join(tmpdir(), 'record-'));
   try {
     for (const change of tree.listChanges()) {
@@ -67,7 +67,7 @@ test('--group names org, user or a kind and its field, and nothing else', () => 
 
 test('the CLI requires --group, so a record never syncs to the organization by default', async () => {
   const schema = JSON.parse(await readFile(path.join(import.meta.dir, 'schema.json'), 'utf-8')) as {
-    required: Array<string>;
+    required: string[];
   };
   expect(schema.required).toContain('group');
 });

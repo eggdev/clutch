@@ -185,7 +185,7 @@ export function radarChartGeometry(name: RadarChartName, options: RadarChartOpti
     );
     return { ...item, points, path: polygonPath(points) };
   });
-  let ringRadii: Array<number> = [];
+  let ringRadii: number[] = [];
   if (variant.grid !== 'none') {
     ringRadii =
       variant.customRadius === undefined

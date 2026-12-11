@@ -1,6 +1,6 @@
 type Event = {
   type?: string;
-  message?: { content?: Array<{ type?: string; name?: string; input?: Record<string, unknown> }> };
+  message?: { content?: { type?: string; name?: string; input?: Record<string, unknown> }[] };
   item?: { type?: string; command?: string; text?: string };
 };
 

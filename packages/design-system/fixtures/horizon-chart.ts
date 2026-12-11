@@ -41,7 +41,7 @@ const build = (spec: HorizonSpec, seed: number): HorizonSeriesInput => {
   const f1 = rand() * Math.PI * 2;
   const f2 = rand() * Math.PI * 2;
   const base = spec.last / (1 + spec.gap / 100);
-  const values: Array<number> = [];
+  const values: number[] = [];
   for (let i = 0; i < DAYS - 1; i++) {
     const dev =
       a1 * Math.sin((i / p1) * Math.PI * 2 + f1) +

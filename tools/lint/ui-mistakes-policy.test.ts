@@ -22,7 +22,7 @@ const rules = [
 async function lint(
   files: Record<string, string>,
   env: Record<string, string> = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'ui-rule-'));
   try {
     for (const [name, source] of Object.entries({
@@ -57,7 +57,7 @@ async function lint(
     return result.diagnostics
       .filter((item: { code: string }) => item.code.startsWith('repo-ui('))
       .map(
-        (item: { code: string; filename: string; labels: Array<{ span: { line: number } }> }) =>
+        (item: { code: string; filename: string; labels: { span: { line: number } }[] }) =>
           `${item.code.slice(8, -1)} ${item.filename}:${item.labels[0]?.span.line}`,
       )
       .toSorted();

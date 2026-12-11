@@ -42,11 +42,11 @@ export type Options = {
 };
 
 export type Result = {
-  readonly errors: Array<Finding>;
-  readonly added: Array<Located>;
-  readonly stale: Array<Stale>;
+  readonly errors: Finding[];
+  readonly added: Located[];
+  readonly stale: Stale[];
   readonly baseline: Counts;
-  readonly wrote: Array<string>;
+  readonly wrote: string[];
 };
 
 /** The design docs and the files of the system folders and packages, which a hook run checks. */
@@ -66,7 +66,7 @@ export function isDesignFile(root: string, file: string) {
  * The token problems of the web-only `*.stylex.ts` files of the design system
  * (or of `files`), which tools/design-tokens.ts reads with its StyleX shim.
  */
-function stylexFindings(root: string, files: ReadonlyArray<string>): Array<Located> {
+function stylexFindings(root: string, files: ReadonlyArray<string>): Located[] {
   if (!existsSync(path.join(root, 'tools/design-tokens.ts'))) {
     return [];
   }
@@ -76,7 +76,7 @@ function stylexFindings(root: string, files: ReadonlyArray<string>): Array<Locat
   if (run.exitCode !== 0) {
     throw new Error(`tools/design-tokens.ts --stylex-problems failed: ${run.stderr.toString()}`);
   }
-  return (JSON.parse(run.stdout.toString()) as Array<{ file: string; problem: string }>).map(
+  return (JSON.parse(run.stdout.toString()) as { file: string; problem: string }[]).map(
     ({ file, problem }) => ({
       file,
       rule: 'design-system/stylex-tokens',
@@ -136,7 +136,7 @@ function ownFindings(
   );
   const inScope = (finding: { file: string }) => !hook || metaFiles.has(finding.file);
   const stylexFiles = hook?.filter((file) => file.endsWith('.stylex.ts')) ?? [];
-  const own: Array<Located> = [
+  const own: Located[] = [
     ...(hook
       ? []
       : checkParity(root).map((finding) => ({

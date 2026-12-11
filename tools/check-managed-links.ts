@@ -16,7 +16,7 @@ import { parse } from 'yaml';
  */
 type Rule = 'managed' | 'merge' | 'seed';
 type Entry = { path: string; rule: Rule };
-export type FilesList = { files: Array<Entry>; exclude?: Array<string>; retired?: Array<string> };
+export type FilesList = { files: Entry[]; exclude?: string[]; retired?: string[] };
 
 export const capabilityDocs = 'docs/contributing/capabilities/';
 const githubBlob = 'https://github.com/eggdev/clutch/blob/main/';
@@ -38,11 +38,8 @@ export function ruleOf(list: FilesList, file: string): Rule | 'excluded' | 'none
 }
 
 /** The repo paths that a managed file names, with the line of each: Markdown link targets, and `docs/` paths in text. */
-export function referencesOf(
-  file: string,
-  content: string,
-): Array<{ line: number; target: string }> {
-  const references: Array<{ line: number; target: string }> = [];
+export function referencesOf(file: string, content: string): { line: number; target: string }[] {
+  const references: { line: number; target: string }[] = [];
   const lines = blankFences(content).split('\n');
   for (const [index, text] of lines.entries()) {
     if (file.endsWith('.md')) {
@@ -71,10 +68,10 @@ export function referencesOf(
 /** The problems in the managed files: each link that a project does not get, and each capability page linked by path. */
 export function findProblems(
   list: FilesList,
-  tracked: Array<string>,
+  tracked: string[],
   read: (file: string) => string,
-): Array<string> {
-  const problems: Array<string> = [];
+): string[] {
+  const problems: string[] = [];
   for (const file of tracked) {
     const surface = file.endsWith('.md') || textSurfaces.some((prefix) => file.startsWith(prefix));
     if (!surface || ruleOf(list, file) !== 'managed') {
@@ -95,7 +92,7 @@ export function findProblems(
   return problems;
 }
 
-export async function checkManagedLinks(root: string): Promise<Array<string>> {
+export async function checkManagedLinks(root: string): Promise<string[]> {
   const list = parse(await Bun.file(path.join(root, 'clutch.files.yaml')).text()) as FilesList;
   const listing = await Bun.$`git -C ${root} ls-files`.text();
   const tracked = listing.split('\n').filter((file) => file && existsSync(path.join(root, file)));

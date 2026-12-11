@@ -18,7 +18,7 @@ const shell = 'apps/app/app/_layout+ssg.tsx';
 async function lint(
   files: Record<string, string>,
   env: Record<string, string> = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'layout-rule-'));
   try {
     for (const [name, source] of Object.entries({
@@ -53,7 +53,7 @@ async function lint(
     return result.diagnostics
       .filter((item: { code: string }) => item.code === 'repo-layout(no-viewport-reads)')
       .map(
-        (item: { filename: string; labels: Array<{ span: { line: number } }> }) =>
+        (item: { filename: string; labels: { span: { line: number } }[] }) =>
           `${item.filename} ${item.labels[0]?.span.line}`,
       )
       .toSorted();

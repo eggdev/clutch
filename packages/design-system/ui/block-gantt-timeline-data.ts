@@ -192,7 +192,7 @@ export type GanttTick = {
 };
 
 export const ganttTicksFor = (zoom: GanttZoom): ReadonlyArray<GanttTick> => {
-  const out: Array<GanttTick> = [];
+  const out: GanttTick[] = [];
   for (let day = 0; day < GANTT_TOTAL_DAYS; day++) {
     const d = ganttDateOf(day);
     if (zoom === 'day') {

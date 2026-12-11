@@ -27,7 +27,7 @@ export function ganttArrowsSvg(options: {
   readonly stroke: string;
 }) {
   const height = Math.max(1, options.rowCount * GANTT_ROW_PX);
-  const children: Array<ReturnType<typeof path.prop>> = [];
+  const children: ReturnType<typeof path.prop>[] = [];
 
   for (const b of options.tasks) {
     const a = b.after === null ? undefined : options.byId.get(b.after);

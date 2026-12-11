@@ -104,7 +104,7 @@ const galleryGroups: ReadonlyArray<GalleryGroup> = [
 ];
 
 function groupedGalleryNames(names: ReadonlyArray<string>) {
-  const buckets = new Map<string, Array<string>>(galleryGroups.map((group) => [group.title, []]));
+  const buckets = new Map<string, string[]>(galleryGroups.map((group) => [group.title, []]));
   for (const key of names.toSorted((a, b) => a.localeCompare(b))) {
     const group = galleryGroups.find((candidate) => candidate.match(key));
     if (group) {

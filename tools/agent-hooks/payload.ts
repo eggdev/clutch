@@ -28,7 +28,7 @@ export type Hook = (payload: Payload, context: HookContext) => Outcome | Promise
 
 /** A command's exit code and its combined output. */
 export type Run = (
-  command: Array<string>,
+  command: string[],
   root: string,
   env?: Record<string, string>,
 ) => { exitCode: number; output: string };
@@ -67,10 +67,10 @@ const patchFile = /^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/gmu;
  * sends `file_path` or `notebook_path`. Codex sends the patch text in
  * `command`. A path outside the repository is dropped.
  */
-export function editedFiles(payload: Payload, root: string): Array<string> {
+export function editedFiles(payload: Payload, root: string): string[] {
   const input = payload.tool_input ?? {};
   const base = payload.cwd ?? root;
-  const named: Array<string> = [];
+  const named: string[] = [];
   for (const key of ['file_path', 'notebook_path']) {
     const value = input[key];
     if (typeof value === 'string') {

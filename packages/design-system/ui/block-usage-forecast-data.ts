@@ -60,7 +60,7 @@ export function buildRows(m: UsageMeter): ReadonlyArray<ForecastRow> {
   const start = dayOf(m.start);
   const today = m.actual.length;
   const used = m.actual.at(-1) ?? 0;
-  const rows: Array<ForecastRow> = m.actual.map((y, i) => ({
+  const rows: ForecastRow[] = m.actual.map((y, i) => ({
     date: addDays(start, i),
     day: i + 1,
     y,

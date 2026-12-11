@@ -176,11 +176,9 @@ export function validRecord(random: Random, declared: RecordDeclaration, id: str
 export type Breach = { readonly value: unknown; readonly breaks: string };
 
 /** The values that break a kind with no parts. A `?` form takes null, so null is no breach. */
-function plainBreaches(kind: string): Array<Breach> {
+function plainBreaches(kind: string): Breach[] {
   const base = kind.replace('?', '');
-  const missing: Array<Breach> = kind.endsWith('?')
-    ? []
-    : [{ value: undefined, breaks: 'is required' }];
+  const missing: Breach[] = kind.endsWith('?') ? [] : [{ value: undefined, breaks: 'is required' }];
   switch (base) {
     case 'json': {
       return [];
@@ -217,7 +215,7 @@ function plainBreaches(kind: string): Array<Breach> {
  * required value left out, and the same inside a list or a shape. `json`
  * has no limit, and a stamp is filled when it is left out.
  */
-export function breaches(random: Random, kind: InputField): Array<Breach> {
+export function breaches(random: Random, kind: InputField): Breach[] {
   if (typeof kind !== 'object') {
     const found = plainBreaches(kind);
     // A plain string that is left out is refused too, but a stamp is filled.

@@ -28,14 +28,14 @@ export type Problem = { file: string; key: string; reason: string };
 export type Entry = { name: string; file: string; data: Record<string, unknown>; body: string };
 
 export type Tree = {
-  agents: Array<Entry>;
-  automations: Array<Entry>;
-  runners: Array<Entry>;
-  scorers: Array<Entry>;
-  benchmarks: Array<Entry>;
-  workflows: Array<WorkflowEntry>;
+  agents: Entry[];
+  automations: Entry[];
+  runners: Entry[];
+  scorers: Entry[];
+  benchmarks: Entry[];
+  workflows: WorkflowEntry[];
   models?: Entry;
-  problems: Array<Problem>;
+  problems: Problem[];
 };
 
 const readme = 'README.md';
@@ -43,7 +43,7 @@ const name = new RegExp(namePattern, 'u');
 const isMap = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-async function list(dir: string): Promise<Array<Dirent>> {
+async function list(dir: string): Promise<Dirent[]> {
   try {
     const items = await readdir(dir, { withFileTypes: true });
     return items
@@ -74,7 +74,7 @@ function readEntry(
   kind: Kind,
   file: string,
   text: string,
-  problems: Array<Problem>,
+  problems: Problem[],
 ): Pick<Entry, 'data' | 'body'> {
   const empty = { data: {}, body: '' };
   const add = (key: string, reason: string) => problems.push({ file, key, reason });
@@ -96,7 +96,7 @@ function readEntry(
     add('', `Not valid YAML: ${error instanceof Error ? error.message : String(error)}`);
     return empty;
   }
-  const out: Array<{ key: string; reason: string }> = [];
+  const out: { key: string; reason: string }[] = [];
   check(kind.schema, data ?? {}, '', out);
   for (const problem of out) {
     add(problem.key, problem.reason);
@@ -114,12 +114,12 @@ function readEntry(
  * Reads a folder where each item is a folder with one fixed file, such as
  * `agents/<name>/agent.md`. A README.md beside the items is allowed.
  */
-async function readFolders(root: string, pattern: string, problems: Array<Problem>) {
+async function readFolders(root: string, pattern: string, problems: Problem[]) {
   const [folder, , fileName] = pattern.split('/');
   if (!folder || !fileName) {
     throw new Error(`Invalid factory folder pattern: ${pattern}`);
   }
-  const found: Array<{ name: string; file: string; text: string }> = [];
+  const found: { name: string; file: string; text: string }[] = [];
   for (const item of await list(path.join(root, folder))) {
     const at = `${folder}/${item.name}`;
     if (!item.isDirectory()) {
@@ -147,7 +147,7 @@ async function readFolders(root: string, pattern: string, problems: Array<Proble
   return found;
 }
 
-async function readKindFolders(root: string, kind: Kind, problems: Array<Problem>) {
+async function readKindFolders(root: string, kind: Kind, problems: Problem[]) {
   const found = await readFolders(root, kind.path, problems);
   return found.map(({ name: itemName, file, text }) => ({
     name: itemName,
@@ -156,8 +156,8 @@ async function readKindFolders(root: string, kind: Kind, problems: Array<Problem
   }));
 }
 
-async function readRunners(root: string, problems: Array<Problem>) {
-  const runners: Array<Entry> = [];
+async function readRunners(root: string, problems: Problem[]) {
+  const runners: Entry[] = [];
   for (const item of await list(path.join(root, 'runners'))) {
     const file = `runners/${item.name}`;
     const base = item.name.replace(/\.yaml$/u, '');
@@ -185,7 +185,7 @@ async function readRunners(root: string, problems: Array<Problem>) {
 
 /** Reads each file of the tree at `root` and checks it against its kind's schema. */
 export async function readTree(root: string, project = root): Promise<Tree> {
-  const problems: Array<Problem> = [];
+  const problems: Problem[] = [];
   const agents = await readKindFolders(root, agentKind, problems);
   const automations = await readKindFolders(root, automationKind, problems);
   const runners = await readRunners(root, problems);

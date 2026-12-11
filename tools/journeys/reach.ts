@@ -25,20 +25,20 @@ import { declaresAppId } from '@tools/native/build';
  * See docs/principles/proof-gates-code.md#proof-decides-the-rest.
  */
 
-export type Reach = { web: boolean; native: boolean; why: Array<string> };
+export type Reach = { web: boolean; native: boolean; why: string[] };
 
 function manifest(root: string, folder: string) {
   const file = path.join(root, folder, 'package.json');
   return existsSync(file)
     ? (JSON.parse(readFileSync(file, 'utf-8')) as {
         dependencies?: Record<string, string>;
-        nx?: { tags?: Array<string> };
+        nx?: { tags?: string[] };
       })
     : undefined;
 }
 
 /** The folders that a change to reaches native: native apps, shared runtime packages, and the features a native app uses. */
-export function nativeFolders(root: string): Array<string> {
+export function nativeFolders(root: string): string[] {
   const apps = nativeApps(root);
   const packagesDir = path.join(root, 'packages');
   const packages = existsSync(packagesDir)
@@ -84,7 +84,7 @@ export function outputsOf(root: string, reach: Reach): Outputs {
 }
 
 /** The changed files, from `clutch risk`. */
-async function changesOf(root: string, base: string, head: string): Promise<Array<string>> {
+async function changesOf(root: string, base: string, head: string): Promise<string[]> {
   const proc = Bun.spawn(
     [process.execPath, 'tools/clutch.ts', 'risk', '--base', base, '--head', head, '--json'],
     { cwd: root, stdout: 'pipe', stderr: 'inherit' },
@@ -93,14 +93,14 @@ async function changesOf(root: string, base: string, head: string): Promise<Arra
   if (code !== 0) {
     throw new Error(`clutch risk failed (exit ${code}). Read its output above.`);
   }
-  return (JSON.parse(out) as { files: Array<{ path: string }> }).files.map((file) => file.path);
+  return (JSON.parse(out) as { files: { path: string }[] }).files.map((file) => file.path);
 }
 
 /**
  * The lines that say what a change reaches. No CI job runs a native journey
  * yet, so a native reach names the platforms that a later job would run.
  */
-export function summaryOf(reach: Reach, outputs: Outputs, hasApp: boolean): Array<string> {
+export function summaryOf(reach: Reach, outputs: Outputs, hasApp: boolean): string[] {
   const lines = ['Web: reached. Every PR runs the web journeys.'];
   if (!reach.native) {
     return [
@@ -124,7 +124,7 @@ export function summaryOf(reach: Reach, outputs: Outputs, hasApp: boolean): Arra
  * push to the default branch. It prints the reach, and writes `native=true`
  * to `GITHUB_OUTPUT` when the change reaches native and a native app exists.
  */
-async function main(args: Array<string>, root = process.cwd()) {
+async function main(args: string[], root = process.cwd()) {
   const { values } = parseArgs({
     args,
     options: {

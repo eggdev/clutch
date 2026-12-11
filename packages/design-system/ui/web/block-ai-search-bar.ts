@@ -30,7 +30,7 @@ import { Clock, Search, Sparkles, X } from 'lucide';
 
 type H = Html.H<typeof Message.Type>;
 type View = ReturnType<typeof searchView>;
-type Body = Array<Ui.Content<typeof Message.Type, never> | string>;
+type Body = (Ui.Content<typeof Message.Type, never> | string)[];
 
 const optionId = (i: number) => `search-option-${i}`;
 const MARK = `color-mix(in oklab, ${toneColors.amber.solid} 20%, transparent)`;

@@ -13,7 +13,7 @@ async function capabilities() {
   return registry.capabilities ?? [];
 }
 
-async function doctor(...args: Array<string>) {
+async function doctor(...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'doctor', ...args], {
     stdout: 'pipe',
     stderr: 'pipe',

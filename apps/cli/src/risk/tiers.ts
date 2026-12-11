@@ -15,15 +15,15 @@ export type Tier = (typeof tiers)[number];
  */
 type Rule = {
   tier: Tier;
-  paths: Array<string>;
-  except: Array<string>;
+  paths: string[];
+  except: string[];
   guardrails?: string;
-  lines?: Array<string>;
+  lines?: string[];
   /** The journeys that prove these paths. When each exists, the rule holds nothing. */
-  journeys?: Array<string>;
+  journeys?: string[];
 };
 
-export type RiskConfig = { unmatched: Tier; rules: Array<Rule> };
+export type RiskConfig = { unmatched: Tier; rules: Rule[] };
 
 /** The tier of one changed file, and the pattern that gave it. No pattern means `unmatched`. */
 export type FileTier = { path: string; tier: Tier; pattern?: string };
@@ -71,7 +71,7 @@ const Input = Schema.Struct({
 /** Checks parsed `.clutch/risk.yaml` data. Returns the typed config only when there is no error. */
 export function validateRiskConfig(data: unknown): {
   config?: RiskConfig;
-  errors: Array<RiskError>;
+  errors: RiskError[];
 } {
   const decoded = Schema.decodeUnknownResult(Input, { errors: 'all', onExcessProperty: 'error' })(
     data,
@@ -98,9 +98,9 @@ const higher = (a: Tier, b: Tier) => (rank(a) >= rank(b) ? a : b);
  */
 export function classify(
   config: RiskConfig,
-  files: Array<string>,
-  changed = new Map<string, Array<string>>(),
-): Array<FileTier> {
+  files: string[],
+  changed = new Map<string, string[]>(),
+): FileTier[] {
   const globs = config.rules.flatMap((rule) => {
     const except = rule.except.map((pattern) => new Bun.Glob(pattern));
     const lines = rule.lines?.map((source) => new RegExp(source, 'iu'));
@@ -112,7 +112,7 @@ export function classify(
       lines,
     }));
   });
-  const linesMatch = (file: string, lines: Array<RegExp> | undefined) => {
+  const linesMatch = (file: string, lines: RegExp[] | undefined) => {
     const diff = changed.get(file);
     return !lines || !diff || diff.some((line) => lines.some((regex) => regex.test(line)));
   };
@@ -140,7 +140,7 @@ export function needsLines(config: RiskConfig, file: string) {
 }
 
 /** The tier of a change: the highest tier of its files. A change with no file is `low`. */
-export function changeTier(files: Array<FileTier>) {
+export function changeTier(files: FileTier[]) {
   let tier: Tier = 'low';
   for (const file of files) {
     tier = higher(tier, file.tier);
@@ -149,8 +149,8 @@ export function changeTier(files: Array<FileTier>) {
 }
 
 /** The rules that still hold their paths: a rule with `journeys` stops when each one exists. */
-export function heldRules<T extends { journeys?: Array<string> }>(
-  rules: Array<T>,
+export function heldRules<T extends { journeys?: string[] }>(
+  rules: T[],
   present: ReadonlySet<string>,
 ) {
   return rules.filter((rule) => !rule.journeys?.every((name) => present.has(name)));

@@ -12,7 +12,7 @@ const mkRun = (id: number, event: string, status: string, s: string) => ({
   status,
   created_at: t(s),
 });
-const mkJob = (id: number, labels: Array<string>, s: string) => ({
+const mkJob = (id: number, labels: string[], s: string) => ({
   id,
   status: 'queued',
   labels,
@@ -39,8 +39,8 @@ const baseConfig: RunnersConfig = {
 };
 
 test('shared pool caps slots across repos, prioritizes push over PR, passes JIT on stdin & token in env', async () => {
-  const launched: Array<{ args: Array<string>; stdin: string; env: Record<string, string> }> = [];
-  const releases: Array<() => void> = [];
+  const launched: { args: string[]; stdin: string; env: Record<string, string> }[] = [];
+  const releases: (() => void)[] = [];
   const completedRuns = new Set<number>();
   let etagVersion = 0;
   let time = 1_000_000;

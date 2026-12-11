@@ -61,7 +61,7 @@ export type NumberInputOptions<M> = SurfacePartOptions & {
 };
 export type TagInputOptions<M> = PasswordInputOptions & {
   readonly value?: ReadonlyArray<string>;
-  readonly onChange?: (tags: Array<string>) => M | undefined;
+  readonly onChange?: (tags: string[]) => M | undefined;
   readonly placeholder?: string;
   readonly maxTags?: number;
   readonly disabled?: boolean;

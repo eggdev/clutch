@@ -156,7 +156,7 @@ function captionParts(
           }),
         }
       : { kind: 'text', name: 'month', text: f.formatMonthDropdown(month, lib) };
-  const years: Array<DropdownOption> = [];
+  const years: DropdownOption[] = [];
   if (navStart && navEnd) {
     for (let year = navStart.getFullYear(); year <= navEnd.getFullYear(); year++) {
       years.push({

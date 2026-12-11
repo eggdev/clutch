@@ -14,9 +14,8 @@ const styles = /\.css$/u;
  */
 function designFiles(files: ReadonlyArray<string>, root: string) {
   const index = path.join(root, '.clutch/design-system.json');
-  const packageRoots: Array<string> = existsSync(index)
-    ? ((JSON.parse(readFileSync(index, 'utf-8')) as { packageRoots?: Array<string> })
-        .packageRoots ?? [])
+  const packageRoots: string[] = existsSync(index)
+    ? ((JSON.parse(readFileSync(index, 'utf-8')) as { packageRoots?: string[] }).packageRoots ?? [])
     : [];
   return files.filter(
     (file) =>
@@ -38,7 +37,7 @@ export function afterEdit(payload: Payload, root: string, runner: Run = run): Ou
   const files = editedFiles(payload, root).filter(
     (file) => !file.split('/').includes('node_modules') && existsSync(path.join(root, file)),
   );
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const design = designFiles(files, root);
   if (design.length) {
     const result = runner(['bun', 'tools/check-design-system.ts', '--hook', ...design], root);

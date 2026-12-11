@@ -25,12 +25,12 @@ const isCounts = (value: unknown): value is Record<string, number> =>
   Object.values(value).every((count) => Number.isInteger(count) && (count as number) > 0);
 
 /** The problems in parsed `.clutch/ratchets.json` data, each with its ratchet name. */
-export function validateRatchets(data: unknown): Array<string> {
+export function validateRatchets(data: unknown): string[] {
   const value = data as Partial<Ratchets> | null;
   if (value?.schemaVersion !== 1 || typeof value.ratchets !== 'object' || !value.ratchets) {
     return ['Expected { "schemaVersion": 1, "ratchets": { ... } }.'];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   for (const [name, ratchet] of Object.entries(value.ratchets)) {
     if (!/^[a-z][a-z0-9-]*$/u.test(name)) {
       problems.push(`${name}: a name is lowercase words joined by hyphens.`);

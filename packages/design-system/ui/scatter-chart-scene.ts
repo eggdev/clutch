@@ -76,7 +76,7 @@ function formatX(date: Date, mode: 'shortDate' | 'month'): string {
 }
 
 function collectValues(props: ScatterProps): ReadonlyArray<number> {
-  const allValues: Array<number> = [];
+  const allValues: number[] = [];
   for (const row of props.data) {
     for (const s of props.series) {
       const v = row.values[s.key];
@@ -94,7 +94,7 @@ function buildXTicks(
   xScale: (t: number) => number,
 ): ReadonlyArray<ScatterXTick> {
   const tickCount = Math.min(uniqueTimes.length, xLabelFormat === 'month' ? 6 : 5);
-  const ticks: Array<ScatterXTick> = [];
+  const ticks: ScatterXTick[] = [];
   for (let i = 0; i < tickCount; i++) {
     const idx = tickCount === 1 ? 0 : Math.round((i / (tickCount - 1)) * (uniqueTimes.length - 1));
     const t = uniqueTimes[idx];
@@ -114,7 +114,7 @@ function buildPoints(
   xScale: (t: number) => number,
   yScale: (v: number) => number,
 ): ReadonlyArray<ScatterPointScene> {
-  const points: Array<ScatterPointScene> = [];
+  const points: ScatterPointScene[] = [];
   let pointIndex = 0;
   for (let sIdx = 0; sIdx < props.series.length; sIdx++) {
     const series = props.series[sIdx];

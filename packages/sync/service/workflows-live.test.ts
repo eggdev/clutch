@@ -85,7 +85,7 @@ test('isolates workflow instances across organizations and streams live updates 
     { records: [approvalStateRecord], commands: [] },
     { stamps: testStamps() },
   );
-  const seenStates: Array<string | undefined> = [];
+  const seenStates: (string | undefined)[] = [];
 
   const idsAfter = await Effect.runPromise(
     Effect.scoped(

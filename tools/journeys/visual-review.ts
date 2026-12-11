@@ -20,7 +20,7 @@ import path from 'node:path';
  * may write PR comments, so a PR cannot change the code that judges it. So the
  * file imports nothing from the repository and runs with no install.
  */
-export type Run = (command: Array<string>) => Promise<{ ok: boolean; out: string; err: string }>;
+export type Run = (command: string[]) => Promise<{ ok: boolean; out: string; err: string }>;
 
 const spawnRun: Run = async (command) => {
   const proc = Bun.spawn(command, { stdout: 'pipe', stderr: 'pipe' });
@@ -32,7 +32,7 @@ const spawnRun: Run = async (command) => {
   return { ok: code === 0, out, err };
 };
 
-async function must(run: Run, command: Array<string>) {
+async function must(run: Run, command: string[]) {
   const result = await run(command);
   if (!result.ok) {
     throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
@@ -60,7 +60,7 @@ export type Result = { readonly pairs: ReadonlyArray<Verdict>; readonly summary:
 const statuses: Record<string, Change['status']> = { A: 'added', M: 'changed', D: 'removed' };
 
 /** The baseline changes in `git diff --name-status --no-renames` output. */
-export function parseChanges(diff: string): Array<Change> {
+export function parseChanges(diff: string): Change[] {
   return diff
     .split('\n')
     .map((line) => line.split('\t'))
@@ -203,7 +203,7 @@ export function comment(
   ].join('\n');
 }
 
-async function git(args: Array<string>) {
+async function git(args: string[]) {
   const proc = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const [out, code] = await Promise.all([new Response(proc.stdout).arrayBuffer(), proc.exited]);
   if (code !== 0) {
@@ -274,9 +274,7 @@ async function prepare(run: Run, out: string, env = process.env) {
 
 /** Posts or edits the one visual-review comment, and returns the failures. */
 export async function report(run: Run, out: string, env = process.env) {
-  const changes = JSON.parse(
-    await readFile(path.join(out, 'changes.json'), 'utf-8'),
-  ) as Array<Change>;
+  const changes = JSON.parse(await readFile(path.join(out, 'changes.json'), 'utf-8')) as Change[];
   const result = env['RESULT'] ? (JSON.parse(env['RESULT']) as Result) : null;
   const repo = env['REPO'] ?? '';
   const body = comment(changes, result, {

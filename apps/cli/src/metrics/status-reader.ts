@@ -6,12 +6,12 @@ type ApiCheckRun = {
   conclusion: string | null;
   completed_at: string | null;
 };
-type List = <T>(route: string, key?: string) => Promise<Array<T>>;
+type List = <T>(route: string, key?: string) => Promise<T[]>;
 type Limit = <T>(task: () => Promise<T>) => Promise<T>;
 
 /** Local CI publishes commit statuses, including pending and final transitions. */
 export function statusReader(repo: string, list: List, limit: Limit) {
-  async function checkRuns(sha: string, filter: 'latest' | 'all'): Promise<Array<ApiCheckRun>> {
+  async function checkRuns(sha: string, filter: 'latest' | 'all'): Promise<ApiCheckRun[]> {
     const statuses = await list<{ context: string; state: string; created_at: string; id: number }>(
       `repos/${repo}/commits/${sha}/statuses`,
     );
@@ -38,7 +38,7 @@ export function statusReader(repo: string, list: List, limit: Limit) {
   }
 
   /** Each pending-to-final CI status pair on the merged PR heads. */
-  async function ciRuns(shas: Array<string>): Promise<Array<WorkflowRun>> {
+  async function ciRuns(shas: string[]): Promise<WorkflowRun[]> {
     const groups = await Promise.all(
       [...new Set(shas)].map((sha) =>
         limit(async () => {
@@ -49,7 +49,7 @@ export function statusReader(repo: string, list: List, limit: Limit) {
             id: number;
           }>(`repos/${repo}/commits/${sha}/statuses`);
           const pending = new Map<string, string>();
-          const runs: Array<WorkflowRun> = [];
+          const runs: WorkflowRun[] = [];
           for (const status of statuses.toSorted((a, b) => a.id - b.id)) {
             if (status.context === 'agent-review') {
               continue;

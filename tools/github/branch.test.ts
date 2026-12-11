@@ -8,11 +8,7 @@ import { fake } from '@tools/github/fake-run';
 import type { Result } from '@tools/github/stack';
 
 /** A checkout with this clutch.yaml and these issue files, removed after `body`. */
-async function checkout(
-  yaml: string,
-  issues: Array<string>,
-  body: (root: string) => Promise<void>,
-) {
+async function checkout(yaml: string, issues: string[], body: (root: string) => Promise<void>) {
   const root = await mkdtemp(path.join(tmpdir(), 'branch-done-'));
   try {
     await writeFile(path.join(root, 'clutch.yaml'), yaml);
@@ -26,7 +22,7 @@ async function checkout(
   }
 }
 
-const tracked = (...ids: Array<string>): [string, Partial<Result>] => [
+const tracked = (...ids: string[]): [string, Partial<Result>] => [
   'bun tools/clutch.ts issues --json',
   {
     out: JSON.stringify({

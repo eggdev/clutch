@@ -29,7 +29,7 @@ test('each edit of the notes removal finds its text in this tree, or the example
   expect(primitivesEdit?.next).toContain('design-system');
 });
 
-function git(cwd: string, ...args: Array<string>) {
+function git(cwd: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd });
   if (run.exitCode !== 0) {
     throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);

@@ -14,7 +14,7 @@ type Plugin = {
 const insteadAndWhy = /\b(?:Use|Pass|Name|Read)\b[^.]*, (?:so|because) [^.]+\./u;
 
 test('each design rule message says what to use instead and why, in one sentence', () => {
-  const plugins: Array<Plugin> = [classes, components, layout, ui];
+  const plugins: Plugin[] = [classes, components, layout, ui];
   const messages = plugins.flatMap((plugin) =>
     Object.entries(plugin.rules).flatMap(([rule, { meta }]) =>
       Object.entries(meta.messages).map(([id, text]) => ({

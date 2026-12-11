@@ -70,7 +70,7 @@ test('a drill revert is merged but counts apart from the reverts, on the PRs and
     }),
     [`repos/${repo}/commits`]: [
       { sha: 'm3', parents: [{ sha: 'm2' }], commit: { message: 'Revert "feat: x"' } },
-      ...(routes[`repos/${repo}/commits`] as Array<object>),
+      ...(routes[`repos/${repo}/commits`] as object[]),
     ],
     [`repos/${repo}/commits/m3/statuses`]: [
       { id: 1, context: 'validate', state: 'success', created_at: '2026-10-10T03:30:00Z' },
@@ -108,7 +108,7 @@ test('another repository has no issues count, and an unreadable section names it
 
 /** The comments with the grading bot's reply on a calibration issue. */
 const withGrader = [
-  ...(routes[`repos/${repo}/issues/comments`] as Array<object>),
+  ...(routes[`repos/${repo}/issues/comments`] as object[]),
   {
     body: "Graded on the owner's instruction: 👍 on 0 verdicts, 👎 on 1.\n\n<!-- grader:release-app[bot] -->",
     created_at: '2026-10-10T02:00:00Z',
@@ -162,7 +162,7 @@ test('only the bot that posted the grading reply grades, not any other bot', asy
 
 test("a grader marker in a person's comment names no grader", async () => {
   const forged = [
-    ...(routes[`repos/${repo}/issues/comments`] as Array<object>),
+    ...(routes[`repos/${repo}/issues/comments`] as object[]),
     {
       body: "Graded on the owner's instruction: 👍 on 1 verdicts, 👎 on 0.\n\n<!-- grader:other-app[bot] -->",
       created_at: '2026-10-10T02:00:00Z',

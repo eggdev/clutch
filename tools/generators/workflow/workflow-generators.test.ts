@@ -24,7 +24,7 @@ const miseDafny = [
   'github:Z3Prover/z3@4.14.1',
   '--',
 ];
-function hasDafny(prefix: Array<string>) {
+function hasDafny(prefix: string[]) {
   const executable = prefix[0] ?? 'dafny';
   return (
     Bun.which(executable) !== null &&
@@ -40,7 +40,7 @@ function findDafny() {
 }
 const dafnyPrefix = findDafny();
 
-const scratchDirs: Array<string> = [];
+const scratchDirs: string[] = [];
 
 function makeScratch() {
   const dir = mkdtempSync(path.join(tmpdir(), 'clutch-wf-gen-'));

@@ -5,9 +5,9 @@ import * as Order from 'effect/Order';
 export function sorted<A>(
   values: Iterable<A>,
   compare: (left: NoInfer<A>, right: NoInfer<A>) => number,
-): Array<A>;
-export function sorted(values: Iterable<string>): Array<string>;
-export function sorted<A>(values: Iterable<A>, compare?: (left: A, right: A) => number): Array<A> {
+): A[];
+export function sorted(values: Iterable<string>): string[];
+export function sorted<A>(values: Iterable<A>, compare?: (left: A, right: A) => number): A[] {
   const order = Order.make<A>((left, right) => {
     if (!compare) {
       if (left < right) {

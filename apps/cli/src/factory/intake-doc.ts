@@ -41,7 +41,7 @@ export function readIntakeSection(text: string): Partial<Intake> | null {
     return null;
   }
   const found: Partial<Intake> = {};
-  for (const [key, label] of Object.entries(lines) as Array<[Key, string]>) {
+  for (const [key, label] of Object.entries(lines) as [Key, string][]) {
     const line = section.find((item) => item.startsWith(`- ${label}:`));
     if (line === undefined) {
       continue;
@@ -57,9 +57,9 @@ export function readIntakeSection(text: string): Partial<Intake> | null {
   return found;
 }
 
-const show = (list: Array<string>) =>
+const show = (list: string[]) =>
   list.length === 0 ? 'none' : list.map((item) => `\`${item}\``).join(', ');
-const same = (a: Array<string>, b: Array<string>) =>
+const same = (a: string[], b: string[]) =>
   a.length === b.length && a.every((item) => b.includes(item));
 
 async function readText(file: string) {
@@ -78,7 +78,7 @@ export async function checkIntakeDoc(project: string, config: ClutchConfig | und
   const set = config?.factory?.intake !== undefined;
   const text = await readText(path.join(project, trackerReadme));
   const section = text === null ? null : readIntakeSection(text);
-  const problems: Array<Problem> = [];
+  const problems: Problem[] = [];
   const add = (key: string, reason: string) => problems.push({ file: trackerReadme, key, reason });
   if (!section) {
     if (set) {
@@ -90,7 +90,7 @@ export async function checkIntakeDoc(project: string, config: ClutchConfig | und
     return problems;
   }
   const intake = intakeOf(config);
-  for (const [key, label] of Object.entries(lines) as Array<[Key, string]>) {
+  for (const [key, label] of Object.entries(lines) as [Key, string][]) {
     const named = section[key];
     if (named === undefined) {
       add(key, `The "${heading}" section has no "- ${label}:" line.`);

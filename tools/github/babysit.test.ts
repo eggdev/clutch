@@ -215,7 +215,7 @@ test('only a pushed fix or a no-change resolves a thread', () => {
 });
 
 test('after the approval a cheap fix waits, and a must-fix still pushes', () => {
-  const answers: Array<Answer> = [
+  const answers: Answer[] = [
     { kind: 'thread', ref: 'T1', decision: 'cheap-fix', reason: '', reply: '' },
     { kind: 'thread', ref: 'T2', decision: 'must-fix', reason: '', reply: '' },
   ];
@@ -283,7 +283,7 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
     }),
     now,
   );
-  const answers: Array<Answer> = [
+  const answers: Answer[] = [
     { kind: 'thread', ref: 'T1', decision: 'must-fix', reason: 'real', reply: 'Renamed.' },
     {
       kind: 'thread',

@@ -155,7 +155,7 @@ export function addDependencies(
  * platform tag or a client framework dependency, the rule of `isClientApp` in
  * `tools/apps.ts`.
  */
-export function clientAppDirectories(tree: Tree): Array<string> {
+export function clientAppDirectories(tree: Tree): string[] {
   return tree
     .children('apps')
     .filter((app) => {

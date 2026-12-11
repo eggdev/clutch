@@ -30,7 +30,7 @@ test('pr open on a ticket branch links the PR to the ticket, stacks it, and comm
     await writeFile(body, 'Fixes the total.\n');
     const top = 'clutch/cl-1000-fix-the-total-2';
     const ticket = { id: 'CL-1000', acceptance: ['The total is right.'] };
-    const answers: Array<[string, Partial<Result>]> = [
+    const answers: [string, Partial<Result>][] = [
       ['gh repo view', { out: 'main\n' }],
       ['git branch --show-current', { out: `${top}\n` }],
       ['bun tools/clutch.ts tickets show CL-1000', { out: JSON.stringify({ ticket }) }],
@@ -47,7 +47,7 @@ test('pr open on a ticket branch links the PR to the ticket, stacks it, and comm
         },
       ],
     ];
-    const calls: Array<string> = [];
+    const calls: string[] = [];
     const run: Run = (command) => {
       const line = command.join(' ');
       calls.push(line);

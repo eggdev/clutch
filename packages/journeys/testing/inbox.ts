@@ -82,7 +82,7 @@ export function appInboxLink(value: string, appURL: string): string {
 
 /** Deletes messages for the run, including after a failed browser step. */
 export function cleanInbox(to: string) {
-  const command = JSON.parse(process.env['JOURNEY_INBOX'] ?? '[]') as Array<string>;
+  const command = JSON.parse(process.env['JOURNEY_INBOX'] ?? '[]') as string[];
   const [program, ...args] = command;
   if (!program) {
     throw new Error('No inbox command. Set journeys.inbox in clutch.yaml.');

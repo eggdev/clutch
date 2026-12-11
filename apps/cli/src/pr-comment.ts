@@ -3,7 +3,7 @@ import type { Gh } from '@/doctor/remote';
 type ApiComment = { id: number; html_url: string; body?: string };
 
 async function issueComments(gh: Gh, repo: string, pr: number) {
-  const comments: Array<ApiComment> = [];
+  const comments: ApiComment[] = [];
   for (let page = 1; page <= 100; page += 1) {
     const result = await gh([
       'api',
@@ -12,7 +12,7 @@ async function issueComments(gh: Gh, repo: string, pr: number) {
     if (!result.ok) {
       throw new Error(`gh api: could not list the comments of #${pr}. ${result.err.trim()}`);
     }
-    const found = JSON.parse(result.out) as Array<ApiComment>;
+    const found = JSON.parse(result.out) as ApiComment[];
     comments.push(...found);
     if (found.length < 100) {
       break;

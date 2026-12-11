@@ -10,7 +10,7 @@ import type { Result } from '@tools/github/stack';
 let root = '';
 const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
 
-const answers = (yaml: string): Array<[string, Partial<Result>]> => [
+const answers = (yaml: string): [string, Partial<Result>][] => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
   [`git -C ${root} show`, { out: yaml }],
@@ -70,7 +70,7 @@ test('revision check reads JSON { revision } from /health and polls during rollo
 
 test('deploy.verify runs with DEPLOY_URL and DEPLOY_SHA, retries once, and gates journeys', async () => {
   const yaml = `${configured}  verify: [bun, scripts/smoke.ts]\n`;
-  const envs: Array<Record<string, string> | undefined> = [];
+  const envs: (Record<string, string> | undefined)[] = [];
   const base = fake([...answers(yaml), ['bun scripts/smoke.ts', [{ ok: false }, { ok: true }]]]);
   const run: Parameters<typeof deploy>[1] = (command, options) => {
     if (command[0] === 'bun' && command[1] === 'scripts/smoke.ts') {
@@ -78,7 +78,7 @@ test('deploy.verify runs with DEPLOY_URL and DEPLOY_SHA, retries once, and gates
     }
     return base.run(command, options);
   };
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   expect(await deploy(root, run, 'abc1234', (l) => lines.push(l))).toBe(0);
   expect(lines).toContain('Production verify flake: it failed once and passed on the rerun.');
   expect(envs).toEqual([
@@ -97,7 +97,7 @@ test('deploy.verify runs with DEPLOY_URL and DEPLOY_SHA, retries once, and gates
 });
 
 test('standalone verify requires deploy.revision and proves production without deploy.command', async () => {
-  const noRevLines: Array<string> = [];
+  const noRevLines: string[] = [];
   const noRev = fake(answers(`${configured}  verify: [bun, scripts/smoke.ts]\n`));
   expect(await verify(root, noRev.run, 'abc1234', (l) => noRevLines.push(l))).toBe(1);
   expect(noRevLines.at(-1)).toContain('verify needs `deploy.revision`');

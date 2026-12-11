@@ -22,7 +22,7 @@ export const runRecordPath = (root: string) => path.join(root, '.data/dev-run.js
 type OwnedProcess = { readonly started: string; readonly command: string };
 
 type RunRecord = {
-  readonly routes?: { file: string; entries: Array<Route> };
+  readonly routes?: { file: string; entries: Route[] };
   readonly pid: number;
   readonly children: ReadonlyArray<number>;
   readonly identities?: Record<string, string>;
@@ -58,9 +58,9 @@ export function saveRunRecord(root: string, record: RunRecord) {
 }
 
 /** Retained records live in the common Git directory, outside disposable worktrees. */
-export function sweepRuns(root: string): Array<string> {
+export function sweepRuns(root: string): string[] {
   const directory = registry(root);
-  const removed: Array<string> = [];
+  const removed: string[] = [];
   for (const name of existsSync(directory) ? readdirSync(directory) : []) {
     if (!name.endsWith('.json')) {
       continue;
@@ -77,7 +77,7 @@ export function sweepRuns(root: string): Array<string> {
       // Use portless's directory lock; contention keeps the receipt for a later sweep.
       mkdirSync(lock);
       try {
-        const routes = JSON.parse(readFileSync(routesFile, 'utf-8')) as Array<Route>;
+        const routes = JSON.parse(readFileSync(routesFile, 'utf-8')) as Route[];
         const kept = routes.filter(
           (route) =>
             !entries.some(
@@ -157,13 +157,9 @@ function matches(pid: number, saved: OwnedProcess) {
   );
 }
 
-function ownedRoutes(
-  pids: Array<number>,
-  previous: RunRecord['routes'],
-  stateDir = portlessStateDir(),
-) {
+function ownedRoutes(pids: number[], previous: RunRecord['routes'], stateDir = portlessStateDir()) {
   const file = path.join(stateDir, 'routes.json');
-  const routes: Array<Route> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
+  const routes: Route[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
   return {
     file,
     entries: [
@@ -274,7 +270,7 @@ export async function stopOwnedChild(child: Bun.Subprocess, timeoutMs = 10_000) 
 }
 
 /** Sends SIGKILL to any remaining owned servers and waits briefly for them to exit. */
-async function killSurvivors(servers: () => Array<number>, timeoutMs: number) {
+async function killSurvivors(servers: () => number[], timeoutMs: number) {
   const survivors = servers();
   if (survivors.length === 0) {
     return;

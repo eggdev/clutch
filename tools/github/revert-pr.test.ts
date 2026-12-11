@@ -29,7 +29,7 @@ test('a revert labels the PR, says why, and opens the revert PR in the session, 
     ['git show-ref', { ok: false }],
     opened,
   ]);
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const url = await startRevert(gh.run, {
     repo: 'acme/shop',
     pr: '42',

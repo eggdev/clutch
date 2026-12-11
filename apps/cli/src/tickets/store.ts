@@ -40,16 +40,16 @@ export type Ticket = {
   now: string | null;
   expected: string | null;
   location: string | null;
-  acceptance: Array<string>;
+  acceptance: string[];
   major: boolean | null;
-  route: Array<PhaseName>;
+  route: PhaseName[];
   routeReason: string | null;
   hold: boolean;
   /** Why the ticket is held, such as the phase that the route needs and Clutch cannot run yet. */
   holdReason: string | null;
   body: string;
-  dependsOn: Array<string>;
-  links: Array<{ kind: (typeof linkKinds)[number]; value: string }>;
+  dependsOn: string[];
+  links: { kind: (typeof linkKinds)[number]; value: string }[];
   createdAt: string;
 };
 
@@ -258,7 +258,7 @@ export class TicketStore implements Disposable {
 
   private insertEvent(actor: string, { type, action, data, updatedFrom }: Change) {
     const row = this.db
-      .query<EventRow, Array<string>>(
+      .query<EventRow, string[]>(
         `INSERT INTO events (ticket, delivery_id, created_at, actor, type, action, data, updated_from)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
       )
@@ -326,9 +326,9 @@ export class TicketStore implements Disposable {
     } = row as TicketRow & { number: number };
     return {
       ...rest,
-      acceptance: JSON.parse(acceptance) as Array<string>,
+      acceptance: JSON.parse(acceptance) as string[],
       major: major === null ? null : major === 1,
-      route: JSON.parse(route) as Array<PhaseName>,
+      route: JSON.parse(route) as PhaseName[],
       routeReason: route_reason,
       hold: hold === 1,
       holdReason: hold_reason,
@@ -348,7 +348,7 @@ export class TicketStore implements Disposable {
   }
 
   /** The ids of every ticket, oldest first. */
-  ids(): Array<string> {
+  ids(): string[] {
     return this.db
       .query<{ id: string }, []>('SELECT id FROM tickets ORDER BY number')
       .all()
@@ -356,7 +356,7 @@ export class TicketStore implements Disposable {
   }
 
   /** The phase rows of a ticket, in route order. */
-  phases(id: string): Array<Phase> {
+  phases(id: string): Phase[] {
     return this.db
       .query<PhaseRow, [string]>('SELECT * FROM phases WHERE ticket = ?')
       .all(id)
@@ -372,7 +372,7 @@ export class TicketStore implements Disposable {
     return row;
   }
 
-  events(filter: { ticket?: string; since?: number } = {}): Array<Event> {
+  events(filter: { ticket?: string; since?: number } = {}): Event[] {
     return this.db
       .query<EventRow, [string | null, string | null, number]>(
         'SELECT * FROM events WHERE (? IS NULL OR ticket = ?) AND number > ? ORDER BY number',

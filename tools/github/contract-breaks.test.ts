@@ -7,7 +7,7 @@ import type { Result } from '@tools/github/stack';
 const contract = 'gh api repos/eggdev/clutch/contents/contract.json';
 
 /** The changed files that `contractBreaks` reads, as `changedFiles` gives them. */
-const changed = (...names: Array<string>) => names.map((filename) => ({ filename, patch: '' }));
+const changed = (...names: string[]) => names.map((filename) => ({ filename, patch: '' }));
 
 /** A snapshot of the head that names `breaks`. */
 const snapshot = (breaks: unknown): [string, Partial<Result>] => [
@@ -15,7 +15,7 @@ const snapshot = (breaks: unknown): [string, Partial<Result>] => [
   { out: JSON.stringify({ breaks }) },
 ];
 
-const breaksOf = (gh: ReturnType<typeof fake>, ...names: Array<string>) =>
+const breaksOf = (gh: ReturnType<typeof fake>, ...names: string[]) =>
   contractBreaks(gh.run, 'eggdev/clutch', changed(...names), head);
 
 test('contractBreaks gives each name the snapshot of the head names under breaks', async () => {

@@ -93,7 +93,7 @@ export class StyleError extends Error {
 /** One value of a property, with the native state it applies in and how many applying branches lead to it. */
 type Branch = { readonly state: State; readonly depth: number; readonly value: unknown };
 
-function branches(where: string, value: unknown, state: State = 'rest', depth = 0): Array<Branch> {
+function branches(where: string, value: unknown, state: State = 'rest', depth = 0): Branch[] {
   if (!Predicate.isObject(value) || Array.isArray(value)) {
     return [{ state, depth, value }];
   }

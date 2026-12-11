@@ -41,7 +41,7 @@ const isMatch = (item: unknown) =>
     (Array.isArray(item['value']) && item['value'].length > 0 && item['value'].every(isLiteral)));
 
 /** The problems with the `limits` of one meta. */
-function limitProblems(limits: unknown): Array<string> {
+function limitProblems(limits: unknown): string[] {
   if (limits === undefined) {
     return [];
   }
@@ -74,7 +74,7 @@ function limitProblems(limits: unknown): Array<string> {
 }
 
 /** The problems with the shape of one meta, as sentences. */
-export function metaShapeProblems(meta: unknown, components: ReadonlySet<string>): Array<string> {
+export function metaShapeProblems(meta: unknown, components: ReadonlySet<string>): string[] {
   if (!isRecord(meta)) {
     return ['is not an object.'];
   }
@@ -116,8 +116,8 @@ export function metaShapeProblems(meta: unknown, components: ReadonlySet<string>
  * the shape fails outright, as does a `.meta.ts` file next to no module.
  */
 export function metaFindings(root: string, modules: ReadonlyArray<SystemModule>) {
-  const baselined: Array<Located> = [];
-  const errors: Array<Finding> = [];
+  const baselined: Located[] = [];
+  const errors: Finding[] = [];
   const fix = `Give it the \`ComponentMeta\` shape of \`${metaType}\`, with literal values only.`;
   for (const module of modules) {
     const components = new Set(
@@ -181,8 +181,8 @@ export function metaFindings(root: string, modules: ReadonlyArray<SystemModule>)
 }
 
 /** The design docs: DESIGN.md and every page under docs/design/. */
-export function designDocs(root: string): Array<string> {
-  const walk = (dir: string): Array<string> =>
+export function designDocs(root: string): string[] {
+  const walk = (dir: string): string[] =>
     existsSync(path.join(root, dir))
       ? readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
           const file = `${dir}/${entry.name}`;
@@ -231,8 +231,8 @@ const identifier = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/u;
  * A name followed by `(planned` is left out.
  */
 function inventoryNames(cell: string, components: ReadonlySet<string>) {
-  const lists: Array<Array<string>> = [];
-  let list: Array<string> = [];
+  const lists: string[][] = [];
+  let list: string[] = [];
   let end = -1;
   for (const match of cell.matchAll(/`([^`]+)`(\s*_?\(planned)?/gu)) {
     const between = end === -1 ? '' : cell.slice(end, match.index);
@@ -263,7 +263,7 @@ export function docsFindings(
   root: string,
   modules: ReadonlyArray<SystemModule>,
   docs: ReadonlyArray<string> = designDocs(root),
-): Array<Located> {
+): Located[] {
   const components = new Set(
     modules.flatMap((module) =>
       module.files.flatMap((file) => file.components.map(({ name }) => name)),
@@ -278,7 +278,7 @@ export function docsFindings(
   const prefixes = [
     ...new Set([...specifiers.keys()].map((item) => item.slice(0, item.lastIndexOf('/') + 1))),
   ];
-  const found: Array<Located> = [];
+  const found: Located[] = [];
   const flag = (file: string, line: number, text: string, problem: string) =>
     found.push({
       file,

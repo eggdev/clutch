@@ -4,7 +4,7 @@ import type { Outcome } from '@tools/agent-hooks/payload';
  * Raw `gh` calls that a repeatable `bun run pr` command replaces, and that
  * command. See .agents/skills/deliver/references/commands.md.
  */
-const nudges: Array<[RegExp, string]> = [
+const nudges: [RegExp, string][] = [
   [
     /^gh\s+pr\s+checks\b/u,
     '`mise exec -- bun run pr status <number>`, or `pr wait <number>` to wait',

@@ -77,7 +77,7 @@ test('init writes clutch.yaml, the tracker and the baseline, and doctor --check 
 
 test('init refuses a repository that already has clutch.yaml', async () => {
   await using repo = await gitRepo({ 'clutch.yaml': 'schemaVersion: 1\n' });
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   const { error } = console;
   console.error = (line: string) => errors.push(line);
   try {

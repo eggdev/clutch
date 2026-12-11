@@ -19,7 +19,7 @@ const bound = '/tmp/t3/devices/lease-1/agent-device';
 
 /** A pool host on a fake bound command that answers `output` with `exitCode`, and keeps each call. */
 function fakePool(output = 'ok', exitCode = 0) {
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const host = poolHost({
     env: { AGENT_DEVICE: bound },
     exists: (file) => file === bound,

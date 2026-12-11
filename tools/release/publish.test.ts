@@ -21,7 +21,7 @@ let root = '';
 let ghLog = '';
 const realPath = process.env['PATH'];
 
-function git(cwd: string, ...args: Array<string>) {
+function git(cwd: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', cwd, ...args]);
   if (run.exitCode !== 0) {
     throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);

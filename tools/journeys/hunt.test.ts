@@ -23,14 +23,14 @@ const pay: Journey = {
   platform: 'web',
 };
 
-type Status = Report['suites'][number] extends { specs?: Array<{ tests: Array<infer Test> }> }
-  ? Test extends { results: Array<{ status: infer Value }> }
+type Status = Report['suites'][number] extends { specs?: { tests: (infer Test)[] }[] }
+  ? Test extends { results: { status: infer Value }[] }
     ? Value
     : never
   : never;
 
 /** One repeat of a test on one device, as the JSON report writes it. */
-const run = (projectName: string, ...statuses: Array<Status>) => ({
+const run = (projectName: string, ...statuses: Status[]) => ({
   projectName,
   results: statuses.map((status, retry) => ({ status, retry })),
 });
@@ -123,7 +123,7 @@ test('a clean hunt says that no journey failed', () => {
 /** Runs `hunt` in a scratch repository, with a Playwright that writes the report that `write` makes. */
 async function huntWith(write: (scratch: string) => Report | undefined) {
   const scratch = mkdtempSync(path.join(tmpdir(), 'hunt-'));
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   try {
     const code = await hunt(
       scratch,

@@ -16,7 +16,7 @@ const root = path.resolve(import.meta.dir, '../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf-8');
 const realPage = read(reviewPage);
 
-const diffOf = (changes: Array<{ file: string; lines?: Array<string>; deleted?: boolean }>) =>
+const diffOf = (changes: { file: string; lines?: string[]; deleted?: boolean }[]) =>
   changes
     .map(({ file, lines = ['+x'], deleted }) =>
       [
@@ -151,7 +151,7 @@ describe('applies', () => {
 });
 
 /** Each rule, and diffs that it must match: a path, or a path and an added line after `: `. */
-const widened: Record<string, Array<string>> = {
+const widened: Record<string, string[]> = {
   'A weaker or deleted test': [
     'f/journeys/a.journey.ts',
     'a/__snapshots__/a.snap',

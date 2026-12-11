@@ -108,7 +108,7 @@ test('the gate passes screens of the head or a reason, and names the fix otherwi
 });
 
 /** The files that changed after the capture, read with the default screens settings. */
-const since = (files: Array<string>) => ({ since: files, config: defaultScreens });
+const since = (files: string[]) => ({ since: files, config: defaultScreens });
 
 test('screens of an earlier head pass when no file a user can see changed since, and name that head', () => {
   const visible = ['features/notes/web/notes-screen.ts'];

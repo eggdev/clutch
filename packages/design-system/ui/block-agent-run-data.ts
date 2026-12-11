@@ -94,7 +94,7 @@ export const STEPS: ReadonlyArray<Step> = [
 const DRAFT = 4;
 
 const cumulative = (): ReadonlyArray<number> => {
-  const out: Array<number> = [];
+  const out: number[] = [];
   let sum = 0;
   for (const s of STEPS) {
     sum += s.dur;

@@ -210,7 +210,7 @@ export function feed(log: Context.Service.Shape<typeof EventLog>, connection: Co
           return Stream.empty;
         }
         watermark = delta.syncId;
-        const out: Array<SyncMessage> = [];
+        const out: SyncMessage[] = [];
         const seen = seenDelta(delta, loaded);
         if (seen) {
           position = delta.syncId;

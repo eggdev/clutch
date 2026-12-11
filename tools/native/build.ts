@@ -109,7 +109,7 @@ export async function expoFingerprint(appRoot: string): Promise<FingerprintTool>
 }
 
 /** The ids of the sources that differ between two fingerprints. */
-function changedSources(before: Fingerprint, after: Fingerprint): Array<string> {
+function changedSources(before: Fingerprint, after: Fingerprint): string[] {
   const key = (source: Fingerprint['sources'][number]) =>
     source.id ?? source.filePath ?? JSON.stringify(source);
   const all = (fingerprint: Fingerprint) =>
@@ -126,7 +126,7 @@ function changedSources(before: Fingerprint, after: Fingerprint): Array<string> 
 
 export type BuildOptions = {
   readonly root: string;
-  readonly args: Array<string>;
+  readonly args: string[];
   readonly host?: DeviceHost;
   readonly tool?: (appRoot: string) => Promise<FingerprintTool>;
   /** Finds or makes the build, and returns the path of the app on this machine. */
@@ -143,7 +143,7 @@ const usage =
 
 type Target = {
   app: string;
-  platforms: Array<Platform>;
+  platforms: Platform[];
   record: boolean;
   install: boolean;
   preflight: boolean;
@@ -153,7 +153,7 @@ type Target = {
 };
 
 /** The app and platforms that the arguments name, or a refusal to log. */
-function targetOf(root: string, args: Array<string>): Target | string {
+function targetOf(root: string, args: string[]): Target | string {
   let parsed;
   try {
     parsed = parseArgs({

@@ -185,7 +185,7 @@ export function pivotMenuNodes(
   const words = withLabels(pivotBuilderLabels, props.labels);
   const where = whereOf(zones, field);
   const info = FIELD_INFO[field] ?? { label: field, kind: 'dimension' as const };
-  const nodes: Array<MenuNode<typeof Message.Type>> = [];
+  const nodes: MenuNode<typeof Message.Type>[] = [];
   const dim = asDimId(field);
   const zoneName = (z: ZoneId) => words[z].toLowerCase();
 

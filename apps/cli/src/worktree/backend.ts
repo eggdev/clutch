@@ -20,7 +20,7 @@ export type WorktreeBackend = {
     readonly base: string;
     readonly path: string;
   }) => Promise<WorktreeRecord>;
-  readonly list: () => Promise<Array<WorktreeRecord>>;
+  readonly list: () => Promise<WorktreeRecord[]>;
   readonly remove: (options: { readonly path: string; readonly force: boolean }) => Promise<void>;
   /**
    * The commits of the checkout at `path` that neither `base` nor a remote

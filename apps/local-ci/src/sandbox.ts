@@ -36,7 +36,7 @@ let counter = 0;
 type Ready = { plan: Plan; secrets: Record<string, string> };
 
 /** Runs one command with no shell. The arguments can hold untrusted text. */
-async function sh(cmd: Array<string>, stdin?: string, env?: Record<string, string>) {
+async function sh(cmd: string[], stdin?: string, env?: Record<string, string>) {
   const run = Bun.spawn(cmd, {
     stdin: stdin === undefined ? 'ignore' : new Blob([stdin]),
     stdout: 'pipe',
@@ -54,7 +54,7 @@ async function sh(cmd: Array<string>, stdin?: string, env?: Record<string, strin
   return out;
 }
 
-function docker(...args: Array<string>) {
+function docker(...args: string[]) {
   return sh(['docker', ...args]);
 }
 
@@ -222,7 +222,7 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   await docker(...create, image);
   await docker('exec', name, 'mkdir', '-p', `${home}/.cache/act`);
   await docker('cp', '--quiet', `${run}/.`, `${name}:${home}`);
-  const local: Array<string> = [];
+  const local: string[] = [];
   for (const action of plan.actions) {
     const other = request.overrides[action.repo];
     const dir = await fetchAction(action, other);

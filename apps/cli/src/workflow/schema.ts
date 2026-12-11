@@ -51,12 +51,12 @@ export type WorkflowValidationProblem = {
 };
 
 /** Detects cycles in a workflow step dependency graph using three-color DFS. */
-function findCycle(steps: ReadonlyArray<StepSpec>): Array<string> {
+function findCycle(steps: ReadonlyArray<StepSpec>): string[] {
   const byId = new Map(steps.map((step) => [step.id, step]));
   const color = new Map<string, 'visiting' | 'visited'>();
-  const stack: Array<string> = [];
+  const stack: string[] = [];
 
-  function visit(id: string): Array<string> {
+  function visit(id: string): string[] {
     color.set(id, 'visiting');
     stack.push(id);
     const step = byId.get(id);
@@ -92,7 +92,7 @@ function findCycle(steps: ReadonlyArray<StepSpec>): Array<string> {
 function checkBindings(
   seen: Set<string>,
   bindings: typeof WorkflowBindingsSchema.Type.steps,
-  problems: Array<WorkflowValidationProblem>,
+  problems: WorkflowValidationProblem[],
 ) {
   for (const id of seen) {
     const binding = Object.hasOwn(bindings, id) ? bindings[id] : undefined;
@@ -124,7 +124,7 @@ export function validateWorkflowConfig(
   graph: unknown,
   bindings: unknown,
   expectedName?: string,
-): { readonly config?: WorkflowDefinition; readonly problems: Array<WorkflowValidationProblem> } {
+): { readonly config?: WorkflowDefinition; readonly problems: WorkflowValidationProblem[] } {
   const strict = { onExcessProperty: 'error' } as const;
   const graphResult = Schema.decodeUnknownResult(WorkflowGraphSchema, strict)(graph);
   if (graphResult._tag === 'Failure') {
@@ -136,7 +136,7 @@ export function validateWorkflowConfig(
   }
   const decoded = graphResult.success;
   const metadata = bindingResult.success;
-  const problems: Array<WorkflowValidationProblem> = [];
+  const problems: WorkflowValidationProblem[] = [];
   if (expectedName !== undefined && decoded.name !== expectedName) {
     problems.push({
       key: 'name',

@@ -8,7 +8,7 @@ export type PullShape = {
   headRef: string;
   /** The author's login and whether it is a bot. */
   author: { login: string; bot: boolean };
-  labels: Array<string>;
+  labels: string[];
   /** `git diff --numstat` rows, built from the API's per-file counts. */
   numstat: string;
   /** The step from a bot's `automerge-enabled` marker, when auto-merge left one. */
@@ -49,7 +49,7 @@ export function stepOf(pull: PullShape): {
 }
 
 /** The merges with no human action, counted by auto-merge step. */
-export function byStep(pulls: Array<PullShape>) {
+export function byStep(pulls: PullShape[]) {
   const counts: Record<Step | 'unattributed', number> = {
     bots: 0,
     low: 0,
@@ -70,7 +70,7 @@ export function byStep(pulls: Array<PullShape>) {
  * plus deleted lines without lockfiles, snapshots, `.clutch/` and the
  * project's `pr_size.exclude`.
  */
-export function prSize(pulls: Array<PullShape>, exclude: Array<string>) {
+export function prSize(pulls: PullShape[], exclude: string[]) {
   const lines = pulls.map((pull) => changedLines(pull.numstat, exclude));
   const labels: Record<ReturnType<typeof sizeLabel>['name'], number> = {
     'size/S': 0,
@@ -92,7 +92,7 @@ export function prSize(pulls: Array<PullShape>, exclude: Array<string>) {
  * The share of merged PRs on an agent's branch, by its prefix. `pr open` runs
  * under the operator's login, so the branch tells an agent apart, not the author.
  */
-export function agentBranchShare(pulls: Array<PullShape>, prefix: string) {
+export function agentBranchShare(pulls: PullShape[], prefix: string) {
   const agent = pulls.filter((pull) => pull.headRef.startsWith(prefix)).length;
   return {
     prefix,

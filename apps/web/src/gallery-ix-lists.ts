@@ -147,7 +147,7 @@ const ReorderDemo = Html.component({
     Committed: ($, { ids }) => $.evolve({ committed: ids.join(', ') }),
   },
   view: (h, model) => {
-    const items: Array<ScheduleItem> = [];
+    const items: ScheduleItem[] = [];
     for (const id of model.order) {
       const found = scheduleItems.find((entry) => entry.id === id);
       if (found) {

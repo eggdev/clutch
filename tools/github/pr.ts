@@ -77,13 +77,13 @@ async function writeInRepo(file: string, text: string) {
 }
 
 /** A required position after command arity validation. */
-function argument(commandArgs: Array<string>, index: number) {
+function argument(commandArgs: string[], index: number) {
   return Option.getOrThrow(Option.fromUndefinedOr(commandArgs[index]));
 }
 
 /** Runs `bun run pr <command>`. Returns the exit code. */
 export async function runPr(
-  args: Array<string>,
+  args: string[],
   run: Run,
   write: Write = writeInRepo,
   clock: Clock = realClock,
@@ -121,7 +121,7 @@ export async function runPr(
   const print = (status: object) =>
     console.log(values.json ? JSON.stringify(status) : renderStatus(status as PrStatus));
   /** Each command, with the count of arguments it takes. */
-  const commands: Record<string, [number, (rest: Array<string>) => Promise<number>]> = {
+  const commands: Record<string, [number, (rest: string[]) => Promise<number>]> = {
     doctor: [0, () => prDoctor(run, root)],
     open: [0, () => open(run, root, values, { write, camera, usage })],
     body: [

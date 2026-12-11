@@ -24,7 +24,7 @@ import { ensureCommit, fetchMirror } from '@/sandbox';
 
 const reviewMarker = '<!-- clutch-agent-review -->';
 
-async function git(args: Array<string>) {
+async function git(args: string[]) {
   const child = Bun.spawn(['git', ...args], {
     stdout: 'pipe',
     stderr: 'pipe',
@@ -123,7 +123,7 @@ export async function publishReview(
       token,
       'GET',
       `${route}?per_page=100&page=${page}`,
-    )) as Array<Comment>;
+    )) as Comment[];
     own =
       comments.findLast(
         (comment) =>
@@ -183,7 +183,7 @@ export async function reviewDiff(request: {
   config: AgentReviewConfig;
   signal: AbortSignal;
   logFile: string;
-  screens?: (files: Array<string>) => Promise<ScreensInput | null>;
+  screens?: (files: string[]) => Promise<ScreensInput | null>;
 }): Promise<Review> {
   const { gitDir, base, head, work, subject, signal, logFile } = request;
   const { agents, diff, guardrails, risk, matchedRules, matchedTraits, references } =

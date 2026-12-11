@@ -45,7 +45,7 @@ const recordRows = (db: Context.Service.Shape<typeof Database>) =>
         .toSorted((a, b) => a.record_id.localeCompare(b.record_id))
         .map((row) => ({
           recordId: row.record_id,
-          groups: (JSON.parse(row.groups) as Array<string>).toSorted(),
+          groups: (JSON.parse(row.groups) as string[]).toSorted(),
           syncId: row.sync_id,
           data: row.data ? (JSON.parse(row.data) as Record<string, unknown>) : null,
           deleted: row.deleted !== 0,
@@ -60,8 +60,8 @@ const eventRows = (db: Context.Service.Shape<typeof Database>) =>
   `.pipe(
     Effect.map((rows) =>
       rows.map((row) => ({
-        left: (JSON.parse(row.changes) as Array<Change>).map((item) => item.left),
-        groups: JSON.parse(row.groups) as Array<string>,
+        left: (JSON.parse(row.changes) as Change[]).map((item) => item.left),
+        groups: JSON.parse(row.groups) as string[],
       })),
     ),
   );
@@ -197,7 +197,7 @@ test('a log with events and no record state gets the state of each record from i
       const filled = filledRows.map((row) => ({
         organizationId: row.organization_id,
         recordId: row.record_id,
-        groups: JSON.parse(row.groups) as Array<string>,
+        groups: JSON.parse(row.groups) as string[],
         syncId: row.sync_id,
         data: row.data ? (JSON.parse(row.data) as Record<string, unknown>) : null,
         deleted: row.deleted !== 0,

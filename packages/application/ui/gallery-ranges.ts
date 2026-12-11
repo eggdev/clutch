@@ -81,7 +81,7 @@ export const rangeSamples = (m: Model) => ({
     value: m.values,
     step: 10,
     attrs: { 'aria-label': 'Controlled' },
-    onValueChange: (values: Array<number>) => RangeDemoMessage.Values({ values }),
+    onValueChange: (values: number[]) => RangeDemoMessage.Values({ values }),
   },
   multiple: {
     key: 'range',
@@ -89,8 +89,8 @@ export const rangeSamples = (m: Model) => ({
     step: 5,
     minStepsBetweenThumbs: 2,
     attrs: { 'aria-label': 'Range' },
-    onValueChange: (values: Array<number>) => RangeDemoMessage.Range({ values }),
-    onValueCommit: (values: Array<number>) => RangeDemoMessage.Commit({ values }),
+    onValueChange: (values: number[]) => RangeDemoMessage.Range({ values }),
+    onValueCommit: (values: number[]) => RangeDemoMessage.Commit({ values }),
   },
   after: [
     { key: 'three', defaultValue: [10, 50, 90], attrs: { 'aria-label': 'Three' } },

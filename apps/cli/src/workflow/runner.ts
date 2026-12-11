@@ -145,7 +145,7 @@ export function runWorkflow<StepIds extends string, E = never, R = never>(
     const { definition, handlers, pr, onStep, onRoundReset, readRoundPull } = options;
     const execution = options.execution ?? definition.execution;
     let state: WorkflowState = initialWorkflowState(definition.steps, definition.maxRounds);
-    const trace: Array<WorkflowTraceEntry> = [];
+    const trace: WorkflowTraceEntry[] = [];
 
     if (pr !== undefined && !readRoundPull) {
       return yield* new WorkflowRunError({

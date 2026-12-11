@@ -52,7 +52,7 @@ test('the good tree passes and counts each kind', async () => {
 });
 
 test('each bad fixture names its file and its key', async () => {
-  const cases: Record<string, Array<string>> = {
+  const cases: Record<string, string[]> = {
     'unknown-key': ['runners/spark.yaml gpu'],
     'missing-runner': ['agents/implement/agent.md runner'],
     'missing-agent': ['automations/nightly-triage/automation.md agent'],

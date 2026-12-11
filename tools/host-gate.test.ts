@@ -44,7 +44,7 @@ test('withHostSlot acquires a slot, reclaims stale PID locks, waits on live lock
 
     // Live lock on slot 0 causes wait once, then acquires once removed.
     writeFileSync(path.join(dir, 'journeys-0.lock'), `${process.pid}\n`);
-    const logs: Array<string> = [];
+    const logs: string[] = [];
     let waits = 0;
     const result = await withHostSlot('journeys', 1, () => Promise.resolve(42), {
       dir,

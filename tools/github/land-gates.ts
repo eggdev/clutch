@@ -39,7 +39,7 @@ export async function landingTier(run: Run, dir: string, base: string, head: str
     ['bun', 'tools/clutch.ts', 'risk', '--base', base, '--head', head, '--json'],
     { cwd: dir },
   );
-  const report = JSON.parse(out) as { tier: string; files: Array<RiskFile> };
+  const report = JSON.parse(out) as { tier: string; files: RiskFile[] };
   return {
     tier: report.tier,
     files: report.files.filter((file) => file.tier === report.tier),
@@ -47,9 +47,9 @@ export async function landingTier(run: Run, dir: string, base: string, head: str
 }
 
 /** The files that the diff from `base` to `head` changes, with the patch of each changeset. */
-async function changedFiles(run: Run, base: string, head: string): Promise<Array<ChangedFile>> {
+async function changedFiles(run: Run, base: string, head: string): Promise<ChangedFile[]> {
   const names = await must(run, ['git', 'diff', '--name-only', '--no-renames', base, head]);
-  const files: Array<ChangedFile> = [];
+  const files: ChangedFile[] = [];
   for (const filename of names.split('\n').filter(Boolean)) {
     const changeset = filename.startsWith('.changeset/') && filename.endsWith('.md');
     const patch = changeset
@@ -67,8 +67,8 @@ async function changedFiles(run: Run, base: string, head: string): Promise<Array
  */
 async function ownerHolds(
   run: Run,
-  facts: { trunk: string; base: string; head: string; subjects: Array<string> },
-  changed: Array<ChangedFile>,
+  facts: { trunk: string; base: string; head: string; subjects: string[] },
+  changed: ChangedFile[],
 ) {
   // Loaded here because it needs TypeScript, and a project's `pr` runs without it.
   const journeys = await import('@tools/github/weaker-journeys');
@@ -99,8 +99,8 @@ async function ownerHolds(
  */
 export async function gate(
   run: Run,
-  facts: { trunk: string; base: string; head: string; subjects: Array<string>; yaml: string },
-  risk: { tier: string; files: Array<RiskFile>; landable: boolean; reach: string },
+  facts: { trunk: string; base: string; head: string; subjects: string[]; yaml: string },
+  risk: { tier: string; files: RiskFile[]; landable: boolean; reach: string },
 ) {
   if (!risk.landable) {
     const files = risk.files.map((file) => `  ${file.path}  (${file.pattern ?? 'unmatched'})`);
@@ -142,7 +142,7 @@ export type Finding = {
   rule: string;
   message: string;
 };
-export type LandReview = { summary: string; findings: Array<Finding> };
+export type LandReview = { summary: string; findings: Finding[] };
 
 /** What the agent review of a landing reads. */
 export type ReviewInput = {

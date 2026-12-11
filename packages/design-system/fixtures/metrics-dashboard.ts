@@ -42,7 +42,7 @@ const dailySeries = (o: {
   readonly noise: number;
 }): ReadonlyArray<number> => {
   const rand = rng(o.seed);
-  const out: Array<number> = [];
+  const out: number[] = [];
   for (let i = 0; i < o.length; i++) {
     const day = addDays(o.end, i - (o.length - 1));
     const growth = 1 + o.trend * (i / Math.max(1, o.length - 1));

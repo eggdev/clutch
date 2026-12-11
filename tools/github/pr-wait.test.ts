@@ -11,7 +11,7 @@ const older = 'ad839414e71e9450f483c7d73a5d3f76eb7e50df';
 const local = (context: string, state: string) => ({ __typename: 'StatusContext', context, state });
 
 /** PR 7 as `gh pr view` reads it, at `sha` with `rollup`. */
-const view = (rollup: Array<object>, sha = head): Partial<Result> => ({
+const view = (rollup: object[], sha = head): Partial<Result> => ({
   out: JSON.stringify({
     number: 7,
     url: 'https://github.com/eggdev/clutch/pull/7',
@@ -26,7 +26,7 @@ const view = (rollup: Array<object>, sha = head): Partial<Result> => ({
 });
 
 /** PR 7 as the one GraphQL query of each tick reads it. */
-const light = (rollup: Array<object>, sha = head): Partial<Result> => ({
+const light = (rollup: object[], sha = head): Partial<Result> => ({
   out: JSON.stringify({
     data: {
       repository: {
@@ -44,7 +44,7 @@ const pending = [local('validate', 'PENDING'), local('agent-review', 'SUCCESS')]
 const green = [local('validate', 'SUCCESS'), local('agent-review', 'SUCCESS')];
 
 /** PR 7, whose full reads give `views` in turn and whose GraphQL reads give `lights` in turn. */
-const pr = (views: Array<Partial<Result>>, lights: Array<Partial<Result>> = []) =>
+const pr = (views: Partial<Result>[], lights: Partial<Result>[] = []) =>
   fake([
     ...trustReview({ number: '7', head }),
     ['gh pr view 7', views],
@@ -53,7 +53,7 @@ const pr = (views: Array<Partial<Result>>, lights: Array<Partial<Result>> = []) 
     commentsOf('7', agentReview(head)),
   ]);
 
-const reads = (calls: Array<string>) => ({
+const reads = (calls: string[]) => ({
   full: calls.filter((call) => call.startsWith('gh pr view 7')).length,
   light: calls.filter((call) => call.startsWith('gh api graphql')).length,
 });
@@ -64,7 +64,7 @@ test('a wait pauses a minute, then twice as long each time, and reads one GraphQ
     [light(pending), light(pending), light(pending), light(pending), light(green)],
   );
   const clock = fakeClock();
-  const pauses: Array<number> = [];
+  const pauses: number[] = [];
   const { sleep } = clock;
   clock.sleep = (ms) => {
     pauses.push(ms);

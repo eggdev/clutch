@@ -7,7 +7,7 @@ import { findBase } from '@tools/check-base';
 import { checkMigrations } from '@tools/check-migrations';
 import { starterAt } from '@tools/kickoff-strip';
 
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   if (run.exitCode !== 0) {
     throw new Error(run.stderr.toString());

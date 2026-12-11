@@ -6,7 +6,7 @@ import { commitAll, gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 
-async function clutchLabels(root: string, ...args: Array<string>) {
+async function clutchLabels(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'labels', ...args], {
     cwd: root,
     stdout: 'pipe',

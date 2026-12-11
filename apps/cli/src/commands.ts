@@ -21,7 +21,7 @@ import { worktreeCommand } from '@/worktree-command';
 type Command = {
   usage: string;
   summary: string;
-  run: (args: Array<string>, cwd: string) => Promise<number>;
+  run: (args: string[], cwd: string) => Promise<number>;
   /** The command reads Clutch's own files, so it runs only from a Clutch clone. */
   clone?: true;
 };

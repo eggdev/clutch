@@ -31,7 +31,7 @@ type Outcome = { name: string; clicks: number; steps: number };
 type Prepared = {
   file: string;
   flow: Flow;
-  outcomes: Array<Outcome>;
+  outcomes: Outcome[];
   failure?: { kind: string; message: string };
 };
 
@@ -190,8 +190,8 @@ async function readFlows(
   folder: string,
   log: (line: string) => void,
   port: number | undefined,
-): Promise<Array<{ journey: Journey; prepared: Prepared }>> {
-  const ready: Array<{ journey: Journey; prepared: Prepared }> = [];
+): Promise<{ journey: Journey; prepared: Prepared }[]> {
+  const ready: { journey: Journey; prepared: Prepared }[] = [];
   for (const journey of flows) {
     const prepared = await prepare(root, journey, platform, folder, log, port);
     if (prepared !== null) {
@@ -247,7 +247,7 @@ async function readyToRun(
   host: DeviceHost,
   options: NativeOptions,
   port: number,
-): Promise<string | Array<DevServer>> {
+): Promise<string | DevServer[]> {
   const problem = await deviceBuildProblem(root, platform, host, options.tool ?? expoFingerprint);
   if (problem !== null) {
     return `::error title=No build of the sources on the device::${problem}`;

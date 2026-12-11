@@ -70,11 +70,11 @@ const billingContract = defineContract('billing', {
 });
 
 function makeHarness() {
-  const executed: Array<{
+  const executed: {
     readonly effect: ApprovalEffect;
     readonly instanceId: string;
     readonly version: number;
-  }> = [];
+  }[] = [];
   const effectJob = defineWorkflowEffects(approvalWorkflow, approvalEffectDeclaration, {
     'notify-approver': (payload) =>
       Effect.sync(() => {

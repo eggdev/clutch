@@ -19,7 +19,7 @@ export function textRevealGroups(options: {
   const words = options.text.trim().length > 0 ? options.text.trim().split(/\s+/u) : [];
 
   let index = 0;
-  const groups: Array<TextRevealGroup> = words.map((word, w) => {
+  const groups: TextRevealGroup[] = words.map((word, w) => {
     if (by === 'character') {
       return {
         key: `w${w}`,

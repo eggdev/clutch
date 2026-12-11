@@ -38,7 +38,7 @@ function connected(pool: Pool, server: Server, done: () => boolean) {
     Pull: (call) =>
       server.pull?.(call) ??
       Stream.concat(
-        Stream.make<Array<SyncMessage>>({ _tag: 'Groups', loaded: [], backfill: [] }),
+        Stream.make<SyncMessage[]>({ _tag: 'Groups', loaded: [], backfill: [] }),
         Stream.never,
       ),
     Load: ({ group }) => (server.allows(group) ? Effect.void : new GroupNotAllowed({ group })),
@@ -59,7 +59,7 @@ function connected(pool: Pool, server: Server, done: () => boolean) {
 test('a write that the server could not try stays queued and goes again', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
   const id = pool.run(archive, { id: 'a' });
-  const pushes: Array<ReadonlyArray<string>> = [];
+  const pushes: ReadonlyArray<string>[] = [];
   await connected(
     pool,
     {
@@ -87,7 +87,7 @@ test('a write that the server could not try stays queued and goes again', async 
 });
 
 test('a group that the server refuses ends its gate as refused, and the pool reports it', async () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const pool = createPool([], declared, { report: (line) => lines.push(line) });
   let loaded: boolean | undefined;
   const gate = pool.loadGroup('space:x').then((result) => {
@@ -104,7 +104,7 @@ test('a group that the server refuses ends its gate as refused, and the pool rep
 
 test('after a pull ends, the engine pulls again from the last sync ID of the pool', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
-  const pulls: Array<PullCall> = [];
+  const pulls: PullCall[] = [];
   await connected(
     pool,
     {
@@ -115,7 +115,7 @@ test('after a pull ends, the engine pulls again from the last sync ID of the poo
         pulls.push({ lastSyncId: call.lastSyncId, groups: call.groups });
         return pulls.length === 1
           ? Stream.concat(
-              Stream.make<Array<SyncMessage>>(
+              Stream.make<SyncMessage[]>(
                 { _tag: 'Groups', loaded: ['org:acme'], backfill: [] },
                 {
                   _tag: 'Deltas',
@@ -152,7 +152,7 @@ test('after a pull ends, the engine pulls again from the last sync ID of the poo
 
 test('a group that a gate asked for is asked for again by the next pull', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
-  const asked: Array<string> = [];
+  const asked: string[] = [];
   let pulls = 0;
   void pool.loadGroup('space:x');
   await connected(
@@ -286,7 +286,7 @@ test('a pull that fails with an ended session stops the pushes too', async () =>
 test('a queue of more transactions than one push holds goes in more than one push, in order', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
   const ids = Array.from({ length: 250 }, (_, index) => pool.run(archive, { id: `c${index}` }));
-  const pushes: Array<ReadonlyArray<string>> = [];
+  const pushes: ReadonlyArray<string>[] = [];
   await connected(
     pool,
     {
@@ -310,7 +310,7 @@ test('a queue of more transactions than one push holds goes in more than one pus
 
 test('after a pull that heard the server, the wait before the next pull starts again from its shortest', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
-  const starts: Array<number> = [];
+  const starts: number[] = [];
   await connected(
     pool,
     {
@@ -325,7 +325,7 @@ test('after a pull that heard the server, the wait before the next pull starts a
         }
         return starts.length === 5
           ? Stream.concat(
-              Stream.make<Array<SyncMessage>>({ _tag: 'Groups', loaded: [], backfill: [] }),
+              Stream.make<SyncMessage[]>({ _tag: 'Groups', loaded: [], backfill: [] }),
               Stream.die('The socket dropped.'),
             )
           : Stream.never;

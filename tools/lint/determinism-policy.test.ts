@@ -14,7 +14,7 @@ const root = path.resolve(import.meta.dir, '../..');
  * plugin's `isClientManifest` and `isClientApp` of tools/apps.ts. The last
  * three rows are the shapes where two copies of the rule once differed.
  */
-const agreeing: Array<Manifest> = [
+const agreeing: Manifest[] = [
   { dependencies: { react: '19.2.3' } },
   { dependencies: { 'react-native': '0.86.3' } },
   { dependencies: { expo: '~57.0.30', react: '19.2.3' } },
@@ -43,7 +43,7 @@ const commandLineApp = JSON.stringify({ dependencies: { yaml: '2.0.0' } });
 async function lint(
   files: Record<string, string>,
   env: Record<string, string> = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'determinism-rule-'));
   try {
     for (const [name, source] of Object.entries(files)) {

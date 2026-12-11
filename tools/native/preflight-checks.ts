@@ -140,7 +140,7 @@ async function checkRemoteDiskSpace(
   volume: string,
   minFreeGb: number,
   runner: Pick<Runner, 'capture'>,
-): Promise<Array<PreflightCheck>> {
+): Promise<PreflightCheck[]> {
   if (!safeAbsolutePathPattern.test(volume)) {
     const fix =
       'Set native_build.build_volume to an absolute path using only letters, digits, ".", "_", "/", "@" and "-".';
@@ -204,7 +204,7 @@ export async function checkBuildHost(
   appRoot: string,
   config: RunnerNativeConfig,
   options: PreflightOptions,
-): Promise<Array<PreflightCheck>> {
+): Promise<PreflightCheck[]> {
   const runner = options.runner ?? spawnRunner;
   const localDisk = config.deviceHostKind === 'local' ? config.deviceHostMinFreeGb : undefined;
   if (config.strategy === 'eas') {

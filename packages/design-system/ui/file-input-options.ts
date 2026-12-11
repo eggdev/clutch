@@ -13,7 +13,7 @@ export type FileInputOptions<M, F extends PickedFile = PickedFile> = {
   /** Several files join the list; otherwise a new choice replaces it. */
   readonly multiple?: boolean | undefined;
   /** The whole list after every change. */
-  readonly onFileChange?: ((files: Array<F>) => M | undefined) | undefined;
+  readonly onFileChange?: ((files: F[]) => M | undefined) | undefined;
   readonly disabled?: boolean | undefined;
   /** In bytes. Larger files are left out. */
   readonly maxSize?: number | undefined;

@@ -179,7 +179,7 @@ function normalized(input: typeof Input.Type) {
 }
 type Mutable<T> =
   T extends ReadonlyArray<infer A>
-    ? Array<Mutable<A>>
+    ? Mutable<A>[]
     : T extends object
       ? { -readonly [K in keyof T]: Mutable<T[K]> }
       : T;
@@ -188,7 +188,7 @@ export type ConfigError = { path: string; message: string };
 
 export function validateClutchConfig(data: unknown): {
   config?: ClutchConfig;
-  errors: Array<ConfigError>;
+  errors: ConfigError[];
 } {
   const decoded = Schema.decodeUnknownResult(Input, { errors: 'all', onExcessProperty: 'error' })(
     data,

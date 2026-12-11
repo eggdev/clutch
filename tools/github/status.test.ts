@@ -26,7 +26,7 @@ const check = (name: string, conclusion: string, status = 'COMPLETED') => ({
 /** A commit status, as local CI posts one for each check. */
 const local = (context: string, state: string) => ({ __typename: 'StatusContext', context, state });
 
-const view = (sha: string, rollup: Array<object>): Partial<Result> => ({
+const view = (sha: string, rollup: object[]): Partial<Result> => ({
   out: JSON.stringify({
     number: 7,
     url: 'https://github.com/eggdev/clutch/pull/7',
@@ -44,13 +44,13 @@ const rules: [string, Partial<Result>] = [
   { out: '["validate","agent-review"]' },
 ];
 
-const comments = (...bodies: Array<string>) => commentsOf('7', ...bodies);
+const comments = (...bodies: string[]) => commentsOf('7', ...bodies);
 
 const green = (sha = head170) =>
   view(sha, [local('validate', 'SUCCESS'), local('agent-review', 'SUCCESS')]);
 
 /** PR 7 at `head170` with `bodies` as its comments, and `trust` as the records of the review. */
-const reviewed = (bodies: Array<string>, trust: Array<[string, Partial<Result>]>) =>
+const reviewed = (bodies: string[], trust: [string, Partial<Result>][]) =>
   fake([...trust, ['gh pr view 7', green()], rules, comments(...bodies)]);
 
 test('a trusted review of the head with no findings is posted, has no blocking finding and is ready', async () => {
@@ -144,7 +144,7 @@ test('a review is not trusted unless its author and its status agree', async () 
 
 test('a review that ended in an error or still runs names its state, with or without a comment', async () => {
   const short = head170.slice(0, 7);
-  const statusOf = (state: string, description: string): Array<[string, Partial<Result>]> =>
+  const statusOf = (state: string, description: string): [string, Partial<Result>][] =>
     trustReview({ number: '7', head: head170 }).map(([prefix, answer]) =>
       prefix.includes('/statuses')
         ? [
@@ -288,8 +288,8 @@ const shots = `## Screens\n\n<!-- clutch-screens head=${head170} evidence=${evid
 /** PR 7 at `head170` into main, reviewed, with `body`, the changed `files` and the `extra` answers. */
 function withBody(
   body: string,
-  more: Array<string> = [],
-  extra: Array<[string, Partial<Result>]> = [],
+  more: string[] = [],
+  extra: [string, Partial<Result>][] = [],
   screen = 'features/notes/web/notes-screen.ts',
 ) {
   const files = [screen, ...more]

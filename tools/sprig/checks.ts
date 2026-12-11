@@ -67,7 +67,7 @@ function stateOf(conclusion: Conclusion): CheckState {
 }
 
 /** The query that reads the statuses and check runs of `shas`, one alias for each commit. */
-function query(repo: string, shas: Array<string>) {
+function query(repo: string, shas: string[]) {
   const [owner, name] = repo.split('/');
   const fields =
     '__typename ... on StatusContext { context state createdAt creator { login } } ... on CheckRun { name status conclusion startedAt completedAt checkSuite { app { slug } } }';
@@ -82,7 +82,7 @@ function query(repo: string, shas: Array<string>) {
  * One check of a commit: the latest status of its context when `login` posted
  * it, or the latest check run of the GitHub Actions app, whichever is newer.
  */
-function checkOf(nodes: Array<Context | Run>, name: string, login: string): Check {
+function checkOf(nodes: (Context | Run)[], name: string, login: string): Check {
   const status = nodes.findLast(
     (node): node is Context =>
       node.__typename !== 'CheckRun' && 'context' in node && node.context === name,
@@ -115,8 +115,8 @@ const batch = 50;
 export async function readChecks(
   run: Runner,
   repo: string,
-  shas: Array<string>,
-  names: Array<string>,
+  shas: string[],
+  names: string[],
   login: string,
 ) {
   const found = new Map<string, Checks>();
@@ -127,7 +127,7 @@ export async function readChecks(
       data: {
         repository: Record<
           string,
-          { statusCheckRollup: { contexts: { nodes: Array<Context | Run> } } | null } | null
+          { statusCheckRollup: { contexts: { nodes: (Context | Run)[] } } | null } | null
         >;
       };
     };
@@ -160,7 +160,7 @@ export function failedChecks(checks: Checks) {
  * The verdict of checks `jobs` posted after `since`: red when one failed,
  * green when all passed, and otherwise pending.
  */
-export function verdictSince(checks: Checks, jobs: Array<string>, since: string): Verdict {
+export function verdictSince(checks: Checks, jobs: string[], since: string): Verdict {
   const fresh = jobs.map((job) => checks[job]).filter((check) => check && check.at > since);
   if (fresh.some((check) => check?.state === 'failure')) {
     return 'red';

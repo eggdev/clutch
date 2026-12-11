@@ -5,14 +5,14 @@ import { proof } from '@tools/kickoff-proof';
 import type { Step } from '@tools/kickoff-proof';
 
 /** Runs the proof with `steps`, and gives its lines, the steps it ran and its scratch directory. */
-async function run(steps: Array<[string, boolean]>) {
-  const lines: Array<string> = [];
-  const ran: Array<string> = [];
+async function run(steps: [string, boolean][]) {
+  const lines: string[] = [];
+  const ran: string[] = [];
   let scratch = '';
   const code = await proof({
     keep: false,
     log: (line) => lines.push(line),
-    steps: (dir): Array<Step> => {
+    steps: (dir): Step[] => {
       scratch = dir;
       return steps.map(([name, passes]) => ({
         name,

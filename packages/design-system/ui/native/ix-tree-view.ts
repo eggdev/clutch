@@ -90,7 +90,7 @@ export function IxTreeView<M>(h: ThemedH<M>, options: IxTreeViewOptions<M>) {
     view: (parts) => {
       const renderNodes = (
         list: ReadonlyArray<IxTreeNode>,
-      ): Array<Exclude<View.Content<M>, View.Text>> =>
+      ): Exclude<View.Content<M>, View.Text>[] =>
         list.map((node) => {
           const children = node.children ?? [];
           const branch = children.length > 0;

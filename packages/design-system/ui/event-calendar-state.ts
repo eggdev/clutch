@@ -282,10 +282,10 @@ function placeDay(
   boundsStart: number,
 ): ReadonlyArray<PlacedEvent> {
   const sorted = items.toSorted((a, b) => a.start - b.start || b.end - a.end);
-  const out: Array<PlacedEvent> = [];
-  let cluster: Array<{ item: (typeof sorted)[number]; col: number }> = [];
+  const out: PlacedEvent[] = [];
+  let cluster: { item: (typeof sorted)[number]; col: number }[] = [];
   let clusterEnd = -1;
-  const columnEnds: Array<number> = [];
+  const columnEnds: number[] = [];
   const flush = () => {
     const cols = Math.max(1, ...cluster.map((c) => c.col + 1));
     for (const { item, col } of cluster) {

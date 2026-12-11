@@ -65,7 +65,7 @@ export async function inFolder<T>(
 }
 
 /** Each oxlint diagnostic in the generated source files, as `path rule`, with the real config. */
-export function lintFolder(folder: string): Array<string> {
+export function lintFolder(folder: string): string[] {
   const run = Bun.spawnSync([
     path.join(root, 'node_modules/.bin/oxlint'),
     '-c',
@@ -94,7 +94,7 @@ export async function typeErrorsOf(
   tree: Tree,
   packageName: string,
   tier: 'packages' | 'features' = 'packages',
-): Promise<Array<string>> {
+): Promise<string[]> {
   // A fresh checkout has no `.data/` yet.
   await mkdir(path.join(root, '.data'), { recursive: true });
   const folder = await mkdtemp(path.join(root, '.data', 'generated-types-'));

@@ -87,7 +87,7 @@ test("the owner's approval never lifts the bot rule", () => {
 const contract = 'gh api repos/eggdev/clutch/contents/contract.json';
 
 /** The files of pull request 7, as `gh api repos/<repo>/pulls/7/files` lists them. */
-const files = (...names: Array<string>): [string, Partial<Result>] => [
+const files = (...names: string[]): [string, Partial<Result>] => [
   'gh api --paginate repos/eggdev/clutch/pulls/7/files',
   { out: names.map((filename) => JSON.stringify({ filename, patch: '' })).join('\n') },
 ];

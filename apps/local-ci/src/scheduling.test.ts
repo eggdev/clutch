@@ -16,21 +16,21 @@ function at(letter: string) {
 }
 
 /** A fake GitHub and job runner with one slot. Each job blocks until the test releases it. */
-function harness(checks: Array<string>, mainChecks: Array<string>) {
+function harness(checks: string[], mainChecks: string[]) {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'local-ci-scheduling-'));
   const world = {
     tip: at('a'),
-    pulls: [] as Array<{ number: number; sha: string }>,
+    pulls: [] as { number: number; sha: string }[],
     history: new Set<string>(),
   };
-  const runs: Array<Run> = [];
-  const waiters: Array<{ ready: () => boolean; resolve: () => void }> = [];
+  const runs: Run[] = [];
+  const waiters: { ready: () => boolean; resolve: () => void }[] = [];
   const wake = () => {
     for (const waiter of waiters.filter((each) => each.ready())) {
       waiter.resolve();
     }
   };
-  const statuses: Array<{ sha: string; state: string; context: string; description: string }> = [];
+  const statuses: { sha: string; state: string; context: string; description: string }[] = [];
   const overrides = {
     readSecrets: () => ({}),
     fetchMirror: () => Promise.resolve(),
@@ -89,8 +89,8 @@ function harness(checks: Array<string>, mainChecks: Array<string>) {
       : new Promise<void>((resolve) => {
           waiters.push({ ready, resolve });
         });
-  const logs: Array<string> = [];
-  const spy = spyOn(console, 'log').mockImplementation((...parts: Array<unknown>) => {
+  const logs: string[] = [];
+  const spy = spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
     logs.push(parts.join(' '));
     wake();
   });

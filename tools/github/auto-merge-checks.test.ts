@@ -4,10 +4,10 @@ import { checkConclusions } from '@tools/github/auto-merge-checks';
 import { fake } from '@tools/github/fake-run';
 
 const sha = 'c0ffee0000000000000000000000000000000000';
-const jsonLines = (items: Array<object>) => items.map((item) => JSON.stringify(item)).join('\n');
+const jsonLines = (items: object[]) => items.map((item) => JSON.stringify(item)).join('\n');
 
 /** The statuses and check runs of `sha`, as the two REST lists give them. */
-const commit = (statuses: Array<object>, runs: Array<object>) =>
+const commit = (statuses: object[], runs: object[]) =>
   fake([
     [`gh api --paginate repos/acme/shop/commits/${sha}/statuses`, { out: jsonLines(statuses) }],
     [`gh api --paginate repos/acme/shop/commits/${sha}/check-runs`, { out: jsonLines(runs) }],

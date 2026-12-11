@@ -122,7 +122,7 @@ const weekNumberOf = (config: GridConfig, date: Date) =>
 
 export function buildMonths(config: GridConfig, firstMonth: Date): ReadonlyArray<CalendarMonth> {
   const [, navEnd] = navBounds(config);
-  const months: Array<Date> = [];
+  const months: Date[] = [];
   for (let i = 0; i < config.numberOfMonths; i++) {
     const month = addMonths(firstMonth, i);
     if (navEnd && month > navEnd) {
@@ -143,7 +143,7 @@ export function buildMonths(config: GridConfig, firstMonth: Date): ReadonlyArray
     const count = diffDays(last, first) + 1;
     const total = config.fixedWeeks ? Math.max(count, gridDays) : count;
     const dates = Array.from({ length: total }, (_, i) => addDays(first, i));
-    const weeks: Array<CalendarWeek> = [];
+    const weeks: CalendarWeek[] = [];
     for (let i = 0; i < dates.length; i += 7) {
       const week = dates.slice(i, i + 7);
       weeks.push({

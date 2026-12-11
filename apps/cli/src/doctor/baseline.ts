@@ -26,7 +26,7 @@ export async function readBaseline(root: string): Promise<Record<string, string>
  * refuses it unless `allowDowngrade` is set.
  */
 export function nextBaseline(
-  detections: Array<Pick<Detection, 'id' | 'status'>>,
+  detections: Pick<Detection, 'id' | 'status'>[],
   old: Record<string, string> = {},
   allowDowngrade = false,
 ) {

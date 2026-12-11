@@ -16,7 +16,7 @@ export type ShapeProps = {
   readonly labelMode: OnboardingLabelMode;
 };
 
-const cx = (...styles: Array<MarkerStyle | false | null | undefined>) =>
+const cx = (...styles: (MarkerStyle | false | null | undefined)[]) =>
   stylex.props(...styles).className;
 
 function stepStateAt(stepIndex: number, current: number): StepState {

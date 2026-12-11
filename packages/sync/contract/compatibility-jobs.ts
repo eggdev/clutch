@@ -25,8 +25,8 @@ function fieldChanges(
   name: string,
   before: Readonly<Record<string, ManifestKind>>,
   after: Readonly<Record<string, ManifestKind>>,
-): Array<ManifestChange> {
-  const changes: Array<ManifestChange> = [];
+): ManifestChange[] {
+  const changes: ManifestChange[] = [];
   const fields = new Set([...Object.keys(before), ...Object.keys(after)]);
   for (const field of fields) {
     const old = before[field];
@@ -72,7 +72,7 @@ function fieldChanges(
 export function jobChanges(
   before: ReadonlyArray<ManifestJob>,
   after: ReadonlyArray<ManifestJob>,
-): Array<ManifestChange> {
+): ManifestChange[] {
   const jobs = split(before, after);
   return [
     ...jobs.removed.map(({ name }) =>
@@ -93,7 +93,7 @@ function bodyChanges(
   name: string,
   before: ManifestRoute['body'],
   after: ManifestRoute['body'],
-): Array<ManifestChange> {
+): ManifestChange[] {
   if (same(before, after)) {
     return [];
   }
@@ -120,9 +120,9 @@ function bodyChanges(
 }
 
 /** The changes of a route that stays: its method and path, its body, and what it says. */
-function keptRoute(old: ManifestRoute, next: ManifestRoute): Array<ManifestChange> {
+function keptRoute(old: ManifestRoute, next: ManifestRoute): ManifestChange[] {
   const { name } = next;
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   if (old.method !== next.method || old.path !== next.path) {
     changes.push(
       oneWay(
@@ -144,7 +144,7 @@ function keptRoute(old: ManifestRoute, next: ManifestRoute): Array<ManifestChang
 export function routeChanges(
   before: ReadonlyArray<ManifestRoute>,
   after: ReadonlyArray<ManifestRoute>,
-): Array<ManifestChange> {
+): ManifestChange[] {
   const routes = split(before, after);
   return [
     ...routes.removed.map(({ name }) =>

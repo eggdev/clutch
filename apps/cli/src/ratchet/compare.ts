@@ -33,10 +33,10 @@ type Finding = { path: string; from: number; to: number; against: 'base' | 'base
 export function compareCounts(
   ratchet: Pick<Ratchet, 'counts'>,
   now: Counts,
-  base?: { counts: Counts; touched: Array<string> },
+  base?: { counts: Counts; touched: string[] },
 ) {
-  const raised: Array<Finding> = [];
-  const dropped: Array<Finding> = [];
+  const raised: Finding[] = [];
+  const dropped: Finding[] = [];
   const paths = new Set([...Object.keys(ratchet.counts), ...Object.keys(now)]);
   for (const path of [...paths].toSorted()) {
     const to = now[path] ?? 0;

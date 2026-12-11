@@ -207,7 +207,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
   const top = Math.max(step, Math.ceil(posMax / step) * step);
   const bottom = shown('lost') ? -Math.max(step, Math.ceil(lostMax / step) * step) : 0;
 
-  const rows: Array<FlowRow> = idx.map((i, k) => {
+  const rows: FlowRow[] = idx.map((i, k) => {
     const before = i - stats.len;
     return {
       date: dateAt(i),
@@ -221,7 +221,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
     };
   });
 
-  const ticks: Array<number> = [];
+  const ticks: number[] = [];
   for (let t = bottom; t <= top; t += step) {
     ticks.push(t);
   }

@@ -24,7 +24,7 @@ const miseDafny = [
   '--',
 ];
 
-function hasDafny(prefix: Array<string>) {
+function hasDafny(prefix: string[]) {
   const executable = prefix[0] ?? 'dafny';
   return (
     Bun.which(executable) !== null &&
@@ -41,7 +41,7 @@ function findDafny() {
 }
 
 const dafnyPrefix = findDafny();
-const scratchDirs: Array<string> = [];
+const scratchDirs: string[] = [];
 
 function makeScratch() {
   const dir = mkdtempSync(path.join(tmpdir(), 'clutch-app-wf-'));

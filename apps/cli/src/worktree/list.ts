@@ -25,7 +25,7 @@ export type FindPr = (branch: string) => Promise<ListedWorktree['pr']>;
 export async function listWorktrees(
   backend: WorktreeBackend,
   findPr: FindPr,
-): Promise<Array<ListedWorktree>> {
+): Promise<ListedWorktree[]> {
   const records = await backend.list();
   return Promise.all(
     records.map(async (record, index) => ({

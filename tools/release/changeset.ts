@@ -62,13 +62,13 @@ export function parseChangeset(file: string, text: string, name: string): Change
 }
 
 async function readChangesets(root: string, name: string) {
-  let entries: Array<string>;
+  let entries: string[];
   try {
     entries = await readdir(path.join(root, changesetDir));
   } catch {
     return [];
   }
-  const changesets: Array<Changeset> = [];
+  const changesets: Changeset[] = [];
   for (const entry of entries
     .filter((item) => item.endsWith('.md') && item !== 'README.md')
     .toSorted()) {
@@ -82,7 +82,7 @@ async function readChangesets(root: string, name: string) {
 }
 
 /** The next version after `current`, for the largest bump of `changesets`. */
-export function nextVersion(current: string, changesets: Array<Changeset>) {
+export function nextVersion(current: string, changesets: Changeset[]) {
   const [major, minor, patch] = current.split('.').map(Number);
   if (major === undefined || minor === undefined || patch === undefined) {
     throw new Error(`Version ${current} needs major, minor and patch numbers.`);
@@ -106,7 +106,7 @@ const headings: Record<Bump, string> = {
 };
 
 /** One CHANGELOG.md section: the version, the date, and the summaries grouped by bump. */
-export function changelogSection(version: string, date: string, changesets: Array<Changeset>) {
+export function changelogSection(version: string, date: string, changesets: Changeset[]) {
   const groups = (['major', 'minor', 'patch'] as const)
     .map((bump) => [bump, changesets.filter((item) => item.bump === bump)] as const)
     .filter(([, items]) => items.length > 0)

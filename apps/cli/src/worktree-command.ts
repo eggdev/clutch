@@ -39,7 +39,7 @@ async function hasDevScript(cwd: string) {
   return Boolean(manifest.scripts?.['dev']);
 }
 
-async function run(command: Array<string>, cwd: string) {
+async function run(command: string[], cwd: string) {
   const proc = Bun.spawn(command, { cwd, stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -112,7 +112,7 @@ const findPr =
     return { ...pr, head: headRefOid };
   };
 
-async function runCommand(args: Array<string>, cwd: string): Promise<number> {
+async function runCommand(args: string[], cwd: string): Promise<number> {
   const [action, ...rest] = args;
   const repoRoot = await mainCheckout(cwd);
   if (action === 'new') {
@@ -196,6 +196,6 @@ async function runCommand(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch worktree`: a separate checkout for each task, through the git backend. */
-export function worktreeCommand(args: Array<string>, cwd: string): Promise<number> {
+export function worktreeCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => runCommand(args, cwd), false);
 }

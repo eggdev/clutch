@@ -204,7 +204,7 @@ type Slot = {
 
 function evaluateSlot(p: Parsed, day: number, start: number): Slot {
   const end = start + p.minutes;
-  const hits: Array<string> = [];
+  const hits: string[] = [];
   let buffered = true;
   for (const g of p.guests) {
     if (!g.linked) {
@@ -222,7 +222,7 @@ function evaluateSlot(p: Parsed, day: number, start: number): Slot {
 }
 
 export function suggestTimes(p: Parsed): ReadonlyArray<Suggestion> {
-  const slots: Array<Slot> = [];
+  const slots: Slot[] = [];
   for (const day of p.days) {
     for (let start = p.from; start + p.minutes <= p.to; start += 15) {
       if (!(day === NOW_DAY && start < NOW_MIN)) {
@@ -231,7 +231,7 @@ export function suggestTimes(p: Parsed): ReadonlyArray<Suggestion> {
     }
   }
   const free = slots.filter((s) => s.hits.length === 0);
-  const out: Array<Suggestion> = [];
+  const out: Suggestion[] = [];
   const first = free[0];
   if (first !== undefined) {
     out.push({ day: first.day, start: first.start, kind: 'best', conflicts: [] });

@@ -65,7 +65,7 @@ const round = (n: number, checks = ['unit'], fields: Partial<Round> = {}): Round
   ...fields,
 });
 
-const planOf = (rounds: Array<Round>, fields: Partial<PrState> = {}) =>
+const planOf = (rounds: Round[], fields: Partial<PrState> = {}) =>
   plan(
     state({
       head: rounds.findLast((r) => r.pushed)?.pushed ?? 'head000',

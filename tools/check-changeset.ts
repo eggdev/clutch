@@ -8,7 +8,7 @@ import { changesetDir, packageName, parseChangeset } from '@tools/release/change
  * none, and neither does a release on main, which consumes changesets. See
  * docs/contributing/setup/releases.md.
  */
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   return run.exitCode === 0 ? run.stdout.toString().trim() : '';
 }
@@ -82,7 +82,7 @@ async function versionOnly(root: string, base: string) {
  * default branch. Code, a new file, an untracked file, another package.json
  * change or a commit of a pull request is never a release.
  */
-async function onlyReleases(root: string, base: string, untracked: Array<string>) {
+async function onlyReleases(root: string, base: string, untracked: string[]) {
   const changes = git(root, 'diff', '--name-status', '--no-renames', base)
     .split('\n')
     .filter(Boolean)
@@ -109,7 +109,7 @@ async function onlyReleases(root: string, base: string, untracked: Array<string>
   );
 }
 
-export async function checkChangeset(root: string, base: string | null): Promise<Array<string>> {
+export async function checkChangeset(root: string, base: string | null): Promise<string[]> {
   if (!base) {
     return [];
   }

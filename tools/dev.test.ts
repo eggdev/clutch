@@ -14,7 +14,7 @@ import {
 import { runRecordPath, stopRun } from '@tools/dev-run';
 import { inRepo } from '@tools/testing/in-repo';
 
-const app = (dev: string | null, tags: Array<string> = []) =>
+const app = (dev: string | null, tags: string[] = []) =>
   JSON.stringify({
     nx: { tags, targets: dev ? { dev: { options: { command: dev } } } : {} },
   });
@@ -228,7 +228,7 @@ const alive = (pid: number) => {
 };
 
 /** Writes the run record that a dev run leaves while its servers run. */
-function record(root: string, pid: number, children: Array<number>, legacy = {}) {
+function record(root: string, pid: number, children: number[], legacy = {}) {
   mkdirSync(path.dirname(runRecordPath(root)), { recursive: true });
   writeFileSync(runRecordPath(root), JSON.stringify({ pid, children, ...legacy }));
 }

@@ -5,8 +5,8 @@ import { isRead, isTransient, withRetry } from '@tools/github/gh-retry';
 import type { Result, Run } from '@tools/github/stack';
 
 /** A runner that answers each call in turn, and keeps the commands it ran. The last answer repeats. */
-function sequence(answers: Array<Partial<Result>>) {
-  const calls: Array<string> = [];
+function sequence(answers: Partial<Result>[]) {
+  const calls: string[] = [];
   const run: Run = (command) => {
     calls.push(command.join(' '));
     const answer = answers[Math.min(calls.length - 1, answers.length - 1)];

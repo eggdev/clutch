@@ -19,7 +19,7 @@ export type Thread = {
   outdated: boolean;
   /** The first comment's id: replies go to it. */
   commentId: number;
-  comments: Array<Comment>;
+  comments: Comment[];
 };
 export type FailedCheck = { name: string; url: string };
 
@@ -35,13 +35,13 @@ export type PrState = {
   head: string;
   headRef: string;
   base: string;
-  labels: Array<string>;
+  labels: string[];
   mergeable: string;
   behindBy: number;
-  failed: Array<FailedCheck>;
+  failed: FailedCheck[];
   pending: number;
-  threads: Array<Thread>;
-  comments: Array<Comment>;
+  threads: Thread[];
+  comments: Comment[];
   /** The owner's latest review approves this head. */
   approved: boolean;
   log: BabysitLog;
@@ -103,7 +103,7 @@ type ThreadNode = {
   isOutdated: boolean;
   path: string;
   line: number | null;
-  comments: { nodes: Array<Node> };
+  comments: { nodes: Node[] };
 };
 type PrNode = {
   number: number;
@@ -116,15 +116,15 @@ type PrNode = {
   baseRefName: string;
   mergeable: string;
   author: { login: string; __typename?: string } | null;
-  labels: { nodes: Array<{ name: string }> };
+  labels: { nodes: { name: string }[] };
   commits: {
-    nodes: Array<{ commit: { statusCheckRollup: { contexts: { nodes: Array<Context> } } | null } }>;
+    nodes: { commit: { statusCheckRollup: { contexts: { nodes: Context[] } } | null } }[];
   };
-  reviewThreads: { nodes: Array<ThreadNode> };
+  reviewThreads: { nodes: ThreadNode[] };
   /** The first comments: the log is among them, also on a PR with more than 100. */
-  oldest: { nodes: Array<Node> };
-  comments: { nodes: Array<Node> };
-  reviews: { nodes: Array<ReviewNode> };
+  oldest: { nodes: Node[] };
+  comments: { nodes: Node[] };
+  reviews: { nodes: ReviewNode[] };
 };
 /**
  * GitHub's GraphQL API gives a bot's login with no `[bot]`, such as
@@ -173,8 +173,7 @@ export async function readPr(
     data: { viewer?: { login: string }; repository: { pullRequest: PrNode } };
   };
   const pr = data.repository.pullRequest;
-  const contexts: Array<Context> =
-    pr.commits.nodes[0]?.commit.statusCheckRollup?.contexts.nodes ?? [];
+  const contexts: Context[] = pr.commits.nodes[0]?.commit.statusCheckRollup?.contexts.nodes ?? [];
   const failed = contexts
     .filter((c) =>
       failing.has(c.__typename === 'CheckRun' ? (c.conclusion ?? '') : (c.state ?? '')),
@@ -186,12 +185,12 @@ export async function readPr(
       : c.state === 'PENDING' || c.state === 'EXPECTED',
   ).length;
   const seen = new Set<number>();
-  const issueComments: Array<Comment> = [...pr.oldest.nodes, ...pr.comments.nodes]
+  const issueComments: Comment[] = [...pr.oldest.nodes, ...pr.comments.nodes]
     .filter((node) => !seen.has(node.databaseId) && seen.add(node.databaseId))
     .map(comment);
   const logComment = issueComments.findLast((c) => c.body.includes(logMarker));
   // A review's own body is a comment too. An approval with no words asks for nothing.
-  const reviewBodies: Array<Comment> = pr.reviews.nodes
+  const reviewBodies: Comment[] = pr.reviews.nodes
     .filter((r) => r.body.trim())
     .map((r) => ({
       id: r.databaseId,

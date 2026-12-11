@@ -228,7 +228,7 @@ test('clientOf gives the contract and the local changes of each client package',
 });
 
 /** The module specifiers that a source file imports or re-exports. */
-function specifiersOf(source: string): Array<string> {
+function specifiersOf(source: string): string[] {
   return [...source.matchAll(/\bfrom\s+'([^']+)'/gu)].map((match) => match[1] ?? '');
 }
 

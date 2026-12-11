@@ -18,19 +18,19 @@ const mark = '[transactionSafe]';
 const service =
   /class\s+\w+\s+extends\s+Context\.Service<([\s\S]*?)>\(\)\(\s*(['"])([^'"]+)\2\s*\)/gu;
 
-type Primitive = { id?: string; code?: Array<string>; transactionSafe?: Array<string> };
+type Primitive = { id?: string; code?: string[]; transactionSafe?: string[] };
 
 /** The package primitive that owns a file: the longest code root that holds it. */
-function ownerOf(primitives: Array<Primitive>, file: string): Primitive | undefined {
+function ownerOf(primitives: Primitive[], file: string): Primitive | undefined {
   return primitives
     .flatMap((primitive) => (primitive.code ?? []).map((root) => ({ primitive, root })))
     .filter(({ root }) => file.startsWith(root))
     .toSorted((a, b) => b.root.length - a.root.length)[0]?.primitive;
 }
 
-export async function checkTransactionSafe(root: string): Promise<Array<string>> {
-  const primitives: Array<Primitive> = readRegistry(root)?.primitives ?? [];
-  const problems: Array<string> = [];
+export async function checkTransactionSafe(root: string): Promise<string[]> {
+  const primitives: Primitive[] = readRegistry(root)?.primitives ?? [];
+  const problems: string[] = [];
   const declared = new Set<string>();
   for await (const file of new Bun.Glob(sources).scan({ cwd: root })) {
     const skip = /(?:^|\/)(?:node_modules|out-tsc|dist)\//u.test(file) || isTestFile(file);

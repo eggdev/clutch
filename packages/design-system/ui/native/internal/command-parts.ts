@@ -140,12 +140,12 @@ export function commandPart<M>(
         }
       }
     };
-    const renderNodes = (nodes: ReadonlyArray<NativeNode<M>>): Array<Native.NoTextInput<M>> => {
+    const renderNodes = (nodes: ReadonlyArray<NativeNode<M>>): Native.NoTextInput<M>[] => {
       if (layout === undefined) {
         return [];
       }
       let afterShown = false;
-      const out: Array<Native.NoTextInput<M>> = [];
+      const out: Native.NoTextInput<M>[] = [];
       for (const node of layout.rendered(nodes)) {
         if (node.kind === 'group') {
           const shown = layout.resolved.groupsShown.has(node.id);

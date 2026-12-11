@@ -19,7 +19,7 @@ const usageText = [
   'clutch agent mark <stage> [--pr <number>] [--issue CL-NNN] [--head SHA] [--note TEXT | --note-file PATH]',
 ].join('\n');
 
-function parse(args: Array<string>) {
+function parse(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -94,7 +94,7 @@ async function mark(options: ReturnType<typeof parse>, role: Stage, cwd: string,
   });
 }
 
-async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
+async function run(args: string[], cwd: string, deps: AgentDeps) {
   const [sub, ...rest] = args;
   const gh = deps.gh ?? runGh;
   const options = parse(rest);
@@ -140,10 +140,6 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
  * with its harness and model, or records on the PR that a stage ran. It exits
  * with the harness's code for `run`, 0 for the others, and 1 on any failure.
  */
-export function agentCommand(
-  args: Array<string>,
-  cwd: string,
-  deps: AgentDeps = {},
-): Promise<number> {
+export function agentCommand(args: string[], cwd: string, deps: AgentDeps = {}): Promise<number> {
   return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

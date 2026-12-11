@@ -11,7 +11,7 @@ import type { LandReview, ReviewInput } from '@tools/github/land-gates';
 import { runPr, usage } from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
-type Answers = Array<[string, Partial<Result> | Array<Partial<Result>>]>;
+type Answers = [string, Partial<Result> | Partial<Result>[]][];
 
 /** The git common dir of the fake repository, where land writes its record. */
 let commonDir = '';
@@ -61,8 +61,8 @@ async function landing(
   review: LandReview = clean,
   onReview: () => void = () => {},
 ) {
-  const printed: Array<string> = [];
-  const asked: Array<ReviewInput> = [];
+  const printed: string[] = [];
+  const asked: ReviewInput[] = [];
   const deps: LandDeps = {
     log: (line) => printed.push(line),
     now: () => 1_000_000,
@@ -182,7 +182,7 @@ test('land refuses a push that fails for another reason than a moved main', asyn
 });
 
 /** Each case: the answers that make land refuse, and what the refusal says. */
-const refusals: Array<[string, Answers, string]> = [
+const refusals: [string, Answers, string][] = [
   [
     'the default branch',
     [['git branch --show-current', { out: 'main\n' }]],
@@ -387,7 +387,7 @@ test('pr land runs land with its flags, and the usage names it', async () => {
   expect(usage).toContain('bun run pr land [--issue CL-123] [--dry-run]');
   const git = repo([['git branch --show-current', { out: 'main\n' }]]);
   const { log } = console;
-  const printed: Array<string> = [];
+  const printed: string[] = [];
   console.log = (line: string) => printed.push(line);
   try {
     expect(await runPr(['land', '--dry-run', '--issue', 'CL-1'], git.run)).toBe(1);

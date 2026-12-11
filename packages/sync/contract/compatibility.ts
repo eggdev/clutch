@@ -22,9 +22,9 @@ import { sorted } from '@repo/sync/contract/sort';
  * own fields, so only a field that may be left out is safe to add. Each other
  * change makes the record read as missing on one side.
  */
-function recordChanges(before: ManifestRecord, after: ManifestRecord): Array<ManifestChange> {
+function recordChanges(before: ManifestRecord, after: ManifestRecord): ManifestChange[] {
   const { name } = after;
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   const fields = new Set([...Object.keys(before.fields), ...Object.keys(after.fields)]);
   for (const field of fields) {
     const old = before.fields[field];
@@ -66,9 +66,9 @@ function recordChanges(before: ManifestRecord, after: ManifestRecord): Array<Man
   return changes;
 }
 
-function inputChanges(before: ManifestCommand, after: ManifestCommand): Array<ManifestChange> {
+function inputChanges(before: ManifestCommand, after: ManifestCommand): ManifestChange[] {
   const { name } = after;
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   const fields = new Set([...Object.keys(before.input), ...Object.keys(after.input)]);
   for (const field of fields) {
     const old = before.input[field];
@@ -104,7 +104,7 @@ function inputChanges(before: ManifestCommand, after: ManifestCommand): Array<Ma
   return changes;
 }
 
-function commandChanges(before: ManifestCommand, after: ManifestCommand): Array<ManifestChange> {
+function commandChanges(before: ManifestCommand, after: ManifestCommand): ManifestChange[] {
   const { name } = after;
   const changes = inputChanges(before, after);
   if (before.waits !== after.waits) {
@@ -141,9 +141,9 @@ function commandChanges(before: ManifestCommand, after: ManifestCommand): Array<
   return changes;
 }
 
-function loadChanges(before: ManifestLoad, after: ManifestLoad): Array<ManifestChange> {
+function loadChanges(before: ManifestLoad, after: ManifestLoad): ManifestChange[] {
   const { name } = after;
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   if (before.record !== after.record || before.group !== after.group) {
     changes.push(
       twoWay(`load-changed:${name}`, `${name} loads ${after.record} by ${after.group}.`),
@@ -166,7 +166,7 @@ function loadChanges(before: ManifestLoad, after: ManifestLoad): Array<ManifestC
  * Each difference between two manifests, sorted by ID. An empty list means
  * the two builds speak the same protocol.
  */
-export function compareManifests(before: Manifest, after: Manifest): Array<ManifestChange> {
+export function compareManifests(before: Manifest, after: Manifest): ManifestChange[] {
   const records = split(before.records, after.records);
   const commands = split(before.commands, after.commands);
   const loads = split(before.loads, after.loads);

@@ -72,7 +72,7 @@ const options = {
 type Values = ReturnType<typeof parseArgs<{ options: typeof options }>>['values'];
 type Handler = (
   store: TicketStore,
-  args: Array<string>,
+  args: string[],
   values: Values,
   cwd: string,
 ) => object | Promise<object>;
@@ -323,7 +323,7 @@ const writes: Record<string, [number, Handler]> = {
   ],
 };
 
-async function run(args: Array<string>, cwd: string) {
+async function run(args: string[], cwd: string) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options });
   const [action = '', ...rest] = positionals;
   if (action === 'phases' && rest.length === 0) {
@@ -348,13 +348,13 @@ async function run(args: Array<string>, cwd: string) {
 }
 
 /** `clutch tickets`: the ticket store that every worktree of the project shares. */
-export async function ticketsCommand(args: Array<string>, cwd: string): Promise<number> {
+export async function ticketsCommand(args: string[], cwd: string): Promise<number> {
   try {
     console.log(JSON.stringify({ schemaVersion: 1, ...(await run(args, cwd)) }));
     return 0;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    const { missing } = error as { missing?: Array<string> };
+    const { missing } = error as { missing?: string[] };
     console.log(JSON.stringify({ schemaVersion: 1, status: 'error', message, missing }));
     return 1;
   }

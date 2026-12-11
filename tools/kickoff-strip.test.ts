@@ -295,7 +295,7 @@ test('the project name comes from origin, and the ticket prefix from the name', 
 
 test('a commit is the starter only as the root commit of a full clone, with KICKOFF.md', async () => {
   await inRepo({ 'KICKOFF.md': '# Kickoff\n' }, async (root) => {
-    const git = (...args: Array<string>) =>
+    const git = (...args: string[]) =>
       Bun.spawnSync(['git', '-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args])
         .stdout.toString()
         .trim();
@@ -340,11 +340,11 @@ test('the strip changes nothing when a clutch.yaml key names a prototype', async
 
 test("the starter's removals are the strip's entries and the clutch.yaml lines it drops, read from the base", async () => {
   await inRepo(template, async (root) => {
-    const git = (...args: Array<string>) =>
+    const git = (...args: string[]) =>
       Bun.spawnSync(['git', '-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args])
         .stdout.toString()
         .trim();
-    const run = (args: Array<string>) => {
+    const run = (args: string[]) => {
       const proc = Bun.spawnSync(['git', '-C', root, ...args]);
       return Promise.resolve(proc.exitCode === 0 ? proc.stdout.toString() : null);
     };

@@ -5,7 +5,7 @@ import type { Motion, MotionFrame } from '@repo/journeys/testing/motion';
 import { button, motion } from '@repo/journeys/testing/steps';
 
 /** Frames 16 ms apart whose `x` takes each value in turn. */
-const slide = (...xs: Array<number>): Array<MotionFrame> =>
+const slide = (...xs: number[]): MotionFrame[] =>
   xs.map((x, index) => ({ t: index * 16, x, y: 0, width: 100, height: 40 }));
 const box = (x: number) => ({ x, y: 0, width: 100, height: 40 });
 
@@ -30,7 +30,7 @@ test('an overshoot shows as a reversal, and a short landing as distance from the
 });
 
 /** Frames 16 ms apart of a button 32px tall whose width takes each value in turn. */
-const press = (...widths: Array<number>): Array<MotionFrame> =>
+const press = (...widths: number[]): MotionFrame[] =>
   widths.map((width, index) => ({ t: index * 16, x: 0, y: 0, width, height: 32 }));
 const pressed = { x: 0, y: 0, width: 46.1, height: 32 };
 

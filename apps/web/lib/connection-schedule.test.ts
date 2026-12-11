@@ -11,8 +11,8 @@ const saved = names.map((name) => [name, Reflect.get(globalThis, name)] as const
  * set with that delay, so a test needs no real wait.
  */
 function page(visibilityState: 'visible' | 'hidden') {
-  const frames: Array<() => void> = [];
-  const timers: Array<{ delay: number; run: () => void }> = [];
+  const frames: (() => void)[] = [];
+  const timers: { delay: number; run: () => void }[] = [];
   Reflect.set(globalThis, 'document', { visibilityState });
   Reflect.set(globalThis, 'requestAnimationFrame', (onFrame: () => void) => {
     frames.push(onFrame);

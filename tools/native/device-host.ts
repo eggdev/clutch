@@ -131,7 +131,7 @@ export function runFlow(host: DeviceHost, flow: string): Result {
 export function deviceName(host: DeviceHost): string {
   const result = host.device(['devices', '--json']);
   try {
-    const listed: { data?: { devices?: Array<{ model?: unknown }> } } = JSON.parse(result.output);
+    const listed: { data?: { devices?: { model?: unknown }[] } } = JSON.parse(result.output);
     const model = listed.data?.devices?.[0]?.model;
     return result.exitCode === 0 && typeof model === 'string' && model
       ? model
@@ -142,7 +142,7 @@ export function deviceName(host: DeviceHost): string {
 }
 
 /** `flow <file>` runs a Maestro flow on the opened device. */
-function main(args: Array<string>): number {
+function main(args: string[]): number {
   const [command, flow] = args;
   if (command !== 'flow' || !flow) {
     console.error(

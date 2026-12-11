@@ -12,7 +12,7 @@ let root = '';
 const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
 
 /** acme/shop on GitHub, and abc1234 on its origin/main, whose clutch.yaml names the deploy. */
-const repo = (): Array<[string, Partial<Result>]> => [
+const repo = (): [string, Partial<Result>][] => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
   [`git -C ${root} show`, { out: configured }],
@@ -140,7 +140,7 @@ await release();
 }
 
 /** Each section closes before the next one opens, and every contender had one. */
-function expectNoOverlap(lines: Array<string>, count: number) {
+function expectNoOverlap(lines: string[], count: number) {
   expect(lines).toHaveLength(count * 2);
   for (let index = 0; index < lines.length; index += 2) {
     const [enter, pid] = (lines[index] ?? '').split(' ');

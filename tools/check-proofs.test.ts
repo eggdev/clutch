@@ -14,7 +14,7 @@ import {
   writeProofReceipt,
 } from '@tools/check-proofs';
 
-const scratchDirs: Array<string> = [];
+const scratchDirs: string[] = [];
 
 function makeScratch(files: Record<string, string> = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'clutch-proofs-'));

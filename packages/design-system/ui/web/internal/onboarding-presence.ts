@@ -27,7 +27,7 @@ const reducedMotion = () =>
 /** The spring as WAAPI keyframes from `from` to 1, one per 10 ms, and its length. */
 function springFrames(args: PresenceArgs, from: number) {
   const seconds = onboardingSpringSeconds(args, 0.005);
-  const frames: Array<Keyframe> = [];
+  const frames: Keyframe[] = [];
   for (let at = 0; at < seconds; at += 0.01) {
     frames.push({ opacity: from + (1 - from) * onboardingSpring(args, at) });
   }

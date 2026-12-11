@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { isAncestor, writeTestRequest } from '@/requests';
 
-const git = async (...args: Array<string>) => {
+const git = async (...args: string[]) => {
   const run = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const text = await new Response(run.stdout).text();
   expect(await run.exited).toBe(0);

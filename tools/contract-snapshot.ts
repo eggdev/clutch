@@ -42,7 +42,7 @@ export function snapshotProblems(
   committed: Snapshot | null,
   base: Manifest | null,
   changes: ReadonlyArray<ManifestChange>,
-): Array<Finding> {
+): Finding[] {
   if (!committed) {
     return [
       {

@@ -18,8 +18,8 @@ const heldCode = 3;
 type Review = {
   reviewDecision: string | null;
   mergeStateStatus: string;
-  reviewRequests: Array<{ login?: string; slug?: string; name?: string }>;
-  latestReviews: Array<{ author: { login: string }; state: string }>;
+  reviewRequests: { login?: string; slug?: string; name?: string }[];
+  latestReviews: { author: { login: string }; state: string }[];
 };
 
 /**

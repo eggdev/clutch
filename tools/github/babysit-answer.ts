@@ -51,7 +51,7 @@ export function actionOf(decision: Decision, pushed: string | null) {
 }
 
 /** After the owner's approval, only a blocking fix may push. Any other fix waits. */
-export function afterApproval(answers: Array<Answer>, approved: boolean): Array<Answer> {
+export function afterApproval(answers: Answer[], approved: boolean): Answer[] {
   return answers.map((a) =>
     approved && a.decision === 'cheap-fix' ? { ...a, decision: 'after-approval' as const } : a,
   );
@@ -64,7 +64,7 @@ export type Context = {
   run: Run;
   repo: string;
   plan: Plan;
-  answers: Array<Answer>;
+  answers: Answer[];
   pushed: string | null;
 };
 
@@ -91,7 +91,7 @@ export function blockingGuard(answer: Answer | undefined, finding: string): Answ
 }
 
 export async function answerThreads({ run, repo, plan, answers, pushed }: Context) {
-  const items: Array<Item> = [];
+  const items: Item[] = [];
   for (const thread of plan.threads) {
     const first = thread.comments[0];
     const answer = blockingGuard(
@@ -144,8 +144,8 @@ export async function answerThreads({ run, repo, plan, answers, pushed }: Contex
 
 /** Answers every other comment in one PR comment, with a line for each. */
 export async function answerComments({ run, repo, plan, answers, pushed }: Context) {
-  const items: Array<Item> = [];
-  const lines: Array<string> = [];
+  const items: Item[] = [];
+  const lines: string[] = [];
   for (const comment of plan.comments) {
     const answer = answers.find((a) => a.kind === 'comment' && a.ref === String(comment.id));
     // A comment with no answer is the session's gap: it stays open for the next round.
@@ -187,7 +187,7 @@ export function localCi(env: Record<string, string | undefined> = process.env) {
 
 /** Asks local CI to run each check that the agent calls flaky again. */
 export async function answerChecks({ run, repo, plan, answers, pushed }: Context) {
-  const items: Array<Item> = [];
+  const items: Item[] = [];
   for (const check of plan.failed) {
     const answer = answers.find((a) => a.kind === 'check' && a.ref === check.name);
     const decision = answer?.decision ?? 'owner';

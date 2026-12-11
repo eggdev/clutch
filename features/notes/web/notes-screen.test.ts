@@ -25,7 +25,7 @@ const fieldWithValue = (value: string): Locator.Locator =>
 const unsupported = () => {
   throw new Error('Unexpected HTML host operation');
 };
-const blurCalls: Array<Element> = [];
+const blurCalls: Element[] = [];
 const htmlHost = Layer.succeed(Html.Host, {
   blur: (element) => {
     blurCalls.push(element);

@@ -7,7 +7,7 @@ const workspaceGroups = ['apps', 'features', 'packages', 'addons'] as const;
 const isMissing = (error: unknown) => (error as NodeJS.ErrnoException)?.code === 'ENOENT';
 
 /** Recursively collects files matching `suffix` inside `folder`, skipping folders deleted concurrently. */
-export function filesEndingWith(folder: string, suffix: string): Array<string> {
+export function filesEndingWith(folder: string, suffix: string): string[] {
   let entries;
   try {
     entries = readdirSync(folder, { withFileTypes: true });
@@ -17,7 +17,7 @@ export function filesEndingWith(folder: string, suffix: string): Array<string> {
     }
     throw error;
   }
-  const found: Array<string> = [];
+  const found: string[] = [];
   for (const entry of entries) {
     const full = path.join(folder, entry.name);
     if (entry.isDirectory()) {
@@ -107,8 +107,8 @@ export function isDeclarationMapStale(root: string, file: string): boolean {
 }
 
 /** Candidate `out-tsc` directories across the root and workspace packages. */
-function outTscDirs(root: string): Array<string> {
-  const dirs: Array<string> = [];
+function outTscDirs(root: string): string[] {
+  const dirs: string[] = [];
   const rootOut = path.join(root, 'out-tsc');
   if (existsSync(rootOut)) {
     dirs.push(rootOut);
@@ -143,8 +143,8 @@ function outTscDirs(root: string): Array<string> {
  * Fresh `out-tsc/` directories stay untouched so Nx and TypeScript incremental
  * caches stay warm. Returns the relative paths that were removed.
  */
-export function cleanStaleOutTsc(root: string): Array<string> {
-  const cleaned: Array<string> = [];
+export function cleanStaleOutTsc(root: string): string[] {
+  const cleaned: string[] = [];
   for (const dir of outTscDirs(root)) {
     try {
       const buildInfos = filesEndingWith(dir, '.tsbuildinfo');

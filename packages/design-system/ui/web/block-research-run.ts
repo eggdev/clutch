@@ -199,7 +199,7 @@ const Control = Html.component(blockResearchRunSpec).make({
         .on('click', Message.Pinned({ n }))
         .children(String(n));
 
-    const answerNodes: Array<View.Content<typeof Message.Type> | string> = [];
+    const answerNodes: (View.Content<typeof Message.Type> | string)[] = [];
     for (const [i, p] of pieces.entries()) {
       if ('t' in p) {
         answerNodes.push(p.t);

@@ -247,7 +247,7 @@ test('journeysPresent gives the names of the shared fixture', async () => {
       path.join(import.meta.dir, '../../../../tools/testing/journeys-present-fixture.json'),
       'utf-8',
     ),
-  ) as { files: Record<string, string>; expected: Array<string> };
+  ) as { files: Record<string, string>; expected: string[] };
   const root = await mkdtemp(path.join(tmpdir(), 'risk-journeys-fixture-'));
   try {
     for (const [name, content] of Object.entries(fixture.files)) {

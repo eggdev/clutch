@@ -11,7 +11,7 @@ import { commitAll, gitRepo } from '@/testing/git-repo';
 const main = path.join(import.meta.dir, 'main.ts');
 const clutchRoot = path.resolve(import.meta.dir, '../../..');
 
-async function clutch(root: string, ...args: Array<string>) {
+async function clutch(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'ratchet', ...args], {
     cwd: root,
     stdout: 'pipe',

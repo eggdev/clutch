@@ -155,8 +155,8 @@ export function composedScene(
   const groupedGap = barCount > 1 ? 4 : 0;
   const groupedBarWidth = Math.max(4, (groupWidth - groupedGap * (barCount - 1)) / barCount);
 
-  const bars: Array<ComposedBarRect> = [];
-  const rows: Array<ComposedRowMeta> = sorted.map(({ row, time }, rowIndex) => {
+  const bars: ComposedBarRect[] = [];
+  const rows: ComposedRowMeta[] = sorted.map(({ row, time }, rowIndex) => {
     const d = new Date(time);
     const cx = slot * (rowIndex + 0.5);
     let stackedBase = 0;
@@ -222,7 +222,7 @@ export function composedScene(
     };
   });
 
-  const lines: Array<ComposedLineGeometry> = options.lines.map((line, lineIdx) => {
+  const lines: ComposedLineGeometry[] = options.lines.map((line, lineIdx) => {
     const points = sorted.map(({ row }, rowIndex) => {
       const value = numeric(row, line.key);
       return { x: slot * (rowIndex + 0.5), y: yOf(value), value };
@@ -245,7 +245,7 @@ export function composedScene(
     label: axisValue(Math.round(value)),
   }));
   const step = Math.max(1, Math.floor(rows.length / 5));
-  const xTicks: Array<ComposedTick> = [];
+  const xTicks: ComposedTick[] = [];
   for (let i = 0; i < rows.length; i += step) {
     const row = rows[i];
     if (row) {

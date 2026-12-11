@@ -16,7 +16,7 @@ function order(issue: Issue) {
  * `review` also counts, while the chain of PRs stays within `maxStackDepth`.
  */
 export function nextIssue(
-  issues: Array<Issue>,
+  issues: Issue[],
   options: { stack?: boolean; ready?: ReadonlyArray<string> } = {},
 ) {
   const states = options.ready ?? ['todo'];
@@ -35,7 +35,7 @@ export function nextIssue(
     if (deps.some((dep) => dep === undefined)) {
       return false;
     }
-    const known = deps as Array<Issue>;
+    const known = deps as Issue[];
     if (known.every((dep) => dep.status === 'done')) {
       return true;
     }

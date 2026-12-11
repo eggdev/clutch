@@ -135,7 +135,7 @@ function buildMonthTicks(
   colX: ReadonlyArray<number>,
   plotLeft: number,
 ): ReadonlyArray<HeatmapAxisTick> {
-  const ticks: Array<HeatmapAxisTick> = [];
+  const ticks: HeatmapAxisTick[] = [];
   let lastMonth = -1;
   let lastTickX = -40;
   for (let c = 0; c < data.length; c++) {
@@ -164,7 +164,7 @@ function buildCells(
   cellSize: number,
   step: number,
 ): ReadonlyArray<HeatmapCellScene> {
-  const cells: Array<HeatmapCellScene> = [];
+  const cells: HeatmapCellScene[] = [];
   const radius = Math.max(1.5, Math.min(3, cellSize * 0.22));
   let flatIndex = 0;
   for (let c = 0; c < props.data.length; c++) {
@@ -222,8 +222,8 @@ export function heatmapScene(props: HeatmapProps, containerWidth: number): Heatm
   const height = Math.ceil(plotTop + plotHeight + 8);
   const maxCount = maxBinCount(props.data);
 
-  const colX: Array<number> = [];
-  const separators: Array<HeatmapSeparatorLine> = [];
+  const colX: number[] = [];
+  const separators: HeatmapSeparatorLine[] = [];
   let cursor = plotLeft;
   for (let c = 0; c < cols; c++) {
     if (sepBefore.has(c)) {

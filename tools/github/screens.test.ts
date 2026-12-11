@@ -40,9 +40,9 @@ const camera: Camera = async (dir) => {
 };
 
 /** A fake runner that answers by prefix, and keeps each body that it sets. */
-function github(answers: Array<[string, Partial<Result>]>) {
-  const calls: Array<string> = [];
-  const bodies: Array<string> = [];
+function github(answers: [string, Partial<Result>][]) {
+  const calls: string[] = [];
+  const bodies: string[] = [];
   const run: Run = async (command) => {
     const line = command.join(' ');
     calls.push(line);
@@ -71,7 +71,7 @@ const pr = (fields: object = {}): [string, Partial<Result>] => [
 ];
 
 /** The answers of the checkout of PR 17 at `head`, whose diff is `diff`. */
-const checkout = (diff: string): Array<[string, Partial<Result>]> => [
+const checkout = (diff: string): [string, Partial<Result>][] => [
   ['git branch --show-current', { out: 'cl-027\n' }],
   ['git rev-parse HEAD', { out: `${head}\n` }],
   ['git show HEAD:clutch.yaml', { out: 'screens:\n  gate: enforce\n' }],

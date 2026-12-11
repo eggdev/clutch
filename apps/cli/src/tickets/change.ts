@@ -23,7 +23,7 @@ export function oneOf<T extends string>(name: string, allowed: ReadonlyArray<T>,
 export type Edit = Partial<
   Pick<Ticket, 'now' | 'expected' | 'location' | 'acceptance' | 'major' | 'body'> & {
     kind: string;
-    dependsOn: Array<string>;
+    dependsOn: string[];
   }
 >;
 
@@ -137,7 +137,7 @@ export function routeTicket(
   store: TicketStore,
   actor: string,
   id: string,
-  route: { phases: Array<string>; reason: string },
+  route: { phases: string[]; reason: string },
 ) {
   const phases = route.phases[0] === 'triage' ? route.phases : ['triage', ...route.phases];
   for (const [index, phase] of phases.entries()) {

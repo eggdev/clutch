@@ -15,7 +15,7 @@ import {
   stampBody,
 } from '@tools/github/verification-record';
 
-const folders: Array<string> = [];
+const folders: string[] = [];
 const noWrite = () => Promise.resolve();
 afterAll(async () => {
   await Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true })));
@@ -38,7 +38,7 @@ const runIn =
 const noDiff: Run = (command) =>
   Promise.resolve({ ok: command[1] !== 'diff', out: '', err: 'fatal: no merge base' });
 
-const r = (due: Array<string>, verified: Array<string>, docsOnly = false, reason?: string) =>
+const r = (due: string[], verified: string[], docsOnly = false, reason?: string) =>
   ({ due, verified, docsOnly, ...(reason ? { reason } : {}) }) as VerificationRecord;
 
 const config = {
@@ -62,7 +62,7 @@ async function repository() {
     await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
     await writeFile(path.join(dir, file), text);
   }
-  const git = (...args: Array<string>) =>
+  const git = (...args: string[]) =>
     run(['git', '-c', 'user.name=T', '-c', 'user.email=t@example.test', ...args]);
   await git('init', '--quiet', '--initial-branch', 'main');
   await git('add', '.');
@@ -155,7 +155,7 @@ test('a docs-only change gives docs-only and no notice', async () => {
 });
 
 test('each record form, and only an incomplete one, matches the query', () => {
-  const forms: Array<[VerificationRecord, string]> = [
+  const forms: [VerificationRecord, string][] = [
     [r(['a', 'b'], ['a', 'b']), 'Verified: a, b'],
     [r([], [], true), 'Verified: docs-only'],
     [r(['a', 'b'], ['a']), 'Verified: incomplete (passed: a; missing: b)'],
@@ -207,9 +207,9 @@ test('stampBody puts the record first in Verification, once', () => {
 });
 
 /** A fake `run` for the whole pr open path, which logs each command. */
-function fakeGit(gate: string, files: string, log: Array<string> = [], baseGate = gate) {
+function fakeGit(gate: string, files: string, log: string[] = [], baseGate = gate) {
   const map = JSON.stringify(config);
-  const answers: Array<[string, Partial<Result>]> = [
+  const answers: [string, Partial<Result>][] = [
     ['gh repo view', { out: 'main\n' }],
     ['git branch --show-current', { out: 'cl-558\n' }],
     ['git diff --name-only origin/main...HEAD', { out: files }],
@@ -250,8 +250,8 @@ test('two runs of pr open leave one record in the body', async () => {
 
 test('enforce refuses in pr open before any commit, changeset, tracker change or push', async () => {
   const body = await bodyFile('## Verification\n');
-  const log: Array<string> = [];
-  const writes: Array<string> = [];
+  const log: string[] = [];
+  const writes: string[] = [];
   const write = (file: string) => {
     writes.push(file);
     return Promise.resolve();
@@ -305,10 +305,11 @@ test('a clutch.yaml that names no gate enforces it, as the template does', async
 test('a web flow over the web app and the API covers each workspace package that they depend on', async () => {
   const repo = path.resolve(import.meta.dir, '../..');
   const read = async (file: string) => JSON.parse(await readFile(path.join(repo, file), 'utf-8'));
-  const verify: { flows: Record<string, { platform?: string; paths?: Array<string> }> } =
-    await read('.agents/skills/verify/verification.json');
+  const verify: { flows: Record<string, { platform?: string; paths?: string[] }> } = await read(
+    '.agents/skills/verify/verification.json',
+  );
   const queue = ['apps/web', 'apps/api'];
-  const needed: Array<string> = [];
+  const needed: string[] = [];
   for (const folder of queue) {
     const manifest = await read(`${folder}/package.json`);
     for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {

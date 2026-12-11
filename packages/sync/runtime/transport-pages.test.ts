@@ -40,15 +40,15 @@ const inSpace = (id: string, syncId: number) => ({
 test('a client that drops between two pages loads the whole group again on the next pull', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
   const gate = pool.loadGroup('space:x');
-  const pulls: Array<PullCall> = [];
-  const asked: Array<{ group: string; pages: boolean | undefined }> = [];
+  const pulls: PullCall[] = [];
+  const asked: { group: string; pages: boolean | undefined }[] = [];
   const loads = Effect.runSync(Queue.unbounded<string>());
   const handlers = SyncRpcs.toLayer({
     Push: () => Effect.succeed([]),
     Pull: (call) => {
       pulls.push({ lastSyncId: call.lastSyncId, groups: call.groups });
       const first = pulls.length === 1;
-      const opened = Stream.make<Array<SyncMessage>>({
+      const opened = Stream.make<SyncMessage[]>({
         _tag: 'Groups',
         loaded: ['org:a'],
         backfill: [],
@@ -57,7 +57,7 @@ test('a client that drops between two pages loads the whole group again on the n
         Effect.map(Queue.take(loads), (): Stream.Stream<SyncMessage> =>
           first
             ? Stream.concat(
-                Stream.make<Array<SyncMessage>>({
+                Stream.make<SyncMessage[]>({
                   _tag: 'Page',
                   group: 'space:x',
                   backfill: [inSpace('a', 1)],
@@ -65,7 +65,7 @@ test('a client that drops between two pages loads the whole group again on the n
                 Stream.die('The socket dropped.'),
               )
             : Stream.concat(
-                Stream.make<Array<SyncMessage>>(
+                Stream.make<SyncMessage[]>(
                   { _tag: 'Page', group: 'space:x', backfill: [inSpace('a', 1)] },
                   { _tag: 'Groups', loaded: ['org:a', 'space:x'], backfill: [inSpace('b', 2)] },
                 ),
@@ -118,7 +118,7 @@ test('an older server reads a load that asks for pages, and a newer one reads a 
 
 test('a pull says that the client reads pages', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
-  const asked: Array<boolean | undefined> = [];
+  const asked: (boolean | undefined)[] = [];
   const handlers = SyncRpcs.toLayer({
     Push: () => Effect.succeed([]),
     Pull: ({ pages }) => {
@@ -161,7 +161,7 @@ test('a pull that names its actor before the first page ends with each record of
     // The server names the actor first, with no group loaded yet, then sends the pages.
     Pull: () =>
       Stream.concat(
-        Stream.make<Array<SyncMessage>>(
+        Stream.make<SyncMessage[]>(
           {
             _tag: 'Groups',
             loaded: [],

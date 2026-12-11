@@ -7,7 +7,7 @@ import { gitRepo } from '@/testing/git-repo';
 
 /** A fake `gh`. It answers `api <route>` from `routes`, records each call, and fails on anything else. */
 function fakeGh(routes: Record<string, unknown | number>) {
-  const calls: Array<Array<string>> = [];
+  const calls: string[][] = [];
   const gh: Gh = (args) => {
     calls.push(args);
     const answer = routes[defined(args[1])];

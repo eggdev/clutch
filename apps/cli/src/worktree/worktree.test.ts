@@ -29,8 +29,8 @@ const config = [
 
 /** The steps of `new`, with git and the shell real, and the rest recorded. */
 function steps(backend: WorktreeBackend) {
-  const log: Array<string> = [];
-  const started: Array<[string, string]> = [];
+  const log: string[] = [];
+  const started: [string, string][] = [];
   const value: NewWorktreeSteps = {
     backend,
     fetch: () => Promise.resolve({ ok: true, err: '' }),
@@ -150,10 +150,10 @@ test('list shows each checkout with its branch, dirty state, issue and PR', asyn
 });
 
 test('the commands work on any backend, so they do not call git themselves', async () => {
-  const records: Array<WorktreeRecord> = [
+  const records: WorktreeRecord[] = [
     { path: '/repo', branch: 'main', head: 'a'.repeat(40), dirty: false },
   ];
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const fake: WorktreeBackend = {
     create: async ({ branch, path: where }) => {
       calls.push(`create ${branch} ${where}`);
@@ -222,8 +222,8 @@ test('names, issue links and the porcelain format', () => {
 
 test('worktree list --json prints the checkouts, and a bad slug or action exits 1 with the fix', async () => {
   await using repo = await gitRepo({ 'clutch.yaml': config });
-  const output: Array<string> = [];
-  const errors: Array<string> = [];
+  const output: string[] = [];
+  const errors: string[] = [];
   const { log, error } = console;
   console.log = (line: string) => output.push(line);
   console.error = (line: string) => errors.push(line);
@@ -253,8 +253,8 @@ async function withTask() {
     { repoRoot: repo.root, slug: 'task', base: 'main', settings },
     steps(backend).value,
   );
-  const stopped: Array<string> = [];
-  const log: Array<string> = [];
+  const stopped: string[] = [];
+  const log: string[] = [];
   const rm = (force = false) =>
     removeWorktree(
       { slug: 'task', force, base: 'main', settings },

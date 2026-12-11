@@ -77,7 +77,7 @@ function readOrganizationId(value: object): string | undefined {
   return typeof field === 'string' && field.length > 0 ? field : undefined;
 }
 
-function defaultTrustedOrigins(baseURL?: string, allowLocalhost = true): Array<string> {
+function defaultTrustedOrigins(baseURL?: string, allowLocalhost = true): string[] {
   const origins = allowLocalhost
     ? ['http://localhost:*', 'http://127.0.0.1:*', 'http://*.localhost:*', 'https://*.localhost:*']
     : [];

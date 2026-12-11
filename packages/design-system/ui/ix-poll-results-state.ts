@@ -55,7 +55,7 @@ export function ixPollRows(options: ReadonlyArray<IxPollOption>, chosen: string 
       top = votes;
     }
   }
-  const rows: Array<IxPollRow> = options.map((option) => {
+  const rows: IxPollRow[] = options.map((option) => {
     const votes = Math.max(0, option.votes);
     const share = total > 0 ? votes / total : 0;
     return {

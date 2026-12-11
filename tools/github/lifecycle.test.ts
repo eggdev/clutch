@@ -26,7 +26,7 @@ const check = (name: string, conclusion: string, status = 'COMPLETED') => ({
   conclusion,
   detailsUrl: `https://github.com/o/r/actions/runs/1/job/${name.length}`,
 });
-const view = (rollup: Array<object>) => ({
+const view = (rollup: object[]) => ({
   out: JSON.stringify({
     number: 7,
     url: 'https://github.com/o/r/pull/7',
@@ -42,7 +42,7 @@ const rules: [string, Partial<Result>] = [
   'gh api repos/{owner}/{repo}/rules/branches/main',
   { out: '["validate","agent-review"]' },
 ];
-const comments = (...bodies: Array<string>) => commentsOf('7', ...bodies);
+const comments = (...bodies: string[]) => commentsOf('7', ...bodies);
 
 /** Local CI's state folder for each test, so `pr wait` reads its job logs there. */
 let state = '';
@@ -109,7 +109,7 @@ const light = (answer: Partial<Result>): Partial<Result> => {
   const pr = JSON.parse(answer.out ?? '{}') as {
     headRefOid: string;
     headRefName?: string;
-    statusCheckRollup: Array<object>;
+    statusCheckRollup: object[];
   };
   const rollup = { statusCheckRollup: { contexts: { nodes: pr.statusCheckRollup } } };
   const pullRequest = {
@@ -230,7 +230,7 @@ test('pr failures reads the PR head and the repository, and prints the report', 
     comments(),
     ['gh repo view', { out: 'o/r\n' }],
   ]);
-  const logged: Array<string> = [];
+  const logged: string[] = [];
   const original = console.log;
   console.log = (text: string) => logged.push(text);
   try {

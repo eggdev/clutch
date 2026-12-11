@@ -22,12 +22,12 @@ import { parse } from 'yaml';
  * See docs/principles/proof-gates-code.md#a-gate-with-no-proof-fails.
  */
 export type Deploy = {
-  command: Array<string>;
+  command: string[];
   url: string;
   /** A URL whose body is the commit that production runs, or JSON `{ revision }`, such as `/health`. */
   revision?: string;
   /** Optional custom post-deploy check run with `DEPLOY_URL` and `DEPLOY_SHA` before journeys. */
-  verify?: Array<string>;
+  verify?: string[];
   /** Seconds to poll `revision` while a rollout warms up (default 0: check once). */
   waitSeconds?: number;
 };
@@ -40,7 +40,7 @@ export type TimingOptions = {
 
 /** The GitHub helpers' runner, which can also run a command in `cwd`. */
 type Run = (
-  command: Array<string>,
+  command: string[],
   options?: Parameters<GitHubRun>[1] & { cwd?: string },
 ) => Promise<Result>;
 
@@ -65,9 +65,8 @@ export function deployProblem(root: string) {
       if (!existsSync(manifest)) {
         return false;
       }
-      const tags = (
-        JSON.parse(readFileSync(manifest, 'utf-8')) as { nx?: { tags?: Array<string> } }
-      ).nx?.tags;
+      const tags = (JSON.parse(readFileSync(manifest, 'utf-8')) as { nx?: { tags?: string[] } }).nx
+        ?.tags;
       return !tags?.includes('platform:cli') && !tags?.includes('platform:native');
     });
   return shippable
@@ -159,7 +158,7 @@ async function reportsRevision(config: Deploy, sha: string, pollMs = 3000) {
 /** Runs `command` once, retrying once on failure. */
 async function runWithRetry(
   run: Run,
-  command: Array<string>,
+  command: string[],
   options: { cwd: string; env?: Record<string, string> },
 ) {
   const call =

@@ -16,7 +16,7 @@ export type ChoiceRoot<M> = ReturnType<Html.H<M>['div']['attr']>;
 export type ChoiceButton<M> = ReturnType<Html.H<M>['button']['attr']>;
 export type ChoiceLabel<M> = ReturnType<Html.H<M>['span']['attr']>;
 
-const active = (all: Array<HTMLButtonElement>) =>
+const active = (all: HTMLButtonElement[]) =>
   all.find(
     (item) =>
       item.getAttribute('aria-checked') === 'true' || item.getAttribute('aria-pressed') === 'true',

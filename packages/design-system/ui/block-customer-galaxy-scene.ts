@@ -148,7 +148,7 @@ export function galaxyScene(
     (a, b) => (sz[a] ?? 0) - (sz[b] ?? 0),
   );
 
-  const dots: Array<GalaxyDot> = [];
+  const dots: GalaxyDot[] = [];
   for (const id of order) {
     const status = world.accounts[id]?.status;
     const x = sx[id] ?? 0;
@@ -238,7 +238,7 @@ export function buildGalaxyScene(
   colors: Readonly<Record<AccountStatus, string>>,
 ) {
   const { dots, ring, labels } = galaxyScene(world, camera, width, height);
-  const groups = new Map<string, { status: AccountStatus; alpha: number; d: Array<string> }>();
+  const groups = new Map<string, { status: AccountStatus; alpha: number; d: string[] }>();
   for (const dot of dots) {
     const alpha = Math.round(dot.alpha * 12) / 12;
     const key = `${dot.status}-${alpha}`;

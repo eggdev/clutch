@@ -208,7 +208,7 @@ export const slerp = (a: Vec3, b: Vec3, s: number): Vec3 => {
 };
 
 export const LAND_DOTS: ReadonlyArray<Vec3> = (() => {
-  const out: Array<Vec3> = [];
+  const out: Vec3[] = [];
   const step = 4.2;
   for (let lat = -84; lat < 86; lat += step) {
     const cos = Math.cos((lat * Math.PI) / 180);

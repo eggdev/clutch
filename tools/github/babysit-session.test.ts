@@ -129,7 +129,7 @@ test('the plan covers each PR of the stack, so a red check on the bottom PR star
       JSON.parse(
         await readFile(path.join(gitDir, 'clutch', `babysit-${number}.json`), 'utf-8'),
       ) as {
-        triggers: Array<string>;
+        triggers: string[];
         skip: string | null;
       };
     expect(await kept(11)).toMatchObject({ triggers: ['red-check'], skip: null });

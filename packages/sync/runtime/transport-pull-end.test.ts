@@ -70,12 +70,12 @@ function sessionStays() {
 }
 
 test('the engine tells the pool at the end of each pull, however the pull ended', async () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const pool = createPool([], declared, {
     stamps: testStamps(),
     report: (line) => lines.push(line),
   });
-  const events: Array<string> = [];
+  const events: string[] = [];
   const watched: Pool = {
     ...pool,
     endPull() {

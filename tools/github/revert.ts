@@ -67,7 +67,7 @@ const tightenLabel = 'risk-tighten';
 type RiskFile = { path: string; tier: string; pattern?: string };
 
 /** The body of the issue that proposes to tighten the path of a reverted change. */
-function tightenBody(lead: string, files: Array<RiskFile>) {
+function tightenBody(lead: string, files: RiskFile[]) {
   return [
     `${lead} Its files and their risk tiers:`,
     '',
@@ -106,7 +106,7 @@ export async function fileTightenIssue(run: Run, { sha, title, lead }: Reverted)
       sha,
       '--json',
     ]),
-  ) as { files?: Array<RiskFile> };
+  ) as { files?: RiskFile[] };
   await must(run, ['gh', 'label', 'create', tightenLabel, '--force', '--color', 'd93f0b']);
   return must(run, [
     'gh',
@@ -142,7 +142,7 @@ export async function targetOf(run: Run, repo: string, pr: string): Promise<Targ
     mergeCommit: { oid: string } | null;
     title: string;
     baseRefName: string;
-    labels: Array<{ name: string }>;
+    labels: { name: string }[];
   };
   if (view.state !== 'MERGED' || !view.mergeCommit) {
     throw new Error(
@@ -171,7 +171,7 @@ async function revertIn(
   const { repo, target, dir, write, log } = context;
   const { pr, sha, title, base, drill } = target;
   const branch = `revert/${pr}`;
-  const git = (...args: Array<string>) => ['git', '-C', dir, ...args];
+  const git = (...args: string[]) => ['git', '-C', dir, ...args];
   // A merge commit names its first parent, the base, as the side to keep.
   const commit = await must(run, git('rev-list', '--parents', '-n', '1', sha));
   const mainline = commit.split(' ').length > 2 ? ['-m', '1'] : [];
@@ -255,7 +255,7 @@ async function cleanUp(
   run: Run,
   made: { dir: string; worktree: boolean; branch: boolean; path: string; name: string },
 ) {
-  const left: Array<string> = [];
+  const left: string[] = [];
   if (made.worktree) {
     const removed = await run(['git', 'worktree', 'remove', '--force', made.path]);
     if (!removed.ok) {

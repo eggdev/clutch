@@ -111,7 +111,7 @@ export function issueText(issue: {
   id: string;
   title: string;
   phase: string;
-  dependsOn: Array<string>;
+  dependsOn: string[];
   owner: string;
 }) {
   return [

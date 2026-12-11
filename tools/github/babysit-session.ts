@@ -104,8 +104,7 @@ async function babysitApply(
     );
   }
   const answers = input.answers
-    ? ((JSON.parse(await readFile(input.answers, 'utf-8')) as { items?: Array<Answer> }).items ??
-      [])
+    ? ((JSON.parse(await readFile(input.answers, 'utf-8')) as { items?: Answer[] }).items ?? [])
     : [];
   const round = await apply(run, {
     repo,

@@ -141,7 +141,7 @@ test('a stamp that the caller gives is kept', () => {
 });
 
 test('a saved record that does not fit drops every saved record and the sync position, and says so once', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const pool = createPool([renameLocal], declared, {
     stamps: testStamps(),
     report: (line) => lines.push(line),
@@ -168,7 +168,7 @@ test('a saved record that does not fit drops every saved record and the sync pos
 });
 
 test('a saved state where every record fits loads whole and reports nothing', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const pool = createPool([renameLocal], declared, {
     stamps: testStamps(),
     report: (line) => lines.push(line),
@@ -180,7 +180,7 @@ test('a saved state where every record fits loads whole and reports nothing', ()
 });
 
 test('a saved command whose input does not fit is refused at load, and the commands behind it run', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const pool = createPool([renameLocal], declared, {
     stamps: testStamps(),
     report: (line) => lines.push(line),
@@ -210,7 +210,7 @@ test('a saved command whose input does not fit is refused at load, and the comma
 });
 
 test('a saved command that no contract declares is refused at load', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const pool = createPool([renameLocal], declared, {
     stamps: testStamps(),
     report: (line) => lines.push(line),
@@ -229,7 +229,7 @@ test('a saved command that no contract declares is refused at load', () => {
 });
 
 test('a delta record that does not fit is not stored, and the rest of the delta applies', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const pool = createPool([renameLocal], declared, {
     stamps: testStamps(),
     report: (line) => lines.push(line),
@@ -346,7 +346,7 @@ test('the ID list stays the same array until the IDs or their order change', () 
 
 test('a change wakes only the watchers of its model and its record', () => {
   const pool = twoCards();
-  const woke: Array<string> = [];
+  const woke: string[] = [];
   pool.watchModel(card, () => woke.push('model:Card'));
   pool.watchModel(tag, () => woke.push('model:Tag'));
   pool.watchRecord(card, 'a', () => woke.push('record:a'));

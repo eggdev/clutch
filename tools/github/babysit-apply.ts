@@ -22,7 +22,7 @@ import type { Run } from '@tools/github/stack';
 
 /** The outcome of a round from what it left open. */
 export function outcomeOf(
-  items: Array<Item>,
+  items: Item[],
   pushed: string | null,
   sync: Round['sync'],
 ): Pick<Round, 'outcome' | 'note'> {
@@ -52,7 +52,7 @@ async function writeDisposition(
   run: Run,
   repo: string,
   number: number,
-  comments: Array<{ id: number; body: string }>,
+  comments: { id: number; body: string }[],
   body: string | null,
 ) {
   if (!body) {
@@ -85,7 +85,7 @@ export async function writeLog(
   owner: string,
   number: number,
   round: Round,
-  answered: Array<number>,
+  answered: number[],
 ) {
   const state = await readPr(run, repo, number, owner);
   const log = addRound(state.log, round, answered);
@@ -127,7 +127,7 @@ export async function apply(
     repo: string;
     owner: string;
     plan: Plan;
-    answers: Array<Answer>;
+    answers: Answer[];
     pushed: string | null;
     sync: Round['sync'];
     cost: Round['cost'];

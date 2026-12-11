@@ -237,7 +237,7 @@ test("a project's Claude Code settings merge: it keeps its hooks and gains the t
 test("each entry in this template's copy list names tracked files", async () => {
   const root = path.resolve(import.meta.dir, '../../..');
   const list = Bun.YAML.parse(await readFile(path.join(root, 'clutch.files.yaml'), 'utf-8')) as {
-    files: Array<{ path: string }>;
+    files: { path: string }[];
   };
   const untracked = [];
   for (const entry of list.files) {

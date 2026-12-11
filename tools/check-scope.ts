@@ -80,7 +80,7 @@ export function sizeLimit(
   return exceptionOf(limits, repository, pr)?.max ?? scoped?.max ?? limits?.max ?? defaultMax;
 }
 
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   if (run.exitCode !== 0) {
     throw new Error(`git ${args.join(' ')} failed: ${run.stderr.toString()}`);
@@ -88,7 +88,7 @@ function git(root: string, ...args: Array<string>) {
   return run.stdout.toString().trim();
 }
 
-function changedLines(root: string, range: Array<string>, exclude: ReadonlyArray<string>) {
+function changedLines(root: string, range: string[], exclude: ReadonlyArray<string>) {
   const skip = [...alwaysExcluded, ...exclude].map((pattern) => new Bun.Glob(pattern));
   let total = 0;
   for (const line of git(root, 'diff', '--numstat', ...range)
@@ -234,7 +234,7 @@ function targetLists(read: (file: string) => string) {
 export function blockingProblems(root: string, base: string, head: string | null) {
   const before = targetLists((file) => textAt(root, base, file));
   const after = targetLists((file) => contentOf(root, head, file));
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const was = new Set<string>();
   const now = new Set<string>();
   for (const [at, { name, list }] of before.blocking.entries()) {
@@ -286,7 +286,7 @@ export function checkScope(
   head: string | null = null,
 ) {
   const range = head ? [`${base}...${head}`] : [base];
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   const listed = git(root, 'diff', '--name-status', ...range)
     .split('\n')
     .filter(Boolean);
@@ -330,7 +330,7 @@ if (import.meta.main) {
     const base = process.env['SCOPE_BASE'] ?? findBase(root, process.env['CHECK_BASE']);
     const head = process.env['SCOPE_HEAD'] ?? null;
     const config = parse(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8')) as {
-      pr_size?: SizeLimits & { exclude?: Array<string> };
+      pr_size?: SizeLimits & { exclude?: string[] };
     } | null;
     if (!base) {
       throw new Error('No base commit, so the scope limit cannot run.');

@@ -36,7 +36,7 @@ export function diagonalHatchPath(x: number, y: number, w: number, h: number, st
   if (w <= 0 || h <= 0) {
     return '';
   }
-  const cmds: Array<string> = [];
+  const cmds: string[] = [];
   for (let d = -h; d <= w; d += step) {
     const x1 = Math.max(0, d);
     const y1 = Math.max(0, -d);
@@ -52,8 +52,8 @@ export function diagonalHatchPath(x: number, y: number, w: number, h: number, st
 }
 
 function splitProfitLoss(points: ReadonlyArray<Point>, zeroY: number) {
-  const profit: Array<string> = [];
-  const loss: Array<string> = [];
+  const profit: string[] = [];
+  const loss: string[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i];
     const b = points[i + 1];
@@ -97,7 +97,7 @@ export function linearRegression(values: ReadonlyArray<number>) {
 }
 
 export function collectValues(options: AdvancedLineAnnotationOptions): ReadonlyArray<number> {
-  const values: Array<number> = [
+  const values: number[] = [
     ...(options.highlightYValues ?? []),
     ...(options.projection?.endValue === undefined ? [] : [options.projection.endValue]),
     ...(options.referenceAreas ?? []).flatMap((a) => [a.y1, a.y2]),
@@ -150,7 +150,7 @@ export function buildMilestones(
 ) {
   const grouped = new Map<
     string,
-    Array<{ icon: string; title: string; description?: string | undefined; color: string }>
+    { icon: string; title: string; description?: string | undefined; color: string }[]
   >();
   for (const m of options.milestones ?? []) {
     const list = grouped.get(m.date) ?? [];
@@ -185,7 +185,7 @@ export function buildXTicks(
 ) {
   const n = xs.length;
   const step = Math.max(1, Math.floor(Math.max(1, n - 1) / 4));
-  const ticks: Array<{ readonly index: number; readonly x: number; readonly label: string }> = [];
+  const ticks: { readonly index: number; readonly x: number; readonly label: string }[] = [];
   for (let i = 0; i < n; i += step) {
     ticks.push({ index: i, x: xs[i] ?? 0, label: labels[i] ?? '' });
   }

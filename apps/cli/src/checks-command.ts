@@ -8,7 +8,7 @@ import { git } from '@/git';
  * It runs the project's own `tools/validate.ts --changed`, which Clutch syncs,
  * so a clone and the release binary run the same check.
  */
-export async function checksCommand(args: Array<string>, cwd: string): Promise<number> {
+export async function checksCommand(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: { changed: { type: 'boolean' }, base: { type: 'string' } },

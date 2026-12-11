@@ -33,7 +33,7 @@ const at = (pageX: number, pageY: number) => [pageX - 395, pageY - 115] as const
 
 describe('radial chart geometry', () => {
   test('exports every radial variant through a typed demo factory', () => {
-    const called: Array<string> = [];
+    const called: string[] = [];
     const demos = radialDemos((name) => {
       called.push(name);
       return name;

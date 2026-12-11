@@ -12,8 +12,8 @@ test('with main.push false, a main move runs nothing, and a test request still r
   const dir = mkdtempSync(path.join(os.tmpdir(), 'local-ci-push-off-'));
   const spy = spyOn(console, 'log').mockImplementation(() => {});
   const tip = 'a'.repeat(40);
-  const routes: Array<string> = [];
-  const jobs: Array<string> = [];
+  const routes: string[] = [];
+  const jobs: string[] = [];
   try {
     const { poll, initializeSlots, idle } = createPoller(dir, {
       readSecrets: () => ({}),

@@ -137,7 +137,7 @@ test('the env of a flow builds its values from the run, in order, and the run ke
 });
 
 test('a script calls a global of the run and writes output, and a later device step gets the plain value', () => {
-  const waits: Array<number> = [];
+  const waits: number[] = [];
   const device = { wait: (ms: number) => waits.push(ms) };
   const host = scriptHost({ RUN: 'r7' }, { device, lookup: (email: string) => `code-${email}` });
   host.define([['EMAIL', `journey-\${RUN}@test.dev`]]);
@@ -170,7 +170,7 @@ const items = JSON.stringify({
 
 /** A fake post that answers each call with the given reply, and records the calls. */
 function fakePost(ok: boolean, reply: string) {
-  const calls: Array<[string, unknown]> = [];
+  const calls: [string, unknown][] = [];
   const post = (to: string, options?: unknown): PostReply => {
     calls.push([to, options]);
     return { ok, status: ok ? 200 : 500, body: reply };

@@ -37,12 +37,12 @@ export async function askDecisions(options: {
   root: string;
   template: string;
   commit: string;
-  files: Array<string>;
+  files: string[];
   mergeable?: Set<string>;
 }) {
-  const keep: Array<string> = [];
-  const take: Array<string> = [];
-  const merge: Array<string> = [];
+  const keep: string[] = [];
+  const take: string[] = [];
+  const merge: string[] = [];
   for (const file of options.files) {
     let answer: string | symbol = 'diff';
     while (answer === 'diff') {

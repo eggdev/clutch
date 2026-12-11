@@ -22,7 +22,7 @@ const journey = '/**\n * pay-invoice: A member pays an invoice.\n */\nexport {};
 
 /** A sink that keeps what the run writes, with the environment of a GitHub Actions run. */
 function capture(env: Sink['env']) {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const sink: Sink = {
     env,
     log: (line) => lines.push(line),
@@ -226,11 +226,11 @@ test('a journey that fails its first run fails the run on each device, with no r
       );
       expect(await run.exited).toBe(1);
       const report = (await Bun.file(path.join(root, 'report.json')).json()) as {
-        suites: Array<{
-          specs: Array<{
-            tests: Array<{ results: Array<{ status: string }> }>;
-          }>;
-        }>;
+        suites: {
+          specs: {
+            tests: { results: { status: string }[] }[];
+          }[];
+        }[];
       };
       const runs = report.suites.flatMap((suite) =>
         suite.specs.flatMap((spec) =>
@@ -250,7 +250,7 @@ const signInJourney = {
 };
 
 /** A passed run on `device`, with one try for each list of outcome names. */
-const run = (device: string, ...tries: Array<Array<string>>): DeviceRun => ({
+const run = (device: string, ...tries: string[][]): DeviceRun => ({
   platform: 'web',
   device,
   result: 'passed',

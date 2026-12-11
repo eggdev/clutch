@@ -9,7 +9,7 @@ import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
 import { Locator, TestHost } from 'effect/ui/testing';
 
-const copied: Array<string> = [];
+const copied: string[] = [];
 
 const Demo = Html.component({
   name: 'BlockAiComposerTest',

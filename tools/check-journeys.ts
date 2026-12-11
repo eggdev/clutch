@@ -35,7 +35,7 @@ import ts from 'typescript';
 const requiredFields = ['Contract', 'Entry', 'Isolation and cleanup'];
 const platforms = { web: '.journey.ts', native: '.journey.ts' } as const;
 
-type Flow = { platform?: string; commands?: Array<Array<string>> };
+type Flow = { platform?: string; commands?: string[][] };
 
 function readJson(file: string) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : undefined;
@@ -45,7 +45,7 @@ function readJson(file: string) {
  * Each platform that ships a feature: an app that depends on it ships it on
  * native when the app is a native app, and on web when the app is a web app.
  */
-function shippedOn(root: string, feature: string): Array<keyof typeof platforms> {
+function shippedOn(root: string, feature: string): (keyof typeof platforms)[] {
   const found = new Set<keyof typeof platforms>();
   for (const app of appNames(root)) {
     const manifest = manifestOf(root, app);
@@ -72,7 +72,7 @@ export function missingJourneys(
   root: string,
   all: ReadonlyArray<Journey>,
   only?: keyof typeof platforms,
-): Array<string> {
+): string[] {
   const features = existsSync(path.join(root, 'features'))
     ? readdirSync(path.join(root, 'features'), { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
@@ -94,7 +94,7 @@ export function missingJourneys(
 
 function coreDeclaration(file: ts.SourceFile) {
   const bindings = new Map<string, string>();
-  const declarations: Array<ts.VariableDeclaration> = [];
+  const declarations: ts.VariableDeclaration[] = [];
   for (const statement of file.statements) {
     if (ts.isImportDeclaration(statement)) {
       const module = statement.moduleSpecifier;
@@ -150,8 +150,8 @@ function coreEntry(
 function coreSeen(
   steps: ts.ArrayLiteralExpression,
   called: (node: ts.Node) => string | undefined,
-): Array<string> | string {
-  const seen: Array<string> = [];
+): string[] | string {
+  const seen: string[] = [];
   let acted = false;
   for (const step of steps.elements.slice(1)) {
     if (!ts.isCallExpression(step)) {
@@ -178,7 +178,7 @@ function coreSeen(
 }
 
 /** Core proof uses literal steps so the source check and runtime see the same sequence. */
-function sharedCoreProblems(journey: Journey, source: string, root: string): Array<string> {
+function sharedCoreProblems(journey: Journey, source: string, root: string): string[] {
   const name = fieldOf(headerOf(source), 'Core');
   if (!name) {
     return [];
@@ -258,10 +258,10 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
     : fail(`Assert signed-up first and every required outcome; missing: ${missing.join(', ')}.`);
 }
 
-function headerProblems(root: string, journey: Journey): Array<string> {
+function headerProblems(root: string, journey: Journey): string[] {
   const source = readFileSync(path.join(root, journey.file), 'utf-8');
   const header = headerOf(source);
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   if (!header[0]?.startsWith(`${journey.id}: `)) {
     problems.push(
       `${journey.file}: the header starts with \`${journey.id}: <user goal>\`. Write the goal on the first header line.`,
@@ -335,9 +335,9 @@ function headerProblems(root: string, journey: Journey): Array<string> {
   return [...problems, ...sharedCoreProblems(journey, source, root)];
 }
 
-function registrationProblems(root: string, all: ReadonlyArray<Journey>): Array<string> {
+function registrationProblems(root: string, all: ReadonlyArray<Journey>): string[] {
   const flows: Record<string, Flow> = readJson(path.join(root, verificationFile))?.flows ?? {};
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const ids = new Set(all.map((journey) => journey.id));
   for (const [name, flow] of Object.entries(flows)) {
     for (const argv of flow.commands ?? []) {
@@ -358,7 +358,7 @@ function registrationProblems(root: string, all: ReadonlyArray<Journey>): Array<
   return problems;
 }
 
-export function checkJourneys(root: string): Array<string> {
+export function checkJourneys(root: string): string[] {
   const all = journeys(root);
   // A data journey has two entries with one file, so an ID is unique per platform.
   const seen = new Map<string, string>();

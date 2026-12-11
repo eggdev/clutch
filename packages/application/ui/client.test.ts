@@ -31,7 +31,7 @@ test('client application builds cleanly over KeyValueStore and exposes sync and 
 });
 
 test('session termination unmounts views before clearing and disposing resources', async () => {
-  const events: Array<string> = [];
+  const events: string[] = [];
   const model = pool();
   const reports = createReportLog();
   const application = Layer.effect(
@@ -78,7 +78,7 @@ test('session termination unmounts views before clearing and disposing resources
 });
 
 test('startup retry closes each failed scope before showing retry UI', async () => {
-  const events: Array<string> = [];
+  const events: string[] = [];
   let attempts = 0;
   const model = pool();
   const reports = createReportLog();

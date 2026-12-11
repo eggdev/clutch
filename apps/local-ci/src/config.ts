@@ -9,7 +9,7 @@ import { parseEnv } from '@/plan';
 /** `timeout_minutes` is the default for a job with no timeout, and the most that a job can ask for. */
 export type Limits = { cpus: number; memory: string; timeout_minutes: number };
 
-export type AgentReviewConfig = { command?: Array<string>; timeout_minutes?: number };
+export type AgentReviewConfig = { command?: string[]; timeout_minutes?: number };
 
 /**
  * Sticky NVMe cache mode for local-ci jobs:
@@ -22,14 +22,14 @@ export type CacheMode = 'read-write' | 'read-only-pr' | 'off';
 export type RepoConfig = {
   agent_review?: AgentReviewConfig;
   /** The job names to run. Each one is the `context` of its commit status. */
-  checks: Array<string>;
-  authors: Array<string>;
+  checks: string[];
+  authors: string[];
   /**
    * Jobs to run when the default branch moves, and the jobs a `local-ci test`
    * request may name. With `push: false`, only test requests run them, as when
    * GitHub Actions checks each push. Omit to watch only PRs.
    */
-  main?: { checks: Array<string>; push?: boolean };
+  main?: { checks: string[]; push?: boolean };
   limits?: Record<string, Partial<Limits>>;
   cache_mode?: CacheMode;
   op_environment?: string;

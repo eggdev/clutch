@@ -155,7 +155,7 @@ test('generated fields cannot inject markup, markers, links or mentions', () => 
   expect(body).toContain('&#60;');
 });
 
-async function git(...args: Array<string>) {
+async function git(...args: string[]) {
   const child = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const out = await new Response(child.stdout).text();
   expect(await child.exited).toBe(0);

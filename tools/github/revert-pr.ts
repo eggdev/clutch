@@ -100,7 +100,7 @@ export async function revert(run: Run, number: string) {
       '--json',
       'number,url',
     ])) || '[]',
-  ) as Array<{ number: number; url: string }>;
+  ) as { number: number; url: string }[];
   const open = listed[0];
   const url =
     open?.url ??

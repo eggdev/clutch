@@ -102,7 +102,7 @@ async function add(
   return 0;
 }
 
-async function run(args: Array<string>, cwd: string) {
+async function run(args: string[], cwd: string) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -129,6 +129,6 @@ async function run(args: Array<string>, cwd: string) {
 }
 
 /** `clutch ratchet`: shrink-only counts of old violations. See decision 0001. */
-export function ratchetCommand(args: Array<string>, cwd: string): Promise<number> {
+export function ratchetCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), false);
 }

@@ -83,7 +83,7 @@ export function IxFilterGrid<M, T, R = never>(
       const currentFilter =
         options.filters.find((filter) => filter.id === active) ?? options.filters[0];
       const activeLabel = currentFilter?.label ?? '';
-      const rowChunks: Array<Array<T>> = [];
+      const rowChunks: T[][] = [];
       for (let i = 0; i < visible.length; i += columns) {
         rowChunks.push(visible.slice(i, i + columns));
       }

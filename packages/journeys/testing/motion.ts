@@ -90,7 +90,7 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
   }
   // Returns once the box has kept still for 3 frames, so the motion starts from a settled box.
   await handle.evaluate((node) => {
-    const frames: Array<MotionFrame> = [];
+    const frames: MotionFrame[] = [];
     const { promise, resolve, reject } = Promise.withResolvers<Sampled>();
     // A starved runner can skip every frame of a short motion. These events fire all the same.
     const sampled = { frames, transitions: 0 };
@@ -186,7 +186,7 @@ async function sampleMotion(element: Locator, interaction: () => Promise<void>) 
 }
 
 /** The frames of one run, and the geometry transitions and animations that ran during it. */
-type Sampled = { frames: Array<MotionFrame>; transitions: number };
+type Sampled = { frames: MotionFrame[]; transitions: number };
 
 /** One motion to prove. `undo` puts the element back, so the reduced run starts from the same box. */
 type MotionCase = {

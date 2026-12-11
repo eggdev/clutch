@@ -16,8 +16,8 @@ const list = JSON.stringify({ patterns: ['oxlint.config.ts', 'tools/lint/**'] })
 const decision = (stdout = '') => JSON.parse(stdout).hookSpecificOutput;
 
 /** A runner that records each command and answers from `answers`, in order. */
-function fakeRunner(answers: Array<{ exitCode: number; output: string }>) {
-  const commands: Array<string> = [];
+function fakeRunner(answers: { exitCode: number; output: string }[]) {
+  const commands: string[] = [];
   const runner: Run = (command) => {
     commands.push(
       [

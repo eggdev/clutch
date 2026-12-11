@@ -99,7 +99,7 @@ export type LandDeps = {
 };
 
 /** What `land` knows about the branch before it builds the merge. */
-type Branch = { branch: string; trunk: string; subjects: Array<string>; issue?: string };
+type Branch = { branch: string; trunk: string; subjects: string[]; issue?: string };
 
 /** Refuses a run that cannot land, and reads the branch. */
 async function readBranch(run: Run, options: LandOptions): Promise<Branch> {
@@ -135,7 +135,7 @@ async function readBranch(run: Run, options: LandOptions): Promise<Branch> {
 async function check(
   run: Run,
   dir: string,
-  command: Array<string>,
+  command: string[],
   now: () => number,
   log: (line: string) => void,
 ) {

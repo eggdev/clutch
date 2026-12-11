@@ -20,9 +20,9 @@ const productLines = [
   '- Start from the [Add a feature](./docs/contributing/index.md#add-a-feature) recipe.',
 ];
 const processLines = ['- `validate` and the merge gate lock the process.', '- Log friction.'];
-const agents = (...lines: Array<string>) => `# Agent instructions\n\n${lines.join('\n')}\n`;
+const agents = (...lines: string[]) => `# Agent instructions\n\n${lines.join('\n')}\n`;
 
-const ux = (sections: Array<string>, extra = '') =>
+const ux = (sections: string[], extra = '') =>
   `# UX thesis\n\n${sections.map((name) => `## ${name}\n\nText.\n`).join('\n')}${extra}`;
 
 test("this repository's guidance passes", () => {

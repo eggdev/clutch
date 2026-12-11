@@ -5,7 +5,7 @@ import type { Payload } from '@tools/agent-hooks/payload';
 import { simulatorTools } from '@tools/agent-hooks/simulator-tools';
 
 /** The lines in `lines` that `directStart` does not sort into `kind`. */
-const missed = (lines: Array<string>, kind: string) =>
+const missed = (lines: string[], kind: string) =>
   lines.filter((line) => directStart(line)?.kind !== kind);
 
 /** The decision and reason that the hook gives a payload, or null when it lets the call run. */

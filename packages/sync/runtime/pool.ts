@@ -95,14 +95,14 @@ export function createPool(
   const confirmed: TableMap = new Map();
   const meta = new Map<string, RecordMeta>();
   const loaded = new Set<string>();
-  const stagedPages = new Map<string, Array<Delta>>();
+  const stagedPages = new Map<string, Delta[]>();
   let view: TableMap = new Map();
   const idCache = new Map<string, ReadonlyArray<string>>();
 
   let syncId = 0;
   let buildContract: string | undefined;
   let actor: SyncActor | undefined;
-  let pending: Array<Transaction> = [];
+  let pending: Transaction[] = [];
   const sent = new Set<string>();
   const acceptedAt = new Map<string, number>();
   let rejection: Rejection | undefined;

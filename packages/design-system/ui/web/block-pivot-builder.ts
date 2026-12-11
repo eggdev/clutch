@@ -98,13 +98,11 @@ const Control = Html.component(blockPivotBuilderSpec).make({
       const lit = over && accepts;
       const rendered = list.filter((f) => f !== dragField);
       const marker = h.span.key('drop-mark').attr('aria-hidden', 'true').class(css(web.dropMark));
-      const cells: Array<ReturnType<typeof chip> | typeof marker> = rendered.map((f) =>
-        chip(zone, f),
-      );
+      const cells: (ReturnType<typeof chip> | typeof marker)[] = rendered.map((f) => chip(zone, f));
       if (lit) {
         cells.splice(clamp(model.dragIndex, 0, cells.length), 0, marker);
       }
-      const children: Array<ReturnType<typeof chip> | typeof marker> = lit
+      const children: (ReturnType<typeof chip> | typeof marker)[] = lit
         ? cells
         : list.map((f) => chip(zone, f));
 

@@ -307,7 +307,7 @@ export const kbSearch = (
     return [];
   }
   const live = new Map(sources.filter((s) => s.state === 'ready').map((s) => [s.id, s]));
-  const hits: Array<KbHit> = [];
+  const hits: KbHit[] = [];
   for (const [index, p] of [...KB_CORPUS, ...uploaded].entries()) {
     const source = live.get(p.source);
     if (source === undefined) {

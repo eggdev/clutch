@@ -11,7 +11,7 @@ import {
 } from '@repo/journeys/testing/measure';
 import type { Measure, Shift } from '@repo/journeys/testing/measure';
 
-const shift = (value: number, at: number, elements: Array<string>, doc = 'a'): Shift => ({
+const shift = (value: number, at: number, elements: string[], doc = 'a'): Shift => ({
   value,
   at,
   doc,
@@ -21,8 +21,8 @@ const shift = (value: number, at: number, elements: Array<string>, doc = 'a'): S
 
 const measure = (
   core: string | null,
-  steps: Array<[string, number]>,
-  shifts: Array<Shift> = [],
+  steps: [string, number][],
+  shifts: Shift[] = [],
 ): Measure => ({
   journey: 'sign-up',
   file: 'features/account/journeys/sign-up.pw.ts',

@@ -65,7 +65,7 @@ async function resolve(run: Run, root: string, target: string) {
   if (idPattern.test(target)) {
     const prefix = `${await branchPrefix(root)}${numberOf(target)}-`;
     const out = await must(run, ['gh', 'pr', 'list', '--state', 'open', '--json', 'headRefName']);
-    const heads = (JSON.parse(out || '[]') as Array<{ headRefName: string }>)
+    const heads = (JSON.parse(out || '[]') as { headRefName: string }[])
       .map((pr) => pr.headRefName)
       .filter((head) => head.startsWith(prefix));
     if (heads.length !== 1) {
@@ -219,9 +219,9 @@ export async function sync(
 /** An issue's record in the tracker, from `clutch issues --json`. */
 type Tracked = { id: string; status: string; pr: string; file: string };
 
-async function trackedIssues(run: Run): Promise<Array<Tracked>> {
+async function trackedIssues(run: Run): Promise<Tracked[]> {
   const out = await must(run, clutch('issues', '--json'));
-  return (JSON.parse(out) as { issues: Array<Tracked> }).issues;
+  return (JSON.parse(out) as { issues: Tracked[] }).issues;
 }
 
 /**

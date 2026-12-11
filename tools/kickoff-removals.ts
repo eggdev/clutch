@@ -6,9 +6,9 @@ import { isMap, isNode, isScalar, parse, parseDocument } from 'yaml';
 /** What the strip itself removes from a starter commit. */
 export type StarterRemovals = {
   /** The `remove` and `empty` entries of `strip:`. An entry that ends in `/` is a folder. */
-  paths: Array<string>;
+  paths: string[];
   /** The lines of clutch.yaml that `config.drop` takes out, such as the template owner's login. */
-  configLines: Array<string>;
+  configLines: string[];
 };
 
 /** Whether `file` is a `paths` entry of `removals`, or lies in a folder entry. */
@@ -16,7 +16,7 @@ export const strippedPath = (removals: StarterRemovals, file: string) =>
   isGone(removals.paths, file);
 
 /** The lines of `text` that hold each dotted `keys` path: its key line and its whole value. */
-function keyLines(text: string, keys: Array<string>) {
+function keyLines(text: string, keys: string[]) {
   const doc = parseDocument(text);
   const starts = [0, ...[...text.matchAll(/\n/gu)].map((match) => match.index + 1)];
   const lineAt = (offset: number) => starts.findLastIndex((start) => start <= offset);

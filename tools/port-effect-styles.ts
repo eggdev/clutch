@@ -44,7 +44,7 @@ function substitute(
   });
 }
 
-function record(style: Style, property: string, conditions: Array<string>, value: string | number) {
+function record(style: Style, property: string, conditions: string[], value: string | number) {
   if (conditions.length === 0) {
     const conditional = style[property];
     if (conditional && typeof conditional === 'object') {
@@ -179,7 +179,7 @@ function isCall(node: ts.Node, name: string): node is ts.CallExpression {
 
 export function portClassCalls(source: string, compiler: Compiler) {
   const file = ts.createSourceFile('component.ts', source, ts.ScriptTarget.Latest, true);
-  const edits: Array<{ start: number; end: number; replacement: string }> = [];
+  const edits: { start: number; end: number; replacement: string }[] = [];
   const rules = new Map<string, { name: string; style: Style }>();
   const names = new Set<string>();
   function styleExpression(node: ts.Expression, base: string): string {
@@ -226,8 +226,8 @@ export function portClassCalls(source: string, compiler: Compiler) {
         const elements = expression.getText(file).match(/\bh\.(\w+)/gu);
         const base = elements?.at(-1)?.slice(2) ?? 'root';
         const args = node.arguments.slice(attr ? 1 : 0);
-        const styles: Array<string> = [];
-        const custom: Array<string> = [];
+        const styles: string[] = [];
+        const custom: string[] = [];
         const argument = (arg: ts.Expression) => {
           if (
             (ts.isPropertyAccessExpression(arg) && arg.name.text === 'className') ||

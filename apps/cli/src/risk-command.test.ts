@@ -15,7 +15,7 @@ const spawnBudget = 30_000;
 
 const main = path.join(import.meta.dir, 'main.ts');
 
-async function clutchRisk(root: string, ...args: Array<string>) {
+async function clutchRisk(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'risk', ...args], {
     cwd: root,
     stdout: 'pipe',
@@ -32,7 +32,7 @@ async function clutchRisk(root: string, ...args: Array<string>) {
 const read = (file: string) => readFile(path.join(cliRoot, file), 'utf-8');
 
 /** A repo with Clutch's own risk rules and guardrail list, and a `change` branch that adds `files`. */
-async function changeOf(files: Array<string> | Record<string, string>) {
+async function changeOf(files: string[] | Record<string, string>) {
   const repo = await gitRepo({
     '.clutch/risk.yaml': await read('.clutch/risk.yaml'),
     'tools/guardrail-files.json': await read('tools/guardrail-files.json'),
@@ -46,11 +46,11 @@ async function changeOf(files: Array<string> | Record<string, string>) {
 }
 
 /** One run of `clutch risk` over a change: the tier of the change, and the tier of each file by its path. */
-async function riskOf(files: Array<string> | Record<string, string>) {
+async function riskOf(files: string[] | Record<string, string>) {
   await using repo = await changeOf(files);
   const result = await clutchRisk(repo.root, '--base', 'main', '--json');
   expect(result.code).toBe(0);
-  const report: { tier: string; files: Array<{ path: string; tier: string }> } = JSON.parse(
+  const report: { tier: string; files: { path: string; tier: string }[] } = JSON.parse(
     result.stdout,
   );
   return {

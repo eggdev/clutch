@@ -177,7 +177,7 @@ function exportedOptionTypes(uiDir: string): Set<string> {
   return names;
 }
 
-function componentFiles(dir: string): Array<string> {
+function componentFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true })
     .filter(
       (entry) =>
@@ -194,8 +194,8 @@ function compareShared(
   web: ComponentExport,
   native: ComponentExport,
   declaredOptions: Set<string>,
-): Array<Finding> {
-  const findings: Array<Finding> = [];
+): Finding[] {
+  const findings: Finding[] = [];
   if (web.paramCount !== native.paramCount) {
     findings.push({
       id: 'design-system/parameter-mismatch',
@@ -279,12 +279,12 @@ function compareShared(
 }
 
 /** Checks design-system adapter parity and shared option contracts under `root`. */
-export function checkParity(root: string): Array<Finding> {
+export function checkParity(root: string): Finding[] {
   const designSystemDir = path.join(root, 'packages/design-system/ui');
   if (!existsSync(designSystemDir)) {
     return [];
   }
-  const findings: Array<Finding> = [];
+  const findings: Finding[] = [];
   for (const entry of [webDir, nativeDir, optionsFile]) {
     if (!existsSync(path.join(root, entry))) {
       findings.push({

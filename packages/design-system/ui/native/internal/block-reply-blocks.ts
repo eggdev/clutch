@@ -45,7 +45,7 @@ const runs = <M>(
   base: string,
 ) => {
   const s = blockReply(h.reads.theme);
-  const out: Array<View.Input<M>> = [];
+  const out: View.Input<M>[] = [];
   let used = 0;
   let textSoFar = '';
   const flush = () => {
@@ -95,7 +95,7 @@ const orderedList = <M>(
 ) => {
   const s = blockReply(h.reads.theme);
   let used = 0;
-  const items: Array<Native.NoTextInput<M>> = [];
+  const items: Native.NoTextInput<M>[] = [];
   for (const [ii, item] of block.items.entries()) {
     const units = runUnits(item);
     const shown = Math.max(0, Math.min(units, n - used));
@@ -171,7 +171,7 @@ export const renderBlocks = <M>(
 ) => {
   const s = blockReply(h.reads.theme);
   let before = 0;
-  const out: Array<Native.NoTextInput<M>> = [];
+  const out: Native.NoTextInput<M>[] = [];
   const total = totalUnits(blocks);
   for (const [bi, block] of blocks.entries()) {
     const size = blockUnits(block);

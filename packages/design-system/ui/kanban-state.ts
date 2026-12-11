@@ -179,7 +179,7 @@ export function applyKanbanLayout<T>(
   const colById = new Map(columns.map((col) => [col.id, col] as const));
   return layout.map((entry) => {
     const original = colById.get(entry.id);
-    const items: Array<T> = [];
+    const items: T[] = [];
     for (const id of entry.itemIds) {
       const found = byId.get(id);
       if (found !== undefined) {

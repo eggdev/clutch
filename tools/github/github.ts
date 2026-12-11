@@ -4,10 +4,10 @@ import type { Run } from '@tools/github/stack';
  * A command of the Clutch CLI, through `tools/clutch.ts`. In Clutch that runs
  * the CLI source. In a project it runs the release binary that mise installs.
  */
-export const clutch = (...args: Array<string>) => ['bun', 'tools/clutch.ts', ...args];
+export const clutch = (...args: string[]) => ['bun', 'tools/clutch.ts', ...args];
 
 /** Runs a command and returns its trimmed output, or throws with its error. */
-export async function must(run: Run, command: Array<string>, options?: Parameters<Run>[1]) {
+export async function must(run: Run, command: string[], options?: Parameters<Run>[1]) {
   const result = await run(command, options);
   if (!result.ok) {
     throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
@@ -16,7 +16,7 @@ export async function must(run: Run, command: Array<string>, options?: Parameter
 }
 
 /** One GitHub CLI call that must succeed. */
-export const gh = (run: Run, ...args: Array<string>) => must(run, ['gh', ...args]);
+export const gh = (run: Run, ...args: string[]) => must(run, ['gh', ...args]);
 
 /** Replaces the body of PR `pr` with the text of `file`. */
 export async function setBody(run: Run, pr: string, file: string) {
@@ -57,12 +57,12 @@ export async function prWithHead(run: Run, branch: string) {
     '--json',
     'number,baseRefName,url,isDraft',
   ]);
-  const [found] = JSON.parse(out || '[]') as Array<{
+  const [found] = JSON.parse(out || '[]') as {
     number: number;
     baseRefName: string;
     url: string;
     isDraft: boolean;
-  }>;
+  }[];
   return (
     found && {
       number: found.number,
@@ -86,7 +86,7 @@ export async function prWithBase(run: Run, branch: string) {
     '--json',
     'number,headRefName',
   ]);
-  const [found] = JSON.parse(out || '[]') as Array<{ number: number; headRefName: string }>;
+  const [found] = JSON.parse(out || '[]') as { number: number; headRefName: string }[];
   return found && { number: found.number, head: found.headRefName };
 }
 

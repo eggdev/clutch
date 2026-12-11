@@ -90,7 +90,7 @@ const seatBaseFor = (letter: string): SeatBase => {
 };
 
 const buildSeats = (): ReadonlyArray<Seat> => {
-  const out: Array<Seat> = [];
+  const out: Seat[] = [];
   for (let rowIndex = 0; rowIndex < ROWS.length; rowIndex++) {
     const spec = ROWS[rowIndex];
     if (spec === undefined) {

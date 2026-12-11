@@ -60,7 +60,7 @@ const lockEntry = /^\s*"[^"]+":\s*\["([^"]+)"(?:,\s*"([^"]*)")?/u;
  * folder of this repository. A git, URL, file or link source fails.
  */
 function lockfileProblems(file: string, patch: string) {
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   for (const line of patch.split('\n').filter((row) => row.startsWith('+'))) {
     const entry = lockEntry.exec(line.slice(1));
     if (!entry) {
@@ -79,7 +79,7 @@ function lockfileProblems(file: string, patch: string) {
 }
 
 /** A file that may change only on lines that each set a version, and how such a line looks. */
-const versionOnly: Array<[RegExp, RegExp]> = [
+const versionOnly: [RegExp, RegExp][] = [
   // "name": "1.2.3", in any package.json, or "packageManager": "bun@1.4.2". A
   // changed script or any other value is not a version, so it fails.
   [/(?:^|\/)package\.json$/u, /^\s*"[^"]+":\s*"(?:[~^]?v?\d[\w.+-]*|[\w-]+@[~^]?\d[\w.+-]*)",?$/u],
@@ -103,8 +103,8 @@ function changedLines(patch: string) {
 }
 
 /** Why a Renovate PR's diff is more than a version bump. None means it passes the bot rule. */
-export function renovateProblems(files: Array<ChangedFile>) {
-  const problems: Array<string> = [];
+export function renovateProblems(files: ChangedFile[]) {
+  const problems: string[] = [];
   for (const file of files) {
     if (free.some((pattern) => pattern.test(file.filename))) {
       continue;
@@ -154,12 +154,12 @@ export const ruleHold = 'The gardening pass proposes a rule. The owner approves 
  * deletes rules merges as before.
  */
 export function gardeningProblems(
-  files: Array<ChangedFile>,
+  files: ChangedFile[],
   tier: string,
-  guardrails: Array<string>,
+  guardrails: string[],
   ownerApproved: boolean,
 ) {
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   if (!['low', 'medium'].includes(tier)) {
     problems.push(`The gardening PR's risk tier is ${tier}, not low or medium.`);
   }

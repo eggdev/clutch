@@ -59,7 +59,7 @@ export function onlyFolders(argv: ReadonlyArray<string>): ReadonlySet<string> | 
  * project name. Any other app gets `<app>.<project>`. A server app, tagged
  * `platform:server`, answers `/health`. Any other app answers `/`.
  */
-export function devApps(root: string, only: ReadonlySet<string> | null = null): Array<DevApp> {
+export function devApps(root: string, only: ReadonlySet<string> | null = null): DevApp[] {
   const project = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf-8')).name;
   const apps = path.join(root, 'apps');
   if (!existsSync(apps)) {
@@ -260,7 +260,7 @@ async function startMissing(
   root: string,
   status: ReadonlyArray<{ app: DevApp; up: boolean }>,
   urls: Map<string, string>,
-  children: Array<Bun.Subprocess>,
+  children: Bun.Subprocess[],
   stopped: () => boolean,
   log: (status: string, app: DevApp, shared: ReadonlyMap<string, string>) => void,
 ) {
@@ -340,7 +340,7 @@ async function main(root: string, check: boolean): Promise<number> {
     return now.every(({ up }) => up) ? 0 : 1;
   }
   const release = await acquireLock(path.join(root, '.data/dev.lock'));
-  const children: Array<Bun.Subprocess> = [];
+  const children: Bun.Subprocess[] = [];
   // A stop signal reaches the servers that this run started, also while they start.
   let stopping: Promise<void> | undefined;
   const stop = () => {

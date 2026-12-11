@@ -1,7 +1,7 @@
 export type Provider = { id: string; label: string; bin: string };
 
 /** The agent CLIs that can run kickoff. Add a CLI with one entry here and its commands in run-stage.ts. */
-const providers: Array<Provider> = [
+const providers: Provider[] = [
   { id: 'claude', label: 'Claude Code', bin: 'claude' },
   { id: 'codex', label: 'Codex', bin: 'codex' },
 ];
@@ -13,12 +13,12 @@ export function findProviders(env: Record<string, string | undefined>) {
 
 export type Choice =
   | { kind: 'chosen'; provider: Provider }
-  | { kind: 'ask'; options: Array<Provider> }
+  | { kind: 'ask'; options: Provider[] }
   | { kind: 'none'; reason: string };
 
 /** Picks the provider from the `--agent` flag, then the saved choice, then the only one installed. */
 export function chooseProvider(options: {
-  installed: Array<Provider>;
+  installed: Provider[];
   saved?: string;
   flag?: string;
 }): Choice {

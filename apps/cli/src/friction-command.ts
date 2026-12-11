@@ -6,7 +6,7 @@ import { appendEntry, frictionFile, readEntries, since } from '@/friction/log';
 import type { FrictionKind } from '@/friction/log';
 import { repositoryRoot, git } from '@/git';
 
-async function run(args: Array<string>, cwd: string, now: Date): Promise<number> {
+async function run(args: string[], cwd: string, now: Date): Promise<number> {
   const [action, ...rest] = args;
   const root = await repositoryRoot(cwd);
   if (action === 'add') {
@@ -60,10 +60,6 @@ async function run(args: Array<string>, cwd: string, now: Date): Promise<number>
 }
 
 /** `clutch friction`: record what slowed a task down, and list it for the weekly gardening pass. */
-export function frictionCommand(
-  args: Array<string>,
-  cwd: string,
-  now = new Date(),
-): Promise<number> {
+export function frictionCommand(args: string[], cwd: string, now = new Date()): Promise<number> {
   return commandResult(() => run(args, cwd, now), false);
 }

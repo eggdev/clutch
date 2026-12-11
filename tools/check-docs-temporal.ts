@@ -8,7 +8,7 @@ import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-file
 const skipped = (file: string) =>
   file.startsWith('docs/contributing/decisions/') || file === 'docs/contributing/documentation.md';
 
-export const phrases: Array<[label: string, pattern: RegExp]> = [
+export const phrases: [label: string, pattern: RegExp][] = [
   ['now we', /\bnow we\b/iu],
   ['we now', /\bwe now\b/iu],
   ['we no longer', /\bwe no longer\b/iu],
@@ -30,11 +30,11 @@ export const phrases: Array<[label: string, pattern: RegExp]> = [
 
 export type Match = { file: string; line: number; column: number; label: string; text: string };
 
-export function findPhrases(file: string, content: string): Array<Match> {
+export function findPhrases(file: string, content: string): Match[] {
   if (skipped(file)) {
     return [];
   }
-  const matches: Array<Match> = [];
+  const matches: Match[] = [];
   for (const [index, line] of blankFences(content).split('\n').entries()) {
     const prose = maskInlineCode(line);
     for (const [label, pattern] of phrases) {
@@ -47,8 +47,8 @@ export function findPhrases(file: string, content: string): Array<Match> {
   return matches;
 }
 
-export async function checkDocsTemporal(root: string): Promise<Array<Match>> {
-  const matches: Array<Match> = [];
+export async function checkDocsTemporal(root: string): Promise<Match[]> {
+  const matches: Match[] = [];
   for (const file of await listDocs(root)) {
     matches.push(...findPhrases(file, await readDoc(root, file)));
   }

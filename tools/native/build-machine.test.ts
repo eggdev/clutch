@@ -72,7 +72,7 @@ type Answers = { readonly found?: number; readonly built?: number; readonly last
 
 /** A fake runner that records each call and answers as a build machine would. */
 function fake(answers: Answers) {
-  const calls: Array<Call> = [];
+  const calls: Call[] = [];
   const runner: Runner = {
     capture: (argv) => {
       calls.push({ kind: 'capture', argv });
@@ -109,7 +109,7 @@ test('a cached app returns with no process and no setting', async () => {
   const root = repository();
   mkdirSync(path.join(target(root), 'Clutch.app'), { recursive: true });
   const { calls, runner } = fake({});
-  const machineCalls: Array<string> = [];
+  const machineCalls: string[] = [];
   const read = () => {
     machineCalls.push('read');
     return machine;
@@ -146,7 +146,7 @@ test('a build on the build machine is copied, not made', async () => {
 test('with no build, the script goes over, the head commit builds, and the app is copied', async () => {
   const root = repository();
   const { calls, runner } = fake({ found: 1 });
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const log = (line: string) => lines.push(line);
   const app = await findOrMakeBuild(request(root, runner, { machine: withMachine, log }));
   expect(app).toBe(path.join(target(root), 'Clutch.app'));
@@ -158,7 +158,7 @@ test('with no build, the script goes over, the head commit builds, and the app i
   expect(lines[0]).toStartWith(`Building ${revision.slice(0, 8)} on the build machine.`);
 });
 
-const refusals: Array<[string, Answers | 'android', string]> = [
+const refusals: [string, Answers | 'android', string][] = [
   ['another build runs', { found: 1, built: 75 }, 'Another build of this project runs'],
   ['the build fails', { found: 1, built: 2 }, '(exit 2). Read its output above.'],
   [
@@ -188,7 +188,7 @@ for (const [name, answers, message] of refusals) {
 }
 
 test('build subprocess diagnostics preserve stderr and the stdout fingerprint', async () => {
-  const log: Array<string> = [];
+  const log: string[] = [];
   const run = await spawnRunner.pipe(
     ['sh', '-c', 'printf archive'],
     ['sh', '-c', 'cat >/dev/null; printf fingerprint; printf diagnostic >&2; exit 76'],

@@ -23,8 +23,8 @@ type Waiter = { kind: Kind; rank: () => number; wake: (at: number | null) => voi
  * once, so a superseded head never takes a slot.
  */
 export function createPool() {
-  const free: Array<number> = [];
-  const waiting: Array<Waiter> = [];
+  const free: number[] = [];
+  const waiting: Waiter[] = [];
 
   /** Waits for a slot and gives its number, or null when `signal` aborts first. */
   function take(kind: Kind, signal: AbortSignal, rank: () => number = () => 0) {

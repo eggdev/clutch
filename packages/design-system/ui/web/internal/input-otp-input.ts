@@ -57,7 +57,7 @@ export const OtpInput = Mount.makeStream(
         if (input.value !== args.value) {
           input.value = args.value;
         }
-        const typed: Array<string> = [];
+        const typed: string[] = [];
         const latest = () => typed.at(-1) ?? current.value;
         let reported = args.answered;
         const report = (value: string) => {

@@ -27,12 +27,12 @@ export type FactoryPull = {
   title: string;
   body: string;
   headRef: string;
-  labels: Array<string>;
+  labels: string[];
   createdAt: string;
   mergedAt: string;
   mergeSha: string;
   /** The commits of the pull request, oldest first. */
-  commits: Array<PullCommit>;
+  commits: PullCommit[];
   /** The first submitted review, or the first completed agent review run. */
   firstReviewAt?: string;
   /** When the issue of the pull request went `in_progress`, before its first commit. */
@@ -159,7 +159,7 @@ const looksLikeRevert = (pull: FactoryPull) =>
 const round = (value: number, places: number) => Math.round(value * 10 ** places) / 10 ** places;
 const share = (part: number, whole: number) => (whole === 0 ? null : round(part / whole, 3));
 
-const spread = (values: Array<number>) => ({
+const spread = (values: number[]) => ({
   p50: percentile(values, 50),
   p90: percentile(values, 90),
   count: values.length,
@@ -181,7 +181,7 @@ const hoursBetween = (start: string, end: string) => Math.max(0, (time(end) - ti
  *   does not count, as the revert or as the target.
  */
 export function factoryMetrics(
-  pulls: Array<FactoryPull>,
+  pulls: FactoryPull[],
   options: { repo: string; branchPrefix: string },
 ) {
   const { repo, branchPrefix } = options;

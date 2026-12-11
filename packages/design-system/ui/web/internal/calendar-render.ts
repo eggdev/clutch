@@ -143,10 +143,10 @@ export function renderCalendar(
       },
       dp,
     );
-  const signature: Array<string> = [];
+  const signature: string[] = [];
   const month = (m: MonthView) => {
     const last = m.index === config.numberOfMonths - 1;
-    const parts: Array<Child> = [];
+    const parts: Child[] = [];
     if (settings.navLayout === 'around' && showNav && m.index === 0) {
       parts.push(around('previous'));
     }

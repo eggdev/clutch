@@ -96,11 +96,11 @@ const SPECS: Readonly<Record<FigureId, Spec>> = {
 };
 
 /** One day: `total` counts over the open hours with `peak` at `peakHour` and no hour above it. */
-function buildDay(spec: Spec, day: number, next: () => number): Array<number> {
+function buildDay(spec: Spec, day: number, next: () => number): number[] {
   const [from, to] = openHours(day);
   const { hour: peakHour, value: peak } = spec.busiest[day] ?? { hour: from, value: 0 };
   const rest = at(spec.dayTotals, day) - peak;
-  const slots: Array<number> = [];
+  const slots: number[] = [];
   for (let hour = from; hour <= to; hour++) {
     if (hour !== peakHour) {
       slots.push(hour);

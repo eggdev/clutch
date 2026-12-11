@@ -22,7 +22,7 @@ import { starterAt } from '@tools/kickoff-strip';
 const migration = /^(?:apps|features|packages)\/(?:.+\/)?migrations\/.+\.sql$/u;
 const dialectPattern = /\bdialect\s*:\s*['"]([^'"]+)['"]/u;
 
-function git(root: string, ...args: Array<string>): string | null {
+function git(root: string, ...args: string[]): string | null {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
 }
@@ -60,7 +60,7 @@ function describe(status: string, after: string | undefined): string {
   return 'is changed';
 }
 
-export function checkMigrations(root: string, base: string | null, starter = false): Array<string> {
+export function checkMigrations(root: string, base: string | null, starter = false): string[] {
   if (!base) {
     return [];
   }
@@ -68,7 +68,7 @@ export function checkMigrations(root: string, base: string | null, starter = fal
   if (listed === null) {
     throw new Error(`git diff against ${base} failed.`);
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   for (const line of listed.split('\n').filter(Boolean)) {
     const [status, before, after] = line.split('\t');
     if (status === undefined || before === undefined) {

@@ -290,7 +290,7 @@ export function blockMarketTerminalView(props: Props, model: BlockMarketTerminal
     return s / n;
   };
 
-  const rows: Array<MarketRow> = [];
+  const rows: MarketRow[] = [];
   for (let i = start; i < end; i++) {
     const c = book.candles[i];
     if (c === undefined) {

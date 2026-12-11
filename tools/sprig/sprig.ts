@@ -148,7 +148,7 @@ async function watchUntilStopped(context: Context, timing: { interval: number; s
 }
 
 /** Runs `bun run sprig <command>`. Returns the exit code. */
-export async function runSprig(args: Array<string>, log: (line: string) => void = console.log) {
+export async function runSprig(args: string[], log: (line: string) => void = console.log) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,

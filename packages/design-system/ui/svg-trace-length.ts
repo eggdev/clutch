@@ -98,7 +98,7 @@ function arcLength(from: Point, args: ReadonlyArray<number>) {
 
 type Segment = { readonly command: string; readonly args: ReadonlyArray<number> };
 
-const segmentsOf = (d: string): Array<Segment> =>
+const segmentsOf = (d: string): Segment[] =>
   [...d.matchAll(/[mlhvcsqtaz][^mlhvcsqtaz]*/giu)].flatMap(([chunk = '']) => {
     const command = chunk.charAt(0);
     const arity = ARITY[command.toLowerCase()] ?? 0;

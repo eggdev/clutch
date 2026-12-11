@@ -64,7 +64,7 @@ export const watchScrollSpy = Mount.makeStream(
               maxScroll,
               offset,
             );
-            const entries: Array<{ id: string; top: number }> = [];
+            const entries: { id: string; top: number }[] = [];
             for (const id of ids) {
               const target = findById(id);
               if (target) {

@@ -9,9 +9,9 @@ export type MergedPull = {
   /** The latest time a check on the head commit passed, before the merge. */
   lastGreenAt?: string;
   /** The full message of each commit in the pull request. */
-  commitMessages: Array<string>;
+  commitMessages: string[];
   /** The labels of the pull request, such as `drill`. */
-  labels: Array<string>;
+  labels: string[];
   /** The commit that the merge put on the default branch. */
   mergeSha: string;
 };
@@ -25,7 +25,7 @@ export type CheckRun = {
 };
 
 /** A commit of the default branch, oldest first, with its check runs. */
-export type MainCommit = { sha: string; message: string; checks: Array<CheckRun> };
+export type MainCommit = { sha: string; message: string; checks: CheckRun[] };
 
 const hour = 3_600_000;
 const failed = new Set(['failure', 'timed_out', 'cancelled', 'action_required', 'startup_failure']);
@@ -35,7 +35,7 @@ const time = (iso: string) => Date.parse(iso);
 const round = (value: number, places = 1) => Math.round(value * 10 ** places) / 10 ** places;
 
 /** The `p`th percentile of `values`, by linear interpolation, or null for none. */
-export function percentile(values: Array<number>, p: number) {
+export function percentile(values: number[], p: number) {
   if (values.length === 0) {
     return null;
   }
@@ -51,7 +51,7 @@ export function percentile(values: Array<number>, p: number) {
   return round(lower + (upper - lower) * (rank - low));
 }
 
-const spread = (values: Array<number>) => ({
+const spread = (values: number[]) => ({
   p50: percentile(values, 50),
   p90: percentile(values, 90),
   count: values.length,
@@ -84,7 +84,7 @@ export function isRevert(text: string) {
  * The Sprig landings and reverts among first-parent commits of the default
  * branch, by the trailers that `pr land` and the promoter write.
  */
-export function sprigCounts(commits: Array<Pick<MainCommit, 'message'>>) {
+export function sprigCounts(commits: Pick<MainCommit, 'message'>[]) {
   return {
     landings: commits.filter((commit) => /^Sprig-Land: /mu.test(commit.message)).length,
     reverts: commits.filter((commit) => /^Sprig-Revert: /mu.test(commit.message)).length,
@@ -107,14 +107,14 @@ export function isDrill(pull: Pick<MergedPull, 'title' | 'labels'>) {
  * its state.
  */
 export function mainRedMinutes(
-  commits: Array<MainCommit>,
-  required: Array<string>,
+  commits: MainCommit[],
+  required: string[],
   since: string,
   until: string,
 ) {
   const wanted = new Set(required);
   type Event = { at: number; index: number; ok: boolean };
-  const events: Array<Event> = [];
+  const events: Event[] = [];
   for (const [index, commit] of commits.entries()) {
     const runs = commit.checks.flatMap((run) =>
       wanted.has(run.name) && run.completedAt
@@ -158,7 +158,7 @@ export function mainRedMinutes(
 }
 
 /** The flow numbers from the merged pull requests of a window of `days` days. */
-export function flowMetrics(pulls: Array<MergedPull>, days: number) {
+export function flowMetrics(pulls: MergedPull[], days: number) {
   const merged = pulls.length;
   const noHuman = pulls.filter((pull) => !pull.humanAction).length;
   const openToMerge = pulls.map((pull) => (time(pull.mergedAt) - time(pull.createdAt)) / hour);
@@ -205,7 +205,7 @@ export type WorkflowRun = {
 };
 
 /** The duration and failure rate of the completed workflow runs. */
-export function ciMetrics(runs: Array<WorkflowRun>) {
+export function ciMetrics(runs: WorkflowRun[]) {
   const done = runs.filter((run) => run.conclusion !== null && run.conclusion !== 'skipped');
   const failures = done.filter((run) => failed.has(run.conclusion ?? '')).length;
   return {
@@ -229,7 +229,7 @@ export type DryRunVerdict = {
   createdAt: string;
   wouldMerge: boolean;
   /** Why the PR would not auto-merge. Empty when it would. */
-  reasons: Array<string>;
+  reasons: string[];
   thumbsUp: number;
   thumbsDown: number;
 };
@@ -259,7 +259,7 @@ export function verdictReasons(body: string) {
  * `streak` counts the agreements since the latest disagreement, newest first,
  * and skips unanswered verdicts. P1 ends at a streak of 20.
  */
-export function dryRunAgreement(verdicts: Array<DryRunVerdict>) {
+export function dryRunAgreement(verdicts: DryRunVerdict[]) {
   const sorted = verdicts.toSorted((a, b) => time(a.createdAt) - time(b.createdAt));
   const agreed = sorted.filter((verdict) => verdict.thumbsDown === 0 && verdict.thumbsUp > 0);
   const disagreed = sorted.filter((verdict) => verdict.thumbsDown > 0);

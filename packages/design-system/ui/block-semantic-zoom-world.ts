@@ -25,7 +25,7 @@ export type MapNode = {
   readonly kind: Kind;
   readonly name: string;
   readonly parent: string | null;
-  readonly children: Array<string>;
+  readonly children: string[];
   readonly x: number;
   readonly y: number;
   readonly w: number;
@@ -38,7 +38,7 @@ export type MapNode = {
 const statsOf = (list: ReadonlyArray<WorkTask>): MapStats => {
   const pending = list.filter((t) => t.status !== 'done');
   const dues = pending.flatMap((t) => (t.due === null ? [] : [t.due])).toSorted();
-  const who: Array<string> = [];
+  const who: string[] = [];
   for (const t of list) {
     if (!who.includes(t.owner)) {
       who.push(t.owner);
@@ -75,9 +75,9 @@ const teamRects = (n: number): ReadonlyArray<readonly [number, number, number, n
  */
 function buildWorld(input: ReadonlyArray<WorkTeam>, rootName: string) {
   const nodes = new Map<string, MapNode>();
-  const teams: Array<MapNode> = [];
-  const projects: Array<MapNode> = [];
-  const tasks: Array<MapNode> = [];
+  const teams: MapNode[] = [];
+  const projects: MapNode[] = [];
+  const tasks: MapNode[] = [];
 
   {
     const everything = input.flatMap((team) => team.projects.flatMap((p) => p.tasks));
@@ -171,7 +171,7 @@ function buildWorld(input: ReadonlyArray<WorkTeam>, rootName: string) {
     return found;
   };
   const pathTo = (id: string): ReadonlyArray<MapNode> => {
-    const path: Array<MapNode> = [];
+    const path: MapNode[] = [];
     for (
       let n: MapNode | undefined = mapNode(id);
       n !== undefined;

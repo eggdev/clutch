@@ -18,11 +18,11 @@ export function countWords(sentence: string): number {
 }
 
 /** Each sentence over the limit in one page, with its line. */
-export function findLongSentences(file: string, content: string): Array<string> {
+export function findLongSentences(file: string, content: string): string[] {
   if (!checked(file)) {
     return [];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   for (const unit of unitsOf(content)) {
     const sentences = unit.text
       .replace(/^(?:[-*+]|\d+\.)\s+/u, '')
@@ -38,8 +38,8 @@ export function findLongSentences(file: string, content: string): Array<string> 
   return problems;
 }
 
-export async function checkSentences(root: string): Promise<Array<string>> {
-  const problems: Array<string> = [];
+export async function checkSentences(root: string): Promise<string[]> {
+  const problems: string[] = [];
   for (const file of await listDocs(root)) {
     problems.push(...findLongSentences(file, await readDoc(root, file)));
   }

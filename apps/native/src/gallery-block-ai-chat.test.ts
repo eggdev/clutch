@@ -7,7 +7,7 @@ import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
-const copied: Array<string> = [];
+const copied: string[] = [];
 
 const Inner = Native.component({
   name: 'NativeChatInner',

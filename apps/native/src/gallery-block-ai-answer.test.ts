@@ -7,7 +7,7 @@ import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
-const copies: Array<string> = [];
+const copies: string[] = [];
 
 const Inner = Native.component({
   name: 'NativeAnswerInner',

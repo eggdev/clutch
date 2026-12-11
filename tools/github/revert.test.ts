@@ -9,10 +9,10 @@ const sha = 'abc1234def5678';
 const dir = '/tmp/clutch-revert-test';
 
 /** A fake runner for a merge commit with two parents. `answers` override by command prefix. */
-function fake(answers: Array<[string, Partial<Result> | Array<Partial<Result>>]> = []) {
-  const calls: Array<string> = [];
+function fake(answers: [string, Partial<Result> | Partial<Result>[]][] = []) {
+  const calls: string[] = [];
   const used = new Map<string, number>();
-  const defaults: Array<[string, Partial<Result>]> = [
+  const defaults: [string, Partial<Result>][] = [
     ['git ls-remote', { ok: false }],
     ['git show-ref', { ok: false }],
     [`git -C ${dir} rev-list`, { out: `${sha} p1 p2\n` }],
@@ -44,8 +44,8 @@ const target: Target = {
 };
 
 async function revert(gh: ReturnType<typeof fake>, change: Partial<Target> = {}) {
-  const written: Array<[string, string]> = [];
-  const lines: Array<string> = [];
+  const written: [string, string][] = [];
+  const lines: string[] = [];
   const result = await runRevert(
     gh.run,
     'acme/shop',
@@ -210,7 +210,7 @@ test('a revert removes only what it made, and says what it could not remove', as
   expect(halfway.calls.some((call) => call.startsWith('git worktree remove'))).toBe(false);
   // The revert opened its PR, but the worktree would not go: say so, with the command.
   const stuck = fake([['git worktree remove', { ok: false, err: 'locked' }]]);
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   await expect(
     runRevert(stuck.run, 'acme/shop', target, {
       dir,

@@ -59,7 +59,7 @@ console.log(JSON.stringify({
 }));
 `;
 
-function command(root: string, env: NodeJS.ProcessEnv, ...args: Array<string>) {
+function command(root: string, env: NodeJS.ProcessEnv, ...args: string[]) {
   const child = Bun.spawn([process.execPath, launcher, ...args], {
     cwd: root,
     env,
@@ -124,7 +124,7 @@ async function ready(root: string, env: NodeJS.ProcessEnv) {
 
 function record(root: string): {
   pid: number;
-  children: Array<number>;
+  children: number[];
 } {
   return JSON.parse(readFileSync(runRecordPath(root), 'utf-8'));
 }

@@ -64,7 +64,7 @@ const blockMcpServersStateRaw = {
   }),
   update: definition.update({
     Beat: ($) => {
-      const notes: Array<string> = [];
+      const notes: string[] = [];
       let { servers } = $.model;
       servers = servers.map((s) => {
         if (s.status !== 'connecting') {

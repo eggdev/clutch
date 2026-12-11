@@ -6,7 +6,7 @@ import type { Run } from '@tools/github/stack';
 /** A first-parent commit of the default branch, as the promoter reads it. */
 export type Commit = {
   sha: string;
-  parents: Array<string>;
+  parents: string[];
   subject: string;
   message: string;
   /** The `Key: value` trailers that Sprig reads, such as `Sprig-Land` and `Sprig-Revert`. */
@@ -41,7 +41,7 @@ const versionLine = /^[+-]\s*"version":\s*"[^"]*",?\s*$/u;
  * output differently.
  */
 async function trustedChange(run: Run, root: string, sha: string) {
-  const git = (...args: Array<string>) => must(run, ['git', '-C', root, ...args]);
+  const git = (...args: string[]) => must(run, ['git', '-C', root, ...args]);
   const names = await git('diff', '--name-only', `${sha}^1`, sha);
   const files = names.split('\n').filter(Boolean);
   for (const file of files) {
@@ -78,7 +78,7 @@ export async function firstParents(run: Run, root: string, base: string, tip: st
     '--format=%H%x1f%P%x1f%B%x1e',
     `${base}..${tip}`,
   ]);
-  const commits: Array<Commit> = [];
+  const commits: Commit[] = [];
   for (const record of out.split('\u001E')) {
     const [sha = '', parents = '', message = ''] = record.trim().split('\u001F');
     if (!sha) {

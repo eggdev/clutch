@@ -6,7 +6,7 @@ import type { Run } from '@tools/github/stack';
 
 /** Checks the pinned GitHub CLI and its sign-in. */
 export async function prDoctor(run: Run, root: string) {
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const mise = await readFile(path.join(root, 'mise.toml'), 'utf-8');
   const pinned = pinnedGh(mise);
   const gh = await run(['gh', '--version']);

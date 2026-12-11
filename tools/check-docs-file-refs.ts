@@ -40,8 +40,8 @@ function directoryProblem(root: string, destination: string): string | null {
   return statSync(target).isDirectory() ? null : 'is not a directory.';
 }
 
-export function collectReferences(file: string, content: string): Array<Reference> {
-  const references: Array<Reference> = [];
+export function collectReferences(file: string, content: string): Reference[] {
+  const references: Reference[] = [];
   const resolve = (token: string, kind: Reference['kind']) => {
     const value = token.replace(/[?#].*$/u, '').replace(/:\d+(?::\d+)?$/u, '');
     if (
@@ -93,8 +93,8 @@ export function collectReferences(file: string, content: string): Array<Referenc
   return references;
 }
 
-export async function checkDocsFileRefs(root: string): Promise<Array<string>> {
-  const errors: Array<string> = [];
+export async function checkDocsFileRefs(root: string): Promise<string[]> {
+  const errors: string[] = [];
   const checkout = realpathSync(root);
   const is = (target: string, kind: 'file' | 'directory') =>
     existsSync(path.join(root, target)) &&

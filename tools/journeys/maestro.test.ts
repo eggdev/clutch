@@ -208,7 +208,7 @@ test('the first launch clears the state of the app, and each launch passes the a
   );
   expect(result.flow.match(/clearState/gu)).toHaveLength(1);
   expect(result.flow.match(/-devOrganization: run-1/gu)).toHaveLength(2);
-  const commands: Array<{ launchApp?: { arguments?: unknown } }> = parse(
+  const commands: { launchApp?: { arguments?: unknown } }[] = parse(
     result.flow.split('---\n')[1] ?? '',
   );
   expect(commands[0]?.launchApp?.arguments).toEqual({
@@ -223,7 +223,7 @@ test('an offline step cuts the dev link through the network of the runner, on ea
     'com.example',
   );
   expect(result.left).toEqual([]);
-  const commands: Array<unknown> = parse(result.flow.split('---\n')[1] ?? '');
+  const commands: unknown[] = parse(result.flow.split('---\n')[1] ?? '');
   expect(commands).toContainEqual({ evalScript: `\${network.offline(true)}` });
   expect(commands.at(-1)).toEqual({ evalScript: `\${network.offline(false)}` });
 });
@@ -239,7 +239,7 @@ test('a later launch is a relaunch, and a see right after one waits for a debug 
     ]),
     'com.example',
   );
-  const commands: Array<unknown> = parse(result.flow.split('---\n')[1] ?? '');
+  const commands: unknown[] = parse(result.flow.split('---\n')[1] ?? '');
   const launches = commands.filter((item) => JSON.stringify(item).includes('App'));
   expect(launches).toEqual([{ launchApp: { clearState: true } }, 'stopApp', 'launchApp']);
   const waits = commands.map((item) => /"timeout":(\d+)/u.exec(JSON.stringify(item))?.[1]);
@@ -268,7 +268,7 @@ test('a step on a field with a value calls a native command of agent-device from
     ]),
     'com.example',
   );
-  const commands: Array<Record<string, unknown>> = parse(flow.split('---\n')[1] ?? '');
+  const commands: Record<string, unknown>[] = parse(flow.split('---\n')[1] ?? '');
   // The selector escapes each quote and backslash, and the script holds it as a JSON string.
   const selector = JSON.stringify('label="Note title" value="Say \\"hi\\" \\\\ bye"');
   expect(commands.slice(1)).toEqual([
@@ -335,7 +335,7 @@ test('a tool step calls the API from the machine that drives the device, and a r
   const script = `\${output.tool2 = http.post("http://api.example.localhost:1355/mcp", {headers: ${headers}, body: ${JSON.stringify(body)}})}`;
   const reply = 'output.tool2';
   // The flow is YAML, so the script is read back from it as Maestro reads it.
-  const commands: Array<Record<string, unknown>> = parse(flow.split('---\n')[1] ?? '');
+  const commands: Record<string, unknown>[] = parse(flow.split('---\n')[1] ?? '');
   expect(commands[1]).toEqual({ evalScript: script });
   expect(commands[2]).toEqual({
     assertTrue: {
@@ -366,7 +366,7 @@ test('a serverHolds step asks the list tool until the sorted values match, and t
   const { flow } = toMaestro(journey([open('/'), tap(button('Add')), heldTitles]), 'com.example', {
     tools,
   });
-  const commands: Array<Record<string, unknown>> = parse(flow.split('---\n')[1] ?? '');
+  const commands: Record<string, unknown>[] = parse(flow.split('---\n')[1] ?? '');
   const script = String(commands[2]?.['evalScript']);
   // The values that the script compares with: the sorted list, as JSON text, as a script string.
   const want = JSON.stringify(JSON.stringify(['Bread', 'Milk']));

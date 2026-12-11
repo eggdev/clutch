@@ -48,7 +48,7 @@ export function listOf(side: Side, packages: ReadonlyArray<string>): string {
  * engine has a `runtime/server.server.ts` of its own, but it holds no contract,
  * so it is not a package of the list.
  */
-function packagesWith(tree: Tree, file: string): Array<string> {
+function packagesWith(tree: Tree, file: string): string[] {
   return tree
     .children('packages')
     .filter((name) => name !== 'sync' && tree.exists(`packages/${name}/${file}`))
@@ -60,8 +60,8 @@ function packagesWith(tree: Tree, file: string): Array<string> {
  * `lib/` when it has one, and in `src/` otherwise. An app with no side, such as
  * the command-line app, gets no list. Returns the lists that changed.
  */
-export function writeLists(tree: Tree): Array<string> {
-  const changed: Array<string> = [];
+export function writeLists(tree: Tree): string[] {
+  const changed: string[] = [];
   for (const app of tree.children('apps')) {
     const manifest = `apps/${app}/package.json`;
     if (!tree.exists(manifest)) {

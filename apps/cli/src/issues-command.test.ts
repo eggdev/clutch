@@ -10,7 +10,7 @@ const main = path.join(import.meta.dir, 'main.ts');
 const issueFile = (id: string, status: string, dependsOn: string) =>
   `---\nid: ${id}\ntitle: 'Issue ${id}'\nphase: P0\nstatus: ${status}\ndepends_on: [${dependsOn}]\npr: ''\nowner: agent\n---\n\n# ${id}: Issue ${id}\n`;
 
-async function clutch(root: string, ...args: Array<string>) {
+async function clutch(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'issues', ...args], {
     cwd: root,
     stdout: 'pipe',

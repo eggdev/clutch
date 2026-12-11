@@ -1,4 +1,4 @@
-type Json = null | boolean | number | string | Array<Json> | { [key: string]: Json };
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 type JsonObject = Record<string, Json>;
 
 export type Conflict = { path: string; project: Json; template: Json };
@@ -15,8 +15,8 @@ type Keep = (path: string) => boolean;
 function merge(
   project: JsonObject,
   template: JsonObject,
-  at: Array<string>,
-  conflicts: Array<Conflict>,
+  at: string[],
+  conflicts: Conflict[],
   keep: Keep,
 ) {
   const result: JsonObject = { ...project };
@@ -51,7 +51,7 @@ export function mergePackageJson(
   template: JsonObject,
   keep: Keep = () => false,
 ) {
-  const conflicts: Array<Conflict> = [];
+  const conflicts: Conflict[] = [];
   const shared = Object.fromEntries(Object.entries(template).filter(([key]) => !identity.has(key)));
   return { manifest: merge(project, shared, [], conflicts, keep), conflicts };
 }

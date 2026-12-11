@@ -28,7 +28,7 @@ export function unprovenCore(
   root: string,
   ran: ReadonlyArray<Journey>,
   runsOf: (journey: Journey) => ReadonlyArray<DeviceRun>,
-): Array<string> {
+): string[] {
   return ran.flatMap((journey) => {
     const name = fieldOf(headerOf(readFileSync(path.join(root, journey.file), 'utf-8')), 'Core');
     if (name === undefined || !(coreJourneys as ReadonlyArray<string>).includes(name)) {
@@ -43,7 +43,7 @@ export function unprovenCore(
         name as (typeof coreJourneys)[number],
         coreWithout(root, name),
       ).filter((outcome) => !seen.includes(outcome));
-      const problems: Array<string> = [];
+      const problems: string[] = [];
       if (seen[0] !== 'signed-up') {
         problems.push(
           `${at}: the run did not record \`signed-up\` first, so it did not prove a new account. See docs/contributing/journeys/core.md.`,

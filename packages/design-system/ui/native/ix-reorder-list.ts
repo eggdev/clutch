@@ -68,7 +68,7 @@ export function IxReorderList<M, T, R = never>(
   const labels = options.items.map(options.getLabel);
   const byId = new Map(options.items.map((item) => [options.getId(item), item] as const));
   const resolve = (orderedIds: ReadonlyArray<string>): ReadonlyArray<T> => {
-    const resolved: Array<T> = [];
+    const resolved: T[] = [];
     for (const id of orderedIds) {
       const item = byId.get(id);
       if (item !== undefined) {

@@ -21,7 +21,7 @@ async function baseOf(root: string) {
 async function branchesOf(
   root: string,
   id: string,
-  links: Array<string>,
+  links: string[],
   own: string | null,
   branchPrefix = defaultBranchPrefix,
 ) {
@@ -49,9 +49,9 @@ export async function removeFinished(input: {
   projectDir: string;
   cwd: string;
   branchPrefix?: string;
-}): Promise<Array<Finished>> {
+}): Promise<Finished[]> {
   const { store, projectDir, cwd, branchPrefix } = input;
-  const lines: Array<Finished> = [];
+  const lines: Finished[] = [];
   const backend = gitBackend(projectDir);
   let fetched = false;
   for (const id of store.ids()) {
@@ -100,7 +100,7 @@ export async function removeFinished(input: {
       keep(`${folder} stays: ${removed.message}`);
       continue;
     }
-    const deleted: Array<string> = [];
+    const deleted: string[] = [];
     for (const branch of branches) {
       const merged = await git(projectDir, 'merge-base', '--is-ancestor', branch, base);
       // `-D`, because a merge commit on the base holds the branch, which `-d` does not check.

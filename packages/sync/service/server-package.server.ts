@@ -121,11 +121,11 @@ export function serverPackage<
 export function serverOf<const Packages extends ReadonlyArray<ServerPackage>>(
   packages: Packages,
 ): {
-  readonly contracts: Array<Contract>;
-  readonly serverChanges: Array<Packages[number]['changes'][number]>;
-  readonly jobs: Array<Packages[number]['jobs'][number]>;
-  readonly routes: Array<Packages[number]['routes'][number]>;
-  readonly migrations: Array<Migration>;
+  readonly contracts: Contract[];
+  readonly serverChanges: Packages[number]['changes'][number][];
+  readonly jobs: Packages[number]['jobs'][number][];
+  readonly routes: Packages[number]['routes'][number][];
+  readonly migrations: Migration[];
 } {
   return {
     contracts: packages.map((entry) => entry.contract),

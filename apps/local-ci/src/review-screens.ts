@@ -19,7 +19,7 @@ const maxBytes = 4 * 1024 * 1024;
 const designDocs = ['DESIGN.md', 'docs/design/ux.md'];
 
 /** Runs git and returns its raw output, or null when it fails. */
-async function gitBytes(args: Array<string>) {
+async function gitBytes(args: string[]) {
   const child = Bun.spawn(['git', ...args], {
     stdout: 'pipe',
     stderr: 'ignore',
@@ -29,7 +29,7 @@ async function gitBytes(args: Array<string>) {
   return exit === 0 ? out : null;
 }
 
-const text = async (args: Array<string>) => {
+const text = async (args: string[]) => {
   const out = await gitBytes(args);
   return out === null ? null : new TextDecoder().decode(out);
 };
@@ -79,9 +79,9 @@ export function shotOf(folder: string, file: string) {
 
 export type ScreensInput = {
   /** The changed files that a user can see. */
-  visible: Array<string>;
+  visible: string[];
   /** The screens written under `screens/head/` and `screens/base/` in the review directory, by their path there. */
-  screens: Array<string>;
+  screens: string[];
   /** The base design rules, each with its path, for the prompt. */
   design: string;
   /** The head screens that the caps left out, or that did not read. */
@@ -116,7 +116,7 @@ export async function prepareScreens(options: {
   if (config.gate === 'off' || visible.length === 0) {
     return null;
   }
-  const design: Array<string> = [];
+  const design: string[] = [];
   for (const file of designDocs) {
     const content = await text(['--git-dir', mirror, 'show', `${base}:${file}`]);
     if (content !== null) {
@@ -125,7 +125,7 @@ export async function prepareScreens(options: {
       design.push(`${file}\n${content}`);
     }
   }
-  const screens: Array<string> = [];
+  const screens: string[] = [];
   const ref = options.branch ? `refs/clutch/screens/${options.branch}` : undefined;
   const fetched = ref
     ? await options.fetchEvidence(ref).then(

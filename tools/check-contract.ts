@@ -62,7 +62,7 @@ async function loadEngine(root: string): Promise<Engine | null> {
 }
 
 /** The folders under `parent` in `root`, by name. A missing parent has none. */
-function folders(root: string, parent: string): Array<string> {
+function folders(root: string, parent: string): string[] {
   try {
     return readdirSync(path.join(root, parent), { withFileTypes: true })
       .filter((entry) => entry.isDirectory() && entry.name !== 'node_modules')
@@ -74,7 +74,7 @@ function folders(root: string, parent: string): Array<string> {
 }
 
 /** The contract modules of one package: each `.ts` file of its `contract/`, but no test and no server file. */
-function contractFiles(root: string, name: string): Array<string> {
+function contractFiles(root: string, name: string): string[] {
   const folder = path.join(root, 'packages', name, 'contract');
   if (!existsSync(folder)) {
     return [];
@@ -90,7 +90,7 @@ const errorLines = (error: unknown) =>
   (error instanceof Error ? error.message : String(error)).split('\n');
 
 /** Each value that the module at `file` exports, by its export name. */
-async function exportsOf(file: string): Promise<Array<[string, unknown]>> {
+async function exportsOf(file: string): Promise<[string, unknown][]> {
   return Object.entries(await import(file));
 }
 
@@ -99,13 +99,13 @@ async function exportsOf(file: string): Promise<Array<[string, unknown]>> {
  * engine in `packages/sync` declares none: its `contract/` holds the helpers.
  */
 async function loadContracts(root: string, engine: Engine) {
-  const contracts: Array<Contract> = [];
-  const problems: Array<Finding> = [];
+  const contracts: Contract[] = [];
+  const problems: Finding[] = [];
   // A claim with no proof does not make the manifest wrong, so it does not stop the snapshot check.
-  const unproven: Array<Finding> = [];
+  const unproven: Finding[] = [];
   for (const name of folders(root, 'packages')) {
     const files = name === 'sync' ? [] : contractFiles(root, name);
-    const named: Array<[string, unknown]> = [];
+    const named: [string, unknown][] = [];
     for (const file of files) {
       try {
         named.push(...(await exportsOf(file)));
@@ -178,7 +178,7 @@ const appLists = ['src/packages.ts', 'lib/packages.ts'];
 
 /** An app that lists packages must list each contract, or it cannot run or serve the commands of the rest. */
 async function appProblems(root: string, engine: Engine, contracts: ReadonlyArray<Contract>) {
-  const problems: Array<Finding> = [];
+  const problems: Finding[] = [];
   for (const app of folders(root, 'apps')) {
     for (const list of appLists) {
       const file = path.join(root, 'apps', app, list);
@@ -281,7 +281,7 @@ const isEmpty = (manifest: Manifest) =>
  * no contract yet has no snapshot to hold, so it passes until its first
  * package declares one.
  */
-export async function checkContract(root: string, options: Options = {}): Promise<Array<Finding>> {
+export async function checkContract(root: string, options: Options = {}): Promise<Finding[]> {
   const found = await inspect(root, options);
   if (!found) {
     return [];
@@ -308,7 +308,7 @@ export async function writeSnapshot(
   root: string,
   acceptBreaks: boolean,
   options: Options = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const found = await inspect(root, options);
   if (!found?.manifest) {
     return (found?.problems ?? []).map(formatFinding);
@@ -361,7 +361,7 @@ export function failureText(problems: ReadonlyArray<string>): string {
 
 if (import.meta.main) {
   const root = process.cwd();
-  let problems: Array<string>;
+  let problems: string[];
   if (process.argv.includes('--write')) {
     problems = await writeSnapshot(root, process.argv.includes('--accept-breaks'));
   } else {

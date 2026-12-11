@@ -17,7 +17,7 @@ test('Serve recovery rechecks each rule and removes only the recorded private pr
       },
     },
   };
-  const calls: Array<Array<string>> = [];
+  const calls: string[][] = [];
   reconcileServe(
     [443, 8443, 8444].map((port) => ({
       hostname: 'app.localhost',

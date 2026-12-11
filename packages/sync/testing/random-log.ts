@@ -46,7 +46,7 @@ export function applyMessage(pool: Pool, message: SyncMessage): void {
 }
 
 /** Each card of the pool as `<id> <title>`, in order. */
-export function held(pool: Pool): Array<string> {
+export function held(pool: Pool): string[] {
   return (pool.snapshot().tables['Card'] ?? [])
     .map((row) => `${row.id} ${String(row['title'])}`)
     .toSorted();

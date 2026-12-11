@@ -15,7 +15,7 @@ export const person = { login: 'jane', type: 'User' };
  * the paging, else by path alone. Any write fails.
  */
 export function fakeGh(routes: Record<string, unknown>) {
-  const calls: Array<Array<string>> = [];
+  const calls: string[][] = [];
   const gh: Gh = (args) => {
     calls.push(args);
     const [route = '', query = ''] = (args.at(-1) ?? '').split('?');
@@ -41,9 +41,9 @@ type Shape = {
   trailer: string;
   ref: string;
   author: { login: string; type: string };
-  labels: Array<string>;
-  files: Array<[string, number, number]>;
-  comments?: Array<string>;
+  labels: string[];
+  files: [string, number, number][];
+  comments?: string[];
 };
 
 export const pullRoutes = (number: number, shape: Shape) => ({

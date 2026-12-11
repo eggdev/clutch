@@ -68,7 +68,7 @@ function pieScene(spec: PieSpec, hovered: number): MiniScene {
     ),
   );
   const side = radius * 0.7;
-  const columns: Array<MiniColumn> = slices.map((slice) => {
+  const columns: MiniColumn[] = slices.map((slice) => {
     const middle = (slice.startAngle + slice.endAngle) / 2;
     return {
       index: slice.index,

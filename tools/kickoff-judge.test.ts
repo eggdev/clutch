@@ -50,7 +50,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-function git(cwd: string, ...args: Array<string>) {
+function git(cwd: string, ...args: string[]) {
   const run = Bun.spawnSync(
     ['git', '-c', 'user.name=Owner', '-c', 'user.email=owner@example.com', ...args],
     { cwd, stdout: 'pipe', stderr: 'pipe' },
@@ -136,7 +136,7 @@ async function judged(sha: string) {
     ]);
     return { ok: code === 0, out, err };
   };
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const merged = await judge(run, { pr: '7', head: sha }, { mode: 'on', step: 'medium' }, (l) =>
     lines.push(l),
   );

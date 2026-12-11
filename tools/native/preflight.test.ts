@@ -144,7 +144,7 @@ test('preflight supports EAS runner strategy and reports missing eas.json or exp
       id: () => '/tmp/agent-device',
       device: () => ({ exitCode: 1, output: 'No active proxy device lease' }),
     };
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     const code = await nativePreflightCli(root, ['--platform', 'ios', '--device', '--json'], {
       fingerprintTool: fakeFingerprint(hashA),
       probeMetro: () => Promise.resolve(null),
@@ -154,7 +154,7 @@ test('preflight supports EAS runner strategy and reports missing eas.json or exp
     expect(code).toBe(1);
     const parsed = JSON.parse(lines[0] ?? '{}') as {
       ok: boolean;
-      checks: Array<{ id: string; status: string; detail: string; fix?: string }>;
+      checks: { id: string; status: string; detail: string; fix?: string }[];
     };
     expect(parsed.ok).toBe(false);
     expect(parsed.checks.find((c) => c.id === 'build-host')?.detail).toContain('eas.json');
@@ -164,7 +164,7 @@ test('preflight supports EAS runner strategy and reports missing eas.json or exp
 
 test('checkBuildHost blocks unsafe build_volume before running any ssh command', async () => {
   await inRepo(nativeRepo, async (root) => {
-    const calls: Array<ReadonlyArray<string>> = [];
+    const calls: ReadonlyArray<string>[] = [];
     const checks = await checkBuildHost(
       root,
       `${root}/apps/native`,
@@ -292,7 +292,7 @@ test('local device_host checks local disk and local simulator readiness without 
     ].join('\n'),
   };
   await inRepo(localRepo, async (root) => {
-    const calls: Array<string> = [];
+    const calls: string[] = [];
     const runner: Pick<Runner, 'capture'> = {
       capture: (argv) => {
         calls.push(argv.join(' '));
@@ -343,7 +343,7 @@ test('corrupt native-fingerprint.json returns fail check and --json always print
         ['--runner', 'does-not-exist', '--json'],
         ['--unknown-flag', '--json'],
       ]) {
-        const lines: Array<string> = [];
+        const lines: string[] = [];
         const code = await nativePreflightCli(root, badArgs, {
           log: (line) => lines.push(line),
         });
@@ -351,7 +351,7 @@ test('corrupt native-fingerprint.json returns fail check and --json always print
         const parsed = JSON.parse(lines[0] ?? '') as {
           ok: boolean;
           error?: string;
-          checks: Array<unknown>;
+          checks: unknown[];
         };
         expect(parsed.ok).toBe(false);
         expect(typeof parsed.error).toBe('string');

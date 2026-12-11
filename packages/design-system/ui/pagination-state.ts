@@ -26,7 +26,7 @@ export function paginationRange(
   page: number,
   siblings = 1,
   boundaries = 1,
-): Array<PaginationRangeItem> {
+): PaginationRangeItem[] {
   const last = Math.max(1, Math.trunc(count));
   const current = clampPage(page, last);
   if (last <= 2 * boundaries + 2 * siblings + 3) {

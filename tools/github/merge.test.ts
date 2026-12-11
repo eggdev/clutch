@@ -72,7 +72,7 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
   for (const answers of [
     [['git rev-parse HEAD', { out: 'pr-branch-sha\n' }]],
     [['git status --porcelain', { out: ' M tools/github/auto-merge.ts\n' }]],
-  ] as Array<Array<[string, Partial<Result>]>>) {
+  ] as [string, Partial<Result>][][]) {
     const gh = mergingWithFinding([], answers);
     await expect(
       runPr(['merge', '17'], gh.run, noWrite, fakeClock(), fakeShip().after),
@@ -95,16 +95,13 @@ test('merge runs only from a clean checkout at the default branch tip', async ()
  * The checkout at main's tip before the merge, and main's tip after it: the
  * release commit, or a newer merge, sits on top of the merge commit m3rge.
  */
-const tipMoves: Array<[string, Partial<Result> | Array<Partial<Result>>]> = [
+const tipMoves: [string, Partial<Result> | Partial<Result>[]][] = [
   ['git rev-parse HEAD', { out: 'mainbase\n' }],
   ['git rev-parse origin/main', [{ out: 'mainbase\n' }, { out: 't1p\n' }]],
 ];
 
 /** A green, low-risk agent PR 7, judged in the session, with the default branch's clutch.yaml `config`. */
-const inSession = (
-  config: string,
-  answers: Array<[string, Partial<Result> | Array<Partial<Result>>]> = [],
-) =>
+const inSession = (config: string, answers: [string, Partial<Result> | Partial<Result>[]][] = []) =>
   judged([
     ...answers,
     ['git show origin/main:clutch.yaml', { out: config }],
@@ -169,7 +166,7 @@ test('merge holds a PR that the default branch settings do not let through, and 
       'automerge:\n  mode: on\n  step: medium\n',
       [['gh api repos/eggdev/clutch/pulls/7 --jq .title', { out: 'feat!: drop the flag\n' }]],
     ],
-  ] as Array<[string, Array<[string, Partial<Result>]>]>) {
+  ] as [string, [string, Partial<Result>][]][]) {
     const gh = inSession(config, answers);
     const ship = fakeShip();
     const { code, printed } = await printing(() =>
@@ -231,7 +228,7 @@ test('a failed release or deploy after the merge exits 1, still runs the other s
     { outcome: 'raced' },
     { throws: 'deploy' },
     { code: 1 },
-  ] as Array<Parameters<typeof fakeShip>[0]>) {
+  ] as Parameters<typeof fakeShip>[0][]) {
     const gh = inSession('automerge:\n  mode: on\n  step: medium\n', tipMoves);
     const ship = fakeShip(options);
     const { code, printed } = await printing(() =>

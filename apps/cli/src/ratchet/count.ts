@@ -25,7 +25,7 @@ async function fileText(root: string, file: string, ref?: string) {
 }
 
 /** Counts a pattern ratchet in `files`. A file with no match is left out. */
-async function countFiles(root: string, pattern: string, files: Array<string>, ref?: string) {
+async function countFiles(root: string, pattern: string, files: string[], ref?: string) {
   const counts: Counts = {};
   for (const file of files) {
     const count = countText(await fileText(root, file, ref), pattern);

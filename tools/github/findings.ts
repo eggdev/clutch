@@ -21,7 +21,7 @@ export type Finding = {
   level: Level;
   path: string;
   /** Each head that raised it, oldest first. */
-  heads: Array<string>;
+  heads: string[];
   /** Raised by the review of the current head. */
   current: boolean;
   /** The latest review's rule and message, cut to one sentence. */
@@ -71,7 +71,7 @@ export function findingsOf(
   reviews: ReadonlyArray<AgentReview>,
   head: string,
   disposition: string,
-): Array<Finding> {
+): Finding[] {
   const groups = new Map<string, Omit<Finding, 'disposition'>>();
   for (const review of reviews) {
     for (const finding of review.findings) {

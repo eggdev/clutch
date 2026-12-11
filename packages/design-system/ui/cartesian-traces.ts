@@ -111,13 +111,13 @@ export function traceScene(
       ...(edge === null ? [] : [{ key: `edge-${j}`, d: edge, token, fill: false }]),
     ];
   });
-  const dots: Array<TraceDot> = points.flatMap((series, j) =>
+  const dots: TraceDot[] = points.flatMap((series, j) =>
     series.flatMap((p, i) => {
       if (!p.defined) {
         return [];
       }
       const token = props.rows[i]?.token ?? props.series[j]?.token ?? 'data-1';
-      const marks: Array<TraceDot> = [];
+      const marks: TraceDot[] = [];
       if (props.dots && progress >= 1) {
         marks.push({ x: p.x, y: p.y, r: 3, kind: 'circle', token, active: false });
       }

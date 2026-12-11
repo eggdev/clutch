@@ -85,7 +85,7 @@ async function checkStackBase(run: Run, pr: { branch: string; base: string; trun
     '--json',
     'number,headRefName',
   ]);
-  const other = (JSON.parse(out || '[]') as Array<{ number: number; headRefName: string }>).find(
+  const other = (JSON.parse(out || '[]') as { number: number; headRefName: string }[]).find(
     (each) => each.headRefName !== branch,
   );
   if (other) {

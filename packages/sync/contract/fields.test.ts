@@ -31,7 +31,7 @@ test('Effect field schemas retain stored-value boundaries and report invalid fie
 });
 
 test('Effect schemas preserve sparse lists and inherited fields without accepting arrays as shapes', () => {
-  const sparse: Array<unknown> = [];
+  const sparse: unknown[] = [];
   sparse.length = 3;
   expect(matches({ values: list('string') }, { values: sparse })).toBe(true);
   expect(

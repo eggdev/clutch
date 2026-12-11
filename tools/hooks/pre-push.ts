@@ -8,7 +8,7 @@ import { defaultBranchBase } from '@tools/check-base';
 export type PushedRef = { localSha: string; remoteSha: string };
 const zero = /^0+$/u;
 
-export const parsePushedRefs = (stdin: string): Array<PushedRef> =>
+export const parsePushedRefs = (stdin: string): PushedRef[] =>
   stdin
     .split('\n')
     .map((line) => line.trim().split(/\s+/u))
@@ -19,7 +19,7 @@ export const parsePushedRefs = (stdin: string): Array<PushedRef> =>
         : [];
     });
 
-const git = (...args: Array<string>) => {
+const git = (...args: string[]) => {
   const run = Bun.spawnSync(['git', ...args]);
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
 };
@@ -30,8 +30,8 @@ function baseOf({ localSha, remoteSha }: PushedRef) {
 }
 
 /** The paths that each pushed ref changes, or null when Git cannot list them. */
-export function changedPaths(refs: Array<PushedRef>): Array<string> | null {
-  const paths: Array<string> = [];
+export function changedPaths(refs: PushedRef[]): string[] | null {
+  const paths: string[] = [];
   for (const ref of refs) {
     if (zero.test(ref.localSha)) {
       continue;
@@ -56,7 +56,7 @@ export function changedPaths(refs: Array<PushedRef>): Array<string> | null {
  * Journeys run at `pr open` for the screens of a change, and on main after
  * the merge, never on a push.
  */
-export function pushCommand(refs: Array<PushedRef>, paths: Array<string> | null) {
+export function pushCommand(refs: PushedRef[], paths: string[] | null) {
   if (paths?.length === 0) {
     return [];
   }

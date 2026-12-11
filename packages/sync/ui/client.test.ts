@@ -25,7 +25,7 @@ test('snapshot streams subscribe before reading and release the watcher when int
   let changed: () => void = () => {
     throw new Error(`Watcher not registered: ${value}`);
   };
-  const seen: Array<string> = [];
+  const seen: string[] = [];
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -83,7 +83,7 @@ test('the Effect command uses the same optimistic pool and stamps as the existin
 
 test('a rejected queued write rolls back through the record stream', async () => {
   const pool = makePool();
-  const titles: Array<string | undefined> = [];
+  const titles: (string | undefined)[] = [];
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {

@@ -54,7 +54,7 @@ export const openPr = (
 ];
 
 /** The local CI login's statuses on `sha`, and the trusted agent review of PR 17, as merge reads them. */
-export const trusted = (sha: string, state = 'success'): Array<[string, Partial<Result>]> => [
+export const trusted = (sha: string, state = 'success'): [string, Partial<Result>][] => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh api user', { out: 'eggdev\n' }],
   ['gh api repos/acme/shop/rules/branches/main', { out: '["validate"]' }],
@@ -64,8 +64,8 @@ export const trusted = (sha: string, state = 'success'): Array<[string, Partial<
 
 /** A merge of PR 17 at `headSha`, and the reviews that the owner has left. */
 export function mergingWithFinding(
-  reviews: Array<Reviewed>,
-  first: Array<[string, Partial<Result> | Array<Partial<Result>>]> = [],
+  reviews: Reviewed[],
+  first: [string, Partial<Result> | Partial<Result>[]][] = [],
 ) {
   return fake([
     ...first,
@@ -80,7 +80,7 @@ export function mergingWithFinding(
 
 /** Runs `pr merge` and keeps what it printed. */
 export async function printing(run: () => Promise<number>) {
-  const printed: Array<string> = [];
+  const printed: string[] = [];
   const { log } = console;
   console.log = (line: string) => printed.push(line);
   try {

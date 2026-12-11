@@ -86,7 +86,7 @@ test('docs checks see new guidance, not ignored scratch files or staged deletion
       'AGENTS.md': '[root](./missing.md)\n',
     },
     async (root) => {
-      const git = (args: Array<string>) => Bun.spawnSync(['git', ...args], { cwd: root }).exitCode;
+      const git = (args: string[]) => Bun.spawnSync(['git', ...args], { cwd: root }).exitCode;
       expect(git(['init', '--quiet'])).toBe(0);
       expect(git(['add', '--', 'docs/deleted.md'])).toBe(0);
       await rm(path.join(root, 'docs/deleted.md'));

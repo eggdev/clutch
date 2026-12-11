@@ -30,7 +30,7 @@ const reads = new Set(['pr view', 'pr list', 'repo view', 'run list', 'run view'
  * Whether `gh api` only reads. It writes with a method other than GET, or with
  * a field, since `gh api` then sends a POST whatever the method says.
  */
-function apiReads(args: Array<string>) {
+function apiReads(args: string[]) {
   let method: string | undefined;
   let takesMethod = false;
   for (const arg of args) {
@@ -54,7 +54,7 @@ function apiReads(args: Array<string>) {
 }
 
 /** Whether a command only reads GitHub, so that running it again changes nothing. */
-export function isRead(command: Array<string>) {
+export function isRead(command: string[]) {
   if (command[0] !== 'gh') {
     return false;
   }

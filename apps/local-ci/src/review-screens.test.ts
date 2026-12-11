@@ -13,7 +13,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-async function git(...args: Array<string>) {
+async function git(...args: string[]) {
   const child = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const out = await new Response(child.stdout).text();
   expect(await child.exited).toBe(0);
@@ -72,7 +72,7 @@ test('a user-visible change gets the base design rules and the screens of its he
   const { mirror, base, head } = await repository();
   const work = path.join(dir, 'work');
   await mkdir(work);
-  const fetched: Array<string> = [];
+  const fetched: string[] = [];
   const input = await prepareScreens({
     mirror,
     base,

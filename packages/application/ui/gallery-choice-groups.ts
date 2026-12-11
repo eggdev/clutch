@@ -51,7 +51,7 @@ export function demoToggles(range: string) {
       key: 'range',
       type: 'single',
       value: range,
-      onValueChange: (value: string | Array<string>) =>
+      onValueChange: (value: string | string[]) =>
         typeof value === 'string' && value !== ''
           ? GalleryChoiceMessage.Range({ value })
           : undefined,

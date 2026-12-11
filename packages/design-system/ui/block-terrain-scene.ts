@@ -117,7 +117,7 @@ type Cell = {
 };
 
 function cellsOf(input: SceneInput, stops: ReadonlyArray<RGB>): ReadonlyArray<Cell> {
-  const out: Array<Cell> = [];
+  const out: Cell[] = [];
   for (const [day, row] of input.counts.entries()) {
     for (const [hour, value] of row.entries()) {
       if (isOpenAt(input.open, day, hour)) {
@@ -255,7 +255,7 @@ function axisLabels(
   if (paint === undefined) {
     return [];
   }
-  const labels: Array<SceneLabel> = [];
+  const labels: SceneLabel[] = [];
   for (const [day, text] of paint.days.entries()) {
     const p = project(worldX(-1.4), 0, worldZ(day));
     labels.push({ text, x: p.sx, y: p.sy, anchor: 'end' });
@@ -280,16 +280,16 @@ export function terrainScene(input: SceneInput): Scene {
     .map((c) => ({ c, z: project(worldX(c.hour), 0, worldZ(c.day)).depth }))
     .toSorted((a, b) => a.z - b.z);
 
-  const faces: Array<SceneFace> = [];
-  const outlines: Array<{ poly: Poly; bold: boolean }> = [];
-  const hits: Array<Hit> = [];
+  const faces: SceneFace[] = [];
+  const outlines: { poly: Poly; bold: boolean }[] = [];
+  const hits: Hit[] = [];
   for (const { c } of order) {
     const top = (0.06 + HEIGHT * c.n) * (1 - flat);
     const x0 = worldX(c.hour) - SIZE / 2;
     const z0 = worldZ(c.day) - SIZE / 2;
     const isSel = sel !== null && sel.day === c.day && sel.hour === c.hour;
     const key = cellKey(c.day, c.hour);
-    const polys: Array<Poly> = [];
+    const polys: Poly[] = [];
     const base = dim && !isSel ? mixRgb(c.color, dimTo, 0.74) : c.color;
     for (const [fi, face] of FACES.entries()) {
       const n = normals[fi] ?? face.n;

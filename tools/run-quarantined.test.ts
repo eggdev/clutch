@@ -12,7 +12,7 @@ const flaky = {
 };
 
 test('a test is tried until it passes, at most 3 times', () => {
-  const tries: Array<number> = [];
+  const tries: number[] = [];
   const passOnSecond = () => {
     tries.push(tries.length + 1);
     return tries.length === 2;

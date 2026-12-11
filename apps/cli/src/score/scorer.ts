@@ -12,7 +12,7 @@ export type Scorer = {
   name: string;
   /** The judge prompt: the body of `scorer.md`. */
   prompt: string;
-  labels: Array<Label>;
+  labels: Label[];
   passingScore: number;
   samplingRate: number;
   judge: { id: string; harness: string; baseUrl: string };
@@ -41,11 +41,11 @@ export async function loadScorer(root: string, name: string): Promise<Scorer> {
   }
   const { judge, labels, passingScore, samplingRate } = entry.data as {
     judge: string;
-    labels: Array<Label>;
+    labels: Label[];
     passingScore: number;
     samplingRate: number;
   };
-  const list = (tree.models?.data['models'] ?? []) as Array<Record<string, unknown>>;
+  const list = (tree.models?.data['models'] ?? []) as Record<string, unknown>[];
   const model = list.find((item) => item['id'] === judge);
   if (!model) {
     throw new Error(

@@ -72,9 +72,9 @@ const onePage = 200;
 async function serverValues(
   page: Page,
   step: Extract<Step, { do: 'server-holds' }>,
-): Promise<Array<string>> {
+): Promise<string[]> {
   const answer = await callTool(page, step.tool, { id: step.id, limit: onePage });
-  const items: Array<unknown> = Array.isArray(answer['items']) ? answer['items'] : [];
+  const items: unknown[] = Array.isArray(answer['items']) ? answer['items'] : [];
   return items
     .map((item) => {
       const value: unknown =

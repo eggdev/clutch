@@ -29,7 +29,7 @@ const file = {
 
 /** A fake `gh`: answers GET routes from `routes`, and records each write. */
 function fakeGh(routes: Record<string, unknown>) {
-  const writes: Array<Array<string>> = [];
+  const writes: string[][] = [];
   const gh: Gh = (args) => {
     if (args.includes('-X')) {
       writes.push(args);
@@ -102,7 +102,7 @@ test('apply creates a missing ruleset with POST and updates one by name with PUT
     { '.github/rulesets/main.json': JSON.stringify(file) },
     { git: false },
   );
-  const bodies: Array<string> = [];
+  const bodies: string[] = [];
   const writeInput = (body: string) => {
     bodies.push(body);
     return Promise.resolve(`/tmp/body-${bodies.length}.json`);
@@ -187,14 +187,14 @@ test('a required check pinned to an app differs from an unpinned one on GitHub',
 test('the main ruleset lets only the admin role bypass, requires only validate, and pins no app', async () => {
   const shipped = path.resolve(import.meta.dir, '../../../../.github/rulesets/main.json');
   const main = JSON.parse(await readFile(shipped, 'utf-8')) as {
-    bypass_actors: Array<unknown>;
-    rules: Array<{
+    bypass_actors: unknown[];
+    rules: {
       type: string;
       parameters?: {
         strict_required_status_checks_policy?: boolean;
-        required_status_checks?: Array<Record<string, unknown>>;
+        required_status_checks?: Record<string, unknown>[];
       };
-    }>;
+    }[];
   };
   // The owner's own login pushes the release, so the admin role bypasses. Local runners post the checks.
   expect(main.bypass_actors).toEqual([

@@ -55,7 +55,7 @@ test.each([
   ['No marker', 0, 'failed'],
   ['WORKFLOW_OUTCOME: pass', 1, 'failed'],
   ['WORKFLOW_OUTCOME: pass', 0, 'passed'],
-] satisfies Array<[string, number, WorkflowStatus]>)(
+] satisfies [string, number, WorkflowStatus][])(
   'honors agent stdout %s with exit %i',
   async (line, exitCode, expected) => {
     await using repo = await project();
@@ -100,7 +100,7 @@ test('pins the PR once per round and hands failed findings to rework before read
       { id: 'confirm', dependsOn: ['review', 'verify'], required: true, agent: 'review' },
     ],
   };
-  const requests: Array<string> = [];
+  const requests: string[] = [];
   const gh: Gh = async (args) => {
     requests.push(args.join(' '));
     const head = (await Bun.file(path.join(repo.root, 'fixed')).exists()) ? updated : original;

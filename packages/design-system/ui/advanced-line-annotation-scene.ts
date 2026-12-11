@@ -41,7 +41,7 @@ export function computeWeekendRanges(
   const centered = options?.align === 'centered';
   const offset = centered ? 43_200_000 : 0;
   const tail = centered ? 43_200_000 : 86_400_000;
-  const ranges: Array<WeekendRange> = [];
+  const ranges: WeekendRange[] = [];
   const cursor = new Date(
     Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()),
   );
@@ -74,7 +74,7 @@ export function patternSwatchPath(kind: PatternSwatchKind, w: number, h: number)
   if (kind === 'lines') {
     return diagonalHatchPath(0, 0, w, h, 8);
   }
-  const cmds: Array<string> = [];
+  const cmds: string[] = [];
   if (kind === 'circles') {
     for (let y = 6; y < h; y += 12) {
       for (let x = 6; x < w; x += 12) {

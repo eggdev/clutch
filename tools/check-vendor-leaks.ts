@@ -14,8 +14,8 @@ export const publicSections = ['types', 'contract', 'commands', 'service', 'work
 const specifier = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"]([^'"]+)['"]/gu;
 
 /** The folders under `packages/` with the Nx tag `type:package`. */
-export async function productPackages(root: string): Promise<Array<string>> {
-  const names: Array<string> = [];
+export async function productPackages(root: string): Promise<string[]> {
+  const names: string[] = [];
   for await (const file of new Bun.Glob('packages/*/package.json').scan({ cwd: root })) {
     const manifest = await Bun.file(path.join(root, file)).json();
     if ((manifest.nx?.tags ?? []).includes('type:package')) {
@@ -32,9 +32,9 @@ function sourceOf(root: string, name: string, declaration: string): string {
 }
 
 /** Reads the built public declarations of each product package and names each vendor they show. */
-export async function findVendorLeaks(root: string): Promise<Array<string>> {
+export async function findVendorLeaks(root: string): Promise<string[]> {
   const { vendors } = parseRegistry(readRegistry(root) ?? {});
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   for (const name of await productPackages(root)) {
     const out = path.join(root, 'packages', name, 'out-tsc/lib');
     const pattern = `{${publicSections.join(',')}}/**/*.d.ts`;
@@ -55,7 +55,7 @@ export async function findVendorLeaks(root: string): Promise<Array<string>> {
 }
 
 /** Builds the declarations of each product package, then reads them. */
-export async function checkVendorLeaks(root: string): Promise<Array<string>> {
+export async function checkVendorLeaks(root: string): Promise<string[]> {
   const names = await productPackages(root);
   const projects = names.map((name) => `packages/${name}/tsconfig.lib.json`);
   if (projects.length) {

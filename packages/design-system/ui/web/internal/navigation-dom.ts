@@ -2,7 +2,7 @@
 
 /** The elements of `container` that take Tab, in document order. */
 export function tabbables(container: Element): ReadonlyArray<HTMLElement> {
-  const nodes: Array<HTMLElement> = [];
+  const nodes: HTMLElement[] = [];
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, {
     acceptNode: (node) => {
       if (!(node instanceof HTMLElement)) {

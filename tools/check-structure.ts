@@ -30,7 +30,7 @@ const featureFolders = new Set(['model', 'web', 'native', 'journeys']);
 const skipped = new Set(['node_modules', 'out-tsc', 'dist']);
 
 /** Each folder under `parent` with a package.json, as a repository path. */
-function projects(root: string, parent: string): Array<string> {
+function projects(root: string, parent: string): string[] {
   try {
     return readdirSync(path.join(root, parent), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
@@ -59,7 +59,7 @@ function entries(root: string, folder: string) {
   return all.filter((entry) => !ignored.has(`${folder}/${entry.name}`));
 }
 
-function packageProblems(root: string, folder: string): Array<string> {
+function packageProblems(root: string, folder: string): string[] {
   const names = Object.keys(sections).join(', ');
   return entries(root, folder)
     .filter((entry) =>
@@ -72,7 +72,7 @@ function packageProblems(root: string, folder: string): Array<string> {
     );
 }
 
-function featureProblems(root: string, folder: string): Array<string> {
+function featureProblems(root: string, folder: string): string[] {
   const found = entries(root, folder);
   const problems = found
     .filter((entry) =>
@@ -92,7 +92,7 @@ function featureProblems(root: string, folder: string): Array<string> {
   return problems;
 }
 
-export function checkStructure(root: string): Array<string> {
+export function checkStructure(root: string): string[] {
   return [
     ...projects(root, 'packages').flatMap((folder) => packageProblems(root, folder)),
     ...projects(root, 'features').flatMap((folder) => featureProblems(root, folder)),

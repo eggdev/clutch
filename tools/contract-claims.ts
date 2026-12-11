@@ -16,7 +16,7 @@ const claimsModule = '@repo/sync/testing/claims';
 const claimsCall = 'proveClaims(';
 
 /** The test files of one package, at any depth, but none in `node_modules`. */
-function testFiles(folder: string): Array<string> {
+function testFiles(folder: string): string[] {
   return readdirSync(folder, { recursive: true, encoding: 'utf-8' })
     .filter((file) => /\.test\.tsx?$/u.test(file) && !file.split(path.sep).includes('node_modules'))
     .map((file) => path.join(folder, file));
@@ -43,7 +43,7 @@ function provesClaims(root: string, name: string): boolean {
  * tests are not in the list. The nightly hunt in tools/claims-hunt.ts runs
  * these files, so a new package with a contract joins it with no edit.
  */
-export function proofFiles(root: string): Array<string> {
+export function proofFiles(root: string): string[] {
   const packages = path.join(root, 'packages');
   if (!existsSync(packages)) {
     return [];
@@ -83,7 +83,7 @@ export function claimsFindings(
   root: string,
   name: string,
   contractName: string | undefined,
-): Array<Finding> {
+): Finding[] {
   if (provesClaims(root, name)) {
     return [];
   }

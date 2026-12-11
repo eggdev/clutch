@@ -14,9 +14,9 @@ import { Option } from 'effect';
  */
 export type VerificationRecord = {
   /** The flows that the map at the base or at the head names for a changed file that is not Markdown. */
-  due: Array<string>;
+  due: string[];
   /** The due flows with a receipt that counts. */
-  verified: Array<string>;
+  verified: string[];
   /** Each changed file is Markdown, so no flow is due. */
   docsOnly: boolean;
   /** Why the change goes out with a missing flow, from `--unverified`. */
@@ -38,7 +38,7 @@ const treeId = /^[0-9a-f]{40,64}$/u;
 /** The verify config. A project generates its own verify skill, so the file can be missing. */
 const verificationFile = '.agents/skills/verify/verification.json';
 
-type Config = { name?: string; flows?: Record<string, { paths?: Array<string> }> };
+type Config = { name?: string; flows?: Record<string, { paths?: string[] }> };
 
 /** A file at a commit, or '' when the commit has no such file. */
 async function show(run: Run, ref: string, file: string) {
@@ -52,7 +52,7 @@ async function readConfig(run: Run, ref: string): Promise<Config> {
 }
 
 /** The paths of each flow: `paths` in the verify config. A journey flow without them covers its feature folder. */
-function flowPaths(root: string, config: Config, into: Map<string, Array<string>>) {
+function flowPaths(root: string, config: Config, into: Map<string, string[]>) {
   for (const [name, flow] of Object.entries(config.flows ?? {})) {
     const [journey] = new Bun.Glob(`features/*/journeys/${name}.*`).scanSync({ cwd: root });
     const feature = journey?.split('/')[1];
@@ -62,7 +62,7 @@ function flowPaths(root: string, config: Config, into: Map<string, Array<string>
 }
 
 /** Whether a glob of a flow matches one of the files. A Markdown file never matches. */
-const covers = (globs: Array<string>, files: Array<string>) =>
+const covers = (globs: string[], files: string[]) =>
   files.some((file) => !isDoc(file) && globs.some((glob) => new Bun.Glob(glob).match(file)));
 
 /** The files that the branch changes against `origin/<base>`. Throws when Git cannot tell. */
@@ -92,7 +92,7 @@ type Receipt = {
 };
 
 /** Each receipt under the evidence root of the project. A receipt that does not parse is skipped. */
-async function readReceipts(folder: string): Promise<Array<Receipt>> {
+async function readReceipts(folder: string): Promise<Receipt[]> {
   const runs = await readdir(folder).catch(() => []);
   const found = await Promise.all(
     runs.map(async (run) => {
@@ -103,7 +103,7 @@ async function readReceipts(folder: string): Promise<Array<Receipt>> {
       }
     }),
   );
-  return found.flat() as Array<Receipt>;
+  return found.flat() as Receipt[];
 }
 
 /**
@@ -111,7 +111,7 @@ async function readReceipts(folder: string): Promise<Array<Receipt>> {
  * covers no file that differs between its tree and the head's tree, and its
  * tree is in the repository and did not change during the run.
  */
-async function verifiedFlows(run: Run, receipts: Array<Receipt>, due: Map<string, Array<string>>) {
+async function verifiedFlows(run: Run, receipts: Receipt[], due: Map<string, string[]>) {
   const parsed = await run(['git', 'rev-parse', 'HEAD^{tree}']);
   const head = parsed.out.trim();
   const flows = new Set<string>();
@@ -148,7 +148,7 @@ export async function buildRecord(
 ): Promise<VerificationRecord> {
   const files = await changedFiles(run, base);
   const configs = await Promise.all([readConfig(run, `origin/${base}`), readConfig(run, 'HEAD')]);
-  const map = new Map<string, Array<string>>();
+  const map = new Map<string, string[]>();
   for (const config of configs) {
     flowPaths(root, config, map);
   }

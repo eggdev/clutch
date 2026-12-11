@@ -93,7 +93,7 @@ export function sunburstScene(options: SunburstChartOptions = {}) {
   const cy = size / 2;
   const outerEdge = size / 2 - growth - 1;
   const hole = outerEdge * 0.3;
-  const spans: Array<{ node: Flat; start: number; end: number; rel: number }> = [];
+  const spans: { node: Flat; start: number; end: number; rel: number }[] = [];
   const partition = (node: Flat, start: number, end: number, rel: number) => {
     let cursor = start;
     for (const id of node.children) {
@@ -145,7 +145,7 @@ export function sunburstScene(options: SunburstChartOptions = {}) {
       summary: `${node.name}: ${formatCount(node.value)}, ${share}% of ${focus.name}`,
     };
   });
-  const trail: Array<{ id: string; label: string; current: boolean }> = [];
+  const trail: { id: string; label: string; current: boolean }[] = [];
   for (
     let at: Flat | undefined = focus;
     at;

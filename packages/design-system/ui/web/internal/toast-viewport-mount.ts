@@ -26,7 +26,7 @@ const outside = (wrapper: HTMLElement, target: EventTarget | null) =>
   !(target instanceof Node && wrapper.contains(target));
 
 function tabbable(container: HTMLElement) {
-  const nodes: Array<HTMLElement> = [];
+  const nodes: HTMLElement[] = [];
   const walker = document.createTreeWalker(container, NodeFilter.SHOW_ELEMENT, {
     acceptNode: (node) => {
       if (!(node instanceof HTMLElement)) {

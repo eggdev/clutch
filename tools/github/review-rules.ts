@@ -17,14 +17,14 @@ import path from 'node:path';
 export const reviewPage = 'docs/contributing/review.md';
 
 type Group =
-  | { kind: 'files' | 'except'; globs: Array<string>; lines?: Array<string> }
-  | { kind: 'listed'; file: string; lines?: Array<string> }
-  | { kind: 'lines'; lines: Array<string> };
+  | { kind: 'files' | 'except'; globs: string[]; lines?: string[] }
+  | { kind: 'listed'; file: string; lines?: string[] }
+  | { kind: 'lines'; lines: string[] };
 
 export type Trigger =
   | { kind: 'always' }
   | { kind: 'unreadable' }
-  | { kind: 'groups'; groups: Array<Group> };
+  | { kind: 'groups'; groups: Group[] };
 
 type Rule = {
   name: string;
@@ -40,19 +40,19 @@ export type Page = {
   preamble: string;
   /** The prose of each rule section before its first rule. */
   intros: Map<string, string>;
-  rules: Array<Rule>;
+  rules: Rule[];
   /** Each `## ` heading, in page order. */
-  sections: Array<string>;
+  sections: string[];
   /** Prose after the rules of a section. It reaches no reviewer, so the form fails it. */
-  dropped: Array<string>;
+  dropped: string[];
 };
 
-export type Diff = { files: Array<string>; lines: Array<{ file: string; text: string }> };
+export type Diff = { files: string[]; lines: { file: string; text: string }[] };
 
 const ruleStart = /^- \*\*(.+?)\*\*/u;
 
 /** The backtick items of a comma list, or undefined when the text is not one. */
-function itemsOf(text: string): Array<string> | undefined {
+function itemsOf(text: string): string[] | undefined {
   const match = /^`[^`]+`(?:,\s*`[^`]+`)*$/u.exec(text.trim());
   return match ? [...text.matchAll(/`([^`]+)`/gu)].map((item) => item[1] ?? '') : undefined;
 }
@@ -103,12 +103,12 @@ export function parseTrigger(text: string): Trigger {
 }
 
 /** The paragraph that starts with `label` in a rule body, joined to one line. */
-function paragraph(body: Array<string>, label: string): string | undefined {
+function paragraph(body: string[], label: string): string | undefined {
   const start = body.findIndex((line) => line.trim().startsWith(label));
   if (start === -1) {
     return undefined;
   }
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   for (const line of body.slice(start)) {
     if (!line.trim()) {
       break;
@@ -119,14 +119,14 @@ function paragraph(body: Array<string>, label: string): string | undefined {
 }
 
 export function parsePage(content: string): Page {
-  const rules: Array<Rule> = [];
+  const rules: Rule[] = [];
   const intros = new Map<string, string>();
-  const sections: Array<string> = [];
-  const dropped: Array<string> = [];
+  const sections: string[] = [];
+  const dropped: string[] = [];
   const lines = content.split('\n');
   let section = '';
   let preambleEnd = -1;
-  let current: { name: string; section: string; body: Array<string> } | undefined;
+  let current: { name: string; section: string; body: string[] } | undefined;
   const close = () => {
     if (!current) {
       return;
@@ -184,7 +184,7 @@ export function parsePage(content: string): Page {
 const lastSection = 'Add or remove a rule';
 
 /** Rules with no readable `Trigger:` or no `Because:`, rule sections with no rule, and dropped prose. */
-export function formProblems(content: string): Array<string> {
+export function formProblems(content: string): string[] {
   const page = parsePage(content);
   const first = page.sections.indexOf(page.rules[0]?.section ?? '');
   const end = page.sections.indexOf(lastSection);
@@ -241,7 +241,7 @@ export function parseDiff(diff: string): Diff {
   return { files: [...files], lines };
 }
 
-function lineMatch(patterns: Array<string>, text: string): boolean {
+function lineMatch(patterns: string[], text: string): boolean {
   return patterns.some((pattern) => {
     try {
       return new RegExp(pattern, 'iu').test(text);
@@ -253,10 +253,10 @@ function lineMatch(patterns: Array<string>, text: string): boolean {
 
 export type ReadFile = (file: string) => string;
 
-const globMatch = (globs: Array<string>, file: string) =>
+const globMatch = (globs: string[], file: string) =>
   globs.some((glob) => new Bun.Glob(glob).match(file));
 
-function listedGlobs(read: ReadFile, file: string): Array<string> | undefined {
+function listedGlobs(read: ReadFile, file: string): string[] | undefined {
   try {
     const { patterns } = JSON.parse(read(file)) as { patterns?: unknown };
     const strings = Array.isArray(patterns) && patterns.every((item) => typeof item === 'string');

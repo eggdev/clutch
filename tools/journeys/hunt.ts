@@ -25,24 +25,24 @@ import type { Journey } from '@tools/journeys/journeys';
  * so a change of the report shape in Playwright fails the type check.
  */
 type ReportResult = Pick<JSONReportTestResult, 'status' | 'retry'>;
-type ReportTest = Pick<JSONReportTest, 'projectName'> & { results: Array<ReportResult> };
-type ReportSpec = { tests: Array<ReportTest> };
+type ReportTest = Pick<JSONReportTest, 'projectName'> & { results: ReportResult[] };
+type ReportSpec = { tests: ReportTest[] };
 type ReportSuite = Partial<Pick<JSONReportSuite, 'file'>> & {
-  specs?: Array<ReportSpec>;
-  suites?: Array<ReportSuite>;
+  specs?: ReportSpec[];
+  suites?: ReportSuite[];
 };
 export type Report = {
   config: Pick<JSONReport['config'], 'rootDir'>;
-  suites: Array<ReportSuite>;
-  errors?: Array<{ message?: string }>;
+  suites: ReportSuite[];
+  errors?: { message?: string }[];
 };
 
 /** The first runs of one journey on one device. A skipped run counts as neither. */
 type DeviceCount = { device: string; runs: number; failed: number };
 
-export type JourneyCount = { journey: Journey; devices: Array<DeviceCount> };
+export type JourneyCount = { journey: Journey; devices: DeviceCount[] };
 
-function specsOf(suite: ReportSuite): Array<ReportSpec> {
+function specsOf(suite: ReportSuite): ReportSpec[] {
   return [...(suite.specs ?? []), ...(suite.suites ?? []).flatMap(specsOf)];
 }
 
@@ -57,7 +57,7 @@ export function countFirstRuns(
   report: Report,
   selected: ReadonlyArray<Journey>,
   devices: ReadonlyArray<string>,
-): Array<JourneyCount> {
+): JourneyCount[] {
   const counts = new Map<string, Map<string, DeviceCount>>();
   for (const journey of selected) {
     counts.set(
@@ -93,7 +93,7 @@ const cell = (count: DeviceCount) =>
   count.runs === 0 ? 'no run' : `${count.failed} of ${count.runs}`;
 
 /** One log line for each journey, such as `notes-sync: Phone 1 of 20, Tablet 0 of 20`. */
-export function huntLines(counts: ReadonlyArray<JourneyCount>): Array<string> {
+export function huntLines(counts: ReadonlyArray<JourneyCount>): string[] {
   return counts.map(
     ({ journey, devices }) =>
       `${journey.id}: ${devices.map((count) => `${count.device} ${cell(count)}`).join(', ')}`,
@@ -108,10 +108,10 @@ const notRun = (counts: ReadonlyArray<JourneyCount>) =>
  * The warning annotations of a hunt. A journey that failed a first run gets
  * one, and a journey with a device that it did not run on gets another one.
  */
-export function huntWarnings(counts: ReadonlyArray<JourneyCount>, repeat: number): Array<string> {
+export function huntWarnings(counts: ReadonlyArray<JourneyCount>, repeat: number): string[] {
   return counts.flatMap(({ journey, devices }) => {
     const cells = devices.map((count) => `${count.device} ${cell(count)}`).join(', ');
-    const warnings: Array<string> = [];
+    const warnings: string[] = [];
     if (devices.some((count) => count.failed > 0)) {
       warnings.push(
         `::warning title=Journey failed a first run::${journey.id} (${journey.file}) failed first runs out of ${repeat} with no retry: ${cells}.`,

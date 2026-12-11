@@ -86,7 +86,7 @@ function checkLabels(scorer: Entry, add: Add) {
   if (!Array.isArray(labels)) {
     return;
   }
-  const items = labels as Array<{ value?: unknown; score?: unknown } | null>;
+  const items = labels as ({ value?: unknown; score?: unknown } | null)[];
   const seen = new Set<unknown>();
   for (const [index, label] of items.entries()) {
     if (seen.has(label?.value)) {
@@ -213,6 +213,6 @@ export function checkReferences(tree: Tree) {
 }
 
 /** The problems sorted by file, in the order each file reported them. */
-export function sortProblems(problems: Array<Problem>) {
+export function sortProblems(problems: Problem[]) {
   return problems.toSorted((a, b) => a.file.localeCompare(b.file, 'en'));
 }

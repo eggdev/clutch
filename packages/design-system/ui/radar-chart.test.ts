@@ -16,7 +16,7 @@ import {
 
 describe('radar chart geometry', () => {
   test('exports every source variant through typed demo factories', () => {
-    const called: Array<string> = [];
+    const called: string[] = [];
     const demos = radarDemos((name) => {
       called.push(name);
       return name;

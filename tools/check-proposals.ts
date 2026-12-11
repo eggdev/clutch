@@ -40,7 +40,7 @@ export type Proposal = {
   screen?: string;
   prototype?: string;
   gallery?: string;
-  directions?: Array<string>;
+  directions?: string[];
   adopted?: string;
   decided?: string;
   retired?: string;
@@ -103,8 +103,8 @@ const directionsValid = (p: Proposal) =>
   directionsOf(p).length <= 3;
 
 /** The fields that every record needs, whatever its status. */
-function checkFields(p: Proposal): Array<string> {
-  const errors: Array<string> = [];
+function checkFields(p: Proposal): string[] {
+  const errors: string[] = [];
   if (!p.title) {
     errors.push('add a `title`.');
   }
@@ -118,12 +118,12 @@ function checkFields(p: Proposal): Array<string> {
 }
 
 /** A live record keeps its prototype. A finished one has deleted it. */
-function checkPrototype(root: string, p: Proposal): Array<string> {
+function checkPrototype(root: string, p: Proposal): string[] {
   const exists = p.prototype ? existsSync(path.join(root, p.prototype)) : false;
   if (p.status === 'current' || p.status === 'historical') {
     return exists ? [`the proposal is ${p.status}, so delete its prototype ${p.prototype}.`] : [];
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   if (!p.prototype) {
     errors.push('name the `prototype` file that renders the directions.');
   } else if (!exists) {
@@ -136,8 +136,8 @@ function checkPrototype(root: string, p: Proposal): Array<string> {
 }
 
 /** The owner choice, the shipped screen and the reason for retirement. */
-function checkDecision(root: string, p: Proposal): Array<string> {
-  const errors: Array<string> = [];
+function checkDecision(root: string, p: Proposal): string[] {
+  const errors: string[] = [];
   if (p.status === 'adopted' || p.status === 'current') {
     if (!p.adopted || !directionsOf(p).includes(p.adopted)) {
       errors.push('`adopted` names the direction the owner chose, from `directions`.');
@@ -169,7 +169,7 @@ function section(body: string, name: string): string | undefined {
 }
 
 /** The rows of the first table whose header is `columns`, each as its cells. */
-function table(source: string, columns: ReadonlyArray<string>): Array<Array<string>> | undefined {
+function table(source: string, columns: ReadonlyArray<string>): string[][] | undefined {
   const rows = source
     .split('\n')
     .filter((line) => line.trimStart().startsWith('|'))
@@ -194,14 +194,14 @@ function table(source: string, columns: ReadonlyArray<string>): Array<Array<stri
 const label = (cells: ReadonlyArray<string>) => cells[0] ?? '';
 
 /** The Choose section: one question, one recommendation, a row for Today and each direction. */
-function checkChoose(p: Proposal, letters: ReadonlyArray<string>): Array<string> {
+function checkChoose(p: Proposal, letters: ReadonlyArray<string>): string[] {
   const choose = section(p.body ?? '', 'Choose');
   if (choose === undefined) {
     return [
       'add a `## Choose` section with the question, the recommendation and the directions table.',
     ];
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   const prose = choose
     .split('\n')
     .filter((line) => !line.trimStart().startsWith('|'))
@@ -249,12 +249,12 @@ function checkChoose(p: Proposal, letters: ReadonlyArray<string>): Array<string>
 }
 
 /** The Foundations review: the findings table, each row filled, and the rounds. */
-function checkFoundations(p: Proposal, letters: ReadonlyArray<string>): Array<string> {
+function checkFoundations(p: Proposal, letters: ReadonlyArray<string>): string[] {
   const review = section(p.body ?? '', 'Foundations review');
   if (review === undefined) {
     return ['add a `## Foundations review` section with the findings table and the rounds.'];
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   const rows = table(review, ['Direction', 'Before', 'After', 'Why']);
   if (rows === undefined) {
     errors.push('add the findings table, with the columns Direction, Before, After and Why.');
@@ -276,7 +276,7 @@ function checkFoundations(p: Proposal, letters: ReadonlyArray<string>): Array<st
 }
 
 /** The body that the owner reads and the build is checked against, while the record is live. */
-function checkBody(p: Proposal): Array<string> {
+function checkBody(p: Proposal): string[] {
   if ((p.status !== 'proposed' && p.status !== 'adopted') || !directionsValid(p)) {
     return [];
   }
@@ -284,7 +284,7 @@ function checkBody(p: Proposal): Array<string> {
   return [...checkChoose(p, letters), ...checkFoundations(p, letters)];
 }
 
-export function checkProposal(root: string, p: Proposal): Array<string> {
+export function checkProposal(root: string, p: Proposal): string[] {
   if (!p.status || !statuses.includes(p.status)) {
     return [`${p.file}: the status must be one of ${statuses.join(', ')}.`];
   }
@@ -296,7 +296,7 @@ export function checkProposal(root: string, p: Proposal): Array<string> {
   ].map((message) => `${p.file}: ${message}`);
 }
 
-export function readProposals(root: string): Array<Proposal | string> {
+export function readProposals(root: string): (Proposal | string)[] {
   const directory = path.join(root, folder);
   if (!existsSync(directory)) {
     return [];
@@ -309,7 +309,7 @@ export function readProposals(root: string): Array<Proposal | string> {
     );
 }
 
-export function checkProposals(root: string): Array<string> {
+export function checkProposals(root: string): string[] {
   return readProposals(root).flatMap((p) => (typeof p === 'string' ? [p] : checkProposal(root, p)));
 }
 
@@ -321,8 +321,8 @@ const issueStatus = (root: string, id: string) =>
   )?.[1];
 
 /** Records that wait too long, with what to do. */
-export function staleProposals(root: string, today: string): Array<string> {
-  const out: Array<string> = [];
+export function staleProposals(root: string, today: string): string[] {
+  const out: string[] = [];
   for (const p of readProposals(root)) {
     if (typeof p === 'string') {
       continue;

@@ -13,7 +13,7 @@ import { gitOrThrow } from '@/git';
  *   works. In a worktree, Git keeps its objects in the main checkout, so that
  *   folder is writable too.
  */
-async function commandFor(agent: Agent, root: string): Promise<[string, ...Array<string>]> {
+async function commandFor(agent: Agent, root: string): Promise<[string, ...string[]]> {
   if (agent.harness === 'claude') {
     return ['claude', '-p', '--model', agent.model, '--permission-mode', 'auto'];
   }

@@ -139,7 +139,7 @@ async function installWithDecisions(
 }
 
 /** Installs Clutch into the project at `cwd`, then runs or hands off the kickoff stages. */
-export async function installCommand(args: Array<string>, cwd: string): Promise<number> {
+export async function installCommand(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -183,7 +183,7 @@ export async function installCommand(args: Array<string>, cwd: string): Promise<
         `Files: ${count('added')} added, ${count('replaced')} replaced, ${count('merged')} merged. Conflicts: ${manifest.conflicts.length}.`,
         `The manifest is ${manifestPath}.`,
         ...('markers' in manifest
-          ? [`Resolve the conflict markers in: ${(manifest.markers as Array<string>).join(', ')}.`]
+          ? [`Resolve the conflict markers in: ${(manifest.markers as string[]).join(', ')}.`]
           : []),
       ].join('\n'),
     );

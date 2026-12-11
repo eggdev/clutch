@@ -19,7 +19,7 @@ async function workspaces(root: string) {
   return workspaceGlobs(JSON.parse(text));
 }
 
-async function run(args: Array<string>, cwd: string): Promise<number> {
+async function run(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -78,6 +78,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch labels`: the kind and area labels of a change, from its title and its paths. */
-export function labelsCommand(args: Array<string>, cwd: string): Promise<number> {
+export function labelsCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), args.includes('--json'));
 }

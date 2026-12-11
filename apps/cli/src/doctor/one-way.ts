@@ -22,7 +22,7 @@ export function backwardMoves<T>(
 
 /** Throws `message` for the backward moves unless `allow` is set. */
 export function refuseBackward<T>(
-  moves: Array<{ key: string; before: T; after: T }>,
+  moves: { key: string; before: T; after: T }[],
   allow: boolean,
   message: (list: string) => string,
 ) {

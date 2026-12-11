@@ -63,7 +63,7 @@ function quarantinedSnaps(file: string, root = process.cwd()): Set<string> {
   } catch {
     return new Set();
   }
-  const tests: Array<{ file?: string; name?: string }> = JSON.parse(text).tests ?? [];
+  const tests: { file?: string; name?: string }[] = JSON.parse(text).tests ?? [];
   return new Set(tests.filter((entry) => entry.file === file).map((entry) => entry.name ?? ''));
 }
 

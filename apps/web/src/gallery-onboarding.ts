@@ -89,8 +89,7 @@ const styles = stylex.create({
     color: color.fgMuted,
   },
 });
-const cx = (...list: Array<(typeof styles)[keyof typeof styles]>) =>
-  stylex.props(...list).className;
+const cx = (...list: (typeof styles)[keyof typeof styles][]) => stylex.props(...list).className;
 
 const lastStep = onboardingDemoSteps.length - 1;
 

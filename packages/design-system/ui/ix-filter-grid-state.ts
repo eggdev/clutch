@@ -76,10 +76,10 @@ export function partitionIxFilterGridItems<T>(
   filters: ReadonlyArray<IxFilterDefinition<T>>,
 ): IxFilterGridCounts<T> {
   const counts: Record<string, number> = {};
-  const visibleByFilter: Record<string, Array<T>> = {};
+  const visibleByFilter: Record<string, T[]> = {};
   for (const filter of filters) {
     const { match } = filter;
-    const matched: Array<T> = [];
+    const matched: T[] = [];
     for (const item of items) {
       if (match(item)) {
         matched.push(item);

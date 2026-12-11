@@ -48,7 +48,7 @@ function systemMessage(scorer: Scorer) {
 
 /** The system and user messages for one judge call, and each part that was cut. */
 export function judgeMessages(scorer: Scorer, pull: Pull) {
-  const cuts: Array<Cut> = [];
+  const cuts: Cut[] = [];
   const part = (name: Cut['part'], text: string, limit: number) => {
     const kept = head(text, limit);
     if (kept.length < text.length) {
@@ -60,7 +60,7 @@ export function judgeMessages(scorer: Scorer, pull: Pull) {
     }
     return { note: '', text };
   };
-  const sections: Array<string> = [
+  const sections: string[] = [
     `Repository: ${pull.repo}. Pull request #${pull.number}: ${pull.title}`,
     `Branch: ${pull.branch}. Head commit: ${pull.head}.`,
   ];
@@ -94,7 +94,7 @@ export function judgeMessages(scorer: Scorer, pull: Pull) {
   );
   const diff = part('diff', patches.join('\n'), budget.diff);
   sections.push(`${diff.note}<diff>\n${diff.text}\n</diff>`);
-  const messages: Array<Message> = [
+  const messages: Message[] = [
     { role: 'system', content: systemMessage(scorer) },
     { role: 'user', content: sections.join('\n\n') },
   ];

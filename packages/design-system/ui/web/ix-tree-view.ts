@@ -158,10 +158,7 @@ export function IxTreeView<M>(h: Html.H<M>, options: IxTreeViewOptions<M>) {
       SelectedChanged: ({ selected }) => options.onSelectedChange?.(selected),
     },
     view: (parts) => {
-      const renderNodes = (
-        list: ReadonlyArray<IxTreeNode>,
-        level: number,
-      ): Array<View.Content<M>> =>
+      const renderNodes = (list: ReadonlyArray<IxTreeNode>, level: number): View.Content<M>[] =>
         list.map((node, index) => {
           const children = node.children ?? [];
           const branch = children.length > 0;

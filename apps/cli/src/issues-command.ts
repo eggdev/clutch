@@ -21,7 +21,7 @@ function describe(error: IssueError) {
 }
 
 /** The tracker as `clutch issues --write` writes it. */
-function tracker(root: string, issues: Array<Issue>) {
+function tracker(root: string, issues: Issue[]) {
   return formatText(root, trackerFile, `${renderTracker(issues)}\n`);
 }
 
@@ -48,8 +48,8 @@ function setFields(text: string, values: Record<string, string>) {
 
 async function setIssue(
   root: string,
-  issues: Array<Issue>,
-  positionals: Array<string>,
+  issues: Issue[],
+  positionals: string[],
   options: { pr?: string; owner?: string },
 ) {
   const [id, status] = positionals;
@@ -75,7 +75,7 @@ async function setIssue(
   await formatFile(root, issue.file);
 }
 
-function printList(issues: Array<Issue>) {
+function printList(issues: Issue[]) {
   for (const issue of issues) {
     console.log(
       `${issue.id.padEnd(7)} ${issue.status.padEnd(11)} ${issue.phase.padEnd(5)} ${issue.title}`,
@@ -89,7 +89,7 @@ function printList(issues: Array<Issue>) {
  * request never has to bring it up to date. `--fresh` also requires the
  * committed tracker to match the issue files.
  */
-async function checkTracker(root: string, issues: Array<Issue>, fresh: boolean) {
+async function checkTracker(root: string, issues: Issue[], fresh: boolean) {
   if (!fresh) {
     return 0;
   }
@@ -109,7 +109,7 @@ async function readyStates(root: string) {
   return intakeOf(loaded.kind === 'loaded' ? loaded.config : undefined).tracker;
 }
 
-async function run(args: Array<string>, cwd: string): Promise<number> {
+async function run(args: string[], cwd: string): Promise<number> {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -185,6 +185,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch issues`: list, pick and update the issues in `.clutch/issues`. */
-export function issuesCommand(args: Array<string>, cwd: string): Promise<number> {
+export function issuesCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), args.includes('--json'));
 }

@@ -43,7 +43,7 @@ export async function records(page: Page, model: string): Promise<ReadonlyArray<
 }
 
 /** The commands that the page has sent and the server has not answered yet, by name. */
-async function pendingCommands(page: Page): Promise<Array<string>> {
+async function pendingCommands(page: Page): Promise<string[]> {
   const state = await poolState(page);
   if (state === undefined) {
     return ['the sync store has no cached state yet'];

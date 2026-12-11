@@ -33,7 +33,7 @@ export function strokePath(
 }
 
 function buildDefs(scene: OverlayScene) {
-  const defs: Array<ReturnType<typeof chartGradient>> = [];
+  const defs: ReturnType<typeof chartGradient>[] = [];
   if (scene.backdrop?.style === 'radial') {
     const b = scene.backdrop;
     defs.push(

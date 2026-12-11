@@ -10,7 +10,7 @@ export const apiFolder = path.join(import.meta.dir, '..', '..');
 /** Starts the API's own composition root with the probe package added, so it offers the probe's tools. */
 export const probeCommand = ['bun', 'src/test/probe-main.ts'];
 
-const folders: Array<string> = [];
+const folders: string[] = [];
 
 /** Deletes the data folders of each API that `start` started. A test file runs it after each test. */
 export function removeFolders() {

@@ -9,7 +9,7 @@ export const CHARS_PER_TOKEN = 4;
 const STEP_MS = 32;
 
 export function ixStreamingTokens(text: string): ReadonlyArray<IxStreamingToken> {
-  const tokens: Array<{ word: string; gap: string }> = [];
+  const tokens: { word: string; gap: string }[] = [];
   for (const part of text.split(/(\s+)/u)) {
     if (!part) {
       continue;

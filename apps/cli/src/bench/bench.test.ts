@@ -114,7 +114,7 @@ function benchmark(commit: string, configs = ['big', 'small']) {
 }
 
 /** A repo with a factory tree and an issue, and a `demo` suite pinned to its first commit. */
-async function project(configs?: Array<string>) {
+async function project(configs?: string[]) {
   const repo = await gitRepo({
     'clutch.yaml': config,
     'factory/models.yaml': models,
@@ -128,7 +128,7 @@ async function project(configs?: Array<string>) {
 }
 
 /** Runs `clutch bench` in `cwd`. Its logs and clones go in the repo's parent folder, which the test removes. */
-async function clutch(cwd: string, bin: string, ...args: Array<string>) {
+async function clutch(cwd: string, bin: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'bench', ...args], {
     cwd,
     env: {

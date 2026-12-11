@@ -60,7 +60,7 @@ export function manifestOf(root: string, name: string): Manifest {
 }
 
 /** The names of the apps under `apps/` that have a package.json, sorted. */
-export function appNames(root: string): Array<string> {
+export function appNames(root: string): string[] {
   const apps = path.join(root, 'apps');
   if (!existsSync(apps)) {
     return [];
@@ -71,11 +71,11 @@ export function appNames(root: string): Array<string> {
 }
 
 /** The names of the client apps under `apps/`, sorted. */
-export function clientApps(root: string): Array<string> {
+export function clientApps(root: string): string[] {
   return appNames(root).filter((name) => isClientApp(manifestOf(root, name)));
 }
 
 /** The names of the native apps under `apps/`, sorted. */
-export function nativeApps(root: string): Array<string> {
+export function nativeApps(root: string): string[] {
   return appNames(root).filter((name) => isNativeApp(manifestOf(root, name)));
 }

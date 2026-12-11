@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const script = path.resolve(import.meta.dir, 'review-diff.ts');
 
-async function git(...args: Array<string>) {
+async function git(...args: string[]) {
   const child = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const out = await new Response(child.stdout).text();
   expect(await child.exited).toBe(0);
@@ -51,7 +51,7 @@ async function repository(dir: string) {
 }
 
 /** Runs the review command with local CI's config and state under `dir`. */
-async function review(dir: string, args: Array<string>, env: Record<string, string> = {}) {
+async function review(dir: string, args: string[], env: Record<string, string> = {}) {
   const child = Bun.spawn([process.execPath, script, ...args], {
     stdout: 'pipe',
     stderr: 'pipe',

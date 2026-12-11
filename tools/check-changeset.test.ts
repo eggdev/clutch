@@ -6,7 +6,7 @@ import path from 'node:path';
 import { checkChangeset } from '@tools/check-changeset';
 import { changesetText } from '@tools/release/changeset';
 
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   return Bun.spawnSync(['git', '-C', root, ...args])
     .stdout.toString()
     .trim();

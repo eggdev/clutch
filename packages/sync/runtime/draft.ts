@@ -41,7 +41,7 @@ export function fireAll(listeners: ReadonlySet<() => void>) {
 export function applyOutcomes(
   outcomes: ReadonlyArray<Outcome>,
   state: {
-    pending: Array<Transaction>;
+    pending: Transaction[];
     readonly sent: Set<string>;
     readonly acceptedAt: Map<string, number>;
     readonly syncId: number;
@@ -244,7 +244,7 @@ export function loadSnapshotState(
     readonly report: (line: string) => void;
     readonly setRejection: (next: Rejection) => void;
   },
-): { readonly syncId: number; readonly pending: Array<Transaction> } {
+): { readonly syncId: number; readonly pending: Transaction[] } {
   let invalid: { readonly model: string; readonly id: string } | undefined;
   let total = 0;
   for (const [modelName, rows] of Object.entries(state.tables)) {
@@ -287,7 +287,7 @@ export function loadSnapshotState(
     }
   }
 
-  const pending: Array<Transaction> = [];
+  const pending: Transaction[] = [];
   for (const transaction of state.pending) {
     const command = target.commandByName.get(transaction.command);
     if (!command || !matches(command.input, transaction.input)) {
@@ -327,7 +327,7 @@ export function computeIds<Row extends RecordRow>(
   if (!table || table.size === 0) {
     return [];
   }
-  const matched: Array<Row> = [];
+  const matched: Row[] = [];
   for (const row of table.values()) {
     if (!model.is(row)) {
       continue;

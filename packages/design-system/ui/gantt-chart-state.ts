@@ -209,7 +209,7 @@ type Part = { start: number; end: number; weight: number; done: number };
 
 /** Rows in display order, with each group's span and progress rolled up from its children. */
 function flatten(tasks: Props['tasks']): ReadonlyArray<Flat> {
-  const out: Array<Flat> = [];
+  const out: Flat[] = [];
   const walk = (parent: string, depth: number): Part => {
     let total: Part = { start: Infinity, end: -Infinity, weight: 0, done: 0 };
     for (const t of tasks.filter((x) => x.parent === parent)) {

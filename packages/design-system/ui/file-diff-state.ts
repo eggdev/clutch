@@ -78,9 +78,9 @@ export const fileProps = <M>(options: FileDiffOptions<M>) => ({
 
 /** Align replacements within each change block, keeping context lines on both sides. */
 export function splitRows(rows: ReadonlyArray<FileDiffRow>) {
-  const pairs: Array<{ before?: FileDiffRow | undefined; after?: FileDiffRow | undefined }> = [];
-  let before: Array<FileDiffRow> = [];
-  let after: Array<FileDiffRow> = [];
+  const pairs: { before?: FileDiffRow | undefined; after?: FileDiffRow | undefined }[] = [];
+  let before: FileDiffRow[] = [];
+  let after: FileDiffRow[] = [];
   const flush = () => {
     for (let i = 0; i < Math.max(before.length, after.length); i++) {
       pairs.push({ before: before[i], after: after[i] });

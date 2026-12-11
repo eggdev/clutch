@@ -114,7 +114,7 @@ const state = {
     },
     Stopped: ($) => {
       let left = $.model.tick;
-      const kept: Array<BreakdownTask> = [];
+      const kept: BreakdownTask[] = [];
       for (const t of $.model.tasks) {
         const n = wordsOf(t.title).length;
         if (left < n) {
@@ -265,7 +265,7 @@ export function blockTaskBreakdownView(model: Model) {
   const redrafting = model.redraft !== null;
   const busy = streaming || redrafting || model.sending;
 
-  const written: Array<{ readonly task: BreakdownTask; readonly words: number }> = [];
+  const written: { readonly task: BreakdownTask; readonly words: number }[] = [];
   if (streaming) {
     let left = model.tick;
     for (const task of model.tasks) {

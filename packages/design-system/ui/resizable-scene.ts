@@ -18,8 +18,8 @@ type Model = typeof resizableSpec.model.Type;
  * props from one pass over the view and find each part's id in the next.
  */
 export function resizableRecorder<M>() {
-  const panels: Array<ResizablePanelSpec> = [];
-  const handles: Array<ResizableHandleSpec> = [];
+  const panels: ResizablePanelSpec[] = [];
+  const handles: ResizableHandleSpec[] = [];
   const panelOptions = new Map<string, ResizablePanelOptions<M>>();
   const handleOptions = new Map<string, ResizableHandleOptions<M>>();
   return {

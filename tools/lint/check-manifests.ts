@@ -1,9 +1,9 @@
 import path from 'node:path';
 
 /** Oxlint handles source files; this companion check covers JSON manifests. */
-export async function checkManifests(root: string): Promise<Array<string>> {
+export async function checkManifests(root: string): Promise<string[]> {
   const workspace = await Bun.file(path.resolve(root, 'package.json')).json();
-  const patterns: Array<string> = workspace.workspaces || [];
+  const patterns: string[] = workspace.workspaces || [];
   const exclusions = patterns
     .filter((pattern) => pattern.startsWith('!'))
     .map((pattern) => new Bun.Glob(`${pattern.slice(1)}/package.json`));
@@ -15,7 +15,7 @@ export async function checkManifests(root: string): Promise<Array<string>> {
       }
     }
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   for (const file of files) {
     const manifest = await Bun.file(path.resolve(root, file)).json();
     if (Object.hasOwn(manifest, 'exports')) {
@@ -23,7 +23,7 @@ export async function checkManifests(root: string): Promise<Array<string>> {
         `${file}: package exports are forbidden; use TypeScript path aliases to source files.`,
       );
     }
-    const tags: Array<string> = manifest.nx?.tags ?? [];
+    const tags: string[] = manifest.nx?.tags ?? [];
     const kinds = tags.filter((tag) => tag.startsWith('type:'));
     const allowed = file.startsWith('packages/') ? ['type:package', 'type:tool'] : ['type:feature'];
     if (

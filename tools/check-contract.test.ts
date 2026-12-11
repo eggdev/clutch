@@ -11,7 +11,7 @@ import { formatFinding } from '@tools/findings';
 import type { Finding } from '@tools/findings';
 
 const root = path.resolve(import.meta.dir, '..');
-const scratch: Array<string> = [];
+const scratch: string[] = [];
 
 afterAll(async () => {
   await Promise.all(scratch.map((folder) => rm(folder, { recursive: true, force: true })));
@@ -36,9 +36,9 @@ async function repository(files: Record<string, string>): Promise<string> {
 const here = { engineRoot: root, baseCommit: null };
 
 /** The id of each finding. An id stays when the message is reworded, so each test pins it. */
-const ids = (findings: Array<Finding>) => findings.map((finding) => finding.id);
+const ids = (findings: Finding[]) => findings.map((finding) => finding.id);
 /** The text that the check prints for each finding. */
-const text = (findings: Array<Finding>) => findings.map(formatFinding);
+const text = (findings: Finding[]) => findings.map(formatFinding);
 
 /** A test of the billing package that proves its claims. The check reads it and never runs it. */
 const proven = {
@@ -307,7 +307,7 @@ test('an app list with no `packages` fails, and a file that lists no package is 
   ]);
 });
 
-const manifest = (digest: string, commands: Array<string>): Manifest => ({
+const manifest = (digest: string, commands: string[]): Manifest => ({
   version: 1,
   digest,
   records: [],
@@ -326,7 +326,7 @@ const manifest = (digest: string, commands: Array<string>): Manifest => ({
   routes: [],
   workflows: [],
 });
-const snapshot = (from: Manifest, since: string | null, breaks: Array<string> = []): Snapshot => ({
+const snapshot = (from: Manifest, since: string | null, breaks: string[] = []): Snapshot => ({
   ...from,
   since,
   breaks,

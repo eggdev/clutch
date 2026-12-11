@@ -2,12 +2,12 @@ import type { PullCommit } from '@/metrics/factory';
 
 /** A GET of one route, and of every page of a list route. */
 type Get = <T>(route: string) => Promise<T>;
-type List = <T>(route: string, key?: string) => Promise<Array<T>>;
+type List = <T>(route: string, key?: string) => Promise<T[]>;
 
 /** A commit as `pulls/<n>/commits` and `commits` list it. */
 export type ApiPullCommit = {
   sha: string;
-  parents: Array<{ sha: string }>;
+  parents: { sha: string }[];
   author: { login?: string; type?: string } | null | undefined;
   commit: { message: string; author?: { name?: string; date?: string } | null };
 };
@@ -44,7 +44,7 @@ export const toPullCommit = (commit: ApiPullCommit): PullCommit => ({
 export function factoryReader(repo: string, get: Get, list: List) {
   return {
     /** Earliest completed agent-review status on each PR commit. */
-    async agentReviewRuns(shas: Array<string>) {
+    async agentReviewRuns(shas: string[]) {
       const bySha = new Map<string, string>();
       for (const sha of new Set(shas)) {
         const statuses = await list<{ context: string; state: string; created_at: string }>(
@@ -86,7 +86,7 @@ export function factoryReader(repo: string, get: Get, list: List) {
         .toSorted((a, b) => b.authoredAt.localeCompare(a.authoredAt))
         .slice(0, 5);
       for (const commit of earlier) {
-        const detail = await get<{ files?: Array<{ filename: string; patch?: string }> }>(
+        const detail = await get<{ files?: { filename: string; patch?: string }[] }>(
           `repos/${repo}/commits/${commit.sha}`,
         );
         const patch = detail.files?.find((item) => item.filename === file)?.patch ?? '';

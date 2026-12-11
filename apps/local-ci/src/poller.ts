@@ -31,7 +31,7 @@ const runtime = {
 type Repository = { default_branch: string; [key: string]: unknown };
 
 /** A target of one poll, with the jobs to run there. */
-type Planned = { target: Target; checks: Array<string>; kind: Kind };
+type Planned = { target: Target; checks: string[]; kind: Kind };
 
 /** The scheduler owns its state directory and job execution boundary. */
 export function createPoller(stateDir = paths.state, overrides: Partial<typeof runtime> = {}) {
@@ -187,7 +187,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
    * tip waits; when the run ends, the newest tip at that poll starts and the tips
    * that waited are skipped. A main run that a restart interrupted ends first.
    */
-  function mainTarget(repo: string, repository: Repository, tip: string, checks: Array<string>) {
+  function mainTarget(repo: string, repository: Repository, tip: string, checks: string[]) {
     const newest = pushTarget(repo, repository, tip);
     const current = seen.get(`${repo}#main`)?.sha;
     if (current === undefined || current === tip) {
@@ -230,7 +230,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   async function testTargets(
     repo: string,
     repository: Repository,
-    fresh: Array<TestRequest>,
+    fresh: TestRequest[],
     fetchOnce: () => Promise<void>,
   ) {
     const target = (request: TestRequest) => ({
@@ -290,8 +290,8 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         token,
         'GET',
         `/repos/${repo}/pulls?state=open&per_page=100`,
-      )) as Array<Pull>;
-      const targets: Array<Planned> = [];
+      )) as Pull[];
+      const targets: Planned[] = [];
       let fetched = false;
       const fetchOnce = async () => {
         if (!fetched) {

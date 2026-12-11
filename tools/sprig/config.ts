@@ -11,7 +11,7 @@ export type Sprig = {
   /** The branch on origin that the promoter moves to each verified commit. */
   verified: string;
   /** The checks beside the required ones that verify a commit, such as journeys. */
-  mainChecks: Array<string>;
+  mainChecks: string[];
 };
 
 /**

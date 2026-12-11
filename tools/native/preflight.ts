@@ -267,7 +267,7 @@ export async function runNativePreflight(options: PreflightOptions): Promise<{
   const configuration: BuildConfiguration = options.configuration ?? 'Debug';
   const appRoot = path.join(options.root, 'apps', app);
   const runnerConfig = readRunnerNativeConfig(options.root, options.runnerName);
-  const checks: Array<PreflightCheck> = [
+  const checks: PreflightCheck[] = [
     ...(await checkBuildHost(options.root, appRoot, runnerConfig, options)),
     await checkFingerprint(options.root, appRoot, platform, options),
     await checkMetro(configuration, options),
@@ -287,7 +287,7 @@ function emitError(log: (line: string) => void, message: string, json: boolean):
 /** CLI entry point for `bun run native:preflight`. */
 export async function nativePreflightCli(
   root: string,
-  args: Array<string>,
+  args: string[],
   overrides: Partial<PreflightOptions> = {},
 ): Promise<number> {
   const log = overrides.log ?? console.log;
@@ -300,7 +300,7 @@ export async function nativePreflightCli(
     device: boolean;
     json: boolean;
   };
-  let positionals: Array<string>;
+  let positionals: string[];
   try {
     ({ values, positionals } = parseArgs({
       args,

@@ -11,7 +11,7 @@ const pr = { number: 7, headRefOid: head, baseRefName: 'main', body };
 const changed = [{ filename: 'features/notes/web/notes-screen.ts', patch: '+a' }];
 
 /** GitHub's compare of the captured head with the PR head, as `--jq` shapes it. */
-const compare = (status: string, files: Array<string>) =>
+const compare = (status: string, files: string[]) =>
   fake([
     [
       `gh api repos/{owner}/{repo}/compare/${captured}...${head}`,

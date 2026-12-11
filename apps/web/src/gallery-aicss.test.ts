@@ -38,7 +38,7 @@ test('web gallery exposes the three aicss components', () => {
 });
 
 test('web code block numbers its lines and copies the code', () => {
-  const writes: Array<string> = [];
+  const writes: string[] = [];
   const code = 'const a = 1;\n\nconst b = 2;';
   const Sample = Html.component({
     name: 'AicssCodeSample',

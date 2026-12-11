@@ -31,10 +31,7 @@ export type Shot = {
 };
 
 /** Runs `selected` and returns the shots that they wrote, or why it could not. Tests pass a fake. */
-export type Camera = (
-  root: string,
-  selected: ReadonlyArray<Journey>,
-) => Promise<Array<Shot> | string>;
+export type Camera = (root: string, selected: ReadonlyArray<Journey>) => Promise<Shot[] | string>;
 
 /** The baseline file name of a shot, as `snap` names it. */
 const shotFile = (shot: Pick<Shot, 'name' | 'width' | 'scheme'>) =>
@@ -45,7 +42,7 @@ const shotsFolder = (root: string, feature: string) =>
   path.join(root, 'test-results/visual/features', feature, 'journeys/__screenshots__');
 
 /** The phone and desktop shots that a local run wrote for `features`, in a stable order. */
-export function shotsIn(root: string, features: ReadonlyArray<string>): Array<Shot> {
+export function shotsIn(root: string, features: ReadonlyArray<string>): Shot[] {
   const order = (shot: Shot) =>
     `${shot.feature}/${shot.name}/${shownWidths.indexOf(shot.width)}${shot.scheme === 'light' ? 0 : 1}`;
   return features

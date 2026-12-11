@@ -23,7 +23,7 @@ import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
 type PanelStyle = (typeof s)[keyof typeof s];
-const cx = (...styles: Array<PanelStyle | null | undefined>) => stylex.props(...styles).className;
+const cx = (...styles: (PanelStyle | null | undefined)[]) => stylex.props(...styles).className;
 
 const navigationKeys = Mount.make('OnboardingNavigationKeys', {}, (node: unknown) =>
   Effect.gen(function* () {

@@ -8,8 +8,8 @@ export type Verdict = { label: Label; reason: string };
 export type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 type Usage = { completion_tokens?: number };
-type Reply = { choices?: Array<{ message?: { content?: string | null } }>; usage?: Usage };
-type Chunk = { choices?: Array<{ delta?: { content?: string | null } }>; usage?: Usage | null };
+type Reply = { choices?: { message?: { content?: string | null } }[]; usage?: Usage };
+type Chunk = { choices?: { delta?: { content?: string | null } }[]; usage?: Usage | null };
 
 /**
  * The content of a reply and its output tokens. A streamed reply is
@@ -52,7 +52,7 @@ async function readReply(response: Response) {
 /** The verdict in a model's reply, or the reason that the reply is not one. */
 export function parseVerdict(
   content: string,
-  labels: Array<Label>,
+  labels: Label[],
 ): { verdict: Verdict } | { problem: string } {
   const text = content.replaceAll(/<think>[\s\S]*?<\/think>/gu, '');
   const start = text.indexOf('{');
@@ -81,8 +81,8 @@ export function parseVerdict(
 export type JudgeOptions = {
   baseUrl: string;
   model: string;
-  messages: Array<Message>;
-  labels: Array<Label>;
+  messages: Message[];
+  labels: Label[];
   /**
    * The longest wait for one call. A server that loads the model on the first
    * call is slow, and qwen3.8-27b writes about 8 tokens a second.

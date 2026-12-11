@@ -28,9 +28,9 @@ const stacked =
   'GraphQL: This pull request is part of a stack and must be merged using the asynchronous merge REST API.';
 const pinned = `gh pr merge 17 --merge --match-head-commit ${headSha}`;
 const unstack = 'gh api --method POST repos/{owner}/{repo}/stacks/487/unstack';
-const merges = (calls: Array<string>) => calls.filter((call) => call.startsWith('gh pr merge'));
+const merges = (calls: string[]) => calls.filter((call) => call.startsWith('gh pr merge'));
 /** No call merges around the pin: no asynchronous merge API and no `gh stack`. */
-const unpinned = (calls: Array<string>) =>
+const unpinned = (calls: string[]) =>
   calls.some((call) => call.includes('merge-async') || call.startsWith('gh stack'));
 const owner = ['merge', '17', '--owner'];
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { checkFactoryTree } from '@/factory/check';
 
-const scratchDirs: Array<string> = [];
+const scratchDirs: string[] = [];
 
 function makeProject() {
   const project = mkdtempSync(path.join(tmpdir(), 'clutch-factory-wf-'));

@@ -5,7 +5,7 @@ type Finding = {
   rule: string;
   message: string;
 };
-export type Review = { summary: string; findings: Array<Finding> };
+export type Review = { summary: string; findings: Finding[] };
 const reviewMarker = '<!-- clutch-agent-review -->';
 
 function validateFinding(finding: Finding) {

@@ -215,7 +215,7 @@ export const marqueeLoop = Mount.makeStream(
           }
         };
 
-        const cleanups: Array<() => void> = [
+        const cleanups: (() => void)[] = [
           ...(v0 ? [listen(v0, 'scroll', pin, { passive: true })] : []),
           listen(root, 'pointerenter', (e) => {
             if (e instanceof PointerEvent && e.pointerType !== 'touch') {

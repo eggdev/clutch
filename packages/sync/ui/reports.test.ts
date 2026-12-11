@@ -6,7 +6,7 @@ import { Effect, Fiber, Stream } from 'effect';
 
 test('recovery reports remain observable after startup and stop with their scope', async () => {
   const log = createReportLog();
-  const seen: Array<ReadonlyArray<string>> = [];
+  const seen: ReadonlyArray<string>[] = [];
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {

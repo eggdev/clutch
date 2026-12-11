@@ -94,11 +94,11 @@ export function renderPivotTableWeb(
 
   const groupHeaders = (level: number) => {
     const seen = new Set<string>();
-    const prefixes: Array<{
+    const prefixes: {
       readonly prefix: string;
       readonly label: string;
       readonly span: number;
-    }> = [];
+    }[] = [];
     for (const col of data.leaves) {
       const prefix = col.slice(0, level + 1).join('/');
       if (seen.has(prefix)) {

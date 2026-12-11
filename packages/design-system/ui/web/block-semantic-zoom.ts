@@ -47,7 +47,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
       v.rightText,
     );
 
-    const crumbEls: Array<View.Content<typeof Message.Type>> = [];
+    const crumbEls: View.Content<typeof Message.Type>[] = [];
     for (const [i, n] of crumbs.entries()) {
       const last = i === crumbs.length - 1;
       if (i > 0) {

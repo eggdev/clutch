@@ -13,7 +13,7 @@ import { linuxOperator, tailnetStatus } from '@tools/dev-proxy';
  */
 
 /** The output of one command: its exit code and its stdout, or null when the program is missing. */
-export type Probe = (command: Array<string>) => Promise<{ code: number; out: string } | null>;
+export type Probe = (command: string[]) => Promise<{ code: number; out: string } | null>;
 
 /** Whether the device pool answers, given its gateway URL. */
 export type Reach = (url: string) => Promise<boolean>;
@@ -33,7 +33,7 @@ const firstLine = (text: string) => text.trim().split('\n')[0] ?? '';
 const versionIn = (text: string) => /\d+\.\d+(?:\.\d+)?/u.exec(text)?.[0] ?? firstLine(text);
 
 /** A tool whose version command alone says whether it is usable. */
-async function version(probe: Probe, name: string, command: Array<string>, blocks: string) {
+async function version(probe: Probe, name: string, command: string[], blocks: string) {
   const result = await probe(command);
   if (result === null) {
     return { name, ok: false, detail: 'not installed', blocks };
@@ -135,7 +135,7 @@ async function devicePool(home: string, reach: Reach): Promise<Prereq> {
 }
 
 /** Every prerequisite of this machine. */
-export function prereqs(probe: Probe, reach: Reach, home = homedir()): Promise<Array<Prereq>> {
+export function prereqs(probe: Probe, reach: Reach, home = homedir()): Promise<Prereq[]> {
   return Promise.all([
     docker(probe),
     version(probe, 'act', ['act', '--version'], 'running a CI workflow by hand with act'),
@@ -148,7 +148,7 @@ export function prereqs(probe: Probe, reach: Reach, home = homedir()): Promise<A
 }
 
 /** The screen: one line for each prerequisite, and what each missing one blocks. */
-export function render(found: Array<Prereq>) {
+export function render(found: Prereq[]) {
   const width = Math.max(...found.map((item) => item.name.length));
   const lines = found.map(
     (item) =>

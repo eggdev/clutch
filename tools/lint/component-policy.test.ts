@@ -90,7 +90,7 @@ const designSystem: Record<string, string> = {
 async function lint(
   files: Record<string, string>,
   env: Record<string, string> = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'component-rule-'));
   try {
     for (const [name, source] of Object.entries({
@@ -132,7 +132,7 @@ async function lint(
 }
 
 /** `file component` for each `design-system-only` diagnostic: the element and the suggestion. */
-const suggestions = (found: Array<string>) =>
+const suggestions = (found: string[]) =>
   found
     .filter((line) => line.split(' ')[1] === 'design-system-only')
     .map((line) => {
@@ -268,7 +268,7 @@ test('design-system-only flags wrapped JSX and React Native elements, and skips 
 });
 
 /** `file rule` for each diagnostic. */
-const lines = (found: Array<string>) => found.map((line) => line.split(' ').slice(0, 2).join(' '));
+const lines = (found: string[]) => found.map((line) => line.split(' ').slice(0, 2).join(' '));
 
 test('the baseline holds old findings by text and count, and REPO_LINT_ALL reports them all', async () => {
   const files = {

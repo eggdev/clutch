@@ -92,7 +92,7 @@ const quoted = (text: string) => `"${text.replaceAll(/["\\]/gu, '\\$&')}"`;
  * `label="…" value="…"`, and the runner gives the script a `device` object
  * that calls them. See docs/contributing/end-to-end-testing.md#native-journeys.
  */
-function deviceStep(command: string, target: ValueField, ...rest: Array<string | number>) {
+function deviceStep(command: string, target: ValueField, ...rest: (string | number)[]) {
   const selector = `label=${quoted(target.label)} value=${quoted(target.value)}`;
   const args = [selector, ...rest].map((item) => JSON.stringify(item)).join(', ');
   return { evalScript: `\${device.${command}(${args})}` };
@@ -124,7 +124,7 @@ function valueFieldStep(step: Step): unknown {
  * `agent-device` passes each argument name to the app as it is, and iOS
  * reads an argument as `-name value`, so each name gets a leading `-`.
  */
-function launchOf(first: boolean, options: FlowOptions): Array<unknown> {
+function launchOf(first: boolean, options: FlowOptions): unknown[] {
   const named = Object.entries(options.arguments ?? {}).map(([name, value]) => [
     name.startsWith('-') ? name : `-${name}`,
     value,
@@ -174,7 +174,7 @@ function serverHoldsCommands(
   step: Extract<Step, { do: 'server-holds' }>,
   number: number,
   options: FlowOptions,
-): Array<unknown> {
+): unknown[] {
   const post = postOf(step.tool, { id: step.id, limit: 200 }, number, 'serverHolds', options);
   const want = JSON.stringify(JSON.stringify(step.values.toSorted()));
   const read = `JSON.stringify(JSON.parse(${post}.body).result.structuredContent.items.map(function (item) { return String(item[${JSON.stringify(step.field)}]); }).sort())`;
@@ -201,7 +201,7 @@ function toolCommands(
   step: Extract<Step, { do: 'tool' }>,
   number: number,
   options: FlowOptions,
-): Array<unknown> {
+): unknown[] {
   const post = postOf(step.name, step.input, number, 'tool', options);
   const reply = `output.tool${number}`;
   return [
@@ -216,7 +216,7 @@ function toolCommands(
 }
 
 /** The Maestro commands of one step that is not a launch, or the reason it has none. */
-function commandsOf(step: Step, number: number, options: FlowOptions): Array<unknown> {
+function commandsOf(step: Step, number: number, options: FlowOptions): unknown[] {
   if (step.do === 'open') {
     if (!options.scheme) {
       throw new Error(
@@ -332,10 +332,10 @@ export function toMaestro(
   appId: string,
   options: FlowOptions = {},
 ): MaestroFlow {
-  const commands: Array<unknown> = [];
+  const commands: unknown[] = [];
   let launched = false;
-  const outcomes: Array<{ name: string; clicks: number }> = [];
-  const left: Array<string> = [];
+  const outcomes: { name: string; clicks: number }[] = [];
+  const left: string[] = [];
   let clicks = 0;
   let marked = 0;
   let checks = 0;

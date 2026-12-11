@@ -10,7 +10,7 @@ export type Seen = {
   draft: boolean;
   done: Record<string, 'done' | 'skipped'>;
   pending?: Record<string, { outcome: Outcome; attempts: number; retryAt: number }>;
-  skippedDrafts?: Record<string, Array<boolean>>;
+  skippedDrafts?: Record<string, boolean[]>;
   /** The verdict of the commit's agent review: `blocking` holds its other PR jobs. */
   review?: 'passed' | 'blocking';
 };

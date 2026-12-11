@@ -51,7 +51,7 @@ function decisionProblem(row: Row, issues: Map<string, string>, today: string) {
  * detection never fails: only `--remote` evaluates remote rules.
  */
 export function gate(
-  rows: Array<Row>,
+  rows: Row[],
   context: {
     docs: Map<string, string>;
     issues: Map<string, string>;
@@ -59,9 +59,9 @@ export function gate(
     baseline?: Record<string, string>;
   },
 ) {
-  const failures: Array<Finding> = [];
-  const warnings: Array<Finding> = [];
-  const improved: Array<string> = [];
+  const failures: Finding[] = [];
+  const warnings: Finding[] = [];
+  const improved: string[] = [];
   for (const row of rows) {
     if (row.detected === 'unknown') {
       continue;

@@ -23,7 +23,7 @@ const usageText = [
   'clutch workflow run <name> [--issue CL-NNN] [--ticket CL-1000] [--pr <number>] [--execution parallel|sequential] [--dry-run] [--root DIR] [--repo OWNER/NAME] [--json]',
 ].join('\n');
 
-function parse(args: Array<string>) {
+function parse(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -109,7 +109,7 @@ async function repoForPull(cwd: string, flag: string | undefined, pr: number | u
   return repo;
 }
 
-async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) {
+async function runCommand(args: string[], cwd: string, deps: WorkflowDeps) {
   const [sub, ...rest] = args;
   const options = parse(rest);
   const { values, pr, execution, positionals } = options;
@@ -175,7 +175,7 @@ async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) 
  * locally through the LemmaScript-verified state machine and Effect runner.
  */
 export function workflowCommand(
-  args: Array<string>,
+  args: string[],
   cwd: string,
   deps: WorkflowDeps = {},
 ): Promise<number> {

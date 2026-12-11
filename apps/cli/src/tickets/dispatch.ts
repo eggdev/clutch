@@ -47,7 +47,7 @@ async function log(driver: Driver, line: LogLine) {
 }
 
 /** Runs the `t3` on the PATH. Throws its error output when it exits with an error. */
-async function t3(...args: Array<string>) {
+async function t3(...args: string[]) {
   const proc = Bun.spawn(['t3', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -80,7 +80,7 @@ function promptOf(
     skills = [],
     workflow,
     thread,
-  }: { prompt?: string; skills?: Array<string>; workflow?: string; thread?: PhaseEntry['thread'] },
+  }: { prompt?: string; skills?: string[]; workflow?: string; thread?: PhaseEntry['thread'] },
   projectDir: string,
 ) {
   const clutch = file.command ?? 'clutch';
@@ -202,7 +202,7 @@ async function worktreeOf(driver: Driver, id: string) {
  * error, so the next dispatch tries again.
  */
 export async function dispatch(driver: Driver) {
-  const lines: Array<LogLine> = [];
+  const lines: LogLine[] = [];
   for (const line of await removeFinished(driver)) {
     lines.push(await log(driver, line));
   }

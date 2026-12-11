@@ -9,7 +9,7 @@ export function check(
   schema: Schema.ConstraintDecoder<unknown>,
   value: unknown,
   at: string,
-  out: Array<SchemaProblem>,
+  out: SchemaProblem[],
 ) {
   const decoded = Schema.decodeUnknownResult(schema, { errors: 'all', onExcessProperty: 'error' })(
     value,

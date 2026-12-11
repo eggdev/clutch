@@ -8,7 +8,7 @@ import { allowConsole, consoleMessage } from '@tools/testing/console-guard';
 const guard = path.resolve(import.meta.dir, 'console-guard.ts');
 
 /** Runs the test file source under the guard preload, and lists `pass name` or `fail name` per test. */
-async function runGuarded(source: string): Promise<Array<string>> {
+async function runGuarded(source: string): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'console-guard-'));
   try {
     await writeFile(path.join(directory, 'fixture.test.ts'), source);

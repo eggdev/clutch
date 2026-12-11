@@ -2,7 +2,7 @@ import type { IxPaginationItem } from '@repo/design-system/ui/ix-pagination-opti
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
-const range = (from: number, to: number): Array<number> =>
+const range = (from: number, to: number): number[] =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
 
 export function clampIxPage(value: number, count: number): number {
@@ -14,7 +14,7 @@ export function paginateIx(
   count: number,
   siblings: number,
   boundaries: number,
-): Array<IxPaginationItem> {
+): IxPaginationItem[] {
   const safeCount = Math.max(1, Math.trunc(count));
   const current = clampIxPage(page, safeCount);
   const total = 2 * boundaries + 2 * siblings + 3;

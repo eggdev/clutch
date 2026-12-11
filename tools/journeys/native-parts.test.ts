@@ -24,8 +24,8 @@ test('each run gets a folder of its own, keeps the earlier ones, and removes the
 
 /** A network over fake link and cut calls. `starts` is whether the first link starts the forward. */
 function network(starts: boolean, cutFails = false) {
-  const calls: Array<string> = [];
-  const lines: Array<string> = [];
+  const calls: string[] = [];
+  const lines: string[] = [];
   const made = runNetwork(
     [{ url: 'http://api.x.localhost:1355', health: '/health' }],
     { log: (line) => lines.push(line) },

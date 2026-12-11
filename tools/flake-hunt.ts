@@ -24,7 +24,7 @@ export type Tally = {
 };
 
 /** The passes and failures of each test in a bun JUnit report, by file and name. A skipped run counts as neither. */
-export function tally(junit: string): Array<Tally> {
+export function tally(junit: string): Tally[] {
   const tests = new Map<string, Tally>();
   for (const { file, name, failed } of testCases(junit)) {
     const key = `${file}\n${name}`;
@@ -148,7 +148,7 @@ if (import.meta.main) {
     const file = path.join(root, registryFile);
     const registry = (
       existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : { tests: [] }
-    ) as { tests: Array<FlakyTest> };
+    ) as { tests: FlakyTest[] };
     registry.tests.push(...added);
     writeFileSync(file, `${JSON.stringify(registry, null, 2)}\n`);
   }

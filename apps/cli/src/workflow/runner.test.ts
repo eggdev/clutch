@@ -11,7 +11,7 @@ import { runWorkflow, WorkflowRunError } from '@/workflow/runner';
 import type { StepHandlerMap } from '@/workflow/runner';
 import type { WorkflowDefinition } from '@/workflow/schema';
 
-const scratchDirs: Array<string> = [];
+const scratchDirs: string[] = [];
 
 function makeScratch() {
   const dir = mkdtempSync(path.join(tmpdir(), 'clutch-workflow-'));
@@ -77,7 +77,7 @@ describe('Effect workflow runner', () => {
         { id: 'council', dependsOn: [], required: true },
       ],
     };
-    const order: Array<string> = [];
+    const order: string[] = [];
     const handlers: StepHandlerMap<'council' | 'security' | 'verify'> = {
       council: () =>
         Effect.sync(() => {
@@ -150,7 +150,7 @@ describe('Effect workflow runner', () => {
         { id: 'b', dependsOn: ['a'], required: true },
       ],
     };
-    const called: Array<string> = [];
+    const called: string[] = [];
     const cancelled = await Effect.runPromise(
       runWorkflow({
         definition,
@@ -214,9 +214,9 @@ describe('clutch workflow CLI command', () => {
       };`,
     );
 
-    const logs: Array<string> = [];
+    const logs: string[] = [];
     const origLog = console.log;
-    console.log = (...args: Array<unknown>) => {
+    console.log = (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     };
     try {
@@ -226,7 +226,7 @@ describe('clutch workflow CLI command', () => {
       );
       expect(listCode).toBe(0);
       const listJson = JSON.parse(logs.at(-1) ?? '{}') as {
-        workflows: Array<{ name: string; valid: boolean }>;
+        workflows: { name: string; valid: boolean }[];
       };
       expect(listJson.workflows[0]?.name).toBe('sample');
       expect(listJson.workflows[0]?.valid).toBe(true);
@@ -250,7 +250,7 @@ describe('clutch workflow CLI command', () => {
       const runJson = JSON.parse(logs.at(-1) ?? '{}') as {
         status: string;
         execution: string;
-        trace: Array<{ stepId: string; outcome: string }>;
+        trace: { stepId: string; outcome: string }[];
       };
       expect(runJson.status).toBe('passed');
       expect(runJson.execution).toBe('sequential');

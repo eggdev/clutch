@@ -5,7 +5,7 @@ import stylelint from 'stylelint';
 
 const configFile = path.resolve(import.meta.dir, '../../stylelint.config.ts');
 
-async function rulesFor(code: string): Promise<Array<string>> {
+async function rulesFor(code: string): Promise<string[]> {
   const { results } = await stylelint.lint({ code, configFile });
   return results.flatMap((result) => result.warnings.map((warning) => warning.rule));
 }

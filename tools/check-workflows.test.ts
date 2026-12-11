@@ -6,7 +6,7 @@ const sha = '3d3c42e5aac5ba805825da76410c181273ba90b1';
 const file = '.github/workflows/ci.yml';
 
 /** A workflow whose one job runs `steps`, or calls `uses` as a reusable workflow. */
-function workflow({ steps = [], uses }: { steps?: Array<string>; uses?: string }) {
+function workflow({ steps = [], uses }: { steps?: string[]; uses?: string }) {
   const job = uses
     ? `    uses: ${uses}`
     : [

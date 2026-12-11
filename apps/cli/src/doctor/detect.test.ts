@@ -7,7 +7,7 @@ import type { CapabilityEntry, Rule } from '@/doctor/registry';
 import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
-const entry = (id: string, rules: Array<Rule>, partialIf?: Array<Rule>): CapabilityEntry => ({
+const entry = (id: string, rules: Rule[], partialIf?: Rule[]): CapabilityEntry => ({
   id,
   name: id,
   category: 'Trust',

@@ -107,7 +107,7 @@ function sha256Schedule(view: DataView, w: Uint32Array, offset: number): void {
   }
 }
 
-function sha256Block(H: Array<number>, view: DataView, w: Uint32Array, offset: number): void {
+function sha256Block(H: number[], view: DataView, w: Uint32Array, offset: number): void {
   sha256Schedule(view, w, offset);
   let [a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0, h = 0] = H;
   for (let i = 0; i < 64; i++) {

@@ -2,7 +2,7 @@ const networkGlobals = ['fetch', 'WebSocket', 'XMLHttpRequest', 'EventSource'];
 
 /** A warm client must read its saved pool without starting a request, even if it catches that failure. */
 export async function withoutNetwork<A>(run: () => Promise<A>): Promise<A> {
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const saved = networkGlobals.map((name) => ({ name, value: Reflect.get(globalThis, name) }));
   for (const name of networkGlobals) {
     Reflect.set(globalThis, name, () => {

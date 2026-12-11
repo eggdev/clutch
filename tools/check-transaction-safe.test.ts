@@ -5,7 +5,7 @@ import { registryFile } from '@tools/lint/import-policy.mjs';
 import { inRepo } from '@tools/testing/in-repo';
 import { stringify } from 'yaml';
 
-const registry = (sync: Array<string>, billing: Array<string> = []) =>
+const registry = (sync: string[], billing: string[] = []) =>
   stringify({
     primitives: [
       { id: 'sync', kind: 'package', code: ['packages/sync/'], transactionSafe: sync },

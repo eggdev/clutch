@@ -22,7 +22,7 @@ function parseDuration(text: string): number {
   return Math.min(180, Math.max(15, minutes));
 }
 
-function addGuestWord(guests: Array<Guest>, word: string): boolean {
+function addGuestWord(guests: Guest[], word: string): boolean {
   const lower = word.toLowerCase();
   if (word === ',' || lower === 'and') {
     return true;
@@ -62,7 +62,7 @@ function addGuestWord(guests: Array<Guest>, word: string): boolean {
 
 function parseGuests(raw: string): ReadonlyArray<Guest> {
   const { ines, noor } = PEOPLE;
-  const guests: Array<Guest> = ines
+  const guests: Guest[] = ines
     ? [{ id: ines.id, name: 'You', initials: ines.initials, color: ines.color, linked: true }]
     : [];
   const withAt = /\bwith\b(.*)/u.exec(raw);

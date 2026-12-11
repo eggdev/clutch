@@ -10,7 +10,7 @@ import {
   themeModes,
 } from '@tools/journeys/appearance';
 
-const roots: Array<string> = [];
+const roots: string[] = [];
 
 async function project(files: Record<string, string>) {
   const root = await mkdtemp(path.join(tmpdir(), 'appearance-'));

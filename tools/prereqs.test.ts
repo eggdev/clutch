@@ -32,7 +32,7 @@ const everything = {
 };
 
 /** A home whose T3 Code names one device pool at `url`. */
-async function home(hosts: Array<{ gatewayUrl: string }>) {
+async function home(hosts: { gatewayUrl: string }[]) {
   const dir = await mkdtemp(path.join(tmpdir(), 'prereqs-'));
   await mkdir(path.join(dir, '.t3/userdata'), { recursive: true });
   await writeFile(

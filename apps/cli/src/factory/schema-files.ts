@@ -30,7 +30,7 @@ export function schemaFiles(): Record<string, unknown> {
 /** Writes each JSON Schema file into `dir`, and returns the paths it wrote. */
 export async function writeSchemaFiles(dir: string) {
   await mkdir(dir, { recursive: true });
-  const written: Array<string> = [];
+  const written: string[] = [];
   for (const [name, schema] of Object.entries(schemaFiles())) {
     const file = path.join(dir, name);
     await writeFile(file, `${JSON.stringify(schema, null, 2)}\n`);

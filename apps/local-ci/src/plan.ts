@@ -63,9 +63,9 @@ export type Action = { name: string; repo: string; ref: string };
 
 export type Plan = {
   file: string;
-  secrets: Array<string>;
-  actions: Array<Action>;
-  labels: Array<string>;
+  secrets: string[];
+  actions: Action[];
+  labels: string[];
   /** Whether the job uses Docker containers/services and requires DinD inside its sandbox. */
   needsDocker: boolean;
   timeout?: number;
@@ -130,8 +130,8 @@ export function planJob(
       continue;
     }
     const steps = Array.isArray(job['steps']) ? job['steps'] : [];
-    const uses: Array<string> = steps.map((step) => String(step?.uses ?? ''));
-    const runs: Array<string> = steps.map((step) => String(step?.run ?? ''));
+    const uses: string[] = steps.map((step) => String(step?.uses ?? ''));
+    const runs: string[] = steps.map((step) => String(step?.run ?? ''));
     const needsDocker =
       job['services'] !== undefined ||
       job['container'] !== undefined ||

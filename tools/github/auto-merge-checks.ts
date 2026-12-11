@@ -89,7 +89,7 @@ export async function checkConclusions(
   run: Run,
   repo: string,
   sha: string,
-  names: Array<string>,
+  names: string[],
   login: string,
 ) {
   const statuses = lines<Status>(
@@ -113,7 +113,7 @@ export async function checkConclusions(
     ),
   );
   // A status from another login, or a check run of another app, is no proof.
-  const proofs = (name: string): Array<Proof> => [
+  const proofs = (name: string): Proof[] => [
     ...statuses
       .filter((status) => status.creator === login && status.context === name)
       .toSorted((a, b) => a.id - b.id)

@@ -46,7 +46,7 @@ const tools = {
 const gates = (mode: string) =>
   `schemaVersion: 1\nproject: shop\ntemplate: { repo: eggdev/clutch }\ncapabilities: {}\nscreens: { gate: ${mode} }\nverification: { gate: ${mode} }\nproposals: { gate: ${mode} }\n`;
 
-const manifest = (checks: Array<string>) =>
+const manifest = (checks: string[]) =>
   JSON.stringify({ nx: { targets: { checks: { dependsOn: checks } } } });
 
 /** The detected status of each product capability in a repository with `files`. */

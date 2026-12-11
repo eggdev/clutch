@@ -26,7 +26,7 @@ const statuses: Record<string, Change['status']> = { A: 'added', M: 'changed', D
  * The baseline changes in `git log --format=%x00%H%x09%s --name-status` output,
  * newest commit first.
  */
-export function parseLog(log: string): Array<Change> {
+export function parseLog(log: string): Change[] {
   return log
     .split('\0')
     .filter(Boolean)

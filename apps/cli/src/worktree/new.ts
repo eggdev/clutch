@@ -61,7 +61,7 @@ async function commandsOf(checkout: string, runnerName: string | undefined) {
 
 /** Copies each `copy` file that exists in the main checkout to the new one. */
 async function copyFiles(from: string, to: string, files: ReadonlyArray<string>) {
-  const copied: Array<string> = [];
+  const copied: string[] = [];
   for (const file of files) {
     const source = path.join(from, file);
     if (await Bun.file(source).exists()) {

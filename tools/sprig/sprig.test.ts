@@ -6,7 +6,7 @@ import { runSprig, usage, watch } from '@tools/sprig/sprig';
 
 test('watch runs a tick at each interval and outlives a failed tick', async () => {
   const clock = fakeClock();
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   let ticks = 0;
   const step = () => {
     ticks += 1;
@@ -35,7 +35,7 @@ test('a stop signal ends watch after the running tick', async () => {
 test('watch backs off when idle and resets to base interval on active tick', async () => {
   const clock = fakeClock();
   const stop = new AbortController();
-  const sleeps: Array<number> = [];
+  const sleeps: number[] = [];
   const wrappedClock = {
     now: () => clock.now(),
     sleep: (ms: number) => {

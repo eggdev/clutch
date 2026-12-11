@@ -40,9 +40,9 @@ export function sandboxOptions(options: {
 }) {
   const { repo, event, needsDocker, cacheMode, cacheBase = paths.cache } = options;
   const hostRoot = stickyRoot(repo, cacheBase);
-  const mounts: Array<string> = [];
-  const envs: Array<string> = [];
-  const hostDirs: Array<string> = [];
+  const mounts: string[] = [];
+  const envs: string[] = [];
+  const hostDirs: string[] = [];
   const setupLines = [
     `mkdir -p ${runnerHome}/lci ${runnerHome}/work ${runnerHome}/.cache/act && mkfifo -m 600 ${runnerHome}/lci/secrets && chown -R runner:runner ${runnerHome}/lci ${runnerHome}/work ${runnerHome}/.cache/act`,
   ];

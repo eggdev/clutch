@@ -45,7 +45,7 @@ async function localSettings(root: string, local: boolean, config: ClutchConfig 
   };
 }
 
-async function run(args: Array<string>, cwd: string, gh: Gh) {
+async function run(args: string[], cwd: string, gh: Gh) {
   const { values } = parseArgs({
     args,
     options: {
@@ -89,6 +89,6 @@ async function run(args: Array<string>, cwd: string, gh: Gh) {
 }
 
 /** `clutch metrics`: flow numbers for a repository, from `gh api` GET requests. */
-export function metricsCommand(args: Array<string>, cwd: string, gh: Gh = runGh): Promise<number> {
+export function metricsCommand(args: string[], cwd: string, gh: Gh = runGh): Promise<number> {
   return commandResult(() => run(args, cwd, gh), args.includes('--json'));
 }

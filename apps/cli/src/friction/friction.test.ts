@@ -8,9 +8,9 @@ import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 /** Runs `clutch friction` with output captured. */
-async function friction(args: Array<string>, cwd: string, now = new Date('2026-11-02T10:00:00Z')) {
-  const out: Array<string> = [];
-  const err: Array<string> = [];
+async function friction(args: string[], cwd: string, now = new Date('2026-11-02T10:00:00Z')) {
+  const out: string[] = [];
+  const err: string[] = [];
   const { log, error } = console;
   console.log = (line: string) => out.push(line);
   console.error = (line: string) => err.push(line);

@@ -20,13 +20,13 @@ const scripts = '.agents/hooks';
 const script = /\.agents\/hooks\/([\w-]+)\.ts\s+(\w+)/u;
 
 type Config = {
-  hooks?: Record<string, Array<{ matcher?: string; hooks?: Array<{ command?: string }> }>>;
+  hooks?: Record<string, { matcher?: string; hooks?: { command?: string }[] }[]>;
 };
 
 /** Each `<event> <script>` pair that a config file registers, and each command with the wrong agent. */
 function registrations(config: Config, agent: string) {
   const pairs = new Set<string>();
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   for (const [event, groups] of Object.entries(config.hooks ?? {})) {
     for (const handler of groups.flatMap((group) => group.hooks ?? [])) {
       const match = script.exec(handler.command ?? '');
@@ -48,7 +48,7 @@ function registrations(config: Config, agent: string) {
  * Claude Code alone has the iOS Simulator tools, so only its config sends them
  * to `guard-dev-servers`. Its matcher must name each one.
  */
-function simulatorProblems(config: Config): Array<string> {
+function simulatorProblems(config: Config): string[] {
   const matchers = (config.hooks?.['PreToolUse'] ?? [])
     .filter((group) =>
       group.hooks?.some((handler) => handler.command?.includes('/guard-dev-servers.ts')),
@@ -65,7 +65,7 @@ function simulatorProblems(config: Config): Array<string> {
     );
 }
 
-async function codeownerProblems(root: string): Promise<Array<string>> {
+async function codeownerProblems(root: string): Promise<string[]> {
   if (!existsSync(path.join(root, codeownersFile))) {
     return [`${codeownersFile}: the file is missing. Restore it from Clutch.`];
   }
@@ -81,8 +81,8 @@ async function codeownerProblems(root: string): Promise<Array<string>> {
       ];
 }
 
-export async function checkAgentHooks(root: string): Promise<Array<string>> {
-  const problems: Array<string> = [];
+export async function checkAgentHooks(root: string): Promise<string[]> {
+  const problems: string[] = [];
   const found: Record<string, Set<string>> = {};
   for (const [agent, file] of Object.entries(configs)) {
     if (!existsSync(path.join(root, file))) {

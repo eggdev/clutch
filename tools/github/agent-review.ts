@@ -41,7 +41,7 @@ export type AgentReview = {
   /** The login that posted the comment. */
   author: string;
   head: string;
-  findings: Array<ReviewFinding>;
+  findings: ReviewFinding[];
   /** Why the comment is malformed. A malformed review is never trusted. */
   malformed?: string;
 };
@@ -57,7 +57,7 @@ const unescape = (text: string) =>
 const findingLine = /^- (blocking|owner|note) `([^`]+?)(?::(\d+))?`: ([^:]+?): (.+)$/u;
 
 /** The findings of the lines after the head line, or why they are malformed. */
-function findingsOf(lines: Array<string>): { findings: Array<ReviewFinding>; malformed?: string } {
+function findingsOf(lines: string[]): { findings: ReviewFinding[]; malformed?: string } {
   const rest = lines.map((line) => line.trim()).filter(Boolean);
   if (rest.at(-1) === 'No findings.') {
     const before = rest.slice(0, -1);
@@ -69,7 +69,7 @@ function findingsOf(lines: Array<string>): { findings: Array<ReviewFinding>; mal
   if (listed.length === 0) {
     return { findings: [], malformed: 'it has no findings list and no "No findings." line' };
   }
-  const findings: Array<ReviewFinding> = [];
+  const findings: ReviewFinding[] = [];
   for (const line of listed) {
     const match = findingLine.exec(line);
     if (!match) {
@@ -108,7 +108,7 @@ export async function issueComments(
   run: Run,
   number: string,
   repo = '{owner}/{repo}',
-): Promise<Array<IssueComment>> {
+): Promise<IssueComment[]> {
   const out = await must(run, [
     'gh',
     'api',

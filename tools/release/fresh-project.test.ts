@@ -8,7 +8,7 @@ import { buildBinaries } from '@tools/release/binaries';
 /** Public initial installation, compiled adoption, and owner-managed upgrades stay offline. */
 const root = path.resolve(import.meta.dir, '../..');
 
-function sh(cmd: Array<string>, cwd: string, env: Record<string, string>) {
+function sh(cmd: string[], cwd: string, env: Record<string, string>) {
   const proc = Bun.spawnSync(cmd, { cwd, env: { ...process.env, ...env }, stdin: 'ignore' });
   return { code: proc.exitCode, out: `${proc.stdout}${proc.stderr}` };
 }
@@ -51,7 +51,7 @@ test('fresh installation and release adoption preserve project edits until a man
       );
     }
     await symlink('../oxfmt/bin/oxfmt', path.join(dir, 'node_modules/.bin/oxfmt'));
-    const git = (...args: Array<string>) => sh(['git', ...args], dir, env);
+    const git = (...args: string[]) => sh(['git', ...args], dir, env);
     git('init', '--quiet', '--initial-branch=main');
     git('add', '--all');
     git('commit', '--quiet', '--message', 'Start');

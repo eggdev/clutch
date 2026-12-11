@@ -36,8 +36,8 @@ export type Broken = { readonly command: string; readonly claim: string };
  * line `The command <name> breaks a claim of its contract:`, and below it one
  * line `  <claim>, run <n>: ...` for each broken claim.
  */
-export function brokenClaims(output: string): Array<Broken> {
-  const found: Array<Broken> = [];
+export function brokenClaims(output: string): Broken[] {
+  const found: Broken[] = [];
   let command: string | undefined;
   for (const line of output.split('\n')) {
     const head = /^The command (\S+) breaks a claim of its contract:$/u.exec(line);

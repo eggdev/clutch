@@ -6,7 +6,7 @@ import path from 'node:path';
 import { claimsFindings, proofFiles } from '@tools/contract-claims';
 import { formatFinding } from '@tools/findings';
 
-const scratch: Array<string> = [];
+const scratch: string[] = [];
 
 afterAll(async () => {
   await Promise.all(scratch.map((folder) => rm(folder, { recursive: true, force: true })));

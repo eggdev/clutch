@@ -69,8 +69,8 @@ export function flattenIxTree(
   openSet: ReadonlySet<string>,
   level = 1,
   parentId: string | null = null,
-  out: Array<IxTreeRow> = [],
-): Array<IxTreeRow> {
+  out: IxTreeRow[] = [],
+): IxTreeRow[] {
   for (const [index, node] of nodes.entries()) {
     const children = node.children ?? [];
     const branch = children.length > 0;
@@ -122,7 +122,7 @@ export function currentIxTreeSelected(props: IxTreeProps, model: IxTreeModel): s
   return props.selected === undefined ? model.internalSel : props.selected;
 }
 
-export function toggleIxTreeExpanded(openList: ReadonlyArray<string>, id: string): Array<string> {
+export function toggleIxTreeExpanded(openList: ReadonlyArray<string>, id: string): string[] {
   return openList.includes(id) ? openList.filter((item) => item !== id) : [...openList, id];
 }
 

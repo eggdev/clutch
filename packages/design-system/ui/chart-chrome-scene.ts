@@ -53,8 +53,8 @@ const numberAt = (row: MiniChartSpec['data'][number], key: string) => {
 
 /** The running total of each stack at each row: the lower and upper edge of each series. */
 function stacks(spec: MiniChartSpec, shown: ReadonlyArray<MiniSeries>) {
-  const edges = new Map<string, Array<{ lower: number; upper: number }>>();
-  const totals = new Map<string, Array<number>>();
+  const edges = new Map<string, { lower: number; upper: number }[]>();
+  const totals = new Map<string, number[]>();
   for (const series of shown) {
     const group = series.stackId ?? series.key;
     const running = totals.get(group) ?? spec.data.map(() => 0);
@@ -109,7 +109,7 @@ function curveShapes(series: MiniSeries, points: ReadonlyArray<Point>, opacity: 
       .x((p) => p.x)
       .y((p) => p.y1)
       .curve(curve)(points) ?? '';
-  const shapes: Array<MiniPath> = [];
+  const shapes: MiniPath[] = [];
   if (series.kind === 'area') {
     const fill =
       d3Area<Point>()
@@ -214,7 +214,7 @@ function frameOf(spec: MiniChartSpec, state: MiniState): Frame {
 /** The faded grid and, over an inspected row, a band behind its bars or a dashed line through its points. */
 function gridShapes(spec: MiniChartSpec, frame: Frame, hovered: number) {
   const { plot, vertical, center, band } = frame;
-  const paths: Array<MiniPath> = [];
+  const paths: MiniPath[] = [];
   if (spec.grid.horizontal) {
     for (const tick of vertical ? frame.categoryTicks : frame.valueTicks) {
       paths.push(
@@ -290,7 +290,7 @@ function seriesShapes(spec: MiniChartSpec, frame: Frame, state: MiniState) {
 }
 
 /** The area of each row: a column across the plot, or a row across it for a vertical chart. */
-function columnsOf(frame: Frame): Array<MiniColumn> {
+function columnsOf(frame: Frame): MiniColumn[] {
   const { plot, start, extent, band, center } = frame;
   return frame.labels.map((label, index) => {
     const from = Math.max(start, center(index) - band / 2);

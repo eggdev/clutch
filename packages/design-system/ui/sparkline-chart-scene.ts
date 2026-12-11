@@ -69,7 +69,7 @@ export function sparklineScene<M>(
   const slot = innerWidth / count;
   const barWidth = Math.max(2, slot * 0.65);
 
-  const points: Array<SparklinePlottedPoint> = options.data.map((pt, index) => {
+  const points: SparklinePlottedPoint[] = options.data.map((pt, index) => {
     const x =
       options.kind === 'bar'
         ? padX + slot * (index + 0.5)

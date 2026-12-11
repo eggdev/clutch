@@ -200,8 +200,8 @@ async function runPlaywright(
  * budget that failed.
  */
 export function collect(root: string, selected: ReadonlyArray<Journey>, dir: string) {
-  const runs = new Map<string, Array<DeviceRun>>();
-  const failed: Array<string> = [];
+  const runs = new Map<string, DeviceRun[]>();
+  const failed: string[] = [];
   for (const journey of selected) {
     const list = deviceRuns('web', webAttempts(dir, journey));
     runs.set(journey.id, list);
@@ -226,7 +226,7 @@ export function collect(root: string, selected: ReadonlyArray<Journey>, dir: str
 }
 
 /** The journeys that `id` selects: one by its ID, or each web journey for `--all` and `--hunt`. */
-function select(all: ReadonlyArray<Journey>, id: string | undefined): Array<Journey> | string {
+function select(all: ReadonlyArray<Journey>, id: string | undefined): Journey[] | string {
   if (id === '--production' || id === '--hunt' || id === '--all') {
     return all.filter((item) => item.platform === 'web');
   }

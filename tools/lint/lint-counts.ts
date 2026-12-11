@@ -20,7 +20,7 @@ export function ruleCode(rule: string) {
 }
 
 /** Counts the diagnostics of `rule` in each file, as `path:count` lines sorted by path. */
-export function countLines(diagnostics: Array<Diagnostic>, rule: string) {
+export function countLines(diagnostics: Diagnostic[], rule: string) {
   const counts = new Map<string, number>();
   const code = ruleCode(rule);
   for (const item of diagnostics) {

@@ -12,7 +12,7 @@ import { Predicate } from 'effect';
  */
 
 /** Each leaf value of a StyleX property: the plain value and the value of each condition. */
-function leaves(value: unknown): Array<unknown> {
+function leaves(value: unknown): unknown[] {
   return Predicate.isObject(value) && !Array.isArray(value)
     ? Object.values(value).flatMap(leaves)
     : [value];
@@ -26,8 +26,8 @@ export function styleTokenProblems(
   file: string,
   exports: ReadonlyArray<{ readonly name: string; readonly namespaces: object }>,
   themeVariables: ReadonlySet<string>,
-): Array<string> {
-  const problems: Array<string> = [];
+): string[] {
+  const problems: string[] = [];
   const inspect = (location: string, style: object) => {
     for (const [property, value] of Object.entries(style)) {
       const path = `${location}.${property}`;

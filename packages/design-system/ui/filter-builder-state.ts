@@ -118,7 +118,7 @@ const updateRules = ($: Update, message: Msg) => {
       return $.model;
     }
     const fallback = field.type === 'text' ? 'contains' : 'any_of';
-    const values: Array<string> = [];
+    const values: string[] = [];
     const rule = {
       uid: $.model.nextUid,
       field: field.id,

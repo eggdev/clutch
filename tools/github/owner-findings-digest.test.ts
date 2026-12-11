@@ -23,7 +23,7 @@ const pull = (number: number, mergedAt: string, title = `PR ${number}`): Pull =>
   mergedAt,
 });
 
-const review = (head: string, findings: Array<string>, id = 1) =>
+const review = (head: string, findings: string[], id = 1) =>
   parseReview(
     agentReview(head, findings),
     id,
@@ -49,7 +49,7 @@ test('findingsOf keeps only the owner findings of the latest review of the head'
 
 test('the section lists two pull requests newest first, with escaped pipes, a cut text and a null line', () => {
   const long = 'x'.repeat(250);
-  const merged: Array<Merged> = [
+  const merged: Merged[] = [
     {
       pull: pull(254, '2026-11-10T09:00:00Z', 'feat: older'),
       findings: [
@@ -138,7 +138,7 @@ test('the section says so when no pull request has a finding', () => {
 });
 
 test('readOwnerFindings asks the repository given by --repo, with the date of today minus days', async () => {
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const run: Run = (command) => {
     calls.push(command.join(' '));
     let out = '';

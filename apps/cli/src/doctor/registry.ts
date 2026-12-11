@@ -22,16 +22,16 @@ const workflowFields = ['on', 'uses', 'run', 'pinned'];
 export type WorkflowMatch = { on?: string; uses?: string; run?: string; pinned?: boolean };
 
 export type Rule =
-  | { file: string; min?: number; exclude?: Array<string> }
+  | { file: string; min?: number; exclude?: string[] }
   | { grep: { files: string; pattern: string } }
   | { script: string }
   | { target: string }
   | { workflow: WorkflowMatch }
-  | { yaml: { file: string; path: string; in?: Array<string | number | boolean> } }
+  | { yaml: { file: string; path: string; in?: (string | number | boolean)[] } }
   | { remote: string }
   | { factory: 'agents' | 'check' }
-  | { any: Array<Rule> }
-  | { all: Array<Rule> };
+  | { any: Rule[] }
+  | { all: Rule[] };
 
 export type CapabilityEntry = {
   id: string;
@@ -42,8 +42,8 @@ export type CapabilityEntry = {
   effort: string;
   research?: { rank: number; priority: number; adoption_top: number };
   doc: string;
-  detect: Array<Rule>;
-  partial_if?: Array<Rule>;
+  detect: Rule[];
+  partial_if?: Rule[];
 };
 
 /** A problem in the registry. `id` names the entry, `field` the YAML path inside it. */
@@ -155,7 +155,7 @@ const fieldChecks: Record<string, (value: unknown) => string | undefined> = {
       : 'Expected a page under docs/contributing/capabilities/.',
 };
 
-function checkEntry(entry: Data, index: number, errors: Array<RegistryError>) {
+function checkEntry(entry: Data, index: number, errors: RegistryError[]) {
   const id = typeof entry['id'] === 'string' ? entry['id'] : `#${index}`;
   const fail = (field: string, message: string) => errors.push({ id, field, message });
   if (typeof entry['id'] !== 'string' || !/^[a-z][a-z0-9_]*$/u.test(entry['id'])) {
@@ -175,13 +175,13 @@ function checkEntry(entry: Data, index: number, errors: Array<RegistryError>) {
 
 /** Checks parsed registry data. Returns the entries only when there is no error. */
 export function validateRegistry(data: unknown) {
-  const errors: Array<RegistryError> = [];
+  const errors: RegistryError[] = [];
   if (!isObject(data) || data['version'] !== 1 || !Array.isArray(data['capabilities'])) {
     errors.push({ id: '', field: '', message: 'Expected version: 1 and a capabilities list.' });
     return { errors };
   }
   const seen = new Set<string>();
-  for (const [index, entry] of (data['capabilities'] as Array<unknown>).entries()) {
+  for (const [index, entry] of (data['capabilities'] as unknown[]).entries()) {
     if (!isObject(entry)) {
       errors.push({ id: `#${index}`, field: '', message: 'Expected a map.' });
       continue;
@@ -196,15 +196,15 @@ export function validateRegistry(data: unknown) {
   }
   return errors.length > 0
     ? { errors }
-    : { capabilities: data['capabilities'] as Array<CapabilityEntry>, errors };
+    : { capabilities: data['capabilities'] as CapabilityEntry[], errors };
 }
 
 /**
  * Each capability has one page, and each page has one capability. `pages`
  * lists the Markdown files in the capabilities folder, without `index.md`.
  */
-export function docProblems(capabilities: Array<CapabilityEntry>, pages: Array<string>) {
-  const errors: Array<RegistryError> = [];
+export function docProblems(capabilities: CapabilityEntry[], pages: string[]) {
+  const errors: RegistryError[] = [];
   const documented = new Set(capabilities.map((entry) => entry.doc));
   for (const entry of capabilities) {
     if (!pages.includes(entry.doc)) {

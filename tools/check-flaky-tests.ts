@@ -78,7 +78,7 @@ function entryProblems(
   today: string,
   base: ReadonlyArray<Partial<FlakyTest>>,
   removed: ReadonlyArray<RemovedTest>,
-): Array<string> {
+): string[] {
   const where = `${registryFile}: ${entry.file ?? '?'} "${entry.name ?? '?'}"`;
   const missing = missingFields(entry, ['file', 'name', 'issue', 'since', 'until', 'reason']);
   if (missing.length) {
@@ -86,7 +86,7 @@ function entryProblems(
       `${where}: add ${missing.join(', ')}. Each entry needs file, name, issue, since, until and reason.`,
     ];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   if (!bunTest.test(entry.file) && !journeyFile.test(entry.file)) {
     problems.push(
       `${where}: only bun test files and journey screenshots can be quarantined. Fix the test, or file an issue.`,
@@ -155,7 +155,7 @@ function entryProblems(
   return problems;
 }
 
-function removedProblems(root: string, entry: RemovedTest, today: string): Array<string> {
+function removedProblems(root: string, entry: RemovedTest, today: string): string[] {
   const where = `${registryFile}: removed ${entry.file ?? '?'} "${entry.name ?? '?'}"`;
   const missing = missingFields(entry, ['file', 'name', 'removed', 'reason', 'issue']);
   if (missing.length) {
@@ -163,7 +163,7 @@ function removedProblems(root: string, entry: RemovedTest, today: string): Array
       `${where}: add ${missing.join(', ')}. Each removed test needs file, name, removed, reason and issue. The reason says what was tried and why the cause was not found.`,
     ];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   if (!isDate(entry.removed)) {
     problems.push(`${where}: removed must be a real date such as 2026-11-30.`);
   } else if (entry.removed > today) {
@@ -186,7 +186,7 @@ function removedProblems(root: string, entry: RemovedTest, today: string): Array
 }
 
 /** The quarantine entries at the base commit. With no base, or no registry there, there are none. */
-export function baseTests(root: string, base: string | null): Array<FlakyTest> {
+export function baseTests(root: string, base: string | null): FlakyTest[] {
   if (!base) {
     return [];
   }
@@ -203,7 +203,7 @@ export function checkFlakyTests(
   root: string,
   today: string,
   base: ReadonlyArray<Partial<FlakyTest>> = [],
-): Array<string> {
+): string[] {
   const { tests: entries, removed } = registry(root);
   const problems = [
     ...entries.flatMap((entry) => entryProblems(root, entry, today, base, removed)),

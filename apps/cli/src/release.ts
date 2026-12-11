@@ -3,7 +3,7 @@ import { git } from '@/git';
 const releaseTag = /^v(\d+)\.(\d+)\.(\d+)$/u;
 
 /** The newest `vX.Y.Z` tag in `tags`, or null. */
-export function newestRelease(tags: Array<string>) {
+export function newestRelease(tags: string[]) {
   const versions = tags.flatMap((tag) => {
     const match = releaseTag.exec(tag.trim());
     if (!match) {

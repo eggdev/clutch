@@ -33,10 +33,10 @@ type Options = {
   days: number;
   now: Date;
   /** The checkout's issues, or nothing for another repository or a checkout without them. */
-  issues?: Array<LocalIssue>;
+  issues?: LocalIssue[];
   /** The checkout's `pr.branchPrefix` and `pr_size.exclude`, or the defaults for another repository. */
   branchPrefix?: string;
-  sizeExclude?: Array<string>;
+  sizeExclude?: string[];
   /** The login whose reactions grade the dry-run verdicts. See `verdictOwner`. */
   owner?: string | null;
   /** The Sprig promoter's verified branch. See docs/contributing/operations/sprig.md. */
@@ -53,7 +53,7 @@ function watchOf(
   flow: ReturnType<typeof flowMetrics>,
   revertPulls: number,
   redMinutes: number | null,
-  tighten: Array<{ number: number; title: string; url: string }> | null,
+  tighten: { number: number; title: string; url: string }[] | null,
 ) {
   const revertRate = flow.merged === 0 ? null : revertPulls / flow.merged;
   const noHumanShare = flow.noHumanAction.share;
@@ -108,7 +108,7 @@ export async function metricsReport(options: Options) {
     { repo, branchPrefix },
   );
 
-  let mainRed: { branch: string; requiredChecks: Array<string>; minutes: number } | null = null;
+  let mainRed: { branch: string; requiredChecks: string[]; minutes: number } | null = null;
   let revertCommits: number | null = null;
   let sprig: { landings: number; reverts: number; verifiedLagMinutes: number | null } | null = null;
   // A drill's revert commit is a rehearsal, so it is not counted as a revert on main.
@@ -209,7 +209,7 @@ const spread = (value: { p50: number | null; p90: number | null; count: number }
   `p50 ${show(value.p50, unit)}, p90 ${show(value.p90, unit)} (${value.count})`;
 
 /** The factory numbers, with Warp's definitions, as the first rows of the table. */
-function factoryRows(factory: FactoryMetrics): Array<[string, string]> {
+function factoryRows(factory: FactoryMetrics): [string, string][] {
   const { autonomy, cycleTimeHours: cycle, reverts } = factory;
   return [
     [
@@ -256,7 +256,7 @@ export function renderMetrics(report: MetricsReport) {
     .join(', ');
   const { drills: drillCount } = report.reverts;
   const drills = drillCount > 0 ? `; ${drillCount} drill${drillCount === 1 ? '' : 's'}` : '';
-  const rows: Array<[string, string]> = [
+  const rows: [string, string][] = [
     [
       'Window',
       `${report.since.slice(0, 10)} to ${report.until.slice(0, 10)} (${report.days} days)`,

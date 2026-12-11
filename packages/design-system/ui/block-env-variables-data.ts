@@ -71,7 +71,7 @@ const unescapeDouble = (text: string): string =>
 /** Parses dotenv text into entries with validation problems marked. */
 export const parseEnv = (text: string): ReadonlyArray<EnvEntry> => {
   const lines = text.replace(/^\uFEFF/u, '').split(/\r?\n/u);
-  const out: Array<EnvEntry> = [];
+  const out: EnvEntry[] = [];
   const seen = new Set<string>();
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i] ?? '';
@@ -227,7 +227,7 @@ export const envFingerprintAll = (
 };
 
 export const envPrintsOrder = (v: EnvVariable): ReadonlyArray<string> => {
-  const order: Array<string> = [];
+  const order: string[] = [];
   for (const e of ENVS) {
     const value = v.values[e.id];
     if (value !== undefined && !order.includes(value)) {

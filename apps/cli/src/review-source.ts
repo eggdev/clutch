@@ -23,7 +23,7 @@ export function safeRelative(value: string): void {
   }
 }
 
-export async function gitBytes(root: string, args: Array<string>): Promise<Buffer> {
+export async function gitBytes(root: string, args: string[]): Promise<Buffer> {
   const child = Bun.spawn([gitProgram, ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
   const [output, error, code] = await Promise.all([
     new Response(child.stdout).arrayBuffer(),
@@ -39,7 +39,7 @@ export async function gitBytes(root: string, args: Array<string>): Promise<Buffe
 export async function tree(
   root: string,
   commit: string,
-  prefixes: Array<string>,
+  prefixes: string[],
 ): Promise<Map<string, ReviewFile>> {
   const listing = await gitBytes(root, ['ls-tree', '-rz', commit, '--', ...prefixes]);
   const records = listing.toString().split('\0').filter(Boolean);

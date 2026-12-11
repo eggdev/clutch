@@ -98,13 +98,13 @@ const enforcerShaped = (reference: string) =>
 export type Claim = { file: string; line: number; problem: string };
 
 /** The claims in one page that name nothing, or name an enforcer that does not exist. */
-export function findClaims(file: string, content: string, enforcers: Enforcers): Array<Claim> {
+export function findClaims(file: string, content: string, enforcers: Enforcers): Claim[] {
   if (!checked(file)) {
     return [];
   }
-  const claims: Array<Claim> = [];
+  const claims: Claim[] = [];
   for (const unit of unitsOf(content)) {
-    const references: Array<string> = [];
+    const references: string[] = [];
     const masked = unit.text
       .replaceAll(/`([^`]+)`/gu, (_, code: string) => `\uE000${references.push(code) - 1}\uE000`)
       .replaceAll(/\[[^\]]*\]\(([^)\s]+)\)/gu, (_, target: string) => {
@@ -168,8 +168,8 @@ export function findPrincipleGaps(
   index: string,
   review: string,
   enforcers: Enforcers,
-): Array<string> {
-  const problems: Array<string> = [];
+): string[] {
+  const problems: string[] = [];
   const rows = new Set<string>();
   let heldBy = -1;
   for (const [number, line] of index.split('\n').entries()) {
@@ -217,12 +217,12 @@ export function findPrincipleGaps(
   return problems;
 }
 
-async function checkPrinciples(root: string, enforcers: Enforcers): Promise<Array<string>> {
+async function checkPrinciples(root: string, enforcers: Enforcers): Promise<string[]> {
   const index = await readText(path.join(root, principlesIndex));
   if (!index) {
     return [];
   }
-  const pages: Array<string> = [];
+  const pages: string[] = [];
   for await (const file of new Bun.Glob('*.md').scan({ cwd: path.join(root, 'docs/principles') })) {
     if (file !== 'index.md') {
       pages.push(file);
@@ -236,9 +236,9 @@ async function checkPrinciples(root: string, enforcers: Enforcers): Promise<Arra
   );
 }
 
-export async function checkDocsClaims(root: string): Promise<Array<string>> {
+export async function checkDocsClaims(root: string): Promise<string[]> {
   const enforcers = await enforcersOf(root);
-  const problems: Array<string> = await checkPrinciples(root, enforcers);
+  const problems: string[] = await checkPrinciples(root, enforcers);
   for (const file of await listDocs(root)) {
     for (const claim of findClaims(file, await readDoc(root, file), enforcers)) {
       problems.push(`${claim.file}:${claim.line}: ${claim.problem}`);

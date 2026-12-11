@@ -44,7 +44,7 @@ export type ReleaseOptions = {
 };
 
 /** Runs a command with the current environment. Bun's own default is the environment at start. */
-async function run(command: Array<string>, cwd: string) {
+async function run(command: string[], cwd: string) {
   const child = Bun.spawn(command, { cwd, env: process.env, stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(child.stdout).text(),
@@ -54,7 +54,7 @@ async function run(command: Array<string>, cwd: string) {
   return { ok: code === 0, out, err };
 }
 
-async function must(command: Array<string>, cwd: string) {
+async function must(command: string[], cwd: string) {
   const result = await run(command, cwd);
   if (!result.ok) {
     throw new Error(`${command.join(' ')} failed: ${result.err || result.out}`);
@@ -68,7 +68,7 @@ async function must(command: Array<string>, cwd: string) {
  * run every test and journey again. GitHub pushes use the `gh` login as their
  * credential. A Sprig landing (tools/github/land.ts) pushes with it too.
  */
-export const ghGit = (...args: Array<string>) => [
+export const ghGit = (...args: string[]) => [
   'git',
   '-c',
   'core.hooksPath=/dev/null',

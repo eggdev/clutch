@@ -32,7 +32,7 @@ export type State = {
  */
 export type Bisect = {
   red: string;
-  jobs: Array<string>;
+  jobs: string[];
   good: string;
   bad: string;
   probe?: string;

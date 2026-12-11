@@ -86,8 +86,11 @@ export default defineConfig({
     // Function declarations read as the module's API and hoist. Arrow
     // functions stay fine for callbacks and short helpers.
     'func-style': ['error', 'declaration', { allowArrowFunctions: true }],
-    // `Array<T>` reads the same way as every other generic type.
-    'typescript/array-type': ['error', { default: 'generic' }],
+    // `T[]` avoids naming the `Array` global (which Effect's `Array` module uses).
+    // `ReadonlyArray<T>` keeps readonly arrays explicit without colliding.
+    'typescript/array-type': ['error', { default: 'array', readonly: 'generic' }],
+    // Nested ternaries force readers to pair distant `?` and `:` tokens.
+    'no-nested-ternary': 'error',
     // One way to name a shape. `type` covers unions and mapped types too.
     'typescript/consistent-type-definitions': ['error', 'type'],
     // Named exports keep one name for a thing across the codebase. Config

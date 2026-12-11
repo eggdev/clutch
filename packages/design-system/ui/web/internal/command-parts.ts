@@ -158,12 +158,12 @@ export function commandPart<M>(
         }
       }
     };
-    const renderNodes = (nodes: ReadonlyArray<WebNode<M>>): Array<View.Content<M>> => {
+    const renderNodes = (nodes: ReadonlyArray<WebNode<M>>): View.Content<M>[] => {
       if (layout === undefined) {
         return [];
       }
       let afterShown = false;
-      const out: Array<View.Content<M>> = [];
+      const out: View.Content<M>[] = [];
       for (const node of layout.rendered(nodes)) {
         if (node.kind === 'group') {
           out.push(renderGroup(node, dialog && afterShown, renderNodes(node.nodes)));

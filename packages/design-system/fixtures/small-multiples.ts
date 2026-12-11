@@ -92,7 +92,7 @@ const SPECS: ReadonlyArray<ClinicSpec> = [
 function buildClinic(spec: ClinicSpec): SmallMultiplesSeries {
   const rand = rng(spec.seed * 977);
   const first = Math.round(spec.latest / (1 + spec.growth / 100));
-  const raw: Array<number> = [];
+  const raw: number[] = [];
   for (let k = 1; k < WEEKS - 1; k++) {
     const t = k / (WEEKS - 1);
     const trend = spec.growth >= 0 ? t : 1 - t * 0.35;

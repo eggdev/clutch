@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { nativeMachine, renderNativeMachine } from '@/doctor/native-machine';
 
-const folders: Array<string> = [];
+const folders: string[] = [];
 
 afterEach(async () => {
   await Promise.all(folders.splice(0).map((folder) => rm(folder, { recursive: true })));

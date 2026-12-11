@@ -22,10 +22,10 @@ const at = (letter: string) => letter.repeat(40);
  */
 function harness() {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'local-ci-review-scheduling-'));
-  const world = { pulls: [] as Array<{ number: number; sha: string; bottom?: boolean }> };
-  const runs: Array<Run> = [];
-  const statuses: Array<{ sha: string; state: string; context: string; description: string }> = [];
-  const waiters: Array<{ ready: () => boolean; resolve: () => void }> = [];
+  const world = { pulls: [] as { number: number; sha: string; bottom?: boolean }[] };
+  const runs: Run[] = [];
+  const statuses: { sha: string; state: string; context: string; description: string }[] = [];
+  const waiters: { ready: () => boolean; resolve: () => void }[] = [];
   const wake = () => {
     for (const waiter of waiters.filter((each) => each.ready())) {
       waiter.resolve();

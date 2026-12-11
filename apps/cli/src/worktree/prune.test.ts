@@ -50,8 +50,8 @@ async function fixture() {
     await push(name);
     pr(name, state, head);
   };
-  const log: Array<string> = [];
-  const stopped: Array<string> = [];
+  const log: string[] = [];
+  const stopped: string[] = [];
   const prune = (options: { dryRun?: boolean; cwd?: string } = {}) =>
     pruneWorktrees(
       { base: 'main', cwd: options.cwd ?? repo.root, dryRun: options.dryRun ?? false },

@@ -234,7 +234,7 @@ const reading = (h: H, model: WizardModel) =>
 
 const answerText = (h: H, model: WizardModel, v: View) => {
   const st = blockAiSetupWizardSteps(h.reads.theme);
-  const body: Array<Ui.Content<typeof Message.Type, never> | string> = [];
+  const body: (Ui.Content<typeof Message.Type, never> | string)[] = [];
   for (const [i, p] of v.shown.entries()) {
     if ('t' in p) {
       body.push(p.t);

@@ -34,7 +34,7 @@ export function ratingProps<M>(o: RatingOptions<M>) {
     onEmit: { Changed: ({ value }: { value: number }) => o.onChange?.(value) },
   };
 }
-export const starIcon = (filled: boolean): Array<IconShape> => [
+export const starIcon = (filled: boolean): IconShape[] => [
   [
     'path',
     {

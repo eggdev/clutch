@@ -55,7 +55,7 @@ function display(base: string, file: string) {
 }
 
 /** Prints each problem, then the count, and returns the exit code 1. */
-function report(problems: Array<{ file: string; key: string; reason: string }>) {
+function report(problems: { file: string; key: string; reason: string }[]) {
   for (const problem of problems) {
     console.error(`${problem.file}: ${problem.key ? `${problem.key}: ` : ''}${problem.reason}`);
   }
@@ -123,7 +123,7 @@ async function runCheck(cwd: string, flag: string | undefined, json: boolean) {
 }
 
 /** `clutch factory --check` and `clutch factory --write-schemas DIR`. */
-export async function factoryCommand(args: Array<string>, cwd: string) {
+export async function factoryCommand(args: string[], cwd: string) {
   const { values } = parseArgs({
     args,
     options: {

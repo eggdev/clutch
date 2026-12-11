@@ -39,7 +39,7 @@ async function countLines(file: string) {
 }
 
 /** The files that Git ignores, such as build output. None when `root` is not a repository. */
-export function ignoredByGit(root: string, files: Array<string>): Set<string> {
+export function ignoredByGit(root: string, files: string[]): Set<string> {
   const run = Bun.spawnSync(['git', 'check-ignore', '--stdin'], {
     cwd: root,
     stdin: new TextEncoder().encode(files.join('\n')),
@@ -56,7 +56,7 @@ function sizeProblems(
   lines: number,
   limit: number,
   entry: { lines: number; reason: string } | undefined,
-): Array<Finding> {
+): Finding[] {
   if (!entry) {
     return lines > limit
       ? [
@@ -69,7 +69,7 @@ function sizeProblems(
         ]
       : [];
   }
-  const problems: Array<Finding> = [];
+  const problems: Finding[] = [];
   if (!entry.reason?.trim()) {
     problems.push({
       id: `${check}/budget-without-reason`,
@@ -97,7 +97,7 @@ function sizeProblems(
 }
 
 /** The findings, in the order of their text form. */
-function sorted(findings: Array<Finding>) {
+function sorted(findings: Finding[]) {
   const text = new Map(findings.map((finding) => [finding, formatFinding(finding)]));
   return findings.toSorted((a, b) => {
     const [left, right] = [text.get(a) ?? '', text.get(b) ?? ''];
@@ -105,9 +105,9 @@ function sorted(findings: Array<Finding>) {
   });
 }
 
-export async function checkFileSize(root: string): Promise<Array<Finding>> {
-  const errors: Array<Finding> = [];
-  const agents: Array<string> = [];
+export async function checkFileSize(root: string): Promise<Finding[]> {
+  const errors: Finding[] = [];
+  const agents: string[] = [];
   for await (const file of new Bun.Glob(agentsFiles.pattern).scan({
     cwd: root,
     dot: true,
@@ -150,7 +150,7 @@ export async function checkFileSize(root: string): Promise<Array<Finding>> {
   }
   const { limit, files }: Budgets = await Bun.file(budgetsFile).json();
   const seen = new Set<string>();
-  const scanned: Array<string> = [];
+  const scanned: string[] = [];
   for await (const file of new Bun.Glob(sources).scan({ cwd: root })) {
     if (!file.split('/').includes('node_modules')) {
       scanned.push(file);

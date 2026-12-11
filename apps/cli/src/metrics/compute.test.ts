@@ -17,7 +17,7 @@ const run = (name: string, conclusion: string, completedAt: string): CheckRun =>
   conclusion,
   completedAt: `2026-10-01T${completedAt}:00Z`,
 });
-const commit = (sha: string, ...checks: Array<CheckRun>): MainCommit => ({
+const commit = (sha: string, ...checks: CheckRun[]): MainCommit => ({
   sha,
   message: '',
   checks,

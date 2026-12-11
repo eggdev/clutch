@@ -7,12 +7,12 @@ import type { Rule, WorkflowMatch } from '@/doctor/registry';
 import { checkFactoryTree, factoryTreeRoot } from '@/factory/check';
 
 type Outcome = 'pass' | 'fail' | 'unknown';
-export type RuleResult = { outcome: Outcome; evidence: Array<string> };
+export type RuleResult = { outcome: Outcome; evidence: string[] };
 
 /** What every rule reads: the tracked files, listed once, and their text. */
 export type Context = {
   root: string;
-  files: Array<string>;
+  files: string[];
   remote: boolean;
   /** Evaluates a `remote:` rule against GitHub. Only `--remote` provides it. */
   probe?: (name: string) => Promise<RuleResult>;
@@ -26,7 +26,7 @@ async function readTracked(root: string, tracked: Set<string>, file: string) {
 }
 
 /** A context for `root`. `files` is the output of `git ls-files`. Each file is read at most once. */
-export function context(root: string, files: Array<string>, remote = false): Context {
+export function context(root: string, files: string[], remote = false): Context {
   const tracked = new Set(files);
   const cache = new Map<string, Promise<string | undefined>>();
   const read = (file: string) => {
@@ -40,10 +40,10 @@ export function context(root: string, files: Array<string>, remote = false): Con
   return { root, files, remote, read };
 }
 
-const pass = (evidence: Array<string>): RuleResult => ({ outcome: 'pass', evidence });
+const pass = (evidence: string[]): RuleResult => ({ outcome: 'pass', evidence });
 const fail: RuleResult = { outcome: 'fail', evidence: [] };
 
-function matching(files: Array<string>, glob: string, exclude: Array<string> = []) {
+function matching(files: string[], glob: string, exclude: string[] = []) {
   const include = new Bun.Glob(glob);
   const skip = exclude.map((pattern) => new Bun.Glob(pattern));
   return files.filter(
@@ -64,7 +64,7 @@ async function json(ctx: Context, file: string): Promise<Record<string, unknown>
 }
 
 /** The values under `key` anywhere in `value`, such as every `uses:` in a workflow. */
-function collect(value: unknown, key: string, found: Array<unknown> = []): Array<unknown> {
+function collect(value: unknown, key: string, found: unknown[] = []): unknown[] {
   if (Array.isArray(value)) {
     for (const item of value) {
       collect(item, key, found);
@@ -80,7 +80,7 @@ function collect(value: unknown, key: string, found: Array<unknown> = []): Array
   return found;
 }
 
-function events(on: unknown): Array<string> {
+function events(on: unknown): string[] {
   if (typeof on === 'string') {
     return [on];
   }
@@ -181,7 +181,7 @@ async function factoryRule(rule: { factory: 'agents' | 'check' }, ctx: Context) 
 }
 
 /** Combines child results. An unknown child counts only when every child is unknown. */
-function combine(kind: 'any' | 'all', results: Array<RuleResult>): RuleResult {
+function combine(kind: 'any' | 'all', results: RuleResult[]): RuleResult {
   const evidence = results.flatMap((result) => result.evidence);
   const known = results.filter((result) => result.outcome !== 'unknown');
   if (known.length === 0) {
@@ -200,7 +200,7 @@ type Evaluator = (rule: never, ctx: Context) => Promise<RuleResult>;
 
 /** One evaluator per rule kind. `any` and `all` are in `evaluate`. */
 const evaluators = {
-  file: (rule: { file: string; min?: number; exclude?: Array<string> }, ctx: Context) => {
+  file: (rule: { file: string; min?: number; exclude?: string[] }, ctx: Context) => {
     const found = matching(ctx.files, rule.file, rule.exclude);
     return Promise.resolve(found.length >= (rule.min ?? 1) ? pass(found) : fail);
   },
@@ -232,7 +232,7 @@ const evaluators = {
     return found.length > 0 ? pass(found) : fail;
   },
   yaml: async (
-    rule: { yaml: { file: string; path: string; in?: Array<string | number | boolean> } },
+    rule: { yaml: { file: string; path: string; in?: (string | number | boolean)[] } },
     ctx: Context,
   ) => {
     const { file, path: dotted, in: allowed } = rule.yaml;

@@ -171,8 +171,8 @@ export const lanesFor = (
 ): Map<string, { readonly lane: number; readonly lanes: number }> => {
   const sorted = visits.toSorted((a, b) => a.start - b.start || a.end - b.end);
   const out = new Map<string, { lane: number; lanes: number }>();
-  let cluster: Array<{ lane: number; lanes: number }> = [];
-  let laneEnds: Array<number> = [];
+  let cluster: { lane: number; lanes: number }[] = [];
+  let laneEnds: number[] = [];
   let clusterEnd = -1;
   const close = () => {
     for (const member of cluster) {
@@ -201,7 +201,7 @@ export const lanesFor = (
 
 /** Lays out multi-day all-day bars onto non-overlapping rows within `[first, last]`. */
 export const allDayLayout = (allDay: ReadonlyArray<AllDay>, first: number, last: number) => {
-  const rows: Array<number> = [];
+  const rows: number[] = [];
   return allDay
     .filter((a) => a.to >= first && a.from <= last)
     .map((a) => {

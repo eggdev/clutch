@@ -15,10 +15,10 @@ function setChanges(
   noun: 'state' | 'event' | 'effect',
   before: ReadonlyArray<string>,
   after: ReadonlyArray<string>,
-): Array<ManifestChange> {
+): ManifestChange[] {
   const old = new Set(before);
   const next = new Set(after);
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   for (const item of before) {
     if (!next.has(item)) {
       changes.push(
@@ -42,11 +42,11 @@ function setChanges(
   return changes;
 }
 
-function terminalChanges(before: ManifestWorkflow, after: ManifestWorkflow): Array<ManifestChange> {
+function terminalChanges(before: ManifestWorkflow, after: ManifestWorkflow): ManifestChange[] {
   const keptStates = new Set(before.states.filter((state) => after.states.includes(state)));
   const oldTerminal = new Set(before.terminal);
   const nextTerminal = new Set(after.terminal);
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   for (const state of keptStates) {
     if (!oldTerminal.has(state) && nextTerminal.has(state)) {
       changes.push(
@@ -71,13 +71,10 @@ function edgeKey(edge: ManifestWorkflowTransition): string {
   return `${edge.from}.${edge.event}`;
 }
 
-function transitionChanges(
-  before: ManifestWorkflow,
-  after: ManifestWorkflow,
-): Array<ManifestChange> {
+function transitionChanges(before: ManifestWorkflow, after: ManifestWorkflow): ManifestChange[] {
   const oldEdges = new Map(before.transitions.map((edge) => [edgeKey(edge), edge]));
   const nextEdges = new Map(after.transitions.map((edge) => [edgeKey(edge), edge]));
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   for (const [key, oldEdge] of oldEdges) {
     const nextEdge = nextEdges.get(key);
     if (!nextEdge) {
@@ -116,8 +113,8 @@ function transitionChanges(
   return changes;
 }
 
-function keptWorkflow(before: ManifestWorkflow, after: ManifestWorkflow): Array<ManifestChange> {
-  const changes: Array<ManifestChange> = [];
+function keptWorkflow(before: ManifestWorkflow, after: ManifestWorkflow): ManifestChange[] {
+  const changes: ManifestChange[] = [];
   if (before.initial !== after.initial) {
     changes.push(
       twoWay(
@@ -140,7 +137,7 @@ function keptWorkflow(before: ManifestWorkflow, after: ManifestWorkflow): Array<
 export function workflowChanges(
   before: ReadonlyArray<ManifestWorkflow>,
   after: ReadonlyArray<ManifestWorkflow>,
-): Array<ManifestChange> {
+): ManifestChange[] {
   const workflows = split(before, after);
   return [
     ...workflows.removed.map(({ name }) =>

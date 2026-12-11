@@ -9,7 +9,7 @@ import { observedTargets, validateTargets } from '@tools/validate';
 
 let root = '';
 
-function git(...args: Array<string>) {
+function git(...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   if (run.exitCode !== 0) {
     throw new Error(run.stderr.toString());
@@ -112,10 +112,10 @@ test('a hand_test line in the body of an issue does not count', async () => {
   expect(errors[0]).toContain('hand_test');
 });
 
-const quote = (list: Array<string>) => list.map((target) => `'${target}'`).join(', ');
+const quote = (list: string[]) => list.map((target) => `'${target}'`).join(', ');
 
 /** Writes the lists. Each target runs `bun tools/<script>.ts`, by default its own name. */
-async function lists(checks: Array<string>, observed: Array<string>, scripts = {}) {
+async function lists(checks: string[], observed: string[], scripts = {}) {
   const command = (target: string) => ({
     options: { command: `bun tools/${(scripts as Record<string, string>)[target] ?? target}.ts` },
   });

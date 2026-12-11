@@ -3,11 +3,11 @@ import type { Issue } from '@/issues/parse';
 
 export const trackerFile = '.clutch/TRACKER.md';
 
-function row(cells: Array<string | number>) {
+function row(cells: (string | number)[]) {
   return `| ${cells.join(' | ')} |`;
 }
 
-function table(header: Array<string>, rows: Array<Array<string | number>>) {
+function table(header: string[], rows: (string | number)[][]) {
   return [row(header), row(header.map(() => '---')), ...rows.map(row)].join('\n');
 }
 
@@ -17,7 +17,7 @@ function cell(text: string) {
 }
 
 /** The number of issues in each status, then the total. */
-function counts(list: Array<Issue>) {
+function counts(list: Issue[]) {
   return [
     ...statuses.map((status) => list.filter((issue) => issue.status === status).length),
     list.length,
@@ -28,7 +28,7 @@ function counts(list: Array<Issue>) {
  * The tracker as Markdown: a count of issues by phase and status, then one
  * table per phase. It is not formatted. `clutch issues --write` runs oxfmt on it.
  */
-export function renderTracker(issues: Array<Issue>) {
+export function renderTracker(issues: Issue[]) {
   const used = phases.filter((phase) => issues.some((issue) => issue.phase === phase));
   const sections = used.map((phase) => {
     const rows = issues

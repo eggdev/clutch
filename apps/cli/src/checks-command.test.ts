@@ -5,7 +5,7 @@ import { gitRepo } from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 
-async function clutchChecks(root: string, ...args: Array<string>) {
+async function clutchChecks(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'checks', ...args], {
     cwd: root,
     stdout: 'pipe',

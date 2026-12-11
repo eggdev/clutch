@@ -30,7 +30,7 @@ import { Clock, Search, Sparkles, X } from 'lucide';
 
 type H = ThemedH<typeof Message.Type>;
 type View = ReturnType<typeof searchView>;
-type Body = Array<Ui.Content<typeof Message.Type, never> | string>;
+type Body = (Ui.Content<typeof Message.Type, never> | string)[];
 
 const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.view, ...s.text });
 

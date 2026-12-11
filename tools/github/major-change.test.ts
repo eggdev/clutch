@@ -5,7 +5,7 @@ import { fake } from '@tools/github/fake-run';
 import { majorChange } from '@tools/github/major-change';
 
 /** Whether pull request 7, with the title `headline` and the changed files `changed`, is a major change. */
-const majorOf = (headline: string, ...changed: Array<ChangedFile>) =>
+const majorOf = (headline: string, ...changed: ChangedFile[]) =>
   majorChange(
     fake([['gh api repos/eggdev/clutch/pulls/7 --jq .title', { out: `${headline}\n` }]]).run,
     'eggdev/clutch',

@@ -42,7 +42,7 @@ const runs = <M>(
   o: RenderOptions<M>,
   base: string,
 ) => {
-  const out: Array<View.Input<M>> = [];
+  const out: View.Input<M>[] = [];
   let used = 0;
   let textSoFar = '';
   const flush = () => {
@@ -88,7 +88,7 @@ const orderedList = <M>(
   key: string,
 ) => {
   let used = 0;
-  const items: Array<View.Input<M>> = [];
+  const items: View.Input<M>[] = [];
   for (const [ii, item] of block.items.entries()) {
     const units = runUnits(item);
     const shown = Math.max(0, Math.min(units, n - used));
@@ -152,7 +152,7 @@ export const renderBlocks = <M>(
   o: RenderOptions<M>,
 ) => {
   let before = 0;
-  const out: Array<View.Input<M>> = [];
+  const out: View.Input<M>[] = [];
   const total = totalUnits(blocks);
   for (const [bi, block] of blocks.entries()) {
     const size = blockUnits(block);

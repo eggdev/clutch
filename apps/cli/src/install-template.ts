@@ -18,9 +18,9 @@ type FileAction = { path: string; action: 'added' | 'replaced' | 'merged' };
 
 /** A file that the project already has with other content. A person keeps, takes or merges it. */
 type InstallDecision = { path: string; rule: 'managed' | 'seed' };
-export type InstallAnswers = { keep: Array<string>; take: Array<string>; merge: Array<string> };
+export type InstallAnswers = { keep: string[]; take: string[]; merge: string[] };
 
-type Merged = { content: string; conflicts: Array<Conflict> };
+type Merged = { content: string; conflicts: Conflict[] };
 
 /** Objects merge key by key, and lists keep the items of both. The template wins a clash. */
 function mergeJson(project: string, template: string, keep?: (path: string) => boolean): Merged {
@@ -69,7 +69,7 @@ const registryPath = 'docs/contributing/architecture/primitives.yaml';
  * file under any of its `code` roots. The template registers parts that stay
  * in the template, such as this installer.
  */
-async function pruneRegistry(root: string, files: Array<string>) {
+async function pruneRegistry(root: string, files: string[]) {
   const file = path.join(root, registryPath);
   const doc = parseDocument(await readFile(file, 'utf-8'));
   const primitives = doc.get('primitives');
@@ -132,10 +132,10 @@ function withMarkers(mine: Buffer, theirs: Buffer) {
 
 type Planned = {
   writes: Map<string, ReviewFile>;
-  merges: Array<string>;
+  merges: string[];
   marked: Map<string, string>;
-  files: Array<FileAction>;
-  decisions: Array<InstallDecision>;
+  files: FileAction[];
+  decisions: InstallDecision[];
   asked: Set<string>;
 };
 
@@ -235,7 +235,7 @@ export async function installTemplate(options: {
   for (const [name, content] of planned.marked) {
     await writeFile(path.join(root, name), content);
   }
-  const conflicts: Array<Conflict & { file: string }> = [];
+  const conflicts: (Conflict & { file: string })[] = [];
   for (const name of planned.merges) {
     const merge = mergers[path.basename(name)];
     const incoming = source.merge.get(name);

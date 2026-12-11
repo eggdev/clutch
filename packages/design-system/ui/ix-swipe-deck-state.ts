@@ -58,8 +58,7 @@ export function ixSwipeDeckScene(props: IxSwipeDeckProps, model: IxSwipeDeckMode
   if (progress >= 0.08) {
     intentDir = model.dragX > 0 ? 1 : -1;
   }
-  const visible: Array<{ readonly at: number; readonly depth: number; readonly active: boolean }> =
-    [];
+  const visible: { readonly at: number; readonly depth: number; readonly active: boolean }[] = [];
   for (let i = index; i < Math.min(total, index + peek); i += 1) {
     visible.push({ at: i, depth: i - index, active: i === index });
   }

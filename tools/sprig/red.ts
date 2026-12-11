@@ -27,14 +27,14 @@ export type RedView = {
   /** The verified commit: the last commit known green. */
   good: string;
   /** The first-parent commits after `good`, oldest first. */
-  commits: Array<Judged>;
+  commits: Judged[];
   /** The first red commit that no Sprig revert answers yet. */
   red: Judged;
 };
 
 const rerunKey = (sha: string, job: string) => `${sha} ${job}`;
 
-async function requestTest(context: Context, sha: string, jobs: Array<string>) {
+async function requestTest(context: Context, sha: string, jobs: string[]) {
   const result = await context.localCi(sha, jobs);
   if (!result.ok) {
     throw new Error(
@@ -77,7 +77,7 @@ export async function halt(context: Context, state: State, view: RedView, why: s
  * Narrows `bisect` with the statuses that `commits` carry. Returns the
  * culprit, or null while it waits for local CI.
  */
-async function narrow(context: Context, bisect: Bisect, window: Array<Judged>) {
+async function narrow(context: Context, bisect: Bisect, window: Judged[]) {
   for (;;) {
     const goodAt = window.findIndex((commit) => commit.sha === bisect.good);
     const badAt = window.findIndex((commit) => commit.sha === bisect.bad);
@@ -166,7 +166,7 @@ async function revertCulprit(
   context: Context,
   state: State,
   view: RedView,
-  change: { culprit: Judged; jobs: Array<string> },
+  change: { culprit: Judged; jobs: string[] },
 ) {
   const { culprit, jobs } = change;
   const what = `${short(culprit.sha)} (${culprit.subject})`;

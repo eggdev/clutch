@@ -38,9 +38,9 @@ async function savedFile(root: string, issue: string) {
   return path.join(common, 'clutch-stages', `${issue}.json`);
 }
 
-async function readSaved(file: string): Promise<Array<Saved>> {
+async function readSaved(file: string): Promise<Saved[]> {
   try {
-    return JSON.parse(await readFile(file, 'utf-8')) as Array<Saved>;
+    return JSON.parse(await readFile(file, 'utf-8')) as Saved[];
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return [];
@@ -55,7 +55,7 @@ export type MarkResult =
       status: 'posted';
       role: Stage;
       head: string;
-      comments: Array<{ role: Stage; head: string; url: string; edited: boolean }>;
+      comments: { role: Stage; head: string; url: string; edited: boolean }[];
     };
 
 /**

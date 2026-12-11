@@ -119,7 +119,7 @@ const CITIES: ReadonlyArray<City> = [
   { name: 'Lagos', lon: 3.4, lat: 6.5, offset: 1, region: 'mea', total: 1045, count: 12 },
 ];
 
-const split = (total: number, n: number, rand: () => number): Array<number> => {
+const split = (total: number, n: number, rand: () => number): number[] => {
   const weights = Array.from({ length: n }, () => 0.45 + rand() * 1.1);
   const sum = weights.reduce((a, b) => a + b, 0);
   const spare = total - 20 * n;
@@ -132,7 +132,7 @@ const split = (total: number, n: number, rand: () => number): Array<number> => {
 };
 
 const times = (n: number, from: number, to: number, rand: () => number) => {
-  const list: Array<number> = [];
+  const list: number[] = [];
   for (let k = 0; k < n; k++) {
     const hump = rand() < 0.5 ? 0.3 : 0.72;
     const u = Math.min(0.999, Math.max(0, hump + (rand() + rand() - 1) * 0.28));
@@ -144,7 +144,7 @@ const times = (n: number, from: number, to: number, rand: () => number) => {
 const span = (from: number, to: number) => [Math.max(0, from), Math.min(NOW, to)] as const;
 
 const PAYMENTS: ReadonlyArray<Payment> = (() => {
-  const out: Array<Payment> = [];
+  const out: Payment[] = [];
   for (const [ci, city] of CITIES.entries()) {
     const rand = rng(1000 + ci * 37);
     const open = 7 * 60 - city.offset * 60;

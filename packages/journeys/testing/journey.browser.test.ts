@@ -196,7 +196,7 @@ test('email verification repeats cleanly and rejects foreign inbox links before 
   const { default: path } = await import('node:path');
   const { email, field, inboxCode, inboxLink } = await import('@repo/journeys/testing/steps');
   const folder = mkdtempSync(path.join(tmpdir(), 'journey-inbox-'));
-  const addresses: Array<string> = [];
+  const addresses: string[] = [];
   let foreignLink = false;
   const app = Bun.serve({
     port: 0,

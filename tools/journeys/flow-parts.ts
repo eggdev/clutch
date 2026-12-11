@@ -112,8 +112,8 @@ export function flowOf(source: string): Flow {
     );
   }
   const { env, ...config } = header;
-  const parts: Array<FlowPart> = [];
-  let stretch: { first: number; commands: Array<unknown> } | null = null;
+  const parts: FlowPart[] = [];
+  let stretch: { first: number; commands: unknown[] } | null = null;
   for (const [index, command] of commands.entries()) {
     const step = index + 1;
     const name = localStepOf(command);

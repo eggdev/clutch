@@ -84,7 +84,7 @@ export const scrollAreaMount = Mount.make(
       let current = first;
       let hovering = false;
       let scrolling: ScrollVisibility = 'hidden';
-      const bars: Array<Bar> = [];
+      const bars: Bar[] = [];
 
       const apply = (bar: Bar) => {
         const { present, state } = barPresence({

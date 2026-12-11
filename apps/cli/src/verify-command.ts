@@ -7,7 +7,7 @@ import { postShots } from '@/verify/post';
 
 export type VerifyDeps = { gh?: Gh };
 
-async function run(args: Array<string>, cwd: string, deps: VerifyDeps) {
+async function run(args: string[], cwd: string, deps: VerifyDeps) {
   const [sub, ...rest] = args;
   if (sub !== 'post') {
     throw new Error('Usage: clutch verify post --pr <number> <png>...');
@@ -68,10 +68,6 @@ async function run(args: Array<string>, cwd: string, deps: VerifyDeps) {
  * run to the `verify-shots` branch and posts or edits the PR's one verify
  * comment. It exits 0 when the comment is up, and 1 on any failure.
  */
-export function verifyCommand(
-  args: Array<string>,
-  cwd: string,
-  deps: VerifyDeps = {},
-): Promise<number> {
+export function verifyCommand(args: string[], cwd: string, deps: VerifyDeps = {}): Promise<number> {
   return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

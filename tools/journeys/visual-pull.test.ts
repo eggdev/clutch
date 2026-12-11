@@ -64,7 +64,7 @@ test('pull extracts local CI artifacts for the PR head', async () => {
     'logs/acme__shop/abc1234/journeys-artifacts/visual-screenshots.zip',
     'zip fixture',
   );
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const run: Run = async (command) => {
     calls.push(command.slice(0, 3).join(' '));
     if (command[1] === 'pr') {
@@ -76,7 +76,7 @@ test('pull extracts local CI artifacts for the PR head', async () => {
     await put(command.at(-1) ?? '', baseline, 'ci pixels');
     return { ok: true, out: '', err: '' };
   };
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   try {
     expect(await pull(run, root, '7', (line) => lines.push(line), state)).toBe(0);
     expect(calls).toEqual([
@@ -102,7 +102,7 @@ const noArtifact: Run = (command) =>
 
 test('pull says so when the run has no screenshot artifact', async () => {
   const run = noArtifact;
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   expect(
     await pull(run, '/nowhere', '7', (line) => lines.push(line), '/nonexistent-local-ci'),
   ).toBe(1);

@@ -15,7 +15,7 @@ export type Issue = {
   title: string;
   phase: Phase;
   status: Status;
-  dependsOn: Array<string>;
+  dependsOn: string[];
   pr: string;
   owner: string;
   /** The path of the issue file, relative to the repository root. */
@@ -81,15 +81,12 @@ function readFrontmatter(text: string): Record<string, unknown> | string {
 }
 
 /** Reads one issue file. `file` is its path from the repository root. */
-export function parseIssue(
-  file: string,
-  text: string,
-): { issue?: Issue; errors: Array<IssueError> } {
+export function parseIssue(file: string, text: string): { issue?: Issue; errors: IssueError[] } {
   const data = readFrontmatter(text);
   if (typeof data === 'string') {
     return { errors: [{ file, message: data }] };
   }
-  const errors: Array<IssueError> = [];
+  const errors: IssueError[] = [];
   for (const field of Object.keys(data)) {
     if (field === 'goal') {
       if (typeof data[field] !== 'string' || !data[field].trim()) {
@@ -120,7 +117,7 @@ export function parseIssue(
     title: (data['title'] as string).trim(),
     phase: data['phase'] as Phase,
     status: data['status'] as Status,
-    dependsOn: data['depends_on'] as Array<string>,
+    dependsOn: data['depends_on'] as string[],
     pr: data['pr'] as string,
     owner: data['owner'] as string,
     file,
@@ -129,9 +126,9 @@ export function parseIssue(
 }
 
 /** Finds dependencies on missing issues, and dependency cycles. */
-export function checkGraph(issues: Array<Issue>): Array<IssueError> {
+export function checkGraph(issues: Issue[]): IssueError[] {
   const byId = new Map(issues.map((issue) => [issue.id, issue]));
-  const errors: Array<IssueError> = [];
+  const errors: IssueError[] = [];
   for (const issue of issues) {
     for (const dep of issue.dependsOn) {
       if (!byId.has(dep)) {
@@ -140,7 +137,7 @@ export function checkGraph(issues: Array<Issue>): Array<IssueError> {
     }
   }
   const state = new Map<string, 'visiting' | 'done'>();
-  const visit = (id: string, trail: Array<string>) => {
+  const visit = (id: string, trail: string[]) => {
     if (state.get(id) === 'done' || !byId.has(id)) {
       return;
     }
@@ -183,8 +180,8 @@ export async function readIssues(root: string) {
   const dir = path.join(root, issuesDir);
   const entries = await namesIn(dir);
   const names = entries.filter((name) => name.endsWith('.md')).toSorted();
-  const issues: Array<Issue> = [];
-  const errors: Array<IssueError> = [];
+  const issues: Issue[] = [];
+  const errors: IssueError[] = [];
   const seen = new Map<string, string>();
   for (const name of names) {
     const file = `${issuesDir}/${name}`;

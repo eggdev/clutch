@@ -39,9 +39,9 @@ type Light = {
         headRefOid: string;
         headRefName: string;
         commits: {
-          nodes: Array<{
-            commit: { statusCheckRollup: { contexts: { nodes: Array<Rollup> } } | null };
-          }>;
+          nodes: {
+            commit: { statusCheckRollup: { contexts: { nodes: Rollup[] } } | null };
+          }[];
         };
       };
     };

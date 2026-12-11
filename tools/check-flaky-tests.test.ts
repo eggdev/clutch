@@ -24,7 +24,7 @@ const issue = (status: string) =>
   `---\nid: CL-128\ntitle: 'Fix the thing'\nphase: P4\nstatus: ${status}\ndepends_on: []\npr: ''\nowner: agent\n---\n\n# CL-128\n`;
 
 /** A repository with one test file, one issue and a registry of `entries`. */
-function repo(entries: Array<FlakyTest>, status = 'todo', removed: Array<RemovedTest> = []) {
+function repo(entries: FlakyTest[], status = 'todo', removed: RemovedTest[] = []) {
   return {
     'tools/thing.test.ts': `test('${name}', () => {});\ntest('another thing', () => {});\n`,
     '.clutch/issues/CL-128.md': issue(status),
@@ -87,7 +87,7 @@ test('a PR that moves the since of an entry on the base branch fails, so a quara
 
 test('the base entries come from the registry at the base commit, and there are none without a base', async () => {
   const tests = await inRepo(repo([entry()]), (root) => {
-    const git = (...args: Array<string>) =>
+    const git = (...args: string[]) =>
       Bun.spawnSync(['git', '-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args]);
     git('init', '-q');
     git('add', '.');

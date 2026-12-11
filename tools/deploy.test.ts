@@ -14,7 +14,7 @@ const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
  * The repository and default branch that `gh` sees from the checkout, and git:
  * abc1234 is the tip of origin/main, and its clutch.yaml is `yaml`.
  */
-const answers = (yaml: string | null = configured): Array<[string, Partial<Result>]> => [
+const answers = (yaml: string | null = configured): [string, Partial<Result>][] => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
   [`git -C ${root} show`, yaml === null ? { ok: false, err: 'no clutch.yaml' } : { out: yaml }],
@@ -54,7 +54,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-async function app(tags: Array<string>) {
+async function app(tags: string[]) {
   await mkdir(path.join(root, 'apps/web'), { recursive: true });
   await writeFile(path.join(root, 'apps/web/package.json'), JSON.stringify({ nx: { tags } }));
 }
@@ -75,7 +75,7 @@ test('the template, before kickoff, needs no deploy', async () => {
 
 test('with no deploy on the tip, nothing runs and no status is posted', async () => {
   for (const yaml of [null, 'mode: doctor\n']) {
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     const gh = fake(answers(yaml));
     expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(0);
     expect(lines.at(-1)).toBe('clutch.yaml names no `deploy:`. Nothing deployed.');
@@ -93,7 +93,7 @@ test('a proven deploy posts a green deploy status and asks no one', async () => 
 });
 
 test('a commit that is not the tip of origin/main is not deployed', async () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const gh = fake([
     [`git -C ${root} rev-parse --verify refs/remotes/origin/main`, { out: 'def5678\n' }],
     ...answers(),
@@ -107,7 +107,7 @@ test('a commit that is not the tip of origin/main is not deployed', async () => 
 });
 
 test('a failed deploy command posts a red deploy status, proves nothing and asks the owner', async () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const gh = fake([['bun ship', { ok: false, err: 'host down' }], ...answers()]);
   expect(await deploy(root, gh.run, 'abc1234', (l) => lines.push(l))).toBe(1);
   expect(lines).toContain('The deploy failed: host down');
@@ -130,7 +130,7 @@ test('a status that cannot be posted fails the deploy', async () => {
 });
 
 test('two production failures post a red status and ask the owner, and revert nothing', async () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const gh = fake([
     ['bun tools/journeys/run.ts', { ok: false, err: 'sign-in failed' }],
     ...answers(),
@@ -150,7 +150,7 @@ test('two production failures post a red status and ask the owner, and revert no
 });
 
 /** A runner that runs git and the deploy command for real, and answers `gh`, `bun` and the journeys. */
-function machine(extra: Array<[string, Partial<Result>]> = []) {
+function machine(extra: [string, Partial<Result>][] = []) {
   const github = fake([...extra, ...answers().filter(([prefix]) => prefix.startsWith('gh '))]);
   const run: Parameters<typeof deploy>[1] = async (command, options) => {
     if (command[0] === 'gh' || command[0] === 'bun') {
@@ -172,7 +172,7 @@ function machine(extra: Array<[string, Partial<Result>]> = []) {
   return { run, calls: github.calls };
 }
 
-function git(cwd: string, ...args: Array<string>) {
+function git(cwd: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', cwd, ...args]);
   if (run.exitCode !== 0) {
     throw new Error(`git ${args.join(' ')}: ${run.stderr.toString()}`);
@@ -251,7 +251,7 @@ test('deploy refuses a commit that is not on origin/main', async () => {
   const { checkout, shipped } = await clone();
   await writeFile(path.join(checkout, 'app.txt'), 'local\n');
   git(checkout, 'commit', '--quiet', '--no-verify', '--all', '-m', 'feat: local only');
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const host = machine();
   expect(await deploy(checkout, host.run, 'HEAD', (l) => lines.push(l))).toBe(1);
   expect(lines.at(-1)).toStartWith('HEAD is not the tip of origin/main');
@@ -269,7 +269,7 @@ test('A merges, B merges, and a deploy of A is refused, so it never rolls back B
   };
   const a = await merged('A');
   const b = await merged('B');
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const host = machine();
   expect(await deploy(checkout, host.run, a, (l) => lines.push(l))).toBe(1);
   expect(lines.at(-1)).toBe(
@@ -292,7 +292,7 @@ test('production must report the deployed commit before the journeys prove it', 
     expect(statuses(right)).toEqual(['abc1234 success']);
 
     reported = 'def5678';
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     const stale = fake(answers(yaml));
     expect(await deploy(root, stale.run, 'abc1234', (l) => lines.push(l))).toBe(1);
     expect(lines.at(-1)).toContain('reports "def5678", not abc1234');
@@ -325,7 +325,7 @@ test('with Sprig on, the verified tip deploys, and a commit older than it is ref
   const host = machine();
   expect(await deploy(checkout, host.run, a, () => {})).toBe(0);
   expect(await readFile(shipped, 'utf-8')).toBe(`${a}\nA\n`);
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   expect(await deploy(checkout, host.run, old, (l) => lines.push(l))).toBe(1);
   expect(lines.at(-1)).toBe(
     `${old} is neither the tip of origin/main (${b.slice(0, 7)}) nor the tip of origin/verified (${a.slice(0, 7)}), so it is not deployed: it would roll back newer work. Deploy the tip with \`bun tools/deploy.ts deploy\`.`,
@@ -360,7 +360,7 @@ test('with Sprig on, the verified tip deploys, and a commit older than it is ref
     'origin',
     `${side}:refs/heads/verified`,
   );
-  const refused: Array<string> = [];
+  const refused: string[] = [];
   expect(await deploy(checkout, host.run, side, (l) => refused.push(l))).toBe(1);
   expect(refused.at(-1)).toBe(
     `origin/verified (${side.slice(0, 7)}) is not a commit of origin/main, so it is not deployed. Move verified back onto main, or let the promoter move it.`,

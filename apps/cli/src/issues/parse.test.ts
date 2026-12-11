@@ -65,7 +65,7 @@ test('a missing field, a missing frontmatter and a wrong file name are errors', 
   ]);
 });
 
-const issue = (id: string, dependsOn: Array<string>): Issue => ({
+const issue = (id: string, dependsOn: string[]): Issue => ({
   id,
   title: id,
   phase: 'P0',

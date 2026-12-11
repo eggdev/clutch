@@ -141,7 +141,7 @@ const normWord = (s: string) => s.trim();
 function buildDiffTable(a: ReadonlyArray<string>, b: ReadonlyArray<string>) {
   const n = a.length;
   const m = b.length;
-  const table: Array<Array<number>> = Array.from({ length: n + 1 }, () =>
+  const table: number[][] = Array.from({ length: n + 1 }, () =>
     Array.from({ length: m + 1 }, () => 0),
   );
   for (let i = n - 1; i >= 0; i--) {
@@ -166,7 +166,7 @@ export const wordDiff = (before: string, after: string): ReadonlyArray<DiffPart>
   const a = words(before);
   const b = words(after);
   const table = buildDiffTable(a, b);
-  const parts: Array<DiffPart> = [];
+  const parts: DiffPart[] = [];
   const push = (kind: DiffPart['kind'], text: string) => {
     const last = parts.at(-1);
     if (last !== undefined && last.kind === kind) {

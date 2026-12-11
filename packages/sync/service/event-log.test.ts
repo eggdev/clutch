@@ -97,7 +97,7 @@ test('an event stores the groups of its changes, and backlog queries match them'
       );
       const events = yield* db<{ readonly groups: string }>`SELECT groups FROM sync_events`;
       return {
-        events: events.map((row) => ({ groups: JSON.parse(row.groups) as Array<string> })),
+        events: events.map((row) => ({ groups: JSON.parse(row.groups) as string[] })),
       };
     }).pipe(Effect.provide(Layer.provideMerge(eventLog([cards]), DatabaseTest()))),
   );

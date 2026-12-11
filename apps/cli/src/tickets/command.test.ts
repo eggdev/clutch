@@ -24,16 +24,16 @@ type Row = { phase: string; status: string; claimedBy: string | null };
 type Output = {
   status?: string;
   message?: string;
-  missing?: Array<string>;
-  ticket: { id: string; title: string; phases: Array<Row> };
-  tickets: Array<unknown>;
-  phases: Array<Row>;
-  events: Array<{ type: string; actor: string }>;
+  missing?: string[];
+  ticket: { id: string; title: string; phases: Row[] };
+  tickets: unknown[];
+  phases: Row[];
+  events: { type: string; actor: string }[];
   event: unknown;
-  issues: Array<unknown>;
+  issues: unknown[];
 };
 
-async function clutch(cwd: string, ...args: Array<string>) {
+async function clutch(cwd: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, ...args], {
     cwd,
     stdout: 'pipe',
@@ -43,7 +43,7 @@ async function clutch(cwd: string, ...args: Array<string>) {
   return { code, json: JSON.parse(stdout) as Output };
 }
 
-const tickets = (cwd: string, ...args: Array<string>) => clutch(cwd, 'tickets', ...args);
+const tickets = (cwd: string, ...args: string[]) => clutch(cwd, 'tickets', ...args);
 
 test(
   'a ticket added in one worktree shows in another worktree of the project, with no commit',

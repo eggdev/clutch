@@ -42,7 +42,7 @@ const pageScript =
  * them imports statically. A chunk that loads through a dynamic import is not
  * among them.
  */
-export function firstScreen(html: string, manifest: Manifest): Array<string> {
+export function firstScreen(html: string, manifest: Manifest): string[] {
   const byFile = new Map(Object.values(manifest).map((chunk) => [chunk.file, chunk]));
   const files = new Set<string>();
   const visit = (file: string) => {
@@ -66,7 +66,7 @@ export function firstScreen(html: string, manifest: Manifest): Array<string> {
 }
 
 /** Each HTML page of a built client folder, as a path from that folder. */
-function pagesOf(dist: string, folder = ''): Array<string> {
+function pagesOf(dist: string, folder = ''): string[] {
   return readdirSync(path.join(dist, folder), { withFileTypes: true }).flatMap((entry) => {
     const name = path.join(folder, entry.name);
     if (entry.isDirectory()) {
@@ -76,7 +76,7 @@ function pagesOf(dist: string, folder = ''): Array<string> {
   });
 }
 
-type Counted = { problems: Array<string>; modules: number; page: string };
+type Counted = { problems: string[]; modules: number; page: string };
 
 /**
  * Counts the modules of the first screen of each page of a built client
@@ -97,7 +97,7 @@ export function bundleProblems(dist: string, budget: number): Counted {
     };
   }
   const chunks: ChunkModules = JSON.parse(readFileSync(listed, 'utf-8'));
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   let largest = { modules: 0, page: '' };
   for (const page of pagesOf(dist).toSorted()) {
     const modules = new Set<string>();
@@ -144,7 +144,7 @@ export function bundleProblems(dist: string, budget: number): Counted {
  * client to `dist/client`, and a plain Vite app writes it to `dist`. A
  * repository with no client app has no first screen.
  */
-export function checkBundle(root: string): Array<Counted & { app: string }> {
+export function checkBundle(root: string): (Counted & { app: string })[] {
   const apps = clientApps(root).filter((name) => isWebApp(manifestOf(root, name)));
   if (apps.length === 0) {
     return [];

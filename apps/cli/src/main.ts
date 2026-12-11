@@ -6,7 +6,7 @@ import { inClone } from '@/format';
 const args = process.argv.slice(2);
 const [name = '', ...rest] = args;
 
-async function run(command: string, commandArgs: Array<string>) {
+async function run(command: string, commandArgs: string[]) {
   const entry = commands[command];
   if (!entry) {
     throw new Error(`Unknown command: ${command}`);

@@ -48,7 +48,7 @@ export function toolName(name: string): string {
   return name.replaceAll(/[/-]/gu, '_');
 }
 
-function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
+function commandTool(declared: CommandDeclaration): ToolDefinition[] {
   const { tool } = declared;
   if (tool === 'none') {
     return [];
@@ -107,7 +107,7 @@ const readOnly = {
  * with a limit and a cursor, and the get tool gives one whole record, so no
  * call returns a list without a bound.
  */
-function readTools(declared: Load): Array<ToolDefinition> {
+function readTools(declared: Load): ToolDefinition[] {
   const { tool } = declared;
   if (tool === 'none') {
     return [];

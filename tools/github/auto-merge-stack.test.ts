@@ -9,7 +9,7 @@ const pinned = `gh pr merge 7 --merge --match-head-commit ${head}`;
 const judged = { number: '7', head, branch: 'clutch/cl-123-docs', trunk: 'main' };
 const quiet = () => {};
 /** No call merges around the pin: no asynchronous merge API and no `gh stack`. */
-const unpinned = (calls: Array<string>) =>
+const unpinned = (calls: string[]) =>
   calls.some((call) => call.includes('merge-async') || call.startsWith('gh stack'));
 
 /** A green agent PR 7 at the bottom of the linked stack 458, with PR 8 on its branch. */
@@ -22,7 +22,7 @@ const bottomOfStack = (second?: { ok: boolean; err: string }) =>
 
 test('a PR at the bottom of a linked stack is unlinked, merged at the judged head, and the next PR points at main', async () => {
   const gh = bottomOfStack();
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   await mergeJudged(gh.run, 'eggdev/clutch', judged, 'medium', (line) => lines.push(line));
   expect(merges(gh.calls)).toEqual([pinned, pinned]);
   expect(gh.calls).toContain('gh api --method POST repos/eggdev/clutch/stacks/458/unstack');

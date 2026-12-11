@@ -32,7 +32,7 @@ const run = (
   advance: (ms: number) => number,
   name: (ms: number) => string,
 ) => {
-  const spans: Array<Span> = [];
+  const spans: Span[] = [];
   for (let ms = from; ms < to; ms = advance(ms)) {
     spans.push({ start: ms, end: Math.min(advance(ms), to), label: name(ms) });
   }

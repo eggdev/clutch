@@ -88,7 +88,7 @@ const exported = (node: ts.Node) =>
 
 /** Each value that a module exports, with its line. Type exports are left out. */
 function valueExports(source: ts.SourceFile) {
-  const found: Array<{ name: string; line: number }> = [];
+  const found: { name: string; line: number }[] = [];
   const add = (name: string, node: ts.Node) =>
     found.push({
       name,
@@ -167,8 +167,8 @@ function literalValue(node: ts.Expression): unknown {
 /** Each exported `const` of a `.meta.ts` file, read as data, and each value that is not a literal. */
 export function readMetas(file: string) {
   const source = parse(file, readFileSync(file, 'utf-8'));
-  const metas: Array<{ line: number; value: Meta }> = [];
-  const problems: Array<{ line: number; problem: string }> = [];
+  const metas: { line: number; value: Meta }[] = [];
+  const problems: { line: number; problem: string }[] = [];
   for (const statement of source.statements) {
     if (!exported(statement) || !ts.isVariableStatement(statement)) {
       continue;
@@ -213,10 +213,10 @@ function hostOf(folder: string, fileName: string): Host {
  * next to the host folders when they share the name. A module that exports no
  * capitalized value holds no component.
  */
-export function systemModules(root: string): Array<SystemModule> {
+export function systemModules(root: string): SystemModule[] {
   const { folders, outside } = componentsSection(root);
   const outsidePatterns = outside.map((glob) => ({ glob, pattern: globPattern(glob) as RegExp }));
-  const modules = new Map<string, Omit<SystemModule, 'files'> & { files: Array<ModuleFile> }>();
+  const modules = new Map<string, Omit<SystemModule, 'files'> & { files: ModuleFile[] }>();
   for (const folder of folders) {
     const dir = path.join(root, folder);
     if (!existsSync(dir)) {
@@ -271,9 +271,7 @@ const sorted = <T>(record: Record<string, T>) =>
 
 /** The fields of a meta that the lint reads, with each `instead` of `whenNotToUse`. */
 function lintMeta(meta: Meta): Record<string, unknown> {
-  const whenNotToUse = Array.isArray(meta['whenNotToUse'])
-    ? (meta['whenNotToUse'] as Array<Meta>)
-    : [];
+  const whenNotToUse = Array.isArray(meta['whenNotToUse']) ? (meta['whenNotToUse'] as Meta[]) : [];
   return {
     component: meta.component,
     instead: whenNotToUse.map((item) => item['instead']).filter((item) => typeof item === 'string'),
@@ -300,9 +298,9 @@ export function systemIndex(root: string, modules: ReadonlyArray<SystemModule>) 
   );
   const imports: Record<
     string,
-    { module: string; host: Host; components: Record<string, Array<Prop>> }
+    { module: string; host: Host; components: Record<string, Prop[]> }
   > = {};
-  const metas: Record<string, Array<ReturnType<typeof lintMeta>>> = {};
+  const metas: Record<string, ReturnType<typeof lintMeta>[]> = {};
   for (const module of modules) {
     for (const entry of module.files) {
       if (entry.specifier && entry.components.length > 0) {

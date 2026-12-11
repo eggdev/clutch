@@ -35,9 +35,7 @@ test('one failed journey exits 1, names the failure, and counts it in the last l
       },
     ],
   };
-  const journeys: Array<MeasuredJourney> = [
-    { journey: 'notes-sync', runs: [passing('Phone'), failed] },
-  ];
+  const journeys: MeasuredJourney[] = [{ journey: 'notes-sync', runs: [passing('Phone'), failed] }];
   const report = reportOf(journeys, 1);
   expect(report.exitCode).toBe(1);
   expect(report.text).toContain('  Tablet: failed (layout-shift): The layout shift on / is 0.2.');

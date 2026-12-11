@@ -49,7 +49,7 @@ function changesTo(parts: Pick<Contract, 'records' | 'commands' | 'loads'>) {
 const base = { waits: 'local', access: 'group', refuses: ['title-taken'], tool } as const;
 
 /** The changes between two inputs of the rename command, as `door id` strings. */
-function inputChanges(before: Fields, after: Fields): Array<string> {
+function inputChanges(before: Fields, after: Fields): string[] {
   const old = defineContract('notes', {
     records: [note],
     commands: [command('notes/rename', { ...base, input: before })],

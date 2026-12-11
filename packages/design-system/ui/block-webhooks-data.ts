@@ -47,7 +47,7 @@ export const BAR_DELIVERED = hueColors.sky.fill;
 export const BAR_FAILED = hueColors.orange.fill;
 
 /** Spread `total` over `base`'s shape, whole numbers, summing exactly. */
-const fit = (base: ReadonlyArray<number>, total: number): Array<number> => {
+const fit = (base: ReadonlyArray<number>, total: number): number[] => {
   const sum = base.reduce((a, b) => a + b, 0);
   const scaled = base.map((n) => Math.round((n * total) / sum));
   const diff = total - scaled.reduce((a, b) => a + b, 0);
@@ -57,8 +57,8 @@ const fit = (base: ReadonlyArray<number>, total: number): Array<number> => {
 
 const SHAPE = [4, 5, 4, 5, 5, 4, 4, 12, 10, 16, 9, 13, 14, 11, 15, 11, 10, 16, 12, 15, 5, 5, 5, 6];
 
-export const none = (hours: number): Array<number> => Array.from({ length: hours }, () => 0);
-const spike = (spec: Readonly<Record<number, number>>): Array<number> =>
+export const none = (hours: number): number[] => Array.from({ length: hours }, () => 0);
+const spike = (spec: Readonly<Record<number, number>>): number[] =>
   none(24).map((_, i) => spec[i] ?? 0);
 
 const demoSecret = (suffix: string) => ['whsec', 'test', suffix].join('_');

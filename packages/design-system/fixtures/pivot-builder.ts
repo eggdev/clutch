@@ -34,7 +34,7 @@ const PRICE = [88, 61, 134] as const;
 const CLINIC_FACTOR = [1.04, 0.98, 1, 0.95, 1.08] as const;
 
 export const pivotRecords: ReadonlyArray<PivotRecord> = (() => {
-  const out: Array<PivotRecord> = [];
+  const out: PivotRecord[] = [];
   const roll = mulberry32(5398);
   for (const [c, row] of TABLE.entries()) {
     for (const [v, visit] of VISITS.entries()) {

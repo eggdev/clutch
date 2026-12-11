@@ -70,7 +70,7 @@ async function withEnv(vars: Record<string, string>, run: () => Promise<unknown>
   }
 }
 
-const routes = (repo: string, ...entries: Array<ReturnType<typeof shared>>) => ({
+const routes = (repo: string, ...entries: ReturnType<typeof shared>[]) => ({
   file: `${repo}/routes.json`,
   entries,
 });

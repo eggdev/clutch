@@ -44,7 +44,7 @@ const project = (check?: string) => ({
 });
 
 function steps(root: string) {
-  const log: Array<string> = [];
+  const log: string[] = [];
   const value: NewWorktreeSteps = {
     backend: gitBackend(root),
     fetch: () => Promise.resolve({ ok: true, err: '' }),
@@ -159,8 +159,8 @@ test('a missing, broken or main-checkout runner removes the new checkout and its
 
 test('new --json prints one line on stdout and exits with the check result', async () => {
   await using repo = await gitRepo(project('exit 5'));
-  const output: Array<string> = [];
-  const errors: Array<string> = [];
+  const output: string[] = [];
+  const errors: string[] = [];
   const { log, error } = console;
   console.log = (line: string) => output.push(line);
   console.error = (line: string) => errors.push(line);

@@ -39,7 +39,7 @@ export function renderBackdropShapes(
   props: AdvancedLineAnnotationOptions,
   t: Theme,
 ) {
-  const shapes: Array<ReturnType<typeof fillPath>> = [];
+  const shapes: ReturnType<typeof fillPath>[] = [];
   if (props.showGrid !== false) {
     shapes.push(
       strokePath(
@@ -123,8 +123,8 @@ export function renderBackdropShapes(
 }
 
 export function renderDataShapes(scene: AnnotationScene, hover: AnnotationHover | null, t: Theme) {
-  const defs: Array<ReturnType<typeof chartGradient>> = [];
-  const shapes: Array<ReturnType<typeof fillPath>> = [];
+  const defs: ReturnType<typeof chartGradient>[] = [];
+  const shapes: ReturnType<typeof fillPath>[] = [];
   if (scene.segment) {
     const seg = scene.segment;
     defs.push(

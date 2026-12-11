@@ -33,7 +33,7 @@ const fixture = {
     'on: schedule\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n',
 };
 
-async function check(rule: Rule): Promise<[string, Array<string>]> {
+async function check(rule: Rule): Promise<[string, string[]]> {
   await using repo = await gitRepo(fixture);
   await repo.write({ 'UNTRACKED.md': 'x', 'apps/api/AGENTS.md': 'not committed' });
   const result = await evaluate(rule, context(repo.root, await trackedFiles(repo.root)));
@@ -77,7 +77,7 @@ test('script and target read package.json and project.json', async () => {
 });
 
 test('workflow matches events, actions, run scripts and pinned refs', async () => {
-  const ci: [string, Array<string>] = ['pass', ['.github/workflows/ci.yml']];
+  const ci: [string, string[]] = ['pass', ['.github/workflows/ci.yml']];
   expect(await check({ workflow: { uses: 'github/codeql-action/' } })).toEqual(ci);
   expect(await check({ workflow: { on: 'pull_request', run: 'nx affected' } })).toEqual(ci);
   expect(await check({ workflow: { pinned: true } })).toEqual(ci);
@@ -109,7 +109,7 @@ test('any ignores an unknown child, and all needs every child', async () => {
 });
 
 test('yaml with `in` passes only on a listed value, or a list that holds one', async () => {
-  const gate = (allowed: Array<string>) =>
+  const gate = (allowed: string[]) =>
     check({ yaml: { file: 'clutch.yaml', path: 'screens.gate', in: allowed } });
   expect(await gate(['observe', 'enforce'])).toEqual([
     'pass',

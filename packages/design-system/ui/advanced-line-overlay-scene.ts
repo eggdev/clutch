@@ -201,13 +201,13 @@ export function buildOverlayHover(scene: OverlayScene, index: number): OverlayHo
   }
   const x = scene.xs[index] ?? 0;
   const title = scene.fullLabels[index] ?? '';
-  const dots: Array<{ readonly key: string; readonly color: string; readonly y: number }> = [];
-  const rows: Array<{
+  const dots: { readonly key: string; readonly color: string; readonly y: number }[] = [];
+  const rows: {
     readonly key: string;
     readonly label: string;
     readonly color: string;
     readonly value: string;
-  }> = [];
+  }[] = [];
   for (const s of scene.series) {
     const v = s.values[index];
     if (v === null || v === undefined) {
@@ -253,7 +253,7 @@ export function buildLoadingSkeleton(width: number, height: number) {
   const padY = 20;
   const innerW = w - padX * 2;
   const innerH = h - padY * 2;
-  const pts: Array<Point> = Array.from({ length: 16 }, (_, i) => ({
+  const pts: Point[] = Array.from({ length: 16 }, (_, i) => ({
     x: padX + (i / 15) * innerW,
     y: padY + innerH * (0.55 - Math.sin(i * 0.55) * 0.22 - (i / 15) * 0.14),
   }));

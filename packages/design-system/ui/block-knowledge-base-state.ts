@@ -95,7 +95,7 @@ const blockKnowledgeBaseStateRaw = {
   update: definition.update({
     Beat: ($) => {
       const m = $.model;
-      const finished: Array<string> = [];
+      const finished: string[] = [];
       const sources = m.sources.map((s): KbSource => {
         if (s.state !== 'indexing') {
           return s;

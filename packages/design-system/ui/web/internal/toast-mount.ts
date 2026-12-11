@@ -25,8 +25,8 @@ const sender =
     Queue.offerUnsafe(queue, next);
 
 /** Radix's `getAnnounceTextContent`: the text a screen reader should hear. */
-function announceText(container: HTMLElement): Array<string> {
-  const text: Array<string> = [];
+function announceText(container: HTMLElement): string[] {
+  const text: string[] = [];
   for (const node of container.childNodes) {
     if (node.nodeType === Node.TEXT_NODE && node.textContent) {
       text.push(node.textContent);

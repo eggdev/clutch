@@ -40,7 +40,7 @@ function opening(actor?: SyncActor): SyncMessage {
 }
 
 /** Each sentence that a pool of this file reports. */
-let reported: Array<string> = [];
+let reported: string[] = [];
 
 /** A pool with Ana's copy: one card at sync ID 9 and one waiting transaction. */
 function anasPool(): Pool {

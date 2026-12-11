@@ -132,7 +132,7 @@ function withSave(step: ReturnType<Update['evolve']>, props: Props, ctx: Context
 /** The size, collapse and expand callbacks for what changed since the last report. */
 function panelEvents(layout: Layout, ctx: Context) {
   const notified = { ...ctx.notified };
-  const events: Array<typeof ResizableEvent.Type> = [];
+  const events: (typeof ResizableEvent.Type)[] = [];
   for (const [index, size] of layout.entries()) {
     const panel = ctx.panels[index];
     const last = panel && notified[panel.id];

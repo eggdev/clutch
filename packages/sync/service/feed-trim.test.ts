@@ -154,7 +154,7 @@ test('a trim that runs while the backlog is read sends no delta at the head befo
           ),
       };
       const requests = yield* Queue.unbounded<LoadRequest>();
-      const sent: Array<SyncMessage> = [];
+      const sent: SyncMessage[] = [];
       const ended = yield* feed(trimmedDuringBacklog, {
         organizationId: 'org-a',
         userId: 'u',

@@ -8,15 +8,15 @@ const command = (name: string, agent: string) =>
   `cd "$ROOT" && mise exec -- bun .agents/hooks/${name}.ts ${agent}`;
 
 /** A hooks config that runs each `[event, script]` pair for `agent`. */
-function config(agent: string, pairs: Array<[string, string]>) {
-  const hooks: Record<string, Array<object>> = {};
+function config(agent: string, pairs: [string, string][]) {
+  const hooks: Record<string, object[]> = {};
   for (const [event, name] of pairs) {
     hooks[event] = [{ hooks: [{ type: 'command', command: command(name, agent) }] }];
   }
   return JSON.stringify({ hooks });
 }
 
-const pairs: Array<[string, string]> = [
+const pairs: [string, string][] = [
   ['PreToolUse', 'guard-guardrails'],
   ['Stop', 'end-of-turn'],
 ];

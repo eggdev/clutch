@@ -53,7 +53,7 @@ async function attempt(
 ): Promise<RevertOutcome | 'moved'> {
   const { run, trunk } = context;
   const { culprit, reason } = change;
-  const git = (...args: Array<string>) => ghGit('-C', dir, ...args);
+  const git = (...args: string[]) => ghGit('-C', dir, ...args);
   // A merge commit names its first parent, the default branch, as the side to keep.
   const mainline = culprit.parents.length > 1 ? ['-m', '1'] : [];
   const reverted = await run(git('revert', '--no-commit', ...mainline, culprit.sha));

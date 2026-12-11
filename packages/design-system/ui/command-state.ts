@@ -291,7 +291,7 @@ export function commandChildren<Parts, Out, Content, Inline>(
   const out = piecesOf(second.parts);
   const rendered = second.render(out.filter(isNode));
   let placed = false;
-  const children: Array<Out> = [];
+  const children: Out[] = [];
   for (const child of out) {
     if (!isNode(child)) {
       children.push(child);

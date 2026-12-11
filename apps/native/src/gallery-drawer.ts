@@ -30,7 +30,7 @@ function renderDrawer<M>(
       .style({ ...surface.base.view, ...look.view, ...size.view })
       .children(h.text.style({ ...surface.base.text, ...look.text, ...size.text }).children(label));
   };
-  const flow = (children: Array<Native.NoTextInput<M>>) => h.view.children(...children);
+  const flow = (children: Native.NoTextInput<M>[]) => h.view.children(...children);
   const centered = { width: '100%' as const, maxWidth: 384, alignSelf: 'center' as const };
   const rowsView = () =>
     h.view

@@ -43,9 +43,9 @@ const shotsFolder = 'test-results/visual/features/notes/journeys/__screenshots__
  * A fake runner that reads each `--input` file as GitHub would, and answers
  * by prefix. Calls keep the JSON that each one sent.
  */
-function github(answers: Array<[string, Partial<Result>]>) {
-  const calls: Array<string> = [];
-  const sent: Array<unknown> = [];
+function github(answers: [string, Partial<Result>][]) {
+  const calls: string[] = [];
+  const sent: unknown[] = [];
   const run: Run = async (command) => {
     const line = command.join(' ');
     calls.push(line);
@@ -241,7 +241,7 @@ test('a product with one appearance shows one row for each width', async () => {
 });
 
 /** The git and gh answers of a capture whose diff is `diff`. */
-const repoAnswers = (diff: string): Array<[string, Partial<Result>]> => [
+const repoAnswers = (diff: string): [string, Partial<Result>][] => [
   ['git rev-parse HEAD', { out: `${head}\n` }],
   ['git show HEAD:clutch.yaml', { ok: false, err: 'no such path' }],
   ['git diff --name-only origin/main...HEAD', { out: diff }],
@@ -306,7 +306,7 @@ test('a capture of a visible change runs the journeys, pushes the evidence and g
   for (const each of shots) {
     await put(path.relative(root, each.file), png('light'));
   }
-  const ran: Array<string> = [];
+  const ran: string[] = [];
   const camera: Camera = (_root, selected) => {
     ran.push(...selected.map((each) => each.id));
     return Promise.resolve(shots);

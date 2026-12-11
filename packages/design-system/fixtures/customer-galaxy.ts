@@ -96,7 +96,7 @@ const SUFFIX: Record<GalaxyIndustry, string> = {
   Therapy: 'Therapy',
 };
 
-const shuffled = <T>(items: ReadonlyArray<T>, rand: () => number): Array<T> => {
+const shuffled = <T>(items: ReadonlyArray<T>, rand: () => number): T[] => {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -113,7 +113,7 @@ const shuffled = <T>(items: ReadonlyArray<T>, rand: () => number): Array<T> => {
 const spread = <K extends string>(
   entries: ReadonlyArray<readonly [K, number]>,
   rand: () => number,
-): Array<K> =>
+): K[] =>
   shuffled(
     entries.flatMap(([key, count]) => Array.from({ length: count }, () => key)),
     rand,
@@ -157,7 +157,7 @@ const ACCOUNTS: ReadonlyArray<Account> = (() => {
   const regions = spread(REGION_COUNTS, next);
   const industries = spread(INDUSTRY_COUNTS, next);
   const combos = FIRST.flatMap((a) => SECOND.map((b) => `${a} ${b}`));
-  const pools: Record<GalaxyIndustry, Array<string>> = {
+  const pools: Record<GalaxyIndustry, string[]> = {
     'Family practice': shuffled(combos, next),
     Vets: shuffled(combos, next),
     Dental: shuffled(combos, next),
@@ -168,7 +168,7 @@ const ACCOUNTS: ReadonlyArray<Account> = (() => {
   const weights = Array.from({ length: GALAXY_N }, () =>
     Math.exp((next() + next() + next() - 1.5) * 1.1),
   );
-  const byPlan: Record<GalaxyPlan, Array<number>> = { Solo: [], Team: [], Group: [] };
+  const byPlan: Record<GalaxyPlan, number[]> = { Solo: [], Team: [], Group: [] };
   for (const [i, p] of plans.entries()) {
     byPlan[p].push(i);
   }

@@ -22,7 +22,7 @@ const record = /^(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/u;
 const link = /\[(\d{4})\]\(\.\/((\d{4})-[a-z0-9-]+\.md)\)/gu;
 export const wordLimit = 500;
 
-type Status = { kind: 'accepted' | 'superseded' | 'amended'; targets: Array<string> } | null;
+type Status = { kind: 'accepted' | 'superseded' | 'amended'; targets: string[] } | null;
 
 export function parseStatus(content: string): Status {
   const line = /^- \*\*Status:\*\* (.+)$/mu
@@ -66,11 +66,11 @@ const linksIn = (text: string) =>
     .map((match) => match[1])
     .filter((file) => file !== '0000-template.md');
 
-export async function checkDecisions(root: string): Promise<Array<string>> {
+export async function checkDecisions(root: string): Promise<string[]> {
   if (!existsSync(path.join(root, folder))) {
     return [];
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   const scanned = await Array.fromAsync(new Bun.Glob('*.md').scan({ cwd: `${root}/${folder}` }));
   const files = scanned.toSorted();
   const records = files.filter((file) => file !== 'index.md' && file !== '0000-template.md');

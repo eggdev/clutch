@@ -24,7 +24,7 @@ function render(score: Score) {
   return lines.join('\n');
 }
 
-async function run(args: Array<string>, cwd: string, deps: ScoreDeps) {
+async function run(args: string[], cwd: string, deps: ScoreDeps) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -87,10 +87,6 @@ async function run(args: Array<string>, cwd: string, deps: ScoreDeps) {
  * request with the scorer's prompt and labels. It exits 0 with a score, also
  * a score that fails, and 1 when it cannot score.
  */
-export function scoreCommand(
-  args: Array<string>,
-  cwd: string,
-  deps: ScoreDeps = {},
-): Promise<number> {
+export function scoreCommand(args: string[], cwd: string, deps: ScoreDeps = {}): Promise<number> {
   return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

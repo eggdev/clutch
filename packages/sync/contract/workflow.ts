@@ -88,7 +88,7 @@ export type WorkflowDeclaration<
 
 const workflowName = /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/u;
 
-function duplicates(values: ReadonlyArray<string>): Array<string> {
+function duplicates(values: ReadonlyArray<string>): string[] {
   return [...new Set(values.filter((value, index) => values.indexOf(value) !== index))];
 }
 
@@ -96,8 +96,8 @@ function sameList(left: ReadonlyArray<string>, right: ReadonlyArray<string>): bo
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
-function checkLists(name: string, spec: WorkflowMachineSpec): Array<string> {
-  const problems: Array<string> = [];
+function checkLists(name: string, spec: WorkflowMachineSpec): string[] {
+  const problems: string[] = [];
   if (spec.states.length === 0) {
     problems.push(`The workflow ${name} declares no states.`);
   }
@@ -131,8 +131,8 @@ function checkTransitions<State extends string, Event extends string, EffectName
   name: string,
   spec: WorkflowMachineSpec<State, Event, EffectName>,
   machine: WorkflowMachine<State, Event, EffectName>,
-): Array<string> {
-  const problems: Array<string> = [];
+): string[] {
+  const problems: string[] = [];
   const stateSet = new Set(spec.states);
   const terminalSet = new Set(spec.terminal);
   const eventSet = new Set(spec.events);
@@ -207,7 +207,7 @@ export function workflow<
   name: Name,
   machine: WorkflowMachine<State, Event, EffectName>,
 ): WorkflowDeclaration<Name, State, Event, EffectName> {
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   if (!workflowName.test(name)) {
     problems.push(
       `The workflow name "${name}" is not \`<contract>/<name>\` in kebab case, such as \`billing/approval\`.`,

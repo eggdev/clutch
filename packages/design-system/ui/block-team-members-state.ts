@@ -104,7 +104,7 @@ const state = {
         ...$.model.invites.map((i) => i.email.toLowerCase()),
       ]);
       const seen = new Set<string>();
-      const good: Array<string> = [];
+      const good: string[] = [];
       for (const chip of $.model.chips) {
         const email = chip.toLowerCase();
         if (!emailOk(chip) || taken.has(email) || seen.has(email)) {

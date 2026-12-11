@@ -83,7 +83,7 @@ test('the check reads targets, lint rules and hooks from the repository', async 
 
 const principlesTable = (rows: string) =>
   `| Principle | When to open it | Held by |\n| --- | --- | --- |\n${rows}`;
-const gaps = (pages: Array<string>, rows: string, review = '') =>
+const gaps = (pages: string[], rows: string, review = '') =>
   findPrincipleGaps(pages, principlesTable(rows), review, enforcers);
 
 test('each principle page needs a row, and the message names the page', () => {

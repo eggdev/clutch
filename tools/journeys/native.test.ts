@@ -13,7 +13,7 @@ import { parse } from 'yaml';
 
 /** A host that records each call, with the root as `<root>`, and answers each with `answer`. */
 function host(root: string, answer: (args: ReadonlyArray<string>) => Result | null) {
-  const calls: Array<Array<string>> = [];
+  const calls: string[][] = [];
   const fake: DeviceHost = {
     name: 'fake',
     device: (args) => {
@@ -74,9 +74,9 @@ function run(files: Record<string, string>, setup: Setup = {}, raw = false) {
     if (setup.installed !== null && setup.opened !== false) {
       recordInstalled(root, fake, setup.installed ?? 'built');
     }
-    const lines: Array<string> = [];
-    const links: Array<unknown> = [];
-    const network: Array<string> = [];
+    const lines: string[] = [];
+    const links: unknown[] = [];
+    const network: string[] = [];
     const options: NativeOptions = {
       host: device,
       tool: () =>

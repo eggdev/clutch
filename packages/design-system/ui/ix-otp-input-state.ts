@@ -21,7 +21,7 @@ export function ixOtpKeep(mode: IxOtpMode, text: string) {
     .join('');
 }
 
-export function ixOtpSeed(mode: IxOtpMode, length: number, defaultValue: string): Array<string> {
+export function ixOtpSeed(mode: IxOtpMode, length: number, defaultValue: string): string[] {
   const seed = defaultValue
     .split('')
     .filter((char) => allowPatterns[mode].test(char))
@@ -80,7 +80,7 @@ export const ixOtpSpec = {
 export type IxOtpProps = typeof ixOtpSpec.props.Type;
 export type IxOtpModel = typeof ixOtpSpec.model.Type;
 
-export function ixOtpEffectiveChars(props: IxOtpProps, model: IxOtpModel): Array<string> {
+export function ixOtpEffectiveChars(props: IxOtpProps, model: IxOtpModel): string[] {
   const base = props.clearToken === model.clearToken ? model.chars : [];
   return Array.from({ length: props.length }, (_, i) => base[i] ?? '');
 }

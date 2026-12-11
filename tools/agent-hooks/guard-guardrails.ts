@@ -7,7 +7,7 @@ import type { HookContext, Outcome, Payload } from '@tools/agent-hooks/payload';
 /** The list of guardrail files. It is a guardrail file too. */
 export const guardrailList = 'tools/guardrail-files.json';
 
-export function guardrailPatterns(root: string): Array<string> {
+export function guardrailPatterns(root: string): string[] {
   const list = JSON.parse(readFileSync(path.join(root, guardrailList), 'utf-8'));
   return list.patterns;
 }

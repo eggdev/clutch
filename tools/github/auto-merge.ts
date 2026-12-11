@@ -148,11 +148,7 @@ function changedFile(line: string): ChangedFile {
 }
 
 /** The changed files of a pull request, with their diffs. */
-export async function changedFiles(
-  run: Run,
-  repo: string,
-  pr: string,
-): Promise<Array<ChangedFile>> {
+export async function changedFiles(run: Run, repo: string, pr: string): Promise<ChangedFile[]> {
   const out = await gh(
     run,
     'api',
@@ -168,16 +164,16 @@ export async function changedFiles(
  * The patterns of tools/guardrail-files.json on the default branch, so a PR
  * cannot change the list that judges it. None without the file.
  */
-async function guardrails(run: Run, trunk: string): Promise<Array<string>> {
+async function guardrails(run: Run, trunk: string): Promise<string[]> {
   const text = await onTrunk(run, trunk, 'tools/guardrail-files.json');
-  return text ? (JSON.parse(text) as { patterns: Array<string> }).patterns : [];
+  return text ? (JSON.parse(text) as { patterns: string[] }).patterns : [];
 }
 
 /** A conclusion that makes a check red. */
 const red = new Set(['failure', 'error']);
 
 /** Each required check that is red on the latest commit of `branch`. A pending check is not red. */
-async function redOn(run: Run, repo: string, branch: string, names: Array<string>, login: string) {
+async function redOn(run: Run, repo: string, branch: string, names: string[], login: string) {
   const sha = await gh(run, 'api', `repos/${repo}/commits/${branch}`, '--jq', '.sha');
   const checks = await checkConclusions(run, repo, sha, names, login);
   return names.filter((name) => checks[name] !== undefined && red.has(checks[name]));
@@ -230,7 +226,7 @@ export async function judge(
   // Read once: the bot rule, the contract breaks and the major change judge the same files.
   const changed = await changedFiles(run, repo, target.pr);
   const approved = await ownerApproved(run, repo, target.pr, pr.headRefOid, config.owner);
-  let botProblems: Array<string> = [];
+  let botProblems: string[] = [];
   if (bot === 'renovate') {
     botProblems = renovateProblems(changed);
   } else if (bot === 'gardening') {

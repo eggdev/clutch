@@ -20,7 +20,7 @@ const Demo = Html.component({
   view: (h) => galleryBlockAiAnswer(h)['block-ai-answer'](),
 });
 
-const copies: Array<string> = [];
+const copies: string[] = [];
 
 const Fast = Html.component({
   name: 'BlockAiAnswerFast',

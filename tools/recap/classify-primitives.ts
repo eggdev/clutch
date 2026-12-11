@@ -9,15 +9,15 @@ import { readRegistry, registryFile } from '@tools/lint/import-policy.mjs';
  *
  * Usage: bun tools/recap/classify-primitives.ts --base <ref> [--head <ref>] [--json]
  */
-type Primitive = { id: string; group?: string; code?: Array<string> };
+type Primitive = { id: string; group?: string; code?: string[] };
 type Invariant = { id: string; summary?: string };
-type Registry = { primitives?: Array<Primitive>; invariants?: Array<Invariant> };
+type Registry = { primitives?: Primitive[]; invariants?: Invariant[] };
 
-export type Touched = { id: string; group: string | null; files: Array<string> };
+export type Touched = { id: string; group: string | null; files: string[] };
 export type Classification = {
-  touched: Array<Touched>;
-  unmapped: Array<string>;
-  invariants: Array<Invariant>;
+  touched: Touched[];
+  unmapped: string[];
+  invariants: Invariant[];
 };
 
 /** A folder root owns the files under it. Any other root owns only itself. */
@@ -26,7 +26,7 @@ function owns(root: string, file: string): boolean {
 }
 
 /** The primitive with the longest root that owns the file, or null. */
-function ownerOf(file: string, primitives: Array<Primitive>): Primitive | null {
+function ownerOf(file: string, primitives: Primitive[]): Primitive | null {
   let owner: Primitive | null = null;
   let longest = 0;
   for (const primitive of primitives) {
@@ -41,14 +41,14 @@ function ownerOf(file: string, primitives: Array<Primitive>): Primitive | null {
 }
 
 /** Reads the registry under `root` and maps each path to the primitive that owns it. */
-export function classify(root: string, paths: Array<string>): Classification {
+export function classify(root: string, paths: string[]): Classification {
   const registry: Registry | null = readRegistry(root);
   if (!registry) {
     throw new Error(`${registryFile} is missing. Restore it from Clutch.`);
   }
   const primitives = registry.primitives ?? [];
   const touched = new Map<string, Touched>();
-  const unmapped: Array<string> = [];
+  const unmapped: string[] = [];
   for (const changed of paths) {
     const owner = ownerOf(changed, primitives);
     if (!owner) {
@@ -63,7 +63,7 @@ export function classify(root: string, paths: Array<string>): Classification {
 }
 
 /** The standard output of a command, or an error that names the command and its message. */
-function run(command: Array<string>): string {
+function run(command: string[]): string {
   const result = Bun.spawnSync(command);
   if (result.exitCode !== 0) {
     throw new Error(`\`${command.join(' ')}\` failed: ${result.stderr.toString().trim()}`);
@@ -72,7 +72,7 @@ function run(command: Array<string>): string {
 }
 
 /** The Nx projects that the change affects, or null when Nx cannot tell. */
-function affectedProjects(base: string, head: string): Array<string> | null {
+function affectedProjects(base: string, head: string): string[] | null {
   try {
     const output = run([
       process.execPath,
@@ -94,7 +94,7 @@ function affectedProjects(base: string, head: string): Array<string> | null {
 }
 
 /** The report for a person or an agent to read. */
-function format(range: string, result: Classification, projects: Array<string> | null): string {
+function format(range: string, result: Classification, projects: string[] | null): string {
   const touched = result.touched.length
     ? result.touched.flatMap((entry) => [
         `- ${entry.id} (${entry.group ?? 'no group'}): ${entry.files.length} file(s)`,

@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { changedFiles, defaultBranchBase, findBase } from '@tools/check-base';
 
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   return Bun.spawnSync(['git', '-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args])
     .stdout.toString()
     .trim();

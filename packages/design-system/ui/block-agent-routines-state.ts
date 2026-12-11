@@ -73,7 +73,7 @@ const change = (m: RoutinesModel, id: number, patch: (r: Routine) => Routine) =>
   m.routines.map((r) => (r.id === id ? patch(r) : r));
 
 const beat = ($: Update) => {
-  const done: Array<string> = [];
+  const done: string[] = [];
   const routines = $.model.routines.map((r): Routine => {
     if (r.step === 0) {
       return r;

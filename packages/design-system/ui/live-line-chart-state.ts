@@ -106,7 +106,7 @@ export function liveLineScene(
     Math.max(0, Math.min(innerWidth, ((t - startTime) / xSpan) * innerWidth));
   const yOf = (v: number) => innerHeight - ((v - yMin) / ySpan) * innerHeight;
 
-  const points: Array<LiveLinePlottedPoint> = active.map((pt, index) => ({
+  const points: LiveLinePlottedPoint[] = active.map((pt, index) => ({
     index,
     time: pt.time,
     timeLabel: formatLiveTime(pt.time),
@@ -132,7 +132,7 @@ export function liveLineScene(
   }));
 
   const xTickCount = 4;
-  const xTicks: Array<LiveLineTick> = Array.from({ length: xTickCount + 1 }, (_, i) => {
+  const xTicks: LiveLineTick[] = Array.from({ length: xTickCount + 1 }, (_, i) => {
     const t = startTime + (xSpan * i) / xTickCount;
     return { position: xOf(t), label: formatLiveTime(t) };
   });

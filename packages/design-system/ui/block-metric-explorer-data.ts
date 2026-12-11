@@ -23,7 +23,7 @@ export function evenTicks(min: number, max: number, count = 4): ReadonlyArray<nu
   }
   const step = mult * mag;
   const lo = Math.floor(min / step) * step;
-  const ticks: Array<number> = [];
+  const ticks: number[] = [];
   for (let t = lo; ticks.length < count + 2 && t <= max + step * 0.5; t += step) {
     ticks.push(Number(t.toFixed(6)));
   }

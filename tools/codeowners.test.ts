@@ -65,7 +65,7 @@ test('the file keeps its owners and lists each pattern once', () => {
 test('journeysPresent gives the names of the shared fixture', async () => {
   const fixture = JSON.parse(
     readFileSync(path.join(import.meta.dir, 'testing/journeys-present-fixture.json'), 'utf-8'),
-  ) as { files: Record<string, string>; expected: Array<string> };
+  ) as { files: Record<string, string>; expected: string[] };
   const names = await inRepo(fixture.files, (root) =>
     [
       ...journeysPresent(

@@ -130,7 +130,7 @@ export function candlestickScene(
   const slot = innerWidth / count;
   const bodyWidth = Math.max(4, Math.min(18, slot * 0.62));
 
-  const candles: Array<CandlestickItem> = sorted.map(({ point, time }, index) => {
+  const candles: CandlestickItem[] = sorted.map(({ point, time }, index) => {
     const d = new Date(time);
     const isUp = point.close >= point.open;
     const cx = slot * (index + 0.5);
@@ -170,7 +170,7 @@ export function candlestickScene(
   }));
 
   const step = Math.max(1, Math.floor(candles.length / 4));
-  const xTicks: Array<CandlestickTick> = [];
+  const xTicks: CandlestickTick[] = [];
   for (let i = 0; i < candles.length; i += step) {
     const item = candles[i];
     if (item) {

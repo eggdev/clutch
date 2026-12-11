@@ -30,7 +30,7 @@ export async function ticketPrefix(root: string) {
 }
 
 /** Each line of `content` that names a ticket with `prefix`. */
-export function findTicketIds(file: string, content: string, prefix: string): Array<Finding> {
+export function findTicketIds(file: string, content: string, prefix: string): Finding[] {
   const pattern = new RegExp(String.raw`\b${escape(prefix)}-\d+`, 'u');
   return content.split('\n').flatMap((text, index) => {
     const match = pattern.exec(text);
@@ -49,9 +49,9 @@ export function findTicketIds(file: string, content: string, prefix: string): Ar
 }
 
 /** The findings of the source files in `root`, by file and line. */
-export async function checkTicketIds(root: string): Promise<Array<Finding>> {
+export async function checkTicketIds(root: string): Promise<Finding[]> {
   const prefix = await ticketPrefix(root);
-  const findings: Array<Finding> = [];
+  const findings: Finding[] = [];
   for await (const file of new Bun.Glob(sourceFiles).scan({ cwd: root })) {
     if (skipped.test(file) || file.startsWith('apps/cli/')) {
       continue;

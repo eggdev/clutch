@@ -132,7 +132,7 @@ export type BollingerBandsOptions = {
 export function withBollingerBands(
   data: ReadonlyArray<Readonly<Record<string, unknown>>>,
   options: BollingerBandsOptions,
-): Array<Readonly<Record<string, unknown>>> {
+): Readonly<Record<string, unknown>>[] {
   const {
     dataKey,
     period = 20,
@@ -153,7 +153,7 @@ export function withBollingerBands(
     let lower: number | null = null;
     let middle: number | null = null;
 
-    const values: Array<number> = [];
+    const values: number[] = [];
     for (let offset = Math.max(0, index - windowSize + 1); offset <= index; offset++) {
       const value = data[offset]?.[dataKey];
       if (typeof value === 'number' && Number.isFinite(value)) {
