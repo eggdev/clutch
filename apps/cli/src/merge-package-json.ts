@@ -1,5 +1,5 @@
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
-type JsonObject = Record<string, Json>;
+type JsonObject = globalThis.Record<string, Json>;
 
 export type Conflict = { path: string; project: Json; template: Json };
 
@@ -7,7 +7,7 @@ export type Conflict = { path: string; project: Json; template: Json };
 const identity = new Set(['name', 'version', 'description', 'license', 'private']);
 
 const isObject = (value: Json | undefined): value is JsonObject =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 /** Says whether the project keeps its own value at a clashing path, such as `scripts.validate`. */
 type Keep = (path: string) => boolean;
@@ -27,7 +27,7 @@ function merge(
       result[key] = value;
     } else if (isObject(own) && isObject(value)) {
       result[key] = merge(own, value, path, conflicts, keep);
-    } else if (Array.isArray(own) && Array.isArray(value)) {
+    } else if (globalThis.Array.isArray(own) && globalThis.Array.isArray(value)) {
       result[key] = [
         ...own,
         ...value.filter((item) => !own.some((mine) => Bun.deepEquals(mine, item))),

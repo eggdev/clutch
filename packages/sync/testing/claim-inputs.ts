@@ -2,6 +2,7 @@ import type { Fields, InputField } from '@repo/sync/contract/fields';
 import type { RecordDeclaration, RecordRow } from '@repo/sync/contract/record';
 import { between, pick } from '@repo/sync/testing/seeded';
 import type { Random } from '@repo/sync/testing/seeded';
+import { Match } from 'effect';
 
 /**
  * The inputs that `proveClaims` runs, made from the declared fields of a
@@ -78,32 +79,19 @@ function plainValue(random: Random, kind: string): unknown {
   if (kind.endsWith('?') && random() < 0.3) {
     return random() < 0.5 ? null : undefined;
   }
-  switch (kind.replace('?', '')) {
-    case 'string': {
-      return pick(random, words);
-    }
-    case 'number': {
-      return pick(random, [0, -1.5, 3.25, Math.round(random() * 100_000) / 100]);
-    }
-    case 'integer': {
-      return pick(random, [0, 1, -7, between(random, -1000, 1000)]);
-    }
-    case 'boolean': {
-      return random() < 0.5;
-    }
-    case 'array': {
-      return pick(random, [[], [1, 'a']]);
-    }
-    case 'object': {
-      return pick(random, [{}, { a: 1 }]);
-    }
-    case 'json': {
-      return pick(random, [null, 1, 'x', { a: [1] }]);
-    }
-    default: {
+  return Match.value(kind.replace('?', '')).pipe(
+    Match.withReturnType<unknown>(),
+    Match.when('string', () => pick(random, words)),
+    Match.when('number', () => pick(random, [0, -1.5, 3.25, Math.round(random() * 100_000) / 100])),
+    Match.when('integer', () => pick(random, [0, 1, -7, between(random, -1000, 1000)])),
+    Match.when('boolean', () => random() < 0.5),
+    Match.when('array', () => pick(random, [[], [1, 'a']])),
+    Match.when('object', () => pick(random, [{}, { a: 1 }])),
+    Match.when('json', () => pick(random, [null, 1, 'x', { a: [1] }])),
+    Match.orElse(() => {
       throw new NoValidInputError(`The kind \`${kind}\` is not a kind that a contract declares.`);
-    }
-  }
+    }),
+  );
 }
 
 /**
@@ -118,46 +106,48 @@ function validValue(random: Random, kind: InputField): unknown {
   if (typeof kind !== 'object') {
     return plainValue(random, kind);
   }
-  switch (kind.kind) {
-    case 'string': {
-      const min = kind.min ?? 0;
-      if (min > kind.max) {
-        throw new NoValidInputError(
-          `No text is at least ${min} and at most ${kind.max} characters.`,
-        );
-      }
-      // The shortest and the longest length each come up, as edges break most often.
-      return textOf(random, pick(random, [min, kind.max, between(random, min, kind.max)]));
-    }
-    case 'enum': {
-      if (kind.values.length === 0) {
-        throw new NoValidInputError('`oneOf` names no value.');
-      }
-      return pick(random, kind.values);
-    }
-    case 'list': {
-      const count = between(random, 0, 3);
-      return Array.from({ length: count }, () => validValue(random, kind.of));
-    }
-    case 'shape': {
-      return Object.fromEntries(
-        Object.entries(kind.fields)
-          .map(([name, of]) => [name, validValue(random, of)])
-          .filter(([, value]) => value !== undefined),
-      );
-    }
-    case 'optional': {
-      if (random() < 0.3) {
-        return random() < 0.5 ? null : undefined;
-      }
-      return validValue(random, kind.of);
-    }
-  }
+  return Match.value(kind).pipe(
+    Match.withReturnType<unknown>(),
+    Match.discriminatorsExhaustive('kind')({
+      string: (field) => {
+        const min = field.min ?? 0;
+        if (min > field.max) {
+          throw new NoValidInputError(
+            `No text is at least ${min} and at most ${field.max} characters.`,
+          );
+        }
+        // The shortest and the longest length each come up, as edges break most often.
+        return textOf(random, pick(random, [min, field.max, between(random, min, field.max)]));
+      },
+      enum: (field) => {
+        if (field.values.length === 0) {
+          throw new NoValidInputError('`oneOf` names no value.');
+        }
+        return pick(random, field.values);
+      },
+      list: (field) => {
+        const count = between(random, 0, 3);
+        return globalThis.Array.from({ length: count }, () => validValue(random, field.of));
+      },
+      shape: (field) =>
+        Object.fromEntries(
+          Object.entries(field.fields)
+            .map(([name, of]) => [name, validValue(random, of)])
+            .filter(([, value]) => value !== undefined),
+        ),
+      optional: (field) => {
+        if (random() < 0.3) {
+          return random() < 0.5 ? null : undefined;
+        }
+        return validValue(random, field.of);
+      },
+    }),
+  );
 }
 
 /** An object that fits each of the fields. A field whose value is no value is left out. */
-export function validInput(random: Random, fields: Fields): Record<string, unknown> {
-  const input: Record<string, unknown> = {};
+export function validInput(random: Random, fields: Fields): globalThis.Record<string, unknown> {
+  const input: globalThis.Record<string, unknown> = {};
   for (const [name, kind] of Object.entries(fields)) {
     const value = validValue(random, kind);
     if (value !== undefined) {
@@ -179,34 +169,17 @@ export type Breach = { readonly value: unknown; readonly breaks: string };
 function plainBreaches(kind: string): Breach[] {
   const base = kind.replace('?', '');
   const missing: Breach[] = kind.endsWith('?') ? [] : [{ value: undefined, breaks: 'is required' }];
-  switch (base) {
-    case 'json': {
-      return [];
-    }
-    case 'string':
-    case 'new-id':
-    case 'now': {
-      return [{ value: 42, breaks: 'is a string' }];
-    }
-    case 'number': {
-      return [...missing, { value: 'x', breaks: 'is a number' }];
-    }
-    case 'integer': {
-      return [...missing, { value: 1.5, breaks: 'is a whole number' }];
-    }
-    case 'boolean': {
-      return [...missing, { value: 'yes', breaks: 'is true or false' }];
-    }
-    case 'array': {
-      return [...missing, { value: {}, breaks: 'is an array' }];
-    }
-    case 'object': {
-      return [...missing, { value: [], breaks: 'is a plain object' }];
-    }
-    default: {
-      return [];
-    }
-  }
+  return Match.value(base).pipe(
+    Match.withReturnType<Breach[]>(),
+    Match.when('json', () => []),
+    Match.whenOr('string', 'new-id', 'now', () => [{ value: 42, breaks: 'is a string' }]),
+    Match.when('number', () => [...missing, { value: 'x', breaks: 'is a number' }]),
+    Match.when('integer', () => [...missing, { value: 1.5, breaks: 'is a whole number' }]),
+    Match.when('boolean', () => [...missing, { value: 'yes', breaks: 'is true or false' }]),
+    Match.when('array', () => [...missing, { value: {}, breaks: 'is an array' }]),
+    Match.when('object', () => [...missing, { value: [], breaks: 'is a plain object' }]),
+    Match.orElse(() => []),
+  );
 }
 
 /**
@@ -221,50 +194,50 @@ export function breaches(random: Random, kind: InputField): Breach[] {
     // A plain string that is left out is refused too, but a stamp is filled.
     return kind === 'string' ? [{ value: undefined, breaks: 'is required' }, ...found] : found;
   }
-  switch (kind.kind) {
-    case 'string': {
-      const min = kind.min ?? 0;
-      return [
-        { value: textOf(random, kind.max + 1), breaks: `is at most ${kind.max} characters` },
-        ...(min > 0
-          ? [{ value: textOf(random, min - 1), breaks: `is at least ${min} characters` }]
-          : []),
-        { value: 42, breaks: 'is a string' },
+  return Match.value(kind).pipe(
+    Match.withReturnType<Breach[]>(),
+    Match.discriminatorsExhaustive('kind')({
+      string: (field) => {
+        const min = field.min ?? 0;
+        return [
+          { value: textOf(random, field.max + 1), breaks: `is at most ${field.max} characters` },
+          ...(min > 0
+            ? [{ value: textOf(random, min - 1), breaks: `is at least ${min} characters` }]
+            : []),
+          { value: 42, breaks: 'is a string' },
+          { value: undefined, breaks: 'is required' },
+        ];
+      },
+      enum: (field) => [
+        { value: `not-${field.values.join('-')}`, breaks: `is one of ${field.values.join(', ')}` },
         { value: undefined, breaks: 'is required' },
-      ];
-    }
-    case 'enum': {
-      return [
-        { value: `not-${kind.values.join('-')}`, breaks: `is one of ${kind.values.join(', ')}` },
-        { value: undefined, breaks: 'is required' },
-      ];
-    }
-    case 'list': {
-      const inner = breaches(random, kind.of).filter((breach) => breach.value !== undefined);
-      return [
-        { value: 'x', breaks: 'is a list' },
-        { value: undefined, breaks: 'is required' },
-        ...inner.map((breach) => ({
-          value: [breach.value],
-          breaks: `has items that ${breach.breaks}`,
-        })),
-      ];
-    }
-    case 'shape': {
-      const base = validInput(random, kind.fields);
-      return [
-        { value: 'x', breaks: 'is a plain object' },
-        { value: undefined, breaks: 'is required' },
-        ...Object.entries(kind.fields).flatMap(([name, of]) =>
-          breaches(random, of).map((breach) => ({
-            value: { ...base, [name]: breach.value },
-            breaks: `has a field ${name} that ${breach.breaks}`,
+      ],
+      list: (field) => {
+        const inner = breaches(random, field.of).filter((breach) => breach.value !== undefined);
+        return [
+          { value: 'x', breaks: 'is a list' },
+          { value: undefined, breaks: 'is required' },
+          ...inner.map((breach) => ({
+            value: [breach.value],
+            breaks: `has items that ${breach.breaks}`,
           })),
-        ),
-      ];
-    }
-    case 'optional': {
-      return breaches(random, kind.of).filter((breach) => breach.value !== undefined);
-    }
-  }
+        ];
+      },
+      shape: (field) => {
+        const base = validInput(random, field.fields);
+        return [
+          { value: 'x', breaks: 'is a plain object' },
+          { value: undefined, breaks: 'is required' },
+          ...Object.entries(field.fields).flatMap(([name, of]) =>
+            breaches(random, of).map((breach) => ({
+              value: { ...base, [name]: breach.value },
+              breaks: `has a field ${name} that ${breach.breaks}`,
+            })),
+          ),
+        ];
+      },
+      optional: (field) =>
+        breaches(random, field.of).filter((breach) => breach.value !== undefined),
+    }),
+  );
 }

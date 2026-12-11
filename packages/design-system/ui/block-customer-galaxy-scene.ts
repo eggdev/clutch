@@ -144,7 +144,7 @@ export function galaxyScene(
 ) {
   const f = frameOf(world, camera, width, height);
   const { sx, sy, sr, sz } = projectAll(world, camera, f);
-  const order = Array.from({ length: world.accounts.length }, (_, i) => i).toSorted(
+  const order = globalThis.Array.from({ length: world.accounts.length }, (_, i) => i).toSorted(
     (a, b) => (sz[a] ?? 0) - (sz[b] ?? 0),
   );
 
@@ -235,7 +235,7 @@ export function buildGalaxyScene(
   camera: GalaxyCamera,
   width: number,
   height: number,
-  colors: Readonly<Record<AccountStatus, string>>,
+  colors: Readonly<globalThis.Record<AccountStatus, string>>,
 ) {
   const { dots, ring, labels } = galaxyScene(world, camera, width, height);
   const groups = new Map<string, { status: AccountStatus; alpha: number; d: string[] }>();

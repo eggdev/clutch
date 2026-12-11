@@ -67,7 +67,9 @@ test('the layout shift is the largest session window, and names its elements, la
 });
 
 test('a window ends 5 s after it starts, even with no gap', () => {
-  const shifts = Array.from({ length: 12 }, (_, index) => shift(0.002, index * 900, ['div']));
+  const shifts = globalThis.Array.from({ length: 12 }, (_, index) =>
+    shift(0.002, index * 900, ['div']),
+  );
   expect(layoutShift(shifts).value).toBeCloseTo(0.012, 10);
 });
 

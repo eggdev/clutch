@@ -12,6 +12,7 @@ import { command as styles } from '@repo/design-system/ui/styles/command';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { commandReveal } from '@repo/design-system/ui/web/internal/command-reveal';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Component, View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Search } from 'lucide';
@@ -98,66 +99,62 @@ export function commandPart<M>(
         )
         .attrs({ role: 'presentation', 'data-value': node.value, hidden: shown ? undefined : '' })
         .children(
-          titled
-            ? h.div
-                .class(stylex.props(styles.heading).className)
-                .attrs({ 'aria-hidden': 'true', id: headingId })
-                .children(node.heading)
-            : null,
+          titled &&
+            h.div
+              .class(stylex.props(styles.heading).className)
+              .attrs({ 'aria-hidden': 'true', id: headingId })
+              .children(node.heading),
           h.div
             .attrs({ role: 'group', 'aria-labelledby': titled ? headingId : undefined })
             .children(...inner),
         );
     };
-    const renderNode = (node: WebNode<M>): View.Content<M> | null => {
-      switch (node.kind) {
-        case 'item': {
-          const active = node.value === selected;
+    const renderNode = (node: WebNode<M>): View.Content<M> | null =>
+      Match.value(node).pipe(
+        Match.discriminator('kind')('item', (item) => {
+          const active = item.value === selected;
           return parts
             .item(
               h.div
-                .key(node.id)
+                .key(item.id)
                 .class(
                   stylex.props(
                     styles.item,
                     dialog && styles.itemDialog,
                     active && styles.selected,
-                    node.disabled && styles.disabled,
+                    item.disabled && styles.disabled,
                   ).className,
-                  node.className,
+                  item.className,
                 )
                 .attrs({
-                  id: layout?.itemId(node),
+                  id: layout?.itemId(item),
                   role: 'option',
-                  'aria-disabled': node.disabled ? 'true' : 'false',
+                  'aria-disabled': item.disabled ? 'true' : 'false',
                   'aria-selected': active ? 'true' : 'false',
-                  'data-disabled': String(node.disabled),
+                  'data-disabled': String(item.disabled),
                   'data-selected': String(active),
-                  'data-value': node.value,
+                  'data-value': item.value,
                 }),
-              node.value,
-              node.disabled,
+              item.value,
+              item.disabled,
             )
-            .children(...node.children);
-        }
-        case 'separator': {
-          return h.div
-            .key(node.id)
-            .class(stylex.props(styles.separator).className, node.className)
-            .attr('aria-hidden', 'true');
-        }
-        case 'empty': {
-          return h.div
-            .key(node.id)
-            .class(stylex.props(styles.empty).className, node.className)
+            .children(...item.children);
+        }),
+        Match.discriminator('kind')('separator', (separator) =>
+          h.div
+            .key(separator.id)
+            .class(stylex.props(styles.separator).className, separator.className)
+            .attr('aria-hidden', 'true'),
+        ),
+        Match.discriminator('kind')('empty', (empty) =>
+          h.div
+            .key(empty.id)
+            .class(stylex.props(styles.empty).className, empty.className)
             .attr('role', 'presentation')
-            .children(...node.children);
-        }
-        default: {
-          return null;
-        }
-      }
-    };
+            .children(...empty.children),
+        ),
+        Match.orElse(() => null),
+      );
     const renderNodes = (nodes: ReadonlyArray<WebNode<M>>): View.Content<M>[] => {
       if (layout === undefined) {
         return [];

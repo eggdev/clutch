@@ -18,7 +18,7 @@ const layout = stylex.create({
   muted: { fontSize: text.caption, color: color.fgMuted },
 });
 
-const clauses = Array.from(
+const clauses = globalThis.Array.from(
   { length: 14 },
   (_, index) =>
     `Clause ${index + 1}: residents agree to the community guidelines for unit ${300 + index}.`,

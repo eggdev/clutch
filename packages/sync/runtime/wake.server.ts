@@ -2,6 +2,7 @@ import { SqliteClient } from '@effect/sql-sqlite-bun';
 import { Wake } from '@repo/sync/service/wake';
 import type { WakeSignal } from '@repo/sync/service/wake';
 import { Effect, Layer, PubSub, Stream } from 'effect';
+import { SecureRandom } from 'effect/crypto';
 
 type Envelope = { readonly from: string; readonly signal: WakeSignal };
 
@@ -29,7 +30,7 @@ export const WakeSqlite = Layer.effect(Wake)(
   Effect.gen(function* () {
     const client = yield* SqliteClient.SqliteClient;
     const bus = yield* busFor(client);
-    const selfId = crypto.randomUUID();
+    const selfId = SecureRandom.uuidV4Unsafe();
 
     return Wake.of({
       send: (signal) => PubSub.publish(bus, { from: selfId, signal }).pipe(Effect.asVoid),

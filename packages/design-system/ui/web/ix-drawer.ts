@@ -126,11 +126,10 @@ export function IxDrawer<M, R = never>(
                   kit
                     .title(h.h2.class(stylex.props(ixDrawer.title).className))
                     .children(options.title),
-                  options.description === undefined
-                    ? false
-                    : kit
-                        .description(h.p.class(stylex.props(ixDrawer.description).className))
-                        .children(options.description),
+                  options.description !== undefined &&
+                    kit
+                      .description(h.p.class(stylex.props(ixDrawer.description).className))
+                      .children(options.description),
                 ),
               kit
                 .close(h.button)
@@ -141,9 +140,8 @@ export function IxDrawer<M, R = never>(
           h.div
             .class(stylex.props(ixDrawer.body, ixOverlaysWeb.scrollBody).className)
             .children(options.children),
-          options.footer === undefined
-            ? false
-            : h.div.class(stylex.props(ixDrawer.footer).className).children(options.footer),
+          options.footer !== undefined &&
+            h.div.class(stylex.props(ixDrawer.footer).className).children(options.footer),
           h.span
             .attr('id', hintId)
             .class(stylex.props(ixOverlaysWeb.srOnly).className)

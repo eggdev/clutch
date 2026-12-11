@@ -96,12 +96,11 @@ export function renderNativeEnvAddForm(
             );
         }),
       ),
-      model.addError === ''
-        ? null
-        : h.text
-            .prop('accessibilityLiveRegion', 'assertive')
-            .style({ ...smallMuted, color: theme.errorFg })
-            .children(model.addError),
+      model.addError !== '' &&
+        h.text
+          .prop('accessibilityLiveRegion', 'assertive')
+          .style({ ...smallMuted, color: theme.errorFg })
+          .children(model.addError),
       h.view
         .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 })
         .children(
@@ -183,7 +182,7 @@ export function renderNativeEnvImportForm(
                   textDecorationLine: e.problem === null ? 'none' : 'line-through',
                 })
                 .children(e.key === '' ? '(no name)' : e.key),
-              note === '' ? null : h.text.style(smallMuted).children(note),
+              note !== '' && h.text.style(smallMuted).children(note),
             ),
           );
       }),
@@ -235,14 +234,13 @@ export function renderNativeEnvCompare(
           .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
           .children(
             h.text.style({ ...monoText, fontSize: 14, fontWeight: '500' }).children(v.key),
-            diff
-              ? h.view
-                  .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
-                  .children(
-                    Icon(h, { icon: TriangleAlert, size: 12, color: '#fbbf24' }),
-                    h.text.style({ ...smallMuted, color: '#fbbf24' }).children('Differs'),
-                  )
-              : null,
+            diff &&
+              h.view
+                .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
+                .children(
+                  Icon(h, { icon: TriangleAlert, size: 12, color: '#fbbf24' }),
+                  h.text.style({ ...smallMuted, color: '#fbbf24' }).children('Differs'),
+                ),
           ),
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
           ENVS.map((e) => {
@@ -293,23 +291,23 @@ export function renderNativeEnvCompare(
                 .prop('accessibilityLabel', `${v.key} differs`)
                 .children(headerRow)
             : headerRow,
-          open && diff
-            ? h.view
-                .style({ paddingBottom: 10, gap: 6 })
-                .children(
-                  v.sensitive
-                    ? h.text
-                        .style(smallMuted)
-                        .children(
-                          'Write-only values are compared by fingerprint only. Edit the key to make them match.',
-                        )
-                    : h.text
-                        .style(monoText)
-                        .children(
-                          `Dev: ${v.values['dev'] ?? '(not set)'} | Prev: ${v.values['prev'] ?? '(not set)'} | Prod: ${v.values['prod'] ?? '(not set)'}`,
-                        ),
-                )
-            : null,
+          open &&
+            diff &&
+            h.view
+              .style({ paddingBottom: 10, gap: 6 })
+              .children(
+                v.sensitive
+                  ? h.text
+                      .style(smallMuted)
+                      .children(
+                        'Write-only values are compared by fingerprint only. Edit the key to make them match.',
+                      )
+                  : h.text
+                      .style(monoText)
+                      .children(
+                        `Dev: ${v.values['dev'] ?? '(not set)'} | Prev: ${v.values['prev'] ?? '(not set)'} | Prod: ${v.values['prod'] ?? '(not set)'}`,
+                      ),
+              ),
         );
     }),
   );

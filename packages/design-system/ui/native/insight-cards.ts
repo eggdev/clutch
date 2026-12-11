@@ -24,14 +24,14 @@ type Msg = typeof InsightCardsMessage.Type;
 type Styles = ReturnType<typeof insightCards>;
 
 function toneMaps(s: Styles) {
-  const text: Record<InsightTone, object> = {
+  const text: globalThis.Record<InsightTone, object> = {
     info: s.toneInfo.text,
     warn: s.toneWarn.text,
     success: s.toneSuccess.text,
     error: s.toneError.text,
     accent: s.toneAccent.text,
   };
-  const fill: Record<InsightTone, object> = {
+  const fill: globalThis.Record<InsightTone, object> = {
     info: s.fillInfo.view,
     warn: s.fillWarn.view,
     success: s.fillSuccess.view,

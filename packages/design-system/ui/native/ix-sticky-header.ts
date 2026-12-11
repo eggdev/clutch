@@ -92,9 +92,8 @@ export function IxStickyHeader<M, R = never>(
               .prop('pointerEvents', 'box-none')
               .style(styles.row.view)
               .children(
-                options.leading === undefined
-                  ? null
-                  : h.view.key('leading').style(styles.leading.view).children(options.leading),
+                options.leading !== undefined &&
+                  h.view.key('leading').style(styles.leading.view).children(options.leading),
                 h.view
                   .key('titles')
                   .style(styles.titles.view)
@@ -110,12 +109,11 @@ export function IxStickyHeader<M, R = never>(
                           .prop('numberOfLines', 1)
                           .style(styles.titleBig.text)
                           .children(options.title),
-                        options.subtitle === undefined
-                          ? null
-                          : h.text
-                              .prop('numberOfLines', 1)
-                              .style(styles.subtitle.text)
-                              .children(options.subtitle),
+                        options.subtitle !== undefined &&
+                          h.text
+                            .prop('numberOfLines', 1)
+                            .style(styles.subtitle.text)
+                            .children(options.subtitle),
                       ),
                     h.text
                       .key('small')
@@ -128,9 +126,8 @@ export function IxStickyHeader<M, R = never>(
                       })
                       .children(options.title),
                   ),
-                options.actions === undefined
-                  ? null
-                  : h.view.key('actions').style(styles.actions.view).children(options.actions),
+                options.actions !== undefined &&
+                  h.view.key('actions').style(styles.actions.view).children(options.actions),
               ),
           ),
       );

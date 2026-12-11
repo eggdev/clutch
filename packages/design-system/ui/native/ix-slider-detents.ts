@@ -14,7 +14,7 @@ export function SliderDetents<M>(h: ThemedH<M>, o: SliderDetentsOptions<M>) {
         h.text.style(styles.caption.text).children(o.label ?? 'Value'),
         h.text
           .style(styles.counter.text)
-          .children(details.formatted, details.suffix ? ` · ${details.suffix}` : null),
+          .children(details.formatted, details.suffix && ` · ${details.suffix}`),
       ),
     Slider(
       h,

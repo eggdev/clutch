@@ -69,15 +69,14 @@ export function dashboardTrendSvg(args: {
         .prop('fill', 'none')
         .prop('stroke', args.lineColor)
         .prop('strokeWidth', 1),
-      bef === undefined
-        ? undefined
-        : chartPath
-            .key('before')
-            .prop('d', bef.stroke)
-            .prop('fill', 'none')
-            .prop('stroke', args.muted)
-            .prop('strokeWidth', 1.5)
-            .prop('strokeDasharray', [4, 4]),
+      bef !== undefined &&
+        chartPath
+          .key('before')
+          .prop('d', bef.stroke)
+          .prop('fill', 'none')
+          .prop('stroke', args.muted)
+          .prop('strokeWidth', 1.5)
+          .prop('strokeDasharray', [4, 4]),
       chartPath.key('fill').prop('d', cur.fill).prop('fill', args.fill).prop('fillOpacity', 0.16),
       chartPath
         .key('stroke')
@@ -85,32 +84,32 @@ export function dashboardTrendSvg(args: {
         .prop('fill', 'none')
         .prop('stroke', args.ink)
         .prop('strokeWidth', 2),
-      args.chartAt >= 0 && activeVal !== undefined
-        ? chartPath
-            .key('cursor')
-            .prop('d', `M${activeX.toFixed(1)},0 V${h.toFixed(1)}`)
-            .prop('fill', 'none')
-            .prop('stroke', args.lineColor)
-            .prop('strokeWidth', 1)
-        : undefined,
-      args.chartAt >= 0 && activeVal !== undefined
-        ? chartPath
-            .key('dot')
-            .prop(
-              'd',
-              dotPath({
-                x: activeX,
-                y: activeY,
-                r: 4,
-                fill: args.surfaceColor,
-                stroke: args.fgColor,
-                kind: 'circle',
-                active: true,
-              }),
-            )
-            .prop('fill', args.ink)
-            .prop('stroke', args.surfaceColor)
-            .prop('strokeWidth', 2)
-        : undefined,
+      args.chartAt >= 0 &&
+        activeVal !== undefined &&
+        chartPath
+          .key('cursor')
+          .prop('d', `M${activeX.toFixed(1)},0 V${h.toFixed(1)}`)
+          .prop('fill', 'none')
+          .prop('stroke', args.lineColor)
+          .prop('strokeWidth', 1),
+      args.chartAt >= 0 &&
+        activeVal !== undefined &&
+        chartPath
+          .key('dot')
+          .prop(
+            'd',
+            dotPath({
+              x: activeX,
+              y: activeY,
+              r: 4,
+              fill: args.surfaceColor,
+              stroke: args.fgColor,
+              kind: 'circle',
+              active: true,
+            }),
+          )
+          .prop('fill', args.ink)
+          .prop('stroke', args.surfaceColor)
+          .prop('strokeWidth', 2),
     );
 }

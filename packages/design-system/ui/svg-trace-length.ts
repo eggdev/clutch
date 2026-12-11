@@ -5,7 +5,7 @@
  */
 type Point = readonly [number, number];
 
-const ARITY: Readonly<Record<string, number>> = {
+const ARITY: Readonly<globalThis.Record<string, number>> = {
   m: 2,
   l: 2,
   h: 1,
@@ -18,7 +18,7 @@ const ARITY: Readonly<Record<string, number>> = {
   z: 0,
 };
 /** After the first pair of a move, further pairs are lines. */
-const IMPLICIT: Readonly<Record<string, string>> = { M: 'L', m: 'l' };
+const IMPLICIT: Readonly<globalThis.Record<string, string>> = { M: 'L', m: 'l' };
 const STEPS = 48;
 
 const lengthOf = (points: ReadonlyArray<Point>) => {
@@ -50,7 +50,9 @@ const bezierAt = (controls: ReadonlyArray<Point>, t: number): Point => {
 };
 
 const bezierLength = (controls: ReadonlyArray<Point>) =>
-  lengthOf(Array.from({ length: STEPS + 1 }, (_, step) => bezierAt(controls, step / STEPS)));
+  lengthOf(
+    globalThis.Array.from({ length: STEPS + 1 }, (_, step) => bezierAt(controls, step / STEPS)),
+  );
 
 /** An elliptical arc by its endpoints (SVG implementation notes F.6.5), sampled along its angle. */
 function arcLength(from: Point, args: ReadonlyArray<number>) {
@@ -86,7 +88,7 @@ function arcLength(from: Point, args: ReadonlyArray<number>) {
     delta += 2 * Math.PI;
   }
   return lengthOf(
-    Array.from({ length: STEPS * 2 + 1 }, (_, step) => {
+    globalThis.Array.from({ length: STEPS * 2 + 1 }, (_, step) => {
       const angle = start + (delta * step) / (STEPS * 2);
       return [
         cos * rx * Math.cos(angle) - sin * ry * Math.sin(angle),
@@ -107,7 +109,7 @@ const segmentsOf = (d: string): Segment[] =>
       return [{ command, args: [] }];
     }
     const repeat = IMPLICIT[command] ?? command;
-    return Array.from({ length: Math.floor(numbers.length / arity) }, (_, index) => ({
+    return globalThis.Array.from({ length: Math.floor(numbers.length / arity) }, (_, index) => ({
       command: index === 0 ? command : repeat,
       args: numbers.slice(index * arity, (index + 1) * arity),
     }));

@@ -8,7 +8,7 @@ export type Person = {
   readonly color: 1 | 2 | 3 | 4 | 5;
 };
 
-export const PEOPLE: Readonly<Record<string, Person>> = {
+export const PEOPLE: Readonly<globalThis.Record<string, Person>> = {
   ines: { id: 'ines', name: 'Ines Varga', first: 'Ines', initials: 'IV', color: 1 },
   tomas: { id: 'tomas', name: 'Tomas Reyes', first: 'Tomas', initials: 'TR', color: 2 },
   noor: { id: 'noor', name: 'Noor Haddad', first: 'Noor', initials: 'NH', color: 3 },
@@ -54,7 +54,7 @@ export const DAY_END = 18 * 60;
 
 type Busy = readonly [from: number, to: number, title: string];
 
-const CALENDARS: Readonly<Record<string, ReadonlyArray<ReadonlyArray<Busy>>>> = {
+const CALENDARS: Readonly<globalThis.Record<string, ReadonlyArray<ReadonlyArray<Busy>>>> = {
   ines: [
     [[14, 15, 'Clinic rounds']],
     [[12, 13, 'Team lunch']],

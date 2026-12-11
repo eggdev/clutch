@@ -65,7 +65,7 @@ const skeletonColumns = <M>(h: ThemedH<M>, label: string) => {
           .style(styles.column.view)
           .children(
             h.view.style(styles.skeletonTitle.view),
-            Array.from({ length: cards }, (_, card) =>
+            globalThis.Array.from({ length: cards }, (_, card) =>
               h.view.key(`card-${card}`).style(styles.skeletonCard.view),
             ),
           ),
@@ -170,30 +170,26 @@ export function Kanban<M, T, R = never>(
                           .style({ ...styles.card.view, ...(busy && styles.cardPending.view) })
                           .children(
                             h.view.style(styles.cardRow.view).children(
-                              readOnly
-                                ? null
-                                : h.view.style(styles.grip.view).children(
-                                    Icon(h, {
-                                      icon: GripVertical,
-                                      size: 14,
-                                      color: h.reads.theme.fgMuted,
-                                    }),
-                                  ),
+                              !readOnly &&
+                                h.view.style(styles.grip.view).children(
+                                  Icon(h, {
+                                    icon: GripVertical,
+                                    size: 14,
+                                    color: h.reads.theme.fgMuted,
+                                  }),
+                                ),
                               h.view.style(styles.cardBody.view).children(options.renderItem(item)),
                             ),
-                            readOnly || (before === null && after === null && !busy)
-                              ? null
-                              : h.view
-                                  .style(styles.cardActions.view)
-                                  .children(
-                                    busy ? Spinner(h, { size: 'sm', label: labels.saving }) : null,
-                                    before === null
-                                      ? null
-                                      : moveButton(itemId, itemLabel, before, locked, ArrowLeft),
-                                    after === null
-                                      ? null
-                                      : moveButton(itemId, itemLabel, after, locked, ArrowRight),
-                                  ),
+                            !(readOnly || (before === null && after === null && !busy)) &&
+                              h.view
+                                .style(styles.cardActions.view)
+                                .children(
+                                  busy && Spinner(h, { size: 'sm', label: labels.saving }),
+                                  before !== null &&
+                                    moveButton(itemId, itemLabel, before, locked, ArrowLeft),
+                                  after !== null &&
+                                    moveButton(itemId, itemLabel, after, locked, ArrowRight),
+                                ),
                           );
                       }),
                 ),

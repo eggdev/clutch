@@ -74,7 +74,7 @@ export function createPool() {
 
   /** Adds `count` slots. */
   function add(count: number) {
-    free.push(...Array.from({ length: count }, (_, at) => at));
+    free.push(...globalThis.Array.from({ length: count }, (_, at) => at));
   }
 
   return { take, give, add };

@@ -206,24 +206,23 @@ export function renderWebPlusMenu(
               h.span.class(css(styles.menuName, web.menuName)).children('Skills'),
               Icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75 }),
             ),
-          model.skillsOpen
-            ? h.div
-                .key('flyout')
-                .attr('role', 'menu')
-                .class(css(styles.menuFlyout, web.menuFlyout))
-                .children(
-                  skills.map((skill) =>
-                    h.button
-                      .key(skill.id)
-                      .attrs({ type: 'button', role: 'menuitem' })
-                      .class(css(styles.menuItem, web.menuItem))
-                      .on('click', AiAgentInputMessage.SkillPicked({ id: skill.id }))
-                      .children(
-                        h.span.class(css(styles.menuName, web.menuName)).children(skill.name),
-                      ),
-                  ),
-                )
-            : null,
+          model.skillsOpen &&
+            h.div
+              .key('flyout')
+              .attr('role', 'menu')
+              .class(css(styles.menuFlyout, web.menuFlyout))
+              .children(
+                skills.map((skill) =>
+                  h.button
+                    .key(skill.id)
+                    .attrs({ type: 'button', role: 'menuitem' })
+                    .class(css(styles.menuItem, web.menuItem))
+                    .on('click', AiAgentInputMessage.SkillPicked({ id: skill.id }))
+                    .children(
+                      h.span.class(css(styles.menuName, web.menuName)).children(skill.name),
+                    ),
+                ),
+              ),
         ),
       h.div.key('divider-2').class(css(styles.menuDivider)),
       h.div.key('model-label').class(css(styles.menuLabel)).children('Model'),
@@ -246,19 +245,18 @@ export function renderWebPlusMenu(
               .children(
                 Icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75 }),
                 h.span.class(css(styles.menuName, web.menuName)).children(item.name),
-                selected ? Icon(h, { icon: Check, size: 14, strokeWidth: 2 }) : null,
+                selected && Icon(h, { icon: Check, size: 14, strokeWidth: 2 }),
               ),
-            model.hoveredModel === item.id
-              ? h.div
-                  .key('popover')
-                  .attr('role', 'tooltip')
-                  .class(css(styles.menuPopover, web.menuPopover))
-                  .children(
-                    h.div.class(css(styles.popoverTitle)).children(item.name),
-                    h.p.class(css(styles.popoverDesc)).children(item.desc),
-                    h.div.class(css(styles.popoverMeta)).children(item.context),
-                  )
-              : null,
+            model.hoveredModel === item.id &&
+              h.div
+                .key('popover')
+                .attr('role', 'tooltip')
+                .class(css(styles.menuPopover, web.menuPopover))
+                .children(
+                  h.div.class(css(styles.popoverTitle)).children(item.name),
+                  h.p.class(css(styles.popoverDesc)).children(item.desc),
+                  h.div.class(css(styles.popoverMeta)).children(item.context),
+                ),
           );
       }),
     );

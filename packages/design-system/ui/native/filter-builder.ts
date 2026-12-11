@@ -73,14 +73,13 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
             )
               .style({ ...s.segment.view, ...s.segmentJoin.view })
               .children(h.text.style(muted).children(info.opLabel)),
-            info.needsValue
-              ? toggle('val', rule.uid, `${field.label} value, ${info.summary}`, opened('val'))
-                  .style({ ...s.segment.view, ...s.segmentJoin.view })
-                  .children(
-                    info.tone === undefined ? null : nativeToneDot(h, info.tone),
-                    h.text.style(info.empty ? muted : s.segment.text).children(info.summary),
-                  )
-              : null,
+            info.needsValue &&
+              toggle('val', rule.uid, `${field.label} value, ${info.summary}`, opened('val'))
+                .style({ ...s.segment.view, ...s.segmentJoin.view })
+                .children(
+                  info.tone !== undefined && nativeToneDot(h, info.tone),
+                  h.text.style(info.empty ? muted : s.segment.text).children(info.summary),
+                ),
             toggle(
               'menu',
               rule.uid,
@@ -111,15 +110,14 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
           toggle('add', 0, h.props.labels.addFilter, model.openKind === 'add')
             .style(s.addButton.view)
             .children(Icon(h, { icon: ListFilterPlus, size: 16, color: theme.fg })),
-          model.rules.length > 0
-            ? Pressable(h, { onPress: Message.Cleared() })
-                .key('clear')
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', clearLabel)
-                .style(s.addButton.view)
-                .children(h.text.style(s.addButton.text).children(clearLabel))
-            : null,
+          model.rules.length > 0 &&
+            Pressable(h, { onPress: Message.Cleared() })
+              .key('clear')
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'button')
+              .prop('accessibilityLabel', clearLabel)
+              .style(s.addButton.view)
+              .children(h.text.style(s.addButton.text).children(clearLabel)),
         ),
       panel('add', 0),
       h.text

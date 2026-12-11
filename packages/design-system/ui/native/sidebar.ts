@@ -76,18 +76,16 @@ export const SidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) =>
       ...(collapsed ? s.itemCollapsed.view : {}),
     })
     .children(
-      icon
-        ? h.view
-            .key('icon')
-            .style(s.itemIcon.view)
-            .children(Icon(h, { icon, size: 16, color: text.color }))
-        : null,
-      collapsed
-        ? null
-        : h.text
-            .key('label')
-            .prop('numberOfLines', options.wrap === true ? 0 : 1)
-            .style({ ...s.item.text, ...text, ...s.itemLabel.view })
-            .children(label),
+      icon &&
+        h.view
+          .key('icon')
+          .style(s.itemIcon.view)
+          .children(Icon(h, { icon, size: 16, color: text.color })),
+      !collapsed &&
+        h.text
+          .key('label')
+          .prop('numberOfLines', options.wrap === true ? 0 : 1)
+          .style({ ...s.item.text, ...text, ...s.itemLabel.view })
+          .children(label),
     );
 };

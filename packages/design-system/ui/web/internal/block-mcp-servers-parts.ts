@@ -75,7 +75,7 @@ function statusLine(h: H, s: McpServer) {
     .children(h.span.class(css(web.mutedInk)).children('Not connected'), host);
 }
 
-const EMPTY_DETAIL_COPY: Readonly<Record<string, string>> = {
+const EMPTY_DETAIL_COPY: Readonly<globalThis.Record<string, string>> = {
   connecting: 'Connecting. Its tools appear here when it is ready.',
   signin: 'Sign in to see what this server can do.',
   failed: 'The server did not answer. Retry to ask again.',

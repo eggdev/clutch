@@ -112,7 +112,7 @@ export function IxLogoMarquee<M, R = never>(
                 .class(stylex.props(ixLogoMarquee.track, ixMediaWeb.marqueeTrack).className)
                 .style({ gap: `${gap}px` })
                 .children(
-                  Array.from({ length: groups }, (_, copy) =>
+                  globalThis.Array.from({ length: groups }, (_, copy) =>
                     h.ul
                       .key(String(copy))
                       .attr('aria-hidden', copy === live ? undefined : 'true')

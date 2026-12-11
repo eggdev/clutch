@@ -158,164 +158,157 @@ export function IxLiveActivity<M>(h: Html.H<M>, options: IxLiveActivityOptions<M
             .class(stylex.props(ixLiveActivity.region).className, options.className),
         )
         .children(
-          activity === null
-            ? null
-            : h.div
-                .class(stylex.props(ixLiveActivity.card, ixLiveWeb.cardShadow).className)
-                .style(expanded ? { width: `${width}px` } : {})
-                .children(
-                  expanded
-                    ? h.div.class(stylex.props(ixLiveActivity.expandedBody).className).children(
-                        h.div.class(stylex.props(ixLiveActivity.expandedHeader).className).children(
+          activity !== null &&
+            h.div
+              .class(stylex.props(ixLiveActivity.card, ixLiveWeb.cardShadow).className)
+              .style(expanded ? { width: `${width}px` } : {})
+              .children(
+                expanded
+                  ? h.div.class(stylex.props(ixLiveActivity.expandedBody).className).children(
+                      h.div.class(stylex.props(ixLiveActivity.expandedHeader).className).children(
+                        parts
+                          .toggle(
+                            h.button
+                              .attrs({
+                                type: 'button',
+                                'aria-expanded': 'true',
+                                'aria-label': `Collapse ${activity.title}`,
+                              })
+                              .class(
+                                stylex.props(
+                                  ixLiveActivity.headerToggle,
+                                  ixLiveWeb.interactive,
+                                  ixLiveWeb.focusRing,
+                                ).className,
+                              ),
+                          )
+                          .children(
+                            phaseGlyph(h, activity.phase),
+                            h.span
+                              .class(
+                                stylex.props(ixLiveActivity.title, ixLiveWeb.truncate).className,
+                              )
+                              .children(activity.title),
+                            h.span
+                              .attr('aria-hidden', 'true')
+                              .class(
+                                stylex.props(ixLiveActivity.caret, ixLiveWeb.caretExpanded)
+                                  .className,
+                              )
+                              .children(
+                                Icon(h, {
+                                  icon: ixActivityChevronIcon,
+                                  size: 12,
+                                  strokeWidth: 2,
+                                }),
+                              ),
+                          ),
+                        activity.action &&
                           parts
-                            .toggle(
+                            .action(
                               h.button
-                                .attrs({
-                                  type: 'button',
-                                  'aria-expanded': 'true',
-                                  'aria-label': `Collapse ${activity.title}`,
-                                })
+                                .attrs({ type: 'button' })
                                 .class(
                                   stylex.props(
-                                    ixLiveActivity.headerToggle,
+                                    ixLiveActivity.actionButton,
                                     ixLiveWeb.interactive,
-                                    ixLiveWeb.focusRing,
+                                    ixLiveWeb.actionHover,
+                                  ).className,
+                                ),
+                            )
+                            .children(activity.action.label),
+                        dismissible &&
+                          activity.phase !== 'running' &&
+                          parts
+                            .dismiss(
+                              h.button
+                                .attrs({ type: 'button', 'aria-label': dismissLabel })
+                                .class(
+                                  stylex.props(
+                                    ixLiveActivity.dismissButton,
+                                    ixLiveWeb.interactive,
+                                    ixLiveWeb.dismissHover,
                                   ).className,
                                 ),
                             )
                             .children(
-                              phaseGlyph(h, activity.phase),
-                              h.span
-                                .class(
-                                  stylex.props(ixLiveActivity.title, ixLiveWeb.truncate).className,
-                                )
-                                .children(activity.title),
+                              Icon(h, { icon: ixActivityCloseIcon, size: 11, strokeWidth: 2 }),
+                            ),
+                      ),
+                      activity.detail &&
+                        h.p
+                          .class(stylex.props(ixLiveActivity.detail, ixLiveWeb.truncate).className)
+                          .children(activity.detail),
+                      percent !== null &&
+                        activity.phase !== 'error' &&
+                        h.div.class(stylex.props(ixLiveActivity.progressRow).className).children(
+                          h.div
+                            .attrs({
+                              role: 'progressbar',
+                              'aria-valuenow': String(percent),
+                              'aria-valuemin': '0',
+                              'aria-valuemax': '100',
+                            })
+                            .class(stylex.props(ixLiveActivity.progressTrack).className)
+                            .children(
                               h.span
                                 .attr('aria-hidden', 'true')
                                 .class(
-                                  stylex.props(ixLiveActivity.caret, ixLiveWeb.caretExpanded)
-                                    .className,
+                                  stylex.props(
+                                    ixLiveActivity.progressFill,
+                                    ixLiveWeb.progressFillMotion,
+                                  ).className,
                                 )
-                                .children(
-                                  Icon(h, {
-                                    icon: ixActivityChevronIcon,
-                                    size: 12,
-                                    strokeWidth: 2,
-                                  }),
-                                ),
+                                .style({ width: `${percent}%` }),
                             ),
-                          activity.action
-                            ? parts
-                                .action(
-                                  h.button
-                                    .attrs({ type: 'button' })
-                                    .class(
-                                      stylex.props(
-                                        ixLiveActivity.actionButton,
-                                        ixLiveWeb.interactive,
-                                        ixLiveWeb.actionHover,
-                                      ).className,
-                                    ),
-                                )
-                                .children(activity.action.label)
-                            : null,
-                          dismissible && activity.phase !== 'running'
-                            ? parts
-                                .dismiss(
-                                  h.button
-                                    .attrs({ type: 'button', 'aria-label': dismissLabel })
-                                    .class(
-                                      stylex.props(
-                                        ixLiveActivity.dismissButton,
-                                        ixLiveWeb.interactive,
-                                        ixLiveWeb.dismissHover,
-                                      ).className,
-                                    ),
-                                )
-                                .children(
-                                  Icon(h, { icon: ixActivityCloseIcon, size: 11, strokeWidth: 2 }),
-                                )
-                            : null,
-                        ),
-                        activity.detail
-                          ? h.p
-                              .class(
-                                stylex.props(ixLiveActivity.detail, ixLiveWeb.truncate).className,
-                              )
-                              .children(activity.detail)
-                          : null,
-                        percent !== null && activity.phase !== 'error'
-                          ? h.div
-                              .class(stylex.props(ixLiveActivity.progressRow).className)
-                              .children(
-                                h.div
-                                  .attrs({
-                                    role: 'progressbar',
-                                    'aria-valuenow': String(percent),
-                                    'aria-valuemin': '0',
-                                    'aria-valuemax': '100',
-                                  })
-                                  .class(stylex.props(ixLiveActivity.progressTrack).className)
-                                  .children(
-                                    h.span
-                                      .attr('aria-hidden', 'true')
-                                      .class(
-                                        stylex.props(
-                                          ixLiveActivity.progressFill,
-                                          ixLiveWeb.progressFillMotion,
-                                        ).className,
-                                      )
-                                      .style({ width: `${percent}%` }),
-                                  ),
-                                h.span
-                                  .class(
-                                    stylex.props(ixLiveActivity.progressValue, ixLiveWeb.tabular)
-                                      .className,
-                                  )
-                                  .children(`${percent}%`),
-                              )
-                          : null,
-                      )
-                    : parts
-                        .toggle(
-                          h.button
-                            .attrs({
-                              type: 'button',
-                              'aria-expanded': 'false',
-                              'aria-label': `Expand ${activity.title}`,
-                            })
-                            .class(
-                              stylex.props(
-                                ixLiveActivity.compactButton,
-                                ixLiveWeb.interactive,
-                                ixLiveWeb.hoverSurface,
-                                ixLiveWeb.focusRing,
-                              ).className,
-                            ),
-                        )
-                        .children(
-                          phaseGlyph(h, activity.phase),
-                          percent !== null && activity.phase === 'running'
-                            ? h.span
-                                .class(
-                                  stylex.props(ixLiveActivity.compactPercent, ixLiveWeb.tabular)
-                                    .className,
-                                )
-                                .children(activityCompactLabel(activity))
-                            : h.span
-                                .class(
-                                  stylex.props(ixLiveActivity.compactTitle, ixLiveWeb.truncate)
-                                    .className,
-                                )
-                                .children(activityCompactLabel(activity)),
                           h.span
-                            .attr('aria-hidden', 'true')
-                            .class(stylex.props(ixLiveActivity.caret).className)
-                            .children(
-                              Icon(h, { icon: ixActivityChevronIcon, size: 12, strokeWidth: 2 }),
-                            ),
+                            .class(
+                              stylex.props(ixLiveActivity.progressValue, ixLiveWeb.tabular)
+                                .className,
+                            )
+                            .children(`${percent}%`),
                         ),
-                ),
+                    )
+                  : parts
+                      .toggle(
+                        h.button
+                          .attrs({
+                            type: 'button',
+                            'aria-expanded': 'false',
+                            'aria-label': `Expand ${activity.title}`,
+                          })
+                          .class(
+                            stylex.props(
+                              ixLiveActivity.compactButton,
+                              ixLiveWeb.interactive,
+                              ixLiveWeb.hoverSurface,
+                              ixLiveWeb.focusRing,
+                            ).className,
+                          ),
+                      )
+                      .children(
+                        phaseGlyph(h, activity.phase),
+                        percent !== null && activity.phase === 'running'
+                          ? h.span
+                              .class(
+                                stylex.props(ixLiveActivity.compactPercent, ixLiveWeb.tabular)
+                                  .className,
+                              )
+                              .children(activityCompactLabel(activity))
+                          : h.span
+                              .class(
+                                stylex.props(ixLiveActivity.compactTitle, ixLiveWeb.truncate)
+                                  .className,
+                              )
+                              .children(activityCompactLabel(activity)),
+                        h.span
+                          .attr('aria-hidden', 'true')
+                          .class(stylex.props(ixLiveActivity.caret).className)
+                          .children(
+                            Icon(h, { icon: ixActivityChevronIcon, size: 12, strokeWidth: 2 }),
+                          ),
+                      ),
+              ),
           h.span
             .attrs({ role: 'status', 'aria-live': 'polite' })
             .class(stylex.props(ixLiveWeb.srOnly).className)

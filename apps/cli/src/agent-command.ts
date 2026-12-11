@@ -11,7 +11,7 @@ import type { Gh } from '@/doctor/remote';
 import { treeRoot } from '@/factory-command';
 import { repositoryRoot } from '@/git';
 
-export type AgentDeps = { gh?: Gh; env?: Record<string, string | undefined> };
+export type AgentDeps = { gh?: Gh; env?: globalThis.Record<string, string | undefined> };
 
 const usageText = [
   'clutch agent prompt <name> [--issue CL-NNN] [--pr <number>]',

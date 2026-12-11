@@ -19,6 +19,7 @@ import { nativeColor } from '@repo/design-system/ui/native/internal/block-color'
 import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { Switch } from '@repo/design-system/ui/native/switch';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import {
   ChevronDown,
   ChevronUp,
@@ -36,39 +37,39 @@ import {
 type KbH = ThemedH<typeof Message.Type>;
 
 function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
-  switch (s.state) {
-    case 'ready': {
-      return Button(h, {
+  return Match.value(s.state).pipe(
+    Match.when('ready', () =>
+      Button(h, {
         variant: 'ghost',
         size: 'icon-sm',
         onPress: Message.Remove({ id: s.id }),
       })
         .key(`remove-${s.id}`)
         .prop('accessibilityLabel', `Remove ${s.name} from the knowledge base`)
-        .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted }));
-    }
-    case 'failed': {
-      return Button(h, {
+        .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
+    ),
+    Match.when('failed', () =>
+      Button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: Message.Retry({ id: s.id }),
       })
         .key(`retry-${s.id}`)
         .prop('accessibilityLabel', `Retry indexing ${s.name}`)
-        .children(Icon(h, { icon: RotateCw, size: 14, color: theme.fg }), 'Retry');
-    }
-    case 'paused': {
-      return Button(h, {
+        .children(Icon(h, { icon: RotateCw, size: 14, color: theme.fg }), 'Retry'),
+    ),
+    Match.when('paused', () =>
+      Button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: Message.Resume({ id: s.id }),
       })
         .key(`resume-${s.id}`)
         .prop('accessibilityLabel', `Resume indexing ${s.name}`)
-        .children(Icon(h, { icon: Play, size: 14, color: theme.fg }), `${s.progress}%`);
-    }
-    default: {
-      return h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+        .children(Icon(h, { icon: Play, size: 14, color: theme.fg }), `${s.progress}%`),
+    ),
+    Match.orElse(() =>
+      h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
         Button(h, {
           variant: 'ghost',
           size: 'icon-sm',
@@ -81,9 +82,9 @@ function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
           key: `pct-${s.id}`,
           text: `${s.progress}%`,
         }).style({ fontSize: 13, color: theme.fgMuted }),
-      );
-    }
-  }
+      ),
+    ),
+  );
 }
 
 export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKnowledgeBaseModel) {
@@ -115,11 +116,10 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
         .prop('placeholder', 'help.fernhill.app/rooms')
         .value(model.url)
         .on('input', ({ value }) => Message.Url({ value })),
-      model.urlError === ''
-        ? undefined
-        : h.text
-            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.warningFg })
-            .children(model.urlError),
+      model.urlError !== '' &&
+        h.text
+          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.warningFg })
+          .children(model.urlError),
       h.view
         .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
         .children(
@@ -161,7 +161,7 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
     .key('tab-sources')
     .style({ flexDirection: 'column', paddingBottom: sp * 3 })
     .children(
-      model.adding ? addWebForm : undefined,
+      model.adding && addWebForm,
       ...model.sources.map((s) => {
         let sourceIcon = File;
         if (s.state === 'ready') {
@@ -299,11 +299,10 @@ export function nativeKbTestTab(
             text: score.toFixed(2),
           }).style({ fontSize: 12, color: theme.fgMuted }),
         ),
-        open
-          ? h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
-              .children(x.passage.text)
-          : undefined,
+        open &&
+          h.text
+            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+            .children(x.passage.text),
       );
   };
 

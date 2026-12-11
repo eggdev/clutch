@@ -145,22 +145,17 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                               ...(model.edits[key] !== undefined && s.argEdited.text),
                             })
                             .children(value),
-                          a.editable
-                            ? touch(
-                                h,
-                                Message.Edit({ key, value }),
-                                `Edit ${a.label.toLowerCase()}`,
-                              )
-                                .style({
-                                  ...s.smallButton.view,
-                                  minWidth: 44,
-                                  justifyContent: 'center',
-                                })
-                                .children(
-                                  Icon(h, { icon: Pencil, size: 14, color: theme.fgMuted }),
-                                  h.text.style(s.smallButton.text).children('Edit'),
-                                )
-                            : undefined,
+                          a.editable &&
+                            touch(h, Message.Edit({ key, value }), `Edit ${a.label.toLowerCase()}`)
+                              .style({
+                                ...s.smallButton.view,
+                                minWidth: 44,
+                                justifyContent: 'center',
+                              })
+                              .children(
+                                Icon(h, { icon: Pencil, size: 14, color: theme.fgMuted }),
+                                h.text.style(s.smallButton.text).children('Edit'),
+                              ),
                         ),
                   );
               }),
@@ -231,11 +226,11 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
               ),
             rulesToggle(h, model.rules.length, model.rulesOpen),
           ),
-        model.rulesOpen ? rulesList(h, model.rules) : undefined,
+        model.rulesOpen && rulesList(h, model.rules),
         current === undefined ? empty : detail(current),
-        others.length === 0 ? undefined : queueList(h, others),
-        model.answered.length === 0 ? undefined : answeredList(h, model.answered),
-        line === '' ? undefined : footer(h, line),
+        others.length !== 0 && queueList(h, others),
+        model.answered.length !== 0 && answeredList(h, model.answered),
+        line !== '' && footer(h, line),
       );
   },
 });

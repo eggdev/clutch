@@ -92,7 +92,9 @@ const Control = Html.component(blockGoalTrackerSpec).make({
               type: 'single',
               value: d.status,
               onValueChange: (v) =>
-                v === '' || Array.isArray(v) ? undefined : Message.PickedStatus({ status: v }),
+                v === '' || globalThis.Array.isArray(v)
+                  ? undefined
+                  : Message.PickedStatus({ status: v }),
               attrs: { 'aria-label': 'Status' },
               view: (g) =>
                 g

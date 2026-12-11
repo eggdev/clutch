@@ -63,15 +63,14 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
             .children(label),
           h.view.style({ flexDirection: 'row', alignItems: 'baseline', gap: 4 }).children(
             value,
-            sub === undefined
-              ? null
-              : h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: 11,
-                    color: theme.fgMuted,
-                  })
-                  .children(sub),
+            sub !== undefined &&
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: 11,
+                  color: theme.fgMuted,
+                })
+                .children(sub),
           ),
         );
 
@@ -156,13 +155,12 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
               .prop('fill', 'none')
               .prop('stroke', theme.fgMuted)
               .prop('strokeWidth', 1.25),
-            area
-              ? chartPath
-                  .prop('d', area)
-                  .prop('fill', blue)
-                  .prop('fillOpacity', 0.14)
-                  .prop('stroke', 'none')
-              : null,
+            Boolean(area) &&
+              chartPath
+                .prop('d', area)
+                .prop('fill', blue)
+                .prop('fillOpacity', 0.14)
+                .prop('stroke', 'none'),
             chartPath
               .prop('d', line)
               .prop('fill', 'none')
@@ -321,15 +319,14 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
                         color: theme.fg,
                       })
                       .children(`${timeAt(m.at)} ${m.title}`),
-                    reached[i]
-                      ? h.text
-                          .style({
-                            fontFamily: nativeMetrics.fontFamily,
-                            fontSize: 12,
-                            color: theme.fgMuted,
-                          })
-                          .children(m.text)
-                      : null,
+                    reached[i] &&
+                      h.text
+                        .style({
+                          fontFamily: nativeMetrics.fontFamily,
+                          fontSize: 12,
+                          color: theme.fgMuted,
+                        })
+                        .children(m.text),
                   ),
                 ),
             ),

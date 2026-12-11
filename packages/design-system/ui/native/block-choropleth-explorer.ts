@@ -104,7 +104,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
       return [hex, ...markers];
     });
 
-    const legend = Array.from({ length: STEPS }, (_, s) => {
+    const legend = globalThis.Array.from({ length: STEPS }, (_, s) => {
       const from = lo + ((hi - lo) / STEPS) * s;
       const to = lo + ((hi - lo) / STEPS) * (s + 1);
       const count = values.filter((value) => stepOf(value) === s).length;
@@ -182,7 +182,10 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         );
     };
 
-    const cells = (place: { readonly values: Readonly<Record<string, number>> }, total: boolean) =>
+    const cells = (
+      place: { readonly values: Readonly<globalThis.Record<string, number>> },
+      total: boolean,
+    ) =>
       p.metrics.map((m) =>
         h.text
           .key(`cell-${m.id}`)

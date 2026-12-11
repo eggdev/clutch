@@ -164,7 +164,7 @@ async function phasesCommand(values: Values, cwd: string) {
 }
 
 /** The commands that run no dispatch after them. `dispatch` itself writes only through the driver. */
-const reads: Record<string, [number, Handler]> = {
+const reads: globalThis.Record<string, [number, Handler]> = {
   dispatch: [
     0,
     async (store, _args, values, cwd) => ({ dispatch: await dispatched(store, cwd, values) }),
@@ -217,7 +217,7 @@ const reads: Record<string, [number, Handler]> = {
  * The commands that change the store. Each one writes an event for each record
  * that it changes. `run` dispatches after each one and prints what it returns.
  */
-const writes: Record<string, [number, Handler]> = {
+const writes: globalThis.Record<string, [number, Handler]> = {
   add: [
     1,
     async (store, [title = required('title')], values, cwd) => {

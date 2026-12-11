@@ -1,6 +1,7 @@
+import type { Update } from '@repo/application/ui/update';
 import type { PickedFile } from '@repo/design-system/ui/file-input-options';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 
 /** The demos of the file input, the phone input and inline edit, as the source gallery draws them. */
 
@@ -47,16 +48,15 @@ export const inlineEditSpec = {
   message: inlineEditMessage,
 } as const;
 type InlineModel = typeof inlineEditSpec.model.Type;
+const inlineEditDef = Component.define(inlineEditSpec);
+const inlineEditUpdate = inlineEditDef.update({
+  Renamed: ($, { value }) => $.evolve({ title: value, log: `confirmed ${value}` }),
+  Cancelled: ($) => $.evolve({ log: 'cancelled' }),
+  ChangedEmpty: ($, { value }) => $.evolve({ empty: value }),
+});
 export const inlineEditState = {
   init: (): InlineModel => ({ title: 'Quarterly report', empty: '', log: 'none' }),
-  update: (
-    $: { readonly model: InlineModel },
-    message: typeof inlineEditMessage.Type,
-  ): InlineModel =>
-    inlineEditMessage.match(message, {
-      Renamed: ({ value }) => ({ ...$.model, title: value, log: `confirmed ${value}` }),
-      Cancelled: () => ({ ...$.model, log: 'cancelled' }),
-      ChangedEmpty: ({ value }) => ({ ...$.model, empty: value }),
-    }),
+  update: ($: Update<typeof inlineEditDef>, message: typeof inlineEditMessage.Type) =>
+    inlineEditUpdate($, message),
 };
 export const lastLine = (log: string) => `Last: ${log}`;

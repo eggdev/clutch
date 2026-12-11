@@ -116,8 +116,8 @@ export function loadingBody<M>(h: Html.H<M>, label: string, shape: LoadingShape)
     .attrs({ role: 'status', 'aria-busy': 'true', 'aria-label': label })
     .class(cls(s.loading))
     .children(
-      shape.head === 0 ? null : Skeleton(h, { height: shape.head / 4 }).key('head'),
-      Array.from({ length: shape.rows }, (_, index) =>
+      shape.head !== 0 && Skeleton(h, { height: shape.head / 4 }).key('head'),
+      globalThis.Array.from({ length: shape.rows }, (_, index) =>
         Skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
       ),
     );

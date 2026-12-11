@@ -78,7 +78,7 @@ export type AdvancedBarLegendItem = {
 export type AdvancedBarChartOptions = {
   readonly key?: string;
   readonly title: string;
-  readonly data: ReadonlyArray<Readonly<Record<string, unknown>>>;
+  readonly data: ReadonlyArray<Readonly<globalThis.Record<string, unknown>>>;
   readonly xKey?: string;
   readonly series: ReadonlyArray<AdvancedBarSeries>;
   readonly orientation?: AdvancedBarOrientation;
@@ -229,7 +229,7 @@ export const advancedBarBehavior = {
 const defaultMargin = { top: 28, right: 24, bottom: 36, left: 44 } as const;
 const defaultColors = ['#5e6ad2', '#4851ad', '#7380e4'] as const;
 
-function parseRow(row: Readonly<Record<string, unknown>>, xKey: string) {
+function parseRow(row: Readonly<globalThis.Record<string, unknown>>, xKey: string) {
   const raw = row[xKey];
   const d = dateValue(raw);
   if (d) {

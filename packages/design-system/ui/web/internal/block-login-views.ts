@@ -110,7 +110,7 @@ export function loginTextInput(
   id: string,
   field: LoginTextField,
   value: string,
-  attrs: Readonly<Record<string, string>> = {},
+  attrs: Readonly<globalThis.Record<string, string>> = {},
 ) {
   return Input(h, { className: loginCss(web.inputBase) })
     .attrs({ ...loginFieldProps(id, model.errors[field]), ...attrs })

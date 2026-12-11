@@ -70,74 +70,72 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
               ` of ${FORM_STEPS.length}`,
             ),
           ),
-        model.created
-          ? undefined
-          : h.view
-              .prop('accessibilityLabel', 'Clinic setup steps')
-              .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
-              .children(
-                FORM_STEPS.map((s, i) => {
-                  const done = i < model.index;
-                  const here = i === model.index;
-                  const reached = i <= model.furthest;
-                  const isLast = i === FORM_STEPS.length - 1;
-                  let circleBorder = theme.line;
-                  let circleBg = 'transparent';
-                  if (here) {
-                    circleBorder = theme.accent;
-                    circleBg = theme.accent;
-                  } else if (done) {
-                    circleBorder = '#4ade80';
-                    circleBg = '#4ade80';
-                  }
-                  return h.view
-                    .key(s.id)
-                    .style({
-                      flex: isLast ? 0 : 1,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 4,
+        !model.created &&
+          h.view
+            .prop('accessibilityLabel', 'Clinic setup steps')
+            .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
+            .children(
+              FORM_STEPS.map((s, i) => {
+                const done = i < model.index;
+                const here = i === model.index;
+                const reached = i <= model.furthest;
+                const isLast = i === FORM_STEPS.length - 1;
+                let circleBorder = theme.line;
+                let circleBg = 'transparent';
+                if (here) {
+                  circleBorder = theme.accent;
+                  circleBg = theme.accent;
+                } else if (done) {
+                  circleBorder = '#4ade80';
+                  circleBg = '#4ade80';
+                }
+                return h.view
+                  .key(s.id)
+                  .style({
+                    flex: isLast ? 0 : 1,
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                  })
+                  .children(
+                    Pressable(h, {
+                      onPress: Message.ChangedIndex({ index: i }),
+                      props: { disabled: !reached || busy, pressedStyle: { opacity: 0.7 } },
                     })
-                    .children(
-                      Pressable(h, {
-                        onPress: Message.ChangedIndex({ index: i }),
-                        props: { disabled: !reached || busy, pressedStyle: { opacity: 0.7 } },
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', `Step ${i + 1}, ${s.label}`)
+                      .prop('accessibilityState', { selected: here, disabled: !reached || busy })
+                      .style({
+                        width: 26,
+                        height: 26,
+                        borderRadius: 13,
+                        borderWidth: 1,
+                        borderColor: circleBorder,
+                        backgroundColor: circleBg,
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       })
-                        .prop('accessible', true)
-                        .prop('accessibilityRole', 'button')
-                        .prop('accessibilityLabel', `Step ${i + 1}, ${s.label}`)
-                        .prop('accessibilityState', { selected: here, disabled: !reached || busy })
-                        .style({
-                          width: 26,
-                          height: 26,
-                          borderRadius: 13,
-                          borderWidth: 1,
-                          borderColor: circleBorder,
-                          backgroundColor: circleBg,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        })
-                        .children(
-                          done
-                            ? Icon(h, { icon: Check, size: 14, color: theme.bg, strokeWidth: 3 })
-                            : h.text
-                                .style({
-                                  ...smallText,
-                                  color: here ? theme.onAccent : theme.fgMuted,
-                                })
-                                .children(String(i + 1)),
-                        ),
-                      isLast
-                        ? undefined
-                        : h.view.style({
-                            flex: 1,
-                            height: 2,
-                            borderRadius: 1,
-                            backgroundColor: done ? '#4ade80' : theme.line,
-                          }),
-                    );
-                }),
-              ),
+                      .children(
+                        done
+                          ? Icon(h, { icon: Check, size: 14, color: theme.bg, strokeWidth: 3 })
+                          : h.text
+                              .style({
+                                ...smallText,
+                                color: here ? theme.onAccent : theme.fgMuted,
+                              })
+                              .children(String(i + 1)),
+                      ),
+                    !isLast &&
+                      h.view.style({
+                        flex: 1,
+                        height: 2,
+                        borderRadius: 1,
+                        backgroundColor: done ? '#4ade80' : theme.line,
+                      }),
+                  );
+              }),
+            ),
       );
 
     const finished = h.view

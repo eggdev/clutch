@@ -102,13 +102,12 @@ export function ScrollFadeList<M>(h: Html.H<M>, options: ScrollFadeListOptions) 
                       .attr('role', 'listitem')
                       .class(stylex.props(scrollFadeList.row).className)
                       .children(
-                        item.badge === undefined
-                          ? null
-                          : h.span
-                              .key('badge')
-                              .attr('aria-hidden', 'true')
-                              .class(stylex.props(scrollFadeList.badge).className)
-                              .children(item.badge),
+                        item.badge !== undefined &&
+                          h.span
+                            .key('badge')
+                            .attr('aria-hidden', 'true')
+                            .class(stylex.props(scrollFadeList.badge).className)
+                            .children(item.badge),
                         h.span
                           .key('label')
                           .class(stylex.props(scrollFadeList.label).className)

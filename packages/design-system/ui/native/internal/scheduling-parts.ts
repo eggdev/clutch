@@ -139,8 +139,8 @@ export function loadingBody<M>(h: ThemedH<M>, label: string, shape: LoadingShape
     .prop('accessibilityState', { busy: true })
     .style(st.loading.view)
     .children(
-      shape.head === 0 ? null : Skeleton(h, { height: shape.head / 4 }).key('head'),
-      Array.from({ length: shape.rows }, (_, index) =>
+      shape.head !== 0 && Skeleton(h, { height: shape.head / 4 }).key('head'),
+      globalThis.Array.from({ length: shape.rows }, (_, index) =>
         Skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
       ),
     );

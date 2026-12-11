@@ -84,7 +84,7 @@ const link = (
   ...(badge === undefined ? {} : { badge }),
 });
 
-export const NAV: Readonly<Record<SidebarLayout, ReadonlyArray<SidebarSection>>> = {
+export const NAV: Readonly<globalThis.Record<SidebarLayout, ReadonlyArray<SidebarSection>>> = {
   rail: [
     {
       items: [
@@ -169,7 +169,7 @@ export const NAV: Readonly<Record<SidebarLayout, ReadonlyArray<SidebarSection>>>
   ],
 };
 
-export const BRAND: Readonly<Record<SidebarLayout, string>> = {
+export const BRAND: Readonly<globalThis.Record<SidebarLayout, string>> = {
   rail: 'Fernhill',
   workspace: '',
   inbox: 'Fernhill mail',
@@ -204,7 +204,7 @@ export const ONLINE: ReadonlyArray<{
   { initials: 'MR', name: 'Mateo Ruiz', hue: 'pink' },
 ];
 
-export const SIDEBAR_HUE_RING: Readonly<Record<SidebarHue, string>> = {
+export const SIDEBAR_HUE_RING: Readonly<globalThis.Record<SidebarHue, string>> = {
   blue: hueColors.sky.fill,
   green: hueColors.emerald.fill,
   orange: hueColors.orange.fill,
@@ -212,12 +212,13 @@ export const SIDEBAR_HUE_RING: Readonly<Record<SidebarHue, string>> = {
   pink: hueColors.pink.fill,
 };
 
-export const TONE_STYLE: Readonly<Record<VisitTone, { readonly bg: string; readonly fg: string }>> =
-  {
-    green: { bg: withAlpha(hueColors.emerald.fill, 0.15), fg: hueColors.emerald.ink },
-    amber: { bg: withAlpha(hueColors.amber.fill, 0.15), fg: hueColors.amber.ink },
-    orange: { bg: withAlpha(hueColors.orange.fill, 0.15), fg: hueColors.orange.ink },
-  };
+export const TONE_STYLE: Readonly<
+  globalThis.Record<VisitTone, { readonly bg: string; readonly fg: string }>
+> = {
+  green: { bg: withAlpha(hueColors.emerald.fill, 0.15), fg: hueColors.emerald.ink },
+  amber: { bg: withAlpha(hueColors.amber.fill, 0.15), fg: hueColors.amber.ink },
+  orange: { bg: withAlpha(hueColors.orange.fill, 0.15), fg: hueColors.orange.ink },
+};
 
 export type Visit = {
   readonly time: string;
@@ -238,7 +239,7 @@ const v = (time: string, who: string, what: string, status: Visit['status']): Vi
   status,
 });
 
-const SPECIAL: Readonly<Record<string, StatsPageData>> = {
+const SPECIAL: Readonly<globalThis.Record<string, StatsPageData>> = {
   harbour: {
     stats: [29, 4, 5],
     visits: [
@@ -361,7 +362,7 @@ export const parentOf = (
   return undefined;
 };
 
-export const STATUS_TONE: Readonly<Record<Visit['status'], VisitTone>> = {
+export const STATUS_TONE: Readonly<globalThis.Record<Visit['status'], VisitTone>> = {
   'Checked in': 'green',
   Booked: 'amber',
   'Running late': 'orange',

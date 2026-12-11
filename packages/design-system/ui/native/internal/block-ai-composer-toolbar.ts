@@ -178,11 +178,10 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
             size: 16,
             color: model.listening ? nativeColor(SUCCESS) : theme.fgMuted,
           }),
-          model.listening
-            ? h.view
-                .prop('accessibilityElementsHidden', true)
-                .style({ ...s.listening.view, backgroundColor: nativeColor(SUCCESS) })
-            : null,
+          model.listening &&
+            h.view
+              .prop('accessibilityElementsHidden', true)
+              .style({ ...s.listening.view, backgroundColor: nativeColor(SUCCESS) }),
         ),
       SendButton(h, {
         key: 'send',

@@ -199,14 +199,13 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
           })
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-              unread
-                ? h.view.style({
-                    width: sp * 2,
-                    height: sp * 2,
-                    borderRadius: nativeMetrics.radiusPill,
-                    backgroundColor: theme.accent,
-                  })
-                : null,
+              unread &&
+                h.view.style({
+                  width: sp * 2,
+                  height: sp * 2,
+                  borderRadius: nativeMetrics.radiusPill,
+                  backgroundColor: theme.accent,
+                }),
               h.text
                 .prop('numberOfLines', 1)
                 .style({
@@ -292,15 +291,14 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
                     .children('Open booking'),
                 ),
             ),
-            model.status === ''
-              ? null
-              : h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: sp * 3,
-                    color: theme.fgMuted,
-                  })
-                  .children(model.status),
+            model.status !== '' &&
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: sp * 3,
+                  color: theme.fgMuted,
+                })
+                .children(model.status),
           )
       : h.text
           .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: theme.fgMuted })

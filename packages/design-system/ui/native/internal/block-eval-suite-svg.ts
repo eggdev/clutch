@@ -125,24 +125,23 @@ export function evalChangeRow(
             ),
           Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
         ),
-      open
-        ? h.view
-            .style({
-              borderRadius: 8,
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: theme.line,
-              padding: 12,
-              gap: 4,
-            })
-            .children(
-              h.text
-                .style(smallMuted)
-                .children(
-                  `${base}: ${x.c.base ? 'passed' : 'failed'}. ${cand}: ${x.c.cand ? 'passed' : 'failed'}.`,
-                ),
-              h.text.style(smallMuted).children(`Grader note. ${x.c.note}`),
-            )
-        : null,
+      open &&
+        h.view
+          .style({
+            borderRadius: 8,
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderColor: theme.line,
+            padding: 12,
+            gap: 4,
+          })
+          .children(
+            h.text
+              .style(smallMuted)
+              .children(
+                `${base}: ${x.c.base ? 'passed' : 'failed'}. ${cand}: ${x.c.cand ? 'passed' : 'failed'}.`,
+              ),
+            h.text.style(smallMuted).children(`Grader note. ${x.c.note}`),
+          ),
     );
 }

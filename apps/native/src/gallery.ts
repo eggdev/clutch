@@ -9,7 +9,7 @@ import { Separator } from '@repo/design-system/ui/native/separator';
 import { SidebarGroupLabel } from '@repo/design-system/ui/native/sidebar';
 import { Text } from '@repo/design-system/ui/native/text';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Schema } from 'effect';
+import { Effect, Match, Schema } from 'effect';
 import { Command, Component, Router, UiSchema } from 'effect/ui';
 
 import { gallerySamples } from '@/src/gallery-samples';
@@ -62,13 +62,13 @@ export const Gallery = Native.component({
             justifyContent: 'center',
           })
           .children(Text(h).children(label));
-      const sample = () => {
-        switch (h.props.name) {
-          case 'aspect-ratio': {
-            return h.view.style({ gap: 24 }).children(frame(16 / 9, '16:9'), frame(1, '1:1'));
-          }
-          case 'button-link': {
-            return h.view.children(
+      const sample = () =>
+        Match.value(h.props.name).pipe(
+          Match.when('aspect-ratio', () =>
+            h.view.style({ gap: 24 }).children(frame(16 / 9, '16:9'), frame(1, '1:1')),
+          ),
+          Match.when('button-link', () =>
+            h.view.children(
               Button(h, {
                 label: 'link sm',
                 small: true,
@@ -76,13 +76,11 @@ export const Gallery = Native.component({
                 onPress: Message.Pressed(),
               }),
               count > 0 && Text(h).children(String(count)),
-            );
-          }
-          case 'sidebar-group-label': {
-            return SidebarGroupLabel(h).children('Workspace');
-          }
-          case 'separator': {
-            return h.view
+            ),
+          ),
+          Match.when('sidebar-group-label', () => SidebarGroupLabel(h).children('Workspace')),
+          Match.when('separator', () =>
+            h.view
               .style({ gap: 16 })
               .children(
                 Text(h).children('Effect UI'),
@@ -97,24 +95,20 @@ export const Gallery = Native.component({
                     Text(h).children('Source'),
                   ),
                 Separator(h, { decorative: false }),
-              );
-          }
-          case undefined: {
-            return h.view.children(
+              ),
+          ),
+          Match.when(undefined, () =>
+            h.view.children(
               Heading(h).children('Design system gallery'),
               ...galleryNames.map((name) =>
                 Button(h, { label: name, onPress: Message.Open({ name }) }).key(name),
               ),
-            );
-          }
-          default: {
-            const { name } = h.props;
-            return hasGallerySample(samples, name)
-              ? samples[name]()
-              : Text(h).children('Demo not found');
-          }
-        }
-      };
+            ),
+          ),
+          Match.orElse((name) =>
+            hasGallerySample(samples, name) ? samples[name]() : Text(h).children('Demo not found'),
+          ),
+        );
       return Screen(h).children(h.scroll.children(sample()));
     },
   })

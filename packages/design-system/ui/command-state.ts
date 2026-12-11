@@ -261,7 +261,7 @@ export function commandPass<M, Content, Inline = Content>(
 }
 
 function isList<T>(value: T | ReadonlyArray<T>): value is ReadonlyArray<T> {
-  return Array.isArray(value);
+  return globalThis.Array.isArray(value);
 }
 
 /**

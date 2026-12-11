@@ -85,9 +85,8 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
               .children(m.name),
             h.text.prop('numberOfLines', 1).style(caption).children(m.blurb),
           ),
-          selected
-            ? Icon(h, { icon: Check, size: 16, color: props.pending ? theme.fgMuted : theme.fg })
-            : undefined,
+          selected &&
+            Icon(h, { icon: Check, size: 16, color: props.pending ? theme.fgMuted : theme.fg }),
         );
     };
 
@@ -208,27 +207,26 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 ]),
               ),
             effortRow,
-            props.pending
-              ? h.view
-                  .style({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: sp * 2,
-                    paddingHorizontal: sp * 4,
-                    paddingVertical: sp * 2,
-                    borderTopWidth: nativeMetrics.hairline,
-                    borderColor: theme.line,
-                  })
-                  .children(
-                    Spinner(h, { size: 'sm' })
-                      .prop('accessible', false)
-                      .prop('accessibilityElementsHidden', true),
-                    h.text
-                      .prop('accessibilityLiveRegion', 'polite')
-                      .style(caption)
-                      .children(l.saving),
-                  )
-              : undefined,
+            props.pending &&
+              h.view
+                .style({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: sp * 2,
+                  paddingHorizontal: sp * 4,
+                  paddingVertical: sp * 2,
+                  borderTopWidth: nativeMetrics.hairline,
+                  borderColor: theme.line,
+                })
+                .children(
+                  Spinner(h, { size: 'sm' })
+                    .prop('accessible', false)
+                    .prop('accessibilityElementsHidden', true),
+                  h.text
+                    .prop('accessibilityLiveRegion', 'polite')
+                    .style(caption)
+                    .children(l.saving),
+                ),
           ),
         ),
     });
@@ -270,7 +268,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 ),
             ),
           ),
-        props.note === '' ? undefined : h.text.style(chrome.mutedSmall.text).children(props.note),
+        props.note !== '' && h.text.style(chrome.mutedSmall.text).children(props.note),
       );
 
     return h.view
@@ -284,7 +282,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
               .prop('accessibilityRole', 'header')
               .style(chrome.title.text)
               .children(props.title),
-            props.status === 'ready' && mdl !== undefined ? picker : undefined,
+            props.status === 'ready' && mdl !== undefined && picker,
           ),
         StatusBody(h, {
           status: props.status,

@@ -109,17 +109,14 @@ export function IxSortableTable<M, T, R = never>(
                   .class(stylex.props(ixSortableTable.headerRow, ixDataWeb.tableGridRow).className)
                   .style({ gridTemplateColumns: template })
                   .children(
-                    markable
-                      ? h.div
-                          .key('follow')
-                          .attrs({ role: 'columnheader' })
-                          .class(stylex.props(ixSortableTable.headerCell).className)
-                          .children(
-                            h.span
-                              .class(stylex.props(ixDataWeb.srOnly).className)
-                              .children('Follow'),
-                          )
-                      : null,
+                    markable &&
+                      h.div
+                        .key('follow')
+                        .attrs({ role: 'columnheader' })
+                        .class(stylex.props(ixSortableTable.headerCell).className)
+                        .children(
+                          h.span.class(stylex.props(ixDataWeb.srOnly).className).children('Follow'),
+                        ),
                     ...options.columns.map((column) => {
                       const state = ariaSortState(current, column.id);
                       const active = state !== 'none';
@@ -199,19 +196,18 @@ export function IxSortableTable<M, T, R = never>(
                   options.maxHeight === undefined ? {} : { maxHeight: `${options.maxHeight}px` },
                 )
                 .children(
-                  options.rows.length === 0
-                    ? h.div
-                        .key('empty')
-                        .attrs({ role: 'row' })
-                        .class(stylex.props(ixSortableTable.emptyRow).className)
-                        .style({ height: `${rowHeight}px` })
-                        .children(
-                          h.span
-                            .attrs({ role: 'cell' })
-                            .class(stylex.props(ixSortableTable.cellSecondary).className)
-                            .children('No rows'),
-                        )
-                    : null,
+                  options.rows.length === 0 &&
+                    h.div
+                      .key('empty')
+                      .attrs({ role: 'row' })
+                      .class(stylex.props(ixSortableTable.emptyRow).className)
+                      .style({ height: `${rowHeight}px` })
+                      .children(
+                        h.span
+                          .attrs({ role: 'cell' })
+                          .class(stylex.props(ixSortableTable.cellSecondary).className)
+                          .children('No rows'),
+                      ),
                   ...ordered.map(({ id, row, index }) => {
                     const isMarked = markable && marked === id;
                     return h.div
@@ -231,37 +227,36 @@ export function IxSortableTable<M, T, R = never>(
                       )
                       .style({ height: `${rowHeight}px`, gridTemplateColumns: template })
                       .children(
-                        markable
-                          ? h.div
-                              .key('mark')
-                              .attrs({ role: 'cell' })
-                              .class(stylex.props(ixSortableTable.markCell).className)
-                              .children(
-                                parts
-                                  .mark(
-                                    h.button
-                                      .attrs({
-                                        type: 'button',
-                                        'aria-pressed': isMarked ? 'true' : 'false',
-                                      })
-                                      .class(
-                                        stylex.props(
-                                          ixSortableTable.markButton,
-                                          ixDataWeb.interactive,
-                                          ixDataWeb.focusRing,
-                                          isMarked && ixSortableTable.markButtonActive,
-                                        ).className,
-                                      ),
-                                    id,
-                                  )
-                                  .children(
-                                    h.span
-                                      .class(stylex.props(ixDataWeb.srOnly).className)
-                                      .children(`Follow ${nameOf(row)}`),
-                                    Icon(h, { icon: Check, size: 11, strokeWidth: 2.2 }),
-                                  ),
-                              )
-                          : null,
+                        markable &&
+                          h.div
+                            .key('mark')
+                            .attrs({ role: 'cell' })
+                            .class(stylex.props(ixSortableTable.markCell).className)
+                            .children(
+                              parts
+                                .mark(
+                                  h.button
+                                    .attrs({
+                                      type: 'button',
+                                      'aria-pressed': isMarked ? 'true' : 'false',
+                                    })
+                                    .class(
+                                      stylex.props(
+                                        ixSortableTable.markButton,
+                                        ixDataWeb.interactive,
+                                        ixDataWeb.focusRing,
+                                        isMarked && ixSortableTable.markButtonActive,
+                                      ).className,
+                                    ),
+                                  id,
+                                )
+                                .children(
+                                  h.span
+                                    .class(stylex.props(ixDataWeb.srOnly).className)
+                                    .children(`Follow ${nameOf(row)}`),
+                                  Icon(h, { icon: Check, size: 11, strokeWidth: 2.2 }),
+                                ),
+                            ),
                         ...options.columns.map((column, colIndex) => {
                           const raw = column.value?.(row);
                           const content = column.cell ? column.cell(row) : formatCellFallback(raw);

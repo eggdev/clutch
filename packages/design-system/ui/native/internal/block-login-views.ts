@@ -60,15 +60,14 @@ export function loginNativeField(
           color: theme.fg,
         })
         .children(opts.label),
-      opts.note === undefined
-        ? null
-        : h.text
-            .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: 13,
-              color: theme.fgMuted,
-            })
-            .children(opts.note),
+      opts.note !== undefined &&
+        h.text
+          .style({
+            fontFamily: nativeMetrics.fontFamily,
+            fontSize: 13,
+            color: theme.fgMuted,
+          })
+          .children(opts.note),
     ),
     control,
     h.text

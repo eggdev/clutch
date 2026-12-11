@@ -129,13 +129,12 @@ export function IxTreeView<M>(h: ThemedH<M>, options: IxTreeViewOptions<M>) {
                     ...(isSelected && styles.labelSelected.text),
                   })
                   .children(node.label),
-                node.meta === undefined
-                  ? null
-                  : h.text.key('meta').style(styles.meta.text).children(node.meta),
+                node.meta !== undefined &&
+                  h.text.key('meta').style(styles.meta.text).children(node.meta),
               ),
-            branch && open
-              ? h.view.key('group').style(styles.group.view).children(renderNodes(children))
-              : null,
+            branch &&
+              open &&
+              h.view.key('group').style(styles.group.view).children(renderNodes(children)),
           );
         });
 

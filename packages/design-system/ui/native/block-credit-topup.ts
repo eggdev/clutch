@@ -200,9 +200,8 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
                       color: theme.fg,
                     })
                     .children(`${int(pack.credits)} credits`),
-                  pack.bonus > 0
-                    ? Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` })
-                    : null,
+                  pack.bonus > 0 &&
+                    Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` }),
                   h.text.style(muted14).children(usd(pack.price).replace('.00', '')),
                 );
               }),
@@ -314,24 +313,22 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
           onPress: Message.Bought(),
           label: `Buy ${int(currentQuote.credits + currentQuote.bonus)} credits`,
         }),
-        model.auto
-          ? h.text
-              .style(muted12)
-              .children(
-                `Auto top-up is on: ${int(currentQuote.credits)} credits will be bought again when the balance runs low.`,
-              )
-          : null,
-        model.notice === null
-          ? null
-          : h.text
-              .prop('role', 'status')
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: 12,
-                lineHeight: 16,
-                color: theme.successFg,
-              })
-              .children(model.notice),
+        model.auto &&
+          h.text
+            .style(muted12)
+            .children(
+              `Auto top-up is on: ${int(currentQuote.credits)} credits will be bought again when the balance runs low.`,
+            ),
+        model.notice !== null &&
+          h.text
+            .prop('role', 'status')
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: 12,
+              lineHeight: 16,
+              color: theme.successFg,
+            })
+            .children(model.notice),
       );
   },
 });

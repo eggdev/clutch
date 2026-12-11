@@ -95,12 +95,10 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
                       h.view
                         .style(s.cardActions.view)
                         .children(
-                          h.props.readOnly || columns[index - 1] === undefined
-                            ? null
-                            : step(card, columns[index - 1]?.label ?? '', -1, ArrowLeft),
-                          h.props.readOnly || columns[index + 1] === undefined
-                            ? null
-                            : step(card, columns[index + 1]?.label ?? '', 1, ArrowRight),
+                          !(h.props.readOnly || columns[index - 1] === undefined) &&
+                            step(card, columns[index - 1]?.label ?? '', -1, ArrowLeft),
+                          !(h.props.readOnly || columns[index + 1] === undefined) &&
+                            step(card, columns[index + 1]?.label ?? '', 1, ArrowRight),
                         ),
                     ),
                 )),
@@ -148,11 +146,10 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
         h.view.style(s.boardHeader.view).children(
           h.view.children(
             h.text.style({ ...s.boardTitle.view, ...s.boardTitle.text }).children(title),
-            description === ''
-              ? null
-              : h.text
-                  .style({ ...s.boardDescription.view, ...s.boardDescription.text })
-                  .children(description),
+            description !== '' &&
+              h.text
+                .style({ ...s.boardDescription.view, ...s.boardDescription.text })
+                .children(description),
           ),
           h.view.style(s.boardControls.view).children(
             SearchInput(h, {

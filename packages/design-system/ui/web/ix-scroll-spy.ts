@@ -115,12 +115,11 @@ export function IxScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
                     .key(section.id)
                     .class(stylex.props(ixScrollSpy.item).className)
                     .children(
-                      active
-                        ? h.span
-                            .key('thumb')
-                            .attr('aria-hidden', 'true')
-                            .class(stylex.props(ixScrollSpy.thumb, ixScrollWeb.spyThumb).className)
-                        : null,
+                      active &&
+                        h.span
+                          .key('thumb')
+                          .attr('aria-hidden', 'true')
+                          .class(stylex.props(ixScrollSpy.thumb, ixScrollWeb.spyThumb).className),
                       parts
                         .link(
                           h.a

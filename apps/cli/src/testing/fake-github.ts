@@ -12,7 +12,7 @@ export const head = 'a'.repeat(40);
 export const png = (text: string) =>
   Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(text)]);
 
-type Call = { method: string; route: string; body: Record<string, unknown> };
+type Call = { method: string; route: string; body: globalThis.Record<string, unknown> };
 type Comment = { id: number; html_url: string; body: string };
 
 const ok = (value: unknown) => ({
@@ -32,14 +32,14 @@ type State = {
   tip?: string;
   refuse: number;
   blobs: Map<string, string>;
-  trees: Map<string, Record<string, string>>;
+  trees: Map<string, globalThis.Record<string, string>>;
   commits: Map<string, { tree: string; parents: string[]; message: string }>;
   comments: Comment[];
 };
 type Request = {
   route: string;
-  body: Record<string, unknown>;
-  fields: Record<string, string>;
+  body: globalThis.Record<string, unknown>;
+  fields: globalThis.Record<string, string>;
 };
 type Answer = { ok: boolean; out: string; err: string };
 type Route = [method: string, match: RegExp, answer: (request: Request) => Answer];
@@ -165,14 +165,14 @@ function parseApi(args: string[]) {
   }
   let method = 'GET';
   let route = '';
-  let body: Record<string, unknown> = {};
-  const fields: Record<string, string> = {};
+  let body: globalThis.Record<string, unknown> = {};
+  const fields: globalThis.Record<string, string> = {};
   for (let index = 1; index < args.length; index += 1) {
     const arg = defined(args[index]);
     if (arg === '-X') {
       method = defined(args[(index += 1)]);
     } else if (arg === '--input') {
-      body = JSON.parse(readFileSync(defined(args[(index += 1)]), 'utf-8')) as Record<
+      body = JSON.parse(readFileSync(defined(args[(index += 1)]), 'utf-8')) as globalThis.Record<
         string,
         unknown
       >;
@@ -214,7 +214,7 @@ export function fakeGitHub() {
 }
 
 /** Writes each file next to a new empty Git repository, which it returns with the paths. */
-export async function shots(names: Record<string, Buffer>) {
+export async function shots(names: globalThis.Record<string, Buffer>) {
   const repo = await gitRepo({});
   const files = [];
   for (const [name, bytes] of Object.entries(names)) {

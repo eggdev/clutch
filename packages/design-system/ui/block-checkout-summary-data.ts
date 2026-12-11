@@ -14,7 +14,7 @@ export type Promo = {
   readonly discount: (subtotal: number) => number;
 };
 
-export const PROMOS: Readonly<Record<string, Promo>> = {
+export const PROMOS: Readonly<globalThis.Record<string, Promo>> = {
   SPRING15: { label: '15% off', discount: (s) => cents(s * 0.15) },
   NEWCLINIC: { label: '$100 off', discount: (s) => Math.min(100, s) },
 };

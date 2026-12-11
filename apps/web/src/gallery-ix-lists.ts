@@ -249,7 +249,7 @@ const LoadMoreDemo = Html.component({
   view: (h, model) => {
     const rows = (count: number) =>
       h.ul.class(stylex.props(layout.feedList).className).children(
-        Array.from({ length: count }, (_, index) =>
+        globalThis.Array.from({ length: count }, (_, index) =>
           h.li
             .key(String(index))
             .class(stylex.props(layout.feedRow).className)

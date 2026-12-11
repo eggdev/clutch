@@ -71,28 +71,27 @@ export function renderNativeSchedule(h: H, model: BlockWeekCalendarModel) {
           );
       }),
     ),
-    activeAllDay.length === 0
-      ? null
-      : h.view
-          .prop('accessibilityLabel', 'All-day events')
-          .style(b.nativeAllDayList.view)
-          .children(
-            activeAllDay.map((a) => {
-              const colors = calendarColors(a.cal);
-              return h.view
-                .key(a.id)
-                .style({
-                  ...b.allDayPill.view,
-                  borderLeftColor: nativeColor(colors.solid),
-                  backgroundColor: nativeColor(colors.tint),
-                })
-                .children(
-                  h.text
-                    .style(b.allDayPill.text)
-                    .children(`${a.title} (${monthDay(a.from)} to ${monthDay(a.to)})`),
-                );
-            }),
-          ),
+    activeAllDay.length !== 0 &&
+      h.view
+        .prop('accessibilityLabel', 'All-day events')
+        .style(b.nativeAllDayList.view)
+        .children(
+          activeAllDay.map((a) => {
+            const colors = calendarColors(a.cal);
+            return h.view
+              .key(a.id)
+              .style({
+                ...b.allDayPill.view,
+                borderLeftColor: nativeColor(colors.solid),
+                backgroundColor: nativeColor(colors.tint),
+              })
+              .children(
+                h.text
+                  .style(b.allDayPill.text)
+                  .children(`${a.title} (${monthDay(a.from)} to ${monthDay(a.to)})`),
+              );
+          }),
+        ),
     h.view
       .prop('accessibilityLabel', `Events on ${weekdayLong(activeDay)}, ${monthDay(activeDay)}`)
       .style(b.nativeVisits.view)

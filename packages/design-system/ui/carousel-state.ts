@@ -87,43 +87,30 @@ export const carouselBehavior = {
   }),
   update: ($: Update, m: typeof carouselMessage.Type) => {
     const scene = carouselPresentation($.props, $.model);
-    switch (m._tag) {
-      case 'View': {
-        return m.size === $.model.view ? $.model : $.evolve({ view: m.size });
-      }
-      case 'Slide': {
-        return m.size === $.model.slide ? $.model : $.evolve({ slide: m.size });
-      }
-      case 'Previous': {
-        return scene.canPrevious
+    return carouselMessage.match(m, {
+      View: ({ size }) => (size === $.model.view ? $.model : $.evolve({ view: size })),
+      Slide: ({ size }) => (size === $.model.slide ? $.model : $.evolve({ slide: size })),
+      Previous: () =>
+        scene.canPrevious
           ? select($, carouselStep(scene.index, -1, scene.last, $.props.loop))
-          : $.model;
-      }
-      case 'Next': {
-        return scene.canNext
-          ? select($, carouselStep(scene.index, 1, scene.last, $.props.loop))
-          : $.model;
-      }
-      case 'Drag': {
-        return $.props.draggable ? $.evolve({ drag: m.delta }) : $.model;
-      }
-      case 'Cancel': {
-        return $.evolve({ drag: null });
-      }
-      case 'Release': {
-        return select(
+          : $.model,
+      Next: () =>
+        scene.canNext ? select($, carouselStep(scene.index, 1, scene.last, $.props.loop)) : $.model,
+      Drag: ({ delta }) => ($.props.draggable ? $.evolve({ drag: delta }) : $.model),
+      Cancel: () => $.evolve({ drag: null }),
+      Release: ({ delta, velocity }) =>
+        select(
           $,
           carouselRelease({
-            delta: m.delta,
-            velocity: m.velocity,
+            delta,
+            velocity,
             slide: $.model.slide,
             index: scene.index,
             last: scene.last,
             loop: $.props.loop,
           }),
-        );
-      }
-    }
+        ),
+    });
   },
 };
 

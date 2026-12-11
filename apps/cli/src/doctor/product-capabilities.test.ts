@@ -50,7 +50,7 @@ const manifest = (checks: string[]) =>
   JSON.stringify({ nx: { targets: { checks: { dependsOn: checks } } } });
 
 /** The detected status of each product capability in a repository with `files`. */
-async function statuses(files: Record<string, string>) {
+async function statuses(files: globalThis.Record<string, string>) {
   const registry = await loadRegistry(cliRoot);
   const entries = (registry.capabilities ?? []).filter((entry) => ids.includes(entry.id));
   expect(entries.map((entry) => entry.id).toSorted()).toEqual(ids.toSorted());

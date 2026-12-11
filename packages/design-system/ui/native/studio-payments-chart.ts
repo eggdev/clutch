@@ -182,22 +182,19 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
               )
               .children(
                 surface(scene, t),
-                tip
-                  ? h.view
-                      .key('tooltip')
-                      .style({
-                        ...s.tooltip.view,
-                        ...(tip.x > scene.innerWidth / 2
-                          ? s.tooltipLeft.view
-                          : s.tooltipRight.view),
-                      })
-                      .children(
-                        h.text.style(s.tooltipTitle.text).children(tip.title),
-                        h.text
-                          .style({ ...s.tooltipValue.text, ...tabular })
-                          .children(formatMoney(tip.amount)),
-                      )
-                  : null,
+                tip &&
+                  h.view
+                    .key('tooltip')
+                    .style({
+                      ...s.tooltip.view,
+                      ...(tip.x > scene.innerWidth / 2 ? s.tooltipLeft.view : s.tooltipRight.view),
+                    })
+                    .children(
+                      h.text.style(s.tooltipTitle.text).children(tip.title),
+                      h.text
+                        .style({ ...s.tooltipValue.text, ...tabular })
+                        .children(formatMoney(tip.amount)),
+                    ),
                 h.view
                   .key('touch')
                   .ref(chartTouchSurface)

@@ -172,11 +172,10 @@ export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
                       .prop('accessibilityRole', 'header')
                       .style(styles.captionText.text)
                       .children(item.caption ?? item.alt),
-                    multiple
-                      ? h.text
-                          .style(styles.counterText.text)
-                          .children(`${p.activeIndex + 1} / ${items.length}`)
-                      : false,
+                    multiple &&
+                      h.text
+                        .style(styles.counterText.text)
+                        .children(`${p.activeIndex + 1} / ${items.length}`),
                   ),
                   h.view.style(styles.controls.view).children(
                     p
@@ -197,30 +196,25 @@ export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
                       .children(Icon(h, { icon: X, size: 15, color: h.reads.theme.fg })),
                   ),
                 ),
-                multiple
-                  ? h.view.style(styles.navBar.view).children(
-                      p
-                        .prev(h.view, !canPrev)
-                        .prop('accessibilityLabel', defaults.prevLabel)
-                        .style({
-                          ...styles.chromeButton.view,
-                          ...(canPrev ? {} : styles.chromeButtonDisabled.view),
-                        })
-                        .children(
-                          Icon(h, { icon: ChevronLeft, size: 15, color: h.reads.theme.fg }),
-                        ),
-                      p
-                        .next(h.view, !canNext)
-                        .prop('accessibilityLabel', defaults.nextLabel)
-                        .style({
-                          ...styles.chromeButton.view,
-                          ...(canNext ? {} : styles.chromeButtonDisabled.view),
-                        })
-                        .children(
-                          Icon(h, { icon: ChevronRight, size: 15, color: h.reads.theme.fg }),
-                        ),
-                    )
-                  : false,
+                multiple &&
+                  h.view.style(styles.navBar.view).children(
+                    p
+                      .prev(h.view, !canPrev)
+                      .prop('accessibilityLabel', defaults.prevLabel)
+                      .style({
+                        ...styles.chromeButton.view,
+                        ...(canPrev ? {} : styles.chromeButtonDisabled.view),
+                      })
+                      .children(Icon(h, { icon: ChevronLeft, size: 15, color: h.reads.theme.fg })),
+                    p
+                      .next(h.view, !canNext)
+                      .prop('accessibilityLabel', defaults.nextLabel)
+                      .style({
+                        ...styles.chromeButton.view,
+                        ...(canNext ? {} : styles.chromeButtonDisabled.view),
+                      })
+                      .children(Icon(h, { icon: ChevronRight, size: 15, color: h.reads.theme.fg })),
+                  ),
               ),
           ),
       );

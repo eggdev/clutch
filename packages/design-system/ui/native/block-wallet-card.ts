@@ -215,12 +215,11 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               .style(confirmLook.view)
               .children(h.text.style(confirmLook.text).children('Confirm')),
           ),
-          tooMuch
-            ? h.text
-                .prop('accessibilityLiveRegion', 'assertive')
-                .style(s.errorText.text)
-                .children('That is more than the available balance.')
-            : null,
+          tooMuch &&
+            h.text
+              .prop('accessibilityLiveRegion', 'assertive')
+              .style(s.errorText.text)
+              .children('That is more than the available balance.'),
         );
     })();
 

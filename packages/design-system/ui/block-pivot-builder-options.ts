@@ -17,8 +17,8 @@ export type PivotMeasure = {
 
 /** One record: its value in each dimension and each measure, by field id. */
 export type PivotRecord = {
-  readonly dims: Readonly<Record<string, string>>;
-  readonly values: Readonly<Record<string, number>>;
+  readonly dims: Readonly<globalThis.Record<string, string>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 
 /** Which fields sit in which zone, by field id. */

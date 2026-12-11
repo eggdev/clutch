@@ -54,14 +54,13 @@ export function renderBillingMeter(h: H, m: MeterItem) {
       h.p
         .class(css(web.meterNote))
         .children(
-          m.tone === 'ok'
-            ? undefined
-            : h.span
-                .class(css(web.warnBadge))
-                .children(
-                  Icon(h, { icon: TriangleAlert, size: 12 }),
-                  m.tone === 'over' ? 'Over the limit' : 'Near the limit',
-                ),
+          m.tone !== 'ok' &&
+            h.span
+              .class(css(web.warnBadge))
+              .children(
+                Icon(h, { icon: TriangleAlert, size: 12 }),
+                m.tone === 'over' ? 'Over the limit' : 'Near the limit',
+              ),
           m.tone === 'over'
             ? `${fmtNum(m.used - m.limit)} ${m.unit} over. Then ${fmtUnitPrice(m.overPrice)} a ${m.per}.`
             : `Then ${fmtUnitPrice(m.overPrice)} a ${m.per}`,

@@ -128,13 +128,12 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
       h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 10 })
         .children(TOOLS.map(toolCard)),
-      idle
-        ? Button(h, {
-            variant: 'primary',
-            label: 'Catch me up',
-            onPress: Message.Started(),
-          }).children(Icon(h, { icon: Sparkles, size: 16, color: theme.onAccent }))
-        : null,
+      idle &&
+        Button(h, {
+          variant: 'primary',
+          label: 'Catch me up',
+          onPress: Message.Started(),
+        }).children(Icon(h, { icon: Sparkles, size: 16, color: theme.onAccent })),
     );
 
     const row = (u: CatchUpUpdate, i: number) => {
@@ -176,60 +175,58 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
                 color: isRead ? theme.fgMuted : theme.fg,
               })
               .children(tokens.slice(0, words).join('')),
-            finished
-              ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                  h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
-                    u.people.map((p, j) => {
-                      const hue = HUE_COLORS[p.hue];
-                      return h.view
-                        .key(p.name)
-                        .style({
-                          width: 24,
-                          height: 24,
-                          borderRadius: 9999,
-                          backgroundColor: nativeColor(hue.bg),
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginLeft: j > 0 ? -6 : 0,
-                        })
-                        .children(
-                          h.text
-                            .style({
-                              fontFamily: nativeMetrics.fontFamily,
-                              fontSize: 10,
-                              fontWeight: '600',
-                              color: nativeColor(hue.fg),
-                            })
-                            .children(initials(p.name)),
-                        );
-                    }),
-                  ),
-                  h.text.style(smallMuted).children(u.meta),
-                )
-              : null,
-          ),
-          finished
-            ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-                Button(h, {
-                  variant: 'ghost',
-                  size: 'icon-sm',
-                  label: `Open ${u.meta}`,
-                  onPress: Message.Opened({ id: u.id }),
-                }).children(Icon(h, { icon: ArrowUpRight, size: 14, color: theme.fg })),
-                Button(h, {
-                  variant: 'ghost',
-                  size: 'icon-sm',
-                  label: isRead ? `Mark ${u.meta} unread` : `Mark ${u.meta} read`,
-                  onPress: Message.Read({ id: u.id }),
-                }).children(
-                  Icon(h, {
-                    icon: Check,
-                    size: 14,
-                    color: isRead ? theme.successFg : theme.fgMuted,
+            finished &&
+              h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+                h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
+                  u.people.map((p, j) => {
+                    const hue = HUE_COLORS[p.hue];
+                    return h.view
+                      .key(p.name)
+                      .style({
+                        width: 24,
+                        height: 24,
+                        borderRadius: 9999,
+                        backgroundColor: nativeColor(hue.bg),
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginLeft: j > 0 ? -6 : 0,
+                      })
+                      .children(
+                        h.text
+                          .style({
+                            fontFamily: nativeMetrics.fontFamily,
+                            fontSize: 10,
+                            fontWeight: '600',
+                            color: nativeColor(hue.fg),
+                          })
+                          .children(initials(p.name)),
+                      );
                   }),
                 ),
-              )
-            : null,
+                h.text.style(smallMuted).children(u.meta),
+              ),
+          ),
+          finished &&
+            h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+              Button(h, {
+                variant: 'ghost',
+                size: 'icon-sm',
+                label: `Open ${u.meta}`,
+                onPress: Message.Opened({ id: u.id }),
+              }).children(Icon(h, { icon: ArrowUpRight, size: 14, color: theme.fg })),
+              Button(h, {
+                variant: 'ghost',
+                size: 'icon-sm',
+                label: isRead ? `Mark ${u.meta} unread` : `Mark ${u.meta} read`,
+                onPress: Message.Read({ id: u.id }),
+              }).children(
+                Icon(h, {
+                  icon: Check,
+                  size: 14,
+                  color: isRead ? theme.successFg : theme.fgMuted,
+                }),
+              ),
+            ),
         );
     };
 

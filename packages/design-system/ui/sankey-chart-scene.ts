@@ -16,7 +16,7 @@ const sameMark = (a: SankeyHighlight | null | undefined, b: SankeyHighlight) =>
 
 /** The column of each node: one past its deepest source, so every flow runs left to right. */
 function columnsOf(count: number, links: ReadonlyArray<{ source: number; target: number }>) {
-  const depth = Array.from({ length: count }, () => 0);
+  const depth = globalThis.Array.from({ length: count }, () => 0);
   for (let pass = 0; pass < count; pass += 1) {
     for (const link of links) {
       depth[link.target] = Math.max(depth[link.target] ?? 0, (depth[link.source] ?? 0) + 1);
@@ -51,7 +51,7 @@ export function sankeyChartScene(options: SankeyChartOptions = {}) {
   const sum = (index: number, side: 'source' | 'target') =>
     links.filter((link) => link[side] === index).reduce((total, link) => total + link.value, 0);
   const values = data.nodes.map((_, index) => Math.max(sum(index, 'source'), sum(index, 'target')));
-  const columns = Array.from({ length: columnCount }, (_, column) =>
+  const columns = globalThis.Array.from({ length: columnCount }, (_, column) =>
     data.nodes.map((_node, index) => index).filter((index) => depth[index] === column),
   );
   const room = height - inset * 2;

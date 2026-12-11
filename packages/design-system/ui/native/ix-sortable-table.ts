@@ -111,7 +111,7 @@ export function IxSortableTable<M, T, R = never>(
         .style(styles.root.view)
         .children(
           h.view.style(styles.headerRow.view).children(
-            markable ? h.view.key('follow').style(styles.markCell.view) : null,
+            markable && h.view.key('follow').style(styles.markCell.view),
             ...options.columns.map((column) => {
               const state = ariaSortState(current, column.id);
               const active = state !== 'none';
@@ -141,23 +141,20 @@ export function IxSortableTable<M, T, R = never>(
                               ...(active && styles.headerTextActive.text),
                             })
                             .children(column.header.toUpperCase()),
-                          active
-                            ? h.view
-                                .style({
-                                  ...styles.arrow.view,
-                                  transform: [
-                                    { rotate: state === 'descending' ? '180deg' : '0deg' },
-                                  ],
-                                })
-                                .children(
-                                  Icon(h, {
-                                    icon: ArrowUp,
-                                    size: 11,
-                                    strokeWidth: 2,
-                                    color: h.reads.theme.fg,
-                                  }),
-                                )
-                            : null,
+                          active &&
+                            h.view
+                              .style({
+                                ...styles.arrow.view,
+                                transform: [{ rotate: state === 'descending' ? '180deg' : '0deg' }],
+                              })
+                              .children(
+                                Icon(h, {
+                                  icon: ArrowUp,
+                                  size: 11,
+                                  strokeWidth: 2,
+                                  color: h.reads.theme.fg,
+                                }),
+                              ),
                         ),
                 );
             }),
@@ -168,12 +165,11 @@ export function IxSortableTable<M, T, R = never>(
               ...(options.maxHeight === undefined ? {} : { maxHeight: options.maxHeight }),
             })
             .children(
-              options.rows.length === 0
-                ? h.view
-                    .key('empty')
-                    .style({ ...styles.emptyRow.view, height: rowHeight })
-                    .children(h.text.style(styles.cellSecondary.text).children('No rows'))
-                : null,
+              options.rows.length === 0 &&
+                h.view
+                  .key('empty')
+                  .style({ ...styles.emptyRow.view, height: rowHeight })
+                  .children(h.text.style(styles.cellSecondary.text).children('No rows')),
               ...ordered.map(({ id, row, index }) => {
                 const isMarked = markable && marked === id;
                 return h.view
@@ -185,29 +181,27 @@ export function IxSortableTable<M, T, R = never>(
                     ...(isMarked && styles.rowMarked.view),
                   })
                   .children(
-                    markable
-                      ? h.view
-                          .key('mark')
-                          .style(styles.markCell.view)
-                          .children(
-                            parts
-                              .mark(h.view, id, `Follow ${nameOf(row)}`, isMarked)
-                              .style({
-                                ...styles.markButton.view,
-                                ...(isMarked && styles.markButtonActive.view),
-                              })
-                              .children(
-                                isMarked
-                                  ? Icon(h, {
-                                      icon: Check,
-                                      size: 11,
-                                      strokeWidth: 2.2,
-                                      color: h.reads.theme.onAccent,
-                                    })
-                                  : null,
-                              ),
-                          )
-                      : null,
+                    markable &&
+                      h.view
+                        .key('mark')
+                        .style(styles.markCell.view)
+                        .children(
+                          parts
+                            .mark(h.view, id, `Follow ${nameOf(row)}`, isMarked)
+                            .style({
+                              ...styles.markButton.view,
+                              ...(isMarked && styles.markButtonActive.view),
+                            })
+                            .children(
+                              isMarked &&
+                                Icon(h, {
+                                  icon: Check,
+                                  size: 11,
+                                  strokeWidth: 2.2,
+                                  color: h.reads.theme.onAccent,
+                                }),
+                            ),
+                        ),
                     ...options.columns.map((column, colIndex) => {
                       const raw = column.value?.(row);
                       const content = column.cell ? column.cell(row) : formatCellFallback(raw);

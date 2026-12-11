@@ -88,11 +88,10 @@ export function Dialog<M, R = never>(
                     parts
                       .title(h.h2.class(stylex.props(dialog.title).className))
                       .children(options.title),
-                    options.description === undefined
-                      ? false
-                      : parts
-                          .description(h.p.class(stylex.props(dialog.description).className))
-                          .children(options.description),
+                    options.description !== undefined &&
+                      parts
+                        .description(h.p.class(stylex.props(dialog.description).className))
+                        .children(options.description),
                     options.content,
                     options.footer ??
                       h.div

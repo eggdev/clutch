@@ -14,7 +14,7 @@ import type { StepHandlerMap } from '@/workflow/runner';
 
 export type WorkflowDeps = {
   readonly gh?: Gh;
-  readonly env?: Record<string, string | undefined>;
+  readonly env?: globalThis.Record<string, string | undefined>;
   readonly handlers?: StepHandlerMap<string, unknown>;
 };
 

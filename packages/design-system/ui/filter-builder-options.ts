@@ -30,7 +30,7 @@ export type FilterField = {
   readonly type: 'select' | 'text';
   readonly options?: ReadonlyArray<FilterOption> | undefined;
   /** Override operator wording per field: `{ any_of: 'has any of' }`. */
-  readonly operatorLabels?: Partial<Record<FilterOperator, string>> | undefined;
+  readonly operatorLabels?: Partial<globalThis.Record<FilterOperator, string>> | undefined;
   /** The operator a new chip starts with. */
   readonly defaultOperator?: FilterOperator | undefined;
 };
@@ -98,7 +98,10 @@ export type FilterBuilderOptions<M> = {
 };
 
 /** The operators each kind of field offers. */
-export const filterOperatorsByType: Record<'select' | 'text', ReadonlyArray<FilterOperator>> = {
+export const filterOperatorsByType: globalThis.Record<
+  'select' | 'text',
+  ReadonlyArray<FilterOperator>
+> = {
   select: ['is', 'is_not', 'any_of', 'none_of', 'empty', 'not_empty'],
   text: [
     'contains',
@@ -113,7 +116,7 @@ export const filterOperatorsByType: Record<'select' | 'text', ReadonlyArray<Filt
 };
 
 /** How each operator reads. */
-export const filterOperatorLabels: Readonly<Record<string, string>> = {
+export const filterOperatorLabels: Readonly<globalThis.Record<string, string>> = {
   is: 'is',
   is_not: 'is not',
   any_of: 'is any of',
@@ -134,7 +137,7 @@ type FieldShape = {
   readonly id: string;
   readonly type: string;
   readonly icon: string;
-  readonly operatorLabels: Readonly<Record<string, string>>;
+  readonly operatorLabels: Readonly<globalThis.Record<string, string>>;
 };
 
 export const filterOperators = (field: Pick<FieldShape, 'type'>) =>
@@ -157,7 +160,7 @@ export const filterNeedsValue = (operator: string) =>
 export const filterIsMulti = (operator: string) => operator === 'any_of' || operator === 'none_of';
 
 /** What Negate turns an operator into. */
-export const filterNegations: Partial<Record<string, FilterOperator>> = {
+export const filterNegations: Partial<globalThis.Record<string, FilterOperator>> = {
   is: 'is_not',
   is_not: 'is',
   any_of: 'none_of',

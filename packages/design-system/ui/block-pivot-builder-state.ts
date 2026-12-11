@@ -289,7 +289,7 @@ export function blockPivotBuilderView(props: Props, model: Model) {
   const cell = (m: MeasureId, rowPath: ReadonlyArray<string>, colPath: ReadonlyArray<string>) =>
     sumQuery(cube, query, m, rowPath, colPath);
 
-  const peak: Partial<Record<MeasureId, number>> = {};
+  const peak: Partial<globalThis.Record<MeasureId, number>> = {};
   if (model.shade && hasColumns) {
     for (const m of values) {
       let best = 0;

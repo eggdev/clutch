@@ -3,7 +3,7 @@ import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const range = (from: number, to: number): number[] =>
-  Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
+  globalThis.Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
 
 export function clampIxPage(value: number, count: number): number {
   return Math.min(Math.max(1, Math.trunc(value)), Math.max(1, Math.trunc(count)));

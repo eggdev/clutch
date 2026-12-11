@@ -51,7 +51,7 @@ export function testStamps(now = '2026-01-01T00:00:00.000Z'): Stamps {
  */
 export function poolState(input: {
   readonly lastSyncId: number;
-  readonly tables: Readonly<Record<string, ReadonlyArray<RecordRow>>>;
+  readonly tables: Readonly<globalThis.Record<string, ReadonlyArray<RecordRow>>>;
   readonly pending?: ReadonlyArray<Transaction>;
   readonly groups?: ReadonlyArray<string>;
 }): PoolState {

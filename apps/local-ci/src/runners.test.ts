@@ -39,7 +39,7 @@ const baseConfig: RunnersConfig = {
 };
 
 test('shared pool caps slots across repos, prioritizes push over PR, passes JIT on stdin & token in env', async () => {
-  const launched: { args: string[]; stdin: string; env: Record<string, string> }[] = [];
+  const launched: { args: string[]; stdin: string; env: globalThis.Record<string, string> }[] = [];
   const releases: (() => void)[] = [];
   const completedRuns = new Set<number>();
   let etagVersion = 0;
@@ -75,7 +75,7 @@ test('shared pool caps slots across repos, prioritizes push over PR, passes JIT 
           },
         });
       }
-      const routes: Record<string, { etag?: string; data: unknown }> = {
+      const routes: globalThis.Record<string, { etag?: string; data: unknown }> = {
         'neighborhood/actions/runs?per_page=30': {
           etag: '"n-0"',
           data: { workflow_runs: [mkRun(201, 'pull_request', 'queued', '00:30')] },

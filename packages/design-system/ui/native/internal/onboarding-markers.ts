@@ -14,6 +14,7 @@ import {
 } from '@repo/design-system/ui/native/internal/onboarding-labels';
 import { onboardingMarkers } from '@repo/design-system/ui/native/styles/onboarding-markers.stylex';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 
 export type OnboardingMarkerState = { readonly index: number; readonly furthest: number };
 export type OnboardingMarkerOptions = {
@@ -65,7 +66,8 @@ export function renderOnboardingMarkers<M>(
   const styles = onboardingMarkers(t);
   const index = Math.max(0, Math.min(steps.length - 1, state.index));
   const mode = resolveOnboardingLabelMode(options.style, options.labelMode ?? 'current');
-  const text = (value: string, style: Record<string, unknown> = {}) => nativeText(h, value, style);
+  const text = (value: string, style: globalThis.Record<string, unknown> = {}) =>
+    nativeText(h, value, style);
   const labels = (vertical = false) => renderOnboardingLabels(h, { steps, index, mode, vertical });
   const stepPress = (i: number, child: MarkerView<M>) => {
     if (!handlers.decorate && !handlers.onSelect) {
@@ -102,10 +104,9 @@ export function renderOnboardingMarkers<M>(
         text(String(i + 1), { color: i <= index ? t.onAccent : t.fgMuted, fontWeight: '600' }),
       );
   const progress = markerProgress(index, steps.length);
-  let shape: ReturnType<ThemedH<M>['view']['style']>;
-  switch (options.style) {
-    case 'dots': {
-      shape = h.view.style(styles.dots.view).children(
+  const shape = Match.value(options.style).pipe(
+    Match.when('dots', () =>
+      h.view.style(styles.dots.view).children(
         steps.map((step, i) =>
           stepPress(
             i,
@@ -116,11 +117,10 @@ export function renderOnboardingMarkers<M>(
             }),
           ),
         ),
-      );
-      break;
-    }
-    case 'segments': {
-      shape = h.view.style({ ...styles.segments.view }).children(
+      ),
+    ),
+    Match.when('segments', () =>
+      h.view.style({ ...styles.segments.view }).children(
         steps.map((step, i) =>
           stepPress(
             i,
@@ -136,24 +136,20 @@ export function renderOnboardingMarkers<M>(
               ),
           ),
         ),
-      );
-      break;
-    }
-    case 'numbers': {
-      shape = h.view
-        .style({ height: 48, flexDirection: 'row', alignItems: 'center', gap: 8 })
-        .children(
-          steps.map((step, i) =>
-            h.view
-              .key(step.id)
-              .style({ flex: 1, alignItems: 'center' })
-              .children(stepPress(i, circle(i, 32, i === index))),
-          ),
-        );
-      break;
-    }
-    case 'rail': {
-      shape = h.view
+      ),
+    ),
+    Match.when('numbers', () =>
+      h.view.style({ height: 48, flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+        steps.map((step, i) =>
+          h.view
+            .key(step.id)
+            .style({ flex: 1, alignItems: 'center' })
+            .children(stepPress(i, circle(i, 32, i === index))),
+        ),
+      ),
+    ),
+    Match.when('rail', () =>
+      h.view
         .style({
           height: 48,
           flexDirection: 'row',
@@ -194,11 +190,10 @@ export function renderOnboardingMarkers<M>(
               ),
             ),
           ),
-        );
-      break;
-    }
-    case 'fraction': {
-      shape = h.view.style({ gap: 12, paddingVertical: 8 }).children(
+        ),
+    ),
+    Match.when('fraction', () =>
+      h.view.style({ gap: 12, paddingVertical: 8 }).children(
         h.view
           .style({
             flexDirection: 'row',
@@ -222,10 +217,9 @@ export function renderOnboardingMarkers<M>(
           }),
         ),
         labels(),
-      );
-      break;
-    }
-    case 'circle': {
+      ),
+    ),
+    Match.when('circle', () => {
       const circumference = 2 * Math.PI * 23;
       const dash = circumference * (1 - (index + 1) / steps.length);
       const svg = chartSurface
@@ -248,7 +242,7 @@ export function renderOnboardingMarkers<M>(
             .prop('strokeDasharray', `${circumference} ${circumference}`)
             .prop('strokeDashoffset', dash),
         );
-      shape = h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
+      return h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
         h.view
           .style({ width: 56, height: 56, alignItems: 'center', justifyContent: 'center' })
           .children(
@@ -262,14 +256,12 @@ export function renderOnboardingMarkers<M>(
               })
               .children(text(`${index + 1}/${steps.length}`, { color: t.fg, fontWeight: '600' })),
           ),
-        mode === 'none'
-          ? null
-          : text(steps[index]?.label ?? '', { color: t.fg, fontSize: 14, fontWeight: '600' }),
+        mode !== 'none' &&
+          text(steps[index]?.label ?? '', { color: t.fg, fontSize: 14, fontWeight: '600' }),
       );
-      break;
-    }
-    case 'underline': {
-      shape = h.view
+    }),
+    Match.when('underline', () =>
+      h.view
         .style({
           minHeight: 40,
           flexDirection: 'row',
@@ -300,11 +292,10 @@ export function renderOnboardingMarkers<M>(
                 ),
             ),
           ),
-        );
-      break;
-    }
-    case 'vertical': {
-      shape = h.view.style({ position: 'relative' }).children(
+        ),
+    ),
+    Match.when('vertical', () =>
+      h.view.style({ position: 'relative' }).children(
         h.view.style({
           position: 'absolute',
           left: 4,
@@ -339,10 +330,9 @@ export function renderOnboardingMarkers<M>(
               ),
           ),
         ),
-      );
-      break;
-    }
-    case 'path': {
+      ),
+    ),
+    Match.when('path', () => {
       const heights = [62, 24, 58, 18, 52];
       const pts = steps.map((_, i) => ({
         x: steps.length > 1 ? 6 + (i * 88) / (steps.length - 1) : 50,
@@ -350,7 +340,7 @@ export function renderOnboardingMarkers<M>(
       }));
       const d = linePath(pts);
       const progressD = linePath(pts.slice(0, index + 1));
-      shape = h.view.style({ height: 80, position: 'relative' }).children(
+      return h.view.style({ height: 80, position: 'relative' }).children(
         chartSurface
           .style({ position: 'absolute', inset: 0, width: '100%', height: '100%' })
           .prop('vbWidth', 100)
@@ -381,9 +371,9 @@ export function renderOnboardingMarkers<M>(
             .children(stepPress(i, circle(i, 36, i === index))),
         ),
       );
-      break;
-    }
-  }
+    }),
+    Match.exhaustive,
+  );
   return h.view
     .prop('accessible', !handlers.onSelect && !handlers.decorate)
     .prop('accessibilityRole', 'progressbar')
@@ -392,6 +382,6 @@ export function renderOnboardingMarkers<M>(
     .children(
       renderOnboardingCaption(h, options.caption, `Step ${index + 1} of ${steps.length}`),
       shape,
-      options.style === 'circle' || options.style === 'vertical' ? null : labels(),
+      !(options.style === 'circle' || options.style === 'vertical') && labels(),
     );
 }

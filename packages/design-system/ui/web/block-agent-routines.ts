@@ -131,7 +131,7 @@ const routineRow = (h: H, r: Routine, open: boolean) =>
           history(h, r),
         ),
       ),
-      open ? routineEditor(h, r) : null,
+      open && routineEditor(h, r),
     );
 
 const Control = Html.component(routinesSpec).make({

@@ -6,7 +6,7 @@ export type EvalCategory = {
 };
 
 export const EVAL_TONE_COLOR: Readonly<
-  Record<EvalTone, { readonly dot: string; readonly bg: string; readonly bar: string }>
+  globalThis.Record<EvalTone, { readonly dot: string; readonly bg: string; readonly bar: string }>
 > = {
   blue: { dot: '#38bdf8', bg: '#38bdf8', bar: '#38bdf8' },
   green: { dot: '#4ade80', bg: '#4ade80', bar: '#4ade80' },
@@ -159,7 +159,7 @@ export const evalOutcomes = (
 };
 
 const ORDER: ReadonlyArray<number> = (() => {
-  const list = Array.from({ length: EVAL_TOTAL }, (_, i) => i);
+  const list = globalThis.Array.from({ length: EVAL_TOTAL }, (_, i) => i);
   const rng = seeded(14);
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -172,7 +172,7 @@ const ORDER: ReadonlyArray<number> = (() => {
 })();
 
 export const EVAL_RANK: ReadonlyArray<number> = (() => {
-  const r = Array.from({ length: EVAL_TOTAL }, () => 0);
+  const r = globalThis.Array.from({ length: EVAL_TOTAL }, () => 0);
   for (const [pos, id] of ORDER.entries()) {
     r[id] = pos;
   }

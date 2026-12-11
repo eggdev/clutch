@@ -95,11 +95,10 @@ const Control = Html.component(blockLeadScoringSpec).make({
         .attr('aria-label', r.whyText)
         .class(css(web.detailWrap))
         .children(
-          lead.tags.length === 0
-            ? undefined
-            : h.ul
-                .class(css(web.tagsList))
-                .children(...lead.tags.map((t) => h.li.key(t).class(css(web.tagPill)).children(t))),
+          lead.tags.length !== 0 &&
+            h.ul
+              .class(css(web.tagsList))
+              .children(...lead.tags.map((t) => h.li.key(t).class(css(web.tagPill)).children(t))),
           h.dl.class(css(web.partsGrid)).children(
             ...v.factors.map((f, j) => {
               const val = lead.scores[j] ?? 0;
@@ -132,9 +131,9 @@ const Control = Html.component(blockLeadScoringSpec).make({
               disabled: r.sent,
               onPress: Message.Send({ id: lead.id }),
             }).key(`send-${lead.id}`),
-            r.sent && props.sentNote !== ''
-              ? h.span.attr('role', 'status').class(css(web.sendStatus)).children(props.sentNote)
-              : undefined,
+            r.sent &&
+              props.sentNote !== '' &&
+              h.span.attr('role', 'status').class(css(web.sendStatus)).children(props.sentNote),
           ),
         );
 
@@ -180,7 +179,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
                 .class(css(web.chevron))
                 .children(Icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16 })),
             ),
-          isOpen ? detail(lead, r) : undefined,
+          isOpen && detail(lead, r),
         );
     };
 
@@ -203,9 +202,8 @@ const Control = Html.component(blockLeadScoringSpec).make({
                 .attr('id', h.id('leads-title'))
                 .class(css(blockChrome.title))
                 .children(props.title),
-              props.status === 'ready'
-                ? h.p.attr('role', 'status').class(css(blockChrome.subtitle)).children(v.summary)
-                : undefined,
+              props.status === 'ready' &&
+                h.p.attr('role', 'status').class(css(blockChrome.subtitle)).children(v.summary),
             ),
           h.div.class(css(web.headerActions)).children(
             h.div

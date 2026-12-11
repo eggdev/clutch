@@ -28,12 +28,11 @@ function card<M>(h: ThemedH<M>, s: Styles, ref: CitationRef, options: InlineCita
     .children(
       h.text.style(s.cardTitle.text).children(ref.label),
       h.text.style(s.cardHost.text).children(ref.host),
-      ref.excerpt === undefined ? null : h.text.style(s.cardExcerpt.text).children(ref.excerpt),
-      open === undefined
-        ? null
-        : h.view
-            .style(s.cardAction.view)
-            .children(Button(h, { variant: 'outline', label: 'Open source', onPress: open })),
+      ref.excerpt !== undefined && h.text.style(s.cardExcerpt.text).children(ref.excerpt),
+      open !== undefined &&
+        h.view
+          .style(s.cardAction.view)
+          .children(Button(h, { variant: 'outline', label: 'Open source', onPress: open })),
     );
 }
 

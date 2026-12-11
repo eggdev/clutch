@@ -224,14 +224,13 @@ const totals = (h: H, model: BlockCartDrawerModel) => {
       );
   return h.view.style(st.totalsList.view).children(
     row('Subtotal', usd(view.totals.subtotal), 'subtotal'),
-    view.totals.discount > 0
-      ? row(
-          PROMOS[model.code]?.label ?? 'Discount',
-          `-${usd(view.totals.discount)}`,
-          'discount',
-          green,
-        )
-      : null,
+    view.totals.discount > 0 &&
+      row(
+        PROMOS[model.code]?.label ?? 'Discount',
+        `-${usd(view.totals.discount)}`,
+        'discount',
+        green,
+      ),
     row('Delivery', view.totals.delivery === 0 ? 'Free' : usd(view.totals.delivery), 'delivery'),
     h.view
       .key('total')

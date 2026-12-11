@@ -188,7 +188,10 @@ const NewItemsPillDemo = Html.component({
       }),
   },
   view: (h, model) => {
-    const ids = Array.from({ length: model.visibleCount }, (_, i) => model.visibleCount - i);
+    const ids = globalThis.Array.from(
+      { length: model.visibleCount },
+      (_, i) => model.visibleCount - i,
+    );
     return h.div.class(stylex.props(layout.column).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
         Button(h, {

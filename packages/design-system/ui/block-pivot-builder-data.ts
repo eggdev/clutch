@@ -44,11 +44,11 @@ export function pivotCube(input: {
 }) {
   const DIMENSIONS: ReadonlyArray<DimId> = input.dimensions.map((d) => d.id);
   const MEASURES: ReadonlyArray<MeasureId> = input.measures.map((m) => m.id);
-  const FIELD_INFO: Readonly<Record<FieldId, FieldInfo>> = Object.fromEntries([
+  const FIELD_INFO: Readonly<globalThis.Record<FieldId, FieldInfo>> = Object.fromEntries([
     ...input.dimensions.map((d) => [d.id, { label: d.label, kind: 'dimension' as const }]),
     ...input.measures.map((m) => [m.id, { label: m.label, kind: 'measure' as const }]),
   ]);
-  const DIM_VALUES: Readonly<Record<DimId, ReadonlyArray<string>>> = Object.fromEntries(
+  const DIM_VALUES: Readonly<globalThis.Record<DimId, ReadonlyArray<string>>> = Object.fromEntries(
     input.dimensions.map((d) => [d.id, d.values]),
   );
   const asDimId = (value: string): DimId | undefined => DIMENSIONS.find((d) => d === value);

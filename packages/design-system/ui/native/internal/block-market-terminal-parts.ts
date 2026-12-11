@@ -232,12 +232,8 @@ export function renderNativeOrderTicket(
                 ),
           ),
         ),
-        args.sErr === null
-          ? undefined
-          : h.text.style({ ...smallMuted, color: coralHex }).children(args.sErr),
-        args.lErr === null
-          ? undefined
-          : h.text.style({ ...smallMuted, color: coralHex }).children(args.lErr),
+        args.sErr !== null && h.text.style({ ...smallMuted, color: coralHex }).children(args.sErr),
+        args.lErr !== null && h.text.style({ ...smallMuted, color: coralHex }).children(args.lErr),
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between' })
           .children(
@@ -272,12 +268,8 @@ export function renderNativeOrderTicket(
       .style({ paddingTop: 14, gap: 8 })
       .children(
         h.text.style({ ...bodyText, fontWeight: '500' }).children(words.orders),
-        args.notice === ''
-          ? null
-          : h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style(smallMuted)
-              .children(args.notice),
+        args.notice !== '' &&
+          h.text.prop('accessibilityLiveRegion', 'polite').style(smallMuted).children(args.notice),
         args.orders.length === 0
           ? h.text.style({ ...bodyText, color: theme.fgMuted }).children(words.noOrders)
           : args.orders.map((o) =>

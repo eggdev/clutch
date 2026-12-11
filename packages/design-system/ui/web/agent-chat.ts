@@ -46,15 +46,14 @@ const renderEntry = <M>(h: Html.H<M>, item: ChatEntry, resolving: boolean) => {
       ),
     )
     .children(
-      item.label.length > 0
-        ? h.div
-            .class(css(styles.stepRow))
-            .children(
-              h.span.class(css(styles.stepLabel)).children(item.label),
-              item.sub.length > 0 ? h.span.class(css(styles.stepSub)).children(item.sub) : null,
-              item.meta.length > 0 ? h.span.class(css(styles.stepMeta)).children(item.meta) : null,
-            )
-        : null,
+      item.label.length > 0 &&
+        h.div
+          .class(css(styles.stepRow))
+          .children(
+            h.span.class(css(styles.stepLabel)).children(item.label),
+            item.sub.length > 0 && h.span.class(css(styles.stepSub)).children(item.sub),
+            item.meta.length > 0 && h.span.class(css(styles.stepMeta)).children(item.meta),
+          ),
       h.p.class(css(styles.assistantText)).children(item.text),
     );
 };
@@ -104,19 +103,18 @@ const Control = Html.component(agentChatSpec).make({
             renderEntry(h, item, index === lastIndex && phase === 'reply2'),
           ),
         ),
-      suggestions.length > 0
-        ? h.div.class(css(styles.suggestions)).children(
-            suggestions.map((text) =>
-              h.button
-                .key(text)
-                .attr('type', 'button')
-                .disabled(busy)
-                .class(css(styles.suggestion, web.suggestion, busy && styles.suggestionDisabled))
-                .on('click', AgentChatMessage.Suggested({ text }))
-                .children(text),
-            ),
-          )
-        : null,
+      suggestions.length > 0 &&
+        h.div.class(css(styles.suggestions)).children(
+          suggestions.map((text) =>
+            h.button
+              .key(text)
+              .attr('type', 'button')
+              .disabled(busy)
+              .class(css(styles.suggestion, web.suggestion, busy && styles.suggestionDisabled))
+              .on('click', AgentChatMessage.Suggested({ text }))
+              .children(text),
+          ),
+        ),
       h.div.class(css(styles.composerWrap)).children(
         h.div.class(css(styles.composer, web.composer)).children(
           h.input

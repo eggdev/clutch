@@ -89,7 +89,9 @@ export function nativeGoalCheckInForm(
           type: 'single',
           value: draft.status,
           onValueChange: (v) =>
-            v === '' || Array.isArray(v) ? undefined : Message.PickedStatus({ status: v }),
+            v === '' || globalThis.Array.isArray(v)
+              ? undefined
+              : Message.PickedStatus({ status: v }),
           attrs: { 'aria-label': 'Status' },
           view: (g) =>
             g.root().children(GOAL_STATUSES.map((s) => g.item(s).children(GOAL_STATUS[s].label))),

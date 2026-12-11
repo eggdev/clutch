@@ -15,15 +15,14 @@ export function dataError<M>(
 ) {
   return h.view.style(dataState(h.reads.theme).error.view).children(
     Alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
-    options.onRetry === undefined
-      ? null
-      : Button(h, {
-          label: options.retryLabel,
-          variant: 'secondary',
-          size: 'sm',
-          icon: RotateCw,
-          onPress: options.onRetry,
-        }),
+    options.onRetry !== undefined &&
+      Button(h, {
+        label: options.retryLabel,
+        variant: 'secondary',
+        size: 'sm',
+        icon: RotateCw,
+        onPress: options.onRetry,
+      }),
   );
 }
 
@@ -40,7 +39,7 @@ export function dataLoading<M>(
     .prop('accessibilityState', { busy: true })
     .style(styles.loading.view)
     .children(
-      Array.from({ length: options.rows }, (_, index) =>
+      globalThis.Array.from({ length: options.rows }, (_, index) =>
         h.view.key(`row-${index}`).style(styles.bar.view),
       ),
     );

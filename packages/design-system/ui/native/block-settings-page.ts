@@ -26,6 +26,7 @@ import { Switch } from '@repo/design-system/ui/native/switch';
 import { Tabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import { User } from 'lucide';
 
 const sp = nativeMetrics.spacing;
@@ -76,15 +77,14 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
             .prop('accessibilityLabel', label)
             .prop('value', v(key))
             .on('input', ({ value }) => Message.Typed({ key, value })),
-          hint === undefined
-            ? null
-            : h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: sp * 3,
-                  color: theme.fgMuted,
-                })
-                .children(hint),
+          hint !== undefined &&
+            h.text
+              .style({
+                fontFamily: nativeMetrics.fontFamily,
+                fontSize: sp * 3,
+                color: theme.fgMuted,
+              })
+              .children(hint),
         );
 
     const switchRows = (
@@ -259,10 +259,10 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
       ),
     );
 
-    const sectionBody = (id: string) => {
-      switch (id) {
-        case 'notifications': {
-          return h.view
+    const sectionBody = (id: string) =>
+      Match.value(id).pipe(
+        Match.when('notifications', () =>
+          h.view
             .style({ gap: sp * 6 })
             .children(
               heading(
@@ -270,18 +270,18 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                 'Choose which events reach your inbox. Urgent changes always do.',
               ),
               switchRows(NOTIFICATION_ROWS),
-            );
-        }
-        case 'security': {
-          return h.view
+            ),
+        ),
+        Match.when('security', () =>
+          h.view
             .style({ gap: sp * 6 })
             .children(
               heading('Security', 'Keep your account safe on shared front-desk computers.'),
               switchRows(SECURITY_ROWS),
-            );
-        }
-        case 'billing': {
-          return h.view
+            ),
+        ),
+        Match.when('billing', () =>
+          h.view
             .style({ gap: sp * 6 })
             .children(
               heading(
@@ -294,13 +294,10 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                   field('billName', 'Name on invoices'),
                   field('billEmail', 'Send invoices to', 'Your clinic plan renews on Dec 1.'),
                 ),
-            );
-        }
-        default: {
-          return profile;
-        }
-      }
-    };
+            ),
+        ),
+        Match.orElse(() => profile),
+      );
 
     return h.view
       .key('settings-page')

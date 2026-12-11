@@ -11,6 +11,7 @@ import {
 } from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 
 type H = ThemedH<typeof message.Type>;
 
@@ -23,7 +24,7 @@ function chip(h: H, event: SceneEvent, where: string) {
     .children(
       dot(h, event.color),
       h.text.style(textStyle(st.chipText)).prop('numberOfLines', 1).children(event.title),
-      event.time === '' ? null : h.text.style(textStyle(st.chipTime)).children(event.time),
+      event.time !== '' && h.text.style(textStyle(st.chipTime)).children(event.time),
     );
 }
 
@@ -66,9 +67,7 @@ function month(h: H, scene: EventCalendarScene) {
                         .children(day.number),
                     ),
                   day.chips.map((event) => chip(h, event, String(day.ms))),
-                  day.more > 0
-                    ? h.text.style(textStyle(st.more)).children(`+${day.more} more`)
-                    : null,
+                  day.more > 0 && h.text.style(textStyle(st.more)).children(`+${day.more} more`),
                 ),
             ),
           ),
@@ -120,11 +119,11 @@ function column(h: H, scene: EventCalendarScene, index: number) {
               ),
           ),
       ),
-      scene.nowDay === index && scene.nowTop !== null
-        ? h.view
-            .prop('accessibilityElementsHidden', true)
-            .style({ ...st.nowLine.view, top: (scene.nowTop / 60) * HOUR_HEIGHT })
-        : null,
+      scene.nowDay === index &&
+        scene.nowTop !== null &&
+        h.view
+          .prop('accessibilityElementsHidden', true)
+          .style({ ...st.nowLine.view, top: (scene.nowTop / 60) * HOUR_HEIGHT }),
     );
 }
 
@@ -211,16 +210,10 @@ function agenda(h: H, scene: EventCalendarScene) {
 
 /** The days of the range, drawn as the view asks. */
 export function calendarBody(h: H, scene: EventCalendarScene) {
-  switch (scene.view) {
-    case 'month': {
-      return month(h, scene);
-    }
-    case 'agenda': {
-      return agenda(h, scene);
-    }
-    case 'week':
-    case 'day': {
-      return timeGrid(h, scene);
-    }
-  }
+  return Match.value(scene.view).pipe(
+    Match.when('month', () => month(h, scene)),
+    Match.when('agenda', () => agenda(h, scene)),
+    Match.whenOr('week', 'day', () => timeGrid(h, scene)),
+    Match.exhaustive,
+  );
 }

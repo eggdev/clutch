@@ -146,7 +146,7 @@ const offering = (h: H, r: Reason, model: CancelModel) => {
             variant: 'pill',
             value: String(model.pauseMonths),
             onValueChange: (next) =>
-              next === '' || Array.isArray(next)
+              next === '' || globalThis.Array.isArray(next)
                 ? undefined
                 : Message.PickedPause({ months: Number(next) }),
             attrs: { 'aria-label': 'Pause length' },

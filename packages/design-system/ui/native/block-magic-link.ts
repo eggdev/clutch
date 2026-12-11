@@ -220,16 +220,15 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             return h.view.style({ minHeight: 20 });
           })(),
         ),
-        serverError === ''
-          ? null
-          : h.view.style({ marginTop: 8 }).children(
-              Alert(h, {
-                variant: 'destructive',
-                size: 'sm',
-                icon: CircleAlert,
-                description: serverError,
-              }),
-            ),
+        serverError !== '' &&
+          h.view.style({ marginTop: 8 }).children(
+            Alert(h, {
+              variant: 'destructive',
+              size: 'sm',
+              icon: CircleAlert,
+              description: serverError,
+            }),
+          ),
         h.view.style({ marginTop: 14 }).children(
           Button(h, {
             variant: 'primary',
@@ -239,17 +238,16 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             onPress: Message.Submitted(),
           }),
         ),
-        props.termsHref === ''
-          ? null
-          : h.text
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: 12,
-                lineHeight: 20,
-                color: theme.fgMuted,
-                marginTop: 20,
-              })
-              .children(`${l.legalLead} ${l.terms} ${l.and} ${l.privacy}.`),
+        props.termsHref !== '' &&
+          h.text
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: 12,
+              lineHeight: 20,
+              color: theme.fgMuted,
+              marginTop: 20,
+            })
+            .children(`${l.legalLead} ${l.terms} ${l.and} ${l.privacy}.`),
       );
 
     const copyIcon = { idle: Copy, copied: CircleCheck, failed: CircleX }[model.copied];
@@ -269,35 +267,32 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
         h.text
           .style({ ...ledeText, marginTop: 4, textAlign: 'center' })
           .children(`${l.sentLede} ${props.sentTo ?? ''}. ${l.sentLedeEnd}`),
-        sentActions.length === 0
-          ? null
-          : h.view.style({ gap: 8, marginTop: 20 }).children(...sentActions),
-        serverError === ''
-          ? null
-          : h.view
-              .key('sent-error')
-              .style({ marginTop: 16 })
-              .children(
-                Alert(h, {
-                  variant: 'destructive',
-                  size: 'sm',
-                  icon: CircleAlert,
-                  description: serverError,
-                }),
-              ),
-        props.notice === ''
-          ? undefined
-          : h.text
-              .key('notice')
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: 12,
-                color: theme.successFg,
-                textAlign: 'center',
-                marginTop: 16,
-              })
-              .children(props.notice),
+        sentActions.length !== 0 &&
+          h.view.style({ gap: 8, marginTop: 20 }).children(...sentActions),
+        serverError !== '' &&
+          h.view
+            .key('sent-error')
+            .style({ marginTop: 16 })
+            .children(
+              Alert(h, {
+                variant: 'destructive',
+                size: 'sm',
+                icon: CircleAlert,
+                description: serverError,
+              }),
+            ),
+        props.notice !== '' &&
+          h.text
+            .key('notice')
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: 12,
+              color: theme.successFg,
+              textAlign: 'center',
+              marginTop: 16,
+            })
+            .children(props.notice),
         h.view
           .style({
             flexDirection: 'row',

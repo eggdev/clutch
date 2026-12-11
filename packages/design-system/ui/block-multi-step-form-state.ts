@@ -8,7 +8,7 @@ import {
   clamp,
   plural,
 } from '@repo/design-system/ui/block-multi-step-form-data';
-import { Effect, Schema, Stream } from 'effect';
+import { Effect, Match, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
 export const BlockMultiStepFormMessage = UiSchema.TaggedEnum({
@@ -109,13 +109,13 @@ const state = {
       if (m.creating || m.created) {
         return m;
       }
-      switch (m.index) {
-        case 0: {
-          return m.name.trim() === ''
+      return Match.value(m.index).pipe(
+        Match.when(0, () =>
+          m.name.trim() === ''
             ? $.evolve({ nameError: 'Enter the clinic name.' })
-            : $.evolve({ index: 1, furthest: Math.max(m.furthest, 1) });
-        }
-        case 1: {
+            : $.evolve({ index: 1, furthest: Math.max(m.furthest, 1) }),
+        ),
+        Match.when(1, () => {
           if (m.days.length === 0) {
             return $.evolve({ daysError: 'Pick at least one day.' });
           }
@@ -123,14 +123,10 @@ const state = {
             return $.evolve({ hoursError: 'Set a closing time after the opening time.' });
           }
           return $.evolve({ index: 2, furthest: Math.max(m.furthest, 2) });
-        }
-        case 2: {
-          return $.evolve({ index: 3, furthest: Math.max(m.furthest, 3) });
-        }
-        default: {
-          return $.evolve({ creating: true, createGeneration: m.createGeneration + 1 });
-        }
-      }
+        }),
+        Match.when(2, () => $.evolve({ index: 3, furthest: Math.max(m.furthest, 3) })),
+        Match.orElse(() => $.evolve({ creating: true, createGeneration: m.createGeneration + 1 })),
+      );
     },
     Created: ($) => ($.model.creating ? $.evolve({ creating: false, created: true }) : $.model),
     Restart: () => initialModel(),

@@ -81,56 +81,49 @@ export function marketCandlesSvg(args: {
     .prop('bbWidth', safeW)
     .prop('bbHeight', MARKET_CHART_HEIGHT)
     .children(
-      gridD
-        ? chartPath
-            .key('grid')
-            .prop('d', gridD)
-            .prop('fill', 'none')
-            .prop('stroke', args.lineColor)
-            .prop('strokeWidth', 1)
-        : undefined,
-      ma40D
-        ? chartPath
-            .key('ma40')
-            .prop('d', ma40D)
-            .prop('fill', 'none')
-            .prop('stroke', args.colors.ma40)
-            .prop('strokeWidth', 1.5)
-        : undefined,
-      ma10D
-        ? chartPath
-            .key('ma10')
-            .prop('d', ma10D)
-            .prop('fill', 'none')
-            .prop('stroke', args.colors.ma10)
-            .prop('strokeWidth', 1.5)
-        : undefined,
-      upPath
-        ? chartPath
-            .key('up')
-            .prop('d', upPath)
-            .prop('fill', greenHex)
-            .prop('stroke', greenHex)
-            .prop('strokeWidth', 1)
-        : undefined,
-      downPath
-        ? chartPath
-            .key('down')
-            .prop('d', downPath)
-            .prop('fill', coralHex)
-            .prop('stroke', coralHex)
-            .prop('strokeWidth', 1)
-        : undefined,
-      upVol
-        ? chartPath.key('up-vol').prop('d', upVol).prop('fill', greenHex).prop('fillOpacity', 0.35)
-        : undefined,
-      downVol
-        ? chartPath
-            .key('down-vol')
-            .prop('d', downVol)
-            .prop('fill', coralHex)
-            .prop('fillOpacity', 0.35)
-        : undefined,
+      gridD !== '' &&
+        chartPath
+          .key('grid')
+          .prop('d', gridD)
+          .prop('fill', 'none')
+          .prop('stroke', args.lineColor)
+          .prop('strokeWidth', 1),
+      ma40D !== '' &&
+        chartPath
+          .key('ma40')
+          .prop('d', ma40D)
+          .prop('fill', 'none')
+          .prop('stroke', args.colors.ma40)
+          .prop('strokeWidth', 1.5),
+      ma10D !== '' &&
+        chartPath
+          .key('ma10')
+          .prop('d', ma10D)
+          .prop('fill', 'none')
+          .prop('stroke', args.colors.ma10)
+          .prop('strokeWidth', 1.5),
+      upPath !== '' &&
+        chartPath
+          .key('up')
+          .prop('d', upPath)
+          .prop('fill', greenHex)
+          .prop('stroke', greenHex)
+          .prop('strokeWidth', 1),
+      downPath !== '' &&
+        chartPath
+          .key('down')
+          .prop('d', downPath)
+          .prop('fill', coralHex)
+          .prop('stroke', coralHex)
+          .prop('strokeWidth', 1),
+      upVol !== '' &&
+        chartPath.key('up-vol').prop('d', upVol).prop('fill', greenHex).prop('fillOpacity', 0.35),
+      downVol !== '' &&
+        chartPath
+          .key('down-vol')
+          .prop('d', downVol)
+          .prop('fill', coralHex)
+          .prop('fillOpacity', 0.35),
     );
 }
 

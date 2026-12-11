@@ -78,7 +78,7 @@ export function IxCollapsibleBanner<M, R = never>(
 
   const renderTextOrNode = (
     content: Exclude<View.Content<M, R>, View.Text> | string,
-    textStyle: Readonly<Record<string, unknown>>,
+    textStyle: Readonly<globalThis.Record<string, unknown>>,
   ) => (typeof content === 'string' ? h.text.style(textStyle).children(content) : content);
 
   return IxBannerControl(h, {
@@ -143,46 +143,41 @@ export function IxCollapsibleBanner<M, R = never>(
                         ),
                     )
                 : titleNode,
-              dismissible
-                ? parts
-                    .dismiss(h.view, dismissLabel)
-                    .style(styles.dismiss.view)
-                    .children(
-                      Icon(h, {
-                        icon: ixBannerCloseIcon,
-                        size: 13,
-                        strokeWidth: 1.75,
-                        color: h.reads.theme.fgMuted,
-                      }),
-                    )
-                : null,
-            ),
-            hasBody
-              ? h.view
-                  .prop('nativeID', parts.bodyId)
-                  .prop('accessibilityElementsHidden', !open)
-                  .prop('importantForAccessibility', open ? 'auto' : 'no-hide-descendants')
-                  .style({
-                    ...styles.bodyInner.view,
-                    display: open ? 'flex' : 'none',
-                  })
+              dismissible &&
+                parts
+                  .dismiss(h.view, dismissLabel)
+                  .style(styles.dismiss.view)
                   .children(
-                    options.description === undefined
-                      ? null
-                      : renderTextOrNode(options.description, styles.description.text),
-                    options.children ?? null,
-                    options.action === undefined
-                      ? null
-                      : h.view.style(styles.action.view).children(options.action),
-                  )
-              : null,
+                    Icon(h, {
+                      icon: ixBannerCloseIcon,
+                      size: 13,
+                      strokeWidth: 1.75,
+                      color: h.reads.theme.fgMuted,
+                    }),
+                  ),
+            ),
+            hasBody &&
+              h.view
+                .prop('nativeID', parts.bodyId)
+                .prop('accessibilityElementsHidden', !open)
+                .prop('importantForAccessibility', open ? 'auto' : 'no-hide-descendants')
+                .style({
+                  ...styles.bodyInner.view,
+                  display: open ? 'flex' : 'none',
+                })
+                .children(
+                  options.description !== undefined &&
+                    renderTextOrNode(options.description, styles.description.text),
+                  options.children ?? null,
+                  options.action !== undefined &&
+                    h.view.style(styles.action.view).children(options.action),
+                ),
           ),
-        dismissed
-          ? h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({ opacity: 0, height: 0 })
-              .children(dismissedMessage)
-          : null,
+        dismissed &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({ opacity: 0, height: 0 })
+            .children(dismissedMessage),
       );
     },
   });

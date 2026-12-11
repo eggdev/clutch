@@ -46,7 +46,7 @@ export const shotName = (name: string, width: Width, scheme: Scheme) =>
  * Whether this run compares with the baselines: on GitHub Actions, or when
  * `VISUAL_COMPARE=1`. Not on `CI`, which `validate` sets on a laptop too.
  */
-export function comparing(env: Record<string, string | undefined> = process.env) {
+export function comparing(env: globalThis.Record<string, string | undefined> = process.env) {
   return env['VISUAL_COMPARE'] === '1' || env['GITHUB_ACTIONS'] === 'true';
 }
 
@@ -122,9 +122,13 @@ function schemesOf(info: ReturnType<typeof test.info>): ReadonlyArray<Scheme> {
     return schemes;
   }
   const found = schemes.filter(
-    (scheme) => Array.isArray(configured) && configured.includes(scheme),
+    (scheme) => globalThis.Array.isArray(configured) && configured.includes(scheme),
   );
-  if (!Array.isArray(configured) || found.length === 0 || found.length !== configured.length) {
+  if (
+    !globalThis.Array.isArray(configured) ||
+    found.length === 0 ||
+    found.length !== configured.length
+  ) {
     throw new Error(
       `The Playwright project ${info.project.name} sets metadata.schemes to ${JSON.stringify(configured)}. List light, dark or both. Run journeys with \`mise exec -- bun run journey\`.`,
     );

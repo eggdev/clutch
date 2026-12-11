@@ -264,7 +264,7 @@ export function workflowStateRecord<
   const State extends string,
   const Event extends string,
   const EffectName extends string,
-  const ExtraFields extends Readonly<Record<string, RecordField>>,
+  const ExtraFields extends Readonly<globalThis.Record<string, RecordField>>,
 >(
   recordName: RecordName,
   declared: WorkflowDeclaration<Name, State, Event, EffectName>,
@@ -279,7 +279,7 @@ export function workflowStateRecord(
   recordName: string,
   declared: WorkflowMetadata,
   definition: {
-    readonly extraFields?: Readonly<Record<string, RecordField>>;
+    readonly extraFields?: Readonly<globalThis.Record<string, RecordField>>;
     readonly groups: ReadonlyArray<GroupRef>;
   },
 ) {

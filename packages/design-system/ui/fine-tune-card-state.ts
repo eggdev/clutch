@@ -3,7 +3,7 @@ import type {
   FineTuneFieldName,
   FineTuneSnapshot,
 } from '@repo/design-system/ui/fine-tune-card-options';
-import { Schema } from 'effect';
+import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
 
@@ -88,22 +88,14 @@ const initialModel = (): Model => ({
   applied: false,
 });
 
-const patchField = (field: FineTuneFieldName, value: number) => {
-  switch (field) {
-    case 'width': {
-      return { width: value, applied: false };
-    }
-    case 'height': {
-      return { height: value, applied: false };
-    }
-    case 'radius': {
-      return { radius: value, applied: false };
-    }
-    case 'opacity': {
-      return { opacity: value, applied: false };
-    }
-  }
-};
+const patchField = (field: FineTuneFieldName, value: number) =>
+  Match.value(field).pipe(
+    Match.when('width', () => ({ width: value, applied: false })),
+    Match.when('height', () => ({ height: value, applied: false })),
+    Match.when('radius', () => ({ radius: value, applied: false })),
+    Match.when('opacity', () => ({ opacity: value, applied: false })),
+    Match.exhaustive,
+  );
 
 export const snapshotFromModel = (model: Model): FineTuneSnapshot => ({
   layout: model.layout,
@@ -116,20 +108,16 @@ export const snapshotFromModel = (model: Model): FineTuneSnapshot => ({
 
 export const fineTuneCardState = {
   init: initialModel,
-  update: ($: Update, m: typeof FineTuneMessage.Type) => {
-    switch (m._tag) {
-      case 'LayoutChanged': {
-        return $.evolve({ layout: m.value, applied: false });
-      }
-      case 'Scrubbed': {
-        return $.evolve(patchField(m.field, clampFineTuneField(m.field, m.value)));
-      }
-      case 'Nudged': {
-        const next = clampFineTuneField(m.field, $.model[m.field] + m.delta);
-        return $.evolve(patchField(m.field, next));
-      }
-      case 'Typed': {
-        const cleaned = m.raw.replaceAll(/[^\d-]/gu, '');
+  update: ($: Update, m: typeof FineTuneMessage.Type) =>
+    FineTuneMessage.match(m, {
+      LayoutChanged: ({ value }) => $.evolve({ layout: value, applied: false }),
+      Scrubbed: ({ field, value }) => $.evolve(patchField(field, clampFineTuneField(field, value))),
+      Nudged: ({ field, delta }) => {
+        const next = clampFineTuneField(field, $.model[field] + delta);
+        return $.evolve(patchField(field, next));
+      },
+      Typed: ({ field, raw }) => {
+        const cleaned = raw.replaceAll(/[^\d-]/gu, '');
         if (cleaned === '' || cleaned === '-') {
           return $.model;
         }
@@ -137,21 +125,14 @@ export const fineTuneCardState = {
         if (Number.isNaN(parsed)) {
           return $.model;
         }
-        return $.evolve(patchField(m.field, clampFineTuneField(m.field, parsed)));
-      }
-      case 'MenuToggled': {
-        return $.evolve({ menuOpen: !$.model.menuOpen });
-      }
-      case 'TypePicked': {
-        return $.evolve({ typeValue: m.item, menuOpen: false, applied: false });
-      }
-      case 'ResetPressed': {
-        return $.evolve(initialModel()).emit(FineTuneEvents.Reset());
-      }
-      case 'ApplyPressed': {
+        return $.evolve(patchField(field, clampFineTuneField(field, parsed)));
+      },
+      MenuToggled: () => $.evolve({ menuOpen: !$.model.menuOpen }),
+      TypePicked: ({ item }) => $.evolve({ typeValue: item, menuOpen: false, applied: false }),
+      ResetPressed: () => $.evolve(initialModel()).emit(FineTuneEvents.Reset()),
+      ApplyPressed: () => {
         const snap = snapshotFromModel($.model);
         return $.evolve({ applied: true, menuOpen: false }).emit(FineTuneEvents.Applied(snap));
-      }
-    }
-  },
+      },
+    }),
 };

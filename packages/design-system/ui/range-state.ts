@@ -178,7 +178,7 @@ function keyValue(p: RangeProps, n: number, key: string, shift: boolean) {
   }
   const horizontalDirection = p.reversed && !p.vertical ? -1 : 1;
   const upDirection = p.vertical && !p.reversed ? -1 : 1;
-  const directions: Readonly<Record<string, number>> = {
+  const directions: Readonly<globalThis.Record<string, number>> = {
     ArrowUp: upDirection,
     ArrowDown: -upDirection,
     ArrowRight: horizontalDirection,
@@ -232,37 +232,26 @@ export const rangeState = {
   update: ($: Update, message: typeof RangeMessage.Type) => {
     const p = $.props;
     const current = p.values ?? $.model.values;
-    switch (message._tag) {
-      case 'Measure': {
-        return $.evolve({ length: message.length });
-      }
-      case 'Down': {
-        return beginDrag($, message);
-      }
-      case 'Move': {
-        return drag($, message.fraction);
-      }
-      case 'Delta': {
-        return $.model.length > 0
-          ? drag($, $.model.origin + message.points / $.model.length)
-          : $.model;
-      }
-      case 'Cancel': {
-        return $.evolve({ active: -1 });
-      }
-      case 'End': {
+    return RangeMessage.match(message, {
+      Measure: ({ length }) => $.evolve({ length }),
+      Down: (msg) => beginDrag($, msg),
+      Move: ({ fraction }) => drag($, fraction),
+      Delta: ({ points }) =>
+        $.model.length > 0 ? drag($, $.model.origin + points / $.model.length) : $.model,
+      Cancel: () => $.evolve({ active: -1 }),
+      End: () => {
         const done = $.evolve({ active: -1 });
         return $.model.active >= 0 && !p.disabled && !same($.model.start, $.model.last)
           ? done.emit(Events.Committed({ values: $.model.last }))
           : done;
-      }
-      case 'Key': {
-        const index = keyIndex(message.key, message.index, current.length);
+      },
+      Key: ({ key, index: thumbIndex, shift }) => {
+        const index = keyIndex(key, thumbIndex, current.length);
         const n = current[index];
         if (p.disabled || n === undefined) {
           return $.model;
         }
-        const raw = keyValue(p, n, message.key, message.shift);
+        const raw = keyValue(p, n, key, shift);
         const result = select($, current, index, raw, false);
         if (same(result.values, current)) {
           return $.model;
@@ -271,8 +260,8 @@ export const rangeState = {
         return move
           .emit(Events.Changed({ values: result.values }))
           .emit(Events.Committed({ values: result.values }));
-      }
-    }
+      },
+    });
   },
 };
 export function thumbLabel(label: string | undefined, index: number, count: number) {

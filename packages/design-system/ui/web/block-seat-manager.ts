@@ -50,7 +50,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
       return web.chipOpen;
     };
 
-    const chips = Array.from({ length: model.paid }, (_, i) =>
+    const chips = globalThis.Array.from({ length: model.paid }, (_, i) =>
       h.span.key(`chip-${i}`).class(css(web.chip, chipStyle(i))),
     );
 

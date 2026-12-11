@@ -50,7 +50,7 @@ const header = HtmlLocator.role('button', {
 });
 const statusOf = (
   nodes: ReadonlyArray<{
-    readonly attrs?: Readonly<Record<string, string | undefined>> | undefined;
+    readonly attrs?: Readonly<globalThis.Record<string, string | undefined>> | undefined;
   }>,
 ) => nodes.map((node) => node.attrs?.['data-status']);
 

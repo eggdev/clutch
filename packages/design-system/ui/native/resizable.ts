@@ -160,18 +160,17 @@ export function ResizablePanelGroup<M, R = never>(
             })
             .children(
               h.view.prop('pointerEvents', 'none').style(line),
-              o.withHandle
-                ? h.view
-                    .prop('pointerEvents', 'none')
-                    .style({
-                      ...styles.grip.view,
-                      borderRadius: nativeMetrics.radiusControl / 2,
-                      ...(vertical && { transform: [{ rotate: '90deg' }] }),
-                    })
-                    .children(
-                      Icon(h, { icon: GripVertical, size: 10, color: h.reads.theme.fgMuted }),
-                    )
-                : null,
+              o.withHandle &&
+                h.view
+                  .prop('pointerEvents', 'none')
+                  .style({
+                    ...styles.grip.view,
+                    borderRadius: nativeMetrics.radiusControl / 2,
+                    ...(vertical && { transform: [{ rotate: '90deg' }] }),
+                  })
+                  .children(
+                    Icon(h, { icon: GripVertical, size: 10, color: h.reads.theme.fgMuted }),
+                  ),
             );
         },
       };

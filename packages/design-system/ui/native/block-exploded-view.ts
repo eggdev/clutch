@@ -292,32 +292,31 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                     })
                     .children(
                       faces[i],
-                      labelAlpha > 0.1
-                        ? h.view
-                            .style({
-                              position: 'absolute',
-                              right: -96,
-                              top: 24 + i * 64,
-                              borderRadius: nativeMetrics.radiusPill,
-                              borderWidth: 1,
-                              borderStyle: 'solid',
-                              borderColor: theme.line,
-                              backgroundColor: theme.surface,
-                              paddingHorizontal: sp * 2,
-                              paddingVertical: 2,
-                              opacity: labelAlpha,
-                            })
-                            .children(
-                              h.text
-                                .style({
-                                  fontFamily: nativeMetrics.fontFamily,
-                                  fontSize: nativeMetrics.textCaption,
-                                  fontWeight: '500',
-                                  color: theme.fg,
-                                })
-                                .children(layer.name),
-                            )
-                        : undefined,
+                      labelAlpha > 0.1 &&
+                        h.view
+                          .style({
+                            position: 'absolute',
+                            right: -96,
+                            top: 24 + i * 64,
+                            borderRadius: nativeMetrics.radiusPill,
+                            borderWidth: 1,
+                            borderStyle: 'solid',
+                            borderColor: theme.line,
+                            backgroundColor: theme.surface,
+                            paddingHorizontal: sp * 2,
+                            paddingVertical: 2,
+                            opacity: labelAlpha,
+                          })
+                          .children(
+                            h.text
+                              .style({
+                                fontFamily: nativeMetrics.fontFamily,
+                                fontSize: nativeMetrics.textCaption,
+                                fontWeight: '500',
+                                color: theme.fg,
+                              })
+                              .children(layer.name),
+                          ),
                     );
                 }),
               ),

@@ -57,51 +57,49 @@ const Control = Html.component({
                 .key('label-thinking')
                 .class(stylex.props(motion.labelMuted, motion.shimmer).className)
                 .children('Thinking…'),
-          model.done
-            ? h.svg
-                .key('chevron')
-                .attrs({
-                  viewBox: '0 0 24 24',
-                  width: '12',
-                  height: '12',
-                  'aria-hidden': 'true',
-                })
-                .class(stylex.props(motion.chevron, expanded && motion.chevronExpanded).className)
-                .children(
-                  h.path.attrs({
-                    d: chevronPath,
-                    fill: 'none',
-                    stroke: 'currentColor',
-                    'stroke-width': '1.8',
-                    'stroke-linecap': 'round',
-                    'stroke-linejoin': 'round',
-                  }),
-                )
-            : null,
-        ),
-        expanded
-          ? h.div
-              .key(model.done ? 'history' : 'stream')
-              .class(stylex.props(thinkingReasoning.viewport, motion.viewport).className)
-              .style({
-                height: `${viewport.height}px`,
-                overflowY: viewport.scrollable ? 'auto' : 'hidden',
+          model.done &&
+            h.svg
+              .key('chevron')
+              .attrs({
+                viewBox: '0 0 24 24',
+                width: '12',
+                height: '12',
+                'aria-hidden': 'true',
               })
-              .onMount(viewportFade({ capped: viewport.capped, scrollable: viewport.scrollable }))
+              .class(stylex.props(motion.chevron, expanded && motion.chevronExpanded).className)
               .children(
-                h.div
-                  .class(stylex.props(thinkingReasoning.sentences, motion.stream).className)
-                  .style({ transform: `translateY(${viewport.offset}px)` })
-                  .children(
-                    lines.map((line, index) =>
-                      h.p
-                        .key(String(index))
-                        .class(stylex.props(thinkingReasoning.sentence, motion.sentence).className)
-                        .children(line),
-                    ),
+                h.path.attrs({
+                  d: chevronPath,
+                  fill: 'none',
+                  stroke: 'currentColor',
+                  'stroke-width': '1.8',
+                  'stroke-linecap': 'round',
+                  'stroke-linejoin': 'round',
+                }),
+              ),
+        ),
+        expanded &&
+          h.div
+            .key(model.done ? 'history' : 'stream')
+            .class(stylex.props(thinkingReasoning.viewport, motion.viewport).className)
+            .style({
+              height: `${viewport.height}px`,
+              overflowY: viewport.scrollable ? 'auto' : 'hidden',
+            })
+            .onMount(viewportFade({ capped: viewport.capped, scrollable: viewport.scrollable }))
+            .children(
+              h.div
+                .class(stylex.props(thinkingReasoning.sentences, motion.stream).className)
+                .style({ transform: `translateY(${viewport.offset}px)` })
+                .children(
+                  lines.map((line, index) =>
+                    h.p
+                      .key(String(index))
+                      .class(stylex.props(thinkingReasoning.sentence, motion.sentence).className)
+                      .children(line),
                   ),
-              )
-          : null,
+                ),
+            ),
       );
   },
 });

@@ -1,5 +1,6 @@
+import type { Update } from '@repo/application/ui/update';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 
 /** The words of the text-area sample: shared so both hosts show the same copy. */
 export const textAreaSampleCopy = {
@@ -34,16 +35,19 @@ export const textAreaSampleSpec = {
 } as const;
 type Model = typeof textAreaSampleSpec.model.Type;
 
+const definition = Component.define(textAreaSampleSpec);
+const update = definition.update({
+  Edited: ($, { value }) => $.evolve({ reply: value, error: null }),
+  Sent: ($) =>
+    $.model.reply.trim() === ''
+      ? $.evolve({ error: textAreaSampleCopy.empty })
+      : $.set({ reply: '', sent: $.model.sent + 1, error: null }),
+});
+
 export const textAreaSampleState = {
   init: (): Model => ({ reply: '', sent: 0, error: null }),
-  update: ($: { readonly model: Model }, message: typeof textAreaSampleMessage.Type): Model =>
-    textAreaSampleMessage.match(message, {
-      Edited: ({ value }) => ({ ...$.model, reply: value, error: null }),
-      Sent: () =>
-        $.model.reply.trim() === ''
-          ? { ...$.model, error: textAreaSampleCopy.empty }
-          : { reply: '', sent: $.model.sent + 1, error: null },
-    }),
+  update: ($: Update<typeof definition>, message: typeof textAreaSampleMessage.Type) =>
+    update($, message),
 };
 
 /** The line under the sample: how many replies went out. */

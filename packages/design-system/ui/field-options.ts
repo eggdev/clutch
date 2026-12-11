@@ -10,7 +10,7 @@ export type FieldOptions<Control> = LabelOptions & {
   readonly error?: string | undefined;
   readonly required?: boolean | undefined;
   readonly optional?: boolean | undefined;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
   /** The generic words, in English by default: `(optional)` beside the label, and `Required` and `Optional` in the native hint. */
   readonly labels?:
     | {
@@ -23,8 +23,8 @@ export type FieldOptions<Control> = LabelOptions & {
   readonly count?: string | undefined;
   readonly children: Control;
 };
-export type FormValues = Readonly<Record<string, unknown>>;
-export type FormErrors = Readonly<Record<string, string | undefined>>;
+export type FormValues = Readonly<globalThis.Record<string, unknown>>;
+export type FormErrors = Readonly<globalThis.Record<string, string | undefined>>;
 export type FormOptions<M, V extends FormValues, Context, Content> = {
   readonly key?: string;
   readonly defaultValues: V;
@@ -36,7 +36,7 @@ export type FormOptions<M, V extends FormValues, Context, Content> = {
   readonly view: (form: Context) => Content;
 };
 
-export type InputAttributes = Readonly<Record<string, string | undefined>>;
+export type InputAttributes = Readonly<globalThis.Record<string, string | undefined>>;
 export type PasswordInputOptions = SurfacePartOptions & {
   readonly key?: string;
   readonly attrs?: InputAttributes;

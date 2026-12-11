@@ -156,7 +156,7 @@ const routineRow = (h: H, r: Routine, open: boolean, first: boolean) => {
           history(h, r),
         ),
       ),
-      open ? routineEditor(h, r) : null,
+      open && routineEditor(h, r),
     );
 };
 

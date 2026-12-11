@@ -35,39 +35,37 @@ export function Menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
             element: h.button.attr('type', 'button').class(stylex.props(menu.trigger).className),
           })
           .children(options.label),
-        parts.mounted
-          ? parts.positioner(h.div.class(stylex.props(menu.positioner).className)).children(
-              parts.popup(h.div.class(stylex.props(menu.popup).className)).children(
-                parts.list(h.div.class(stylex.props(menu.list).className)).children(
-                  ...options.items.map((item) => {
-                    const row = h.div
-                      .key(item.value)
-                      .class(
-                        stylex.props(
-                          menu.item,
-                          item.destructive ? menu.destructive : menu.label,
-                          item.disabled ? menu.disabled : null,
-                        ).className,
-                      );
-                    return parts
-                      .item({
-                        element: item.shortcut ? row.attr('aria-keyshortcuts', item.shortcut) : row,
-                        value: item.value,
-                      })
-                      .children(
-                        h.span.children(item.label),
-                        item.shortcut
-                          ? h.kbd
-                              .attr('aria-hidden', 'true')
-                              .class(stylex.props(menu.shortcut).className)
-                              .children(item.shortcut)
-                          : false,
-                      );
-                  }),
-                ),
+        parts.mounted &&
+          parts.positioner(h.div.class(stylex.props(menu.positioner).className)).children(
+            parts.popup(h.div.class(stylex.props(menu.popup).className)).children(
+              parts.list(h.div.class(stylex.props(menu.list).className)).children(
+                ...options.items.map((item) => {
+                  const row = h.div
+                    .key(item.value)
+                    .class(
+                      stylex.props(
+                        menu.item,
+                        item.destructive ? menu.destructive : menu.label,
+                        item.disabled ? menu.disabled : null,
+                      ).className,
+                    );
+                  return parts
+                    .item({
+                      element: item.shortcut ? row.attr('aria-keyshortcuts', item.shortcut) : row,
+                      value: item.value,
+                    })
+                    .children(
+                      h.span.children(item.label),
+                      item.shortcut &&
+                        h.kbd
+                          .attr('aria-hidden', 'true')
+                          .class(stylex.props(menu.shortcut).className)
+                          .children(item.shortcut),
+                    );
+                }),
               ),
-            )
-          : false,
+            ),
+          ),
       ),
   });
 }

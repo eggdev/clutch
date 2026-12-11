@@ -108,7 +108,7 @@ export type BlockMrrWaterfallOptions<M> = BlockStatusOptions<M> & {
   readonly periodName: string;
   /** Recurring revenue at the start of the period, in `currency`. */
   readonly start: number;
-  readonly accounts: Readonly<Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>;
+  readonly accounts: Readonly<globalThis.Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>;
   /** An ISO 4217 code, such as `USD`. */
   readonly currency: string;
   readonly periods: ReadonlyArray<BlockRangeOption>;

@@ -51,19 +51,18 @@ export const replyPanel = (h: H, model: ComposerModel, v: ReturnType<typeof comp
               ),
         ),
       ),
-      model.phase === 'done' || model.phase === 'stopped'
-        ? h.view.style(s.actions.view).children(
-            CopyAction(h, {
-              key: 'copy',
-              label: 'Copy reply',
-              copied: model.copied === 'copy',
-              onPress: Message.Copy({ id: 'copy', value: plainText(v.blocks) }),
-            }),
-            TextButton(h, { label: 'New request', variant: 'ghost', onPress: Message.Reset() }).key(
-              'reset',
-            ),
-          )
-        : null,
-      model.phase === 'stopped' ? h.text.style(s.stopped.text).children('Stopped.') : null,
+      (model.phase === 'done' || model.phase === 'stopped') &&
+        h.view.style(s.actions.view).children(
+          CopyAction(h, {
+            key: 'copy',
+            label: 'Copy reply',
+            copied: model.copied === 'copy',
+            onPress: Message.Copy({ id: 'copy', value: plainText(v.blocks) }),
+          }),
+          TextButton(h, { label: 'New request', variant: 'ghost', onPress: Message.Reset() }).key(
+            'reset',
+          ),
+        ),
+      model.phase === 'stopped' && h.text.style(s.stopped.text).children('Stopped.'),
     );
 };

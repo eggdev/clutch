@@ -262,21 +262,20 @@ export function IxWizardSteps<M, R = never>(
                             h.span.class(stylex.props(a11y.hidden).className).children(stepAria),
                             tile,
                           ),
-                    i < wizard.total - 1
-                      ? h.span
-                          .attrs({ 'aria-hidden': 'true' })
-                          .class(stylex.props(ixWizardSteps.connector).className)
-                          .children(
-                            h.span
-                              .class(
-                                stylex.props(
-                                  ixWizardSteps.connectorFill,
-                                  ixNavStepsWeb.wizardConnectorFill,
-                                ).className,
-                              )
-                              .style({ transform: `scaleX(${done ? 1 : 0})` }),
-                          )
-                      : null,
+                    i < wizard.total - 1 &&
+                      h.span
+                        .attrs({ 'aria-hidden': 'true' })
+                        .class(stylex.props(ixWizardSteps.connector).className)
+                        .children(
+                          h.span
+                            .class(
+                              stylex.props(
+                                ixWizardSteps.connectorFill,
+                                ixNavStepsWeb.wizardConnectorFill,
+                              ).className,
+                            )
+                            .style({ transform: `scaleX(${done ? 1 : 0})` }),
+                        ),
                   );
               }),
             ),
@@ -306,35 +305,33 @@ export function IxWizardSteps<M, R = never>(
                     .children(step.content),
             ),
           h.div.class(stylex.props(ixWizardSteps.footer).className).children(
-            wizard.isFirst
-              ? null
-              : wizard
-                  .back(
-                    h.button
-                      .key('back')
-                      .attrs({ type: 'button' })
-                      .class(
-                        stylex.props(ixWizardSteps.backButton, ixNavStepsWeb.wizardBackButton)
-                          .className,
-                      ),
-                  )
-                  .children(backLabel),
-            wizard.complete
-              ? null
-              : wizard
-                  .advance(
-                    h.button
-                      .key('advance')
-                      .attrs({
-                        type: 'button',
-                        'aria-label': wizard.isLast ? finishLabel : nextLabel,
-                      })
-                      .class(
-                        stylex.props(ixWizardSteps.advanceButton, ixNavStepsWeb.wizardAdvanceButton)
-                          .className,
-                      ),
-                  )
-                  .children(wizard.isLast ? finishLabel : nextLabel),
+            !wizard.isFirst &&
+              wizard
+                .back(
+                  h.button
+                    .key('back')
+                    .attrs({ type: 'button' })
+                    .class(
+                      stylex.props(ixWizardSteps.backButton, ixNavStepsWeb.wizardBackButton)
+                        .className,
+                    ),
+                )
+                .children(backLabel),
+            !wizard.complete &&
+              wizard
+                .advance(
+                  h.button
+                    .key('advance')
+                    .attrs({
+                      type: 'button',
+                      'aria-label': wizard.isLast ? finishLabel : nextLabel,
+                    })
+                    .class(
+                      stylex.props(ixWizardSteps.advanceButton, ixNavStepsWeb.wizardAdvanceButton)
+                        .className,
+                    ),
+                )
+                .children(wizard.isLast ? finishLabel : nextLabel),
           ),
         );
     },

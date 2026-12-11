@@ -48,7 +48,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
           h.span
             .class(css(web.legendSideLabel))
             .children(Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), label),
-          ...Array.from({ length: count }, (_, i) =>
+          ...globalThis.Array.from({ length: count }, (_, i) =>
             h.span
               .key(`swatch-${label}-${i}`)
               .class(css(web.swatchItem))
@@ -73,14 +73,14 @@ const Control = Html.component(blockHorizonChartSpec).make({
         })
         .class(css(web.stripSvg))
         .children(
-          ...Array.from({ length: count }, (_, i) =>
+          ...globalThis.Array.from({ length: count }, (_, i) =>
             h.path.key(`up-${i}`).attrs({
               d: bandPath(s.gap, 1, i, count),
               fill: 'var(--data-1-fill)',
               'fill-opacity': String(bandOpacity(i, count)),
             }),
           ),
-          ...Array.from({ length: count }, (_, i) =>
+          ...globalThis.Array.from({ length: count }, (_, i) =>
             h.path.key(`down-${i}`).attrs({
               d: bandPath(s.gap, -1, i, count),
               fill: 'var(--data-6-fill)',

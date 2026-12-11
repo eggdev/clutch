@@ -9,8 +9,8 @@ const rulesetDir = '.github/rulesets';
 type BypassActor = { actor_type: string; actor_id: unknown; bypass_mode: string };
 type Ruleset = { name: string; bypass_actors?: BypassActor[]; [key: string]: unknown };
 
-function isMap(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function isMap(value: unknown): value is globalThis.Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 }
 
 /** An `actor_id` such as `vars.APP_ID` names a repository variable that holds the id. */
@@ -101,8 +101,8 @@ function itemKey(item: unknown) {
  * the same items, in any order.
  */
 export function rulesetDifferences(want: unknown, have: unknown, at = ''): string[] {
-  if (Array.isArray(want)) {
-    if (!Array.isArray(have)) {
+  if (globalThis.Array.isArray(want)) {
+    if (!globalThis.Array.isArray(have)) {
       return [`${at}: expected a list`];
     }
     const haveByKey = new Map(have.map((item) => [itemKey(item), item]));
@@ -192,7 +192,7 @@ export async function applyRulesets(
   return done;
 }
 
-const stateText: Record<RulesetState['state'], string> = {
+const stateText: globalThis.Record<RulesetState['state'], string> = {
   matches: 'matches',
   differs: 'differs from',
   missing: 'not on GitHub, from',

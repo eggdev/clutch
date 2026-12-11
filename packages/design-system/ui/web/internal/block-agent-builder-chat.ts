@@ -48,7 +48,7 @@ const bubble = (h: H, m: Msg, i: number) => {
     .key(`msg-${i}`)
     .class(css(styles.agentRow))
     .children(
-      m.tool === undefined ? null : toolChip(h, m.tool, true),
+      m.tool !== undefined && toolChip(h, m.tool, true),
       h.div
         .class(css(styles.replyRow))
         .children(
@@ -59,9 +59,7 @@ const bubble = (h: H, m: Msg, i: number) => {
               empty
                 ? h.span.class(css(styles.replyMuted)).children('Stopped before it answered.')
                 : m.text,
-              m.stopped && !empty
-                ? h.span.class(css(styles.stoppedTag)).children('(stopped)')
-                : null,
+              m.stopped && !empty && h.span.class(css(styles.stoppedTag)).children('(stopped)'),
             ),
         ),
     );
@@ -72,17 +70,16 @@ const liveBubble = (h: H, live: Live) =>
     .key('live')
     .class(css(styles.agentRow))
     .children(
-      live.tool === undefined ? null : toolChip(h, live.tool, live.phase !== 'tool'),
-      live.phase === 'stream'
-        ? h.div
-            .class(css(styles.replyRow))
-            .children(
-              spark(h),
-              h.p
-                .class(css(styles.reply))
-                .children(tokenize(live.text).slice(0, live.shown).join('')),
-            )
-        : null,
+      live.tool !== undefined && toolChip(h, live.tool, live.phase !== 'tool'),
+      live.phase === 'stream' &&
+        h.div
+          .class(css(styles.replyRow))
+          .children(
+            spark(h),
+            h.p
+              .class(css(styles.reply))
+              .children(tokenize(live.text).slice(0, live.shown).join('')),
+          ),
     );
 
 const empty = (h: H, name: string) =>
@@ -123,7 +120,7 @@ export const chat = (
               .class(css(styles.thread))
               .children(
                 model.msgs.map((m, i) => bubble(h, m, i)),
-                live === null ? null : liveBubble(h, live),
+                live !== null && liveBubble(h, live),
               ),
           ),
       h.form

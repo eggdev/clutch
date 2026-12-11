@@ -14,7 +14,7 @@ import {
   same,
 } from '@repo/design-system/ui/block-agent-builder-data';
 import type { Live, Msg } from '@repo/design-system/ui/block-agent-builder-data';
-import { Schema } from 'effect';
+import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
 
@@ -148,32 +148,30 @@ const configure = (
 ) => {
   const { model } = $;
   const { config } = model;
-  switch (m._tag) {
-    case 'Model': {
-      return $.evolve({ config: { ...config, model: m.value }, note: `Model is ${m.value}.` });
-    }
-    case 'Instructions': {
-      return $.evolve({ config: { ...config, instructions: m.value.slice(0, LIMIT) } });
-    }
-    case 'Tool': {
-      return $.evolve({
-        config: { ...config, tools: config.tools.map((t, i) => (i === m.index ? m.on : t)) },
-        note: `${TOOLS[m.index]?.name ?? 'Tool'} is ${m.on ? 'on' : 'off'}.`,
-      });
-    }
-    case 'SaveName': {
-      const name = model.nameDraft.trim();
-      return model.editing
-        ? $.evolve({
-            editing: false,
-            config: { ...config, name: name === '' ? config.name : name },
-          })
-        : model;
-    }
-    default: {
-      return files($, m);
-    }
-  }
+  return Match.value(m).pipe(
+    Match.tagsExhaustive({
+      Model: ({ value }) =>
+        $.evolve({ config: { ...config, model: value }, note: `Model is ${value}.` }),
+      Instructions: ({ value }) =>
+        $.evolve({ config: { ...config, instructions: value.slice(0, LIMIT) } }),
+      Tool: ({ index, on }) =>
+        $.evolve({
+          config: { ...config, tools: config.tools.map((t, i) => (i === index ? on : t)) },
+          note: `${TOOLS[index]?.name ?? 'Tool'} is ${on ? 'on' : 'off'}.`,
+        }),
+      SaveName: () => {
+        const name = model.nameDraft.trim();
+        return model.editing
+          ? $.evolve({
+              editing: false,
+              config: { ...config, name: name === '' ? config.name : name },
+            })
+          : model;
+      },
+      Files: (msg) => files($, msg),
+      RemoveFile: (msg) => files($, msg),
+    }),
+  );
 };
 
 const ask = ($: Update, value: string) => {
@@ -245,48 +243,25 @@ export const builderState = {
     beat: 0,
     note: '',
   }),
-  update: ($: Update, m: Msgs) => {
-    switch (m._tag) {
-      case 'Beat': {
-        return beat($);
-      }
-      case 'Tab': {
-        return $.evolve({ tab: m.value === 'test' ? 'test' : 'configure' });
-      }
-      case 'EditName': {
-        return $.evolve({ editing: true, nameDraft: $.model.config.name });
-      }
-      case 'Name': {
-        return $.evolve({ nameDraft: m.value });
-      }
-      case 'CancelName': {
-        return $.evolve({ editing: false });
-      }
-      case 'Model':
-      case 'Instructions':
-      case 'Tool':
-      case 'SaveName':
-      case 'Files':
-      case 'RemoveFile': {
-        return configure($, m);
-      }
-      case 'Publish': {
-        return publish($, false);
-      }
-      case 'CancelPublish': {
-        return publish($, true);
-      }
-      case 'Draft': {
-        return $.evolve({ draft: m.value });
-      }
-      case 'Ask': {
-        return ask($, m.value);
-      }
-      case 'Stop': {
-        return stop($);
-      }
-    }
-  },
+  update: ($: Update, m: Msgs) =>
+    BuilderMessage.match(m, {
+      Beat: () => beat($),
+      Tab: ({ value }) => $.evolve({ tab: value === 'test' ? 'test' : 'configure' }),
+      EditName: () => $.evolve({ editing: true, nameDraft: $.model.config.name }),
+      Name: ({ value }) => $.evolve({ nameDraft: value }),
+      CancelName: () => $.evolve({ editing: false }),
+      Model: (msg) => configure($, msg),
+      Instructions: (msg) => configure($, msg),
+      Tool: (msg) => configure($, msg),
+      SaveName: (msg) => configure($, msg),
+      Files: (msg) => configure($, msg),
+      RemoveFile: (msg) => configure($, msg),
+      Publish: () => publish($, false),
+      CancelPublish: () => publish($, true),
+      Draft: ({ value }) => $.evolve({ draft: value }),
+      Ask: ({ value }) => ask($, value),
+      Stop: () => stop($),
+    }),
   /** One beat at a time while a test answer or a publish runs; Stop or Escape ends it at once. */
   subscriptions: ({
     model,

@@ -4,6 +4,7 @@ import type {
   CommandItemNode,
   CommandNode,
 } from '@repo/design-system/ui/command-options';
+import { Match } from 'effect';
 
 // cmdk's bookkeeping over the tree a view declares: which nodes match a search,
 // and the order of the nodes in the page. cmdk sorts by moving nodes (so the
@@ -68,20 +69,14 @@ function mountedNode(
     readonly count: number;
   },
 ): boolean {
-  switch (node.kind) {
-    case 'group': {
-      return true;
-    }
-    case 'item': {
-      return node.forceMount || !state.filtering || (state.scores.get(node.id) ?? 0) > 0;
-    }
-    case 'separator': {
-      return node.alwaysRender || state.search === '';
-    }
-    default: {
-      return state.count === 0;
-    }
-  }
+  return Match.value(node).pipe(
+    Match.discriminatorsExhaustive('kind')({
+      group: () => true,
+      item: (n) => n.forceMount || !state.filtering || (state.scores.get(n.id) ?? 0) > 0,
+      separator: (n) => n.alwaysRender || state.search === '',
+      empty: () => state.count === 0,
+    }),
+  );
 }
 
 export function resolve(

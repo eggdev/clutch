@@ -51,15 +51,14 @@ export function IconStack<M>(h: ThemedH<M>, options: IconStackOptions = {}) {
         layer('mid', 13.65, 6.04, 0.6),
         layer('front', 27.32, 12.08, 0.8, true),
       ),
-    options.icon
-      ? h.view
-          .style({
-            ...s.content.view,
-            marginLeft: -12,
-            marginTop: -12,
-            transform: [{ skewY: '-26deg' }, { scaleX: 0.9 }],
-          })
-          .children(Icon(h, { icon: options.icon, size: options.iconSize ?? 24 }))
-      : null,
+    options.icon &&
+      h.view
+        .style({
+          ...s.content.view,
+          marginLeft: -12,
+          marginTop: -12,
+          transform: [{ skewY: '-26deg' }, { scaleX: 0.9 }],
+        })
+        .children(Icon(h, { icon: options.icon, size: options.iconSize ?? 24 })),
   );
 }

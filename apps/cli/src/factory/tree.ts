@@ -25,7 +25,12 @@ export type Problem = { file: string; key: string; reason: string };
  * does not parse. `body` is the text after the frontmatter of a Markdown file,
  * and empty for a YAML file.
  */
-export type Entry = { name: string; file: string; data: Record<string, unknown>; body: string };
+export type Entry = {
+  name: string;
+  file: string;
+  data: globalThis.Record<string, unknown>;
+  body: string;
+};
 
 export type Tree = {
   agents: Entry[];
@@ -40,8 +45,8 @@ export type Tree = {
 
 const readme = 'README.md';
 const name = new RegExp(namePattern, 'u');
-const isMap = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isMap = (value: unknown): value is globalThis.Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 async function list(dir: string): Promise<Dirent[]> {
   try {

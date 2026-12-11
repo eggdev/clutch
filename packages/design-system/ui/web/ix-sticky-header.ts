@@ -157,14 +157,13 @@ export function IxStickyHeader<M, R = never>(
                 .key('row')
                 .class(stylex.props(ixStickyHeader.row).className)
                 .children(
-                  options.leading === undefined
-                    ? null
-                    : h.div
-                        .key('leading')
-                        .class(
-                          stylex.props(ixStickyHeader.leading, ixScrollWeb.pointerAuto).className,
-                        )
-                        .children(options.leading),
+                  options.leading !== undefined &&
+                    h.div
+                      .key('leading')
+                      .class(
+                        stylex.props(ixStickyHeader.leading, ixScrollWeb.pointerAuto).className,
+                      )
+                      .children(options.leading),
                   h.div
                     .key('titles')
                     .class(stylex.props(ixStickyHeader.titles).className)
@@ -179,14 +178,13 @@ export function IxStickyHeader<M, R = never>(
                               stylex.props(ixStickyHeader.titleBig, ixScrollWeb.truncate).className,
                             )
                             .children(options.title),
-                          options.subtitle === undefined
-                            ? null
-                            : h.p
-                                .class(
-                                  stylex.props(ixStickyHeader.subtitle, ixScrollWeb.truncate)
-                                    .className,
-                                )
-                                .children(options.subtitle),
+                          options.subtitle !== undefined &&
+                            h.p
+                              .class(
+                                stylex.props(ixStickyHeader.subtitle, ixScrollWeb.truncate)
+                                  .className,
+                              )
+                              .children(options.subtitle),
                         ),
                       h.span
                         .key('small')
@@ -201,14 +199,13 @@ export function IxStickyHeader<M, R = never>(
                         )
                         .children(options.title),
                     ),
-                  options.actions === undefined
-                    ? null
-                    : h.div
-                        .key('actions')
-                        .class(
-                          stylex.props(ixStickyHeader.actions, ixScrollWeb.pointerAuto).className,
-                        )
-                        .children(options.actions),
+                  options.actions !== undefined &&
+                    h.div
+                      .key('actions')
+                      .class(
+                        stylex.props(ixStickyHeader.actions, ixScrollWeb.pointerAuto).className,
+                      )
+                      .children(options.actions),
                 ),
             ),
         );

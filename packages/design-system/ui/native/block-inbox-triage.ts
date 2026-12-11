@@ -95,48 +95,45 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
               ),
             h.text.style(smallMuted).children(stampOf(t.day, t.at)),
           ),
-        open
-          ? h.view
-              .key('detail')
-              .style({ paddingLeft: 64, paddingRight: 12, paddingBottom: 12, gap: 12 })
-              .children(
-                h.text.style(bodyText).children(t.body),
-                h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-                  model.folder === 'archive'
-                    ? undefined
-                    : Button(h, {
-                        variant: 'outline',
-                        size: 'sm',
-                        onPress: Message.Archive({ id: t.id }),
-                        label: 'Archive',
-                      }).children(
-                        h.view
-                          .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
-                          .children(
-                            Icon(h, { icon: Archive, size: 16, color: theme.fg }),
-                            h.text.style({ ...bodyText, fontWeight: '600' }).children('Archive'),
-                          ),
+        open &&
+          h.view
+            .key('detail')
+            .style({ paddingLeft: 64, paddingRight: 12, paddingBottom: 12, gap: 12 })
+            .children(
+              h.text.style(bodyText).children(t.body),
+              h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
+                model.folder !== 'archive' &&
+                  Button(h, {
+                    variant: 'outline',
+                    size: 'sm',
+                    onPress: Message.Archive({ id: t.id }),
+                    label: 'Archive',
+                  }).children(
+                    h.view
+                      .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+                      .children(
+                        Icon(h, { icon: Archive, size: 16, color: theme.fg }),
+                        h.text.style({ ...bodyText, fontWeight: '600' }).children('Archive'),
                       ),
-                  model.folder === 'snoozed'
-                    ? undefined
-                    : Button(h, {
-                        variant: 'outline',
-                        size: 'sm',
-                        onPress: Message.Snooze({ id: t.id }),
-                        label: 'Snooze until Monday',
-                      }).children(
-                        h.view
-                          .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
-                          .children(
-                            Icon(h, { icon: Clock, size: 16, color: theme.fg }),
-                            h.text
-                              .style({ ...bodyText, fontWeight: '600' })
-                              .children('Snooze until Monday'),
-                          ),
+                  ),
+                model.folder !== 'snoozed' &&
+                  Button(h, {
+                    variant: 'outline',
+                    size: 'sm',
+                    onPress: Message.Snooze({ id: t.id }),
+                    label: 'Snooze until Monday',
+                  }).children(
+                    h.view
+                      .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+                      .children(
+                        Icon(h, { icon: Clock, size: 16, color: theme.fg }),
+                        h.text
+                          .style({ ...bodyText, fontWeight: '600' })
+                          .children('Snooze until Monday'),
                       ),
-                ),
-              )
-          : undefined,
+                  ),
+              ),
+            ),
       );
     };
 
@@ -228,32 +225,30 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
               )
           : h.view.key('list').children(list.map(row)),
       ),
-      model.toastText === ''
-        ? undefined
-        : h.view
-            .style({
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              paddingHorizontal: 20,
-              paddingVertical: 12,
-              borderWidth: 0,
-              borderTopWidth: 1,
-              borderStyle: 'solid',
-              borderColor: theme.line,
-              backgroundColor: theme.surfaceRaised,
-            })
-            .children(
-              h.text.style({ ...bodyText, flex: 1 }).children(model.toastText),
-              model.toastMove === ''
-                ? undefined
-                : Button(h, {
-                    size: 'sm',
-                    onPress: Message.Undo({ id: model.toastMove }),
-                    label: 'Undo',
-                  }),
-            ),
+      model.toastText !== '' &&
+        h.view
+          .style({
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            paddingHorizontal: 20,
+            paddingVertical: 12,
+            borderWidth: 0,
+            borderTopWidth: 1,
+            borderStyle: 'solid',
+            borderColor: theme.line,
+            backgroundColor: theme.surfaceRaised,
+          })
+          .children(
+            h.text.style({ ...bodyText, flex: 1 }).children(model.toastText),
+            model.toastMove !== '' &&
+              Button(h, {
+                size: 'sm',
+                onPress: Message.Undo({ id: model.toastMove }),
+                label: 'Undo',
+              }),
+          ),
     );
   },
 });

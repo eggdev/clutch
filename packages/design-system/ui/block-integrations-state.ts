@@ -45,17 +45,18 @@ const ConnectTool = Command.make('IntegrationsConnect', { args: { id: Schema.Str
   Effect.sleep(900).pipe(Effect.as(Message.Connected({ id }))),
 );
 
-const initialState: Record<string, typeof IntegrationToolState.Type> = Object.fromEntries(
-  INTEGRATION_TOOLS.map((t) => [
-    t.id,
-    {
-      connected: t.id === 'tidewell' || t.id === 'chirrup',
-      pending: false,
-      open: false,
-      setting: true,
-    },
-  ]),
-);
+const initialState: globalThis.Record<string, typeof IntegrationToolState.Type> =
+  Object.fromEntries(
+    INTEGRATION_TOOLS.map((t) => [
+      t.id,
+      {
+        connected: t.id === 'tidewell' || t.id === 'chirrup',
+        pending: false,
+        open: false,
+        setting: true,
+      },
+    ]),
+  );
 
 const state = {
   init: definition.init(() => ({

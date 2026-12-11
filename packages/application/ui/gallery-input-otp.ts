@@ -1,5 +1,6 @@
+import type { Update } from '@repo/application/ui/update';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 
 /** A parent that takes digits only: it keeps its value when a change has anything else. */
 const digitsOnly = /^\d*$/u;
@@ -32,6 +33,21 @@ export const otpSampleSpec = {
 } as const;
 type Model = typeof otpSampleSpec.model.Type;
 
+const definition = Component.define(otpSampleSpec);
+const update = definition.update({
+  Changed: ($, { value }) => $.evolve({ value }),
+  Completed: ($, { value }) => $.evolve({ done: value }),
+  TriedDigits: ($, { value }) =>
+    digitsOnly.test(value)
+      ? $.evolve({ digits: value, tries: $.model.tries + 1 })
+      : $.evolve({ tries: $.model.tries + 1, rejected: $.model.rejected + 1 }),
+  FilledDigits: ($) => $.evolve({ digits: '424242' }),
+  ClearedDigits: ($) => $.evolve({ digits: '' }),
+  SignInChanged: ($, { value }) => $.evolve({ signIn: value, signInStatus: 'idle' }),
+  SignInCompleted: ($, { value }) =>
+    $.evolve({ signInStatus: value === otpSampleCode ? 'success' : 'error' }),
+});
+
 export const otpSampleState = {
   init: (): Model => ({
     value: '',
@@ -42,22 +58,8 @@ export const otpSampleState = {
     signIn: '',
     signInStatus: 'idle',
   }),
-  update: ($: { readonly model: Model }, message: typeof otpSampleMessage.Type): Model =>
-    otpSampleMessage.match(message, {
-      Changed: ({ value }) => ({ ...$.model, value }),
-      Completed: ({ value }) => ({ ...$.model, done: value }),
-      TriedDigits: ({ value }) =>
-        digitsOnly.test(value)
-          ? { ...$.model, digits: value, tries: $.model.tries + 1 }
-          : { ...$.model, tries: $.model.tries + 1, rejected: $.model.rejected + 1 },
-      FilledDigits: () => ({ ...$.model, digits: '424242' }),
-      ClearedDigits: () => ({ ...$.model, digits: '' }),
-      SignInChanged: ({ value }): Model => ({ ...$.model, signIn: value, signInStatus: 'idle' }),
-      SignInCompleted: ({ value }): Model => ({
-        ...$.model,
-        signInStatus: value === otpSampleCode ? 'success' : 'error',
-      }),
-    }),
+  update: ($: Update<typeof definition>, message: typeof otpSampleMessage.Type) =>
+    update($, message),
 };
 
 /** The lines under the fields: shared so both hosts show the same words. */

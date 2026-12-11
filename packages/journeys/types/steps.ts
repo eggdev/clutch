@@ -63,7 +63,7 @@ export type Step = Common &
     | {
         readonly do: 'tool';
         readonly name: string;
-        readonly input: Readonly<Record<string, unknown>>;
+        readonly input: Readonly<globalThis.Record<string, unknown>>;
       }
     | { readonly do: 'settled' }
     | {

@@ -47,7 +47,7 @@ function Mark<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, index: number 
     .style({ ...s.ring.view, ...(status === 'running' && s.ringActive.view) })
     .prop('accessible', true)
     .prop('accessibilityLabel', statusText[status])
-    .children(index === undefined ? null : h.text.style(s.index.text).children(String(index)));
+    .children(index !== undefined && h.text.style(s.index.text).children(String(index)));
 }
 
 function Pill<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, spin: boolean) {
@@ -62,7 +62,7 @@ function Pill<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, spin: boolean)
       h.text
         .style({ ...s.pillText.text, ...(ok ? s.pillTextOk.text : s.pillTextFail.text) })
         .children(statusText[status]),
-      !ok && spin ? Icon(h, { icon: RotateCw, size: 12, color: theme.errorFg }) : null,
+      !ok && spin && Icon(h, { icon: RotateCw, size: 12, color: theme.errorFg }),
     );
 }
 
@@ -135,34 +135,32 @@ const Control = Native.component({
                     }),
                   ),
                 ),
-              open
-                ? h.view.style(s.details.view).children(
-                    h.view.style(s.rail.view).children(h.view.style(s.railLine.view)),
-                    h.view.style(s.detailList.view).children(
-                      row.status === 'failed'
-                        ? h.view.style(s.retryWrap.view).children(
-                            Button(h, {
-                              label: 'Retry task',
-                              variant: 'secondary',
-                              size: 'sm',
-                              onPress: TaskRowsMessage.Retried(),
-                            }),
-                          )
-                        : null,
-                      row.details.map((detail) =>
-                        h.view
-                          .key(detail.label)
-                          .style(s.detail.view)
-                          .children(
-                            h.text
-                              .style({ ...s.detailLabel.view, ...s.detailLabel.text })
-                              .children(detail.label),
-                            h.text.style(s.meta.text).children(detail.meta),
-                          ),
+              open &&
+                h.view.style(s.details.view).children(
+                  h.view.style(s.rail.view).children(h.view.style(s.railLine.view)),
+                  h.view.style(s.detailList.view).children(
+                    row.status === 'failed' &&
+                      h.view.style(s.retryWrap.view).children(
+                        Button(h, {
+                          label: 'Retry task',
+                          variant: 'secondary',
+                          size: 'sm',
+                          onPress: TaskRowsMessage.Retried(),
+                        }),
                       ),
+                    row.details.map((detail) =>
+                      h.view
+                        .key(detail.label)
+                        .style(s.detail.view)
+                        .children(
+                          h.text
+                            .style({ ...s.detailLabel.view, ...s.detailLabel.text })
+                            .children(detail.label),
+                          h.text.style(s.meta.text).children(detail.meta),
+                        ),
                     ),
-                  )
-                : null,
+                  ),
+                ),
             );
         }),
       ),
@@ -194,10 +192,10 @@ export function TaskRow<M, R = never>(
         .style({ ...s.title.view, ...s.title.text })
         .prop('numberOfLines', 1)
         .children(options.title),
-      options.meta === undefined ? null : h.text.style(s.meta.text).children(options.meta),
+      options.meta !== undefined && h.text.style(s.meta.text).children(options.meta),
       Pill(h, s, status, false),
     ),
-    options.children === undefined ? null : h.view.style(s.subRows.view).children(options.children),
+    options.children !== undefined && h.view.style(s.subRows.view).children(options.children),
   );
 }
 
@@ -212,6 +210,6 @@ export function TaskSubRow<M>(h: ThemedH<M>, options: TaskSubRowOptions) {
       .style({ ...s.detailLabel.view, ...s.detailLabel.text })
       .prop('numberOfLines', 1)
       .children(options.title),
-    options.meta === undefined ? null : h.text.style(s.meta.text).children(options.meta),
+    options.meta !== undefined && h.text.style(s.meta.text).children(options.meta),
   );
 }

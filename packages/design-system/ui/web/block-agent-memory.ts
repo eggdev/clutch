@@ -117,12 +117,11 @@ const filterButton = (h: H, model: Model, id: string) => {
     .class(css(styles.filter, web.press, on && styles.filterOn, on && web.filterOn))
     .on('click', Message.Filtered({ cat: id }))
     .children(
-      cat === null
-        ? null
-        : h.span
-            .attr('aria-hidden', 'true')
-            .class(css(kit.dot, kit.dot15))
-            .style({ backgroundColor: toneColors[cat.tone].solid }),
+      cat !== null &&
+        h.span
+          .attr('aria-hidden', 'true')
+          .class(css(kit.dot, kit.dot15))
+          .style({ backgroundColor: toneColors[cat.tone].solid }),
       id,
       h.span.class(css(styles.filterCount)).children(String(countOf(model.notes, id))),
     );
@@ -201,7 +200,7 @@ const suggestion = (h: H, model: Model, suggested: boolean) => {
               h.strong.class(css(styles.suggestionStrong)).children("Save from today's chat:"),
               ` ${SUGGESTION.text}`,
             ),
-      saving ? h.span.class(css(styles.suggestionStop)).children(StopGlyph(h, 8), 'Stop') : null,
+      saving && h.span.class(css(styles.suggestionStop)).children(StopGlyph(h, 8), 'Stop'),
     );
 };
 
@@ -213,28 +212,27 @@ const list = (h: H, model: Model, visible: ReturnType<typeof visibleNotes>) =>
     .class(css(styles.list, web.list, !model.useMemories && styles.listOff))
     .children(
       groups(h, model, visible, SUGGESTION.cat),
-      visible.length === 0 && model.saving !== 'live'
-        ? h.p
-            .class(css(styles.empty))
-            .children(model.notes.length === 0 ? 'Fern has no notes yet.' : 'No notes match.')
-        : null,
+      visible.length === 0 &&
+        model.saving !== 'live' &&
+        h.p
+          .class(css(styles.empty))
+          .children(model.notes.length === 0 ? 'Fern has no notes yet.' : 'No notes match.'),
       h.div
         .attr('role', 'status')
         .class(css(styles.status))
         .children(
           model.status,
-          model.forgotten === null
-            ? null
-            : agentButton(h, {
-                variant: 'ghost',
-                height: 7,
-                pad: 2,
-                ink: true,
-                extra: [web.small],
-              })
-                .key('memory-undo')
-                .on('click', Message.Restored())
-                .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
+          model.forgotten !== null &&
+            agentButton(h, {
+              variant: 'ghost',
+              height: 7,
+              pad: 2,
+              ink: true,
+              extra: [web.small],
+            })
+              .key('memory-undo')
+              .on('click', Message.Restored())
+              .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
         ),
     );
 

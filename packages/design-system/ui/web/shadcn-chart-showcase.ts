@@ -46,12 +46,11 @@ function tooltip(h: H, scene: MiniScene, index: number, tip: Tip) {
     .style({ top: `${anchor.top}%`, ...side })
     .children(
       h.div.class(cx(styles.panel, tip.compact && styles.panelCompact)).children(
-        tip.label === ''
-          ? null
-          : h.div
-              .key('label')
-              .class(cx(styles.tipLabel, tip.compact && styles.tipLabelCompact))
-              .children(tip.label),
+        tip.label !== '' &&
+          h.div
+            .key('label')
+            .class(cx(styles.tipLabel, tip.compact && styles.tipLabelCompact))
+            .children(tip.label),
         h.div
           .key('rows')
           .class(cx(styles.tipRows))
@@ -151,7 +150,7 @@ function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
       h.div
         .key('body')
         .class(cx(side ? styles.body : styles.bodyColumn))
-        .children(top ? key : null, chart, top ? null : key),
+        .children(top && key, chart, !top && key),
     );
 }
 

@@ -133,13 +133,12 @@ const Control = Html.component(ixTagSpec).make({
     const seen = new Map<string, number>();
 
     return h.div.class(stylex.props(ixTagInput.root).className, className).children(
-      label === undefined
-        ? null
-        : h.label
-            .key('label')
-            .attr('for', inputId)
-            .class(stylex.props(ixTagInput.label).className)
-            .children(label),
+      label !== undefined &&
+        h.label
+          .key('label')
+          .attr('for', inputId)
+          .class(stylex.props(ixTagInput.label).className)
+          .children(label),
       h.ul
         .key('list')
         .class(stylex.props(ixTagInput.list, ixInputsBWeb.tagList).className)
@@ -257,12 +256,11 @@ const Control = Html.component(ixTagSpec).make({
                 .id(hintId)
                 .class(stylex.props(ixTagInput.hint, ixInputsBWeb.truncate).className)
                 .children(hint),
-          max === undefined
-            ? null
-            : h.p
-                .key('count')
-                .class(stylex.props(ixTagInput.count, ixInputsBWeb.tabular).className)
-                .children(`${tags.length} / ${max}`),
+          max !== undefined &&
+            h.p
+              .key('count')
+              .class(stylex.props(ixTagInput.count, ixInputsBWeb.tabular).className)
+              .children(`${tags.length} / ${max}`),
         ),
       h.span
         .key('status')

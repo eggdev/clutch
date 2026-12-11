@@ -130,7 +130,10 @@ const NativeNewItemsPillDemo = Native.component({
       }),
   },
   view: (h, model) => {
-    const ids = Array.from({ length: model.visibleCount }, (_, i) => model.visibleCount - i);
+    const ids = globalThis.Array.from(
+      { length: model.visibleCount },
+      (_, i) => model.visibleCount - i,
+    );
     const { theme } = h.reads;
     return h.view.style({ gap: 12 }).children(
       h.view.style({ flexDirection: 'row', gap: 8 }).children(

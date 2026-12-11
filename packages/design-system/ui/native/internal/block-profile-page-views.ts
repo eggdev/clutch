@@ -188,15 +188,14 @@ export function nativeEditProfileSheet(
               .prop('accessibilityLabel', label)
               .value(value)
               .on('input', ({ value: next }) => Message.Edited({ field: id, value: next })),
-        bad
-          ? h.text
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
-                color: theme.errorFg,
-              })
-              .children('Your name cannot be empty.')
-          : undefined,
+        bad &&
+          h.text
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: nativeMetrics.textLabel,
+              color: theme.errorFg,
+            })
+            .children('Your name cannot be empty.'),
       );
   };
 

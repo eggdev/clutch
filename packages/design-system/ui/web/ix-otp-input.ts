@@ -120,7 +120,7 @@ const Control = Html.component(ixOtpSpec).make({
             }),
           )
           .children(
-            Array.from({ length }, (_, index) => {
+            globalThis.Array.from({ length }, (_, index) => {
               const char = chars[index] ?? '';
               const active = model.focused === index;
               const hasGap = groupEvery > 0 && index > 0 && index % groupEvery === 0;
@@ -176,34 +176,31 @@ const Control = Html.component(ixOtpSpec).make({
                     .attr('aria-hidden', 'true')
                     .class(stylex.props(ixInputsBWeb.otpOverlay).className)
                     .children(
-                      char
-                        ? h.span
-                            .class(stylex.props(ixOtpInput.glyph, ixInputsBWeb.tabular).className)
-                            .children(char)
-                        : null,
-                      showCaret
-                        ? h.span.class(
-                            stylex.props(ixOtpInput.caret, ixInputsBWeb.otpCaret).className,
-                          )
-                        : null,
+                      char &&
+                        h.span
+                          .class(stylex.props(ixOtpInput.glyph, ixInputsBWeb.tabular).className)
+                          .children(char),
+                      showCaret &&
+                        h.span.class(
+                          stylex.props(ixOtpInput.caret, ixInputsBWeb.otpCaret).className,
+                        ),
                     ),
                 );
             }),
           ),
-        hasStatus
-          ? h.p
-              .key('status')
-              .id(statusId)
-              .attrs({ role: 'status', 'aria-live': 'polite' })
-              .class(
-                stylex.props(
-                  ixOtpInput.status,
-                  error && ixOtpInput.statusError,
-                  success && ixOtpInput.statusSuccess,
-                ).className,
-              )
-              .children(statusText)
-          : null,
+        hasStatus &&
+          h.p
+            .key('status')
+            .id(statusId)
+            .attrs({ role: 'status', 'aria-live': 'polite' })
+            .class(
+              stylex.props(
+                ixOtpInput.status,
+                error && ixOtpInput.statusError,
+                success && ixOtpInput.statusSuccess,
+              ).className,
+            )
+            .children(statusText),
       );
   },
 });

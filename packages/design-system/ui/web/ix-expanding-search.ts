@@ -269,41 +269,39 @@ export function IxExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
                     ).className,
                   ),
               ),
-              parts.open
-                ? h.div.class(stylex.props(ixExpandingSearch.tools).className).children(
-                    resultCount === undefined
-                      ? null
-                      : h.span
-                          .attr('aria-hidden', 'true')
-                          .class(
-                            stylex.props(
-                              ixExpandingSearch.count,
-                              ixInputsAWeb.tabular,
-                              ixInputsAWeb.truncate,
-                            ).className,
-                          )
-                          .children(filled ? String(resultCount) : ''),
-                    parts
-                      .clear(
-                        h.button
-                          .attrs({
-                            type: 'button',
-                            tabindex: showClear ? '0' : '-1',
-                            'aria-label': 'Clear search',
-                            'aria-controls': parts.inputId,
-                            'aria-hidden': showClear ? undefined : 'true',
-                          })
-                          .class(
-                            stylex.props(
-                              ixExpandingSearch.clearButton,
-                              ixInputsAWeb.searchButton,
-                              showClear ? ixInputsAWeb.clearVisible : ixInputsAWeb.clearHidden,
-                            ).className,
-                          ),
+              parts.open &&
+                h.div.class(stylex.props(ixExpandingSearch.tools).className).children(
+                  resultCount !== undefined &&
+                    h.span
+                      .attr('aria-hidden', 'true')
+                      .class(
+                        stylex.props(
+                          ixExpandingSearch.count,
+                          ixInputsAWeb.tabular,
+                          ixInputsAWeb.truncate,
+                        ).className,
                       )
-                      .children(Icon(h, { icon: ixSearchClearIcon, size: 12, strokeWidth: 2 })),
-                  )
-                : null,
+                      .children(filled ? String(resultCount) : ''),
+                  parts
+                    .clear(
+                      h.button
+                        .attrs({
+                          type: 'button',
+                          tabindex: showClear ? '0' : '-1',
+                          'aria-label': 'Clear search',
+                          'aria-controls': parts.inputId,
+                          'aria-hidden': showClear ? undefined : 'true',
+                        })
+                        .class(
+                          stylex.props(
+                            ixExpandingSearch.clearButton,
+                            ixInputsAWeb.searchButton,
+                            showClear ? ixInputsAWeb.clearVisible : ixInputsAWeb.clearHidden,
+                          ).className,
+                        ),
+                    )
+                    .children(Icon(h, { icon: ixSearchClearIcon, size: 12, strokeWidth: 2 })),
+                ),
             ),
           h.span
             .attrs({

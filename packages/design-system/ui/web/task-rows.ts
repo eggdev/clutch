@@ -41,15 +41,13 @@ function Mark<M>(h: Html.H<M>, status: TaskRowStatus, index: number | undefined)
     .attr('aria-label', statusText[status])
     .class(stylex.props(taskRows.ring, status === 'running' && taskRowsWeb.ringWrap).className)
     .children(
-      status === 'running'
-        ? h.span.attr('aria-hidden', 'true').class(stylex.props(taskRowsWeb.ringSpinner).className)
-        : null,
-      index === undefined
-        ? null
-        : h.span
-            .attr('aria-hidden', 'true')
-            .class(stylex.props(taskRows.index, taskRowsWeb.index).className)
-            .children(String(index)),
+      status === 'running' &&
+        h.span.attr('aria-hidden', 'true').class(stylex.props(taskRowsWeb.ringSpinner).className),
+      index !== undefined &&
+        h.span
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(taskRows.index, taskRowsWeb.index).className)
+          .children(String(index)),
     );
 }
 
@@ -67,12 +65,12 @@ function Pill<M>(h: Html.H<M>, status: TaskRowStatus, spin: boolean) {
             .className,
         )
         .children(statusText[status]),
-      !ok && spin
-        ? h.span
-            .attr('aria-hidden', 'true')
-            .class(stylex.props(taskRowsWeb.spinIcon).className)
-            .children(Icon(h, { icon: RotateCw, size: 12, color: 'currentColor' }))
-        : null,
+      !ok &&
+        spin &&
+        h.span
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(taskRowsWeb.spinIcon).className)
+          .children(Icon(h, { icon: RotateCw, size: 12, color: 'currentColor' })),
     );
 }
 
@@ -143,40 +141,38 @@ const Control = Html.component({
                     )
                     .children(Icon(h, { icon: ChevronDown, size: 15 })),
                 ),
-              open
-                ? h.div.class(stylex.props(taskRows.details).className).children(
-                    h.span
-                      .attr('aria-hidden', 'true')
-                      .class(stylex.props(taskRows.rail).className)
-                      .children(h.span.class(stylex.props(taskRows.railLine).className)),
-                    h.div.class(stylex.props(taskRows.detailList).className).children(
-                      row.status === 'failed'
-                        ? h.div.class(stylex.props(taskRows.retryWrap).className).children(
-                            Button(h, {
-                              label: 'Retry task',
-                              variant: 'secondary',
-                              size: 'sm',
-                              onPress: TaskRowsMessage.Retried(),
-                            }),
-                          )
-                        : null,
-                      row.details.map((detail, detailIndex) =>
-                        h.div
-                          .key(detail.label)
-                          .class(stylex.props(taskRows.detail, taskRowsWeb.detailItem).className)
-                          .style({ animationDelay: `${120 + detailIndex * 100}ms` })
-                          .children(
-                            h.span
-                              .class(stylex.props(taskRows.detailLabel).className)
-                              .children(detail.label),
-                            h.span
-                              .class(stylex.props(taskRows.meta, taskRowsWeb.mono).className)
-                              .children(detail.meta),
-                          ),
+              open &&
+                h.div.class(stylex.props(taskRows.details).className).children(
+                  h.span
+                    .attr('aria-hidden', 'true')
+                    .class(stylex.props(taskRows.rail).className)
+                    .children(h.span.class(stylex.props(taskRows.railLine).className)),
+                  h.div.class(stylex.props(taskRows.detailList).className).children(
+                    row.status === 'failed' &&
+                      h.div.class(stylex.props(taskRows.retryWrap).className).children(
+                        Button(h, {
+                          label: 'Retry task',
+                          variant: 'secondary',
+                          size: 'sm',
+                          onPress: TaskRowsMessage.Retried(),
+                        }),
                       ),
+                    row.details.map((detail, detailIndex) =>
+                      h.div
+                        .key(detail.label)
+                        .class(stylex.props(taskRows.detail, taskRowsWeb.detailItem).className)
+                        .style({ animationDelay: `${120 + detailIndex * 100}ms` })
+                        .children(
+                          h.span
+                            .class(stylex.props(taskRows.detailLabel).className)
+                            .children(detail.label),
+                          h.span
+                            .class(stylex.props(taskRows.meta, taskRowsWeb.mono).className)
+                            .children(detail.meta),
+                        ),
                     ),
-                  )
-                : null,
+                  ),
+                ),
             );
         }),
       ),
@@ -204,14 +200,12 @@ export function TaskRow<M, R = never>(h: Html.H<M>, options: TaskRowOptions<View
           h.span
             .class(stylex.props(taskRows.title, taskRowsWeb.truncate).className)
             .children(options.title),
-          options.meta === undefined
-            ? null
-            : h.span.class(stylex.props(taskRows.meta).className).children(options.meta),
+          options.meta !== undefined &&
+            h.span.class(stylex.props(taskRows.meta).className).children(options.meta),
           Pill(h, status, false),
         ),
-      options.children === undefined
-        ? null
-        : h.div.class(stylex.props(taskRows.subRows).className).children(options.children),
+      options.children !== undefined &&
+        h.div.class(stylex.props(taskRows.subRows).className).children(options.children),
     );
 }
 
@@ -223,10 +217,9 @@ export function TaskSubRow<M>(h: Html.H<M>, options: TaskSubRowOptions) {
       h.span
         .class(stylex.props(taskRows.detailLabel, taskRowsWeb.truncate).className)
         .children(options.title),
-      options.meta === undefined
-        ? null
-        : h.span
-            .class(stylex.props(taskRows.meta, taskRowsWeb.mono).className)
-            .children(options.meta),
+      options.meta !== undefined &&
+        h.span
+          .class(stylex.props(taskRows.meta, taskRowsWeb.mono).className)
+          .children(options.meta),
     );
 }

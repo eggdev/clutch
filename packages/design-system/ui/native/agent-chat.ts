@@ -46,15 +46,14 @@ const renderEntry = <M>(
     .key(`entry-${item.id}`)
     .style({ ...s.assistantBlock.view, ...(resolving && s.assistantResolving.view) })
     .children(
-      item.label.length > 0
-        ? h.view
-            .style(s.stepRow.view)
-            .children(
-              h.text.style(s.stepLabel.text).children(item.label),
-              item.sub.length > 0 ? h.text.style(s.stepSub.text).children(item.sub) : null,
-              item.meta.length > 0 ? h.text.style(s.stepMeta.text).children(item.meta) : null,
-            )
-        : null,
+      item.label.length > 0 &&
+        h.view
+          .style(s.stepRow.view)
+          .children(
+            h.text.style(s.stepLabel.text).children(item.label),
+            item.sub.length > 0 && h.text.style(s.stepSub.text).children(item.sub),
+            item.meta.length > 0 && h.text.style(s.stepMeta.text).children(item.meta),
+          ),
       h.text.style(s.assistantText.text).children(item.text),
     );
 };
@@ -112,23 +111,22 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
             renderEntry(h, s, item, index === lastIndex && phase === 'reply2'),
           ),
         ),
-      suggestions.length > 0
-        ? h.view.style(s.suggestions.view).children(
-            suggestions.map((text) =>
-              Pressable(h, {
-                onPress: AgentChatMessage.Suggested({ text }),
-                props: { disabled: busy, pressedStyle: { backgroundColor: theme.press } },
-              })
-                .key(text)
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', text)
-                .prop('accessibilityState', { disabled: busy })
-                .style({ ...s.suggestion.view, ...(busy && s.suggestionDisabled.view) })
-                .children(h.text.style(s.suggestion.text).children(text)),
-            ),
-          )
-        : null,
+      suggestions.length > 0 &&
+        h.view.style(s.suggestions.view).children(
+          suggestions.map((text) =>
+            Pressable(h, {
+              onPress: AgentChatMessage.Suggested({ text }),
+              props: { disabled: busy, pressedStyle: { backgroundColor: theme.press } },
+            })
+              .key(text)
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'button')
+              .prop('accessibilityLabel', text)
+              .prop('accessibilityState', { disabled: busy })
+              .style({ ...s.suggestion.view, ...(busy && s.suggestionDisabled.view) })
+              .children(h.text.style(s.suggestion.text).children(text)),
+          ),
+        ),
       h.view.style(s.composerWrap.view).children(
         h.view.style(s.composer.view).children(
           h.input

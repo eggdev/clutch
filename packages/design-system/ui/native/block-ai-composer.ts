@@ -58,28 +58,28 @@ const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).m
             .on('submit', () => Message.Submitted()),
           chips(h, model),
           toolbar(h, model, busy),
-          menuOpen && v.token !== null ? listbox(h, model, v.token.kind, v.items) : null,
+          menuOpen && v.token !== null && listbox(h, model, v.token.kind, v.items),
         ),
-        model.phase === 'idle' ? null : replyPanel(h, model, v),
-        model.phase === 'idle' && !menuOpen
-          ? h.view
-              .prop('accessibilityLabel', 'Suggestions')
-              .style(s.suggestions.view)
-              .children(
-                SUGGESTIONS.map((text) =>
-                  Pressable(h, {
-                    onPress: Message.Suggested({ text }),
-                    props: { pressedStyle: { opacity: 0.8 } },
-                  })
-                    .key(`suggest-${text}`)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', text)
-                    .style(s.suggestion.view)
-                    .children(h.text.style(s.suggestion.text).children(text)),
-                ),
-              )
-          : null,
+        model.phase !== 'idle' && replyPanel(h, model, v),
+        model.phase === 'idle' &&
+          !menuOpen &&
+          h.view
+            .prop('accessibilityLabel', 'Suggestions')
+            .style(s.suggestions.view)
+            .children(
+              SUGGESTIONS.map((text) =>
+                Pressable(h, {
+                  onPress: Message.Suggested({ text }),
+                  props: { pressedStyle: { opacity: 0.8 } },
+                })
+                  .key(`suggest-${text}`)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', text)
+                  .style(s.suggestion.view)
+                  .children(h.text.style(s.suggestion.text).children(text)),
+              ),
+            ),
         h.text
           .prop('accessibilityLiveRegion', 'polite')
           .style({ position: 'absolute', width: 1, height: 1, opacity: 0 })

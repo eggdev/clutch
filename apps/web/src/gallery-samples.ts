@@ -381,7 +381,7 @@ export function gallerySamples<M>(
           }),
         ),
       ),
-  } satisfies Record<
+  } satisfies globalThis.Record<
     Exclude<GalleryName, 'aspect-ratio' | 'button-link' | 'sidebar-group-label' | 'separator'>,
     () => View.Content<M, never>
   >;

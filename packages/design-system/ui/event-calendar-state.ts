@@ -46,7 +46,7 @@ export function rangeDays(view: EventCalendarView, anchor: number, weekStartsOn:
     view === 'day' || view === 'agenda'
       ? dayStart(anchor)
       : weekStart(view === 'month' ? monthStart(anchor) : anchor, weekStartsOn);
-  return Array.from({ length: viewDays[view] }, (_, i) => shiftDays(first, i));
+  return globalThis.Array.from({ length: viewDays[view] }, (_, i) => shiftDays(first, i));
 }
 
 export const calendarTitle = (
@@ -157,25 +157,17 @@ export const eventCalendarBehavior = {
   }),
   update: ($: Update, m: typeof eventCalendarMessage.Type) => {
     const { model, props } = $;
-    switch (m._tag) {
-      case 'ViewChosen': {
-        return m.view === model.view ? model : moved($, m.view, model.anchor);
-      }
-      case 'Stepped': {
-        return moved($, model.view, stepAnchor(model.view, model.anchor, m.direction));
-      }
-      case 'WentToday': {
-        return moved($, model.view, dayStart(props.today));
-      }
-      case 'OpenedDay': {
-        return moved($, 'day', dayStart(m.day));
-      }
-      case 'Selected': {
-        return m.id === model.selected
+    return eventCalendarMessage.match(m, {
+      ViewChosen: ({ view }) => (view === model.view ? model : moved($, view, model.anchor)),
+      Stepped: ({ direction }) =>
+        moved($, model.view, stepAnchor(model.view, model.anchor, direction)),
+      WentToday: () => moved($, model.view, dayStart(props.today)),
+      OpenedDay: ({ day }) => moved($, 'day', dayStart(day)),
+      Selected: ({ id }) =>
+        id === model.selected
           ? $.evolve({ selected: '' })
-          : $.evolve({ selected: m.id }).emit(events.EventSelected({ id: m.id }));
-      }
-      case 'Created': {
+          : $.evolve({ selected: id }).emit(events.EventSelected({ id })),
+      Created: () => {
         // A one-hour draft on the open day; the caller adds it to `events` to keep it.
         const hour = Math.min(Math.max(9, props.dayStartHour), Math.max(0, props.dayEndHour - 1));
         const start = atMinutes(model.anchor, hour * 60);
@@ -189,11 +181,9 @@ export const eventCalendarBehavior = {
           color: 1,
         };
         return $.evolve({ selected: made.id }).emit(events.EventCreated(made));
-      }
-      case 'Retried': {
-        return $.emit(events.RetryPressed());
-      }
-    }
+      },
+      Retried: () => $.emit(events.RetryPressed()),
+    });
   },
 };
 
@@ -380,9 +370,9 @@ export function eventCalendarScene(props: Props, model: Model) {
     title: calendarTitle(view, model.anchor, days, t),
     weekdays: sceneDays.slice(0, 7).map((d) => d.weekday),
     days: sceneDays,
-    weeks: Array.from({ length: 6 }, (_, r) => sceneDays.slice(r * 7, r * 7 + 7)),
+    weeks: globalThis.Array.from({ length: 6 }, (_, r) => sceneDays.slice(r * 7, r * 7 + 7)),
     agenda: sceneDays.filter((d) => d.events.length > 0),
-    hours: Array.from({ length: Math.ceil((boundsEnd - boundsStart) / 60) }, (_, i) => ({
+    hours: globalThis.Array.from({ length: Math.ceil((boundsEnd - boundsStart) / 60) }, (_, i) => ({
       key: String(i),
       label: i === 0 ? '' : t.hour(atMinutes(today, (props.dayStartHour + i) * 60)),
     })),

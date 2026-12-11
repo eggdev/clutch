@@ -112,11 +112,10 @@ export function renderNativeIncidentsPane(
             .key('list')
             .children(
               h.text.style({ ...bodyText, fontWeight: '500' }).children(d.labels.incidents),
-              listed.length === 0
-                ? h.text
-                    .style(mutedText)
-                    .children(fill(d.labels.noIncidents, { days: String(d.days) }))
-                : null,
+              listed.length === 0 &&
+                h.text
+                  .style(mutedText)
+                  .children(fill(d.labels.noIncidents, { days: String(d.days) })),
               ...listed.map(listRow),
             )
         : h.view
@@ -164,33 +163,32 @@ export function renderNativeIncidentsPane(
                   detailRow(d.labels.length, d.minutes(opened.minutes)),
                   detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
                 ),
-              opened.service === selected
-                ? undefined
-                : Pressable(h, {
-                    onPress: Message.ShownInChart({ index: opened.service }),
-                    props: { pressedStyle: { opacity: 0.85 } },
+              opened.service !== selected &&
+                Pressable(h, {
+                  onPress: Message.ShownInChart({ index: opened.service }),
+                  props: { pressedStyle: { opacity: 0.85 } },
+                })
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop(
+                    'accessibilityLabel',
+                    fill(d.labels.showInChart, {
+                      service: d.serviceByIndex(opened.service).name,
+                    }),
+                  )
+                  .style({
+                    ...chrome.button.view,
+                    ...chrome.h8.view,
+                    ...chrome.ghost.view,
+                    alignSelf: 'flex-start',
                   })
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop(
-                      'accessibilityLabel',
+                  .children(
+                    h.text.style({ ...bodyText, fontWeight: '500' }).children(
                       fill(d.labels.showInChart, {
                         service: d.serviceByIndex(opened.service).name,
                       }),
-                    )
-                    .style({
-                      ...chrome.button.view,
-                      ...chrome.h8.view,
-                      ...chrome.ghost.view,
-                      alignSelf: 'flex-start',
-                    })
-                    .children(
-                      h.text.style({ ...bodyText, fontWeight: '500' }).children(
-                        fill(d.labels.showInChart, {
-                          service: d.serviceByIndex(opened.service).name,
-                        }),
-                      ),
                     ),
+                  ),
             ),
     );
 }

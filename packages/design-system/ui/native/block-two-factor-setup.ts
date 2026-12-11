@@ -308,16 +308,15 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
               onPress: Message.TurnedOn(),
             }),
           ),
-        props.enableError === ''
-          ? null
-          : h.view.style({ marginTop: sp * 3 }).children(
-              Alert(h, {
-                variant: 'destructive',
-                size: 'sm',
-                icon: CircleAlert,
-                description: props.enableError,
-              }),
-            ),
+        props.enableError !== '' &&
+          h.view.style({ marginTop: sp * 3 }).children(
+            Alert(h, {
+              variant: 'destructive',
+              size: 'sm',
+              icon: CircleAlert,
+              description: props.enableError,
+            }),
+          ),
       );
 
     const done = h.view

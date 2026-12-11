@@ -16,10 +16,12 @@ export type Matcher =
 
 /** A date-fns locale, with react-day-picker's optional `labels`. */
 export type CalendarLocale = Locale & {
-  readonly labels?: Readonly<Record<string, string | ((...args: ReadonlyArray<never>) => string)>>;
+  readonly labels?: Readonly<
+    globalThis.Record<string, string | ((...args: ReadonlyArray<never>) => string)>
+  >;
 };
 
-export type DayModifiers = Readonly<Record<string, boolean | undefined>>;
+export type DayModifiers = Readonly<globalThis.Record<string, boolean | undefined>>;
 
 export type DateLibOptions = {
   readonly locale: CalendarLocale;
@@ -85,7 +87,7 @@ type DayCallback<M> = (
   event: CalendarDayEvent,
 ) => M | undefined;
 /** A style a modifier, a part or the root adds: React's style object (numbers are pixels). */
-export type CalendarStyle = Readonly<Record<string, string | number>>;
+export type CalendarStyle = Readonly<globalThis.Record<string, string | number>>;
 
 /**
  * The calendar's options on both hosts. `Components` is the host's set of
@@ -116,10 +118,12 @@ export type CalendarOptions<M, Components = never, FooterView = never, Style = C
   readonly showOutsideDays?: boolean | undefined;
   readonly disabled?: Matcher | ReadonlyArray<Matcher> | undefined;
   readonly hidden?: Matcher | ReadonlyArray<Matcher> | undefined;
-  readonly modifiers?: Readonly<Record<string, Matcher | ReadonlyArray<Matcher>>> | undefined;
+  readonly modifiers?:
+    | Readonly<globalThis.Record<string, Matcher | ReadonlyArray<Matcher>>>
+    | undefined;
   /** Web: classes a modifier adds to its day cell. Native: ignored, use `modifiersStyles`. */
-  readonly modifiersClassNames?: Readonly<Record<string, string>> | undefined;
-  readonly modifiersStyles?: Readonly<Record<string, Style>> | undefined;
+  readonly modifiersClassNames?: Readonly<globalThis.Record<string, string>> | undefined;
+  readonly modifiersStyles?: Readonly<globalThis.Record<string, Style>> | undefined;
   readonly startMonth?: Date | undefined;
   readonly endMonth?: Date | undefined;
   readonly weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined;
@@ -154,7 +158,7 @@ export type CalendarOptions<M, Components = never, FooterView = never, Style = C
   readonly className?: string | undefined;
   readonly style?: Style | undefined;
   /** Styles by part name (`day`, `caption_label`, `nav`, `weekday`...). */
-  readonly styles?: Readonly<Record<string, Style>> | undefined;
+  readonly styles?: Readonly<globalThis.Record<string, Style>> | undefined;
   /** The host's part views, keyed like react-day-picker's components. */
   readonly components?: Components | undefined;
   readonly formatters?: Partial<CalendarFormatters> | undefined;

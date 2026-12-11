@@ -90,7 +90,7 @@ const state = {
         return $.model;
       }
       const plan = planFor($.model.goal);
-      const alts: Record<string, ReadonlyArray<Alt>> = {};
+      const alts: globalThis.Record<string, ReadonlyArray<Alt>> = {};
       for (const t of plan) {
         alts[t.id] = t.alts;
       }

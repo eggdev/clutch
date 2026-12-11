@@ -28,6 +28,7 @@ import { blockSpendAlertWeb as web } from '@repo/design-system/ui/web/internal/b
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { Switch } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
+import { Match, Option } from 'effect';
 import { Html } from 'effect/ui/html';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
@@ -35,39 +36,16 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const onSpendKey = ({ key, shift }: { readonly key: string; readonly shift: boolean }) => {
   const step = shift ? 10 : 1;
-  let msg: typeof Message.Type | undefined;
-  switch (key) {
-    case 'ArrowRight':
-    case 'ArrowUp': {
-      msg = Message.NudgedAlert({ delta: step });
-      break;
-    }
-    case 'ArrowLeft':
-    case 'ArrowDown': {
-      msg = Message.NudgedAlert({ delta: -step });
-      break;
-    }
-    case 'PageUp': {
-      msg = Message.NudgedAlert({ delta: 10 });
-      break;
-    }
-    case 'PageDown': {
-      msg = Message.NudgedAlert({ delta: -10 });
-      break;
-    }
-    case 'Home': {
-      msg = Message.MovedAlert({ pct: MIN_PCT });
-      break;
-    }
-    case 'End': {
-      msg = Message.MovedAlert({ pct: MAX_PCT });
-      break;
-    }
-    default: {
-      break;
-    }
-  }
-  return msg;
+  return Match.value(key).pipe(
+    Match.whenOr('ArrowRight', 'ArrowUp', () => Message.NudgedAlert({ delta: step })),
+    Match.whenOr('ArrowLeft', 'ArrowDown', () => Message.NudgedAlert({ delta: -step })),
+    Match.when('PageUp', () => Message.NudgedAlert({ delta: 10 })),
+    Match.when('PageDown', () => Message.NudgedAlert({ delta: -10 })),
+    Match.when('Home', () => Message.MovedAlert({ pct: MIN_PCT })),
+    Match.when('End', () => Message.MovedAlert({ pct: MAX_PCT })),
+    Match.option,
+    Option.getOrUndefined,
+  );
 };
 
 const Control = Html.component(blockSpendAlertSpec).make({

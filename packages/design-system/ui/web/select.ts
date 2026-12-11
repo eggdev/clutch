@@ -142,9 +142,8 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                   .children(
                     ...(children.length ? children : [items.get(o.value)?.label ?? o.value]),
                   ),
-                items.get(o.value)?.hint === undefined
-                  ? false
-                  : h.span.class(stylex.props(s.hint).className).children(items.get(o.value)?.hint),
+                items.get(o.value)?.hint !== undefined &&
+                  h.span.class(stylex.props(s.hint).className).children(items.get(o.value)?.hint),
               ),
           separator: (o = {}) =>
             p.separator(h.div.class(stylex.props(s.line, selectList.line).className, o.className)),

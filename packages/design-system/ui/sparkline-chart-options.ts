@@ -38,14 +38,14 @@ export const sparklineDefaultColor = '#5e6ad2';
 export type SparklineDemoKey = 'base' | 'shuffle';
 
 function makeSparklineSeries(phase: number, base: number): ReadonlyArray<SparklinePoint> {
-  return Array.from({ length: 24 }, (_, i) => ({
+  return globalThis.Array.from({ length: 24 }, (_, i) => ({
     label: `Day ${i + 1}`,
     value: Math.round(base + Math.sin(i * 0.7 + phase) * 30 + Math.cos(i * 0.3) * 12 + i * 2),
   }));
 }
 
 export const sparklineDemoDatasets: Readonly<
-  Record<SparklineDemoKey, ReadonlyArray<SparklinePoint>>
+  globalThis.Record<SparklineDemoKey, ReadonlyArray<SparklinePoint>>
 > = {
   base: makeSparklineSeries(0, 100),
   shuffle: makeSparklineSeries(2, 120),

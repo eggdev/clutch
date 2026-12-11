@@ -1,6 +1,6 @@
 import type { Update } from '@repo/application/ui/update';
 import { AuthClient } from '@repo/identity/ui/auth';
-import { Effect, Option, Schema } from 'effect';
+import { Effect, Match, Option, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
 export const AuthMode = Schema.Literals(['sign-in', 'sign-up']);
@@ -41,44 +41,43 @@ class RunAuthAction extends Command.Service<RunAuthAction>()('auth/RunAuthAction
 }) {
   static readonly layer = this.toLayer(
     AuthClient.pipe(
-      Effect.map((client) => ({ action }) => {
-        switch (action.kind) {
-          case 'load-session': {
-            return client.getSession().pipe(
-              Effect.map((session) =>
-                AuthMessage.LoadedSession({
-                  email: Option.isSome(session) ? session.value.email : null,
-                }),
-              ),
-            );
-          }
-          case 'sign-up': {
-            return client
-              .signUp({ name: action.name, email: action.email, password: action.password })
-              .pipe(
-                Effect.map((result) =>
-                  result.ok
-                    ? AuthMessage.AuthSucceeded({ email: result.user.email })
-                    : AuthMessage.AuthFailed({ message: result.message }),
-                ),
-              );
-          }
-          case 'sign-in': {
-            return client
-              .signIn({ email: action.email, password: action.password })
-              .pipe(
-                Effect.map((result) =>
-                  result.ok
-                    ? AuthMessage.AuthSucceeded({ email: result.user.email })
-                    : AuthMessage.AuthFailed({ message: result.message }),
-                ),
-              );
-          }
-          case 'sign-out': {
-            return client.signOut().pipe(Effect.as(AuthMessage.SignedOut()));
-          }
-        }
-      }),
+      Effect.map(
+        (client) =>
+          ({ action }) =>
+            Match.value(action).pipe(
+              Match.discriminatorsExhaustive('kind')({
+                'load-session': () =>
+                  client.getSession().pipe(
+                    Effect.map((session) =>
+                      AuthMessage.LoadedSession({
+                        email: Option.isSome(session) ? session.value.email : null,
+                      }),
+                    ),
+                  ),
+                'sign-up': ({ name, email, password }) =>
+                  client
+                    .signUp({ name, email, password })
+                    .pipe(
+                      Effect.map((result) =>
+                        result.ok
+                          ? AuthMessage.AuthSucceeded({ email: result.user.email })
+                          : AuthMessage.AuthFailed({ message: result.message }),
+                      ),
+                    ),
+                'sign-in': ({ email, password }) =>
+                  client
+                    .signIn({ email, password })
+                    .pipe(
+                      Effect.map((result) =>
+                        result.ok
+                          ? AuthMessage.AuthSucceeded({ email: result.user.email })
+                          : AuthMessage.AuthFailed({ message: result.message }),
+                      ),
+                    ),
+                'sign-out': () => client.signOut().pipe(Effect.as(AuthMessage.SignedOut())),
+              }),
+            ),
+      ),
     ),
   );
 }

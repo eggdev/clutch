@@ -83,11 +83,10 @@ const Control = Html.component({
             h.div
               .class(stylex.props(streamingCode.controls).className)
               .children(
-                reducedMotion ? null : control('Replay', StreamingCodeMessage.Replayed()),
-                reducedMotion
-                  ? null
-                  : control(model.paused ? 'Resume' : 'Pause', StreamingCodeMessage.PauseToggled()),
-                reducedMotion ? null : control('Step', StreamingCodeMessage.Stepped()),
+                !reducedMotion && control('Replay', StreamingCodeMessage.Replayed()),
+                !reducedMotion &&
+                  control(model.paused ? 'Resume' : 'Pause', StreamingCodeMessage.PauseToggled()),
+                !reducedMotion && control('Step', StreamingCodeMessage.Stepped()),
                 control(model.copied ? 'Copied' : 'Copy code', StreamingCodeMessage.CopyPressed()),
               ),
           ),
@@ -112,18 +111,18 @@ const Control = Html.component({
                       .class(stylex.props(streamingCode[toneOf(token.c)]).className)
                       .children(token.t),
                   ),
-                  index === shown - 1 && streaming
-                    ? h.span
-                        .attr('aria-hidden', 'true')
-                        .attr('data-cursor', 'true')
-                        .class(
-                          stylex.props(
-                            streamingCode.cursor,
-                            streamingMotion.cursor,
-                            streamingMotion.inline,
-                          ).className,
-                        )
-                    : null,
+                  index === shown - 1 &&
+                    streaming &&
+                    h.span
+                      .attr('aria-hidden', 'true')
+                      .attr('data-cursor', 'true')
+                      .class(
+                        stylex.props(
+                          streamingCode.cursor,
+                          streamingMotion.cursor,
+                          streamingMotion.inline,
+                        ).className,
+                      ),
                 ),
               ),
           ),

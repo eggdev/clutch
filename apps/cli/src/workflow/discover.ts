@@ -43,9 +43,9 @@ export async function loadWorkflowModule(
   readonly config?: WorkflowDefinition;
   readonly problems: { readonly key: string; readonly reason: string }[];
 }> {
-  let loaded: Record<string, unknown>;
+  let loaded: globalThis.Record<string, unknown>;
   try {
-    loaded = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
+    loaded = (await import(pathToFileURL(file).href)) as globalThis.Record<string, unknown>;
   } catch (error) {
     return {
       problems: [

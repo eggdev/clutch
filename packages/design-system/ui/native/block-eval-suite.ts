@@ -318,7 +318,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
                     alignItems: 'center',
                     justifyContent: 'center',
                   })
-                  .children(f && !x.cand ? Icon(h, { icon: X, size: 7, color: '#fdba74' }) : null);
+                  .children(f && !x.cand && Icon(h, { icon: X, size: 7, color: '#fdba74' }));
               }),
             ),
             h.text
@@ -356,13 +356,12 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
               ...visible.map((x, i) =>
                 evalChangeRow(h, x, i, model.open.includes(x.c.id), model.cand, model.base),
               ),
-              shown.length > 4
-                ? Button(h, {
-                    variant: 'ghost',
-                    label: model.more ? 'Show fewer' : `Show ${shown.length - 4} more`,
-                    onPress: Message.More(),
-                  }).key('more')
-                : null,
+              shown.length > 4 &&
+                Button(h, {
+                  variant: 'ghost',
+                  label: model.more ? 'Show fewer' : `Show ${shown.length - 4} more`,
+                  onPress: Message.More(),
+                }).key('more'),
             ),
       );
 

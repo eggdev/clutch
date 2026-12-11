@@ -118,29 +118,28 @@ function editorBox<M>(
         }) => opts.onInput(value, selectionStart ?? value.length),
       )
       .on('keydown', opts.onKeydown, { preventDefault: true }),
-    opts.menuOpen
-      ? h.div
-          .key('variables')
-          .attr('id', 'prompt-studio-variables')
-          .attr('role', 'listbox')
-          .attr('aria-label', 'Variables')
-          .class(css(web.varMenu))
-          .children(
-            opts.items.map((name, i) =>
-              h.button
-                .key(`variable-${name}`)
-                .attr('id', `prompt-studio-variable-${i}`)
-                .attr('type', 'button')
-                .attr('role', 'option')
-                .attr('tabindex', '-1')
-                .attr('aria-selected', i === opts.pick ? 'true' : 'false')
-                .class(css(web.varOption, i === opts.pick && web.varOptionSelected))
-                .style({ color: hueColors.green.ink })
-                .on('pointerdown', opts.onChoose(i), { preventDefault: true })
-                .children(`{{${name}}}`),
-            ),
-          )
-      : null,
+    opts.menuOpen &&
+      h.div
+        .key('variables')
+        .attr('id', 'prompt-studio-variables')
+        .attr('role', 'listbox')
+        .attr('aria-label', 'Variables')
+        .class(css(web.varMenu))
+        .children(
+          opts.items.map((name, i) =>
+            h.button
+              .key(`variable-${name}`)
+              .attr('id', `prompt-studio-variable-${i}`)
+              .attr('type', 'button')
+              .attr('role', 'option')
+              .attr('tabindex', '-1')
+              .attr('aria-selected', i === opts.pick ? 'true' : 'false')
+              .class(css(web.varOption, i === opts.pick && web.varOptionSelected))
+              .style({ color: hueColors.green.ink })
+              .on('pointerdown', opts.onChoose(i), { preventDefault: true })
+              .children(`{{${name}}}`),
+          ),
+        ),
   );
 }
 
@@ -266,7 +265,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
       ),
       editor,
       h.p.class(css(web.helperText)).children('Type two braces to insert a variable.'),
-      model.compare && !isProd ? diffSectionView(h, prod, version, tab, text) : null,
+      model.compare && !isProd && diffSectionView(h, prod, version, tab, text),
       h.div.class(css(web.casesHeader)).children(
         h.h3.class(css(web.sectionTitle)).children('Test cases'),
         h.div
@@ -330,16 +329,15 @@ const Control = Html.component(blockPromptStudioSpec).make({
                 .children(Icon(h, { icon: Sparkles, size: 14 }), mdl.name),
               h.span.children(statusText),
             ),
-          model.phase === 'idle'
-            ? null
-            : h.p
-                .class(css(web.replyText))
-                .children(
-                  replyWords.slice(0, count).join(''),
-                  live && count < replyWords.length
-                    ? h.span.attr('aria-hidden', 'true').class(css(web.caret))
-                    : null,
-                ),
+          model.phase !== 'idle' &&
+            h.p
+              .class(css(web.replyText))
+              .children(
+                replyWords.slice(0, count).join(''),
+                live &&
+                  count < replyWords.length &&
+                  h.span.attr('aria-hidden', 'true').class(css(web.caret)),
+              ),
         ),
     );
 
@@ -361,19 +359,17 @@ const Control = Html.component(blockPromptStudioSpec).make({
             Icon(h, { icon: Check, size: 14 }),
             isProd ? 'In production' : `Promote v${version.n}`,
           ),
-        model.previous === 0
-          ? null
-          : Button(h, { variant: 'outline', size: 'sm', onPress: Message.Undone() })
-              .key('studio-undo')
-              .attr('type', 'button')
-              .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
+        model.previous !== 0 &&
+          Button(h, { variant: 'outline', size: 'sm', onPress: Message.Undone() })
+            .key('studio-undo')
+            .attr('type', 'button')
+            .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
       ),
-      model.note === ''
-        ? null
-        : h.p
-            .attr('role', 'status')
-            .class(css(web.noteText))
-            .children(Icon(h, { icon: Check, size: 12 }), model.note),
+      model.note !== '' &&
+        h.p
+          .attr('role', 'status')
+          .class(css(web.noteText))
+          .children(Icon(h, { icon: Check, size: 12 }), model.note),
     );
 
     return h.section

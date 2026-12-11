@@ -172,20 +172,19 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
               .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
               .on('focus', Message.Focused())
               .on('blur', Message.Blurred()),
-            model.query === ''
-              ? null
-              : Pressable(h, {
-                  onPress: Message.Cleared(),
-                  props: { pressedStyle: { opacity: 0.7 } },
-                })
-                  .key('clear')
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Clear search')
-                  .style({ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' })
-                  .children(Icon(h, { icon: X, size: 16, color: t.fgMuted })),
+            model.query !== '' &&
+              Pressable(h, {
+                onPress: Message.Cleared(),
+                props: { pressedStyle: { opacity: 0.7 } },
+              })
+                .key('clear')
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Clear search')
+                .style({ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' })
+                .children(Icon(h, { icon: X, size: 16, color: t.fgMuted })),
           ),
-          suggesting ? renderNativeSuggestions(h) : null,
+          suggesting && renderNativeSuggestions(h),
         ),
       h.view
         .style({ ...chrome.divider.view, flexDirection: 'row', padding: sp * 4, gap: sp * 4 })
@@ -259,7 +258,7 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
               type: 'single',
               value: model.sort,
               onValueChange: (v) =>
-                v === '' || Array.isArray(v) ? undefined : Message.SetSort({ value: v }),
+                v === '' || globalThis.Array.isArray(v) ? undefined : Message.SetSort({ value: v }),
               attrs: { 'aria-label': 'Sort results' },
               view: (g) =>
                 g.root().children(SEARCH_SORTS.map((s) => g.item(s.value).children(s.label))),

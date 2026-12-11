@@ -13,23 +13,21 @@ import { Control, commandPart } from '@repo/design-system/ui/web/internal/comman
 import type { WebChild, WebCommandParts } from '@repo/design-system/ui/web/internal/command-parts';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
 /** The message a key makes: the highlight moves or the item is chosen. */
 function messageOf(move: CommandMove | undefined, selected: string) {
-  switch (move?.kind) {
-    case 'choose': {
-      return commandMessage.Chosen({ value: selected });
-    }
-    case 'highlight': {
-      return commandMessage.Highlighted({ value: move.value });
-    }
-    default: {
-      // No move: the key stays the browser's.
-      return move;
-    }
+  if (move === undefined) {
+    // No move: the key stays the browser's.
+    return move;
   }
+  return Match.value(move).pipe(
+    Match.discriminator('kind')('choose', () => commandMessage.Chosen({ value: selected })),
+    Match.discriminator('kind')('highlight', ({ value }) => commandMessage.Highlighted({ value })),
+    Match.exhaustive,
+  );
 }
 
 function renderCommand<M>(

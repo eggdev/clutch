@@ -54,7 +54,7 @@ const pick = <T>(list: ReadonlyArray<T>, index: number): T => {
 const bars = (palette: Palette, dense: boolean) => {
   const { tones } = palettes[palette];
   const step = dense ? 5 : 7;
-  return Array.from({ length: Math.floor(120 / step) }, (_, row) => {
+  return globalThis.Array.from({ length: Math.floor(120 / step) }, (_, row) => {
     const left = 10 + (row % 4) * 6;
     const first = pick(widths, row * 3);
     const second = pick(widths, row * 5 + 2);

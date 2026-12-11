@@ -132,7 +132,7 @@ export function liveLineScene(
   }));
 
   const xTickCount = 4;
-  const xTicks: LiveLineTick[] = Array.from({ length: xTickCount + 1 }, (_, i) => {
+  const xTicks: LiveLineTick[] = globalThis.Array.from({ length: xTickCount + 1 }, (_, i) => {
     const t = startTime + (xSpan * i) / xTickCount;
     return { position: xOf(t), label: formatLiveTime(t) };
   });

@@ -144,31 +144,30 @@ export function nativeKanbanCard<M>(
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 11, color: theme.fgMuted })
               .children(`${card.points} pt`),
           ),
-        owner === undefined
-          ? undefined
-          : h.view
-              .style({
-                marginLeft: 'auto',
-                width: 24,
-                height: 24,
-                borderRadius: nativeMetrics.radiusPill,
-                borderWidth: 2,
-                borderStyle: 'solid',
-                borderColor: nativeColor(ownerTone),
-                backgroundColor: nativeColor(withAlpha(ownerTone, 0.18)),
-                alignItems: 'center',
-                justifyContent: 'center',
-              })
-              .children(
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: 11,
-                    fontWeight: '600',
-                    color: theme.fg,
-                  })
-                  .children(owner.initials),
-              ),
+        owner !== undefined &&
+          h.view
+            .style({
+              marginLeft: 'auto',
+              width: 24,
+              height: 24,
+              borderRadius: nativeMetrics.radiusPill,
+              borderWidth: 2,
+              borderStyle: 'solid',
+              borderColor: nativeColor(ownerTone),
+              backgroundColor: nativeColor(withAlpha(ownerTone, 0.18)),
+              alignItems: 'center',
+              justifyContent: 'center',
+            })
+            .children(
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: 11,
+                  fontWeight: '600',
+                  color: theme.fg,
+                })
+                .children(owner.initials),
+            ),
       ),
     );
 }

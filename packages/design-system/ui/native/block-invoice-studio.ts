@@ -38,7 +38,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
       index: number,
       key: 'desc' | 'qty' | 'rate',
       label: string,
-      widthStyle: Record<string, number | string>,
+      widthStyle: globalThis.Record<string, number | string>,
     ) =>
       Input(h, {})
         .prop('accessibilityLabel', `${label}, line ${index + 1}`)
@@ -295,7 +295,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
           })
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-              dirty ? undefined : Icon(h, { icon: Check, size: 14, color: theme.successFg }),
+              !dirty && Icon(h, { icon: Check, size: 14, color: theme.successFg }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,

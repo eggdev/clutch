@@ -24,7 +24,7 @@ import { Switch } from '@repo/design-system/ui/web/switch';
 import { Tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
-import { Effect, Queue, Stream } from 'effect';
+import { Effect, Match, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, User } from 'lucide';
@@ -78,7 +78,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
       key: string,
       label: string,
       hint?: string,
-      extra: Record<string, string> = {},
+      extra: globalThis.Record<string, string> = {},
     ) => {
       const id = `settings-page-${key}`;
       return h.div
@@ -215,39 +215,30 @@ const Control = Html.component(blockSettingsPageSpec).make({
       ),
     );
 
-    const body = (id: string) => {
-      switch (id) {
-        case 'notifications': {
-          return [
-            heading(
-              'Notifications',
-              'Choose which events reach your inbox. Urgent changes always do.',
-            ),
-            switchRows(NOTIFICATION_ROWS),
-          ];
-        }
-        case 'security': {
-          return [
-            heading('Security', 'Keep your account safe on shared front-desk computers.'),
-            switchRows(SECURITY_ROWS),
-          ];
-        }
-        case 'billing': {
-          return [
-            heading('Billing details', 'These details print on every invoice Fernhill sends you.'),
-            h.div.class(css(web.grid)).children(
-              field('billName', 'Name on invoices'),
-              field('billEmail', 'Send invoices to', 'Your clinic plan renews on Dec 1.', {
-                type: 'email',
-              }),
-            ),
-          ];
-        }
-        default: {
-          return [profile];
-        }
-      }
-    };
+    const body = (id: string) =>
+      Match.value(id).pipe(
+        Match.when('notifications', () => [
+          heading(
+            'Notifications',
+            'Choose which events reach your inbox. Urgent changes always do.',
+          ),
+          switchRows(NOTIFICATION_ROWS),
+        ]),
+        Match.when('security', () => [
+          heading('Security', 'Keep your account safe on shared front-desk computers.'),
+          switchRows(SECURITY_ROWS),
+        ]),
+        Match.when('billing', () => [
+          heading('Billing details', 'These details print on every invoice Fernhill sends you.'),
+          h.div.class(css(web.grid)).children(
+            field('billName', 'Name on invoices'),
+            field('billEmail', 'Send invoices to', 'Your clinic plan renews on Dec 1.', {
+              type: 'email',
+            }),
+          ),
+        ]),
+        Match.orElse(() => [profile]),
+      );
 
     let saveBar: ReturnType<typeof h.div.key> | ReturnType<typeof h.p.key> | string = '';
     if (pending > 0) {

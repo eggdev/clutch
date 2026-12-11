@@ -25,7 +25,7 @@ const cubicBezier = (x: number, x1: number, y1: number, x2: number, y2: number) 
 const pulse = {
   config: {
     type: 'frames',
-    frames: Array.from({ length: 121 }, (_, frame) => {
+    frames: globalThis.Array.from({ length: 121 }, (_, frame) => {
       const progress = frame / 120;
       return progress <= 0.5
         ? cubicBezier(progress * 2, 0.4, 0, 0.6, 1)

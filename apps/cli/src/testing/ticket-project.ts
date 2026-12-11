@@ -59,7 +59,7 @@ async function jsonLines<T>(file: string) {
 }
 
 /** A project with a phase file, a fake `t3` on the PATH and its own state and home folders. */
-export async function project(phases: string, files: Record<string, string> = {}) {
+export async function project(phases: string, files: globalThis.Record<string, string> = {}) {
   const repo = await gitRepo({ 'clutch.yaml': config, '.clutch/phases.yaml': phases, ...files });
   const folder = await mkdtemp(path.join(tmpdir(), 'dispatch-'));
   const log = path.join(folder, 't3-calls.jsonl');
@@ -79,7 +79,7 @@ export async function project(phases: string, files: Record<string, string> = {}
   return {
     root: repo.root,
     home: path.join(folder, 'home'),
-    async tickets(args: string[], extra: Record<string, string> = {}, cwd = repo.root) {
+    async tickets(args: string[], extra: globalThis.Record<string, string> = {}, cwd = repo.root) {
       const proc = Bun.spawn([process.execPath, main, 'tickets', ...args], {
         cwd,
         env: { ...env, ...extra },
@@ -91,7 +91,7 @@ export async function project(phases: string, files: Record<string, string> = {}
     },
     calls: () => jsonLines<string[]>(log),
     log: () =>
-      jsonLines<Record<string, string>>(
+      jsonLines<globalThis.Record<string, string>>(
         path.join(folder, 'state', 'clutch', 'shop', 'dispatch.jsonl'),
       ),
     [Symbol.asyncDispose]: async () => {

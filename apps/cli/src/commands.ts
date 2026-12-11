@@ -27,7 +27,7 @@ type Command = {
 };
 
 /** Each `clutch <name>` command. With no command, the CLI runs `install`. */
-export const commands: Record<string, Command> = {
+export const commands: globalThis.Record<string, Command> = {
   install: {
     usage: 'clutch [install] [--yes] [--agent NAME]',
     summary: 'Install Clutch into this project, then run or hand off the kickoff stages.',

@@ -100,7 +100,7 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
         .key('add')
         .prop('accessibilityLabel', flashing ? 'Added to bag' : `Add to bag, ${detailUsd0(total)}`)
         .children(
-          flashing ? Icon(h, { icon: Check, size: 16, color: theme.onAccent }) : undefined,
+          flashing && Icon(h, { icon: Check, size: 16, color: theme.onAccent }),
           flashing ? ' Added to bag' : `Add to bag, ${detailUsd0(total)}`,
         ),
     );

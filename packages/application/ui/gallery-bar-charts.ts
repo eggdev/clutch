@@ -66,7 +66,7 @@ const browsers = {
   colorKey: 'token',
 } satisfies Partial<BarExample>;
 
-const barExamples: Record<BarExampleName, BarExample> = {
+const barExamples: globalThis.Record<BarExampleName, BarExample> = {
   'chart-bar': { ...months, title: 'Bar Chart', series: [desktop] },
   'chart-bar-active': { ...browsers, title: 'Bar Chart - Active', selectedIndex: 2 },
   'chart-bar-horizontal': {
@@ -178,7 +178,7 @@ const tooltipExample = (title: string, description: string, extra: Partial<BarEx
   ...extra,
 });
 
-export const tooltipExamples: Record<(typeof tooltipChartNames)[number], BarExample> = {
+export const tooltipExamples: globalThis.Record<(typeof tooltipChartNames)[number], BarExample> = {
   'chart-tooltip-default': tooltipExample('Tooltip - Default', 'The hovered day and each value.'),
   'chart-tooltip-advanced': tooltipExample('Tooltip - Advanced', 'Values without a heading.', {
     tooltip: { heading: false },

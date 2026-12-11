@@ -82,49 +82,47 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
       return h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: sp * 2.5 })
         .children(
-          depIndex >= 0
-            ? h.view
-                .key('dep')
-                .style({ flexDirection: 'row', alignItems: 'center', gap: sp })
-                .children(
-                  Icon(h, {
-                    icon: CornerDownRight,
-                    size: 14,
-                    color: later ? theme.warningFg : theme.fgMuted,
-                  }),
-                  h.text
-                    .style({ ...metaText, color: later ? theme.warningFg : theme.fgMuted })
-                    .children(`After ${depIndex + 1}${later ? ', which now comes later' : ''}`),
-                )
-            : null,
+          depIndex >= 0 &&
+            h.view
+              .key('dep')
+              .style({ flexDirection: 'row', alignItems: 'center', gap: sp })
+              .children(
+                Icon(h, {
+                  icon: CornerDownRight,
+                  size: 14,
+                  color: later ? theme.warningFg : theme.fgMuted,
+                }),
+                h.text
+                  .style({ ...metaText, color: later ? theme.warningFg : theme.fgMuted })
+                  .children(`After ${depIndex + 1}${later ? ', which now comes later' : ''}`),
+              ),
           h.text
             .key('days')
             .style(metaText)
             .children(plural(task.days, 'day', 'days')),
-          owner === undefined
-            ? null
-            : h.view
-                .key('owner')
-                .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
-                .children(
-                  h.view
-                    .prop('accessible', false)
-                    .style({
-                      width: sp * 5,
-                      height: sp * 5,
-                      borderRadius: nativeMetrics.radiusPill,
-                      borderWidth: 2,
-                      borderColor: nativeColor(PERSON_COLOR[owner.color]),
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    })
-                    .children(
-                      h.text
-                        .style({ ...metaText, fontSize: 9, fontWeight: '600', color: theme.fg })
-                        .children(owner.initials),
-                    ),
-                  h.text.style(metaText).children(owner.first),
-                ),
+          owner !== undefined &&
+            h.view
+              .key('owner')
+              .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
+              .children(
+                h.view
+                  .prop('accessible', false)
+                  .style({
+                    width: sp * 5,
+                    height: sp * 5,
+                    borderRadius: nativeMetrics.radiusPill,
+                    borderWidth: 2,
+                    borderColor: nativeColor(PERSON_COLOR[owner.color]),
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  })
+                  .children(
+                    h.text
+                      .style({ ...metaText, fontSize: 9, fontWeight: '600', color: theme.fg })
+                      .children(owner.initials),
+                  ),
+                h.text.style(metaText).children(owner.first),
+              ),
           rowStatus(index),
         );
     };
@@ -216,9 +214,9 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                     color: theme.fg,
                   })
                   .children(shownWords),
-            complete && !editing ? rowMeta(task, index) : null,
+            complete && !editing && rowMeta(task, index),
           ),
-          showActions ? rowActions(task, index) : null,
+          showActions && rowActions(task, index),
         );
     };
 

@@ -197,7 +197,7 @@ const blockAgentApprovalsStateRaw = {
   update: ($: Update, message: typeof Message.Type) => state.update($, message),
 };
 
-const keyMessages: Readonly<Record<string, typeof Message.Type>> = {
+const keyMessages: Readonly<globalThis.Record<string, typeof Message.Type>> = {
   j: Message.Step({ delta: 1 }),
   k: Message.Step({ delta: -1 }),
   a: Message.Answer({ decision: 'approved' }),

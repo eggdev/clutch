@@ -24,9 +24,10 @@ import {
 import { orbs } from '@repo/design-system/ui/styles/orbs';
 import { orbsWeb } from '@repo/design-system/ui/web/internal/orbs.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 
-function inlineVars(entries: Readonly<Record<string, string | undefined>>): string {
+function inlineVars(entries: Readonly<globalThis.Record<string, string | undefined>>): string {
   return Object.entries(entries)
     .filter((entry): entry is [string, string] => entry[1] !== undefined)
     .map(([k, v]) => `${k}:${v}`)
@@ -66,23 +67,14 @@ function latticeView<M>(h: Html.H<M>, variant: LatticeVariant) {
 }
 
 function lensAnimation(variant: LensVariant, key: 'a' | 'b' | 'c' | 'd') {
-  switch (variant) {
-    case 'B1': {
-      return orbsWeb.lensFocus;
-    }
-    case 'B2': {
-      return orbsWeb.lensRevolve;
-    }
-    case 'B3': {
-      return orbsWeb.lensBloom;
-    }
-    case 'B4': {
-      return key === 'a' ? orbsWeb.lensConverge : orbsWeb.lensBreathe;
-    }
-    case 'B5': {
-      return key === 'b' ? orbsWeb.lensBreathe : orbsWeb.lensHandoff;
-    }
-  }
+  return Match.value(variant).pipe(
+    Match.when('B1', () => orbsWeb.lensFocus),
+    Match.when('B2', () => orbsWeb.lensRevolve),
+    Match.when('B3', () => orbsWeb.lensBloom),
+    Match.when('B4', () => (key === 'a' ? orbsWeb.lensConverge : orbsWeb.lensBreathe)),
+    Match.when('B5', () => (key === 'b' ? orbsWeb.lensBreathe : orbsWeb.lensHandoff)),
+    Match.exhaustive,
+  );
 }
 
 function lensView<M>(h: Html.H<M>, variant: LensVariant) {
@@ -113,21 +105,13 @@ function lensView<M>(h: Html.H<M>, variant: LensVariant) {
 }
 
 function ringAnimation(variant: RingVariant) {
-  switch (variant) {
-    case 'C1': {
-      return orbsWeb.ringChase;
-    }
-    case 'C2': {
-      return orbsWeb.ringPulse;
-    }
-    case 'C3':
-    case 'C5': {
-      return orbsWeb.ringComet;
-    }
-    case 'C4': {
-      return orbsWeb.ringStagger;
-    }
-  }
+  return Match.value(variant).pipe(
+    Match.when('C1', () => orbsWeb.ringChase),
+    Match.when('C2', () => orbsWeb.ringPulse),
+    Match.whenOr('C3', 'C5', () => orbsWeb.ringComet),
+    Match.when('C4', () => orbsWeb.ringStagger),
+    Match.exhaustive,
+  );
 }
 
 function ringView<M>(h: Html.H<M>, variant: RingVariant) {
@@ -234,9 +218,7 @@ function Orb<M>(h: Html.H<M>, options: OrbOptions = {}) {
         }),
       })
       .children(familyView(h, variant)),
-    pill
-      ? h.span.class(stylex.props(orbs.pillLabel, orbsWeb.pillLabel).className).children(text)
-      : null,
+    pill && h.span.class(stylex.props(orbs.pillLabel, orbsWeb.pillLabel).className).children(text),
   );
 }
 

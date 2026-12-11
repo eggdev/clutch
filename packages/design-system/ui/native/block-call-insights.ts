@@ -89,14 +89,13 @@ const steps = (h: H, model: CallModel) => {
                 ...st.stepBox.view,
               })
               .children(
-                checked
-                  ? Icon(h, {
-                      size: 16,
-                      strokeWidth: 24 / 7,
-                      icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
-                      color: theme.onAccent,
-                    })
-                  : null,
+                checked &&
+                  Icon(h, {
+                    size: 16,
+                    strokeWidth: 24 / 7,
+                    icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
+                    color: theme.onAccent,
+                  }),
               ),
             h.view
               .style(st.stepText.view)

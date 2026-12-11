@@ -48,33 +48,29 @@ export function IxNewItemsPill<M>(h: Html.H<M>, options: IxNewItemsPillOptions<M
           options.className,
         )
         .children(
-          present
-            ? parts
-                .button(
-                  h.button
-                    .attrs({ type: 'button', 'aria-label': phrase })
-                    .class(
-                      stylex.props(
-                        ixNewItemsPill.button,
-                        ixLiveWeb.interactive,
-                        ixLiveWeb.pillButton,
-                      ).className,
-                    ),
-                )
-                .children(
-                  h.span
-                    .attr('aria-hidden', 'true')
-                    .class(
-                      stylex.props(ixNewItemsPill.icon, bottom && ixLiveWeb.pillArrowBottom)
-                        .className,
-                    )
-                    .children(Icon(h, { icon: ixNewItemsArrowIcon, size: 14, strokeWidth: 2 })),
-                  h.span
-                    .attr('aria-hidden', 'true')
-                    .class(stylex.props(ixNewItemsPill.label, ixLiveWeb.tabular).className)
-                    .children(phrase),
-                )
-            : null,
+          present &&
+            parts
+              .button(
+                h.button
+                  .attrs({ type: 'button', 'aria-label': phrase })
+                  .class(
+                    stylex.props(ixNewItemsPill.button, ixLiveWeb.interactive, ixLiveWeb.pillButton)
+                      .className,
+                  ),
+              )
+              .children(
+                h.span
+                  .attr('aria-hidden', 'true')
+                  .class(
+                    stylex.props(ixNewItemsPill.icon, bottom && ixLiveWeb.pillArrowBottom)
+                      .className,
+                  )
+                  .children(Icon(h, { icon: ixNewItemsArrowIcon, size: 14, strokeWidth: 2 })),
+                h.span
+                  .attr('aria-hidden', 'true')
+                  .class(stylex.props(ixNewItemsPill.label, ixLiveWeb.tabular).className)
+                  .children(phrase),
+              ),
           h.span
             .attrs({ role: 'status', 'aria-live': 'polite' })
             .class(stylex.props(ixLiveWeb.srOnly).className)

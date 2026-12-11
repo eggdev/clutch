@@ -112,52 +112,49 @@ export function forecastSurfaceSvg(options: ForecastSvgOptions) {
         .prop('strokeOpacity', 0.85)
         .prop('strokeWidth', 1)
         .prop('strokeDasharray', [2, 3]),
-      geom.mark === null
-        ? undefined
-        : chartPath
-            .key('drop')
-            .prop('d', `M ${geom.mark.x},${geom.mark.y} L ${geom.mark.x},${geom.base}`)
-            .prop('stroke', fgColor)
-            .prop('strokeOpacity', 0.7)
-            .prop('strokeWidth', 1)
-            .prop('strokeDasharray', [2, 3]),
-      geom.mark === null
-        ? undefined
-        : chartPath
-            .key('cross')
-            .prop(
-              'd',
-              dotPath({
-                x: geom.mark.x,
-                y: geom.mark.y,
-                r: 4.5,
-                fill: fgColor,
-                stroke: surfaceColor,
-                kind: 'circle',
-                active: true,
-              }),
-            )
-            .prop('fill', fgColor)
-            .prop('stroke', surfaceColor)
-            .prop('strokeWidth', 1.5),
-      activeRow === undefined
-        ? undefined
-        : chartPath
-            .key('hover-dot')
-            .prop(
-              'd',
-              dotPath({
-                x: geom.xAtIndex(activeIndex),
-                y: geom.yAtValue(activeRow.y),
-                r: 4.5,
-                fill: ink,
-                stroke: surfaceColor,
-                kind: 'circle',
-                active: true,
-              }),
-            )
-            .prop('fill', ink)
-            .prop('stroke', surfaceColor)
-            .prop('strokeWidth', 1.5),
+      geom.mark !== null &&
+        chartPath
+          .key('drop')
+          .prop('d', `M ${geom.mark.x},${geom.mark.y} L ${geom.mark.x},${geom.base}`)
+          .prop('stroke', fgColor)
+          .prop('strokeOpacity', 0.7)
+          .prop('strokeWidth', 1)
+          .prop('strokeDasharray', [2, 3]),
+      geom.mark !== null &&
+        chartPath
+          .key('cross')
+          .prop(
+            'd',
+            dotPath({
+              x: geom.mark.x,
+              y: geom.mark.y,
+              r: 4.5,
+              fill: fgColor,
+              stroke: surfaceColor,
+              kind: 'circle',
+              active: true,
+            }),
+          )
+          .prop('fill', fgColor)
+          .prop('stroke', surfaceColor)
+          .prop('strokeWidth', 1.5),
+      activeRow !== undefined &&
+        chartPath
+          .key('hover-dot')
+          .prop(
+            'd',
+            dotPath({
+              x: geom.xAtIndex(activeIndex),
+              y: geom.yAtValue(activeRow.y),
+              r: 4.5,
+              fill: ink,
+              stroke: surfaceColor,
+              kind: 'circle',
+              active: true,
+            }),
+          )
+          .prop('fill', ink)
+          .prop('stroke', surfaceColor)
+          .prop('strokeWidth', 1.5),
     );
 }

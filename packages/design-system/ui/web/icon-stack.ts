@@ -51,11 +51,10 @@ export function IconStack<M>(h: Html.H<M>, options: IconStackOptions = {}) {
           layer('mid', 13.65, 6.04, 0.6),
           layer('front', 27.32, 12.08, 0.8, true),
         ),
-      options.icon
-        ? h.div
-            .attrs({ 'data-slot': 'icon-stack-content', 'aria-hidden': 'true' })
-            .class(stylex.props(iconStack.content).className)
-            .children(Icon(h, { icon: options.icon, size: options.iconSize ?? 24 }))
-        : null,
+      options.icon &&
+        h.div
+          .attrs({ 'data-slot': 'icon-stack-content', 'aria-hidden': 'true' })
+          .class(stylex.props(iconStack.content).className)
+          .children(Icon(h, { icon: options.icon, size: options.iconSize ?? 24 })),
     );
 }

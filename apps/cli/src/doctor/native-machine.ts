@@ -13,7 +13,7 @@ export type NativeMachine = {
 
 /** Where the settings of this machine live. The test passes temporary folders. */
 export type MachinePlace = {
-  env: Record<string, string | undefined>;
+  env: globalThis.Record<string, string | undefined>;
   home: string;
 };
 
@@ -21,8 +21,8 @@ async function readJson(file: string): Promise<unknown> {
   return JSON.parse(await readFile(file, 'utf-8'));
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is globalThis.Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 /** True when an app under `apps/` depends on Expo or React Native. */
 async function hasNativeApp(root: string): Promise<boolean> {
@@ -79,7 +79,9 @@ async function devicePool(place: MachinePlace): Promise<MachineState> {
   }
   const hosts = settings['simlockDeviceHosts'];
   const set =
-    Array.isArray(hosts) && hosts.length > 0 && settings['simlockDeviceHostsEnabled'] !== false;
+    globalThis.Array.isArray(hosts) &&
+    hosts.length > 0 &&
+    settings['simlockDeviceHostsEnabled'] !== false;
   return set ? 'present' : 'missing';
 }
 

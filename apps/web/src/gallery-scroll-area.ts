@@ -4,7 +4,7 @@ import { Separator } from '@repo/design-system/ui/web/separator';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-const tags = Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`);
+const tags = globalThis.Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`);
 const artists = [
   'Ornella Binni',
   'Tom Byrom',
@@ -133,7 +133,7 @@ export function galleryScrollArea<M>(h: Html.H<M>) {
           h.div
             .class(stylex.props(layout.grid).className)
             .children(
-              Array.from({ length: 40 }, (_, index) =>
+              globalThis.Array.from({ length: 40 }, (_, index) =>
                 h.div.class(stylex.props(layout.cell).className).children(`Cell ${index + 1}`),
               ),
             ),

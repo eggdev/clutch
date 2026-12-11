@@ -82,12 +82,11 @@ export function IxTabs<M, R = never>(
                 );
             }),
           ),
-        options.renderPanel === undefined
-          ? null
-          : h.view
-              .key(`panel-${parts.value}`)
-              .style(styles.panel.view)
-              .children(options.renderPanel(parts.value)),
+        options.renderPanel !== undefined &&
+          h.view
+            .key(`panel-${parts.value}`)
+            .style(styles.panel.view)
+            .children(options.renderPanel(parts.value)),
       ),
   });
 }

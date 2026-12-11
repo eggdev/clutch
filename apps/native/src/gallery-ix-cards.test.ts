@@ -47,10 +47,12 @@ const firstLabelled = (label: string) =>
       .slice(0, 1),
   );
 
-const stateOf = (node: { readonly props?: Record<string, unknown> | undefined } | undefined) => {
+const stateOf = (
+  node: { readonly props?: globalThis.Record<string, unknown> | undefined } | undefined,
+) => {
   const state = node?.props?.['accessibilityState'];
   return typeof state === 'object' && state !== null
-    ? (state as Record<string, unknown>)
+    ? (state as globalThis.Record<string, unknown>)
     : undefined;
 };
 

@@ -193,7 +193,7 @@ export function blockChoroplethExplorerView(props: Props, model: BlockChoropleth
     return m.unit === undefined ? dec(n) : fill(m.unit, { n: dec(n) });
   };
   const format = formatOf(metric);
-  const pick = (r: { readonly values: Readonly<Record<string, number>> }) =>
+  const pick = (r: { readonly values: Readonly<globalThis.Record<string, number>> }) =>
     r.values[metric.id] ?? 0;
   const { regions } = props;
   const values = regions.map(pick);

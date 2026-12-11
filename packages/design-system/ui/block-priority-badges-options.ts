@@ -19,7 +19,7 @@ export type BlockPriorityBadgesLabels = {
 };
 
 /** Each level reads as a status role: urgent as a failure, high as at risk, medium as information. */
-export const PRIORITY_VARIANT: Readonly<Record<Priority, BadgeVariant>> = {
+export const PRIORITY_VARIANT: Readonly<globalThis.Record<Priority, BadgeVariant>> = {
   urgent: 'destructive-light',
   high: 'warning-light',
   medium: 'secondary',

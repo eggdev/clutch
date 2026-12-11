@@ -44,7 +44,7 @@ export type PartHandlers = {
 /** What a part that draws one element gets: its DOM attributes, handlers and drawn children. */
 export type PartProps = {
   readonly key?: string | undefined;
-  readonly attrs: Readonly<Record<string, string | undefined>>;
+  readonly attrs: Readonly<globalThis.Record<string, string | undefined>>;
   readonly on: PartHandlers;
   readonly children: ReadonlyArray<Child>;
   /** A mount for the element: the root's keys and month animation, a day button's focus. */

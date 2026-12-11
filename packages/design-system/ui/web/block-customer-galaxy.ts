@@ -61,7 +61,7 @@ const stepAccountKey = (
 };
 
 /** A status's role, or a cluster's categorical slot. */
-const STATUS_FILL: Readonly<Record<AccountStatus, string>> = {
+const STATUS_FILL: Readonly<globalThis.Record<AccountStatus, string>> = {
   healthy: 'var(--success-fg)',
   steady: 'var(--data-1-fill)',
   risk: 'var(--warning-fg)',
@@ -289,31 +289,30 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
           ),
         ),
         h.p.attr('role', 'status').class(css(web.status)).children(status),
-        flown === undefined
-          ? null
-          : h.ol
-              .class(css(blockChromeWeb.srOnly))
-              .attr('aria-label', fill(words.largest, { name: flown.label }))
-              .children(
-                ...flown.members.slice(0, 12).map((id) => {
-                  const a = p.accounts[id];
-                  if (a === undefined) {
-                    return null;
-                  }
-                  return h.li.key(`big-${id}`).children(
-                    h.button
-                      .attr('type', 'button')
-                      .on('click', Message.Pick({ account: id }))
-                      .children(
-                        fill(words.accountRow, {
-                          name: a.name,
-                          revenue: fmtMoney(a.revenue),
-                          status: v.statusWord[a.status].toLowerCase(),
-                        }),
-                      ),
-                  );
-                }),
-              ),
+        flown !== undefined &&
+          h.ol
+            .class(css(blockChromeWeb.srOnly))
+            .attr('aria-label', fill(words.largest, { name: flown.label }))
+            .children(
+              ...flown.members.slice(0, 12).map((id) => {
+                const a = p.accounts[id];
+                if (a === undefined) {
+                  return null;
+                }
+                return h.li.key(`big-${id}`).children(
+                  h.button
+                    .attr('type', 'button')
+                    .on('click', Message.Pick({ account: id }))
+                    .children(
+                      fill(words.accountRow, {
+                        name: a.name,
+                        revenue: fmtMoney(a.revenue),
+                        status: v.statusWord[a.status].toLowerCase(),
+                      }),
+                    ),
+                );
+              }),
+            ),
       );
   },
 });

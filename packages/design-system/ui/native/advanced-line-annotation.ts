@@ -78,11 +78,10 @@ export function AdvancedLineAnnotationLoading<M>(
         .prop('bbWidth', '100%')
         .prop('bbHeight', '100%')
         .children(strokePath('wave', buildLoadingWavePath(w - 40, height - 40), t.lineStrong, 2.5)),
-      options.label
-        ? h.view
-            .style(s.loadingBadge.view)
-            .children(h.text.style(s.loadingBadge.text).children(options.label))
-        : null,
+      Boolean(options.label) &&
+        h.view
+          .style(s.loadingBadge.view)
+          .children(h.text.style(s.loadingBadge.text).children(options.label)),
     );
 }
 
@@ -147,7 +146,7 @@ const Chart = Native.component({
           .prop('bbWidth', '100%')
           .prop('bbHeight', '100%')
           .children(
-            dataShapes.defs.length > 0 ? chartDefs.key('defs').children(...dataShapes.defs) : null,
+            dataShapes.defs.length > 0 && chartDefs.key('defs').children(...dataShapes.defs),
             ...backdrop,
             ...dataShapes.shapes,
           ),
@@ -196,41 +195,41 @@ const Chart = Native.component({
                 ),
             ),
         ),
-        hover && h.props.tooltipMode !== 'none'
-          ? h.view
-              .key('tooltip')
-              .style({
-                ...s.tooltipBox.view,
-                left: flipLeft
-                  ? Math.max(8, scene.margin.left + hover.x - 156)
-                  : Math.min(Math.max(8, scene.width - 156), scene.margin.left + hover.x + 8),
-              })
-              .children(
-                h.text.style(s.tooltipHeader.text).children(hover.dateLabel),
-                ...hover.items.map((item) =>
-                  h.view
-                    .key(item.key)
-                    .style(s.tooltipRow.view)
-                    .children(
-                      h.view
-                        .style(s.tooltipName.view)
-                        .children(
-                          h.view.style({ ...s.tooltipDot.view, backgroundColor: item.color }),
-                          h.text.style(s.tooltipName.text).children(item.label),
-                        ),
-                      h.text
-                        .style(s.tooltipValue.text)
-                        .children(`${h.props.tooltipValuePrefix ?? ''}${item.formatted}`),
-                    ),
-                ),
-                ...hover.milestones.map((ms) =>
-                  h.text
-                    .key(ms.title)
-                    .style(s.tooltipNote.text)
-                    .children(ms.description ? `${ms.title}: ${ms.description}` : ms.title),
-                ),
-              )
-          : null,
+        hover &&
+          h.props.tooltipMode !== 'none' &&
+          h.view
+            .key('tooltip')
+            .style({
+              ...s.tooltipBox.view,
+              left: flipLeft
+                ? Math.max(8, scene.margin.left + hover.x - 156)
+                : Math.min(Math.max(8, scene.width - 156), scene.margin.left + hover.x + 8),
+            })
+            .children(
+              h.text.style(s.tooltipHeader.text).children(hover.dateLabel),
+              ...hover.items.map((item) =>
+                h.view
+                  .key(item.key)
+                  .style(s.tooltipRow.view)
+                  .children(
+                    h.view
+                      .style(s.tooltipName.view)
+                      .children(
+                        h.view.style({ ...s.tooltipDot.view, backgroundColor: item.color }),
+                        h.text.style(s.tooltipName.text).children(item.label),
+                      ),
+                    h.text
+                      .style(s.tooltipValue.text)
+                      .children(`${h.props.tooltipValuePrefix ?? ''}${item.formatted}`),
+                  ),
+              ),
+              ...hover.milestones.map((ms) =>
+                h.text
+                  .key(ms.title)
+                  .style(s.tooltipNote.text)
+                  .children(ms.description ? `${ms.title}: ${ms.description}` : ms.title),
+              ),
+            ),
         h.view
           .key('touch')
           .ref(chartTouchSurface)

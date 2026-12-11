@@ -285,7 +285,9 @@ test('a pull that fails with an ended session stops the pushes too', async () =>
 
 test('a queue of more transactions than one push holds goes in more than one push, in order', async () => {
   const pool = createPool([], declared, { stamps: testStamps() });
-  const ids = Array.from({ length: 250 }, (_, index) => pool.run(archive, { id: `c${index}` }));
+  const ids = globalThis.Array.from({ length: 250 }, (_, index) =>
+    pool.run(archive, { id: `c${index}` }),
+  );
   const pushes: ReadonlyArray<string>[] = [];
   await connected(
     pool,

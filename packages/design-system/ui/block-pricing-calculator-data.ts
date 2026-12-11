@@ -13,7 +13,7 @@ export type PlanCopy = {
   readonly more: ReadonlyArray<{ readonly from: number; readonly text: string }>;
 };
 
-export const PLAN_COPY: Readonly<Record<PlanId, PlanCopy>> = {
+export const PLAN_COPY: Readonly<globalThis.Record<PlanId, PlanCopy>> = {
   solo: {
     tagline: 'One room, a few practitioners',
     features: ['Online booking page', 'Text and email reminders', 'One room calendar'],

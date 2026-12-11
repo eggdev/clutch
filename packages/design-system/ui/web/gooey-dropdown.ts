@@ -162,67 +162,65 @@ const Control = Html.component(gooeySpec).make({
               .class(css(web.gooChevron, model.open && web.gooChevronOpen))
               .children(Icon(h, { icon: ChevronDown, size: 14 })),
           ),
-        model.open
-          ? h.div
-              .key('menu')
-              .attrs({
-                id: menuId,
-                role: 'menu',
-                tabindex: '-1',
-                'aria-orientation': 'vertical',
-                'aria-label': label,
-                'aria-activedescendant':
-                  model.active >= 0 ? `${uid}-opt-${model.active}` : undefined,
-              })
-              .class(css(styles.gooMenu, web.gooMenu))
-              .style({ height: `${height}px` })
-              .on(
-                'keydown',
-                ({ key, ctrl, alt, meta }) =>
-                  key === 'ArrowDown' ||
-                  key === 'ArrowUp' ||
-                  key === 'Home' ||
-                  key === 'End' ||
-                  key === 'Enter' ||
-                  key === ' ' ||
-                  key === 'Escape' ||
-                  key === 'Tab' ||
-                  (key.length === 1 && !ctrl && !alt && !meta)
-                    ? gooeyMessage.MenuKey({ key })
-                    : undefined,
-                { preventDefault: true },
-              )
-              .children(
-                ...options.map((option, index) => {
-                  const checked = index === selectedIndex;
-                  return h.div
-                    .key(option.value)
-                    .attrs({
-                      id: `${uid}-opt-${index}`,
-                      role: 'menuitemradio',
-                      'aria-checked': checked ? 'true' : 'false',
-                    })
-                    .class(
-                      css(
-                        styles.gooOption,
-                        web.gooOption,
-                        index === model.active && styles.gooOptionActive,
-                      ),
-                    )
-                    .on('click', gooeyMessage.Picked({ index }))
-                    .on('pointermove', gooeyMessage.Hovered({ index }))
-                    .children(
-                      h.span
-                        .class(css(styles.label, checked && styles.gooOptionTextChecked))
-                        .children(option.label),
-                      h.span
-                        .attr('aria-hidden', 'true')
-                        .class(css(web.gooCheck))
-                        .children(checked ? Icon(h, { icon: Check, size: 14 }) : null),
-                    );
-                }),
-              )
-          : null,
+        model.open &&
+          h.div
+            .key('menu')
+            .attrs({
+              id: menuId,
+              role: 'menu',
+              tabindex: '-1',
+              'aria-orientation': 'vertical',
+              'aria-label': label,
+              'aria-activedescendant': model.active >= 0 ? `${uid}-opt-${model.active}` : undefined,
+            })
+            .class(css(styles.gooMenu, web.gooMenu))
+            .style({ height: `${height}px` })
+            .on(
+              'keydown',
+              ({ key, ctrl, alt, meta }) =>
+                key === 'ArrowDown' ||
+                key === 'ArrowUp' ||
+                key === 'Home' ||
+                key === 'End' ||
+                key === 'Enter' ||
+                key === ' ' ||
+                key === 'Escape' ||
+                key === 'Tab' ||
+                (key.length === 1 && !ctrl && !alt && !meta)
+                  ? gooeyMessage.MenuKey({ key })
+                  : undefined,
+              { preventDefault: true },
+            )
+            .children(
+              ...options.map((option, index) => {
+                const checked = index === selectedIndex;
+                return h.div
+                  .key(option.value)
+                  .attrs({
+                    id: `${uid}-opt-${index}`,
+                    role: 'menuitemradio',
+                    'aria-checked': checked ? 'true' : 'false',
+                  })
+                  .class(
+                    css(
+                      styles.gooOption,
+                      web.gooOption,
+                      index === model.active && styles.gooOptionActive,
+                    ),
+                  )
+                  .on('click', gooeyMessage.Picked({ index }))
+                  .on('pointermove', gooeyMessage.Hovered({ index }))
+                  .children(
+                    h.span
+                      .class(css(styles.label, checked && styles.gooOptionTextChecked))
+                      .children(option.label),
+                    h.span
+                      .attr('aria-hidden', 'true')
+                      .class(css(web.gooCheck))
+                      .children(checked && Icon(h, { icon: Check, size: 14 })),
+                  );
+              }),
+            ),
       );
   },
 });

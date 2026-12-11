@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { Array } from 'effect';
+
 import { git } from '@/git';
 
 export const phaseNames = ['triage', 'planning', 'design', 'build', 'review', 'deploy'] as const;
@@ -62,7 +64,7 @@ export type Event = {
   type: 'Ticket' | 'Phase';
   action: 'create' | 'update';
   data: Ticket | Phase;
-  updatedFrom: Record<string, unknown>;
+  updatedFrom: globalThis.Record<string, unknown>;
 };
 
 export type Change = Pick<Event, 'type' | 'action' | 'data' | 'updatedFrom'>;
@@ -174,7 +176,7 @@ const fromVersion1 = 'ALTER TABLE tickets ADD COLUMN hold_reason TEXT; PRAGMA us
 
 /** The old value of each field that differs between `before` and `after`. */
 export function changedFrom<T extends object>(before: T, after: T) {
-  const old: Record<string, unknown> = {};
+  const old: globalThis.Record<string, unknown> = {};
   for (const [key, value] of Object.entries(before)) {
     if (JSON.stringify(value) !== JSON.stringify(after[key as keyof T])) {
       old[key] = value;
@@ -301,7 +303,11 @@ export class TicketStore implements Disposable {
           );
         }
         const events = changes
-          .filter((one) => one.action === 'create' || Object.keys(one.updatedFrom).length > 0)
+          .filter(
+            (one) =>
+              one.action === 'create' ||
+              Array.isReadonlyArrayNonEmpty(Object.keys(one.updatedFrom)),
+          )
           .map((one) => ({ one, event: this.insertEvent(actor, one) }));
         return events[0]?.one === main ? events[0].event : null;
       })

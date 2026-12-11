@@ -119,7 +119,7 @@ export function IxSkeletonSwap<M, R = never>(
             .children(
               skeleton ??
                 h.div.class(stylex.props(ixSkeletonSwap.lines).className).children(
-                  Array.from({ length: lines }, (_, i) =>
+                  globalThis.Array.from({ length: lines }, (_, i) =>
                     h.div
                       .key(`${uid}-line-${i}`)
                       .class(stylex.props(ixSkeletonSwap.lineRow).className)
@@ -133,13 +133,12 @@ export function IxSkeletonSwap<M, R = never>(
                   ),
                 ),
             ),
-          label
-            ? h.span
-                .key('status')
-                .attr('role', 'status')
-                .class(stylex.props(a11y.hidden).className)
-                .children(ready ? `${label} loaded` : '')
-            : null,
+          label &&
+            h.span
+              .key('status')
+              .attr('role', 'status')
+              .class(stylex.props(a11y.hidden).className)
+              .children(ready ? `${label} loaded` : ''),
         );
     },
   });

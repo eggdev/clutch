@@ -62,7 +62,7 @@ const Control = Html.component(blockSupportConversationSpec).make({
         .key(m.id)
         .class(css(web.msgRow, mine && web.msgMine, first ? web.msgFirst : web.msgNext))
         .children(
-          h.span.class(css(web.avatarSlot)).children(!mine && first ? avatar() : null),
+          h.span.class(css(web.avatarSlot)).children(!mine && first && avatar()),
           h.div.class(css(web.msgCol, mine ? web.msgColMine : web.msgColAgent)).children(
             first
               ? h.p
@@ -72,25 +72,25 @@ const Control = Html.component(blockSupportConversationSpec).make({
             h.div
               .class(css(web.bubble, mine ? web.bubbleMine : web.bubbleAgent))
               .children(
-                m.image === ''
-                  ? null
-                  : h.img
-                      .attrs({ src: m.image, alt: 'Picture you sent' })
-                      .class(css(web.msgImg, m.text !== '' && web.msgImgGap)),
+                m.image !== '' &&
+                  h.img
+                    .attrs({ src: m.image, alt: 'Picture you sent' })
+                    .class(css(web.msgImg, m.text !== '' && web.msgImgGap)),
                 m.text,
               ),
-            m.action === ''
-              ? null
-              : h.button
-                  .attr('type', 'button')
-                  .class(outlineBtn)
-                  .on('click', Message.OpenedSessions())
-                  .children(m.action, Icon(h, { icon: ChevronRight, size: 14 })),
-            mine && lastMine?.id === m.id && model.seen && !model.resolved
-              ? h.span
-                  .class(css(web.seenLine))
-                  .children(Icon(h, { icon: CheckCheck, size: 14 }), `Seen by ${AGENT.first}`)
-              : null,
+            m.action !== '' &&
+              h.button
+                .attr('type', 'button')
+                .class(outlineBtn)
+                .on('click', Message.OpenedSessions())
+                .children(m.action, Icon(h, { icon: ChevronRight, size: 14 })),
+            mine &&
+              lastMine?.id === m.id &&
+              model.seen &&
+              !model.resolved &&
+              h.span
+                .class(css(web.seenLine))
+                .children(Icon(h, { icon: CheckCheck, size: 14 }), `Seen by ${AGENT.first}`),
           ),
         );
     };
@@ -151,96 +151,92 @@ const Control = Html.component(blockSupportConversationSpec).make({
             h.div.attrs({ role: 'log', 'aria-label': 'Messages', 'aria-live': 'polite' }).children(
               h.ol.class(css(web.logList)).children(
                 ...model.messages.map(item),
-                model.typing
-                  ? h.li
-                      .key('typing')
-                      .class(css(web.typingRow))
-                      .children(
-                        h.span.class(css(web.avatarSlot)).children(avatar()),
-                        h.div
-                          .attr('role', 'status')
-                          .class(css(web.typingBubble))
-                          .children(
-                            h.span
-                              .attr('aria-hidden', 'true')
-                              .class(css(web.typingDots))
-                              .children(
-                                [0, 150, 300].map((delay) =>
-                                  h.span
-                                    .key(`dot-${delay}`)
-                                    .class(css(web.typingDot))
-                                    .style({ animationDelay: `${delay}ms` }),
-                                ),
+                model.typing &&
+                  h.li
+                    .key('typing')
+                    .class(css(web.typingRow))
+                    .children(
+                      h.span.class(css(web.avatarSlot)).children(avatar()),
+                      h.div
+                        .attr('role', 'status')
+                        .class(css(web.typingBubble))
+                        .children(
+                          h.span
+                            .attr('aria-hidden', 'true')
+                            .class(css(web.typingDots))
+                            .children(
+                              [0, 150, 300].map((delay) =>
+                                h.span
+                                  .key(`dot-${delay}`)
+                                  .class(css(web.typingDot))
+                                  .style({ animationDelay: `${delay}ms` }),
                               ),
-                            `${AGENT.first} is writing`,
-                          ),
-                      )
-                  : null,
+                            ),
+                          `${AGENT.first} is writing`,
+                        ),
+                    ),
               ),
             ),
           ),
-        model.resolved
-          ? null
-          : h.ul
-              .attr('aria-label', 'Quick replies')
-              .class(css(web.quickList, blockChromeWeb.noScrollbar))
-              .children(
-                model.quick.map((q) =>
-                  h.li
-                    .key(`q-${q}`)
-                    .class(css(web.quickItem))
-                    .children(
-                      h.button
-                        .attr('type', 'button')
-                        .class(outlineBtn)
-                        .on('click', Message.Quick({ text: q }))
-                        .children(q),
-                    ),
-                ),
+        !model.resolved &&
+          h.ul
+            .attr('aria-label', 'Quick replies')
+            .class(css(web.quickList, blockChromeWeb.noScrollbar))
+            .children(
+              model.quick.map((q) =>
+                h.li
+                  .key(`q-${q}`)
+                  .class(css(web.quickItem))
+                  .children(
+                    h.button
+                      .attr('type', 'button')
+                      .class(outlineBtn)
+                      .on('click', Message.Quick({ text: q }))
+                      .children(q),
+                  ),
               ),
+            ),
         h.form
           .class(css(web.composer))
           .on('submit', Message.Sent(), { preventDefault: true })
           .onMount(imagePicker({ url: model.url, keep }))
           .children(
-            model.url === ''
-              ? null
-              : h.div
-                  .key('preview')
-                  .class(css(web.preview))
-                  .children(
-                    h.img
-                      .attrs({ src: model.url, alt: `Preview of ${model.fileName}` })
-                      .class(css(web.previewImg)),
-                    h.div
-                      .class(css(web.previewMeta))
-                      .children(
-                        h.span
-                          .class(css(web.previewName, blockChromeWeb.truncate))
-                          .children(model.fileName),
-                        h.span.class(css(web.previewSize)).children(kb(model.fileSize)),
+            model.url !== '' &&
+              h.div
+                .key('preview')
+                .class(css(web.preview))
+                .children(
+                  h.img
+                    .attrs({ src: model.url, alt: `Preview of ${model.fileName}` })
+                    .class(css(web.previewImg)),
+                  h.div
+                    .class(css(web.previewMeta))
+                    .children(
+                      h.span
+                        .class(css(web.previewName, blockChromeWeb.truncate))
+                        .children(model.fileName),
+                      h.span.class(css(web.previewSize)).children(kb(model.fileSize)),
+                    ),
+                  h.button
+                    .attrs({ type: 'button', 'aria-label': `Remove ${model.fileName}` })
+                    .class(
+                      css(
+                        blockChrome.button,
+                        blockChrome.h8,
+                        blockChrome.ghost,
+                        blockChromeWeb.interactive,
+                        blockChromeWeb.buttonReset,
                       ),
-                    h.button
-                      .attrs({ type: 'button', 'aria-label': `Remove ${model.fileName}` })
-                      .class(
-                        css(
-                          blockChrome.button,
-                          blockChrome.h8,
-                          blockChrome.ghost,
-                          blockChromeWeb.interactive,
-                          blockChromeWeb.buttonReset,
-                        ),
-                      )
-                      .on('click', Message.RemovedFile())
-                      .children(Icon(h, { icon: X, size: 16 })),
-                  ),
-            model.error === ''
-              ? null
-              : h.p
-                  .key('error')
-                  .attr('role', 'alert')
-                  .class(css(web.errorText))
-                  .children(model.error),
+                    )
+                    .on('click', Message.RemovedFile())
+                    .children(Icon(h, { icon: X, size: 16 })),
+                ),
+            model.error !== '' &&
+              h.p
+                .key('error')
+                .attr('role', 'alert')
+                .class(css(web.errorText))
+                .children(model.error),
             h.div.class(css(web.inputRow)).children(
               h.label
                 .attr('for', 'support-conversation-file')
@@ -296,9 +292,8 @@ const Control = Html.component(blockSupportConversationSpec).make({
                 )
                 .children(Icon(h, { icon: Send, size: 16 })),
             ),
-            model.resolved
-              ? h.p.class(css(web.resolvedHint)).children('Reopen the conversation to reply.')
-              : null,
+            model.resolved &&
+              h.p.class(css(web.resolvedHint)).children('Reopen the conversation to reply.'),
           ),
       );
   },

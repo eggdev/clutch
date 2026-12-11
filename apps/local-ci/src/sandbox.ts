@@ -14,16 +14,16 @@ export type JobRequest = {
   job: string;
   limits: Limits;
   cpuset: string;
-  overrides: Record<string, string>;
+  overrides: globalThis.Record<string, string>;
   image: string;
   cacheMode?: CacheMode;
   dockerNetwork?: string;
   nxCache?: { url: string; token: string };
   /** The value of `github.token` inside the job. */
   token: string;
-  secrets: Record<string, string>;
+  secrets: globalThis.Record<string, string>;
   environment?: string;
-  vars: Record<string, string>;
+  vars: globalThis.Record<string, string>;
   logFile: string;
   signal: AbortSignal;
   onStart: () => Promise<unknown>;
@@ -33,10 +33,10 @@ const label = 'local-ci=1';
 const home = runnerHome;
 let counter = 0;
 
-type Ready = { plan: Plan; secrets: Record<string, string> };
+type Ready = { plan: Plan; secrets: globalThis.Record<string, string> };
 
 /** Runs one command with no shell. The arguments can hold untrusted text. */
-async function sh(cmd: string[], stdin?: string, env?: Record<string, string>) {
+async function sh(cmd: string[], stdin?: string, env?: globalThis.Record<string, string>) {
   const run = Bun.spawn(cmd, {
     stdin: stdin === undefined ? 'ignore' : new Blob([stdin]),
     stdout: 'pipe',
@@ -145,7 +145,7 @@ function fetchAction({ name, repo, ref }: Action, other?: string) {
 /** The workflow files of a checkout. A symbolic link is skipped, so no file outside it is read. */
 function workflowsOf(source: string) {
   const dir = path.join(source, '.github/workflows');
-  const files: Record<string, string> = {};
+  const files: globalThis.Record<string, string> = {};
   const parts = [path.dirname(dir), dir].map((part) => lstatSync(part, { throwIfNoEntry: false }));
   const real = parts.every((part) => part?.isDirectory());
   for (const name of real ? readdirSync(dir) : []) {

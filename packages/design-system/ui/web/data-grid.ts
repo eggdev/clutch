@@ -113,16 +113,15 @@ const Control = Html.component(dataGridSpec).make({
                 ),
                 h.tbody.children(
                   ...(loading
-                    ? Array.from({ length: model.size }, (_, index) =>
+                    ? globalThis.Array.from({ length: model.size }, (_, index) =>
                         h.tr.key(`${id}-skeleton-${index}`).children(
                           h.td
                             .attr('colspan', String(columns.length))
                             .class(styles(dataGrid.cell))
                             .children(
                               Skeleton(h, { className: styles(dataGrid.skeleton) }),
-                              index === 0
-                                ? h.span.class(styles(a11y.hidden)).children(labels.loading)
-                                : null,
+                              index === 0 &&
+                                h.span.class(styles(a11y.hidden)).children(labels.loading),
                             ),
                         ),
                       )

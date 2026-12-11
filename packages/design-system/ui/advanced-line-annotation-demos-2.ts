@@ -10,7 +10,7 @@ function isoDay(year: number, monthIndex: number, day: number): string {
 }
 
 function revenueRows(length: number): ReadonlyArray<AnnotationPoint> {
-  return Array.from({ length }, (_, i) => ({
+  return globalThis.Array.from({ length }, (_, i) => ({
     date: isoDay(2025, 0, 1 + i),
     values: { revenue: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14) },
   }));
@@ -41,10 +41,13 @@ export const referenceAreaDemo: AdvancedLineAnnotationOptions = {
   ],
 };
 
-const tooltipData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 24 }, (_, i) => ({
-  date: isoDay(2025, 0, 1 + i),
-  values: { value: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14) },
-}));
+const tooltipData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from(
+  { length: 24 },
+  (_, i) => ({
+    date: isoDay(2025, 0, 1 + i),
+    values: { value: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14) },
+  }),
+);
 
 export const tooltipEntranceDemos: readonly [
   AdvancedLineAnnotationOptions,
@@ -73,7 +76,7 @@ export const tooltipEntranceDemos: readonly [
 ];
 
 function trendRows(slope: number, phase: number, base: number): ReadonlyArray<AnnotationPoint> {
-  return Array.from({ length: 30 }, (_, i) => ({
+  return globalThis.Array.from({ length: 30 }, (_, i) => ({
     date: isoDay(2025, 0, 1 + i),
     values: {
       value: Math.round(base + i * slope + Math.sin(i * 0.8 + phase) * 90 + Math.cos(i * 2.1) * 35),
@@ -176,10 +179,13 @@ export const patternSwatchItems: ReadonlyArray<PatternSwatchItem> = [
   { id: 'p-path', label: 'Path', kind: 'path', color: chartPalette.primary },
 ];
 
-const patternAreaData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 16 }, (_, i) => ({
-  date: isoDay(2025, 0, 1 + i),
-  values: { value: Math.round(500 + Math.sin(i * 0.7) * 160 + i * 12) },
-}));
+const patternAreaData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from(
+  { length: 16 },
+  (_, i) => ({
+    date: isoDay(2025, 0, 1 + i),
+    values: { value: Math.round(500 + Math.sin(i * 0.7) * 160 + i * 12) },
+  }),
+);
 
 export const patternAreaDemo: AdvancedLineAnnotationOptions = {
   title: 'Pattern filled area chart',

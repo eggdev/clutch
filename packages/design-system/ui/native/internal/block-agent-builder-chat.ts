@@ -61,7 +61,7 @@ const bubble = (h: H, m: Msg, i: number) => {
     .key(`msg-${i}`)
     .style(s.agentRow.view)
     .children(
-      m.tool === undefined ? null : toolChip(h, m.tool, true),
+      m.tool !== undefined && toolChip(h, m.tool, true),
       h.view
         .style(s.replyRow.view)
         .children(
@@ -72,7 +72,7 @@ const bubble = (h: H, m: Msg, i: number) => {
               h.text
                 .style({ ...s.reply.text, ...(empty && s.replyMuted.text) })
                 .children(empty ? 'Stopped before it answered.' : m.text),
-              m.stopped && !empty ? h.text.style(s.stoppedTag.text).children(' (stopped)') : null,
+              m.stopped && !empty && h.text.style(s.stoppedTag.text).children(' (stopped)'),
             ),
         ),
     );
@@ -84,21 +84,20 @@ const liveBubble = (h: H, live: Live) => {
     .key('live')
     .style(s.agentRow.view)
     .children(
-      live.tool === undefined ? null : toolChip(h, live.tool, live.phase !== 'tool'),
-      live.phase === 'stream'
-        ? h.view
-            .style(s.replyRow.view)
-            .children(
-              spark(h),
-              h.view
-                .style(s.reply.view)
-                .children(
-                  h.text
-                    .style(s.reply.text)
-                    .children(tokenize(live.text).slice(0, live.shown).join('')),
-                ),
-            )
-        : null,
+      live.tool !== undefined && toolChip(h, live.tool, live.phase !== 'tool'),
+      live.phase === 'stream' &&
+        h.view
+          .style(s.replyRow.view)
+          .children(
+            spark(h),
+            h.view
+              .style(s.reply.view)
+              .children(
+                h.text
+                  .style(s.reply.text)
+                  .children(tokenize(live.text).slice(0, live.shown).join('')),
+              ),
+          ),
     );
 };
 
@@ -141,7 +140,7 @@ export const chat = (h: H, model: BuilderModel) => {
               .style(s.thread.view)
               .children(
                 model.msgs.map((m, i) => bubble(h, m, i)),
-                live === null ? null : liveBubble(h, live),
+                live !== null && liveBubble(h, live),
               ),
           ),
       h.view.style(s.composer.view).children(

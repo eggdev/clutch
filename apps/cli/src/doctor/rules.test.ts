@@ -139,14 +139,14 @@ test('yaml does not count an empty value', async () => {
 /** The files of a factory fixture, under `prefix` in a repository. */
 async function factoryFixture(name: string, prefix: string) {
   const dir = path.join(import.meta.dir, '../factory/fixtures', name);
-  const files: Record<string, string> = {};
+  const files: globalThis.Record<string, string> = {};
   for (const file of new Bun.Glob('**/*').scanSync({ cwd: dir })) {
     files[path.posix.join(prefix, file)] = await Bun.file(path.join(dir, file)).text();
   }
   return files;
 }
 
-async function factory(files: Record<string, string>) {
+async function factory(files: globalThis.Record<string, string>) {
   await using repo = await gitRepo(files);
   const ctx = context(repo.root, await trackedFiles(repo.root));
   // Await here: the repository is removed when the function returns.

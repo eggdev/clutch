@@ -112,7 +112,7 @@ function poolWithRecords(random: Random, proven: Proven): Pool {
       throw new Error(`The object pool reported: ${line}`);
     },
   });
-  const tables: Record<string, RecordRow[]> = {};
+  const tables: globalThis.Record<string, RecordRow[]> = {};
   for (const declared of proven.contract.records) {
     tables[declared.name] = words
       .filter(() => random() < 0.7)
@@ -126,7 +126,7 @@ function poolWithRecords(random: Random, proven: Proven): Pool {
 function runWith(
   pool: Pool,
   command: CommandDeclaration,
-  input: Readonly<Record<string, unknown>>,
+  input: Readonly<globalThis.Record<string, unknown>>,
 ) {
   const call: CallOf<Fields> = input;
   return pool.run(command, call);
@@ -134,22 +134,27 @@ function runWith(
 
 const refusedAt = (pool: Pool, id: string) => pool.lastRejection()?.transactionId === id;
 
+const doesChecks: globalThis.Record<
+  'adds' | 'changes' | 'removes',
+  (effect: Effect) => { readonly broken: boolean; readonly acted: boolean }
+> = {
+  adds: (effect) => ({
+    broken: effect.changed.length + effect.removed.length > 0,
+    acted: effect.added.length > 0,
+  }),
+  changes: (effect) => ({
+    broken: effect.removed.length > 0,
+    acted: effect.changed.length > 0,
+  }),
+  removes: (effect) => ({
+    broken: effect.added.length > 0,
+    acted: effect.removed.length > 0,
+  }),
+};
+
 /** Whether one run broke the claim that `does` makes, and whether the run acted at all. */
 function doesHolds(does: 'adds' | 'changes' | 'removes', effect: Effect) {
-  switch (does) {
-    case 'adds': {
-      return {
-        broken: effect.changed.length + effect.removed.length > 0,
-        acted: effect.added.length > 0,
-      };
-    }
-    case 'changes': {
-      return { broken: effect.removed.length > 0, acted: effect.changed.length > 0 };
-    }
-    case 'removes': {
-      return { broken: effect.added.length > 0, acted: effect.removed.length > 0 };
-    }
-  }
+  return doesChecks[does](effect);
 }
 
 type Checker = {
@@ -202,7 +207,11 @@ function proveLimits(random: Random, proven: Proven, command: CommandDeclaration
  * Where one run is. The run sets the claim that it checks and the input of
  * that claim before each step, so an error that it throws names both.
  */
-type Progress = { claim: string; input: Readonly<Record<string, unknown>>; acted: boolean };
+type Progress = {
+  claim: string;
+  input: Readonly<globalThis.Record<string, unknown>>;
+  acted: boolean;
+};
 
 /**
  * One run of a valid input on a new pool. It checks `does`, and for an

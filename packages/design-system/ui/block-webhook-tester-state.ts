@@ -240,20 +240,20 @@ const blockWebhookTesterStateRaw = {
   update: ($: Update, message: typeof Message.Type) => state.update($, message),
 };
 
-const TAB_COPY_LABEL: Readonly<Record<string, string>> = {
+const TAB_COPY_LABEL: Readonly<globalThis.Record<string, string>> = {
   body: 'Copy body',
   headers: 'Copy headers',
   request: 'Copy request',
 };
 
-const SEND_LABELS: Readonly<Record<TesterPhase, string>> = {
+const SEND_LABELS: Readonly<globalThis.Record<TesterPhase, string>> = {
   idle: 'Send test event',
   signing: 'Signing',
   sending: 'Sending',
   done: 'Send test event',
 };
 
-const ACTIVE_STEP: Readonly<Record<TesterPhase, number>> = {
+const ACTIVE_STEP: Readonly<globalThis.Record<TesterPhase, number>> = {
   idle: -1,
   signing: 0,
   sending: 1,

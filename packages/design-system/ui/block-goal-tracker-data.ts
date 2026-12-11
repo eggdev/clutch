@@ -4,7 +4,7 @@ export type GoalStatus = 'on-track' | 'at-risk' | 'off-track';
 export type GoalTone = 'green' | 'amber' | 'orange';
 
 export const GOAL_STATUS: Readonly<
-  Record<GoalStatus, { readonly label: string; readonly tone: GoalTone }>
+  globalThis.Record<GoalStatus, { readonly label: string; readonly tone: GoalTone }>
 > = {
   'on-track': { label: 'On track', tone: 'green' },
   'at-risk': { label: 'At risk', tone: 'amber' },
@@ -13,7 +13,7 @@ export const GOAL_STATUS: Readonly<
 
 export const GOAL_STATUSES: ReadonlyArray<GoalStatus> = ['on-track', 'at-risk', 'off-track'];
 
-export const GOAL_TONE_HUE: Readonly<Record<GoalTone, Hue>> = {
+export const GOAL_TONE_HUE: Readonly<globalThis.Record<GoalTone, Hue>> = {
   green: 'emerald',
   amber: 'amber',
   orange: 'orange',
@@ -249,7 +249,7 @@ export const GOAL_QUARTERS: ReadonlyArray<GoalQuarter> = [
 export const ALL_GOAL_KRS = GOAL_QUARTERS.flatMap((q) => q.objectives.flatMap((o) => o.krs));
 export const ALL_GOAL_OBJECTIVES = GOAL_QUARTERS.flatMap((q) => q.objectives);
 
-const BAR_HUE: Readonly<Record<string, Hue>> = {
+const BAR_HUE: Readonly<globalThis.Record<string, Hue>> = {
   afternoon: 'violet',
   'k-rooms': 'violet',
   'k-waitlist': 'violet',

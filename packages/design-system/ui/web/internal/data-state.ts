@@ -20,15 +20,14 @@ export function dataError<M>(
     .class(stylex.props(dataState.error).className)
     .children(
       Alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
-      options.onRetry === undefined
-        ? null
-        : Button(h, {
-            label: options.retryLabel,
-            variant: 'secondary',
-            size: 'sm',
-            icon: RotateCw,
-            onPress: options.onRetry,
-          }),
+      options.onRetry !== undefined &&
+        Button(h, {
+          label: options.retryLabel,
+          variant: 'secondary',
+          size: 'sm',
+          icon: RotateCw,
+          onPress: options.onRetry,
+        }),
     );
 }
 
@@ -42,7 +41,7 @@ export function dataLoading<M>(
     .attr('data-slot', 'data-loading')
     .class(stylex.props(dataState.loading).className)
     .children(
-      Array.from({ length: options.rows }, (_, index) =>
+      globalThis.Array.from({ length: options.rows }, (_, index) =>
         Skeleton(h, { className: stylex.props(dataState.bar).className }).key(`row-${index}`),
       ),
     );

@@ -83,35 +83,34 @@ export function IxTooltipGroup<M, R = never>(
                 tipOptions.disabled === true,
               )
               .children(tipOptions.children),
-            open
-              ? parts
-                  .portal(
-                    Modal(h, {
-                      onRequestClose: () => {
-                        /* The owned portal part binds the hardware back handler. */
-                      },
-                      transparent: true,
-                      animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                      statusBarTranslucent: true,
-                    }),
-                    tipId,
-                  )
-                  .children(
-                    h.view.style({ flex: 1 }).children(
-                      parts.backdrop(h.view.style(styles.backdrop.view), tipId),
-                      h.view
-                        .prop('pointerEvents', 'box-none')
-                        .style(styles.modal.view)
-                        .children(
-                          h.view
-                            .prop('accessibilityViewIsModal', true)
-                            .prop('role', 'tooltip')
-                            .style(styles.bubble.view)
-                            .children(h.text.style(styles.label.text).children(tipOptions.label)),
-                        ),
-                    ),
-                  )
-              : null,
+            open &&
+              parts
+                .portal(
+                  Modal(h, {
+                    onRequestClose: () => {
+                      /* The owned portal part binds the hardware back handler. */
+                    },
+                    transparent: true,
+                    animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
+                    statusBarTranslucent: true,
+                  }),
+                  tipId,
+                )
+                .children(
+                  h.view.style({ flex: 1 }).children(
+                    parts.backdrop(h.view.style(styles.backdrop.view), tipId),
+                    h.view
+                      .prop('pointerEvents', 'box-none')
+                      .style(styles.modal.view)
+                      .children(
+                        h.view
+                          .prop('accessibilityViewIsModal', true)
+                          .prop('role', 'tooltip')
+                          .style(styles.bubble.view)
+                          .children(h.text.style(styles.label.text).children(tipOptions.label)),
+                      ),
+                  ),
+                ),
           );
       };
       return h.view.style(styles.group.view).children(options.children(tip));

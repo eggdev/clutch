@@ -185,7 +185,7 @@ export const chart = (h: H, v: View, model: InsightModel) => {
         .children(
           surface(h, width, height, day),
           ...markers(h, v, model, width, height),
-          day < 0 ? null : tooltip(h, day, width, height),
+          !(day < 0) && tooltip(h, day, width, height),
           h.view
             .key('touch')
             .style(fill)

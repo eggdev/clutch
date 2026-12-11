@@ -148,25 +148,25 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                       h.span
                         .class(stylex.props(ixPresenceAvatars.initials).className)
                         .children(presenceInitials(person.name)),
-                      person.src && !failed
-                        ? parts.image(
-                            h.img
-                              .key('img')
-                              .attrs({
-                                src: person.src,
-                                alt: '',
-                                width: String(size),
-                                height: String(size),
-                                decoding: 'async',
-                              })
-                              .class(
-                                stylex.props(ixPresenceAvatars.image, ixLiveWeb.avatarImage)
-                                  .className,
-                              )
-                              .style({ opacity: loaded ? '1' : '0' }),
-                            person.id,
-                          )
-                        : null,
+                      person.src &&
+                        !failed &&
+                        parts.image(
+                          h.img
+                            .key('img')
+                            .attrs({
+                              src: person.src,
+                              alt: '',
+                              width: String(size),
+                              height: String(size),
+                              decoding: 'async',
+                            })
+                            .class(
+                              stylex.props(ixPresenceAvatars.image, ixLiveWeb.avatarImage)
+                                .className,
+                            )
+                            .style({ opacity: loaded ? '1' : '0' }),
+                          person.id,
+                        ),
                     ),
                   );
               }),

@@ -23,7 +23,10 @@ const cardIds = <M>(h: Html.H<M>, props: CheckProps): CardIds => {
 };
 
 /** A card names its control by the title and describes it by the description. */
-const cardNames = (props: CheckProps, ids: CardIds): Record<string, string | undefined> =>
+const cardNames = (
+  props: CheckProps,
+  ids: CardIds,
+): globalThis.Record<string, string | undefined> =>
   props.card === true
     ? {
         'aria-labelledby': ids.title,
@@ -52,14 +55,11 @@ const checkCard = <M>(
           .id(ids.title)
           .class(stylex.props(choice.cardTitle, disabled && choice.disabledText).className)
           .children(props.label ?? ''),
-        props.description === undefined
-          ? null
-          : h.span
-              .id(ids.description)
-              .class(
-                stylex.props(choice.cardDescription, disabled && choice.disabledText).className,
-              )
-              .children(props.description),
+        props.description !== undefined &&
+          h.span
+            .id(ids.description)
+            .class(stylex.props(choice.cardDescription, disabled && choice.disabledText).className)
+            .children(props.description),
       ),
     );
 

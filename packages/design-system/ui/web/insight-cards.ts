@@ -24,7 +24,7 @@ type Msg = typeof InsightCardsMessage.Type;
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const toneText: Record<InsightTone, typeof s.toneAccent> = {
+const toneText: globalThis.Record<InsightTone, typeof s.toneAccent> = {
   info: s.toneInfo,
   warn: s.toneWarn,
   success: s.toneSuccess,
@@ -32,7 +32,7 @@ const toneText: Record<InsightTone, typeof s.toneAccent> = {
   accent: s.toneAccent,
 };
 
-const toneFill: Record<InsightTone, typeof s.fillAccent> = {
+const toneFill: globalThis.Record<InsightTone, typeof s.fillAccent> = {
   info: s.fillInfo,
   warn: s.fillWarn,
   success: s.fillSuccess,

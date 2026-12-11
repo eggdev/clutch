@@ -32,7 +32,7 @@ async function mergeBase(root: string, given?: string) {
 async function check(root: string, base: string | null, json: boolean) {
   const { ratchets } = await readRatchets(root);
   let code = 0;
-  const report: Record<string, unknown> = {};
+  const report: globalThis.Record<string, unknown> = {};
   for (const [name, ratchet] of Object.entries(ratchets)) {
     const result = await checkRatchet(root, ratchet, base);
     report[name] = result;

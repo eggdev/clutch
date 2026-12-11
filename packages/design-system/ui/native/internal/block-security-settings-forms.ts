@@ -138,31 +138,30 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
         .key('s2')
         .style({ gap: sp * 3.5 })
         .children(
-          model.method === 'app'
-            ? h.view
-                .style({
-                  alignSelf: 'flex-start',
-                  borderRadius: sp * 2.5,
-                  backgroundColor: '#ffffff',
-                  padding: sp * 2.5,
-                })
-                .children(
-                  svgSurface
-                    .style({ width: 144, height: 144 })
-                    .prop('minX', -2)
-                    .prop('minY', -2)
-                    .prop('vbWidth', QR_SIZE + 4)
-                    .prop('vbHeight', QR_SIZE + 4)
-                    .prop('bbWidth', 144)
-                    .prop('bbHeight', 144)
-                    .prop('accessible', true)
-                    .prop(
-                      'accessibilityLabel',
-                      'QR code for the setup key. Scan it with an authenticator app, or type the key beside it.',
-                    )
-                    .children(svgPath.prop('d', QR_PATH).prop('fill', '#000000')),
-                )
-            : null,
+          model.method === 'app' &&
+            h.view
+              .style({
+                alignSelf: 'flex-start',
+                borderRadius: sp * 2.5,
+                backgroundColor: '#ffffff',
+                padding: sp * 2.5,
+              })
+              .children(
+                svgSurface
+                  .style({ width: 144, height: 144 })
+                  .prop('minX', -2)
+                  .prop('minY', -2)
+                  .prop('vbWidth', QR_SIZE + 4)
+                  .prop('vbHeight', QR_SIZE + 4)
+                  .prop('bbWidth', 144)
+                  .prop('bbHeight', 144)
+                  .prop('accessible', true)
+                  .prop(
+                    'accessibilityLabel',
+                    'QR code for the setup key. Scan it with an authenticator app, or type the key beside it.',
+                  )
+                  .children(svgPath.prop('d', QR_PATH).prop('fill', '#000000')),
+              ),
           h.text
             .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fg })
             .children(
@@ -189,16 +188,15 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
               .on('submit', () => Message.ConfirmedCode()),
             Button(h, { label: 'Confirm', onPress: Message.ConfirmedCode() }),
           ),
-          model.codeError === null
-            ? null
-            : h.text
-                .prop('accessibilityLiveRegion', 'assertive')
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
-                  color: t.warningFg,
-                })
-                .children(model.codeError),
+          model.codeError !== null &&
+            h.text
+              .prop('accessibilityLiveRegion', 'assertive')
+              .style({
+                fontFamily: nativeMetrics.fontFamily,
+                fontSize: nativeMetrics.textCaption,
+                color: t.warningFg,
+              })
+              .children(model.codeError),
           h.view
             .style({ flexDirection: 'row' })
             .children(Button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() })),
@@ -332,16 +330,15 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
                 .children(`Strength: ${STRENGTH_LABELS[strength]}`),
             ),
       ),
-      model.passwordError === null
-        ? null
-        : h.text
-            .prop('accessibilityLiveRegion', 'assertive')
-            .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textCaption,
-              color: t.warningFg,
-            })
-            .children(model.passwordError),
+      model.passwordError !== null &&
+        h.text
+          .prop('accessibilityLiveRegion', 'assertive')
+          .style({
+            fontFamily: nativeMetrics.fontFamily,
+            fontSize: nativeMetrics.textCaption,
+            color: t.warningFg,
+          })
+          .children(model.passwordError),
       h.view
         .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
         .children(

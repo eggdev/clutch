@@ -187,30 +187,30 @@ export function IxLikeBurst<M>(h: ThemedH<M>, options: IxLikeBurstOptions<M>) {
                     .prop('stroke', heartColor)
                     .prop('strokeWidth', 1.7),
                 ),
-              parts.liked && parts.burst > 0
-                ? h.view
-                    .key(`burst-${parts.burst}`)
-                    .prop('pointerEvents', 'none')
-                    .style({
-                      position: 'absolute',
-                      top: 9,
-                      left: 9,
-                      width: 0,
-                      height: 0,
-                    })
-                    .children(
-                      LIKE_SPARKS.slice(0, 4).map((spark, index) =>
-                        h.view.key(`spark-${index}`).style({
-                          ...styles.sparkDot.view,
-                          width: spark.size,
-                          height: spark.size,
-                          left: Math.round(spark.x * 0.45),
-                          top: Math.round(spark.y * 0.45),
-                          opacity: 0.65,
-                        }),
-                      ),
-                    )
-                : null,
+              parts.liked &&
+                parts.burst > 0 &&
+                h.view
+                  .key(`burst-${parts.burst}`)
+                  .prop('pointerEvents', 'none')
+                  .style({
+                    position: 'absolute',
+                    top: 9,
+                    left: 9,
+                    width: 0,
+                    height: 0,
+                  })
+                  .children(
+                    LIKE_SPARKS.slice(0, 4).map((spark, index) =>
+                      h.view.key(`spark-${index}`).style({
+                        ...styles.sparkDot.view,
+                        width: spark.size,
+                        height: spark.size,
+                        left: Math.round(spark.x * 0.45),
+                        top: Math.round(spark.y * 0.45),
+                        opacity: 0.65,
+                      }),
+                    ),
+                  ),
             ),
             h.text.style(styles.label.text).children(parts.activeText),
             h.text

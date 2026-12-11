@@ -42,7 +42,7 @@ function arcNotches({
   const gapDen = totalNotches - 1 > 0 ? totalNotches - 1 : 1;
   const gapAngle = (totalAngle * (spacing / 100)) / gapDen;
 
-  return Array.from({ length: totalNotches }, (_, i) => {
+  return globalThis.Array.from({ length: totalNotches }, (_, i) => {
     const angle = startAngle + i * (notchAngle + gapAngle) + notchAngle / 2;
     const radians = (angle * Math.PI) / 180;
     const arcNotchWidth = notchAngle * 0.8;
@@ -103,7 +103,7 @@ function linearNotches({
   const gapDen = totalNotches - 1 > 0 ? totalNotches - 1 : 1;
   const gapWidth = (width * (spacing / 100)) / gapDen;
 
-  return Array.from({ length: totalNotches }, (_, i) => {
+  return globalThis.Array.from({ length: totalNotches }, (_, i) => {
     const xCenter = i * (slotWidth + gapWidth) + slotWidth / 2;
     const halfWidth = (slotWidth * widthFactor) / 2;
 

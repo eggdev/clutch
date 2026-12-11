@@ -70,15 +70,15 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                 .children(
                   `${fmtGoalValue(value)}${kr.unit} of ${fmtGoalValue(kr.target)}${kr.unit}`,
                 ),
-              current && !editing
-                ? Button(h, {
-                    variant: 'outline',
-                    size: 'sm',
-                    onPress: Message.OpenedCheckIn({ id: kr.id }),
-                  })
-                    .prop('accessibilityLabel', `Check in on ${kr.label}`)
-                    .children('Check in')
-                : undefined,
+              current &&
+                !editing &&
+                Button(h, {
+                  variant: 'outline',
+                  size: 'sm',
+                  onPress: Message.OpenedCheckIn({ id: kr.id }),
+                })
+                  .prop('accessibilityLabel', `Check in on ${kr.label}`)
+                  .children('Check in'),
             ),
           editing && model.draft !== null
             ? nativeGoalCheckInForm(h, theme, kr, model.draft, value)
@@ -92,9 +92,9 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                     goalBarHue(kr.id, obj.hue),
                   ),
                 ),
-          note !== undefined && !editing
-            ? h.text.style(mutedSmall).children(`Last check-in: ${note}`)
-            : undefined,
+          note !== undefined &&
+            !editing &&
+            h.text.style(mutedSmall).children(`Last check-in: ${note}`),
         );
     };
 
@@ -199,18 +199,17 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                   ),
                 ),
             ),
-          open
-            ? h.view
-                .key(`panel-${o.id}`)
-                .style({
-                  flexDirection: 'column',
-                  gap: sp * 3,
-                  paddingBottom: sp * 4,
-                  paddingLeft: sp * 12,
-                  paddingRight: sp * 5,
-                })
-                .children(o.krs.map((k) => krRow(k, o)))
-            : undefined,
+          open &&
+            h.view
+              .key(`panel-${o.id}`)
+              .style({
+                flexDirection: 'column',
+                gap: sp * 3,
+                paddingBottom: sp * 4,
+                paddingLeft: sp * 12,
+                paddingRight: sp * 5,
+              })
+              .children(o.krs.map((k) => krRow(k, o))),
         );
     };
 
@@ -267,18 +266,17 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                 .children(Icon(h, { icon: ChevronRight, size: 16 })),
             ),
           ),
-        quarter.note === null
-          ? undefined
-          : h.view
-              .style({
-                paddingHorizontal: sp * 5,
-                paddingVertical: sp * 2,
-                borderWidth: 0,
-                borderBottomWidth: 1,
-                borderStyle: 'solid',
-                borderColor: theme.line,
-              })
-              .children(h.text.style(mutedSmall).children(quarter.note)),
+        quarter.note !== null &&
+          h.view
+            .style({
+              paddingHorizontal: sp * 5,
+              paddingVertical: sp * 2,
+              borderWidth: 0,
+              borderBottomWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.line,
+            })
+            .children(h.text.style(mutedSmall).children(quarter.note)),
         ...quarter.objectives.map((o, i) => objective(o, i, quarter.objectives.length)),
         h.view
           .style({
@@ -301,9 +299,7 @@ const Control = Native.component({ ...blockGoalTrackerSpec, reads: nativeThemeRe
                   ? 'Next check-in Monday, Nov 16'
                   : `${quarter.objectives.length} objectives`,
               ),
-            current
-              ? Button(h, { onPress: Message.OpenedNextCheckIn() }).children('Check in')
-              : undefined,
+            current && Button(h, { onPress: Message.OpenedNextCheckIn() }).children('Check in'),
           ),
       );
   },

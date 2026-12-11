@@ -76,7 +76,7 @@ const faq = [
   },
 ] as const;
 
-const longSpec = Array.from(
+const longSpec = globalThis.Array.from(
   { length: 12 },
   (_, index) => `Line ${index + 1}: inspection note for unit ${200 + index}.`,
 ).join(' ');

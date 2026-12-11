@@ -40,38 +40,25 @@ const IxLoadMoreControl = Native.component(ixLoadMoreSpec).make({
   }),
 });
 
+const STATUS_ICONS: globalThis.Record<IxLoadMoreStatus, typeof ChevronDown> = {
+  idle: ChevronDown,
+  loading: LoaderCircle,
+  error: RotateCcw,
+  end: Check,
+};
+
 function statusColor(status: IxLoadMoreStatus, theme: ThemedH<unknown>['reads']['theme']): string {
-  switch (status) {
-    case 'idle': {
-      return theme.fg;
-    }
-    case 'loading': {
-      return theme.fgMuted;
-    }
-    case 'error': {
-      return theme.errorFg;
-    }
-    case 'end': {
-      return theme.fgMuted;
-    }
-  }
+  const colors: globalThis.Record<IxLoadMoreStatus, string> = {
+    idle: theme.fg,
+    loading: theme.fgMuted,
+    error: theme.errorFg,
+    end: theme.fgMuted,
+  };
+  return colors[status];
 }
 
 function statusIcon<M>(h: ThemedH<M>, status: IxLoadMoreStatus, color: string) {
-  switch (status) {
-    case 'idle': {
-      return Icon(h, { icon: ChevronDown, size: 14, color });
-    }
-    case 'loading': {
-      return Icon(h, { icon: LoaderCircle, size: 14, color });
-    }
-    case 'error': {
-      return Icon(h, { icon: RotateCcw, size: 14, color });
-    }
-    case 'end': {
-      return Icon(h, { icon: Check, size: 14, color });
-    }
-  }
+  return Icon(h, { icon: STATUS_ICONS[status], size: 14, color });
 }
 
 export function IxLoadMore<M>(h: ThemedH<M>, options: IxLoadMoreOptions<M>) {

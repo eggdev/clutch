@@ -146,9 +146,8 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
                             color: badgeColorFor(step.done, isActive),
                           }),
                         ),
-                      i < steps.length - 1
-                        ? h.view.style({ ...s.stepLine.view, ...(lineDone && s.stepLineDone.view) })
-                        : null,
+                      i < steps.length - 1 &&
+                        h.view.style({ ...s.stepLine.view, ...(lineDone && s.stepLineDone.view) }),
                     ),
                     h.text.style(s.stepLabel.text).children(step.label),
                     h.text.style(s.stepSub.text).children(step.sub),

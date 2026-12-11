@@ -107,14 +107,10 @@ export const tasksState = {
   }),
   update: ($: Update, m: typeof TasksMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'Beat': {
-        return $.evolve({ tasks: model.tasks.map(tick), beat: model.beat + 1 });
-      }
-      case 'Typed': {
-        return $.evolve({ draft: m.value });
-      }
-      case 'Start': {
+    return TasksMessage.match(m, {
+      Beat: () => $.evolve({ tasks: model.tasks.map(tick), beat: model.beat + 1 }),
+      Typed: ({ value }) => $.evolve({ draft: value }),
+      Start: () => {
         const title = model.draft.trim();
         if (title === '') {
           return model;
@@ -135,54 +131,40 @@ export const tasksState = {
           run: model.run + 1,
           note: `Started: ${created.title}.`,
         });
-      }
-      case 'Repo': {
-        return $.evolve({ repo: m.value });
-      }
-      case 'Branch': {
-        return $.evolve({ branch: m.value });
-      }
-      case 'Model': {
-        return $.evolve({ model: m.value });
-      }
-      case 'Filter': {
-        return $.evolve({ filter: m.value });
-      }
-      case 'Toggle': {
-        return $.evolve({
-          open: model.open.includes(m.id)
-            ? model.open.filter((x) => x !== m.id)
-            : [...model.open, m.id],
-        });
-      }
-      case 'Cancel': {
-        return $.evolve({
-          tasks: change(model, m.id, (t): Task =>
+      },
+      Repo: ({ value }) => $.evolve({ repo: value }),
+      Branch: ({ value }) => $.evolve({ branch: value }),
+      Model: ({ value }) => $.evolve({ model: value }),
+      Filter: ({ value }) => $.evolve({ filter: value }),
+      Toggle: ({ id }) =>
+        $.evolve({
+          open: model.open.includes(id) ? model.open.filter((x) => x !== id) : [...model.open, id],
+        }),
+      Cancel: ({ id }) =>
+        $.evolve({
+          tasks: change(model, id, (t): Task =>
             t.state === 'running' ? { ...t, state: 'canceled' } : t,
           ),
           note: 'Task cancelled.',
-        });
-      }
-      case 'OpenPr': {
-        return $.evolve({
-          tasks: change(model, m.id, (t): Task =>
+        }),
+      OpenPr: ({ id }) =>
+        $.evolve({
+          tasks: change(model, id, (t): Task =>
             t.state === 'ready' && t.op === ''
               ? { ...t, op: 'opening', left: OP_BEATS, pr: model.nextPr }
               : t,
           ),
           nextPr: model.nextPr + 1,
           run: model.run + 1,
-        });
-      }
-      case 'Merge': {
-        return $.evolve({
-          tasks: change(model, m.id, (t): Task =>
+        }),
+      Merge: ({ id }) =>
+        $.evolve({
+          tasks: change(model, id, (t): Task =>
             t.state === 'pr' && t.op === '' ? { ...t, op: 'merging', left: OP_BEATS } : t,
           ),
           run: model.run + 1,
-        });
-      }
-    }
+        }),
+    });
   },
   /** One beat at a time while a task runs or a pull request opens or merges. When the last one finishes or is cancelled, no further beat comes. */
   subscriptions: ({

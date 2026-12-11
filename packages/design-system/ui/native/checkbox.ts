@@ -42,14 +42,13 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
           ...(disabled && styles.disabled.view),
         })
         .children(
-          checked || mixed
-            ? Icon(h, {
-                size: 16,
-                strokeWidth: 24 / 7,
-                icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
-                color: checked ? colors.onAccent : colors.fg,
-              })
-            : null,
+          (checked || mixed) &&
+            Icon(h, {
+              size: 16,
+              strokeWidth: 24 / 7,
+              icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
+              color: checked ? colors.onAccent : colors.fg,
+            }),
         );
     if (props.card === true) {
       // The card is the press target: a tap anywhere on it toggles the box.
@@ -75,14 +74,13 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
             h.text
               .style({ ...cardStyles.cardTitle.text, ...(disabled && cardStyles.disabled.text) })
               .children(props.label ?? ''),
-            props.description === undefined
-              ? null
-              : h.text
-                  .style({
-                    ...cardStyles.cardDescription.text,
-                    ...(disabled && cardStyles.disabledText.text),
-                  })
-                  .children(props.description),
+            props.description !== undefined &&
+              h.text
+                .style({
+                  ...cardStyles.cardDescription.text,
+                  ...(disabled && cardStyles.disabledText.text),
+                })
+                .children(props.description),
           ),
         );
     }

@@ -102,35 +102,34 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
               ),
               Bar(h, { figures, slot, size: 'thick' }),
             ),
-          open
-            ? h.view
-                .key('body')
-                .prop('accessibilityLabel', `${team.name} ${labels.lines}`)
-                .style(own.lines.view)
-                .children(
-                  lines.map(({ line, figures: lf, text: lt }) =>
-                    h.view
-                      .key(line.name)
-                      .prop('accessible', true)
-                      .prop('accessibilityLabel', lt.summary)
-                      .style(own.line.view)
-                      .children(
-                        h.view
-                          .style(own.top.view)
-                          .children(
-                            h.view
-                              .style(own.lead.view)
-                              .children(
-                                h.text.style(own.name.text).children(line.name),
-                                SubLine(h, lt, labels.of),
-                              ),
-                            FigureBlock(h, lf, lt),
-                          ),
-                        Bar(h, { figures: lf, slot, size: 'thin' }),
-                      ),
-                  ),
-                )
-            : null,
+          open &&
+            h.view
+              .key('body')
+              .prop('accessibilityLabel', `${team.name} ${labels.lines}`)
+              .style(own.lines.view)
+              .children(
+                lines.map(({ line, figures: lf, text: lt }) =>
+                  h.view
+                    .key(line.name)
+                    .prop('accessible', true)
+                    .prop('accessibilityLabel', lt.summary)
+                    .style(own.line.view)
+                    .children(
+                      h.view
+                        .style(own.top.view)
+                        .children(
+                          h.view
+                            .style(own.lead.view)
+                            .children(
+                              h.text.style(own.name.text).children(line.name),
+                              SubLine(h, lt, labels.of),
+                            ),
+                          FigureBlock(h, lf, lt),
+                        ),
+                      Bar(h, { figures: lf, slot, size: 'thin' }),
+                    ),
+                ),
+              ),
         );
 
     return h.view

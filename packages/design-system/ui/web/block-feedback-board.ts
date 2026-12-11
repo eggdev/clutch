@@ -156,7 +156,9 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
           type: 'single',
           value: model.filter,
           onValueChange: (value) =>
-            value === '' || Array.isArray(value) ? undefined : Message.Filtered({ value }),
+            value === '' || globalThis.Array.isArray(value)
+              ? undefined
+              : Message.Filtered({ value }),
           attrs: { 'aria-label': 'Status' },
           view: (g) =>
             g
@@ -184,7 +186,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
         type: 'single',
         value: model.sort,
         onValueChange: (value) =>
-          value === '' || Array.isArray(value) ? undefined : Message.Sorted({ value }),
+          value === '' || globalThis.Array.isArray(value) ? undefined : Message.Sorted({ value }),
         attrs: { 'aria-label': 'Sort requests' },
         view: (g) =>
           g.root().children(FEEDBACK_SORTS.map((s) => g.item(s.value).children(s.label))),

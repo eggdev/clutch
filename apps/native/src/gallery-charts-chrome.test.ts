@@ -358,9 +358,9 @@ test('every chart chrome route draws Fabric-safe SVG: finite paths, brushes, cap
           const stroke = prop(shape, 'strokeLinecap');
           expect(stroke === undefined || stroke === 1).toBe(true);
           const dash = prop(shape, 'strokeDasharray');
-          expect(dash === undefined || (Array.isArray(dash) && dash.every(Number.isFinite))).toBe(
-            true,
-          );
+          expect(
+            dash === undefined || (globalThis.Array.isArray(dash) && dash.every(Number.isFinite)),
+          ).toBe(true);
           for (const opacity of ['fillOpacity', 'strokeOpacity'] as const) {
             const value = prop(shape, opacity);
             expect(value === undefined || Number.isFinite(value)).toBe(true);

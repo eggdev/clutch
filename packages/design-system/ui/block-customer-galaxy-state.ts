@@ -184,7 +184,7 @@ export function blockCustomerGalaxyView(props: Props, model: BlockCustomerGalaxy
   const flown = clusters.find((c) => c.key === model.cluster);
   const picked = model.account >= 0 ? (props.accounts[model.account] ?? null) : null;
   const many = clusters.length > 1;
-  const statusWord: Readonly<Record<AccountStatus, string>> = {
+  const statusWord: Readonly<globalThis.Record<AccountStatus, string>> = {
     healthy: labels.healthy,
     steady: labels.steady,
     risk: labels.risk,

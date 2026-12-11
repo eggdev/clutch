@@ -57,7 +57,7 @@ const statsOf = (list: ReadonlyArray<WorkTask>): MapStats => {
 /** `count` equal boxes across one row of the world, 12 apart. */
 const rowBoxes = (count: number, row: number) => {
   const w = (WORLD_W - 40 - 12 * (count - 1)) / Math.max(1, count);
-  return Array.from(
+  return globalThis.Array.from(
     { length: count },
     (_, i) => [20 + i * (w + 12), 20 + row * 300, w, 280] as const,
   );

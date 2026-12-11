@@ -44,7 +44,7 @@ type Options = {
 };
 
 /** Each field that the report leaves null, and why. */
-type Unavailable = Record<string, string>;
+type Unavailable = globalThis.Record<string, string>;
 
 const reason = (error: unknown) => (error instanceof Error ? error.message : String(error));
 

@@ -28,7 +28,7 @@ import { Check, Copy, Search } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const PRESENCE_DOT: Readonly<Record<Presence, string>> = {
+const PRESENCE_DOT: Readonly<globalThis.Record<Presence, string>> = {
   available: 'var(--status-online)',
   away: 'var(--status-away)',
   offline: 'var(--status-offline)',

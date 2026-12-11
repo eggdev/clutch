@@ -171,49 +171,47 @@ const offering = (h: H, r: Reason, model: CancelModel) => {
             .on('input', ({ value }: { readonly value: string }) => Message.EditedNote({ value })),
         )
       : h.text.style(st.offerBody.text).children(fill(offer.body, model.pauseMonths)),
-    offer.kind === 'pause'
-      ? h.view.style(st.pause.view).children(
-          ToggleGroup(h, {
-            key: 'cancel-flow-pause',
-            type: 'single',
-            variant: 'pill',
-            value: String(model.pauseMonths),
-            onValueChange: (next) =>
-              next === '' || Array.isArray(next)
-                ? undefined
-                : Message.PickedPause({ months: Number(next) }),
-            attrs: { 'aria-label': 'Pause length' },
-            view: (g) =>
-              g
-                .root()
-                .children(
-                  PAUSE_CHOICES.map((n) =>
-                    g.item(String(n), { label: monthsLabel(n) }).children(monthsLabel(n)),
-                  ),
+    offer.kind === 'pause' &&
+      h.view.style(st.pause.view).children(
+        ToggleGroup(h, {
+          key: 'cancel-flow-pause',
+          type: 'single',
+          variant: 'pill',
+          value: String(model.pauseMonths),
+          onValueChange: (next) =>
+            next === '' || globalThis.Array.isArray(next)
+              ? undefined
+              : Message.PickedPause({ months: Number(next) }),
+          attrs: { 'aria-label': 'Pause length' },
+          view: (g) =>
+            g
+              .root()
+              .children(
+                PAUSE_CHOICES.map((n) =>
+                  g.item(String(n), { label: monthsLabel(n) }).children(monthsLabel(n)),
                 ),
-          }),
-        )
-      : null,
-    offer.price === undefined
-      ? null
-      : h.text
-          .style(st.price.text)
-          .children(
-            `${offer.price.label} `,
-            h.text
-              .style({ ...st.price.text, ...st.priceValue.text })
-              .children(RollingNumber(h, { key: 'offer-price', text: offer.price.value })),
-            ` ${offer.price.suffix}`,
-          ),
-    offer.kind === 'export' && model.exported
-      ? h.view
-          .prop('accessibilityLiveRegion', 'polite')
-          .style(st.exported.view)
-          .children(
-            Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
-            h.text.style(st.offerBody.text).children(offer.done),
-          )
-      : null,
+              ),
+        }),
+      ),
+    offer.price !== undefined &&
+      h.text
+        .style(st.price.text)
+        .children(
+          `${offer.price.label} `,
+          h.text
+            .style({ ...st.price.text, ...st.priceValue.text })
+            .children(RollingNumber(h, { key: 'offer-price', text: offer.price.value })),
+          ` ${offer.price.suffix}`,
+        ),
+    offer.kind === 'export' &&
+      model.exported &&
+      h.view
+        .prop('accessibilityLiveRegion', 'polite')
+        .style(st.exported.view)
+        .children(
+          Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
+          h.text.style(st.offerBody.text).children(offer.done),
+        ),
   );
 };
 

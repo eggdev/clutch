@@ -144,8 +144,9 @@ export function IxFilterGrid<M, T, R = never>(
                             })
                             .children(options.renderItem(item)),
                         ),
-                        ...Array.from({ length: Math.max(0, columns - chunk.length) }, (_, pad) =>
-                          h.view.key(`pad-${rowIndex}-${pad}`).style({ flex: 1 }),
+                        ...globalThis.Array.from(
+                          { length: Math.max(0, columns - chunk.length) },
+                          (_, pad) => h.view.key(`pad-${rowIndex}-${pad}`).style({ flex: 1 }),
                         ),
                       ),
                   ),

@@ -6,7 +6,7 @@ export type DiffTableChange = 'added' | 'removed' | 'unchanged';
 export type DiffTableRow = {
   readonly id: string;
   /** The row's text by column id. */
-  readonly cells: Readonly<Record<string, string>>;
+  readonly cells: Readonly<globalThis.Record<string, string>>;
   readonly change: DiffTableChange;
 };
 

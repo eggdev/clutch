@@ -78,25 +78,24 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
               })
               .children(r.detail),
           ),
-          r.urgent
-            ? h.view
-                .style({
-                  borderRadius: nativeMetrics.radiusPill,
-                  paddingHorizontal: sp * 2,
-                  paddingVertical: sp * 0.5,
-                  backgroundColor: nativeColor(URGENT_CHIP.bg),
-                })
-                .children(
-                  h.text
-                    .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: sp * 3,
-                      fontWeight: '500',
-                      color: nativeColor(URGENT_CHIP.fg),
-                    })
-                    .children('Urgent'),
-                )
-            : null,
+          r.urgent &&
+            h.view
+              .style({
+                borderRadius: nativeMetrics.radiusPill,
+                paddingHorizontal: sp * 2,
+                paddingVertical: sp * 0.5,
+                backgroundColor: nativeColor(URGENT_CHIP.bg),
+              })
+              .children(
+                h.text
+                  .style({
+                    fontFamily: nativeMetrics.fontFamily,
+                    fontSize: sp * 3,
+                    fontWeight: '500',
+                    color: nativeColor(URGENT_CHIP.fg),
+                  })
+                  .children('Urgent'),
+              ),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -165,39 +164,37 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
                   .style(chrome.subtitle.text)
                   .children(`${requestCountText(rows.length)} for an earlier slot`),
               ),
-            notice === null
-              ? null
-              : h.view
-                  .key('notice')
-                  .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
-                  .children(
-                    h.text
+            notice !== null &&
+              h.view
+                .key('notice')
+                .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
+                .children(
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      color: theme.fgMuted,
+                    })
+                    .children(noticeText),
+                  notice.kind !== 'offered' &&
+                    Pressable(h, {
+                      onPress: Message.Undone(),
+                      props: { pressedStyle: { opacity: 0.85 } },
+                    })
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', 'Undo')
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: sp * 3.5,
-                        color: theme.fgMuted,
+                        ...chrome.button.view,
+                        ...chrome.h8.view,
+                        ...chrome.outline.view,
                       })
-                      .children(noticeText),
-                    notice.kind === 'offered'
-                      ? null
-                      : Pressable(h, {
-                          onPress: Message.Undone(),
-                          props: { pressedStyle: { opacity: 0.85 } },
-                        })
-                          .prop('accessible', true)
-                          .prop('accessibilityRole', 'button')
-                          .prop('accessibilityLabel', 'Undo')
-                          .style({
-                            ...chrome.button.view,
-                            ...chrome.h8.view,
-                            ...chrome.outline.view,
-                          })
-                          .children(
-                            h.text
-                              .style({ ...chrome.button.text, ...chrome.outline.text })
-                              .children('Undo'),
-                          ),
-                  ),
+                      .children(
+                        h.text
+                          .style({ ...chrome.button.text, ...chrome.outline.text })
+                          .children('Undo'),
+                      ),
+                ),
           ),
         h.view
           .style({
@@ -253,60 +250,59 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
               .prop('accessibilityLabel', 'Requests')
               .style({ padding: sp * 2, gap: sp * 0.5 })
               .children(rows.map(row)),
-        count === 0
-          ? null
-          : h.view
-              .key('bar')
-              .prop('accessible', true)
-              .prop('accessibilityLabel', 'Selected requests')
-              .style({
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: sp * 1,
-                margin: sp * 3,
-                padding: sp * 1.5,
-                paddingLeft: sp * 4,
-                borderRadius: nativeMetrics.radiusPill,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: theme.line,
-                backgroundColor: theme.surfaceRaised,
+        count !== 0 &&
+          h.view
+            .key('bar')
+            .prop('accessible', true)
+            .prop('accessibilityLabel', 'Selected requests')
+            .style({
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: sp * 1,
+              margin: sp * 3,
+              padding: sp * 1.5,
+              paddingLeft: sp * 4,
+              borderRadius: nativeMetrics.radiusPill,
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.line,
+              backgroundColor: theme.surfaceRaised,
+            })
+            .children(
+              h.view
+                .style({ flexDirection: 'row', alignItems: 'center', marginRight: sp * 2 })
+                .children(
+                  RollingNumber(h, { key: 'selected-count', text: String(count) }),
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      fontWeight: '500',
+                      color: theme.fg,
+                    })
+                    .children(` ${count === 1 ? 'request' : 'requests'} selected`),
+                ),
+              action('Offer slot', Check, Message.Offered()),
+              action('Archive', Archive, Message.Archived()),
+              action('Delete', Trash2, Message.Deleted()),
+              Pressable(h, {
+                onPress: Message.Cleared(),
+                props: { pressedStyle: { opacity: 0.8 } },
               })
-              .children(
-                h.view
-                  .style({ flexDirection: 'row', alignItems: 'center', marginRight: sp * 2 })
-                  .children(
-                    RollingNumber(h, { key: 'selected-count', text: String(count) }),
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: sp * 3.5,
-                        fontWeight: '500',
-                        color: theme.fg,
-                      })
-                      .children(` ${count === 1 ? 'request' : 'requests'} selected`),
-                  ),
-                action('Offer slot', Check, Message.Offered()),
-                action('Archive', Archive, Message.Archived()),
-                action('Delete', Trash2, Message.Deleted()),
-                Pressable(h, {
-                  onPress: Message.Cleared(),
-                  props: { pressedStyle: { opacity: 0.8 } },
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Clear selection')
+                .style({
+                  width: sp * 8,
+                  height: sp * 8,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: nativeMetrics.radiusPill,
                 })
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Clear selection')
-                  .style({
-                    width: sp * 8,
-                    height: sp * 8,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: nativeMetrics.radiusPill,
-                  })
-                  .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
-              ),
+                .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+            ),
       );
   },
 });

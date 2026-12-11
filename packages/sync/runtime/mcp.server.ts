@@ -11,7 +11,7 @@ import { defineRoute } from '@repo/sync/service/routes';
 import type { Route } from '@repo/sync/service/routes';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
 import { SessionEnded } from '@repo/sync/types/session-ended';
-import { Effect, Option } from 'effect';
+import { Effect, Match, Option } from 'effect';
 import { HttpServerResponse } from 'effect/http';
 
 /** The protocol version that answers a client which names none. */
@@ -31,8 +31,8 @@ type Message = {
   readonly params: unknown;
 };
 
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is Readonly<globalThis.Record<string, unknown>> =>
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 const isRpcId = (value: unknown): value is RpcId =>
   value === null || typeof value === 'string' || typeof value === 'number';
@@ -120,7 +120,7 @@ function callTool<R>(
   tools: AgentTools<R>,
   id: RpcId,
   params: unknown,
-  headers: Readonly<Record<string, string | undefined>>,
+  headers: Readonly<globalThis.Record<string, string | undefined>>,
 ) {
   return Effect.gen(function* () {
     const call = callOf(params);
@@ -192,29 +192,25 @@ export function mcpRoute<R>(
       if (id === undefined) {
         return HttpServerResponse.empty({ status: 202 });
       }
-      switch (message.method) {
-        case 'initialize': {
-          return answer(id, initializeResult(message.params));
-        }
-        case 'ping': {
-          return answer(id, {});
-        }
-        case 'tools/list': {
+      return yield* Match.value(message.method).pipe(
+        Match.when('initialize', () =>
+          Effect.succeed(answer(id, initializeResult(message.params))),
+        ),
+        Match.when('ping', () => Effect.succeed(answer(id, {}))),
+        Match.when('tools/list', () => {
           const listed = tools.list.map((tool) => ({
             name: tool.name,
             description: tool.description,
             inputSchema: tool.inputSchema,
             annotations: tool.annotations,
           }));
-          return answer(id, { tools: listed });
-        }
-        case 'tools/call': {
-          return yield* callTool(tools, id, message.params, request.headers);
-        }
-        default: {
-          return failure(id, -32_601, `The method ${message.method} is not supported.`);
-        }
-      }
+          return Effect.succeed(answer(id, { tools: listed }));
+        }),
+        Match.when('tools/call', () => callTool(tools, id, message.params, request.headers)),
+        Match.orElse((method) =>
+          Effect.succeed(failure(id, -32_601, `The method ${method} is not supported.`)),
+        ),
+      );
     }),
   );
 }

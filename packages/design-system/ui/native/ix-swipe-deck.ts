@@ -189,24 +189,24 @@ export function IxSwipeDeck<M, T>(
                 entry.active,
               ).children(
                 options.children(item),
-                entry.active && scene.intentDir < 0
-                  ? h.view
-                      .style({
-                        ...styles.badge.view,
-                        ...styles.badgeLeft.view,
-                        opacity: Math.min(1, scene.progress * 1.4),
-                      })
-                      .children(h.text.style(styles.badgeTextLeft.text).children(leftLabel))
-                  : null,
-                entry.active && scene.intentDir > 0
-                  ? h.view
-                      .style({
-                        ...styles.badge.view,
-                        ...styles.badgeRight.view,
-                        opacity: Math.min(1, scene.progress * 1.4),
-                      })
-                      .children(h.text.style(styles.badgeTextRight.text).children(rightLabel))
-                  : null,
+                entry.active &&
+                  scene.intentDir < 0 &&
+                  h.view
+                    .style({
+                      ...styles.badge.view,
+                      ...styles.badgeLeft.view,
+                      opacity: Math.min(1, scene.progress * 1.4),
+                    })
+                    .children(h.text.style(styles.badgeTextLeft.text).children(leftLabel)),
+                entry.active &&
+                  scene.intentDir > 0 &&
+                  h.view
+                    .style({
+                      ...styles.badge.view,
+                      ...styles.badgeRight.view,
+                      opacity: Math.min(1, scene.progress * 1.4),
+                    })
+                    .children(h.text.style(styles.badgeTextRight.text).children(rightLabel)),
               );
             }),
           ),

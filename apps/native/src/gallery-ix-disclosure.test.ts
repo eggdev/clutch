@@ -59,7 +59,9 @@ const AccordionGallery = wrapTheme('NativeGalleryIxAccordionRoot', AccordionInne
 const BannerGallery = wrapTheme('NativeGalleryIxBannerRoot', BannerInner);
 const ShowMoreGallery = wrapTheme('NativeGalleryIxShowMoreRoot', ShowMoreInner);
 
-const readExpanded = (node: { readonly props?: Record<string, unknown> | undefined }) => {
+const readExpanded = (node: {
+  readonly props?: globalThis.Record<string, unknown> | undefined;
+}) => {
   const state = node.props?.['accessibilityState'];
   return typeof state === 'object' && state !== null && 'expanded' in state
     ? state.expanded

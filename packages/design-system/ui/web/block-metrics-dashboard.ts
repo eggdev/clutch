@@ -102,9 +102,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                   )
                   .on('click', Message.PickedMetric({ id: m.id }))
                   .children(
-                    on
-                      ? h.span.key('mark').attr('aria-hidden', 'true').class(css(web.tileMark))
-                      : undefined,
+                    on && h.span.key('mark').attr('aria-hidden', 'true').class(css(web.tileMark)),
                     h.span
                       .key('text')
                       .class(css(web.tileText))
@@ -115,7 +113,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                             key: `${m.id}-value`,
                             text: v.totalOf(m, win.total),
                           }),
-                          m.unit === '' ? undefined : h.span.children(m.unit),
+                          m.unit !== '' && h.span.children(m.unit),
                         ),
                         deltaBadge(v, win, m.good),
                       ),

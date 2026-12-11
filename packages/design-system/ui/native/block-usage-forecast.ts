@@ -276,29 +276,28 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 ),
             ),
           ),
-          activeRow === undefined
-            ? undefined
-            : h.view
-                .style({
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: theme.line,
-                  backgroundColor: theme.bg,
-                  padding: 12,
-                  gap: 4,
-                })
-                .children(
-                  h.text
-                    .style(subText)
-                    .children(
-                      `${t.longDay(activeRow.date)}${activeRow.forecast ? `, ${t.labels.forecastDay}` : ''}`,
-                    ),
-                  h.text
-                    .style(valueText)
-                    .children(
-                      `${activeRow.forecast ? t.labels.forecast : t.labels.usedSoFar}: ${t.int(activeRow.y)} ${usage.unit} (${t.pct(budget === 0 ? 0 : (activeRow.y / budget) * 100)} ${t.labels.ofBudget})`,
-                    ),
-                ),
+          activeRow !== undefined &&
+            h.view
+              .style({
+                borderRadius: 10,
+                borderWidth: 1,
+                borderColor: theme.line,
+                backgroundColor: theme.bg,
+                padding: 12,
+                gap: 4,
+              })
+              .children(
+                h.text
+                  .style(subText)
+                  .children(
+                    `${t.longDay(activeRow.date)}${activeRow.forecast ? `, ${t.labels.forecastDay}` : ''}`,
+                  ),
+                h.text
+                  .style(valueText)
+                  .children(
+                    `${activeRow.forecast ? t.labels.forecast : t.labels.usedSoFar}: ${t.int(activeRow.y)} ${usage.unit} (${t.pct(budget === 0 ? 0 : (activeRow.y / budget) * 100)} ${t.labels.ofBudget})`,
+                  ),
+              ),
         ),
       );
     };

@@ -45,7 +45,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
     const p = h.props;
     const v = blockCustomerGalaxyView(p, model);
     const { labels: words, flown, ranked, top, status, fmtMoney, fmtCount } = v;
-    const statusFill: Readonly<Record<AccountStatus, string>> = {
+    const statusFill: Readonly<globalThis.Record<AccountStatus, string>> = {
       healthy: theme.successFg,
       steady: theme.data1Fill,
       risk: theme.warningFg,
@@ -175,14 +175,13 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
                     .prop('fill', layer.color)
                     .prop('fillOpacity', layer.opacity),
                 ),
-                scene.focusRing === null
-                  ? null
-                  : chartPath
-                      .key('focus-ring')
-                      .prop('d', ringPath(scene.focusRing.x, scene.focusRing.y, scene.focusRing.r))
-                      .prop('fill', 'none')
-                      .prop('stroke', theme.fg)
-                      .prop('strokeWidth', 2),
+                scene.focusRing !== null &&
+                  chartPath
+                    .key('focus-ring')
+                    .prop('d', ringPath(scene.focusRing.x, scene.focusRing.y, scene.focusRing.r))
+                    .prop('fill', 'none')
+                    .prop('stroke', theme.fg)
+                    .prop('strokeWidth', 2),
                 ...scene.labels.map((lbl) =>
                   chartText(lbl.x, lbl.y, lbl.text, theme.fg, 'middle', 11, '500'),
                 ),
@@ -318,37 +317,36 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
             );
           }),
         ),
-        flown === undefined
-          ? null
-          : h.view.style({ paddingHorizontal: 20, paddingTop: 8, gap: 6 }).children(
-              h.text.style(muted12).children(fill(words.largestIn, { name: flown.label })),
-              ...flown.members.slice(0, 3).map((id) => {
-                const a = p.accounts[id];
-                if (a === undefined) {
-                  return null;
-                }
-                return Pressable(h, {
-                  onPress: Message.Pick({ account: id }),
-                  element: h.view
-                    .key(`big-${id}`)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', `${a.name}, ${fmtMoney(a.revenue)}`)
-                    .style({
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      paddingVertical: 4,
-                    }),
-                }).children(
-                  h.text
-                    .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fg })
-                    .children(a.name),
-                  h.text
-                    .style({ ...muted12, fontVariant: ['tabular-nums'] })
-                    .children(fmtMoney(a.revenue)),
-                );
-              }),
-            ),
+        flown !== undefined &&
+          h.view.style({ paddingHorizontal: 20, paddingTop: 8, gap: 6 }).children(
+            h.text.style(muted12).children(fill(words.largestIn, { name: flown.label })),
+            ...flown.members.slice(0, 3).map((id) => {
+              const a = p.accounts[id];
+              if (a === undefined) {
+                return null;
+              }
+              return Pressable(h, {
+                onPress: Message.Pick({ account: id }),
+                element: h.view
+                  .key(`big-${id}`)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', `${a.name}, ${fmtMoney(a.revenue)}`)
+                  .style({
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    paddingVertical: 4,
+                  }),
+              }).children(
+                h.text
+                  .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fg })
+                  .children(a.name),
+                h.text
+                  .style({ ...muted12, fontVariant: ['tabular-nums'] })
+                  .children(fmtMoney(a.revenue)),
+              );
+            }),
+          ),
         h.text
           .prop('role', 'status')
           .style({ ...muted12, paddingHorizontal: 20, paddingVertical: 14, fontSize: 13 })

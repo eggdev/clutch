@@ -18,19 +18,19 @@ export type GanttZoom = typeof GanttZoom.Type;
 export const GANTT_ZOOMS: ReadonlyArray<GanttZoom> = ['day', 'week', 'month'];
 
 /** Rem per day at each zoom. */
-export const GANTT_REM_PER_DAY: Readonly<Record<GanttZoom, number>> = {
+export const GANTT_REM_PER_DAY: Readonly<globalThis.Record<GanttZoom, number>> = {
   day: 2.25,
   week: 0.9,
   month: 0.4,
 };
 
-export const GANTT_PX_PER_DAY: Readonly<Record<GanttZoom, number>> = {
+export const GANTT_PX_PER_DAY: Readonly<globalThis.Record<GanttZoom, number>> = {
   day: 36,
   week: 14.4,
   month: 6.4,
 };
 
-export const GANTT_ZOOM_LABEL: Readonly<Record<GanttZoom, string>> = {
+export const GANTT_ZOOM_LABEL: Readonly<globalThis.Record<GanttZoom, string>> = {
   day: 'Day',
   week: 'Week',
   month: 'Month',
@@ -58,7 +58,7 @@ export type GanttPerson = {
   readonly hue: Hue;
 };
 
-export const GANTT_PEOPLE: Readonly<Record<string, GanttPerson>> = {
+export const GANTT_PEOPLE: Readonly<globalThis.Record<string, GanttPerson>> = {
   ines: { id: 'ines', name: 'Ines Varga', initials: 'IV', hue: 'sky' },
   tomas: { id: 'tomas', name: 'Tomas Reyes', initials: 'TR', hue: 'green' },
   noor: { id: 'noor', name: 'Noor Haddad', initials: 'NH', hue: 'orange' },

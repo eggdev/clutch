@@ -123,19 +123,18 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
                 ),
             ]),
           ),
-        props.showReplay
-          ? h.div
-              .key('footer')
-              .class(stylex.props(ixTextReveal.footer).className)
-              .children(
-                Button(h, {
-                  variant: 'outline',
-                  size: 'sm',
-                  label: props.replayLabel,
-                  onPress: ixTextRevealMessage.Replayed(),
-                }),
-              )
-          : null,
+        props.showReplay &&
+          h.div
+            .key('footer')
+            .class(stylex.props(ixTextReveal.footer).className)
+            .children(
+              Button(h, {
+                variant: 'outline',
+                size: 'sm',
+                label: props.replayLabel,
+                onPress: ixTextRevealMessage.Replayed(),
+              }),
+            ),
       );
   },
 });

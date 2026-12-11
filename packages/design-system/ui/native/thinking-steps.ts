@@ -66,12 +66,11 @@ export function ThinkingStep<M, R = never>(
   return withClass.children(
     h.view.style(s.rail.view).children(
       dot(h, status),
-      connector
-        ? h.view.style({
-            ...s.connector.view,
-            ...(status === 'complete' && s.connectorDone.view),
-          })
-        : null,
+      connector &&
+        h.view.style({
+          ...s.connector.view,
+          ...(status === 'complete' && s.connectorDone.view),
+        }),
     ),
     h.view
       .style(s.body.view)
@@ -79,9 +78,8 @@ export function ThinkingStep<M, R = never>(
         h.text
           .style({ ...s.title.text, ...(status === 'pending' && s.titlePending.text) })
           .children(options.title),
-        description === undefined || !showsDescription(status, description)
-          ? null
-          : descriptionView(h, description),
+        !(description === undefined || !showsDescription(status, description)) &&
+          descriptionView(h, description),
       ),
   );
 }

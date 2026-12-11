@@ -19,4 +19,4 @@ export const sidebarNavIcons = {
   chevrons: [path('M7 15l5 5 5-5M7 9l5-5 5 5')],
   search: [['circle', { cx: 11, cy: 11, r: 7 }], path('M21 21l-4.3-4.3')],
   plus: [path('M12 5v14M5 12h14')],
-} as const satisfies Record<string, ReadonlyArray<IconShape>>;
+} as const satisfies globalThis.Record<string, ReadonlyArray<IconShape>>;

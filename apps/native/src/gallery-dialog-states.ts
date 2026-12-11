@@ -28,9 +28,8 @@ export const DialogStates = Native.component({ ...dialogSampleSpec, reads: nativ
             label: copy.renameTrigger,
             onPress: Message.Opened({ dialog: 'rename' }),
           }).key('rename'),
-          model.note === ''
-            ? false
-            : Text(h).key('note').prop('accessibilityLiveRegion', 'polite').children(model.note),
+          model.note !== '' &&
+            Text(h).key('note').prop('accessibilityLiveRegion', 'polite').children(model.note),
           Dialog(h, {
             key: 'delete-draft',
             open: model.open === 'delete',

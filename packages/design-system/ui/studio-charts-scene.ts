@@ -244,7 +244,7 @@ export function donutScene(input: { readonly range: DonutRange; readonly lit: nu
     const gap = span > 0.12 ? 0.014 : 0;
     const isLit = input.lit === index;
     const dim = input.lit >= 0 && !isLit;
-    const rings = Array.from({ length: 6 }, (_, k) => {
+    const rings = globalThis.Array.from({ length: 6 }, (_, k) => {
       const radius = DONUT.inner + 1.4 + k * 2.4;
       const d = halves(a0 + gap, a1 - gap)
         .map(

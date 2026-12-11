@@ -127,9 +127,9 @@ export const orchestratorState = {
   }),
   update: ($: Update, m: typeof OrchestratorMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'Start': {
-        return isLive(model.phase)
+    return OrchestratorMessage.match(m, {
+      Start: () =>
+        isLive(model.phase)
           ? model
           : $.evolve({
               phase: 'planning',
@@ -140,10 +140,9 @@ export const orchestratorState = {
               works: FRESH,
               words: 0,
               note: 'The lead agent is writing the plan.',
-            });
-      }
-      case 'Stop': {
-        return isLive(model.phase)
+            }),
+      Stop: () =>
+        isLive(model.phase)
           ? $.evolve({
               phase: 'stopped',
               works: model.works.map((w): Work =>
@@ -151,22 +150,17 @@ export const orchestratorState = {
               ),
               note: 'Stopped. Finished workers keep their results.',
             })
-          : model;
-      }
-      case 'Limit': {
-        return isLive(model.phase) ? model : $.evolve({ limit: Math.min(4, Math.max(1, m.value)) });
-      }
-      case 'Toggle': {
-        return $.evolve({
-          open: model.open.includes(m.index)
-            ? model.open.filter((i) => i !== m.index)
-            : [...model.open, m.index],
-        });
-      }
-      case 'Beat': {
-        return beat($);
-      }
-    }
+          : model,
+      Limit: ({ value }) =>
+        isLive(model.phase) ? model : $.evolve({ limit: Math.min(4, Math.max(1, value)) }),
+      Toggle: ({ index }) =>
+        $.evolve({
+          open: model.open.includes(index)
+            ? model.open.filter((i) => i !== index)
+            : [...model.open, index],
+        }),
+      Beat: () => beat($),
+    });
   },
   /** One beat at a time while the lead plans, works or merges. Stop ends the run and the next beat never comes. */
   subscriptions: ({

@@ -147,42 +147,42 @@ export function renderResponsePane(
                     'vector-effect': 'non-scaling-stroke',
                   }),
                 ),
-              chartAt >= 0 && chartValue !== undefined
-                ? h.div
-                    .key('cursor')
-                    .attr('aria-hidden', 'true')
-                    .class(css(web.cursor))
-                    .style({ left: `${xOf(chartAt)}%` })
-                : undefined,
-              chartAt >= 0 && chartValue !== undefined
-                ? h.span
-                    .key('dot')
-                    .attr('aria-hidden', 'true')
-                    .class(css(web.dot))
-                    .style({
-                      left: `${xOf(chartAt)}%`,
-                      top: `${yOf(chartValue)}%`,
-                      backgroundColor: 'var(--data-1-ink)',
-                    })
-                : undefined,
-              chartAt >= 0 && chartValue !== undefined
-                ? h.div
-                    .key('tip')
-                    .attr('role', 'presentation')
-                    .class(css(web.tip))
-                    .style({
-                      width: '144px',
-                      left: `${xOf(chartAt)}%`,
-                      top: `${yOf(chartValue)}%`,
-                      transform: tipTransform(xOf(chartAt)),
-                    })
-                    .children(
-                      h.p.class(css(web.tipSmall)).children(d.pointTime(chartAt).long),
-                      h.p
-                        .class(css(web.tipMain, blockChromeWeb.tabular))
-                        .children(`${d.count(chartValue)} ms`),
-                    )
-                : undefined,
+              chartAt >= 0 &&
+                chartValue !== undefined &&
+                h.div
+                  .key('cursor')
+                  .attr('aria-hidden', 'true')
+                  .class(css(web.cursor))
+                  .style({ left: `${xOf(chartAt)}%` }),
+              chartAt >= 0 &&
+                chartValue !== undefined &&
+                h.span
+                  .key('dot')
+                  .attr('aria-hidden', 'true')
+                  .class(css(web.dot))
+                  .style({
+                    left: `${xOf(chartAt)}%`,
+                    top: `${yOf(chartValue)}%`,
+                    backgroundColor: 'var(--data-1-ink)',
+                  }),
+              chartAt >= 0 &&
+                chartValue !== undefined &&
+                h.div
+                  .key('tip')
+                  .attr('role', 'presentation')
+                  .class(css(web.tip))
+                  .style({
+                    width: '144px',
+                    left: `${xOf(chartAt)}%`,
+                    top: `${yOf(chartValue)}%`,
+                    transform: tipTransform(xOf(chartAt)),
+                  })
+                  .children(
+                    h.p.class(css(web.tipSmall)).children(d.pointTime(chartAt).long),
+                    h.p
+                      .class(css(web.tipMain, blockChromeWeb.tabular))
+                      .children(`${d.count(chartValue)} ms`),
+                  ),
             ),
           h.div
             .attr('aria-hidden', 'true')
@@ -306,26 +306,25 @@ export function renderIncidentsPane(
                 detailRow(d.labels.length, d.minutes(opened.minutes)),
                 detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
               ),
-            opened.service === selected
-              ? undefined
-              : h.button
-                  .attr('type', 'button')
-                  .class(
-                    css(
-                      blockChrome.button,
-                      blockChrome.h8,
-                      blockChrome.ghost,
-                      web.showChartBtn,
-                      blockChromeWeb.interactive,
-                      blockChromeWeb.hoverFill,
-                    ),
-                  )
-                  .on('click', Message.ShownInChart({ index: opened.service }))
-                  .children(
-                    fillIn(d.labels.showInChart, {
-                      service: d.serviceByIndex(opened.service).name,
-                    }),
+            opened.service !== selected &&
+              h.button
+                .attr('type', 'button')
+                .class(
+                  css(
+                    blockChrome.button,
+                    blockChrome.h8,
+                    blockChrome.ghost,
+                    web.showChartBtn,
+                    blockChromeWeb.interactive,
+                    blockChromeWeb.hoverFill,
                   ),
+                )
+                .on('click', Message.ShownInChart({ index: opened.service }))
+                .children(
+                  fillIn(d.labels.showInChart, {
+                    service: d.serviceByIndex(opened.service).name,
+                  }),
+                ),
           ),
     );
 }

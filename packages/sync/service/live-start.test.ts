@@ -36,7 +36,7 @@ const heldHead = (
         apply(target, thisArg, argArray: ReadonlyArray<unknown>) {
           const result = Reflect.apply(target, thisArg, argArray);
           const strings = argArray[0];
-          const sqlText = Array.isArray(strings) ? strings.join('').toLowerCase() : '';
+          const sqlText = globalThis.Array.isArray(strings) ? strings.join('').toLowerCase() : '';
           if (held || !sqlText.includes('max(')) {
             return result;
           }

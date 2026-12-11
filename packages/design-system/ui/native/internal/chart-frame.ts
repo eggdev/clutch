@@ -18,6 +18,7 @@ import { EmptyState } from '@repo/design-system/ui/native/empty-state';
 import { Icon } from '@repo/design-system/ui/native/icon';
 import { Skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import { TrendingDown, TrendingUp, TriangleAlert } from 'lucide';
 
@@ -53,9 +54,9 @@ function body<M, R>(
   plot: () => Exclude<View.Content<M, R>, View.Text>,
 ) {
   const t = h.reads.theme;
-  switch (frame.state) {
-    case 'loading': {
-      return plotBox(h, options.height)
+  return Match.value(frame.state).pipe(
+    Match.when('loading', () =>
+      plotBox(h, options.height)
         .prop('accessible', true)
         .prop('accessibilityLabel', frame.labels.loading)
         .prop('accessibilityState', { busy: true })
@@ -66,10 +67,10 @@ function body<M, R>(
               .key(String(i))
               .style({ flexGrow: 1, flexBasis: 0, height: `${part * 100}%` }),
           ),
-        );
-    }
-    case 'error': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('error', () =>
+      plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center', gap: 12 })
         .children(
           Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
@@ -79,10 +80,10 @@ function body<M, R>(
               variant: 'secondary',
               onPress: options.onRetry,
             }),
-        );
-    }
-    case 'empty': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('empty', () =>
+      plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center' })
         .children(
           EmptyState(h, {
@@ -95,10 +96,10 @@ function body<M, R>(
                 onPress: options.emptyAction.onPress,
               }),
           }),
-        );
-    }
-    default: {
-      return h.view.children(
+        ),
+    ),
+    Match.orElse(() =>
+      h.view.children(
         plot(),
         frame.legend.length > 0 &&
           h.view
@@ -125,9 +126,9 @@ function body<M, R>(
                   ),
               ),
             ),
-      );
-    }
-  }
+      ),
+    ),
+  );
 }
 
 /** The rows of the data table, as one sentence a screen reader reads. */
@@ -328,7 +329,7 @@ export function chartTooltip<M>(
 }
 
 /** The tooltip box, at the place `chartTooltip` picks. */
-export const tipBox = <M>(h: ThemedH<M>, style: Record<string, number>) =>
+export const tipBox = <M>(h: ThemedH<M>, style: globalThis.Record<string, number>) =>
   h.view.style({
     position: 'absolute',
     pointerEvents: 'none',

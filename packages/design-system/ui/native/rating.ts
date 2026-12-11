@@ -13,7 +13,7 @@ export function Rating<M>(h: ThemedH<M>, o: RatingOptions<M> = {}) {
     .prop('accessibilityLabel', 'Rating')
     .style(styles.rating.view)
     .children(
-      Array.from({ length: props.count }, (_, i) => {
+      globalThis.Array.from({ length: props.count }, (_, i) => {
         const value = i + 1;
         const filled = value <= props.value;
         return Pressable(h, {

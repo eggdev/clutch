@@ -178,38 +178,37 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
             onPress: Message.SentInvites(),
           }),
         ),
-        chipInfo.length > 0
-          ? h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
-              chipInfo.map((c, i) =>
-                h.view
-                  .key(`chip-${i}-${c.text}`)
-                  .style({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: sp * 1.5,
-                    borderRadius: nativeMetrics.radiusPill,
-                    borderWidth: 1,
-                    borderColor: c.reason === null ? theme.line : theme.danger,
-                    paddingVertical: sp,
-                    paddingHorizontal: sp * 2,
-                  })
-                  .children(
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: sp * 3.5,
-                        color: c.reason === null ? theme.fg : theme.errorFg,
-                      })
-                      .children(c.text),
-                    Pressable(h, { onPress: Message.RemovedChip({ index: i }) })
-                      .prop('accessible', true)
-                      .prop('accessibilityRole', 'button')
-                      .prop('accessibilityLabel', `Remove ${c.text}`)
-                      .children(Icon(h, { icon: X, size: 12, color: theme.fgMuted })),
-                  ),
-              ),
-            )
-          : null,
+        chipInfo.length > 0 &&
+          h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
+            chipInfo.map((c, i) =>
+              h.view
+                .key(`chip-${i}-${c.text}`)
+                .style({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: sp * 1.5,
+                  borderRadius: nativeMetrics.radiusPill,
+                  borderWidth: 1,
+                  borderColor: c.reason === null ? theme.line : theme.danger,
+                  paddingVertical: sp,
+                  paddingHorizontal: sp * 2,
+                })
+                .children(
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      color: c.reason === null ? theme.fg : theme.errorFg,
+                    })
+                    .children(c.text),
+                  Pressable(h, { onPress: Message.RemovedChip({ index: i }) })
+                    .prop('accessible', true)
+                    .prop('accessibilityRole', 'button')
+                    .prop('accessibilityLabel', `Remove ${c.text}`)
+                    .children(Icon(h, { icon: X, size: 12, color: theme.fgMuted })),
+                ),
+            ),
+          ),
         h.text
           .style({
             fontFamily: nativeMetrics.fontFamily,

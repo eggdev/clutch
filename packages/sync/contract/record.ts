@@ -4,10 +4,12 @@ import { groupsOf } from '@repo/sync/contract/groups';
 import type { Group, GroupRef, GroupScope } from '@repo/sync/contract/groups';
 
 /** One record in the object pool. Its fields are plain JSON, as the server sent them. */
-export type RecordRow = { readonly id: string } & Readonly<Record<string, unknown>>;
+export type RecordRow = { readonly id: string } & Readonly<globalThis.Record<string, unknown>>;
 
 /** The fields of a record. Each record has a string `id`. */
-export type RecordFields = { readonly id: 'string' } & Readonly<Record<string, RecordField>>;
+export type RecordFields = { readonly id: 'string' } & Readonly<
+  globalThis.Record<string, RecordField>
+>;
 
 /**
  * One kind of record, as the object pool and the server use it. Screens read

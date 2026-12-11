@@ -14,12 +14,12 @@ export type Ratchet = {
   pattern?: string;
   command?: string;
   files: string;
-  counts: Record<string, number>;
+  counts: globalThis.Record<string, number>;
 };
 
-export type Ratchets = { schemaVersion: 1; ratchets: Record<string, Ratchet> };
+export type Ratchets = { schemaVersion: 1; ratchets: globalThis.Record<string, Ratchet> };
 
-const isCounts = (value: unknown): value is Record<string, number> =>
+const isCounts = (value: unknown): value is globalThis.Record<string, number> =>
   typeof value === 'object' &&
   value !== null &&
   Object.values(value).every((count) => Number.isInteger(count) && (count as number) > 0);

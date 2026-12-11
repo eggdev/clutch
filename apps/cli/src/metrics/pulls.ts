@@ -50,7 +50,7 @@ export function stepOf(pull: PullShape): {
 
 /** The merges with no human action, counted by auto-merge step. */
 export function byStep(pulls: PullShape[]) {
-  const counts: Record<Step | 'unattributed', number> = {
+  const counts: globalThis.Record<Step | 'unattributed', number> = {
     bots: 0,
     low: 0,
     medium: 0,
@@ -72,7 +72,7 @@ export function byStep(pulls: PullShape[]) {
  */
 export function prSize(pulls: PullShape[], exclude: string[]) {
   const lines = pulls.map((pull) => changedLines(pull.numstat, exclude));
-  const labels: Record<ReturnType<typeof sizeLabel>['name'], number> = {
+  const labels: globalThis.Record<ReturnType<typeof sizeLabel>['name'], number> = {
     'size/S': 0,
     'size/M': 0,
     'size/L': 0,

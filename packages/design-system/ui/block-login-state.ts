@@ -5,7 +5,7 @@ import type {
   BlockLoginOptions,
   LoginPending,
 } from '@repo/design-system/ui/block-login-options';
-import { Schema } from 'effect';
+import { Array, Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
 /** The text fields of the three forms, as `Edited` names them. */
@@ -111,9 +111,9 @@ type Update = Component.Update<
 const definition = Component.define(blockLoginSpec);
 
 function without(
-  errors: Readonly<Record<string, string>>,
+  errors: Readonly<globalThis.Record<string, string>>,
   ...keys: ReadonlyArray<string>
-): Record<string, string> {
+): globalThis.Record<string, string> {
   const drop = new Set(keys);
   return Object.fromEntries(Object.entries(errors).filter(([k]) => !drop.has(k)));
 }
@@ -193,7 +193,7 @@ const update = definition.update({
   SubmittedPassword: ($) => {
     const labels = loginLabels($.props);
     const email = loginEmailProblem($.model.pwEmail, labels);
-    const errors: Record<string, string> = {};
+    const errors: globalThis.Record<string, string> = {};
     if (email !== null) {
       errors['pwEmail'] = email;
     }
@@ -201,7 +201,7 @@ const update = definition.update({
     if ($.model.pw === '') {
       errors['pw'] = labels.passwordRequired;
     }
-    if (Object.keys(errors).length > 0) {
+    if (Array.isReadonlyArrayNonEmpty(Object.keys(errors))) {
       return $.evolve({ errors: { ...$.model.errors, ...errors } });
     }
     return loginPending($.props, 'password')
@@ -226,7 +226,7 @@ const update = definition.update({
   },
   SubmittedSignup: ($) => {
     const labels = loginLabels($.props);
-    const errors: Record<string, string> = {};
+    const errors: globalThis.Record<string, string> = {};
     if ($.model.suName.trim() === '') {
       errors['suName'] = labels.nameRequired;
     }
@@ -240,7 +240,7 @@ const update = definition.update({
     if (!$.model.suAccept) {
       errors['suAccept'] = labels.acceptRequired;
     }
-    if (Object.keys(errors).length > 0) {
+    if (Array.isReadonlyArrayNonEmpty(Object.keys(errors))) {
       return $.evolve({ errors: { ...$.model.errors, ...errors } });
     }
     return loginPending($.props, 'signup')

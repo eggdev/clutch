@@ -23,13 +23,12 @@ export function Menu<M>(h: ThemedH<M>, options: MenuOptions<M>) {
           })
           .children(options.label),
       ),
-    options.open
-      ? optionSheet(h, {
-          onClose: options.onOpenChange(false),
-          role: 'menuitem',
-          items: options.items,
-          onSelect: options.onSelect,
-        })
-      : false,
+    options.open &&
+      optionSheet(h, {
+        onClose: options.onOpenChange(false),
+        role: 'menuitem',
+        items: options.items,
+        onSelect: options.onSelect,
+      }),
   );
 }

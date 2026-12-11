@@ -131,14 +131,15 @@ export function IxPresenceAvatars<M>(h: ThemedH<M>, options: IxPresenceAvatarsOp
                           fontSize: Math.round(size * 0.34),
                         })
                         .children(presenceInitials(person.name)),
-                      person.src && !failed
-                        ? parts
-                            .image(Image(h, { source: person.src, resizeMode: 'cover' }), person.id)
-                            .style({
-                              ...styles.image.view,
-                              opacity: loaded ? 1 : 0,
-                            })
-                        : null,
+                      person.src !== undefined &&
+                        person.src !== '' &&
+                        !failed &&
+                        parts
+                          .image(Image(h, { source: person.src, resizeMode: 'cover' }), person.id)
+                          .style({
+                            ...styles.image.view,
+                            opacity: loaded ? 1 : 0,
+                          }),
                     ),
                   );
               }),

@@ -34,7 +34,7 @@ async function readTracker(root: string) {
 }
 
 /** Replaces the value of each top-level `key:` line in the frontmatter of `text`. */
-function setFields(text: string, values: Record<string, string>) {
+function setFields(text: string, values: globalThis.Record<string, string>) {
   const block = frontmatter(text);
   if (!block) {
     throw new Error('The issue file has no frontmatter.');
@@ -63,7 +63,7 @@ async function setIssue(
   if (options.owner !== undefined && !ownerPattern.test(options.owner)) {
     throw new Error(`Owner must be agent, brendan or an agent name. Got ${options.owner}.`);
   }
-  const values: Record<string, string> = { status };
+  const values: globalThis.Record<string, string> = { status };
   if (options.pr !== undefined) {
     values['pr'] = `'${options.pr}'`;
   }

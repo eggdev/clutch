@@ -93,14 +93,13 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
         })
         .children(
           h.text.style({ ...smallMuted, width: 112 }).children(spec.label),
-          ready
-            ? h.text
-                .style({
-                  ...smallMuted,
-                  color: !edited && spec.confidence < EXTRACT_LOW ? '#fcd34d' : theme.fgMuted,
-                })
-                .children(edited ? 'Edited' : extractPct(spec.confidence))
-            : null,
+          ready &&
+            h.text
+              .style({
+                ...smallMuted,
+                color: !edited && spec.confidence < EXTRACT_LOW ? '#fcd34d' : theme.fgMuted,
+              })
+              .children(edited ? 'Edited' : extractPct(spec.confidence)),
           h.view.style({ flex: 1, minWidth: 0 }).children(
             Input(h, { size: 'sm', disabled: !ready })
               .prop('accessibilityLabel', spec.label)
@@ -109,20 +108,16 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
                 Message.Edited({ key, value }),
               ),
           ),
-          ready
-            ? Pressable(h, {
-                onPress: Message.Confirmed({ key }),
-                props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
-              })
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
-                .prop(
-                  'accessibilityLabel',
-                  on ? `Unconfirm ${spec.label}` : `Confirm ${spec.label}`,
-                )
-                .style({ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' })
-                .children(Icon(h, { icon: Check, size: 14, color: on ? '#86efac' : theme.fgMuted }))
-            : null,
+          ready &&
+            Pressable(h, {
+              onPress: Message.Confirmed({ key }),
+              props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
+            })
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'button')
+              .prop('accessibilityLabel', on ? `Unconfirm ${spec.label}` : `Confirm ${spec.label}`)
+              .style({ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' })
+              .children(Icon(h, { icon: Check, size: 14, color: on ? '#86efac' : theme.fgMuted })),
         );
     };
 

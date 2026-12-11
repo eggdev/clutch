@@ -17,7 +17,7 @@ export const pieChartNames = [
 ] as const;
 export type PieChartName = (typeof pieChartNames)[number];
 
-const titles: Record<PieChartName, string> = {
+const titles: globalThis.Record<PieChartName, string> = {
   'chart-pie': 'Pie Chart',
   'chart-pie-simple': 'Pie Chart',
   'chart-pie-donut-active': 'Pie Chart - Donut Active',
@@ -88,7 +88,7 @@ export const monthOption = (month: string) =>
     value: 'january',
     color: traffic[0].color,
   };
-const labelModes: Partial<Record<PieChartName, 'custom' | 'inside' | 'line'>> = {
+const labelModes: Partial<globalThis.Record<PieChartName, 'custom' | 'inside' | 'line'>> = {
   'chart-pie-label': 'line',
   'chart-pie-label-custom': 'custom',
   'chart-pie-label-list': 'inside',
@@ -263,7 +263,7 @@ export function pieDemos<T>(render: (name: PieChartName) => T) {
     'chart-pie-legend': () => render('chart-pie-legend'),
     'chart-pie-separator-none': () => render('chart-pie-separator-none'),
     'chart-pie-stacked': () => render('chart-pie-stacked'),
-  } satisfies Record<PieChartName, () => T>;
+  } satisfies globalThis.Record<PieChartName, () => T>;
 }
 
 export const pieDescription = 'January - June 2024';

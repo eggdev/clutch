@@ -35,7 +35,7 @@ async function hasDevScript(cwd: string) {
   if (!text) {
     return false;
   }
-  const manifest = JSON.parse(text) as { scripts?: Record<string, string> };
+  const manifest = JSON.parse(text) as { scripts?: globalThis.Record<string, string> };
   return Boolean(manifest.scripts?.['dev']);
 }
 

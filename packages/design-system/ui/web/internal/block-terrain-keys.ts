@@ -41,7 +41,7 @@ function plainKey(cur: Current, key: string): typeof Message.Type | undefined {
   return undefined;
 }
 
-const TURNS: Readonly<Record<string, readonly [number, number]>> = {
+const TURNS: Readonly<globalThis.Record<string, readonly [number, number]>> = {
   ArrowLeft: [-0.14, 0],
   ArrowRight: [0.14, 0],
   ArrowUp: [0, -0.1],

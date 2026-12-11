@@ -110,20 +110,19 @@ const Control = Native.component({ ...blockSmartSchedulerSpec, reads: nativeThem
                     position: 'relative',
                   })
                   .children(
-                    g.linked
-                      ? busyOn(g.id, picked.day).map((b, i) =>
-                          h.view.key(`busy-${g.id}-${i}`).style({
-                            position: 'absolute',
-                            top: 2,
-                            bottom: 2,
-                            borderRadius: 3,
-                            left: `${((b.from - DAY_START) / (DAY_END - DAY_START)) * 100}%`,
-                            width: `${((b.to - b.from) / (DAY_END - DAY_START)) * 100}%`,
-                            backgroundColor: nativeColor(tone.fill),
-                            opacity: 0.85,
-                          }),
-                        )
-                      : null,
+                    g.linked &&
+                      busyOn(g.id, picked.day).map((b, i) =>
+                        h.view.key(`busy-${g.id}-${i}`).style({
+                          position: 'absolute',
+                          top: 2,
+                          bottom: 2,
+                          borderRadius: 3,
+                          left: `${((b.from - DAY_START) / (DAY_END - DAY_START)) * 100}%`,
+                          width: `${((b.to - b.from) / (DAY_END - DAY_START)) * 100}%`,
+                          backgroundColor: nativeColor(tone.fill),
+                          opacity: 0.85,
+                        }),
+                      ),
                   ),
               );
           }),

@@ -31,7 +31,7 @@ export type ToneColors = {
 };
 
 /** The categorical slot of theme.css that each tone reads, and its strength. `lilac` is violet's ink. */
-export const toneSlot: Readonly<Record<Tone, readonly [DataSlot, 'fill' | 'ink']>> = {
+export const toneSlot: Readonly<globalThis.Record<Tone, readonly [DataSlot, 'fill' | 'ink']>> = {
   blue: [1, 'fill'],
   green: [9, 'fill'],
   orange: [6, 'fill'],
@@ -46,7 +46,7 @@ const tone = ([slot, strength]: readonly [DataSlot, 'fill' | 'ink']): ToneColors
   return { solid, dim: withAlpha(solid, 0.3) };
 };
 
-export const toneColors: Readonly<Record<Tone, ToneColors>> = {
+export const toneColors: Readonly<globalThis.Record<Tone, ToneColors>> = {
   blue: tone(toneSlot.blue),
   green: tone(toneSlot.green),
   orange: tone(toneSlot.orange),

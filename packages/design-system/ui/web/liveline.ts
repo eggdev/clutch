@@ -91,15 +91,14 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
             ),
         ),
       ),
-      scene.status === 'loading'
-        ? h.path.class(stylex.props(livelineWeb.loadingWave).className).attrs({
-            d: scene.loadingWaveD,
-            fill: 'none',
-            stroke: p.color,
-            'stroke-width': String(p.lineWidth),
-            'stroke-linecap': 'round',
-          })
-        : null,
+      scene.status === 'loading' &&
+        h.path.class(stylex.props(livelineWeb.loadingWave).className).attrs({
+          d: scene.loadingWaveD,
+          fill: 'none',
+          stroke: p.color,
+          'stroke-width': String(p.lineWidth),
+          'stroke-linecap': 'round',
+        }),
       scene.gridLines.map((line, i) =>
         h.g.key(`grid-${i}`).children(
           h.line.attrs({
@@ -135,41 +134,38 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
           })
           .children(item.label),
       ),
-      scene.reference
-        ? h.g.key('reference').children(
-            h.line.attrs({
-              x1: String(scene.plotLeft),
-              x2: String(scene.plotRight),
-              y1: String(scene.reference.y),
-              y2: String(scene.reference.y),
-              stroke: 'var(--fg-muted)',
-              'stroke-opacity': '0.55',
-              'stroke-width': '1',
-              'stroke-dasharray': '4 4',
-            }),
-            scene.reference.label
-              ? h.svgText
-                  .attrs({
-                    x: String(scene.plotRight - 4),
-                    y: String(scene.reference.y - 4),
-                    fill: 'var(--fg-muted)',
-                    'font-size': '10',
-                    'font-family': 'var(--font-sans)',
-                    'text-anchor': 'end',
-                  })
-                  .children(scene.reference.label)
-              : null,
-          )
-        : null,
+      scene.reference &&
+        h.g.key('reference').children(
+          h.line.attrs({
+            x1: String(scene.plotLeft),
+            x2: String(scene.plotRight),
+            y1: String(scene.reference.y),
+            y2: String(scene.reference.y),
+            stroke: 'var(--fg-muted)',
+            'stroke-opacity': '0.55',
+            'stroke-width': '1',
+            'stroke-dasharray': '4 4',
+          }),
+          scene.reference.label &&
+            h.svgText
+              .attrs({
+                x: String(scene.plotRight - 4),
+                y: String(scene.reference.y - 4),
+                fill: 'var(--fg-muted)',
+                'font-size': '10',
+                'font-family': 'var(--font-sans)',
+                'text-anchor': 'end',
+              })
+              .children(scene.reference.label),
+        ),
       scene.traces.map((trace) =>
         h.g.key(trace.id).children(
-          trace.areaD
-            ? h.path.attrs({
-                d: trace.areaD,
-                fill: `url(#ll-fill-${p.chartKey}-${trace.id})`,
-                stroke: 'none',
-              })
-            : null,
+          trace.areaD &&
+            h.path.attrs({
+              d: trace.areaD,
+              fill: `url(#ll-fill-${p.chartKey}-${trace.id})`,
+              stroke: 'none',
+            }),
           h.path.attrs({
             d: trace.lineD,
             fill: 'none',
@@ -178,14 +174,13 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
             'stroke-linecap': 'round',
             'stroke-linejoin': 'round',
           }),
-          p.pulse
-            ? h.circle.class(stylex.props(livelineWeb.pulseDot).className).attrs({
-                cx: String(trace.endX),
-                cy: String(trace.endY),
-                r: '4',
-                fill: momentumDotColor(scene.momentum, trace.color),
-              })
-            : null,
+          p.pulse &&
+            h.circle.class(stylex.props(livelineWeb.pulseDot).className).attrs({
+              cx: String(trace.endX),
+              cy: String(trace.endY),
+              r: '4',
+              fill: momentumDotColor(scene.momentum, trace.color),
+            }),
           h.circle.attrs({
             cx: String(trace.endX),
             cy: String(trace.endY),
@@ -194,49 +189,47 @@ function renderSvgPlot(h: H, p: LivelineSharedPropsType, scene: LivelineScene, h
           }),
         ),
       ),
-      scene.badge
-        ? h.g.key('badge').children(
-            h.rect.attrs({
-              x: String(scene.badge.x),
-              y: String(scene.badge.y - 9),
-              width: '54',
-              height: '18',
-              rx: '4',
-              fill: p.color,
-            }),
-            h.svgText
-              .attrs({
-                x: String(scene.badge.x + 27),
-                y: String(scene.badge.y + 3),
-                fill: 'var(--on-accent)',
-                'font-size': '10',
-                'font-family': 'var(--font-mono)',
-                'text-anchor': 'middle',
-              })
-              .children(scene.badge.label),
-          )
-        : null,
-      scene.hover
-        ? h.g.key('hover').children(
-            h.line.attrs({
-              x1: String(scene.hover.x),
-              x2: String(scene.hover.x),
-              y1: String(scene.plotTop),
-              y2: String(scene.plotBottom),
-              stroke: 'var(--fg-muted)',
-              'stroke-opacity': '0.5',
-              'stroke-width': '1',
-            }),
-            h.circle.attrs({
-              cx: String(scene.hover.x),
-              cy: String(scene.hover.y),
-              r: '4',
-              fill: p.color,
-              stroke: 'var(--bg)',
-              'stroke-width': '1.5',
-            }),
-          )
-        : null,
+      scene.badge &&
+        h.g.key('badge').children(
+          h.rect.attrs({
+            x: String(scene.badge.x),
+            y: String(scene.badge.y - 9),
+            width: '54',
+            height: '18',
+            rx: '4',
+            fill: p.color,
+          }),
+          h.svgText
+            .attrs({
+              x: String(scene.badge.x + 27),
+              y: String(scene.badge.y + 3),
+              fill: 'var(--on-accent)',
+              'font-size': '10',
+              'font-family': 'var(--font-mono)',
+              'text-anchor': 'middle',
+            })
+            .children(scene.badge.label),
+        ),
+      scene.hover &&
+        h.g.key('hover').children(
+          h.line.attrs({
+            x1: String(scene.hover.x),
+            x2: String(scene.hover.x),
+            y1: String(scene.plotTop),
+            y2: String(scene.plotBottom),
+            stroke: 'var(--fg-muted)',
+            'stroke-opacity': '0.5',
+            'stroke-width': '1',
+          }),
+          h.circle.attrs({
+            cx: String(scene.hover.x),
+            cy: String(scene.hover.y),
+            r: '4',
+            fill: p.color,
+            stroke: 'var(--bg)',
+            'stroke-width': '1.5',
+          }),
+        ),
     );
 }
 
@@ -304,49 +297,42 @@ const Control = Html.component({
       .class(stylex.props(liveline.root).className, p.className)
       .attrs({ 'data-liveline-state': scene.status })
       .children(
-        p.showValue || showToggles
-          ? h.div.class(stylex.props(liveline.header).className).children(
-              p.showValue
-                ? h.span
-                    .attr('data-liveline-value', 'true')
-                    .class(
-                      stylex.props(liveline.value, valueToneStyle(p.valueMomentumColor, scene))
-                        .className,
-                    )
-                    .children(scene.formattedValue)
-                : null,
-              showToggles && p.series
-                ? h.div.class(stylex.props(liveline.toggles).className).children(
-                    p.series.map((s) => {
-                      const visible = !model.hidden.includes(s.id);
-                      return Button(h, {
-                        label: s.label ?? s.id,
-                        variant: visible ? 'secondary' : 'ghost',
-                        size: 'sm',
-                        onPress: LivelineMessage.SeriesToggled({ id: s.id }),
-                      })
-                        .key(s.id)
-                        .attr('aria-pressed', visible ? 'true' : 'false');
-                    }),
-                  )
-                : null,
-            )
-          : null,
+        (p.showValue || showToggles) &&
+          h.div.class(stylex.props(liveline.header).className).children(
+            p.showValue &&
+              h.span
+                .attr('data-liveline-value', 'true')
+                .class(
+                  stylex.props(liveline.value, valueToneStyle(p.valueMomentumColor, scene))
+                    .className,
+                )
+                .children(scene.formattedValue),
+            showToggles &&
+              p.series &&
+              h.div.class(stylex.props(liveline.toggles).className).children(
+                p.series.map((s) => {
+                  const visible = !model.hidden.includes(s.id);
+                  return Button(h, {
+                    label: s.label ?? s.id,
+                    variant: visible ? 'secondary' : 'ghost',
+                    size: 'sm',
+                    onPress: LivelineMessage.SeriesToggled({ id: s.id }),
+                  })
+                    .key(s.id)
+                    .attr('aria-pressed', visible ? 'true' : 'false');
+                }),
+              ),
+          ),
         h.div
           .class(stylex.props(liveline.plotBox).className)
           .children(renderSvgPlot(h, p, scene, model.hoverIndex), statusOverlay),
-        scene.hover
-          ? h.div
-              .class(stylex.props(liveline.hoverBar).className)
-              .children(
-                h.span
-                  .class(stylex.props(liveline.hoverText).className)
-                  .children(scene.hover.label),
-                h.span
-                  .class(stylex.props(liveline.hoverMuted).className)
-                  .children(scene.hover.time),
-              )
-          : null,
+        scene.hover &&
+          h.div
+            .class(stylex.props(liveline.hoverBar).className)
+            .children(
+              h.span.class(stylex.props(liveline.hoverText).className).children(scene.hover.label),
+              h.span.class(stylex.props(liveline.hoverMuted).className).children(scene.hover.time),
+            ),
       );
   },
 });

@@ -73,9 +73,8 @@ export const PillTabs = <M>(h: Html.H<M>, o: PillTabsOptions<M>) =>
               .checked(on)
               .on('change', () => o.onChange(t.value)),
             t.label,
-            t.count === undefined
-              ? null
-              : h.span.class(css(styles.pillCount, web.tabular)).children(String(t.count)),
+            t.count !== undefined &&
+              h.span.class(css(styles.pillCount, web.tabular)).children(String(t.count)),
           );
       }),
     );

@@ -171,23 +171,21 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
         .prop('value', model.text)
         .on('input', ({ value }) => Message.Typed({ value }))
         .on('focus', Message.Opened()),
-      listOpen
-        ? h.view
-            .style({
-              borderRadius: 8,
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: theme.line,
-              backgroundColor: theme.surfaceRaised,
-              padding: 4,
-            })
-            .children(rows.map(suggestionRow))
-        : undefined,
-      chipInfo.length === 0
-        ? undefined
-        : h.view
-            .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
-            .children(chipInfo.map(chip)),
+      listOpen &&
+        h.view
+          .style({
+            borderRadius: 8,
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderColor: theme.line,
+            backgroundColor: theme.surfaceRaised,
+            padding: 4,
+          })
+          .children(rows.map(suggestionRow)),
+      chipInfo.length !== 0 &&
+        h.view
+          .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
+          .children(chipInfo.map(chip)),
       h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 })
         .children(
@@ -261,18 +259,17 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
           legendItem(BAR_COLORS.pending, 'Pending', pendingCount),
           legendItem(BAR_COLORS.added, 'New', newCount),
         ),
-      over > 0
-        ? h.view
-            .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
-            .children(
-              Icon(h, { icon: TriangleAlert, size: 16, color: theme.danger }),
-              h.text
-                .style({ ...bodyText, color: theme.danger, flexShrink: 1 })
-                .children(
-                  `${over} over the plan. Remove ${over === 1 ? 'one person' : `${over} people`} or add seats.`,
-                ),
-            )
-        : undefined,
+      over > 0 &&
+        h.view
+          .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+          .children(
+            Icon(h, { icon: TriangleAlert, size: 16, color: theme.danger }),
+            h.text
+              .style({ ...bodyText, color: theme.danger, flexShrink: 1 })
+              .children(
+                `${over} over the plan. Remove ${over === 1 ? 'one person' : `${over} people`} or add seats.`,
+              ),
+          ),
     );
 
     const controls = h.view
@@ -336,11 +333,10 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
           .style({ paddingHorizontal: 20, paddingVertical: 16, gap: 20 })
           .children(field, plan, controls),
         renderNativeInvitePendingSection(h, model.invites),
-        model.notice === ''
-          ? undefined
-          : h.text
-              .style({ ...mutedText, paddingHorizontal: 20, paddingBottom: 16 })
-              .children(model.notice),
+        model.notice !== '' &&
+          h.text
+            .style({ ...mutedText, paddingHorizontal: 20, paddingBottom: 16 })
+            .children(model.notice),
       );
   },
 });

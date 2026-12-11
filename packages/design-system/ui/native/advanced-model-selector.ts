@@ -86,7 +86,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
           h.view
             .style(s.amsSegments.view)
             .children(
-              ...Array.from({ length: 10 }, (_, i) =>
+              ...globalThis.Array.from({ length: 10 }, (_, i) =>
                 h.view
                   .key(`s${i}`)
                   .style({ ...s.amsSegment.view, ...(i < r.value && s.amsSegmentOn.view) }),
@@ -197,9 +197,8 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
                 fact('Output', shown.output),
               ),
             ...shown.ratings.map(rating),
-            shown.settings.length === 0
-              ? null
-              : h.view.style(s.wrap.view).children(...shown.settings.map(setting)),
+            shown.settings.length !== 0 &&
+              h.view.style(s.wrap.view).children(...shown.settings.map(setting)),
           ),
       );
 
@@ -249,7 +248,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
               .style({ ...s.amsSend.view, ...(sendOff && s.dim.view) })
               .children(h.text.style({ ...s.strong.text, ...s.onAccent.text }).children(sendLabel)),
           ),
-          model.open ? panel : null,
+          model.open && panel,
         ),
       h.text
         .key('status')

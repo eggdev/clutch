@@ -64,16 +64,15 @@ export function ThinkingStep<M, R = never>(
         .class(stylex.props(thinkingSteps.rail).className)
         .children(
           dot(h, status),
-          connector
-            ? h.span
-                .attr('aria-hidden', 'true')
-                .class(
-                  stylex.props(
-                    thinkingSteps.connector,
-                    status === 'complete' && thinkingSteps.connectorDone,
-                  ).className,
-                )
-            : null,
+          connector &&
+            h.span
+              .attr('aria-hidden', 'true')
+              .class(
+                stylex.props(
+                  thinkingSteps.connector,
+                  status === 'complete' && thinkingSteps.connectorDone,
+                ).className,
+              ),
         ),
       h.div
         .class(stylex.props(thinkingSteps.body).className)
@@ -84,11 +83,10 @@ export function ThinkingStep<M, R = never>(
                 .className,
             )
             .children(options.title),
-          options.description === undefined || !showsDescription(status, options.description)
-            ? null
-            : h.div
-                .class(stylex.props(thinkingSteps.description).className)
-                .children(options.description),
+          !(options.description === undefined || !showsDescription(status, options.description)) &&
+            h.div
+              .class(stylex.props(thinkingSteps.description).className)
+              .children(options.description),
         ),
     );
 }

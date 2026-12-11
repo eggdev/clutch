@@ -1,5 +1,5 @@
 import type { Update } from '@repo/application/ui/update';
-import { Function as Fn, Schema } from 'effect';
+import { Function, Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
 const numbers = Schema.Array(Schema.Number);
@@ -40,34 +40,17 @@ export const rangeGalleryState = {
     progress: 33,
     rating: 3,
   }),
-  update: ($: Update<typeof def>, m: typeof RangeDemoMessage.Type) => {
-    switch (m._tag) {
-      case 'Advance': {
-        return $.evolve({ progress: Math.min(100, $.model.progress + 25) });
-      }
-      case 'Reset': {
-        return $.evolve({ progress: 0 });
-      }
-      case 'Values': {
-        return $.evolve({ values: m.values });
-      }
-      case 'Range': {
-        return $.evolve({ range: m.values });
-      }
-      case 'Commit': {
-        return $.evolve({ committed: m.values.join(',') });
-      }
-      case 'Volume': {
-        return $.evolve({ volume: m.value });
-      }
-      case 'Budget': {
-        return $.evolve({ budget: m.value });
-      }
-      case 'Rate': {
-        return $.evolve({ rating: m.value });
-      }
-    }
-  },
+  update: ($: Update<typeof def>, m: typeof RangeDemoMessage.Type) =>
+    RangeDemoMessage.match(m, {
+      Advance: () => $.evolve({ progress: Math.min(100, $.model.progress + 25) }),
+      Reset: () => $.evolve({ progress: 0 }),
+      Values: ({ values }) => $.evolve({ values }),
+      Range: ({ values }) => $.evolve({ range: values }),
+      Commit: ({ values }) => $.evolve({ committed: values.join(',') }),
+      Volume: ({ value }) => $.evolve({ volume: value }),
+      Budget: ({ value }) => $.evolve({ budget: value }),
+      Rate: ({ value }) => $.evolve({ rating: value }),
+    }),
 };
 type Model = typeof rangeGallerySpec.model.Type;
 export const rangeSamples = (m: Model) => ({
@@ -162,7 +145,7 @@ export const detentSamples = (m: Model) => [
     label: 'Locked',
     value: 30,
     disabled: true,
-    onValueChange: Fn.constUndefined,
+    onValueChange: Function.constUndefined,
   },
 ];
 export const ratingSamples = (m: Model) => [

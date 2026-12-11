@@ -33,95 +33,74 @@ const words = (h: SonnerHost, text: string, style: object = {}) =>
   h.text.style({ color: h.reads.theme.bg, fontSize: 13, ...style }).children(text);
 
 /** Each button raises one toast, as the library's own demo does. */
-const raise = (kind: Kind) => {
-  switch (kind) {
-    case 'default': {
-      return toast('Event has been created');
-    }
-    case 'pinned': {
-      return toast('Pinned', PINNED);
-    }
-    case 'success': {
-      return toast.success('Saved', { description: 'Your changes were saved.', ...PINNED });
-    }
-    case 'error': {
-      return toast.error('Something went wrong', {
-        description: 'There was a problem with your request.',
-        ...PINNED,
-      });
-    }
-    case 'action': {
-      return toast('File deleted', {
-        description: 'Monday, January 3rd at 6:00pm',
-        ...PINNED,
-        action: { label: 'Undo' },
-      });
-    }
-    case 'loading': {
-      return toast.loading('Uploading');
-    }
-    case 'info': {
-      return toast.info('Heads up', PINNED);
-    }
-    case 'rich': {
-      return toast((h: SonnerHost) => words(h, 'Rich title', { fontWeight: '700' }), {
-        description: (h: SonnerHost) => words(h, 'Italic description', { fontStyle: 'italic' }),
-        icon: (h: SonnerHost) => words(h, '*'),
-        ...PINNED,
-      });
-    }
-    case 'custom': {
-      return toast.custom(
-        (id) => (h: SonnerHost) =>
-          h.view
-            .style({
-              width: '100%',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              padding: 16,
-              borderWidth: 1,
-              borderColor: h.reads.theme.line,
-              borderRadius: 8,
-              backgroundColor: h.reads.theme.bg,
-            })
-            .children(
-              h.text.style({ color: h.reads.theme.fg, fontSize: 14 }).children('Custom toast'),
-              Button(h, {
-                variant: 'outline',
-                size: 'sm',
-                label: 'Dismiss custom',
-                onPress: SonnerMessage.Dismissed({ id }),
-              }),
-            ),
-        PINNED,
-      );
-    }
-    case 'buttons': {
-      return toast('Element buttons', {
-        description: 'Both drawn by the caller.',
-        ...PINNED,
-        action: (h: SonnerHost) =>
-          Button(h, {
-            size: 'sm',
-            label: 'Retry',
-            onPress: SonnerMessage.Dismissed({ id: undefined }),
-          }),
-        cancel: (h: SonnerHost) => Button(h, { variant: 'outline', size: 'sm', label: 'Skip' }),
-      });
-    }
-    case 'warning': {
-      return toast.warning('Careful', PINNED);
-    }
-    case 'close': {
-      return toast('With close', { closeButton: true, ...PINNED });
-    }
-    case 'dismiss': {
-      return toast.dismiss();
-    }
-  }
+const raiseByKind: globalThis.Record<Kind, () => unknown> = {
+  default: () => toast('Event has been created'),
+  pinned: () => toast('Pinned', PINNED),
+  success: () => toast.success('Saved', { description: 'Your changes were saved.', ...PINNED }),
+  error: () =>
+    toast.error('Something went wrong', {
+      description: 'There was a problem with your request.',
+      ...PINNED,
+    }),
+  action: () =>
+    toast('File deleted', {
+      description: 'Monday, January 3rd at 6:00pm',
+      ...PINNED,
+      action: { label: 'Undo' },
+    }),
+  loading: () => toast.loading('Uploading'),
+  info: () => toast.info('Heads up', PINNED),
+  rich: () =>
+    toast((h: SonnerHost) => words(h, 'Rich title', { fontWeight: '700' }), {
+      description: (h: SonnerHost) => words(h, 'Italic description', { fontStyle: 'italic' }),
+      icon: (h: SonnerHost) => words(h, '*'),
+      ...PINNED,
+    }),
+  custom: () =>
+    toast.custom(
+      (id) => (h: SonnerHost) =>
+        h.view
+          .style({
+            width: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: h.reads.theme.line,
+            borderRadius: 8,
+            backgroundColor: h.reads.theme.bg,
+          })
+          .children(
+            h.text.style({ color: h.reads.theme.fg, fontSize: 14 }).children('Custom toast'),
+            Button(h, {
+              variant: 'outline',
+              size: 'sm',
+              label: 'Dismiss custom',
+              onPress: SonnerMessage.Dismissed({ id }),
+            }),
+          ),
+      PINNED,
+    ),
+  buttons: () =>
+    toast('Element buttons', {
+      description: 'Both drawn by the caller.',
+      ...PINNED,
+      action: (h: SonnerHost) =>
+        Button(h, {
+          size: 'sm',
+          label: 'Retry',
+          onPress: SonnerMessage.Dismissed({ id: undefined }),
+        }),
+      cancel: (h: SonnerHost) => Button(h, { variant: 'outline', size: 'sm', label: 'Skip' }),
+    }),
+  warning: () => toast.warning('Careful', PINNED),
+  close: () => toast('With close', { closeButton: true, ...PINNED }),
+  dismiss: () => toast.dismiss(),
 };
+
+const raise = (kind: Kind) => raiseByKind[kind]();
 
 const run = Command.make(
   'SonnerDemoRaise',
@@ -147,10 +126,10 @@ const labels: ReadonlyArray<readonly [Kind, string]> = [
 const Demo = Native.component({
   name: 'SonnerGallery',
   reads: nativeThemeReads,
-  model: Schema.Struct({}),
+  model: Schema.Null,
   message: Message,
 }).make({
-  init: () => ({}),
+  init: () => null,
   update: { Raise: ($, { kind }) => $.run(run.make({ kind })) },
   view: (h) =>
     h.view.style({ gap: 24 }).children(

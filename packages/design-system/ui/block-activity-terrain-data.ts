@@ -1,7 +1,7 @@
 /** The first and last open hour of each day, Monday first. */
 export type OpenHours = ReadonlyArray<readonly [number, number]>;
 
-export const ALL_DAY: OpenHours = Array.from({ length: 7 }, () => [0, 23] as const);
+export const ALL_DAY: OpenHours = globalThis.Array.from({ length: 7 }, () => [0, 23] as const);
 
 const at = (list: ReadonlyArray<number> | undefined, index: number) => list?.[index] ?? 0;
 
@@ -26,7 +26,7 @@ export function figureStats(counts: ReadonlyArray<ReadonlyArray<number>>) {
     }
     return { hour, value: at(row, hour) };
   });
-  const byHour = Array.from({ length: 24 }, (_, hour) =>
+  const byHour = globalThis.Array.from({ length: 24 }, (_, hour) =>
     counts.reduce((sum, row) => sum + at(row, hour), 0),
   );
   const total = dayTotals.reduce((sum, n) => sum + n, 0);

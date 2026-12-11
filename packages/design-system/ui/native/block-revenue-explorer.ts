@@ -65,7 +65,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
         .style(chrome.headerLead.view)
         .children(
           h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
-          v.windowText === '' ? null : h.text.style(chrome.subtitle.text).children(v.windowText),
+          v.windowText !== '' && h.text.style(chrome.subtitle.text).children(v.windowText),
         ),
       ready &&
         BlockRangePicker(h, {

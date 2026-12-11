@@ -53,7 +53,7 @@ export type GridConfig = {
   readonly today: Date;
   readonly disabled: Matchers | undefined;
   readonly hidden: Matchers | undefined;
-  readonly modifiers: Readonly<Record<string, Matchers>> | undefined;
+  readonly modifiers: Readonly<globalThis.Record<string, Matchers>> | undefined;
   readonly startMonth: Date | undefined;
   readonly endMonth: Date | undefined;
   readonly month: Date | undefined;
@@ -142,7 +142,7 @@ export function buildMonths(config: GridConfig, firstMonth: Date): ReadonlyArray
     const last = constraintWeekEnd && natural > constraintWeekEnd ? constraintWeekEnd : natural;
     const count = diffDays(last, first) + 1;
     const total = config.fixedWeeks ? Math.max(count, gridDays) : count;
-    const dates = Array.from({ length: total }, (_, i) => addDays(first, i));
+    const dates = globalThis.Array.from({ length: total }, (_, i) => addDays(first, i));
     const weeks: CalendarWeek[] = [];
     for (let i = 0; i < dates.length; i += 7) {
       const week = dates.slice(i, i + 7);
@@ -159,7 +159,7 @@ export function buildMonths(config: GridConfig, firstMonth: Date): ReadonlyArray
 export const daysOf = (months: ReadonlyArray<CalendarMonth>) =>
   months.flatMap((month) => month.weeks.flatMap((week) => week.days));
 
-export type Flags = Record<string, boolean | undefined>;
+export type Flags = globalThis.Record<string, boolean | undefined>;
 
 /** `createGetModifiers`: a day's flags, then the custom `modifiers` in the order they first matched a day. */
 export function createGetModifiers(config: GridConfig, days: ReadonlyArray<CalendarDay>) {
@@ -247,7 +247,7 @@ export function focusTargetOf(
 
 export type MoveBy = 'day' | 'week' | 'month' | 'year' | 'startOfWeek' | 'endOfWeek';
 
-const moves: Record<MoveBy, (config: GridConfig, sign: number, from: Date) => Date> = {
+const moves: globalThis.Record<MoveBy, (config: GridConfig, sign: number, from: Date) => Date> = {
   day: (_, sign, from) => addDays(from, sign),
   week: (_, sign, from) => addDays(from, 7 * sign),
   month: (_, sign, from) => addMonths(from, sign),

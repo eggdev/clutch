@@ -206,40 +206,39 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                 .on('input', ({ value }: { readonly value: string }) =>
                   Message.IdeaTyped({ value }),
                 ),
-              similar.length > 0
-                ? h.view
-                    .key('similar')
-                    .style({ flexDirection: 'column', gap: sp * 2 })
-                    .children(
-                      h.text
-                        .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: nativeMetrics.textLabel,
-                          color: theme.fgMuted,
-                        })
-                        .children(
-                          `${pluralWord(similar.length, 'idea')} ${similar.length === 1 ? 'looks' : 'look'} the same. A vote counts for more than a second post.`,
-                        ),
-                      ...similar.map((idea) =>
-                        h.view
-                          .key(`similar-${idea.id}`)
-                          .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
-                          .children(
-                            voteButton(idea, true),
-                            h.text
-                              .prop('numberOfLines', 1)
-                              .style({
-                                flex: 1,
-                                fontFamily: nativeMetrics.fontFamily,
-                                fontSize: nativeMetrics.textLabel,
-                                color: theme.fg,
-                              })
-                              .children(idea.title),
-                            statusChip(idea.status),
-                          ),
+              similar.length > 0 &&
+                h.view
+                  .key('similar')
+                  .style({ flexDirection: 'column', gap: sp * 2 })
+                  .children(
+                    h.text
+                      .style({
+                        fontFamily: nativeMetrics.fontFamily,
+                        fontSize: nativeMetrics.textLabel,
+                        color: theme.fgMuted,
+                      })
+                      .children(
+                        `${pluralWord(similar.length, 'idea')} ${similar.length === 1 ? 'looks' : 'look'} the same. A vote counts for more than a second post.`,
                       ),
-                    )
-                : undefined,
+                    ...similar.map((idea) =>
+                      h.view
+                        .key(`similar-${idea.id}`)
+                        .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
+                        .children(
+                          voteButton(idea, true),
+                          h.text
+                            .prop('numberOfLines', 1)
+                            .style({
+                              flex: 1,
+                              fontFamily: nativeMetrics.fontFamily,
+                              fontSize: nativeMetrics.textLabel,
+                              color: theme.fg,
+                            })
+                            .children(idea.title),
+                          statusChip(idea.status),
+                        ),
+                    ),
+                  ),
             ),
             h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
               h.text

@@ -102,7 +102,7 @@ const actions = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
       pressed: t.rating === 'down',
       onPress: Message.Rated({ turn: t.id, rating: 'down' }),
     }),
-    t.stopped ? h.text.style(r.stopped.text).children('Stopped') : null,
+    t.stopped && h.text.style(r.stopped.text).children('Stopped'),
   );
 };
 
@@ -134,30 +134,28 @@ export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
             onToggle: Message.ToggledThought({ turn: t.id }),
             text: reply.thought,
           }),
-          thinking
-            ? null
-            : SourceStrip(h, {
-                key: `sources-${t.id}`,
-                label: reply.strip,
+          !thinking &&
+            SourceStrip(h, {
+              key: `sources-${t.id}`,
+              label: reply.strip,
+              sources: reply.sources,
+              open: t.sources,
+              lit: t.lit,
+              onToggle: Message.ToggledSources({ turn: t.id }),
+            }),
+          !thinking &&
+            h.view.style(r.blocks.view).children(
+              ...renderBlocks(h, reply.blocks, {
+                key: `reply-${t.id}`,
+                count,
+                caret: live !== null,
                 sources: reply.sources,
-                open: t.sources,
-                lit: t.lit,
-                onToggle: Message.ToggledSources({ turn: t.id }),
+                onCite: (n) => Message.Cited({ turn: t.id, n }),
+                onCopy: (id, value) => Message.Copy({ id, value }),
+                copied: model.copied,
               }),
-          thinking
-            ? null
-            : h.view.style(r.blocks.view).children(
-                ...renderBlocks(h, reply.blocks, {
-                  key: `reply-${t.id}`,
-                  count,
-                  caret: live !== null,
-                  sources: reply.sources,
-                  onCite: (n) => Message.Cited({ turn: t.id, n }),
-                  onCopy: (id, value) => Message.Copy({ id, value }),
-                  copied: model.copied,
-                }),
-              ),
-          settled ? actions(h, model, t, busy) : null,
+            ),
+          settled && actions(h, model, t, busy),
         ),
       ),
     );

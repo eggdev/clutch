@@ -7,6 +7,7 @@ import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
 import { cls, dot, fill, flag } from '@repo/design-system/ui/web/internal/scheduling-parts';
 import { schedulingWeb as w } from '@repo/design-system/ui/web/internal/scheduling.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 
 type H = Html.H<typeof message.Type>;
@@ -26,7 +27,7 @@ function chip(h: H, event: SceneEvent, where: string) {
       event.time === ''
         ? h.span.class(cls(a11y.hidden)).children(', all day')
         : h.span.class(cls(a11y.hidden)).children(', '),
-      event.time === '' ? null : h.span.class(cls(s.chipTime)).children(event.time),
+      event.time !== '' && h.span.class(cls(s.chipTime)).children(event.time),
     );
 }
 
@@ -73,7 +74,7 @@ function month(h: H, scene: EventCalendarScene) {
                         .children(day.number),
                     ),
                   day.chips.map((event) => chip(h, event, String(day.ms))),
-                  day.more > 0 ? h.div.class(cls(s.more)).children(`+${day.more} more`) : null,
+                  day.more > 0 && h.div.class(cls(s.more)).children(`+${day.more} more`),
                 ),
             ),
           ),
@@ -124,12 +125,12 @@ function column(h: H, scene: EventCalendarScene, index: number) {
               ),
           ),
       ),
-      scene.nowDay === index && scene.nowTop !== null
-        ? h.div
-            .class(cls(s.nowLine))
-            .attr('aria-hidden', 'true')
-            .style({ top: px((scene.nowTop / 60) * HOUR_HEIGHT) })
-        : null,
+      scene.nowDay === index &&
+        scene.nowTop !== null &&
+        h.div
+          .class(cls(s.nowLine))
+          .attr('aria-hidden', 'true')
+          .style({ top: px((scene.nowTop / 60) * HOUR_HEIGHT) }),
     );
 }
 
@@ -212,16 +213,10 @@ function agenda(h: H, scene: EventCalendarScene) {
 
 /** The days of the range, drawn as the view asks. */
 export function calendarBody(h: H, scene: EventCalendarScene) {
-  switch (scene.view) {
-    case 'month': {
-      return month(h, scene);
-    }
-    case 'agenda': {
-      return agenda(h, scene);
-    }
-    case 'week':
-    case 'day': {
-      return timeGrid(h, scene);
-    }
-  }
+  return Match.value(scene.view).pipe(
+    Match.when('month', () => month(h, scene)),
+    Match.when('agenda', () => agenda(h, scene)),
+    Match.whenOr('week', 'day', () => timeGrid(h, scene)),
+    Match.exhaustive,
+  );
 }

@@ -22,6 +22,7 @@ import { Switch } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { Match } from 'effect';
 import { Search } from 'lucide';
 
 const sp = nativeMetrics.spacing;
@@ -33,51 +34,47 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
     const chrome = blockChrome(theme);
     const v = (id: string) => model.values[id] ?? '';
 
-    const control = (s: SettingItem) => {
-      const c = s.control;
-      switch (c.kind) {
-        case 'text': {
-          return Input(h)
-            .prop('accessibilityLabel', s.title)
-            .prop('value', v(s.id))
-            .on('input', ({ value }) => Message.SetValue({ id: s.id, value }));
-        }
-        case 'select': {
-          return Select(h, {
-            key: `sc-${s.id}`,
-            value: v(s.id),
-            onValueChange: (value) => Message.SetValue({ id: s.id, value }),
-            items: c.options.map((o) => ({ value: o, label: o })),
-            view: (sel) => [
-              sel.trigger({ attrs: { 'aria-label': s.title } }, sel.value()),
-              sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
-            ],
-          });
-        }
-        case 'segment': {
-          return ToggleGroup(h, {
-            key: `sc-${s.id}`,
-            type: 'single',
-            value: v(s.id),
-            onValueChange: (value) =>
-              value === '' || Array.isArray(value)
-                ? undefined
-                : Message.SetValue({ id: s.id, value }),
-            attrs: { 'aria-label': s.title },
-            view: (g) => g.root().children(c.options.map((o) => g.item(o).children(o))),
-          });
-        }
-        case 'switch': {
-          return Switch(h, {
-            key: `sc-${s.id}`,
-            id: `sc-${s.id}`,
-            checked: v(s.id) === '1',
-            onCheckedChange: (on) => Message.SetValue({ id: s.id, value: on ? '1' : '0' }),
-            attrs: { 'aria-label': s.title, 'aria-description': s.hint },
-          });
-        }
-      }
-    };
+    const control = (s: SettingItem) =>
+      Match.value(s.control).pipe(
+        Match.discriminatorsExhaustive('kind')({
+          text: () =>
+            Input(h)
+              .prop('accessibilityLabel', s.title)
+              .prop('value', v(s.id))
+              .on('input', ({ value }) => Message.SetValue({ id: s.id, value })),
+          select: (c) =>
+            Select(h, {
+              key: `sc-${s.id}`,
+              value: v(s.id),
+              onValueChange: (value) => Message.SetValue({ id: s.id, value }),
+              items: c.options.map((o) => ({ value: o, label: o })),
+              view: (sel) => [
+                sel.trigger({ attrs: { 'aria-label': s.title } }, sel.value()),
+                sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
+              ],
+            }),
+          segment: (c) =>
+            ToggleGroup(h, {
+              key: `sc-${s.id}`,
+              type: 'single',
+              value: v(s.id),
+              onValueChange: (value) =>
+                value === '' || globalThis.Array.isArray(value)
+                  ? undefined
+                  : Message.SetValue({ id: s.id, value }),
+              attrs: { 'aria-label': s.title },
+              view: (g) => g.root().children(c.options.map((o) => g.item(o).children(o))),
+            }),
+          switch: () =>
+            Switch(h, {
+              key: `sc-${s.id}`,
+              id: `sc-${s.id}`,
+              checked: v(s.id) === '1',
+              onCheckedChange: (on) => Message.SetValue({ id: s.id, value: on ? '1' : '0' }),
+              attrs: { 'aria-label': s.title, 'aria-description': s.hint },
+            }),
+        }),
+      );
 
     const row = (s: SettingItem) => {
       const highlighted = model.target === s.id;

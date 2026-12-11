@@ -35,7 +35,8 @@ type Parts<M, R> = SelectParts<
 type Options<M, R> = CompoundSelectOptions<M, Parts<M, R>, View.Input<M, R>>;
 function elements<M, R>(h: ThemedH<M>, ...inputs: View.Input<M, R>[]) {
   const result: Exclude<View.Node<M, R>, View.Text>[] = [];
-  const list = (input: View.Input<M, R>): input is View.Children<M, R> => Array.isArray(input);
+  const list = (input: View.Input<M, R>): input is View.Children<M, R> =>
+    globalThis.Array.isArray(input);
   for (const input of inputs) {
     if (list(input)) {
       result.push(...elements(h, ...input));
@@ -172,17 +173,15 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                 .prop('accessibilityState', { selected, disabled: !!item?.disabled })
                 .style({ ...s.item.view, ...(item?.disabled && s.dim.view) })
                 .children(
-                  selected
-                    ? h.view
-                        .style(s.itemMark.view)
-                        .children(Icon(h, { icon: selectCheck, size: 16 }))
-                    : null,
+                  selected &&
+                    h.view
+                      .style(s.itemMark.view)
+                      .children(Icon(h, { icon: selectCheck, size: 16 })),
                   h.text
                     .style({ ...s.item.text, ...(item?.disabled && s.dim.text) })
                     .children(...(children.length ? children : [item?.label ?? o.value])),
-                  item?.hint === undefined
-                    ? null
-                    : h.text.style({ ...s.hint.view, ...s.hint.text }).children(item.hint),
+                  item?.hint !== undefined &&
+                    h.text.style({ ...s.hint.view, ...s.hint.text }).children(item.hint),
                 );
             },
             separator: () => h.view.style(s.line.view),

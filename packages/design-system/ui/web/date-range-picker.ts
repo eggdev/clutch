@@ -63,22 +63,21 @@ const Control = Html.component(dateRangePickerSpec).make({
               ),
             p.content()?.children(
               c.div.class(css(styles.rangeBody, web.body)).children(
-                presets.length === 0
-                  ? null
-                  : c.div
-                      .attrs({ role: 'group', 'aria-label': labels.presets })
-                      .class(css(styles.presets, web.presets))
-                      .children(
-                        presets.map((preset) => {
-                          const on = isPresetRange(range, preset.range);
-                          return c.button
-                            .key(preset.label)
-                            .attrs({ type: 'button', 'aria-pressed': on ? 'true' : 'false' })
-                            .class(css(styles.preset, web.preset, on && styles.presetOn))
-                            .on('click', Message.Preset({ range: preset.range }))
-                            .children(preset.label);
-                        }),
-                      ),
+                presets.length !== 0 &&
+                  c.div
+                    .attrs({ role: 'group', 'aria-label': labels.presets })
+                    .class(css(styles.presets, web.presets))
+                    .children(
+                      presets.map((preset) => {
+                        const on = isPresetRange(range, preset.range);
+                        return c.button
+                          .key(preset.label)
+                          .attrs({ type: 'button', 'aria-pressed': on ? 'true' : 'false' })
+                          .class(css(styles.preset, web.preset, on && styles.presetOn))
+                          .on('click', Message.Preset({ range: preset.range }))
+                          .children(preset.label);
+                      }),
+                    ),
                 c.div.children(
                   Calendar(c, {
                     key: `${key}-calendar`,
@@ -93,16 +92,15 @@ const Control = Html.component(dateRangePickerSpec).make({
                     onMonthChange: (month) => Message.Paged({ month }),
                     onSelect: (selected) => Message.Picked({ range: asPickedRange(selected) }),
                   }),
-                  range?.from === undefined
-                    ? null
-                    : c.div.class(css(styles.rangeFooter, web.footer)).children(
-                        Button(c, {
-                          label: labels.clear,
-                          variant: 'ghost',
-                          size: 'sm',
-                          onPress: Message.Picked({ range: undefined }),
-                        }),
-                      ),
+                  range?.from !== undefined &&
+                    c.div.class(css(styles.rangeFooter, web.footer)).children(
+                      Button(c, {
+                        label: labels.clear,
+                        variant: 'ghost',
+                        size: 'sm',
+                        onPress: Message.Picked({ range: undefined }),
+                      }),
+                    ),
                 ),
               ),
             ),

@@ -61,13 +61,12 @@ const Control = Html.component(blockModelPickerSpec).make({
                 .children(m.name),
               h.span.class(css(web.modelBlurb, blockChromeWeb.truncate)).children(m.blurb),
             ),
-          selected
-            ? Icon(h, {
-                icon: Check,
-                size: 16,
-                color: props.pending ? 'var(--fg-muted)' : 'var(--fg)',
-              })
-            : undefined,
+          selected &&
+            Icon(h, {
+              icon: Check,
+              size: 16,
+              color: props.pending ? 'var(--fg-muted)' : 'var(--fg)',
+            }),
         );
     };
 
@@ -144,12 +143,11 @@ const Control = Html.component(blockModelPickerSpec).make({
                 ]),
               ),
             effortRow,
-            props.pending
-              ? h.div
-                  .attr('role', 'status')
-                  .class(css(web.savingBar))
-                  .children(Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true'), l.saving)
-              : undefined,
+            props.pending &&
+              h.div
+                .attr('role', 'status')
+                .class(css(web.savingBar))
+                .children(Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true'), l.saving),
           ),
         ),
     });
@@ -171,7 +169,7 @@ const Control = Html.component(blockModelPickerSpec).make({
               ),
           ),
         ),
-        props.note === '' ? undefined : h.p.class(css(blockChrome.mutedSmall)).children(props.note),
+        props.note !== '' && h.p.class(css(blockChrome.mutedSmall)).children(props.note),
         h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(v.announcement),
       );
 
@@ -187,7 +185,7 @@ const Control = Html.component(blockModelPickerSpec).make({
               .attr('id', h.id('model-picker-title'))
               .class(css(blockChrome.title))
               .children(props.title),
-            props.status === 'ready' && mdl !== undefined ? picker : undefined,
+            props.status === 'ready' && mdl !== undefined && picker,
           ),
         StatusBody(h, {
           status: props.status,

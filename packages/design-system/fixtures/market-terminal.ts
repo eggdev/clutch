@@ -144,7 +144,7 @@ const MARKET_SPECS: ReadonlyArray<MarketSpec> = [
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const END_DATE = new Date(2025, 9, 31);
-const DATES: ReadonlyArray<Date> = Array.from(
+const DATES: ReadonlyArray<Date> = globalThis.Array.from(
   { length: MARKET_DAYS },
   (_, i) =>
     new Date(

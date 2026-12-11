@@ -3,7 +3,7 @@ import {
   defaultImageGenerationResolution,
 } from '@repo/design-system/ui/image-generation-options';
 import type { ImageGenerationOptions } from '@repo/design-system/ui/image-generation-options';
-import { Effect, Schema, Stream } from 'effect';
+import { Effect, Match, Schema, Stream } from 'effect';
 import { Subscription, UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
 
@@ -64,19 +64,13 @@ export const imageGenerationProps = (options: ImageGenerationOptions = {}): Prop
 });
 
 /** Human-readable status label for the current generation stage. */
-export const stageLabel = (stage: ImageGenerationStage, progress: number) => {
-  switch (stage) {
-    case 'shimmer': {
-      return 'Generating image';
-    }
-    case 'progress': {
-      return `Rendering \u00B7 ${progress}%`;
-    }
-    case 'revealed': {
-      return 'Image ready';
-    }
-  }
-};
+export const stageLabel = (stage: ImageGenerationStage, progress: number) =>
+  Match.value(stage).pipe(
+    Match.when('shimmer', () => 'Generating image'),
+    Match.when('progress', () => `Rendering \u00B7 ${progress}%`),
+    Match.when('revealed', () => 'Image ready'),
+    Match.exhaustive,
+  );
 
 const nextStep = (model: Model): Model => {
   if (model.stage === 'shimmer') {
@@ -98,32 +92,25 @@ export const imageGenerationState = {
     step: 0,
     running: props.autoAdvance && props.initialStage !== 'revealed',
   }),
-  update: ($: Update, m: typeof ImageGenerationMessage.Type) => {
-    switch (m._tag) {
-      case 'Advanced': {
-        return $.model.step === m.step ? nextStep($.model) : $.model;
-      }
-      case 'Progressed': {
-        return nextStep($.model);
-      }
-      case 'Revealed': {
-        return $.evolve({
+  update: ($: Update, m: typeof ImageGenerationMessage.Type) =>
+    ImageGenerationMessage.match(m, {
+      Advanced: ({ step }) => ($.model.step === step ? nextStep($.model) : $.model),
+      Progressed: () => nextStep($.model),
+      Revealed: () =>
+        $.evolve({
           stage: 'revealed',
           progress: 100,
           step: $.model.step + 1,
           running: false,
-        });
-      }
-      case 'Regenerated': {
-        return $.evolve({
+        }),
+      Regenerated: () =>
+        $.evolve({
           stage: 'shimmer',
           progress: 0,
           step: $.model.step + 1,
           running: $.props.autoAdvance,
-        });
-      }
-    }
-  },
+        }),
+    }),
   subscriptions: ({ model, props }: { readonly model: Model; readonly props: Props }) => [
     model.running &&
       model.stage !== 'revealed' &&

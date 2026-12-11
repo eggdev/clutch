@@ -7,7 +7,7 @@ import type { View } from 'effect/ui';
 function isContentList<M, R>(
   content: CheckboxGroupContent<M, R>,
 ): content is ReadonlyArray<CheckboxGroupContent<M, R>> {
-  return Array.isArray(content);
+  return globalThis.Array.isArray(content);
 }
 
 export function checkboxContent<M, R>(

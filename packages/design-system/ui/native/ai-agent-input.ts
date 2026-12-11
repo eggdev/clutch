@@ -144,17 +144,16 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
                     ? 'The prompt could not be enhanced. Your prompt is unchanged.'
                     : 'Stopped. Your prompt is unchanged.',
                 ),
-              model.notice === 'failed'
-                ? Pressable(h, {
-                    onPress: AiAgentInputMessage.EnhancePressed(),
-                    props: { pressedStyle: { backgroundColor: theme.hover } },
-                  })
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', 'Try again')
-                    .style(s.noticeAction.view)
-                    .children(h.text.style(s.noticeAction.text).children('Try again'))
-                : null,
+              model.notice === 'failed' &&
+                Pressable(h, {
+                  onPress: AiAgentInputMessage.EnhancePressed(),
+                  props: { pressedStyle: { backgroundColor: theme.hover } },
+                })
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', 'Try again')
+                  .style(s.noticeAction.view)
+                  .children(h.text.style(s.noticeAction.text).children('Try again')),
             );
 
     const root = h.view.style(s.wrap.view);

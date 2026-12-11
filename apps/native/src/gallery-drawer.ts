@@ -7,7 +7,7 @@ import { button } from '@repo/design-system/ui/native/styles/button';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const rows = Array.from({ length: 12 }, (_, i) => `Activity ${i + 1}`);
+const rows = globalThis.Array.from({ length: 12 }, (_, i) => `Activity ${i + 1}`);
 
 function renderDrawer<M>(
   h: ThemedH<M>,

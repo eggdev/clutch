@@ -76,35 +76,33 @@ const Control = Html.component({
         'data-variant': variant,
       })
       .children(
-        showCard
-          ? h.div
-              .key('card')
-              .class(stylex.props(cursor.card, cursorWeb.card).className)
-              .children(
-                h.span.class(stylex.props(cursor.text).className).children(text),
-                h.span
-                  .attrs({ 'aria-hidden': 'true', 'data-caret': variant })
-                  .class(
-                    stylex.props(
-                      caretStyle(variant),
-                      reducedMotion ? cursorWeb.caretStatic : cursorWeb.caretBlink,
-                    ).className,
-                  )
-                  .style(colorStyle ?? {}),
-              )
-          : null,
-        label
-          ? h.div
-              .key('label')
-              .class(stylex.props(cursor.labelRow).className)
-              .children(
-                h.span
-                  .attr('aria-hidden', 'true')
-                  .class(stylex.props(cursor.dot).className)
-                  .style(colorStyle ?? {}),
-                h.span.class(stylex.props(cursor.label).className).children(label),
-              )
-          : null,
+        showCard &&
+          h.div
+            .key('card')
+            .class(stylex.props(cursor.card, cursorWeb.card).className)
+            .children(
+              h.span.class(stylex.props(cursor.text).className).children(text),
+              h.span
+                .attrs({ 'aria-hidden': 'true', 'data-caret': variant })
+                .class(
+                  stylex.props(
+                    caretStyle(variant),
+                    reducedMotion ? cursorWeb.caretStatic : cursorWeb.caretBlink,
+                  ).className,
+                )
+                .style(colorStyle ?? {}),
+            ),
+        label &&
+          h.div
+            .key('label')
+            .class(stylex.props(cursor.labelRow).className)
+            .children(
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(stylex.props(cursor.dot).className)
+                .style(colorStyle ?? {}),
+              h.span.class(stylex.props(cursor.label).className).children(label),
+            ),
       );
   },
 });

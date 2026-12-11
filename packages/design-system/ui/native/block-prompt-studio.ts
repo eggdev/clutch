@@ -180,7 +180,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
               .on('input', ({ value }: { readonly value: string }) =>
                 Message.Edited({ value, caret: value.length }),
               ),
-            model.compare && !isProd ? nativeDiffView(h, prod, version, tab, text) : null,
+            model.compare && !isProd && nativeDiffView(h, prod, version, tab, text),
             h.view.style({ gap: 8 }).children(
               h.text
                 .style({
@@ -273,16 +273,15 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                       })
                       .children(statusText),
                   ),
-                model.phase === 'idle'
-                  ? null
-                  : h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: 15,
-                        lineHeight: 22,
-                        color: theme.fg,
-                      })
-                      .children(replyWords.slice(0, count).join('')),
+                model.phase !== 'idle' &&
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: 15,
+                      lineHeight: 22,
+                      color: theme.fg,
+                    })
+                    .children(replyWords.slice(0, count).join('')),
               ),
             h.view
               .style({ borderTopWidth: 1, borderColor: theme.line, paddingTop: 16, gap: 8 })
@@ -310,26 +309,24 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                     })
                       .key('studio-promote')
                       .children(Icon(h, { icon: Check, size: 14, color: theme.onAccent })),
-                    model.previous === 0
-                      ? null
-                      : Button(h, {
-                          variant: 'outline',
-                          size: 'sm',
-                          label: 'Undo',
-                          onPress: Message.Undone(),
-                        })
-                          .key('studio-undo')
-                          .children(Icon(h, { icon: Undo2, size: 14, color: theme.fg })),
-                  ),
-                model.note === ''
-                  ? null
-                  : h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: 12,
-                        color: theme.fgMuted,
+                    model.previous !== 0 &&
+                      Button(h, {
+                        variant: 'outline',
+                        size: 'sm',
+                        label: 'Undo',
+                        onPress: Message.Undone(),
                       })
-                      .children(model.note),
+                        .key('studio-undo')
+                        .children(Icon(h, { icon: Undo2, size: 14, color: theme.fg })),
+                  ),
+                model.note !== '' &&
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: 12,
+                      color: theme.fgMuted,
+                    })
+                    .children(model.note),
               ),
           ),
       );

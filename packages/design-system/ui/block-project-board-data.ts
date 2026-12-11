@@ -3,7 +3,7 @@ import { Schema } from 'effect';
 
 export type BoardTone = 'blue' | 'green' | 'orange' | 'violet' | 'pink';
 
-export const TONE_COLOR: Readonly<Record<BoardTone, string>> = {
+export const TONE_COLOR: Readonly<globalThis.Record<BoardTone, string>> = {
   blue: hueColors.sky.fill,
   green: hueColors.green.fill,
   orange: hueColors.orange.fill,
@@ -18,7 +18,7 @@ export type BoardPerson = {
   readonly tone: BoardTone;
 };
 
-export const PEOPLE: Readonly<Record<string, BoardPerson>> = {
+export const PEOPLE: Readonly<globalThis.Record<string, BoardPerson>> = {
   iv: { id: 'iv', name: 'Ines Varga', initials: 'IV', tone: 'blue' },
   tr: { id: 'tr', name: 'Tomas Reyes', initials: 'TR', tone: 'green' },
   nh: { id: 'nh', name: 'Noor Haddad', initials: 'NH', tone: 'orange' },
@@ -39,7 +39,7 @@ export const TEAM: ReadonlyArray<BoardPerson> = ['iv', 'tr', 'nh', 'km', 'lb', '
 
 export const STAGES = ['Planned', 'In progress', 'Review', 'Done'] as const;
 
-export const TAGS: Readonly<Record<string, BoardTone>> = {
+export const TAGS: Readonly<globalThis.Record<string, BoardTone>> = {
   Booking: 'blue',
   Rooms: 'orange',
   Reminders: 'violet',

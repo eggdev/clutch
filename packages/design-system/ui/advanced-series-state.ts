@@ -66,7 +66,7 @@ export function advancedSeriesProps(options: AdvancedSeriesChartOptions): Advanc
   const xKey = options.xKey ?? 'date';
   const rows = options.data
     .map((row) => ({ row, time: dateValue(row[xKey])?.getTime() }))
-    .filter((entry): entry is { row: Readonly<Record<string, unknown>>; time: number } =>
+    .filter((entry): entry is { row: Readonly<globalThis.Record<string, unknown>>; time: number } =>
       Number.isFinite(entry.time),
     )
     .toSorted((a, b) => a.time - b.time);

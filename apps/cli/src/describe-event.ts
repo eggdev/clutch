@@ -1,6 +1,8 @@
 type Event = {
   type?: string;
-  message?: { content?: { type?: string; name?: string; input?: Record<string, unknown> }[] };
+  message?: {
+    content?: { type?: string; name?: string; input?: globalThis.Record<string, unknown> }[];
+  };
   item?: { type?: string; command?: string; text?: string };
 };
 

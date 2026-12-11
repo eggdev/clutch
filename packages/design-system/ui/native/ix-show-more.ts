@@ -95,30 +95,29 @@ export function IxShowMore<M, R = never>(
                   : children,
               ),
           ),
-        expandable
-          ? h.view.style(styles.footer.view).children(
-              parts
-                .toggle(h.view, open)
-                .prop('aria-controls', regionId)
-                .style(styles.toggle.view)
-                .children(
-                  h.text.style(styles.toggleLabel.text).children(open ? lessLabel : moreLabel),
-                  h.view
-                    .style({
-                      ...styles.chevron.view,
-                      transform: [{ rotate: open ? '180deg' : '0deg' }],
-                    })
-                    .children(
-                      Icon(h, {
-                        icon: disclosureChevron,
-                        size: 12,
-                        strokeWidth: 1.75,
-                        color: h.reads.theme.fgMuted,
-                      }),
-                    ),
-                ),
-            )
-          : null,
+        expandable &&
+          h.view.style(styles.footer.view).children(
+            parts
+              .toggle(h.view, open)
+              .prop('aria-controls', regionId)
+              .style(styles.toggle.view)
+              .children(
+                h.text.style(styles.toggleLabel.text).children(open ? lessLabel : moreLabel),
+                h.view
+                  .style({
+                    ...styles.chevron.view,
+                    transform: [{ rotate: open ? '180deg' : '0deg' }],
+                  })
+                  .children(
+                    Icon(h, {
+                      icon: disclosureChevron,
+                      size: 12,
+                      strokeWidth: 1.75,
+                      color: h.reads.theme.fgMuted,
+                    }),
+                  ),
+              ),
+          ),
       );
     },
   });

@@ -109,9 +109,9 @@ export function IxPollResults<M>(h: ThemedH<M>, options: IxPollResultsOptions<M>
                     h.view
                       .style(styles.winnerIcon.view)
                       .children(
-                        poll.revealed && row.winner
-                          ? Icon(h, { icon: Check, size: 12, color: h.reads.theme.accentText })
-                          : null,
+                        poll.revealed &&
+                          row.winner &&
+                          Icon(h, { icon: Check, size: 12, color: h.reads.theme.accentText }),
                       ),
                     h.text
                       .style({
@@ -131,12 +131,11 @@ export function IxPollResults<M>(h: ThemedH<M>, options: IxPollResultsOptions<M>
               ...(!poll.revealed && styles.totalHidden.text),
             })
             .children(`${poll.total.toLocaleString('en-US')} votes`),
-          announcement === ''
-            ? null
-            : h.view
-                .prop('accessibilityLiveRegion', 'polite')
-                .prop('accessibilityLabel', announcement)
-                .style({ width: 0, height: 0, overflow: 'hidden' }),
+          announcement !== '' &&
+            h.view
+              .prop('accessibilityLiveRegion', 'polite')
+              .prop('accessibilityLabel', announcement)
+              .style({ width: 0, height: 0, overflow: 'hidden' }),
         ),
   });
 }

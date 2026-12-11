@@ -90,72 +90,68 @@ const Control = Html.component(textResponseSpec).make({
                 h.p
                   .class(cls(textResponse.noticeText, textResponseWeb.reset))
                   .children(refusalLine(h.props)),
-                h.props.refusalAlternative
-                  ? h.p
-                      .key('hint')
-                      .class(cls(textResponse.hint, textResponseWeb.reset))
-                      .children(h.props.refusalAlternative)
-                  : null,
+                h.props.refusalAlternative &&
+                  h.p
+                    .key('hint')
+                    .class(cls(textResponse.hint, textResponseWeb.reset))
+                    .children(h.props.refusalAlternative),
               )
           : h.div.key('prose').class(cls(textResponse.prose)).children(prose),
-        status === 'stopped'
-          ? h.p
-              .key('stopped')
-              .class(cls(textResponse.notice, textResponse.noticeText, textResponseWeb.reset))
-              .attr('role', 'status')
-              .children(stoppedLine)
-          : null,
-        status === 'failed'
-          ? h.div
-              .key('failed')
-              .class(cls(textResponse.notice, textResponse.failed))
-              .attr('role', 'alert')
-              .children(
-                h.p.class(cls(textResponse.noticeText, textResponseWeb.reset)).children(failedLine),
-                hasRetry
-                  ? h.div
-                      .key('retry')
-                      .class(cls(textResponse.actions))
-                      .children(
-                        Button(h, {
-                          variant: 'outline',
-                          size: 'sm',
-                          label: 'Try again',
-                          onPress: textResponseMessage.Retried(),
-                        }),
-                      )
-                  : null,
-              )
-          : null,
-        status === 'complete' && hasFeedback
-          ? h.div
-              .key('feedback')
-              .class(cls(textResponse.actions))
-              .attr('role', 'group')
-              .attr('aria-label', 'Rate this answer')
-              .children(
-                model.rated
-                  ? h.p
-                      .key('thanks')
-                      .class(cls(textResponse.hint, textResponseWeb.reset))
-                      .attr('role', 'status')
-                      .children(thanksLine)
-                  : [
-                      Button(h, {
-                        variant: 'outline',
-                        size: 'sm',
-                        label: 'Helpful',
-                        onPress: textResponseMessage.Rated({ rating: 'helpful' }),
-                      }).key('helpful'),
-                      Button(h, {
-                        variant: 'outline',
-                        size: 'sm',
-                        label: 'Not helpful',
-                        onPress: textResponseMessage.Rated({ rating: 'not-helpful' }),
-                      }).key('not-helpful'),
-                    ],
-              )
-          : null,
+        status === 'stopped' &&
+          h.p
+            .key('stopped')
+            .class(cls(textResponse.notice, textResponse.noticeText, textResponseWeb.reset))
+            .attr('role', 'status')
+            .children(stoppedLine),
+        status === 'failed' &&
+          h.div
+            .key('failed')
+            .class(cls(textResponse.notice, textResponse.failed))
+            .attr('role', 'alert')
+            .children(
+              h.p.class(cls(textResponse.noticeText, textResponseWeb.reset)).children(failedLine),
+              hasRetry &&
+                h.div
+                  .key('retry')
+                  .class(cls(textResponse.actions))
+                  .children(
+                    Button(h, {
+                      variant: 'outline',
+                      size: 'sm',
+                      label: 'Try again',
+                      onPress: textResponseMessage.Retried(),
+                    }),
+                  ),
+            ),
+        status === 'complete' &&
+          hasFeedback &&
+          h.div
+            .key('feedback')
+            .class(cls(textResponse.actions))
+            .attr('role', 'group')
+            .attr('aria-label', 'Rate this answer')
+            .children(
+              model.rated
+                ? h.p
+                    .key('thanks')
+                    .class(cls(textResponse.hint, textResponseWeb.reset))
+                    .attr('role', 'status')
+                    .children(thanksLine)
+                : [
+                    Button(h, {
+                      variant: 'outline',
+                      size: 'sm',
+                      label: 'Helpful',
+                      onPress: textResponseMessage.Rated({ rating: 'helpful' }),
+                    }).key('helpful'),
+                    Button(h, {
+                      variant: 'outline',
+                      size: 'sm',
+                      label: 'Not helpful',
+                      onPress: textResponseMessage.Rated({ rating: 'not-helpful' }),
+                    }).key('not-helpful'),
+                  ],
+            ),
       );
   },
 });

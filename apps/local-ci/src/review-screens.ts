@@ -191,7 +191,10 @@ export async function prepareScreens(options: {
 const plainPath = /^[\w@+.-]+(?:\/[\w@+.-]+)*$/u;
 
 /** What the prompt says when no screen reached the review directory. */
-function withoutScreens(input: ScreensInput, without: Record<ScreensInput['evidence'], string>) {
+function withoutScreens(
+  input: ScreensInput,
+  without: globalThis.Record<ScreensInput['evidence'], string>,
+) {
   if (input.evidence !== 'failed' && input.dropped > 0) {
     return `The caps of ${maxScreens} head screens and ${maxBytes / 1024 / 1024} MiB each, or a failed read, left out all ${input.dropped} head screen(s), so judge the craft from the diff alone, and say in the summary that the screens were not read.`;
   }
@@ -209,7 +212,7 @@ export function craftPrompt(input: ScreensInput) {
     input.dropped > 0
       ? ` The caps of ${maxScreens} head screens and ${maxBytes / 1024 / 1024} MiB each, or a failed read, left out ${input.dropped} head screen(s), so the set is incomplete; say so in the summary.`
       : '';
-  const without: Record<ScreensInput['evidence'], string> = {
+  const without: globalThis.Record<ScreensInput['evidence'], string> = {
     failed:
       'The evidence ref could not be fetched, so judge the craft from the diff alone, and say in the summary that the screens were not read.',
     none: 'No screens of this head are on its evidence ref, so judge the craft from the diff alone. Do not report the missing screens: pr merge gates them.',

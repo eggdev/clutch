@@ -52,9 +52,8 @@ const Control = Native.component({ ...textResponseSpec, reads: nativeThemeReads 
               .style(s.notice.view)
               .children(
                 h.text.style(s.noticeText.text).children(refusalLine(h.props)),
-                h.props.refusalAlternative
-                  ? h.text.key('hint').style(s.hint.text).children(h.props.refusalAlternative)
-                  : null,
+                Boolean(h.props.refusalAlternative) &&
+                  h.text.key('hint').style(s.hint.text).children(h.props.refusalAlternative),
               )
           : h.view
               .key('prose')
@@ -76,60 +75,57 @@ const Control = Native.component({ ...textResponseSpec, reads: nativeThemeReads 
                     : h.text.key(`p${index}`).style(s.paragraph.text).children(runs(block)),
                 ),
               ),
-        status === 'stopped'
-          ? h.view
-              .key('stopped')
-              .style(s.notice.view)
-              .prop('accessibilityLiveRegion', 'polite')
-              .children(h.text.style(s.noticeText.text).children(stoppedLine))
-          : null,
-        status === 'failed'
-          ? h.view
-              .key('failed')
-              .style({ ...s.notice.view, ...s.failed.view })
-              .prop('accessibilityRole', 'alert')
-              .children(
-                h.text.style(s.noticeText.text).children(failedLine),
-                hasRetry
-                  ? h.view
-                      .key('retry')
-                      .style(s.actions.view)
-                      .children(
-                        Button(h, {
-                          variant: 'outline',
-                          label: 'Try again',
-                          onPress: textResponseMessage.Retried(),
-                        }),
-                      )
-                  : null,
-              )
-          : null,
-        status === 'complete' && hasFeedback
-          ? h.view
-              .key('feedback')
-              .style(s.actions.view)
-              .prop('accessibilityLabel', 'Rate this answer')
-              .children(
-                model.rated
-                  ? h.text
-                      .key('thanks')
-                      .style(s.hint.text)
-                      .prop('accessibilityLiveRegion', 'polite')
-                      .children(thanksLine)
-                  : [
-                      Button(h, {
-                        variant: 'outline',
-                        label: 'Helpful',
-                        onPress: textResponseMessage.Rated({ rating: 'helpful' }),
-                      }),
-                      Button(h, {
-                        variant: 'outline',
-                        label: 'Not helpful',
-                        onPress: textResponseMessage.Rated({ rating: 'not-helpful' }),
-                      }),
-                    ],
-              )
-          : null,
+        status === 'stopped' &&
+          h.view
+            .key('stopped')
+            .style(s.notice.view)
+            .prop('accessibilityLiveRegion', 'polite')
+            .children(h.text.style(s.noticeText.text).children(stoppedLine)),
+        status === 'failed' &&
+          h.view
+            .key('failed')
+            .style({ ...s.notice.view, ...s.failed.view })
+            .prop('accessibilityRole', 'alert')
+            .children(
+              h.text.style(s.noticeText.text).children(failedLine),
+              hasRetry &&
+                h.view
+                  .key('retry')
+                  .style(s.actions.view)
+                  .children(
+                    Button(h, {
+                      variant: 'outline',
+                      label: 'Try again',
+                      onPress: textResponseMessage.Retried(),
+                    }),
+                  ),
+            ),
+        status === 'complete' &&
+          hasFeedback &&
+          h.view
+            .key('feedback')
+            .style(s.actions.view)
+            .prop('accessibilityLabel', 'Rate this answer')
+            .children(
+              model.rated
+                ? h.text
+                    .key('thanks')
+                    .style(s.hint.text)
+                    .prop('accessibilityLiveRegion', 'polite')
+                    .children(thanksLine)
+                : [
+                    Button(h, {
+                      variant: 'outline',
+                      label: 'Helpful',
+                      onPress: textResponseMessage.Rated({ rating: 'helpful' }),
+                    }),
+                    Button(h, {
+                      variant: 'outline',
+                      label: 'Not helpful',
+                      onPress: textResponseMessage.Rated({ rating: 'not-helpful' }),
+                    }),
+                  ],
+            ),
       );
   },
 });

@@ -271,7 +271,7 @@ export function keyDelta(key: string, shift: boolean, horizontal: boolean, by: n
   const size = shift ? 100 : by;
   const across = horizontal ? size : 0;
   const along = horizontal ? 0 : size;
-  const deltas: Readonly<Record<string, number>> = {
+  const deltas: Readonly<globalThis.Record<string, number>> = {
     ArrowDown: along,
     ArrowLeft: -across,
     ArrowRight: across,

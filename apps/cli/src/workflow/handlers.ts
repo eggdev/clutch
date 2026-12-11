@@ -44,12 +44,12 @@ export type HandlerBuilderOptions = {
   readonly dryRun?: boolean;
   readonly gh?: Gh;
   readonly repo?: string;
-  readonly env?: Record<string, string | undefined>;
+  readonly env?: globalThis.Record<string, string | undefined>;
 };
 
 function commandHandler(
   step: WorkflowStepDefinition,
-  env: Record<string, string | undefined>,
+  env: globalThis.Record<string, string | undefined>,
 ): StepHandler<StepExecutionError> {
   return (context) =>
     Effect.tryPromise({

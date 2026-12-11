@@ -27,9 +27,9 @@ const Sample = Html.component({
     const stack = (size: 'number' | 'normal' | 'tags') =>
       h.div.class(stylex.props(layout.stack, layout[size]).className);
     const summary = h.p.class(stylex.props(layout.summary).className);
-    switch (h.props.kind) {
-      case 'number-input': {
-        return stack('number').children(
+    const views = {
+      'number-input': () =>
+        stack('number').children(
           NumberInput(h, {
             value: model.quantity,
             min: 0,
@@ -42,10 +42,9 @@ const Sample = Html.component({
             disabled: true,
             attrs: { 'aria-label': 'Disabled quantity' },
           }),
-        );
-      }
-      case 'password-input': {
-        return stack('normal').children(
+        ),
+      'password-input': () =>
+        stack('normal').children(
           PasswordInput(h, {
             key: 'password',
             attrs: { placeholder: 'Password', 'aria-label': 'Password' },
@@ -54,10 +53,9 @@ const Sample = Html.component({
             key: 'disabled',
             attrs: { placeholder: 'Disabled', disabled: '', 'aria-label': 'Disabled password' },
           }),
-        );
-      }
-      case 'search-input': {
-        return stack('normal').children(
+        ),
+      'search-input': () =>
+        stack('normal').children(
           SearchInput(h, {
             value: model.query,
             attrs: { placeholder: 'Search residents', 'aria-label': 'Search residents' },
@@ -71,10 +69,9 @@ const Sample = Html.component({
               'aria-label': 'Disabled search',
             },
           }),
-        );
-      }
-      case 'tag-input': {
-        return stack('tags').children(
+        ),
+      'tag-input': () =>
+        stack('tags').children(
           TagInput(h, {
             key: 'tags',
             value: model.tags,
@@ -96,9 +93,9 @@ const Sample = Html.component({
             value: ['locked'],
             attrs: { 'aria-label': 'Locked' },
           }),
-        );
-      }
-    }
+        ),
+    };
+    return views[h.props.kind]();
   },
 });
 export function gallerySpecialtyInputs<M>(h: Html.H<M>) {

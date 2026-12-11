@@ -73,23 +73,21 @@ function surface(scene: MemberScene, t: Theme) {
           .prop('strokeWidth', 2)
           .prop('strokeDasharray', [2, 1]),
       ),
-      scene.hover
-        ? [
-            chartPath
-              .key('guide')
-              .prop('d', `M${scene.hover.x} 0V${scene.innerHeight}`)
-              .prop('fill', 'none')
-              .prop('stroke', mark)
-              .prop('strokeOpacity', 0.4)
-              .prop('strokeWidth', 1),
-            chartPath
-              .key('dot')
-              .prop('d', orbCirclePath(scene.hover.x, scene.hover.y, 4.5))
-              .prop('fill', mark)
-              .prop('stroke', t.surface)
-              .prop('strokeWidth', 2),
-          ]
-        : null,
+      scene.hover && [
+        chartPath
+          .key('guide')
+          .prop('d', `M${scene.hover.x} 0V${scene.innerHeight}`)
+          .prop('fill', 'none')
+          .prop('stroke', mark)
+          .prop('strokeOpacity', 0.4)
+          .prop('strokeWidth', 1),
+        chartPath
+          .key('dot')
+          .prop('d', orbCirclePath(scene.hover.x, scene.hover.y, 4.5))
+          .prop('fill', mark)
+          .prop('stroke', t.surface)
+          .prop('strokeWidth', 2),
+      ],
     );
 }
 
@@ -148,22 +146,21 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
               )
               .children(
                 surface(scene, t),
-                hover
-                  ? h.view
-                      .key('tooltip')
-                      .style({
-                        ...s.tooltip.view,
-                        ...(hover.x > scene.innerWidth * 0.55
-                          ? s.tooltipLeft.view
-                          : s.tooltipRight.view),
-                      })
-                      .children(
-                        h.text.style(s.tooltipTitle.text).children(hover.date),
-                        h.text
-                          .style({ ...s.tooltipValue.text, ...tabular })
-                          .children(`+${hover.value} joined`),
-                      )
-                  : null,
+                hover &&
+                  h.view
+                    .key('tooltip')
+                    .style({
+                      ...s.tooltip.view,
+                      ...(hover.x > scene.innerWidth * 0.55
+                        ? s.tooltipLeft.view
+                        : s.tooltipRight.view),
+                    })
+                    .children(
+                      h.text.style(s.tooltipTitle.text).children(hover.date),
+                      h.text
+                        .style({ ...s.tooltipValue.text, ...tabular })
+                        .children(`+${hover.value} joined`),
+                    ),
                 h.view
                   .key('touch')
                   .ref(chartTouchSurface)

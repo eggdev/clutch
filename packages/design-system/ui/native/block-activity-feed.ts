@@ -115,14 +115,13 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                 Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
               ),
             ),
-          open
-            ? h.view
-                .key('body')
-                .style(s.expanded.view)
-                .children(
-                  h.view.style(s.quote.view).children(h.text.style(s.quote.text).children(e.body)),
-                )
-            : undefined,
+          open &&
+            h.view
+              .key('body')
+              .style(s.expanded.view)
+              .children(
+                h.view.style(s.quote.view).children(h.text.style(s.quote.text).children(e.body)),
+              ),
         );
     };
 
@@ -190,48 +189,47 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                 ),
             })),
           }),
-          pending.length > 0
-            ? h.view
-                .key('new-pill')
-                .style(s.pillRow.view)
-                .children(
-                  Pressable(h, {
-                    onPress: Message.ShowedNew(),
-                    props: { pressedStyle: { opacity: 0.85 } },
+          pending.length > 0 &&
+            h.view
+              .key('new-pill')
+              .style(s.pillRow.view)
+              .children(
+                Pressable(h, {
+                  onPress: Message.ShowedNew(),
+                  props: { pressedStyle: { opacity: 0.85 } },
+                })
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', `Show ${plural(pending.length, 'new update')}`)
+                  .style({
+                    ...chrome.button.view,
+                    ...chrome.outline.view,
+                    ...chrome.h8.view,
+                    ...chrome.pill.view,
+                    ...s.pill.view,
                   })
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', `Show ${plural(pending.length, 'new update')}`)
-                    .style({
-                      ...chrome.button.view,
-                      ...chrome.outline.view,
-                      ...chrome.h8.view,
-                      ...chrome.pill.view,
-                      ...s.pill.view,
-                    })
-                    .children(
-                      h.view.style(s.pillAvatars.view).children(
-                        pending.slice(0, 3).map((e, index) =>
-                          h.view
-                            .key(`pill-${e.id}`)
-                            .style({
-                              ...s.pillAvatarRing.view,
-                              ...(index > 0 && s.pillAvatarOverlap.view),
-                            })
-                            .children(avatar(e.who, e.hue, true)),
-                        ),
+                  .children(
+                    h.view.style(s.pillAvatars.view).children(
+                      pending.slice(0, 3).map((e, index) =>
+                        h.view
+                          .key(`pill-${e.id}`)
+                          .style({
+                            ...s.pillAvatarRing.view,
+                            ...(index > 0 && s.pillAvatarOverlap.view),
+                          })
+                          .children(avatar(e.who, e.hue, true)),
                       ),
-                      h.text
-                        .style({
-                          ...chrome.button.text,
-                          ...chrome.outline.text,
-                          ...chrome.semibold.text,
-                        })
-                        .children(plural(pending.length, 'new update')),
-                      Icon(h, { icon: ArrowUp, size: 16, color: theme.fg }),
                     ),
-                )
-            : undefined,
+                    h.text
+                      .style({
+                        ...chrome.button.text,
+                        ...chrome.outline.text,
+                        ...chrome.semibold.text,
+                      })
+                      .children(plural(pending.length, 'new update')),
+                    Icon(h, { icon: ArrowUp, size: 16, color: theme.fg }),
+                  ),
+              ),
           shown.length === 0
             ? h.text.style(s.empty.text).children('Nothing here yet.')
             : h.scroll

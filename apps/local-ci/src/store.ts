@@ -8,9 +8,9 @@ import type { Outcome } from '@/plan';
 export type Seen = {
   sha: string;
   draft: boolean;
-  done: Record<string, 'done' | 'skipped'>;
-  pending?: Record<string, { outcome: Outcome; attempts: number; retryAt: number }>;
-  skippedDrafts?: Record<string, boolean[]>;
+  done: globalThis.Record<string, 'done' | 'skipped'>;
+  pending?: globalThis.Record<string, { outcome: Outcome; attempts: number; retryAt: number }>;
+  skippedDrafts?: globalThis.Record<string, boolean[]>;
   /** The verdict of the commit's agent review: `blocking` holds its other PR jobs. */
   review?: 'passed' | 'blocking';
 };

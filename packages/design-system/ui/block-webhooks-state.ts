@@ -51,7 +51,7 @@ const SignDelivery = Command.make(
 
 const signing = (
   endpoints: ReadonlyArray<Endpoint>,
-  sigs: Readonly<Record<string, string>>,
+  sigs: Readonly<globalThis.Record<string, string>>,
   id: string,
 ) => {
   let cmd: ReturnType<typeof SignDelivery.make> | undefined;

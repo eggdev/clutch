@@ -39,9 +39,8 @@ function card<M>(h: Html.H<M>, ref: CitationRef, options: InlineCitationsOptions
   return h.div.class(cls(inlineCitations.card)).children(
     h.span.class(cls(inlineCitations.cardTitle)).children(ref.label),
     h.span.class(cls(inlineCitations.cardHost)).children(ref.host),
-    ref.excerpt === undefined
-      ? null
-      : h.span.class(cls(inlineCitations.cardExcerpt)).children(ref.excerpt),
+    ref.excerpt !== undefined &&
+      h.span.class(cls(inlineCitations.cardExcerpt)).children(ref.excerpt),
     h.span.class(cls(inlineCitations.cardAction)).children(
       Button(h, {
         element: source(h, ref),
@@ -77,11 +76,11 @@ function cite<M>(h: Html.H<M>, ref: CitationRef, key: string, options: InlineCit
               )
               .attr('aria-label', citationBadgeLabel(ref))
               .children(h.span.class(cls(inlineCitations.badgeText)).children(String(ref.n))),
-            tip.open && !p.open
-              ? tip
-                  .content()
-                  .children([ref.label, ref.host, ref.excerpt].filter(Boolean).join(' · '))
-              : null,
+            tip.open &&
+              !p.open &&
+              tip
+                .content()
+                .children([ref.label, ref.host, ref.excerpt].filter(Boolean).join(' · ')),
             p.content({ width: 288 })?.children(card(h, ref, options)),
           ),
       }),

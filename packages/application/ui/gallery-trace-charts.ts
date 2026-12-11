@@ -68,7 +68,7 @@ const daily = {
   emptyMessage: 'No visitors in this period',
 } satisfies Partial<LineExample>;
 
-const lines: Record<
+const lines: globalThis.Record<
   Exclude<(typeof lineChartNames)[number], 'chart-line-interactive'>,
   LineExample
 > = {
@@ -117,7 +117,7 @@ const lines: Record<
   'chart-line-step': { ...months, title: 'Line Chart - Step', series: [desktop], curve: 'step' },
 };
 
-const areas: Record<
+const areas: globalThis.Record<
   Exclude<(typeof areaChartNames)[number], 'chart-area-interactive'>,
   AreaExample
 > = {

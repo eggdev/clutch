@@ -318,77 +318,76 @@ export function IxContextMenu<M, R = never>(
               .class(stylex.props(web.srOnly).className)
               .children('Right-click, or press Shift plus F10, for options'),
           ),
-        parts.open && parts.placement !== null
-          ? parts
-              .menu(
-                h.div
-                  .key(menuId)
-                  .attrs({
-                    id: menuId,
-                    role: 'menu',
-                    tabindex: '-1',
-                    'aria-orientation': 'vertical',
-                    'aria-label': label,
-                  })
-                  .class(stylex.props(styles.menu, web.contextMenu).className)
-                  .style({
-                    left: `${parts.placement.left}px`,
-                    top: `${parts.placement.top}px`,
-                    width: `${parts.placement.width}px`,
-                    maxHeight: `${parts.placement.maxHeight}px`,
-                  }),
-              )
-              .children(
-                ...options.items.map((item, index) => {
-                  if (item.type === 'separator') {
-                    return h.div
-                      .key(item.id)
-                      .attr('role', 'separator')
-                      .class(stylex.props(styles.separatorWrap).className)
-                      .children(h.div.class(stylex.props(styles.separator).className));
-                  }
-                  const isActive = parts.active === index && !item.disabled;
-                  return parts
-                    .item(
-                      h.button
-                        .key(item.id)
-                        .attrs({
-                          type: 'button',
-                          role: 'menuitem',
-                          tabindex: '-1',
-                          'aria-disabled': item.disabled ? 'true' : undefined,
-                          'data-active': isActive ? 'true' : undefined,
-                        })
-                        .class(
-                          stylex.props(
-                            styles.item,
-                            web.contextItem,
-                            isActive && styles.itemActive,
-                            item.disabled && styles.itemDisabled,
-                          ).className,
-                        ),
-                      index,
-                    )
-                    .children(
-                      h.span
-                        .class(
-                          stylex.props(
-                            styles.itemLabel,
-                            web.truncate,
-                            item.disabled && styles.itemLabelDisabled,
-                          ).className,
-                        )
-                        .children(item.label),
-                      item.shortcut
-                        ? h.span
-                            .attr('aria-hidden', 'true')
-                            .class(stylex.props(styles.shortcut).className)
-                            .children(item.shortcut)
-                        : null,
-                    );
+        parts.open &&
+          parts.placement !== null &&
+          parts
+            .menu(
+              h.div
+                .key(menuId)
+                .attrs({
+                  id: menuId,
+                  role: 'menu',
+                  tabindex: '-1',
+                  'aria-orientation': 'vertical',
+                  'aria-label': label,
+                })
+                .class(stylex.props(styles.menu, web.contextMenu).className)
+                .style({
+                  left: `${parts.placement.left}px`,
+                  top: `${parts.placement.top}px`,
+                  width: `${parts.placement.width}px`,
+                  maxHeight: `${parts.placement.maxHeight}px`,
                 }),
-              )
-          : null,
+            )
+            .children(
+              ...options.items.map((item, index) => {
+                if (item.type === 'separator') {
+                  return h.div
+                    .key(item.id)
+                    .attr('role', 'separator')
+                    .class(stylex.props(styles.separatorWrap).className)
+                    .children(h.div.class(stylex.props(styles.separator).className));
+                }
+                const isActive = parts.active === index && !item.disabled;
+                return parts
+                  .item(
+                    h.button
+                      .key(item.id)
+                      .attrs({
+                        type: 'button',
+                        role: 'menuitem',
+                        tabindex: '-1',
+                        'aria-disabled': item.disabled ? 'true' : undefined,
+                        'data-active': isActive ? 'true' : undefined,
+                      })
+                      .class(
+                        stylex.props(
+                          styles.item,
+                          web.contextItem,
+                          isActive && styles.itemActive,
+                          item.disabled && styles.itemDisabled,
+                        ).className,
+                      ),
+                    index,
+                  )
+                  .children(
+                    h.span
+                      .class(
+                        stylex.props(
+                          styles.itemLabel,
+                          web.truncate,
+                          item.disabled && styles.itemLabelDisabled,
+                        ).className,
+                      )
+                      .children(item.label),
+                    item.shortcut &&
+                      h.span
+                        .attr('aria-hidden', 'true')
+                        .class(stylex.props(styles.shortcut).className)
+                        .children(item.shortcut),
+                  );
+              }),
+            ),
       ),
   });
 }

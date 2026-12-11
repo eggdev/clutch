@@ -74,7 +74,7 @@ async function serverValues(
   step: Extract<Step, { do: 'server-holds' }>,
 ): Promise<string[]> {
   const answer = await callTool(page, step.tool, { id: step.id, limit: onePage });
-  const items: unknown[] = Array.isArray(answer['items']) ? answer['items'] : [];
+  const items: unknown[] = globalThis.Array.isArray(answer['items']) ? answer['items'] : [];
   return items
     .map((item) => {
       const value: unknown =

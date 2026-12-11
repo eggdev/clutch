@@ -32,8 +32,8 @@ export type CalendarNativeParts = {
   readonly components?: NativeCalendarComponents | undefined;
   readonly footer?: string | ((h: NativeCalendarH) => NativeCalendarChild) | undefined;
   readonly style?: Native.TextStyle | undefined;
-  readonly styles?: Readonly<Record<string, Native.TextStyle>> | undefined;
-  readonly modifiersStyles?: Readonly<Record<string, Native.TextStyle>> | undefined;
+  readonly styles?: Readonly<globalThis.Record<string, Native.TextStyle>> | undefined;
+  readonly modifiersStyles?: Readonly<globalThis.Record<string, Native.TextStyle>> | undefined;
 };
 type Model = Parameters<typeof calendarView>[1] & { readonly sheet: string | null };
 type Styles = ReturnType<typeof calendar>;
@@ -62,9 +62,9 @@ type DayLook = {
 function dayLook(s: Styles, parts: CalendarNativeParts, modifiers: DayView['modifiers']): DayLook {
   const on = (name: string) => modifiers[name] === true;
   const dim = on('outside') || on('disabled');
-  const button: Record<string, unknown> = { ...s.dayButton.view };
-  const text: Record<string, unknown> = { ...s.dayButton.text };
-  const cell: Record<string, unknown> = { ...parts.styles?.['day'] };
+  const button: globalThis.Record<string, unknown> = { ...s.dayButton.view };
+  const text: globalThis.Record<string, unknown> = { ...s.dayButton.text };
+  const cell: globalThis.Record<string, unknown> = { ...parts.styles?.['day'] };
   for (const [name, value] of Object.entries(modifiers)) {
     if (value === true) {
       Object.assign(cell, parts.modifiersStyles?.[name]);
@@ -287,50 +287,47 @@ export function renderNativeCalendar(
             ...style('month_caption'),
           })
           .children(start, caption(m), end),
-        settings.hideWeekdays === true
-          ? null
-          : h.view.style({ ...s.weekdays.view, ...style('weekdays') }).children(
-              settings.showWeekNumber === true
-                ? h.text
-                    .style({ ...s.weekday.view, ...s.weekday.text, textAlign: 'center' })
-                    .prop('accessibilityLabel', view.weekNumberHeader.label)
-                    .children(view.weekNumberHeader.text)
-                : null,
-              ...view.weekdays.map((w) =>
-                components.Weekday(
-                  h,
-                  {
-                    key: w.key,
-                    style: {
-                      ...s.weekday.view,
-                      ...s.weekday.text,
-                      textAlign: 'center',
-                      ...style('weekday'),
-                    },
-                    props: { accessibilityLabel: w.label },
-                    children: [w.text],
+        settings.hideWeekdays !== true &&
+          h.view.style({ ...s.weekdays.view, ...style('weekdays') }).children(
+            settings.showWeekNumber === true &&
+              h.text
+                .style({ ...s.weekday.view, ...s.weekday.text, textAlign: 'center' })
+                .prop('accessibilityLabel', view.weekNumberHeader.label)
+                .children(view.weekNumberHeader.text),
+            ...view.weekdays.map((w) =>
+              components.Weekday(
+                h,
+                {
+                  key: w.key,
+                  style: {
+                    ...s.weekday.view,
+                    ...s.weekday.text,
+                    textAlign: 'center',
+                    ...style('weekday'),
                   },
-                  dp,
-                ),
+                  props: { accessibilityLabel: w.label },
+                  children: [w.text],
+                },
+                dp,
               ),
             ),
+          ),
         ...m.weeks.map((week, index) =>
           h.view
             .key(`week-${index}`)
             .style({ ...s.week.view, flexDirection: rtl ? 'row-reverse' : 'row', ...style('week') })
             .children(
-              settings.showWeekNumber === true
-                ? h.text
-                    .style({
-                      ...s.day.view,
-                      ...s.day.text,
-                      fontWeight: '700',
-                      color: h.reads.theme.fg,
-                      lineHeight: s.day.view.height,
-                    })
-                    .prop('accessibilityLabel', week.numberLabel)
-                    .children(week.numberText)
-                : null,
+              settings.showWeekNumber === true &&
+                h.text
+                  .style({
+                    ...s.day.view,
+                    ...s.day.text,
+                    fontWeight: '700',
+                    color: h.reads.theme.fg,
+                    lineHeight: s.day.view.height,
+                  })
+                  .prop('accessibilityLabel', week.numberLabel)
+                  .children(week.numberText),
               ...week.days.map((d, column) => dayCell(h, view, s, parts, dp, d, column)),
             ),
         ),
@@ -344,21 +341,20 @@ export function renderNativeCalendar(
       h.view
         .style({ ...s.months.view, flexDirection: rtl ? 'row-reverse' : 'row', ...style('months') })
         .children(...view.months.map(month)),
-      footer === undefined
-        ? null
-        : components.Footer(
-            h,
-            {
-              style: {
-                ...s.captionLabel.text,
-                fontWeight: '400',
-                color: h.reads.theme.fg,
-                ...style('footer'),
-              },
-              props: { accessibilityLiveRegion: 'polite' },
-              children: [footer],
+      footer !== undefined &&
+        components.Footer(
+          h,
+          {
+            style: {
+              ...s.captionLabel.text,
+              fontWeight: '400',
+              color: h.reads.theme.fg,
+              ...style('footer'),
             },
-            dp,
-          ),
+            props: { accessibilityLiveRegion: 'polite' },
+            children: [footer],
+          },
+          dp,
+        ),
     );
 }

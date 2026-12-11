@@ -127,12 +127,11 @@ export function ganttBody(h: H, scene: GanttScene) {
             spans(h, scene.groups),
             spans(h, scene.cells),
             scene.rows.map((row) => lane(h, row)),
-            scene.today === null
-              ? null
-              : h.div
-                  .class(cls(s.today))
-                  .attr('aria-hidden', 'true')
-                  .style({ left: `${scene.today}%` }),
+            scene.today !== null &&
+              h.div
+                .class(cls(s.today))
+                .attr('aria-hidden', 'true')
+                .style({ left: `${scene.today}%` }),
           ),
       ),
     );

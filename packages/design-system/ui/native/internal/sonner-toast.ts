@@ -142,12 +142,11 @@ function textBlock(h: Host, entry: SonnerEntry, styles: Styles, color: string | 
     .style(styles.content.view)
     .children(
       drawn(h, toast.jsx ?? toast.title, { ...tone, ...styles.title.text }),
-      toast.description
-        ? h.view
-            .key('description')
-            .style(styles.description.view)
-            .children(drawn(h, toast.description, { ...tone, ...styles.description.text }))
-        : null,
+      Boolean(toast.description) &&
+        h.view
+          .key('description')
+          .style(styles.description.view)
+          .children(drawn(h, toast.description, { ...tone, ...styles.description.text })),
     );
 }
 
@@ -319,10 +318,10 @@ export function nativeSonnerToast(h: Host, scene: SonnerScene, entry: SonnerEntr
       gap: styles.toast.view.gap,
     })
     .children(
-      styled ? iconBlock(h, entry, scene, styles) : null,
+      styled && iconBlock(h, entry, scene, styles),
       textBlock(h, entry, styles, lookOf(styles, scene, entry).color),
-      styled ? cancelBlock(h, entry, styles, toast.dismissible !== false) : null,
-      styled ? actionBlock(h, entry, styles) : null,
+      styled && cancelBlock(h, entry, styles, toast.dismissible !== false),
+      styled && actionBlock(h, entry, styles),
     );
   return h.view
     .key(`toast-${toast.id}`)

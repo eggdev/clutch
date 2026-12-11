@@ -131,7 +131,7 @@ const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeRea
                   }),
                 ),
             ),
-          model.adding ? renderNativeMcpAddForm(h, model.draft, model.draftHost) : undefined,
+          model.adding && renderNativeMcpAddForm(h, model.draft, model.draftHost),
         ),
       h.view
         .style({ paddingHorizontal: 20, paddingTop: 6, paddingBottom: 10 })

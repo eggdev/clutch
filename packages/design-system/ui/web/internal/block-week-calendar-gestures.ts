@@ -85,7 +85,7 @@ function handleEventKey(
   refocus(d.id);
 }
 
-const GRID_KEYS: Readonly<Record<string, string>> = {
+const GRID_KEYS: Readonly<globalThis.Record<string, string>> = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
   t: 'today',

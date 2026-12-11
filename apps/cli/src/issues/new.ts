@@ -12,7 +12,7 @@ const idPattern = /^CL-\d{3,}[a-z]?$/u;
 type Range = { low: number; high: number };
 
 /** The id numbers of each phase. See .clutch/README.md#id-ranges. */
-const phaseRanges: Record<string, Range> = {
+const phaseRanges: globalThis.Record<string, Range> = {
   P0: { low: 1, high: 99 },
   P1: { low: 100, high: 199 },
   P2: { low: 200, high: 299 },

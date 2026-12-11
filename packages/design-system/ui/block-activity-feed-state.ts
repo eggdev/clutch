@@ -180,14 +180,14 @@ const INCOMING: ReadonlyArray<FeedEvent> = [
 /** How long the next update takes to arrive. */
 export const ARRIVAL_MS = 4500;
 
-export const KIND_ICONS: Readonly<Record<FeedKind, ReadonlyArray<IconShape>>> = {
+export const KIND_ICONS: Readonly<globalThis.Record<FeedKind, ReadonlyArray<IconShape>>> = {
   comment: MessageSquare,
   release: Rocket,
   change: CalendarClock,
   file: FolderOpen,
 };
 
-const KIND_HUES: Readonly<Record<FeedKind, Hue>> = {
+const KIND_HUES: Readonly<globalThis.Record<FeedKind, Hue>> = {
   comment: 'sky',
   release: 'emerald',
   change: 'violet',

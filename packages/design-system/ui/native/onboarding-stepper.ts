@@ -194,16 +194,15 @@ export function OnboardingStepper<M, R = never>(
                         host.text
                           .style({ fontSize: 18, fontWeight: '600', color: theme.fg })
                           .children(shownStep.title),
-                        shownStep.description
-                          ? host.text
-                              .style({
-                                marginTop: 8,
-                                fontSize: 14,
-                                lineHeight: 22,
-                                color: theme.fgMuted,
-                              })
-                              .children(shownStep.description)
-                          : null,
+                        Boolean(shownStep.description) &&
+                          host.text
+                            .style({
+                              marginTop: 8,
+                              fontSize: 14,
+                              lineHeight: 22,
+                              color: theme.fgMuted,
+                            })
+                            .children(shownStep.description),
                         shownStep.content &&
                           host.view.style({ marginTop: 20 }).children(shownStep.content),
                       ),

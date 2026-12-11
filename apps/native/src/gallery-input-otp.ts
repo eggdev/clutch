@@ -19,7 +19,7 @@ import {
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const digits = (count: number) => Array.from({ length: count }, (_, index) => index);
+const digits = (count: number) => globalThis.Array.from({ length: count }, (_, index) => index);
 
 const Demo = Native.component({ ...otpSampleSpec, reads: nativeThemeReads }).make({
   ...otpSampleState,

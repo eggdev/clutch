@@ -162,7 +162,7 @@ test('a warm notes view preserves space filtering, empty states, row identity an
             poolState({
               lastSyncId: 2,
               tables: {
-                Note: Array.from({ length: 2000 }, (_, index) => ({
+                Note: globalThis.Array.from({ length: 2000 }, (_, index) => ({
                   ...note,
                   id: `large-${index}`,
                   title: `Row ${index}`,

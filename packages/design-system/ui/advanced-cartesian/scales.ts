@@ -60,7 +60,7 @@ export function linearTicks([start, stop]: Domain, count: number): ReadonlyArray
   if (!(high >= low)) {
     return [];
   }
-  return Array.from({ length: high - low + 1 }, (_, i) =>
+  return globalThis.Array.from({ length: high - low + 1 }, (_, i) =>
     increment < 0 ? (low + i) / -increment : (low + i) * increment,
   );
 }

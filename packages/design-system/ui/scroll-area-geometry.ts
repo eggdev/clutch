@@ -1,4 +1,5 @@
 import type { ScrollAreaType } from '@repo/design-system/ui/scroll-area-options';
+import { Match } from 'effect';
 
 /** The smallest a thumb gets, as in Radix. */
 export const minThumb = 18;
@@ -69,7 +70,10 @@ export function scrollFromPointer(
 export type ScrollVisibility = 'hidden' | 'scrolling' | 'interacting' | 'idle';
 export type ScrollSignal = 'SCROLL' | 'SCROLL_END' | 'POINTER_ENTER' | 'POINTER_LEAVE' | 'HIDE';
 
-const scrollTable: Record<ScrollVisibility, Partial<Record<ScrollSignal, ScrollVisibility>>> = {
+const scrollTable: globalThis.Record<
+  ScrollVisibility,
+  Partial<globalThis.Record<ScrollSignal, ScrollVisibility>>
+> = {
   hidden: { SCROLL: 'scrolling' },
   scrolling: { SCROLL_END: 'idle', POINTER_ENTER: 'interacting' },
   interacting: { SCROLL: 'interacting', POINTER_LEAVE: 'idle' },
@@ -88,26 +92,41 @@ export type BarPresence = {
   readonly scroll: ScrollVisibility;
   readonly overflow: boolean;
 };
+type BarPresenceResult = {
+  readonly present: boolean;
+  readonly state: 'visible' | 'hidden' | undefined;
+};
+
+const barPresenceResult = (present: boolean, state?: 'visible' | 'hidden'): BarPresenceResult => ({
+  present,
+  state,
+});
+
 /** Whether a scrollbar is drawn and its `data-state`, as Radix's presence for each `type`. */
-export function barPresence({ type, forceMount, hover, scroll, overflow }: BarPresence) {
-  switch (type) {
-    case 'hover': {
-      return {
-        present: (forceMount || hover) && (forceMount || overflow),
-        state: hover ? 'visible' : 'hidden',
-      } as const;
-    }
-    case 'scroll': {
-      return {
-        present: forceMount || scroll !== 'hidden',
-        state: scroll === 'hidden' ? 'hidden' : 'visible',
-      } as const;
-    }
-    case 'auto': {
-      return { present: forceMount || overflow, state: overflow ? 'visible' : 'hidden' } as const;
-    }
-    case 'always': {
-      return { present: true, state: undefined } as const;
-    }
-  }
+export function barPresence({
+  type,
+  forceMount,
+  hover,
+  scroll,
+  overflow,
+}: BarPresence): BarPresenceResult {
+  return Match.value(type).pipe(
+    Match.when('hover', () =>
+      barPresenceResult(
+        (forceMount || hover) && (forceMount || overflow),
+        hover ? 'visible' : 'hidden',
+      ),
+    ),
+    Match.when('scroll', () =>
+      barPresenceResult(
+        forceMount || scroll !== 'hidden',
+        scroll === 'hidden' ? 'hidden' : 'visible',
+      ),
+    ),
+    Match.when('auto', () =>
+      barPresenceResult(forceMount || overflow, overflow ? 'visible' : 'hidden'),
+    ),
+    Match.when('always', () => barPresenceResult(true)),
+    Match.exhaustive,
+  );
 }

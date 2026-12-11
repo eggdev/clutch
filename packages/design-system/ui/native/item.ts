@@ -39,20 +39,17 @@ export function Item<M, R = never>(
     .prop('accessibilityState', { disabled });
   const withClass = options.className ? root.prop('className', options.className) : root;
   return withClass.children(
-    options.leading === undefined ? null : h.view.style(s.leading.view).children(options.leading),
+    options.leading !== undefined && h.view.style(s.leading.view).children(options.leading),
     h.view.style(s.text.view).children(
       h.text
         .style({ ...s.title.text, ...(disabled && s.disabled.text) })
         .prop('numberOfLines', options.wrap === true ? 0 : 1)
         .children(options.title),
-      options.subtitle === undefined
-        ? null
-        : h.text.style(s.subtitle.text).prop('numberOfLines', 1).children(options.subtitle),
+      options.subtitle !== undefined &&
+        h.text.style(s.subtitle.text).prop('numberOfLines', 1).children(options.subtitle),
       options.content ?? null,
     ),
-    options.trailing === undefined
-      ? null
-      : h.view.style(s.trailing.view).children(options.trailing),
+    options.trailing !== undefined && h.view.style(s.trailing.view).children(options.trailing),
   );
 }
 

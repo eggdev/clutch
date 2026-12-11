@@ -22,7 +22,7 @@ export const kbd = (
   h: H,
   key: string,
   inButton: boolean,
-  style?: Readonly<Record<string, string>>,
+  style?: Readonly<globalThis.Record<string, string>>,
 ) =>
   h.kbd
     .class(css(blockChrome.kbd, inButton && styles.kbdWeight))

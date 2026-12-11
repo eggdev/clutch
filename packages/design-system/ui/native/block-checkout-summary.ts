@@ -123,9 +123,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
           .style({ gap: 8 })
           .children(
             row('Subtotal', usd(amounts.subtotal)),
-            amounts.discount > 0
-              ? row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`)
-              : null,
+            amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`),
             row('Sales tax, 8.875%', usd(amounts.tax)),
           ),
         Separator(h),
@@ -210,9 +208,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
         .style({ gap: 10 })
         .children(
           row('Subtotal', usd(amounts.subtotal)),
-          amounts.discount > 0
-            ? row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`, true)
-            : null,
+          amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`, true),
           row('Sales tax, 8.875%', usd(amounts.tax)),
         ),
       Separator(h),

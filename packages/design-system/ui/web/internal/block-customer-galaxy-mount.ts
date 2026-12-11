@@ -27,7 +27,7 @@ export const setGalaxyWorld = (id: string, world: GalaxyWorld) => {
 const EMPTY: GalaxyWorld = { accounts: [], groupings: [], all: '' };
 
 /** The status roles a dot is painted in, resolved on the canvas. */
-const STATUS_VAR: Readonly<Record<AccountStatus, string>> = {
+const STATUS_VAR: Readonly<globalThis.Record<AccountStatus, string>> = {
   healthy: 'var(--success-fg)',
   steady: 'var(--data-1-fill)',
   risk: 'var(--warning-fg)',
@@ -41,7 +41,7 @@ const paint = (
   labels: ReadonlyArray<{ readonly text: string; readonly x: number; readonly y: number }>,
   ink: string,
   family: string,
-  colors: Readonly<Record<AccountStatus, string>>,
+  colors: Readonly<globalThis.Record<AccountStatus, string>>,
 ) => {
   for (const d of dots) {
     g.globalAlpha = d.alpha;

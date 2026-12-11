@@ -4,7 +4,7 @@ import { checkGraph, parseIssue, readIssues } from '@/issues/parse';
 import type { Issue } from '@/issues/parse';
 import { gitRepo } from '@/testing/git-repo';
 
-const text = (fields: Record<string, string>) =>
+const text = (fields: globalThis.Record<string, string>) =>
   `---\n${Object.entries(fields)
     .map(([key, value]) => `${key}: ${value}`)
     .join('\n')}\n---\n\n# Body\n`;

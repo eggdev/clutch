@@ -5,7 +5,7 @@ import { Command, UiSchema } from 'effect/ui';
 export const LIKE_HEART_PATH =
   'M12 20.3 4.3 12.6a4.8 4.8 0 0 1 6.8-6.8l.9.9.9-.9a4.8 4.8 0 0 1 6.8 6.8Z';
 
-export const LIKE_SPARKS = Array.from({ length: 8 }, (_, i) => {
+export const LIKE_SPARKS = globalThis.Array.from({ length: 8 }, (_, i) => {
   const h = (((i + 1) * 2_654_435_761) % 997) / 997;
   const angle = (i / 8) * Math.PI * 2 - Math.PI / 2 + (h - 0.5) * 0.4;
   const distance = 13 + h * 9;

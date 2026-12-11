@@ -126,7 +126,7 @@ function run<A>(
 const json = { 'content-type': 'application/json' };
 
 /** Posts a body to `/mcp` as a client does, and gives the status and the text of the answer. */
-function post(body: string, headers: Record<string, string> = json, route = mcp) {
+function post(body: string, headers: globalThis.Record<string, string> = json, route = mcp) {
   return Effect.gen(function* () {
     const response = yield* route.handle(
       HttpServerRequest.fromWeb(

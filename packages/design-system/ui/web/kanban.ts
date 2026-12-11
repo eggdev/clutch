@@ -56,7 +56,7 @@ const skeletonColumns = <M>(h: Html.H<M>, label: string) =>
           .class(css(kanban.column))
           .children(
             Skeleton(h, { className: css(kanban.skeletonTitle) }),
-            Array.from({ length: cards }, (_, card) =>
+            globalThis.Array.from({ length: cards }, (_, card) =>
               Skeleton(h, { className: css(kanban.skeletonCard) }).key(`card-${card}`),
             ),
           ),
@@ -258,43 +258,26 @@ export function Kanban<M, T, R = never>(
                               .class(cardClass(flags))
                               .children(
                                 h.div.class(css(kanban.cardRow)).children(
-                                  readOnly
-                                    ? null
-                                    : h.span
-                                        .attr('aria-hidden', 'true')
-                                        .class(css(kanban.grip))
-                                        .children(Icon(h, { icon: GripVertical, size: 14 })),
+                                  !readOnly &&
+                                    h.span
+                                      .attr('aria-hidden', 'true')
+                                      .class(css(kanban.grip))
+                                      .children(Icon(h, { icon: GripVertical, size: 14 })),
                                   h.div
                                     .class(css(kanban.cardBody))
                                     .children(options.renderItem(item)),
                                 ),
-                                readOnly || (before === null && after === null && !busy)
-                                  ? null
-                                  : h.div
-                                      .class(css(kanban.cardActions))
-                                      .children(
-                                        flags.busy
-                                          ? Spinner(h, { size: 'sm', label: labels.saving })
-                                          : null,
-                                        before === null
-                                          ? null
-                                          : moveButton(
-                                              itemId,
-                                              itemLabel,
-                                              before,
-                                              locked,
-                                              ArrowLeft,
-                                            ),
-                                        after === null
-                                          ? null
-                                          : moveButton(
-                                              itemId,
-                                              itemLabel,
-                                              after,
-                                              locked,
-                                              ArrowRight,
-                                            ),
-                                      ),
+                                !(readOnly || (before === null && after === null && !busy)) &&
+                                  h.div
+                                    .class(css(kanban.cardActions))
+                                    .children(
+                                      flags.busy &&
+                                        Spinner(h, { size: 'sm', label: labels.saving }),
+                                      before !== null &&
+                                        moveButton(itemId, itemLabel, before, locked, ArrowLeft),
+                                      after !== null &&
+                                        moveButton(itemId, itemLabel, after, locked, ArrowRight),
+                                    ),
                               );
                           }),
                     ),

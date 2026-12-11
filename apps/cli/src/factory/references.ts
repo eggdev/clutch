@@ -18,8 +18,8 @@ type Model = { harness: string; baseUrl?: unknown };
 function modelIds(tree: Tree) {
   const ids = new Map<string, Model>();
   const list = tree.models?.data['models'];
-  for (const model of Array.isArray(list) ? list : []) {
-    const { id, harness, base_url } = (model ?? {}) as Record<string, unknown>;
+  for (const model of globalThis.Array.isArray(list) ? list : []) {
+    const { id, harness, base_url } = (model ?? {}) as globalThis.Record<string, unknown>;
     if (typeof id === 'string' && typeof harness === 'string') {
       ids.set(id, { harness, baseUrl: base_url });
     }
@@ -29,7 +29,7 @@ function modelIds(tree: Tree) {
 
 function checkModels(tree: Tree, add: Add) {
   const models = tree.models?.data['models'];
-  if (!tree.models || !Array.isArray(models)) {
+  if (!tree.models || !globalThis.Array.isArray(models)) {
     return;
   }
   const seen = new Set<unknown>();
@@ -83,7 +83,7 @@ function checkAutomations(tree: Tree, agents: Set<string>, add: Add) {
 
 function checkLabels(scorer: Entry, add: Add) {
   const { labels, passingScore } = scorer.data;
-  if (!Array.isArray(labels)) {
+  if (!globalThis.Array.isArray(labels)) {
     return;
   }
   const items = labels as ({ value?: unknown; score?: unknown } | null)[];
@@ -113,7 +113,7 @@ function checkLabels(scorer: Entry, add: Add) {
 function checkScorers(tree: Tree, agents: Set<string>, models: Map<string, Model>, add: Add) {
   for (const scorer of tree.scorers) {
     const { agents: graded, judge } = scorer.data;
-    for (const [index, agent] of (Array.isArray(graded) ? graded : []).entries()) {
+    for (const [index, agent] of (globalThis.Array.isArray(graded) ? graded : []).entries()) {
       if (typeof agent === 'string' && !agents.has(agent)) {
         add(scorer, `agents[${index}]`, `No folder agents/${agent}/ with an agent.md.`);
       }
@@ -141,8 +141,8 @@ function checkScorers(tree: Tree, agents: Set<string>, models: Map<string, Model
 function checkUnique(entry: Entry, field: string, key: string, add: Add) {
   const list = entry.data[field];
   const seen = new Set<unknown>();
-  for (const [index, item] of (Array.isArray(list) ? list : []).entries()) {
-    const value = (item as Record<string, unknown> | null)?.[key];
+  for (const [index, item] of (globalThis.Array.isArray(list) ? list : []).entries()) {
+    const value = (item as globalThis.Record<string, unknown> | null)?.[key];
     if (seen.has(value)) {
       add(entry, `${field}[${index}].${key}`, `${show(value)} is the ${key} of an earlier item.`);
     }
@@ -156,7 +156,7 @@ function checkBenchmarks(tree: Tree, agents: Set<string>, models: Map<string, Mo
     if (typeof agent === 'string' && !agents.has(agent)) {
       add(benchmark, 'agent', `No folder agents/${agent}/ with an agent.md.`);
     }
-    for (const [index, config] of (Array.isArray(configs) ? configs : []).entries()) {
+    for (const [index, config] of (globalThis.Array.isArray(configs) ? configs : []).entries()) {
       const { model } = (config ?? {}) as { model?: unknown };
       if (typeof model !== 'string' || models.has(model)) {
         continue;

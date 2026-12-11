@@ -1,7 +1,7 @@
 import type { Pool } from '@repo/sync/runtime/pool';
 import { syncCacheKey } from '@repo/sync/types/records';
 import type { PoolState } from '@repo/sync/types/records';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Option, Queue, Schema, Stream } from 'effect';
 import { KeyValueStore } from 'effect/persistence';
 
 /** Browser `KeyValueStore` layer backed by `localStorage` for warm sync reads. */
@@ -14,7 +14,7 @@ const CachedMeta = Schema.Struct({
 
 const CachedRow = Schema.Record(Schema.String, Schema.Unknown).pipe(
   Schema.refine(
-    (value): value is { readonly id: string } & Record<string, unknown> =>
+    (value): value is { readonly id: string } & globalThis.Record<string, unknown> =>
       typeof value['id'] === 'string',
   ),
 );
@@ -55,11 +55,11 @@ export function hydrateCache(pool: Pool, contractDigest: string) {
   return Effect.gen(function* () {
     const kvs = yield* KeyValueStore.KeyValueStore;
     const raw = yield* kvs.get(syncCacheKey).pipe(Effect.option);
-    if (raw._tag === 'None' || raw.value === undefined) {
+    if (Option.isNone(raw) || raw.value === undefined) {
       return;
     }
     const decoded = yield* decodeSnapshot(raw.value).pipe(Effect.option);
-    if (decoded._tag === 'None' || decoded.value.contract !== contractDigest) {
+    if (Option.isNone(decoded) || decoded.value.contract !== contractDigest) {
       return;
     }
     const cached: PoolState = {

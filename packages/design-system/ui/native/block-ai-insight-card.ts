@@ -183,13 +183,12 @@ const explanation = (h: H, v: View, model: InsightModel) => {
           onPress: Message.Explained(),
         }).key('retry'),
       ),
-      model.follow >= 0
-        ? h.text
-            .key(`answer-${model.follow}`)
-            .prop('accessibilityLiveRegion', 'polite')
-            .style(textOf(s.answer))
-            .children(v.followText, model.followOn ? Caret(h) : '')
-        : null,
+      model.follow >= 0 &&
+        h.text
+          .key(`answer-${model.follow}`)
+          .prop('accessibilityLiveRegion', 'polite')
+          .style(textOf(s.answer))
+          .children(v.followText, model.followOn ? Caret(h) : ''),
     );
 };
 
@@ -236,7 +235,7 @@ const Control = Native.component({ ...insightSpec, reads: nativeThemeReads }).ma
           .prop('accessibilityLiveRegion', 'polite')
           .style({ position: 'absolute', width: 1, height: 1, opacity: 0 })
           .children(v.status),
-        v.open ? explanation(h, v, model) : null,
+        v.open && explanation(h, v, model),
       );
   },
 });

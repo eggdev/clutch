@@ -18,6 +18,7 @@ import { chartFrameStyles as styles } from '@repo/design-system/ui/web/internal/
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { TrendingDown, TrendingUp, TriangleAlert } from 'lucide';
@@ -43,9 +44,9 @@ function body<M, R>(
   frame: ChartFrame<M>,
   plot: () => View.Content<M, R>,
 ) {
-  switch (frame.state) {
-    case 'loading': {
-      return plotBox(h, options.height)
+  return Match.value(frame.state).pipe(
+    Match.when('loading', () =>
+      plotBox(h, options.height)
         .attrs({ role: 'status', 'aria-label': frame.labels.loading })
         .children(
           h.div.class(css(styles.bones)).children(
@@ -57,10 +58,10 @@ function body<M, R>(
                 .children(Skeleton(h, { className: css(styles.bone) })),
             ),
           ),
-        );
-    }
-    case 'error': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('error', () =>
+      plotBox(h, options.height)
         .class(css(styles.state))
         .children(
           Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
@@ -70,10 +71,10 @@ function body<M, R>(
               variant: 'secondary',
               onPress: options.onRetry,
             }),
-        );
-    }
-    case 'empty': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('empty', () =>
+      plotBox(h, options.height)
         .class(css(styles.state))
         .children(
           EmptyState(h, {
@@ -86,10 +87,10 @@ function body<M, R>(
                 onPress: options.emptyAction.onPress,
               }),
           }),
-        );
-    }
-    default: {
-      return h.div.children(
+        ),
+    ),
+    Match.orElse(() =>
+      h.div.children(
         plot(),
         frame.legend.length > 0 &&
           h.div.class(css(styles.legend)).children(
@@ -133,9 +134,9 @@ function body<M, R>(
               ),
             ),
           ),
-      );
-    }
-  }
+      ),
+    ),
+  );
 }
 
 /** The caller's periods as chips; the chosen one is pressed. */

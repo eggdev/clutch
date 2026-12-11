@@ -133,7 +133,7 @@ type RiskLook = {
   readonly ring: string;
 };
 
-export const RISK: Readonly<Record<Risk, RiskLook>> = {
+export const RISK: Readonly<globalThis.Record<Risk, RiskLook>> = {
   low: {
     label: 'Low risk',
     icon: CircleCheck,

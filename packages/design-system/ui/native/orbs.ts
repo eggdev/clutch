@@ -109,7 +109,7 @@ function Orb<M>(h: ThemedH<M>, options: OrbOptions = {}) {
             ),
           ),
       ),
-    pill ? h.text.style(s.pillLabel.text).children(text) : null,
+    pill && h.text.style(s.pillLabel.text).children(text),
   );
 }
 

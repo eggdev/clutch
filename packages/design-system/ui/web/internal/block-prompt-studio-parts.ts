@@ -94,9 +94,8 @@ export function versionRowView<M>(
               .children(v.title),
             h.span.class(css(web.versionSaved, blockChromeWeb.truncate)).children(v.saved),
           ),
-        v.n === production
-          ? h.span.class(css(web.badgeChip)).style(greenTint).children('Production')
-          : null,
+        v.n === production &&
+          h.span.class(css(web.badgeChip)).style(greenTint).children('Production'),
       ),
   );
 }

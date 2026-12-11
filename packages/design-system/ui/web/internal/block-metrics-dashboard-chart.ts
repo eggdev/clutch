@@ -118,16 +118,15 @@ export function renderDashboardTrendChart(h: H, v: DashboardView, compare: boole
                     'vector-effect': 'non-scaling-stroke',
                   }),
                 ),
-                bef === undefined
-                  ? undefined
-                  : h.path.attrs({
-                      d: bef.stroke,
-                      fill: 'none',
-                      stroke: 'var(--fg-muted)',
-                      'stroke-width': '1.5',
-                      'stroke-dasharray': '4 4',
-                      'vector-effect': 'non-scaling-stroke',
-                    }),
+                bef !== undefined &&
+                  h.path.attrs({
+                    d: bef.stroke,
+                    fill: 'none',
+                    stroke: 'var(--fg-muted)',
+                    'stroke-width': '1.5',
+                    'stroke-dasharray': '4 4',
+                    'vector-effect': 'non-scaling-stroke',
+                  }),
                 h.path.attrs({
                   d: cur.fill,
                   fill: 'var(--data-1-fill)',
@@ -141,17 +140,17 @@ export function renderDashboardTrendChart(h: H, v: DashboardView, compare: boole
                   'stroke-width': '2',
                   'vector-effect': 'non-scaling-stroke',
                 }),
-                chartAt >= 0 && activeCurrent !== undefined
-                  ? h.line.attrs({
-                      x1: cur.xOf(chartAt).toFixed(2),
-                      y1: '0',
-                      x2: cur.xOf(chartAt).toFixed(2),
-                      y2: '100',
-                      stroke: 'var(--line)',
-                      'stroke-width': '1',
-                      'vector-effect': 'non-scaling-stroke',
-                    })
-                  : undefined,
+                chartAt >= 0 &&
+                  activeCurrent !== undefined &&
+                  h.line.attrs({
+                    x1: cur.xOf(chartAt).toFixed(2),
+                    y1: '0',
+                    x2: cur.xOf(chartAt).toFixed(2),
+                    y2: '100',
+                    stroke: 'var(--line)',
+                    'stroke-width': '1',
+                    'vector-effect': 'non-scaling-stroke',
+                  }),
               ),
           ),
         h.div

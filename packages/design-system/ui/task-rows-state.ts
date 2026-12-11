@@ -92,7 +92,7 @@ export const visibleRows = (model: TaskRowsModelType): ReadonlyArray<RowSpec> =>
 export const isRowOpen = (model: TaskRowsModelType, key: string) =>
   model.manualOpen[key] ?? (key === 'index' && model.tick === 2);
 
-export const statusText: Record<TaskRowStatus, string> = {
+export const statusText: globalThis.Record<TaskRowStatus, string> = {
   pending: 'Pending',
   running: 'In progress',
   completed: 'Completed',

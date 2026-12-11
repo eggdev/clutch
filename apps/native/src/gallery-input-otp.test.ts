@@ -42,7 +42,7 @@ const fields = [
 ] as const;
 type Field = (typeof fields)[number][0];
 /** The fields that start with a value: the locked code, and the code under check. */
-const filled: Partial<Record<Field, string>> = {
+const filled: Partial<globalThis.Record<Field, string>> = {
   'Locked code': '12',
   'Code under check': otpSampleCode,
 };

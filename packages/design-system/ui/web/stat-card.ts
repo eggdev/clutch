@@ -54,36 +54,32 @@ export function StatCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
                   h.span.class(stylex.props(statCard.label).className).children(options.label),
                   value(),
                 ),
-              options.icon
-                ? h.div
-                    .class(stylex.props(statCard.icon).className)
-                    .children(Icon(h, { icon: options.icon, size: 16 }))
-                : null,
+              options.icon &&
+                h.div
+                  .class(stylex.props(statCard.icon).className)
+                  .children(Icon(h, { icon: options.icon, size: 16 })),
             ),
-          !loading && !failed && (options.change || options.description)
-            ? h.div
-                .class(stylex.props(statCard.details).className)
-                .children(
-                  options.change
-                    ? h.span
-                        .class(
-                          stylex.props(statCard.change, statCard[options.change.trend]).className,
-                        )
-                        .children(
-                          Icon(h, { icon: trendIcons[options.change.trend], size: 12 }),
-                          h.span
-                            .class(stylex.props(a11y.hidden).className)
-                            .children(`${labels[options.change.trend]} `),
-                          statCardValue(options.change.value, options.locale),
-                        )
-                    : null,
-                  options.description
-                    ? h.span
-                        .class(stylex.props(statCard.description).className)
-                        .children(options.description)
-                    : null,
-                )
-            : null,
+          !loading &&
+            !failed &&
+            (options.change || options.description) &&
+            h.div
+              .class(stylex.props(statCard.details).className)
+              .children(
+                options.change &&
+                  h.span
+                    .class(stylex.props(statCard.change, statCard[options.change.trend]).className)
+                    .children(
+                      Icon(h, { icon: trendIcons[options.change.trend], size: 12 }),
+                      h.span
+                        .class(stylex.props(a11y.hidden).className)
+                        .children(`${labels[options.change.trend]} `),
+                      statCardValue(options.change.value, options.locale),
+                    ),
+                options.description &&
+                  h.span
+                    .class(stylex.props(statCard.description).className)
+                    .children(options.description),
+              ),
         ),
     );
 }

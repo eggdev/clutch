@@ -4,7 +4,12 @@ import type { CapabilityEntry } from '@/doctor/registry';
 
 const detectedStates = ['present', 'partial', 'missing', 'unknown'] as const;
 const declaredStates = ['adopted', 'waived', 'n/a', 'undeclared'] as const;
-const icons: Record<string, string> = { present: '✓', partial: '~', missing: '✗', unknown: '?' };
+const icons: globalThis.Record<string, string> = {
+  present: '✓',
+  partial: '~',
+  missing: '✗',
+  unknown: '?',
+};
 
 type ReportRow = {
   id: string;

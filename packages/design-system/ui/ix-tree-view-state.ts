@@ -1,5 +1,5 @@
 import type { IxTreeNode } from '@repo/design-system/ui/ix-tree-view-options';
-import { Schema } from 'effect';
+import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 export type IxTreeRow = {
@@ -142,6 +142,12 @@ export type IxTreeKeyAction =
   | { readonly _tag: 'Toggle'; readonly id: string }
   | { readonly _tag: 'Activate'; readonly id: string; readonly toggle: boolean };
 
+const focusAction = (targetId: string, index: number): IxTreeKeyAction => ({
+  _tag: 'Focus',
+  id: targetId,
+  index,
+});
+
 export function resolveIxTreeKey(
   rows: ReadonlyArray<IxTreeRow>,
   id: string,
@@ -152,55 +158,44 @@ export function resolveIxTreeKey(
   if (row === undefined) {
     return undefined;
   }
+  const toggleAction = (): IxTreeKeyAction => ({ _tag: 'Toggle', id });
+  const activateAction = (toggle: boolean): IxTreeKeyAction => ({
+    _tag: 'Activate',
+    id,
+    toggle,
+  });
   const focusAt = (index: number): IxTreeKeyAction | undefined => {
     const target = rows[index];
-    return target === undefined ? undefined : { _tag: 'Focus', id: target.node.id, index };
+    return target === undefined ? undefined : focusAction(target.node.id, index);
   };
-  switch (key) {
-    case 'ArrowDown': {
-      return focusAt(at + 1);
-    }
-    case 'ArrowUp': {
-      return focusAt(at - 1);
-    }
-    case 'ArrowRight': {
+  return Match.value(key).pipe(
+    Match.when('ArrowDown', () => focusAt(at + 1)),
+    Match.when('ArrowUp', () => focusAt(at - 1)),
+    Match.when('ArrowRight', () => {
       if (row.branch && !row.open) {
-        return { _tag: 'Toggle', id };
+        return toggleAction();
       }
+      return row.open ? focusAt(at + 1) : undefined;
+    }),
+    Match.when('ArrowLeft', () => {
       if (row.open) {
-        return focusAt(at + 1);
+        return toggleAction();
       }
-      return undefined;
-    }
-    case 'ArrowLeft': {
-      if (row.open) {
-        return { _tag: 'Toggle', id };
+      const { parentId } = row;
+      if (parentId === null) {
+        return;
       }
-      if (row.parentId !== null) {
-        const parentIndex = rows.findIndex((item) => item.node.id === row.parentId);
-        return parentIndex === -1
-          ? undefined
-          : { _tag: 'Focus', id: row.parentId, index: parentIndex };
-      }
-      return undefined;
-    }
-    case 'Home': {
-      return focusAt(0);
-    }
-    case 'End': {
-      return focusAt(rows.length - 1);
-    }
-    case 'Enter':
-    case ' ': {
-      return { _tag: 'Activate', id, toggle: row.branch };
-    }
-    default: {
+      const parentIndex = rows.findIndex((item) => item.node.id === parentId);
+      return parentIndex === -1 ? undefined : focusAction(parentId, parentIndex);
+    }),
+    Match.when('Home', () => focusAt(0)),
+    Match.when('End', () => focusAt(rows.length - 1)),
+    Match.whenOr('Enter', ' ', () => activateAction(row.branch)),
+    Match.orElse(() => {
       const found = ixTreeTypeahead(rows, at, key, false, false);
-      if (found === undefined) {
-        return undefined;
-      }
-      const index = rows.findIndex((item) => item.node.id === found.node.id);
-      return index === -1 ? undefined : { _tag: 'Focus', id: found.node.id, index };
-    }
-  }
+      const index =
+        found === undefined ? -1 : rows.findIndex((item) => item.node.id === found.node.id);
+      return found === undefined || index === -1 ? undefined : focusAction(found.node.id, index);
+    }),
+  );
 }

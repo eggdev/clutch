@@ -42,11 +42,9 @@ const Control = Html.component(pipelineBoardSpec).make({
         .class(css(styles.cardBody))
         .children(
           h.span.class(css(styles.cardName)).children(card.name),
-          card.detail === '' ? null : h.span.class(css(styles.cardMeta)).children(card.detail),
-          card.age === ''
-            ? null
-            : h.span.class(css(styles.cardMeta, web.tabular)).children(card.age),
-          card.note === '' ? null : h.span.class(css(styles.cardMeta)).children(card.note),
+          card.detail !== '' && h.span.class(css(styles.cardMeta)).children(card.detail),
+          card.age !== '' && h.span.class(css(styles.cardMeta, web.tabular)).children(card.age),
+          card.note !== '' && h.span.class(css(styles.cardMeta)).children(card.note),
         );
 
     const step = (card: PipelineCardProps, to: string, delta: number, icon: typeof ArrowLeft) =>
@@ -91,12 +89,10 @@ const Control = Html.component(pipelineBoardSpec).make({
                       h.span
                         .class(css(styles.cardActions))
                         .children(
-                          h.props.readOnly || columns[index - 1] === undefined
-                            ? null
-                            : step(card, columns[index - 1]?.label ?? '', -1, ArrowLeft),
-                          h.props.readOnly || columns[index + 1] === undefined
-                            ? null
-                            : step(card, columns[index + 1]?.label ?? '', 1, ArrowRight),
+                          !(h.props.readOnly || columns[index - 1] === undefined) &&
+                            step(card, columns[index - 1]?.label ?? '', -1, ArrowLeft),
+                          !(h.props.readOnly || columns[index + 1] === undefined) &&
+                            step(card, columns[index + 1]?.label ?? '', 1, ArrowRight),
                         ),
                     ),
                 ),
@@ -144,9 +140,7 @@ const Control = Html.component(pipelineBoardSpec).make({
         h.div.class(css(styles.boardHeader)).children(
           h.div.children(
             h.p.class(css(styles.boardTitle)).children(title),
-            description === ''
-              ? null
-              : h.p.class(css(styles.boardDescription)).children(description),
+            description !== '' && h.p.class(css(styles.boardDescription)).children(description),
           ),
           h.div.class(css(styles.boardControls)).children(
             h.div.class(css(styles.boardSearch)).children(

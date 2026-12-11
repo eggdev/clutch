@@ -193,7 +193,7 @@ export function blockRevenueExplorerView(props: Props, model: Model) {
   const activeRange =
     end === count - 1 && ranges.some((m) => m === stats.len) ? String(stats.len) : 'custom';
 
-  const idx = Array.from({ length: stats.len }, (_, i) => start + i);
+  const idx = globalThis.Array.from({ length: stats.len }, (_, i) => start + i);
   const posMax = Math.max(
     ...idx.map(
       (i) =>

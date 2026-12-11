@@ -53,9 +53,8 @@ const Control = Html.component(blockModelArenaSpec).make({
           .class(css(web.answerBody))
           .children(
             answer.text,
-            answer.status === 'writing'
-              ? h.span.key('caret').attr('aria-hidden', 'true').class(css(web.caret))
-              : undefined,
+            answer.status === 'writing' &&
+              h.span.key('caret').attr('aria-hidden', 'true').class(css(web.caret)),
           );
       };
       return h.section
@@ -140,9 +139,7 @@ const Control = Html.component(blockModelArenaSpec).make({
           .attr('id', h.id('arena-title'))
           .class(css(web.asideTitle))
           .children(Icon(h, { icon: Scale, size: 16, color: 'var(--accent)' }), props.title),
-        props.subtitle === ''
-          ? undefined
-          : h.p.class(css(blockChrome.subtitle)).children(props.subtitle),
+        props.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(props.subtitle),
       ),
       StatusBody(h, {
         status: props.status,
@@ -191,33 +188,32 @@ const Control = Html.component(blockModelArenaSpec).make({
             .key('arena-run')
             .attr('title', live ? l.stopHint : undefined),
         ),
-      props.presets.length === 0
-        ? undefined
-        : h.div
-            .attrs({ role: 'group', 'aria-label': l.examples })
-            .class(css(web.presets))
-            .children(
-              props.presets.map((p, i) =>
-                h.button
-                  .key(`preset-${i}`)
-                  .attrs({
-                    type: 'button',
-                    'aria-pressed': model.prompt === p.prompt ? 'true' : 'false',
-                  })
-                  .disabled(live)
-                  .class(
-                    css(
-                      web.presetBtn,
-                      model.prompt === p.prompt && web.presetBtnOn,
-                      blockChromeWeb.interactive,
-                      blockChromeWeb.buttonReset,
-                      live && blockChrome.disabled,
-                    ),
-                  )
-                  .on('click', Message.Preset({ index: i }))
-                  .children(p.label),
-              ),
+      props.presets.length !== 0 &&
+        h.div
+          .attrs({ role: 'group', 'aria-label': l.examples })
+          .class(css(web.presets))
+          .children(
+            props.presets.map((p, i) =>
+              h.button
+                .key(`preset-${i}`)
+                .attrs({
+                  type: 'button',
+                  'aria-pressed': model.prompt === p.prompt ? 'true' : 'false',
+                })
+                .disabled(live)
+                .class(
+                  css(
+                    web.presetBtn,
+                    model.prompt === p.prompt && web.presetBtnOn,
+                    blockChromeWeb.interactive,
+                    blockChromeWeb.buttonReset,
+                    live && blockChrome.disabled,
+                  ),
+                )
+                .on('click', Message.Preset({ index: i }))
+                .children(p.label),
             ),
+          ),
       h.div.class(css(web.cardsGrid)).children(card('a'), card('b')),
       h.div.class(css(web.actionsRow)).children(
         Button(h, {

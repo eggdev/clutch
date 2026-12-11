@@ -40,7 +40,7 @@ export type BillingPlanDef = {
   readonly over: { readonly texts: number; readonly minutes: number; readonly gb: number };
 };
 
-export const BILLING_PLANS: Readonly<Record<BillingPlanId, BillingPlanDef>> = {
+export const BILLING_PLANS: Readonly<globalThis.Record<BillingPlanId, BillingPlanDef>> = {
   practice: {
     id: 'practice',
     name: 'Practice',

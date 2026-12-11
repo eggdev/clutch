@@ -31,7 +31,7 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
         h.view
           .style({ ...styles.group.view, ...(fill ? styles.groupFill.view : undefined) })
           .children(
-            Array.from({ length }, (_, index) => {
+            globalThis.Array.from({ length }, (_, index) => {
               const char = chars[index] ?? '';
               const active = model.focused === index;
               const hasGap = groupEvery > 0 && index > 0 && index % groupEvery === 0;
@@ -53,8 +53,8 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
                   ...(disabled ? styles.cellDisabled.view : undefined),
                 })
                 .children(
-                  char ? h.text.style(styles.glyph.text).children(char) : null,
-                  showCaret ? h.view.style(styles.caret.view) : null,
+                  Boolean(char) && h.text.style(styles.glyph.text).children(char),
+                  showCaret && h.view.style(styles.caret.view),
                 );
             }),
             h.input
@@ -75,16 +75,15 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
               )
               .on('blur', ixOtpMessage.Blurred()),
           ),
-        hasStatus
-          ? h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({
-                ...styles.status.text,
-                ...(error ? styles.statusError.text : undefined),
-                ...(success ? styles.statusSuccess.text : undefined),
-              })
-              .children(statusText)
-          : null,
+        hasStatus &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({
+              ...styles.status.text,
+              ...(error ? styles.statusError.text : undefined),
+              ...(success ? styles.statusSuccess.text : undefined),
+            })
+            .children(statusText),
       );
   },
 });

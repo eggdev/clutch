@@ -52,9 +52,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
           backgroundColor: kind === 'on' ? t.successTint : t.warningTint,
         })
         .children(
-          icon
-            ? Icon(h, { icon, size: 12, color: kind === 'on' ? t.successFg : t.warningFg })
-            : null,
+          icon && Icon(h, { icon, size: 12, color: kind === 'on' ? t.successFg : t.warningFg }),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -201,14 +199,13 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                   .children(d.seen),
               ),
           ),
-          d.flag === 'this'
-            ? null
-            : Button(h, {
-                variant: 'outline',
-                size: 'sm',
-                label: 'Revoke',
-                onPress: Message.Revoked({ id: d.id }),
-              }).prop('accessibilityLabel', `Revoke ${d.name}`),
+          d.flag !== 'this' &&
+            Button(h, {
+              variant: 'outline',
+              size: 'sm',
+              label: 'Revoke',
+              onPress: Message.Revoked({ id: d.id }),
+            }).prop('accessibilityLabel', `Revoke ${d.name}`),
         );
 
     return h.view.style(chrome.card.view).children(
@@ -228,7 +225,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
             : 'Ask for a code as well as your password when you sign in.',
           twoFactorAction(),
         ),
-        model.step > 0 ? renderNativeSecuritySetup(h, model) : null,
+        model.step > 0 && renderNativeSecuritySetup(h, model),
         row(
           Lock,
           'Password',
@@ -240,7 +237,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
             onPress: Message.TogglePassword(),
           }),
         ),
-        model.passwordOpen ? renderNativePasswordForm(h, model) : null,
+        model.passwordOpen && renderNativePasswordForm(h, model),
         h.view
           .style({
             marginTop: sp * 2,
@@ -279,23 +276,21 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
           .prop('accessibilityLiveRegion', 'polite')
           .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
           .children(
-            model.notice === null
-              ? null
-              : h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: sp * 3.5,
-                    color: t.fgMuted,
-                  })
-                  .children(model.notice),
-            model.undo.length > 0
-              ? Button(h, {
-                  variant: 'ghost',
-                  size: 'sm',
-                  label: 'Undo',
-                  onPress: Message.Undone(),
+            model.notice !== null &&
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: sp * 3.5,
+                  color: t.fgMuted,
                 })
-              : null,
+                .children(model.notice),
+            model.undo.length > 0 &&
+              Button(h, {
+                variant: 'ghost',
+                size: 'sm',
+                label: 'Undo',
+                onPress: Message.Undone(),
+              }),
           ),
       ),
     );

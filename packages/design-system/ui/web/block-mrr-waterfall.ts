@@ -118,16 +118,15 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                   height: `${rowHeight - 24}px`,
                 });
             }),
-            endStep === undefined
-              ? undefined
-              : h.div
-                  .key('c-end')
-                  .class(css(web.connector))
-                  .style({
-                    left: `${at(endStep.to)}%`,
-                    top: `${(steps.length - 2) * rowHeight + 34}px`,
-                    height: `${rowHeight - 24}px`,
-                  }),
+            endStep !== undefined &&
+              h.div
+                .key('c-end')
+                .class(css(web.connector))
+                .style({
+                  left: `${at(endStep.to)}%`,
+                  top: `${(steps.length - 2) * rowHeight + 34}px`,
+                  height: `${rowHeight - 24}px`,
+                }),
           ),
         ...steps.map((s, i) => {
           const hovered = model.hovered === s.id;
@@ -149,9 +148,8 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
             .key('label')
             .class(css(web.rowLabel, model.selected === s.id && web.rowLabelSelected))
             .children(
-              model.selected === s.id
-                ? h.span.key('marker').attr('aria-hidden', 'true').class(css(web.selectedMark))
-                : undefined,
+              model.selected === s.id &&
+                h.span.key('marker').attr('aria-hidden', 'true').class(css(web.selectedMark)),
               s.label,
             );
           const value = h.span
@@ -205,46 +203,45 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                 .on('focus', Message.Hovered({ row: s.id }))
                 .on('blur', Message.Hovered({ row: '' }))
                 .children(label, plot, value),
-              hovered
-                ? h.div
-                    .key('tip')
-                    .attr('role', 'status')
-                    .class(css(web.tip))
-                    .style({
-                      top: i >= 4 ? 'auto' : '26px',
-                      bottom: i >= 4 ? '26px' : 'auto',
-                    })
-                    .children(
-                      h.p.class(css(web.tipTitle)).children(kindMeta?.title ?? s.label),
-                      h.div
-                        .class(css(web.tipRow))
-                        .children(
-                          h.span.class(css(web.tipLabel)).children(labels.amount),
-                          h.span
-                            .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(f.signedMoney(s.amount)),
-                        ),
-                      h.div
-                        .class(css(web.tipRow))
-                        .children(
-                          h.span.class(css(web.tipLabel)).children(labels.ofStart),
-                          h.span
-                            .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(f.signedPct(percentOfStart)),
-                        ),
-                      h.div
-                        .class(css(web.tipRow))
-                        .children(
-                          h.span.class(css(web.tipLabel)).children(labels.totalAfter),
-                          h.span
-                            .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(f.money(s.to)),
-                        ),
-                      h.p
-                        .class(css(web.tipFooter))
-                        .children(many(accts.length, labels.accountOne, labels.accountMany)),
-                    )
-                : undefined,
+              hovered &&
+                h.div
+                  .key('tip')
+                  .attr('role', 'status')
+                  .class(css(web.tip))
+                  .style({
+                    top: i >= 4 ? 'auto' : '26px',
+                    bottom: i >= 4 ? '26px' : 'auto',
+                  })
+                  .children(
+                    h.p.class(css(web.tipTitle)).children(kindMeta?.title ?? s.label),
+                    h.div
+                      .class(css(web.tipRow))
+                      .children(
+                        h.span.class(css(web.tipLabel)).children(labels.amount),
+                        h.span
+                          .class(css(web.tipVal, blockChromeWeb.tabular))
+                          .children(f.signedMoney(s.amount)),
+                      ),
+                    h.div
+                      .class(css(web.tipRow))
+                      .children(
+                        h.span.class(css(web.tipLabel)).children(labels.ofStart),
+                        h.span
+                          .class(css(web.tipVal, blockChromeWeb.tabular))
+                          .children(f.signedPct(percentOfStart)),
+                      ),
+                    h.div
+                      .class(css(web.tipRow))
+                      .children(
+                        h.span.class(css(web.tipLabel)).children(labels.totalAfter),
+                        h.span
+                          .class(css(web.tipVal, blockChromeWeb.tabular))
+                          .children(f.money(s.to)),
+                      ),
+                    h.p
+                      .class(css(web.tipFooter))
+                      .children(many(accts.length, labels.accountOne, labels.accountMany)),
+                  ),
             );
         }),
       );
@@ -362,14 +359,13 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                         ),
                     ),
                 ),
-                list.length > WATERFALL_MAX_ROWS
-                  ? h.p
-                      .key('more')
-                      .class(css(web.moreNote))
-                      .children(
-                        many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
-                      )
-                  : undefined,
+                list.length > WATERFALL_MAX_ROWS &&
+                  h.p
+                    .key('more')
+                    .class(css(web.moreNote))
+                    .children(
+                      many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
+                    ),
               ),
             ),
         ),

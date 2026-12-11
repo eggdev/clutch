@@ -1,6 +1,7 @@
 import type { AuthMode } from '@features/auth/model/auth';
 import { authCanvas, authLoading } from '@features/auth/web/auth-frame';
 import { Alert } from '@repo/design-system/ui/web/alert';
+import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
@@ -14,7 +15,7 @@ function authPage<M>(h: Html.H<M>, mode: AuthMode) {
     key: mode,
     props: { mode },
     fallback: (result) =>
-      result._tag === 'Failure'
+      AsyncResult.isFailure(result)
         ? authCanvas(h).children(
             Alert(h, {
               variant: 'destructive',

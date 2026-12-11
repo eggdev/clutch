@@ -130,13 +130,12 @@ const filterButton = (h: H, model: MemoryModel, id: string) => {
     .prop('accessibilityState', { selected: on })
     .style({ ...s.filter.view, ...(on && s.filterOn.view) })
     .children(
-      cat === null
-        ? null
-        : h.view.style({
-            ...kit.dot.view,
-            ...kit.dot15.view,
-            backgroundColor: toneColors[cat.tone].solid,
-          }),
+      cat !== null &&
+        h.view.style({
+          ...kit.dot.view,
+          ...kit.dot15.view,
+          backgroundColor: toneColors[cat.tone].solid,
+        }),
       h.text.style(text).children(id),
       h.text.style(s.filterCount.text).children(String(count)),
     );
@@ -209,14 +208,13 @@ const suggestion = (h: H, model: MemoryModel, suggested: boolean) => {
               h.text.style(s.suggestionStrong.text).children("Save from today's chat:"),
               ` ${SUGGESTION.text}`,
             ),
-      saving
-        ? h.view
-            .style(s.suggestionStop.view)
-            .children(
-              StopGlyph(h, theme.fg, 8),
-              h.text.style(s.suggestionStop.text).children('Stop'),
-            )
-        : null,
+      saving &&
+        h.view
+          .style(s.suggestionStop.view)
+          .children(
+            StopGlyph(h, theme.fg, 8),
+            h.text.style(s.suggestionStop.text).children('Stop'),
+          ),
     );
 };
 
@@ -228,26 +226,25 @@ const list = (h: H, model: MemoryModel, visible: ReturnType<typeof visibleNotes>
     .style({ ...s.list.view, ...(!model.useMemories && s.listOff.view) })
     .children(
       groups(h, model, visible, SUGGESTION.cat),
-      visible.length === 0 && model.saving !== 'live'
-        ? h.text
-            .style(s.empty.text)
-            .children(model.notes.length === 0 ? 'Fern has no notes yet.' : 'No notes match.')
-        : null,
+      visible.length === 0 &&
+        model.saving !== 'live' &&
+        h.text
+          .style(s.empty.text)
+          .children(model.notes.length === 0 ? 'Fern has no notes yet.' : 'No notes match.'),
       h.view
         .prop('accessibilityLiveRegion', 'polite')
         .style(s.status.view)
         .children(
           h.text.style(s.status.text).children(model.status),
-          model.forgotten === null
-            ? null
-            : Button(h, {
-                variant: 'ghost',
-                size: 'sm',
-                onPress: Message.Restored(),
-                label: 'Undo',
-              })
-                .key('memory-undo')
-                .children(Icon(h, { icon: Undo2, size: 14, color: theme.fg })),
+          model.forgotten !== null &&
+            Button(h, {
+              variant: 'ghost',
+              size: 'sm',
+              onPress: Message.Restored(),
+              label: 'Undo',
+            })
+              .key('memory-undo')
+              .children(Icon(h, { icon: Undo2, size: 14, color: theme.fg })),
         ),
     );
 };

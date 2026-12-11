@@ -24,7 +24,7 @@ const Stars = Html.component(ratingSpec).make({
       .attrs({ role: 'radiogroup', 'aria-label': 'Rating', 'data-choice-group': '' })
       .onMount(choiceNavigation({ mode: 'radio' }))
       .children(
-        Array.from({ length: h.props.count }, (_, i) => {
+        globalThis.Array.from({ length: h.props.count }, (_, i) => {
           const value = i + 1;
           const filled = value <= (m.hover ?? h.props.value);
           return h.button

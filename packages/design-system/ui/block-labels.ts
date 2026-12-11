@@ -9,7 +9,7 @@ export const blockStatus = Schema.Literals(['ready', 'loading', 'error']);
 export type BlockStatus = typeof blockStatus.Type;
 
 /** The words a block shows: the caller's over the English defaults, skipping any left undefined. */
-export function withLabels<L extends Readonly<Record<string, string>>>(
+export function withLabels<L extends Readonly<globalThis.Record<string, string>>>(
   defaults: L,
   labels: { readonly [K in keyof L]?: string | undefined } | undefined,
 ): L {

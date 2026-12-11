@@ -11,7 +11,7 @@ export type GalaxyAccount = {
   readonly revenue: number;
   readonly status: AccountStatus;
   /** The account's value in each grouping, by grouping id: `{ plan: 'Team' }`. */
-  readonly groups: Readonly<Record<string, string>>;
+  readonly groups: Readonly<globalThis.Record<string, string>>;
 };
 
 /** A way to cluster the accounts, such as by plan, with its values in order. */

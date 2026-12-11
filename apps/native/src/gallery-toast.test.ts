@@ -63,7 +63,9 @@ const button = (label: string) => Locator.text(label);
 
 const OPEN = 0;
 const EXIT = 420;
-const shift = (node: { readonly props?: Readonly<Record<string, unknown>> | undefined }) => {
+const shift = (node: {
+  readonly props?: Readonly<globalThis.Record<string, unknown>> | undefined;
+}) => {
   const animation = node.props?.['animation'] as {
     transform: { value: ReadonlyArray<{ translateX?: number }> };
   };

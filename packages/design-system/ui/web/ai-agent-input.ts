@@ -37,7 +37,7 @@ type KeyEvent = {
   readonly shiftKey?: boolean | undefined;
 };
 
-const slashKeyMessages: Readonly<Record<string, typeof AiAgentInputMessage.Type>> = {
+const slashKeyMessages: Readonly<globalThis.Record<string, typeof AiAgentInputMessage.Type>> = {
   ArrowDown: AiAgentInputMessage.SlashMoved({ delta: 1 }),
   ArrowUp: AiAgentInputMessage.SlashMoved({ delta: -1 }),
   Enter: AiAgentInputMessage.SlashAccepted(),
@@ -118,13 +118,12 @@ const renderWebNotice = (
             ? 'The prompt could not be enhanced. Your prompt is unchanged.'
             : 'Stopped. Your prompt is unchanged.',
         ),
-      failed
-        ? h.button
-            .attr('type', 'button')
-            .class(css(styles.noticeAction, web.noticeAction))
-            .on('click', AiAgentInputMessage.EnhancePressed())
-            .children('Try again')
-        : null,
+      failed &&
+        h.button
+          .attr('type', 'button')
+          .class(css(styles.noticeAction, web.noticeAction))
+          .on('click', AiAgentInputMessage.EnhancePressed())
+          .children('Try again'),
     );
 };
 

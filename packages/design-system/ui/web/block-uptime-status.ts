@@ -66,7 +66,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
 
     const strip = (i: number) => {
       const active = barService === i && barDay >= 0;
-      const cells = Array.from({ length: d.days }, (_, day) => {
+      const cells = globalThis.Array.from({ length: d.days }, (_, day) => {
         const status = d.statusOn(i, day);
         const lit = !active || barDay === day;
         return h.span
@@ -104,32 +104,29 @@ const Control = Html.component(blockUptimeStatusSpec).make({
         )
         .children(
           ...cells,
-          active
-            ? h.div
-                .key('tip')
-                .attr('role', 'presentation')
-                .class(css(web.tip))
-                .style({
-                  width: '208px',
-                  left: `${leftPct}%`,
-                  top: '-4px',
-                  transform: tipTransform(leftPct),
-                })
-                .children(
-                  h.p.class(css(web.tipSmall)).children(d.longDay(d.dayDate(barDay))),
-                  h.p
-                    .class(css(web.tipMain))
-                    .children(
-                      statusMark(h, tipStatus, 14),
-                      found === undefined
-                        ? d.statusLabel[tipStatus]
-                        : `${d.statusLabel[tipStatus]}, ${d.minutes(found.minutes)}`,
-                    ),
-                  found === undefined
-                    ? undefined
-                    : h.p.class(css(web.tipSmall)).children(found.title),
-                )
-            : undefined,
+          active &&
+            h.div
+              .key('tip')
+              .attr('role', 'presentation')
+              .class(css(web.tip))
+              .style({
+                width: '208px',
+                left: `${leftPct}%`,
+                top: '-4px',
+                transform: tipTransform(leftPct),
+              })
+              .children(
+                h.p.class(css(web.tipSmall)).children(d.longDay(d.dayDate(barDay))),
+                h.p
+                  .class(css(web.tipMain))
+                  .children(
+                    statusMark(h, tipStatus, 14),
+                    found === undefined
+                      ? d.statusLabel[tipStatus]
+                      : `${d.statusLabel[tipStatus]}, ${d.minutes(found.minutes)}`,
+                  ),
+                found !== undefined && h.p.class(css(web.tipSmall)).children(found.title),
+              ),
         );
     };
 
@@ -165,7 +162,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
                   h.span
                     .attr('aria-hidden', 'true')
                     .class(css(web.radioCircle, checked && web.radioCircleOn))
-                    .children(checked ? h.span.class(css(web.radioDot)) : undefined),
+                    .children(checked && h.span.class(css(web.radioDot))),
                   h.span.class(css(web.serviceName, blockChromeWeb.truncate)).children(s.name),
                 ),
               h.span

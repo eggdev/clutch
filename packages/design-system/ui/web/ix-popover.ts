@@ -19,7 +19,7 @@ const RADIUS = 11;
 const MIN_W = 160;
 const MIN_H = 88;
 
-const FLIP: Record<IxPopoverSide, IxPopoverSide> = {
+const FLIP: globalThis.Record<IxPopoverSide, IxPopoverSide> = {
   top: 'bottom',
   bottom: 'top',
   left: 'right',
@@ -136,7 +136,7 @@ function placePopover(
   const a = anchor.getBoundingClientRect();
   const { left, top, right, bottom } = boundsOf(current.boundary, padding);
   panel.style.maxWidth = `${Math.max(MIN_W, right - left)}px`;
-  const room: Record<IxPopoverSide, number> = {
+  const room: globalThis.Record<IxPopoverSide, number> = {
     top: a.top - top - offset,
     bottom: bottom - a.bottom - offset,
     left: a.left - left - offset,
@@ -360,36 +360,35 @@ export function IxPopover<M, R = never>(
               ),
           )
           .children(options.trigger),
-        parts.open
-          ? parts
-              .floating(h.div.key('popover').class(stylex.props(web.popoverFloating).className))
-              .children(
-                parts
-                  .panel(
-                    h.div
-                      .attrs({
-                        id: uid,
-                        role: 'dialog',
-                        'aria-label': options.label,
-                        tabindex: '-1',
-                        'data-side': side,
-                      })
-                      .class(
-                        stylex.props(styles.panel, web.popoverPanel).className,
-                        options.className,
-                      ),
-                  )
-                  .children(
-                    h.span
-                      .attr('aria-hidden', 'true')
-                      .class(stylex.props(web.popoverArrow, ARROW_EDGE[side]).className)
-                      .style({ width: `${arrowSize}px`, height: `${arrowSize}px` }),
-                    h.div
-                      .class(stylex.props(styles.content, web.popoverContent).className)
-                      .children(options.children ?? null),
-                  ),
-              )
-          : null,
+        parts.open &&
+          parts
+            .floating(h.div.key('popover').class(stylex.props(web.popoverFloating).className))
+            .children(
+              parts
+                .panel(
+                  h.div
+                    .attrs({
+                      id: uid,
+                      role: 'dialog',
+                      'aria-label': options.label,
+                      tabindex: '-1',
+                      'data-side': side,
+                    })
+                    .class(
+                      stylex.props(styles.panel, web.popoverPanel).className,
+                      options.className,
+                    ),
+                )
+                .children(
+                  h.span
+                    .attr('aria-hidden', 'true')
+                    .class(stylex.props(web.popoverArrow, ARROW_EDGE[side]).className)
+                    .style({ width: `${arrowSize}px`, height: `${arrowSize}px` }),
+                  h.div
+                    .class(stylex.props(styles.content, web.popoverContent).className)
+                    .children(options.children ?? null),
+                ),
+            ),
       );
     },
   });

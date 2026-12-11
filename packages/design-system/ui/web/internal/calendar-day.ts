@@ -22,8 +22,8 @@ export type CalendarWebParts = {
   readonly footer?: string | ((h: CalendarH) => Child) | undefined;
   readonly className?: string | undefined;
   readonly style?: CalendarStyle | undefined;
-  readonly styles?: Readonly<Record<string, CalendarStyle>> | undefined;
-  readonly modifiersStyles?: Readonly<Record<string, CalendarStyle>> | undefined;
+  readonly styles?: Readonly<globalThis.Record<string, CalendarStyle>> | undefined;
+  readonly modifiersStyles?: Readonly<globalThis.Record<string, CalendarStyle>> | undefined;
 };
 
 const unitless = new Set([
@@ -57,7 +57,7 @@ const flag = (on: boolean | undefined) => (on === true ? 'true' : undefined);
 /** The classes and style of a cell's modifiers, as react-day-picker's `getClassNamesForModifiers` and `getStyleForModifiers`. */
 function modifierLook(settings: CalendarSettings, web: CalendarWebParts, modifiers: DayModifiers) {
   const classes: string[] = [];
-  const style: Record<string, string | number> = { ...web.styles?.['day'] };
+  const style: globalThis.Record<string, string | number> = { ...web.styles?.['day'] };
   for (const [name, on] of Object.entries(modifiers)) {
     if (on === true) {
       classes.push(settings.modifiersClassNames?.[name] ?? `rdp-${name}`);

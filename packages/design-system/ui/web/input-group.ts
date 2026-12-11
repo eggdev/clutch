@@ -26,7 +26,7 @@ export function InputGroup<M, R = never>(
     )
     .attrs(options.attrs ?? {})
     .children(
-      options.prefix ? addon('leading', options.prefix) : null,
+      options.prefix && addon('leading', options.prefix),
       h.span
         .class(
           stylex.props(inputGroup.input, options.disabled && inputGroup.inputDisabled).className,
@@ -41,6 +41,6 @@ export function InputGroup<M, R = never>(
             borderRadius: '0',
           }),
         ),
-      options.suffix ? addon('trailing', options.suffix) : null,
+      options.suffix && addon('trailing', options.suffix),
     );
 }

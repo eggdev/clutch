@@ -11,7 +11,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
-const clauses = Array.from(
+const clauses = globalThis.Array.from(
   { length: 6 },
   (_, index) =>
     `Clause ${index + 1}: residents agree to the community guidelines for unit ${300 + index}.`,

@@ -156,9 +156,7 @@ const Control = Html.component(blockUsagePricingSpec).make({
                     .class(css(web.toggleLabel))
                     .children(
                       period === 'monthly' ? 'Monthly' : 'Yearly',
-                      period === 'yearly'
-                        ? h.span.class(css(web.saveNote)).children('Save 20%')
-                        : undefined,
+                      period === 'yearly' && h.span.class(css(web.saveNote)).children('Save 20%'),
                     ),
                 );
             }),
@@ -221,22 +219,20 @@ const Control = Html.component(blockUsagePricingSpec).make({
                 `${quote.plan.name} seats, ${plural(quote.seats, 'seat', 'seats')} at ${money(quote.plan.monthlyCents)}`,
                 money(quote.seatsCents),
               ),
-              quote.discountCents > 0
-                ? line(
-                    'discount',
-                    'Yearly billing, 20% off seats',
-                    `-${money(quote.discountCents)}`,
-                    true,
-                  )
-                : undefined,
-              quote.extra > 0
-                ? line(
-                    'extra',
-                    `${count(quote.extra)} extra bookings at $0.03`,
-                    money(quote.extraCents),
-                    true,
-                  )
-                : undefined,
+              quote.discountCents > 0 &&
+                line(
+                  'discount',
+                  'Yearly billing, 20% off seats',
+                  `-${money(quote.discountCents)}`,
+                  true,
+                ),
+              quote.extra > 0 &&
+                line(
+                  'extra',
+                  `${count(quote.extra)} extra bookings at $0.03`,
+                  money(quote.extraCents),
+                  true,
+                ),
               h.div.key('rule').attr('role', 'none').class(css(web.rule)),
               h.div
                 .key('total')
@@ -311,8 +307,8 @@ const Control = Html.component(blockUsagePricingSpec).make({
                 specRow('Bookings a month', count(spec.bookings)),
                 specRow('Room calendars', spec.rooms),
                 specRow('Reminders', spec.reminders),
-                spec.frontDesk ? specRow('Front desk check-in', 'Included') : undefined,
-                spec.reports ? specRow('Reports across clinics', 'Included') : undefined,
+                spec.frontDesk && specRow('Front desk check-in', 'Included'),
+                spec.reports && specRow('Reports across clinics', 'Included'),
               ),
             h.div.class(css(web.ctaWrap)).children(
               h.button

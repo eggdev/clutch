@@ -52,7 +52,7 @@ const paths = (play: { readonly root: { all: (l: Locator.Locator) => ReadonlyArr
         (n) => isPolygon(n.props?.['d']) && String(n.props?.['fill']).startsWith('#'),
       ),
     ),
-  ) as ReadonlyArray<{ readonly props?: Record<string, unknown> }>;
+  ) as ReadonlyArray<{ readonly props?: globalThis.Record<string, unknown> }>;
 
 const outlines = (play: Parameters<typeof paths>[0]) =>
   play.root.all(

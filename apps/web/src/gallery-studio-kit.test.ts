@@ -45,7 +45,7 @@ const Sample = (name: StudioKitRouteName) =>
 const run = <E>(
   name: StudioKitRouteName,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, E, TestHost.TestHost | TestFiles.TestFiles>,
 ) =>
   Effect.runPromise(

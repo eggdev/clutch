@@ -155,7 +155,7 @@ export function advancedBarScene(props: AdvancedBarProps, width: number, height:
   const skWidth = Math.max(4, skStep * 0.68);
   const skeletonBars =
     props.status === 'loading'
-      ? Array.from({ length: skCount }, (_, i) => {
+      ? globalThis.Array.from({ length: skCount }, (_, i) => {
           const bh = Math.max(12, innerHeight * (0.22 + hashFract((i + 1) * 12.9898) * 0.62));
           return {
             key: `sk-${i}`,

@@ -158,7 +158,7 @@ const NativeLoadMoreDemo = Native.component({
           backgroundColor: h.reads.theme.surface,
         })
         .children(
-          Array.from({ length: count }, (_, index) =>
+          globalThis.Array.from({ length: count }, (_, index) =>
             h.view
               .key(String(index))
               .style({

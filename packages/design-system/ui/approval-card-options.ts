@@ -30,7 +30,7 @@ export type ApprovalCardOptions<M> = {
   readonly questions?: ReadonlyArray<ApprovalQuestion> | undefined;
   /** The answers, by question number, once the last question is sent. */
   readonly onSubmit?:
-    | ((answers: Record<number, ReadonlyArray<string>>) => M | undefined)
+    | ((answers: globalThis.Record<number, ReadonlyArray<string>>) => M | undefined)
     | undefined;
   readonly className?: string | undefined;
 };

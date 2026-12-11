@@ -83,7 +83,7 @@ const journeyFor = (props: Props) =>
 const channelOr = (props: Props, id: string) =>
   props.channels.some((c) => c.id === id) ? id : 'all';
 
-const NEXT: Readonly<Record<string, number>> = {
+const NEXT: Readonly<globalThis.Record<string, number>> = {
   ArrowDown: 1,
   ArrowRight: 1,
   ArrowUp: -1,

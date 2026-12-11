@@ -56,7 +56,7 @@ export function IxPasswordStrength<M>(h: Html.H<M>, options: IxPasswordStrengthO
       })
       .class(stylex.props(ixPasswordStrength.meter).className)
       .children(
-        Array.from({ length: evaluated.max }, (_, index) => {
+        globalThis.Array.from({ length: evaluated.max }, (_, index) => {
           const active = index < evaluated.score;
           return h.div
             .key(`segment-${index}`)
@@ -81,50 +81,46 @@ export function IxPasswordStrength<M>(h: Html.H<M>, options: IxPasswordStrengthO
           .attr('aria-hidden', 'true')
           .class(stylex.props(ixPasswordStrength.label, labelToneStyle).className)
           .children(evaluated.label),
-        evaluated.guessable
-          ? h.span
-              .attr('aria-hidden', 'true')
-              .class(stylex.props(ixPasswordStrength.guessable).className)
-              .children('Commonly guessed')
-          : null,
+        evaluated.guessable &&
+          h.span
+            .attr('aria-hidden', 'true')
+            .class(stylex.props(ixPasswordStrength.guessable).className)
+            .children('Commonly guessed'),
       ),
-    showRules
-      ? h.ul.class(stylex.props(ixPasswordStrength.rules, ixInputsBWeb.pwRules).className).children(
-          evaluated.rules.map((rule) =>
-            h.li
-              .key(rule.id)
-              .class(stylex.props(ixPasswordStrength.ruleRow).className)
-              .children(
-                h.span
-                  .attr('aria-hidden', 'true')
-                  .class(
-                    stylex.props(
-                      ixPasswordStrength.checkBox,
-                      rule.met && ixPasswordStrength.checkBoxMet,
-                      ixInputsBWeb.pwCheckBox,
-                    ).className,
-                  )
-                  .children(
-                    rule.met
-                      ? Icon(h, { icon: ixPasswordCheckIcon, size: 10, strokeWidth: 2.2 })
-                      : null,
-                  ),
-                h.span
-                  .class(
-                    stylex.props(
-                      ixPasswordStrength.ruleText,
-                      rule.met && ixPasswordStrength.ruleTextMet,
-                      ixInputsBWeb.pwRuleText,
-                    ).className,
-                  )
-                  .children(rule.label),
-                h.span
-                  .class(stylex.props(ixInputsBWeb.srOnly).className)
-                  .children(rule.met ? 'met' : 'not met'),
-              ),
-          ),
-        )
-      : null,
+    showRules &&
+      h.ul.class(stylex.props(ixPasswordStrength.rules, ixInputsBWeb.pwRules).className).children(
+        evaluated.rules.map((rule) =>
+          h.li
+            .key(rule.id)
+            .class(stylex.props(ixPasswordStrength.ruleRow).className)
+            .children(
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(
+                  stylex.props(
+                    ixPasswordStrength.checkBox,
+                    rule.met && ixPasswordStrength.checkBoxMet,
+                    ixInputsBWeb.pwCheckBox,
+                  ).className,
+                )
+                .children(
+                  rule.met && Icon(h, { icon: ixPasswordCheckIcon, size: 10, strokeWidth: 2.2 }),
+                ),
+              h.span
+                .class(
+                  stylex.props(
+                    ixPasswordStrength.ruleText,
+                    rule.met && ixPasswordStrength.ruleTextMet,
+                    ixInputsBWeb.pwRuleText,
+                  ).className,
+                )
+                .children(rule.label),
+              h.span
+                .class(stylex.props(ixInputsBWeb.srOnly).className)
+                .children(rule.met ? 'met' : 'not met'),
+            ),
+        ),
+      ),
     h.p
       .attrs({ role: 'status', 'aria-live': 'polite' })
       .class(stylex.props(ixInputsBWeb.srOnly).className)

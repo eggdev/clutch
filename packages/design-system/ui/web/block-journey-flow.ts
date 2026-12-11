@@ -121,7 +121,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
 
     const labelBox = (
       hit: string,
-      posStyle: Record<string, string>,
+      posStyle: globalThis.Record<string, string>,
       rightAlign: boolean,
       name: string,
       color: string | undefined,

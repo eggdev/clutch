@@ -49,7 +49,7 @@ function rounded(length: number, count: number) {
   const indices = new Set([
     0,
     span,
-    ...Array.from({ length: count }, (_, i) => Math.round((i / (count - 1)) * span)),
+    ...globalThis.Array.from({ length: count }, (_, i) => Math.round((i / (count - 1)) * span)),
   ]);
   return [...indices].toSorted((a, b) => a - b);
 }
@@ -106,7 +106,7 @@ export function selectEvenlySpacedIndices(length: number, target: number): Reado
     return [];
   }
   if (length <= target) {
-    return Array.from({ length }, (_, i) => i);
+    return globalThis.Array.from({ length }, (_, i) => i);
   }
   let best = rounded(length, target);
   let bestScore = score(best, target);

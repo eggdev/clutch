@@ -5,7 +5,7 @@ export type InputGroupOptions<Content, Control = Content> = {
   readonly disabled?: boolean;
   readonly error?: boolean;
   readonly className?: string;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
   readonly children: Control;
   readonly key?: string;
 };

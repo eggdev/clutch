@@ -5,7 +5,7 @@ type Row = ReturnType<typeof buildReport>['results'][number];
 
 type Finding = { id: string; kind: string; message: string };
 
-const rank: Record<Status, number> = { missing: 0, partial: 1, present: 2, unknown: -1 };
+const rank: globalThis.Record<Status, number> = { missing: 0, partial: 1, present: 2, unknown: -1 };
 
 function docOf(id: string, docs: Map<string, string>) {
   return docs.has(id) ? ` See ${docs.get(id)}.` : '';
@@ -56,7 +56,7 @@ export function gate(
     docs: Map<string, string>;
     issues: Map<string, string>;
     today: string;
-    baseline?: Record<string, string>;
+    baseline?: globalThis.Record<string, string>;
   },
 ) {
   const failures: Finding[] = [];

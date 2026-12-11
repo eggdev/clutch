@@ -41,16 +41,14 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
             h.text
               .style({ ...styles.title.text, ...(disabled && styles.disabled.text) })
               .children(h.props.prompt),
-            accept
-              ? h.text
-                  .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
-                  .children(accept)
-              : false,
-            maxSize === undefined
-              ? false
-              : h.text
-                  .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
-                  .children(maxSizeLabel(maxSize)),
+            Boolean(accept) &&
+              h.text
+                .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
+                .children(accept),
+            maxSize !== undefined &&
+              h.text
+                .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
+                .children(maxSizeLabel(maxSize)),
           ),
       );
     return h.view

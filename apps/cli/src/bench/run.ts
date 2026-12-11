@@ -35,7 +35,7 @@ type Exec = { code: number; timedOut: boolean; stdout: string };
  */
 function exec(
   command: string[],
-  options: { cwd: string; env: Record<string, string>; input?: string; minutes: number },
+  options: { cwd: string; env: globalThis.Record<string, string>; input?: string; minutes: number },
   log: WriteStream,
 ) {
   return new Promise<Exec>((resolve, reject) => {

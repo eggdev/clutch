@@ -49,9 +49,8 @@ export function Dialog<M, R = never>(
             .style({ ...styles.panel.view, ...(size !== 'md' && styles[size].view) })
             .children(
               Heading(h, 2).children(options.title),
-              options.description === undefined
-                ? false
-                : Text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
+              options.description !== undefined &&
+                Text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
               options.content,
               options.footer ??
                 h.view.style(styles.actions.view).children(
@@ -61,15 +60,15 @@ export function Dialog<M, R = never>(
                     disabled: pending,
                     onPress: options.onClose,
                   }),
-                  options.confirmLabel !== undefined && options.onConfirm !== undefined
-                    ? Button(h, {
-                        label: options.confirmLabel,
-                        onPress: options.onConfirm,
-                        loading: pending,
-                        disabled: pending,
-                        variant: options.destructive ? 'destructive' : 'primary',
-                      })
-                    : false,
+                  options.confirmLabel !== undefined &&
+                    options.onConfirm !== undefined &&
+                    Button(h, {
+                      label: options.confirmLabel,
+                      onPress: options.onConfirm,
+                      loading: pending,
+                      disabled: pending,
+                      variant: options.destructive ? 'destructive' : 'primary',
+                    }),
                 ),
             ),
         ),

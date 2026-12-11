@@ -121,7 +121,7 @@ export type LivelineSceneInput = {
 };
 
 function loadingWavePath(left: number, right: number, midY: number): string {
-  const pts = Array.from({ length: 29 }, (_, i): readonly [number, number] => {
+  const pts = globalThis.Array.from({ length: 29 }, (_, i): readonly [number, number] => {
     const t = i / 28;
     return [left + (right - left) * t, midY + Math.sin(t * Math.PI * 3.5) * 14];
   });

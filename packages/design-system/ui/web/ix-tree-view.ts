@@ -221,22 +221,21 @@ export function IxTreeView<M>(h: Html.H<M>, options: IxTreeViewOptions<M>) {
                       ).className,
                     )
                     .children(node.label),
-                  node.meta === undefined
-                    ? null
-                    : h.span
-                        .key('meta')
-                        .class(stylex.props(ixTreeView.meta, ixDataWeb.tabular).className)
-                        .children(node.meta),
+                  node.meta !== undefined &&
+                    h.span
+                      .key('meta')
+                      .class(stylex.props(ixTreeView.meta, ixDataWeb.tabular).className)
+                      .children(node.meta),
                 ),
-              branch && open
-                ? h.ul
-                    .key('group')
-                    .attrs({ role: 'group' })
-                    .class(
-                      stylex.props(ixTreeView.list, ixDataWeb.treeList, ixTreeView.group).className,
-                    )
-                    .children(renderNodes(children, level + 1))
-                : null,
+              branch &&
+                open &&
+                h.ul
+                  .key('group')
+                  .attrs({ role: 'group' })
+                  .class(
+                    stylex.props(ixTreeView.list, ixDataWeb.treeList, ixTreeView.group).className,
+                  )
+                  .children(renderNodes(children, level + 1)),
             );
         });
 

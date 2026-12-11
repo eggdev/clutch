@@ -1,6 +1,6 @@
 import { clamp } from '@repo/design-system/ui/block-cohort-retention-data';
 import { BlockCohortRetentionMessage as Message } from '@repo/design-system/ui/block-cohort-retention-state';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Match, Option, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
 /** Arrow-key navigation across the cohort retention triangle grid. */
@@ -32,38 +32,20 @@ export const cohortGridKeys = Mount.makeStream(
           }
           const r = Number(target.dataset['r']);
           const c = Number(target.dataset['c']);
-          let next: HTMLElement | null = null;
-          switch (event.key) {
-            case 'ArrowRight': {
-              next = cell(r, c + 1);
-              break;
-            }
-            case 'ArrowLeft': {
-              next = cell(r, c - 1);
-              break;
-            }
-            case 'ArrowDown': {
-              next = cell(r + 1, Math.min(c, lastCol(r + 1)));
-              break;
-            }
-            case 'ArrowUp': {
-              next = cell(r - 1, c);
-              break;
-            }
-            case 'Home': {
-              next = cell(r, 0);
-              break;
-            }
-            case 'End': {
-              next = cell(r, lastCol(r));
-              break;
-            }
-            default: {
-              return;
-            }
+          const next = Match.value(event.key).pipe(
+            Match.when('ArrowRight', () => cell(r, c + 1)),
+            Match.when('ArrowLeft', () => cell(r, c - 1)),
+            Match.when('ArrowDown', () => cell(r + 1, Math.min(c, lastCol(r + 1)))),
+            Match.when('ArrowUp', () => cell(r - 1, c)),
+            Match.when('Home', () => cell(r, 0)),
+            Match.when('End', () => cell(r, lastCol(r))),
+            Match.option,
+          );
+          if (Option.isNone(next)) {
+            return;
           }
           event.preventDefault();
-          next?.focus();
+          next.value?.focus();
         };
         yield* Effect.acquireRelease(
           Effect.sync(() => root.addEventListener('keydown', onKey)),

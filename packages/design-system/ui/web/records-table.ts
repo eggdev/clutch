@@ -72,14 +72,13 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
               .children(value === 'all' ? labels.allStrengths : labels[value]),
           ),
         ),
-      options.onBulkAction === undefined
-        ? null
-        : h.button
-            .attr('type', 'button')
-            .attr('disabled', selected.length === 0 ? '' : undefined)
-            .class(cls(s.action, recordsTableWeb.action, recordsTableWeb.focus))
-            .on('click', options.onBulkAction())
-            .children(fillLabel(labels.actions, { count: selected.length })),
+      options.onBulkAction !== undefined &&
+        h.button
+          .attr('type', 'button')
+          .attr('disabled', selected.length === 0 ? '' : undefined)
+          .class(cls(s.action, recordsTableWeb.action, recordsTableWeb.focus))
+          .on('click', options.onBulkAction())
+          .children(fillLabel(labels.actions, { count: selected.length })),
     ),
     h.div
       .attrs({ role: 'region', 'aria-label': options.label, tabindex: '0' })
@@ -102,16 +101,14 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
             ),
             h.tbody.children(
               loading &&
-                Array.from({ length: 4 }, (_, index) =>
+                globalThis.Array.from({ length: 4 }, (_, index) =>
                   h.tr.key(`skeleton-${index}`).children(
                     h.td
                       .attr('colspan', String(columns.length))
                       .class(cls(s.cell))
                       .children(
                         Skeleton(h, { className: cls(s.skeleton) }),
-                        index === 0
-                          ? h.span.class(cls(a11y.hidden)).children(labels.loading)
-                          : null,
+                        index === 0 && h.span.class(cls(a11y.hidden)).children(labels.loading),
                       ),
                   ),
                 ),
@@ -134,16 +131,15 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
                       .attr('scope', 'row')
                       .class(cls(s.cell, s.name))
                       .children(
-                        options.onSelect === undefined
-                          ? null
-                          : h.label.class(cls(recordsTableWeb.checkTarget)).children(
-                              h.input
-                                .attr('type', 'checkbox')
-                                .attr('aria-label', fillLabel(labels.selectRow, { name: row.name }))
-                                .attr('checked', isSelected ? 'checked' : undefined)
-                                .class(cls(recordsTableWeb.checkbox))
-                                .on('change', ({ checked }) => options.onSelect?.(row.id, checked)),
-                            ),
+                        options.onSelect !== undefined &&
+                          h.label.class(cls(recordsTableWeb.checkTarget)).children(
+                            h.input
+                              .attr('type', 'checkbox')
+                              .attr('aria-label', fillLabel(labels.selectRow, { name: row.name }))
+                              .attr('checked', isSelected ? 'checked' : undefined)
+                              .class(cls(recordsTableWeb.checkbox))
+                              .on('change', ({ checked }) => options.onSelect?.(row.id, checked)),
+                          ),
                         row.name,
                       ),
                     cell().children(

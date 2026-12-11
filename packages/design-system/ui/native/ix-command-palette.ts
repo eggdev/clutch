@@ -124,28 +124,27 @@ export function IxCommandPalette<M>(h: ThemedH<M>, options: IxCommandPaletteOpti
                       .style(styles.optionMain.view)
                       .children(
                         h.text.style(styles.optionLabel.text).children(item.label),
-                        item.hint ? h.text.style(styles.optionHint.text).children(item.hint) : null,
+                        Boolean(item.hint) &&
+                          h.text.style(styles.optionHint.text).children(item.hint),
                       ),
-                    item.shortcut
-                      ? h.view
-                          .style(styles.shortcutRow.view)
-                          .children(
-                            ...item.shortcut.map((key) =>
-                              h.view
-                                .key(key)
-                                .style(styles.shortcutKey.view)
-                                .children(h.text.style(styles.shortcutKey.text).children(key)),
-                            ),
-                          )
-                      : null,
+                    item.shortcut &&
+                      h.view
+                        .style(styles.shortcutRow.view)
+                        .children(
+                          ...item.shortcut.map((key) =>
+                            h.view
+                              .key(key)
+                              .style(styles.shortcutKey.view)
+                              .children(h.text.style(styles.shortcutKey.text).children(key)),
+                          ),
+                        ),
                   );
               }),
-              count === 0
-                ? h.view
-                    .key('empty')
-                    .style(styles.empty.view)
-                    .children(h.text.style(styles.empty.text).children(emptyLabel))
-                : null,
+              count === 0 &&
+                h.view
+                  .key('empty')
+                  .style(styles.empty.view)
+                  .children(h.text.style(styles.empty.text).children(emptyLabel)),
             ),
           ),
         );

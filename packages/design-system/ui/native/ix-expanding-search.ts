@@ -206,52 +206,49 @@ export function IxExpandingSearch<M>(h: ThemedH<M>, options: IxExpandingSearchOp
                         color: h.reads.theme.fgMuted,
                       }),
                     ),
-              parts.open
-                ? parts.input(
-                    h.input
-                      .value(parts.query)
-                      .prop('nativeID', parts.inputId)
-                      .prop('placeholder', placeholder)
-                      .prop('placeholderTextColor', h.reads.theme.fgMuted)
-                      .prop('editable', !disabled)
-                      .prop('returnKeyType', 'search')
-                      .prop('accessibilityRole', 'search')
-                      .prop('accessibilityLabel', label)
-                      .style({ ...styles.input.view, ...styles.input.text }),
-                  )
-                : null,
-              parts.open && (resultCount !== undefined || filled)
-                ? h.view.style(styles.tools.view).children(
-                    resultCount !== undefined && filled
-                      ? h.text
-                          .style({ ...styles.count.view, ...styles.count.text })
-                          .children(String(resultCount))
-                      : null,
-                    filled
-                      ? parts
-                          .clear(h.view)
-                          .prop('accessible', true)
-                          .prop('accessibilityRole', 'button')
-                          .prop('accessibilityLabel', 'Clear search')
-                          .style(styles.clearButton.view)
-                          .children(
-                            Icon(h, {
-                              icon: ixSearchClearIcon,
-                              size: 12,
-                              strokeWidth: 2,
-                              color: h.reads.theme.fgMuted,
-                            }),
-                          )
-                      : null,
-                  )
-                : null,
+              parts.open &&
+                parts.input(
+                  h.input
+                    .value(parts.query)
+                    .prop('nativeID', parts.inputId)
+                    .prop('placeholder', placeholder)
+                    .prop('placeholderTextColor', h.reads.theme.fgMuted)
+                    .prop('editable', !disabled)
+                    .prop('returnKeyType', 'search')
+                    .prop('accessibilityRole', 'search')
+                    .prop('accessibilityLabel', label)
+                    .style({ ...styles.input.view, ...styles.input.text }),
+                ),
+              parts.open &&
+                (resultCount !== undefined || filled) &&
+                h.view.style(styles.tools.view).children(
+                  resultCount !== undefined &&
+                    filled &&
+                    h.text
+                      .style({ ...styles.count.view, ...styles.count.text })
+                      .children(String(resultCount)),
+                  filled &&
+                    parts
+                      .clear(h.view)
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', 'Clear search')
+                      .style(styles.clearButton.view)
+                      .children(
+                        Icon(h, {
+                          icon: ixSearchClearIcon,
+                          size: 12,
+                          strokeWidth: 2,
+                          color: h.reads.theme.fgMuted,
+                        }),
+                      ),
+                ),
             ),
-          parts.announced.length > 0
-            ? h.text
-                .prop('accessibilityLiveRegion', 'polite')
-                .style({ opacity: 0, height: 0, width: 0 })
-                .children(parts.announced)
-            : null,
+          parts.announced.length > 0 &&
+            h.text
+              .prop('accessibilityLiveRegion', 'polite')
+              .style({ opacity: 0, height: 0, width: 0 })
+              .children(parts.announced),
         );
     },
   });

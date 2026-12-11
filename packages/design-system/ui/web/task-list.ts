@@ -83,46 +83,45 @@ const Control = Html.component({
             .class(stylex.props(taskList.count, taskListWeb.count).className)
             .children(progressLabel(model.current, count)),
         ),
-      model.collapsed
-        ? null
-        : h.ul.class(stylex.props(taskList.list, taskListWeb.list).className).children(
-            tasks.map((label, i) => {
-              const status = taskStatus(i, model.current, count);
-              return h.li
-                .key(String(i))
-                .attr('data-state', status)
-                .attr('aria-current', status === 'active' ? 'step' : undefined)
-                .class(stylex.props(taskList.item, taskListWeb.item).className)
-                .style({ animationDelay: `${i * 50}ms` })
-                .children(
-                  h.span
-                    .class(
-                      stylex.props(
-                        taskList.icon,
-                        status === 'active' && taskList.iconActive,
-                        status === 'done' && taskList.iconDone,
-                      ).className,
-                    )
-                    .children(
-                      Icon(h, {
-                        icon: itemIcon[status],
-                        size: 16,
-                        label: statusLabel[status],
-                      }),
-                    ),
-                  h.span
-                    .class(
-                      stylex.props(
-                        taskList.label,
-                        status === 'active' && taskList.labelActive,
-                        status === 'active' && taskListWeb.shimmer,
-                        status === 'done' && taskList.labelDone,
-                      ).className,
-                    )
-                    .children(label),
-                );
-            }),
-          ),
+      !model.collapsed &&
+        h.ul.class(stylex.props(taskList.list, taskListWeb.list).className).children(
+          tasks.map((label, i) => {
+            const status = taskStatus(i, model.current, count);
+            return h.li
+              .key(String(i))
+              .attr('data-state', status)
+              .attr('aria-current', status === 'active' ? 'step' : undefined)
+              .class(stylex.props(taskList.item, taskListWeb.item).className)
+              .style({ animationDelay: `${i * 50}ms` })
+              .children(
+                h.span
+                  .class(
+                    stylex.props(
+                      taskList.icon,
+                      status === 'active' && taskList.iconActive,
+                      status === 'done' && taskList.iconDone,
+                    ).className,
+                  )
+                  .children(
+                    Icon(h, {
+                      icon: itemIcon[status],
+                      size: 16,
+                      label: statusLabel[status],
+                    }),
+                  ),
+                h.span
+                  .class(
+                    stylex.props(
+                      taskList.label,
+                      status === 'active' && taskList.labelActive,
+                      status === 'active' && taskListWeb.shimmer,
+                      status === 'done' && taskList.labelDone,
+                    ).className,
+                  )
+                  .children(label),
+              );
+          }),
+        ),
     );
   },
 });

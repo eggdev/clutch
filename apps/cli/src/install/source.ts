@@ -1,4 +1,4 @@
-import { Schema } from 'effect';
+import { Result, Schema } from 'effect';
 import { parse } from 'yaml';
 
 import { gitProgram } from '@/git';
@@ -41,7 +41,7 @@ const covers = (entry: string, file: string) =>
 
 function readList(data: unknown): FilesList {
   const decoded = Schema.decodeUnknownResult(FilesList, { errors: 'all' })(data);
-  if (decoded._tag === 'Failure') {
+  if (Result.isFailure(decoded)) {
     throw new Error(
       `${filesList}: ${schemaErrors(decoded.failure)
         .map((error) => `${error.path}: ${error.message}`)

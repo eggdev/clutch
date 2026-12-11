@@ -107,22 +107,19 @@ const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
                 ),
               ),
           ),
-        props.showLabel
-          ? h.span
-              .attr('aria-hidden', 'true')
-              .class(stylex.props(ixTextWeb.labelStack).className)
-              .children(
-                names.map((text, i) => {
-                  const slotMotion = labelSlotMotion(i, index);
-                  return h.span
-                    .key(String(i))
-                    .class(
-                      stylex.props(ixIconMorph.label, ixTextWeb.labelSlot, slotMotion).className,
-                    )
-                    .children(text);
-                }),
-              )
-          : null,
+        props.showLabel &&
+          h.span
+            .attr('aria-hidden', 'true')
+            .class(stylex.props(ixTextWeb.labelStack).className)
+            .children(
+              names.map((text, i) => {
+                const slotMotion = labelSlotMotion(i, index);
+                return h.span
+                  .key(String(i))
+                  .class(stylex.props(ixIconMorph.label, ixTextWeb.labelSlot, slotMotion).className)
+                  .children(text);
+              }),
+            ),
       );
   },
 });

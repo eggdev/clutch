@@ -66,7 +66,7 @@ const IxIconMorphControl = Native.component({
     const isActive = index === 1;
     const { fg } = h.reads.theme;
 
-    const accessibilityState: Record<string, boolean> = {
+    const accessibilityState: globalThis.Record<string, boolean> = {
       disabled: props.disabled,
       ...(props.semantics === 'pressed' ? { selected: isActive } : {}),
       ...(props.semantics === 'expanded' ? { expanded: isActive } : {}),
@@ -115,7 +115,7 @@ const IxIconMorphControl = Native.component({
                 ),
               ),
           ),
-        props.showLabel ? h.text.style(s.label.text).children(label) : null,
+        props.showLabel && h.text.style(s.label.text).children(label),
       );
   },
 });

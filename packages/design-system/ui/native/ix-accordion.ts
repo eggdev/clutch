@@ -66,7 +66,7 @@ export function IxAccordion<M, R = never>(
 
   const renderTextOrNode = (
     content: Exclude<View.Content<M, R>, View.Text> | string,
-    textStyle: Readonly<Record<string, unknown>>,
+    textStyle: Readonly<globalThis.Record<string, unknown>>,
   ) => (typeof content === 'string' ? h.text.style(textStyle).children(content) : content);
 
   return IxAccordionControl(h, {
@@ -107,7 +107,7 @@ export function IxAccordion<M, R = never>(
                       ...(open && styles.titleOpen.text),
                     }),
                   ),
-                  item.meta === undefined ? null : renderTextOrNode(item.meta, styles.meta.text),
+                  item.meta !== undefined && renderTextOrNode(item.meta, styles.meta.text),
                   h.view
                     .style({
                       ...styles.chevron.view,

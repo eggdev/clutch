@@ -89,7 +89,7 @@ test('native controls create, read, edit and delete through the same pool', asyn
           poolState({
             lastSyncId: 2,
             tables: {
-              Note: Array.from({ length: 2000 }, (_, index) => ({
+              Note: globalThis.Array.from({ length: 2000 }, (_, index) => ({
                 ...saved,
                 id: `large-${index}`,
                 title: `Row ${index}`,

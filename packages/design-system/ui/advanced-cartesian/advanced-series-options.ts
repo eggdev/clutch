@@ -11,17 +11,19 @@ export type AdvancedSeriesDemo = {
   readonly kind: 'line' | 'area';
   /** What the chart shows, for assistive technology. */
   readonly title: string;
-  readonly data: ReadonlyArray<Readonly<Record<string, unknown>>>;
+  readonly data: ReadonlyArray<Readonly<globalThis.Record<string, unknown>>>;
   readonly series: ReadonlyArray<AdvancedSeries>;
   readonly legend: ReadonlyArray<AdvancedSeriesLegendItem>;
 };
 
 const primary = '#5e6ad2';
 const secondary = '#4851ad';
-const days = Array.from({ length: 24 }, (_, i) => i);
+const days = globalThis.Array.from({ length: 24 }, (_, i) => i);
 const wave = (i: number) => Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14);
 
-export const advancedSeriesDemos: Readonly<Record<AdvancedSeriesName, AdvancedSeriesDemo>> = {
+export const advancedSeriesDemos: Readonly<
+  globalThis.Record<AdvancedSeriesName, AdvancedSeriesDemo>
+> = {
   'charts-line': {
     kind: 'line',
     title: 'Revenue and cost by day',

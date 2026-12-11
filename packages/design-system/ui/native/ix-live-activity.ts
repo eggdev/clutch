@@ -133,115 +133,111 @@ export function IxLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
         .prop('accessibilityLabel', label)
         .style(styles.region.view)
         .children(
-          activity === null
-            ? null
-            : h.view
-                .style({
-                  ...styles.card.view,
-                  ...(expanded ? { width, maxWidth: '100%' } : {}),
-                })
-                .children(
-                  expanded
-                    ? h.view.style(styles.expandedBody.view).children(
-                        h.view.style(styles.expandedHeader.view).children(
-                          parts
-                            .toggle(h.view, `Collapse ${activity.title}`, true)
-                            .style(styles.headerToggle.view)
-                            .children(
-                              phaseGlyph(h, activity.phase, styles),
-                              h.text
-                                .prop('numberOfLines', 1)
-                                .style(styles.title.text)
-                                .children(activity.title),
-                              h.view
-                                .style({
-                                  ...styles.caret.view,
-                                  transform: [{ rotate: '180deg' }],
-                                })
-                                .children(
-                                  Icon(h, {
-                                    icon: ixActivityChevronIcon,
-                                    size: 12,
-                                    strokeWidth: 2,
-                                    color: h.reads.theme.fgMuted,
-                                  }),
-                                ),
-                            ),
-                          activity.action
-                            ? parts
-                                .action(h.view, activity.action.label)
-                                .style(styles.actionButton.view)
-                                .children(
-                                  h.text
-                                    .style(styles.actionButton.text)
-                                    .children(activity.action.label),
-                                )
-                            : null,
-                          dismissible && activity.phase !== 'running'
-                            ? parts
-                                .dismiss(h.view, dismissLabel)
-                                .style(styles.dismissButton.view)
-                                .children(
-                                  Icon(h, {
-                                    icon: ixActivityCloseIcon,
-                                    size: 11,
-                                    strokeWidth: 2,
-                                    color: h.reads.theme.fgMuted,
-                                  }),
-                                )
-                            : null,
-                        ),
-                        activity.detail
-                          ? h.text
+          activity !== null &&
+            h.view
+              .style({
+                ...styles.card.view,
+                ...(expanded ? { width, maxWidth: '100%' } : {}),
+              })
+              .children(
+                expanded
+                  ? h.view.style(styles.expandedBody.view).children(
+                      h.view.style(styles.expandedHeader.view).children(
+                        parts
+                          .toggle(h.view, `Collapse ${activity.title}`, true)
+                          .style(styles.headerToggle.view)
+                          .children(
+                            phaseGlyph(h, activity.phase, styles),
+                            h.text
                               .prop('numberOfLines', 1)
-                              .style({ ...styles.detail.view, ...styles.detail.text })
-                              .children(activity.detail)
-                          : null,
-                        percent !== null && activity.phase !== 'error'
-                          ? h.view.style(styles.progressRow.view).children(
-                              h.view
-                                .prop('accessibilityRole', 'progressbar')
-                                .prop('accessibilityValue', { min: 0, max: 100, now: percent })
-                                .style(styles.progressTrack.view)
-                                .children(
-                                  h.view.style({
-                                    ...styles.progressFill.view,
-                                    width: `${percent}%`,
-                                  }),
-                                ),
-                              h.text.style(styles.progressValue.text).children(`${percent}%`),
-                            )
-                          : null,
-                      )
-                    : parts
-                        .toggle(h.view, `Expand ${activity.title}`, false)
-                        .style(styles.compactButton.view)
-                        .children(
-                          phaseGlyph(h, activity.phase, styles),
-                          h.text
-                            .prop('numberOfLines', 1)
-                            .style(
-                              percent !== null && activity.phase === 'running'
-                                ? styles.compactPercent.text
-                                : styles.compactTitle.text,
-                            )
-                            .children(activityCompactLabel(activity)),
-                          h.view.style(styles.caret.view).children(
-                            Icon(h, {
-                              icon: ixActivityChevronIcon,
-                              size: 12,
-                              strokeWidth: 2,
-                              color: h.reads.theme.fgMuted,
-                            }),
+                              .style(styles.title.text)
+                              .children(activity.title),
+                            h.view
+                              .style({
+                                ...styles.caret.view,
+                                transform: [{ rotate: '180deg' }],
+                              })
+                              .children(
+                                Icon(h, {
+                                  icon: ixActivityChevronIcon,
+                                  size: 12,
+                                  strokeWidth: 2,
+                                  color: h.reads.theme.fgMuted,
+                                }),
+                              ),
                           ),
+                        activity.action &&
+                          parts
+                            .action(h.view, activity.action.label)
+                            .style(styles.actionButton.view)
+                            .children(
+                              h.text
+                                .style(styles.actionButton.text)
+                                .children(activity.action.label),
+                            ),
+                        dismissible &&
+                          activity.phase !== 'running' &&
+                          parts
+                            .dismiss(h.view, dismissLabel)
+                            .style(styles.dismissButton.view)
+                            .children(
+                              Icon(h, {
+                                icon: ixActivityCloseIcon,
+                                size: 11,
+                                strokeWidth: 2,
+                                color: h.reads.theme.fgMuted,
+                              }),
+                            ),
+                      ),
+                      Boolean(activity.detail) &&
+                        h.text
+                          .prop('numberOfLines', 1)
+                          .style({ ...styles.detail.view, ...styles.detail.text })
+                          .children(activity.detail),
+                      percent !== null &&
+                        activity.phase !== 'error' &&
+                        h.view.style(styles.progressRow.view).children(
+                          h.view
+                            .prop('accessibilityRole', 'progressbar')
+                            .prop('accessibilityValue', { min: 0, max: 100, now: percent })
+                            .style(styles.progressTrack.view)
+                            .children(
+                              h.view.style({
+                                ...styles.progressFill.view,
+                                width: `${percent}%`,
+                              }),
+                            ),
+                          h.text.style(styles.progressValue.text).children(`${percent}%`),
                         ),
-                ),
-          spoken === ''
-            ? null
-            : h.text
-                .prop('accessibilityLiveRegion', 'polite')
-                .style({ opacity: 0, height: 0 })
-                .children(spoken),
+                    )
+                  : parts
+                      .toggle(h.view, `Expand ${activity.title}`, false)
+                      .style(styles.compactButton.view)
+                      .children(
+                        phaseGlyph(h, activity.phase, styles),
+                        h.text
+                          .prop('numberOfLines', 1)
+                          .style(
+                            percent !== null && activity.phase === 'running'
+                              ? styles.compactPercent.text
+                              : styles.compactTitle.text,
+                          )
+                          .children(activityCompactLabel(activity)),
+                        h.view.style(styles.caret.view).children(
+                          Icon(h, {
+                            icon: ixActivityChevronIcon,
+                            size: 12,
+                            strokeWidth: 2,
+                            color: h.reads.theme.fgMuted,
+                          }),
+                        ),
+                      ),
+              ),
+          spoken !== '' &&
+            h.text
+              .prop('accessibilityLiveRegion', 'polite')
+              .style({ opacity: 0, height: 0 })
+              .children(spoken),
         );
     },
   });

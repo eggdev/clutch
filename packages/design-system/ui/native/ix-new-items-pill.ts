@@ -50,34 +50,32 @@ export function IxNewItemsPill<M>(h: ThemedH<M>, options: IxNewItemsPillOptions<
           ...(bottom ? styles.anchorBottom.view : styles.anchorTop.view),
         })
         .children(
-          present
-            ? parts
-                .button(h.view, phrase)
-                .style(styles.button.view)
-                .children(
-                  h.view
-                    .prop('accessibilityElementsHidden', true)
-                    .style({
-                      ...styles.icon.view,
-                      ...(bottom ? { transform: [{ rotate: '180deg' }] } : {}),
-                    })
-                    .children(
-                      Icon(h, {
-                        icon: ixNewItemsArrowIcon,
-                        size: 14,
-                        strokeWidth: 2,
-                        color: h.reads.theme.fg,
-                      }),
-                    ),
-                  h.text.style(styles.label.text).children(phrase),
-                )
-            : null,
-          present
-            ? h.text
-                .prop('accessibilityLiveRegion', 'polite')
-                .style({ opacity: 0, height: 0 })
-                .children(phrase)
-            : null,
+          present &&
+            parts
+              .button(h.view, phrase)
+              .style(styles.button.view)
+              .children(
+                h.view
+                  .prop('accessibilityElementsHidden', true)
+                  .style({
+                    ...styles.icon.view,
+                    ...(bottom ? { transform: [{ rotate: '180deg' }] } : {}),
+                  })
+                  .children(
+                    Icon(h, {
+                      icon: ixNewItemsArrowIcon,
+                      size: 14,
+                      strokeWidth: 2,
+                      color: h.reads.theme.fg,
+                    }),
+                  ),
+                h.text.style(styles.label.text).children(phrase),
+              ),
+          present &&
+            h.text
+              .prop('accessibilityLiveRegion', 'polite')
+              .style({ opacity: 0, height: 0 })
+              .children(phrase),
         ),
   });
 }

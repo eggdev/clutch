@@ -41,7 +41,7 @@ export const ADDONS: ReadonlyArray<AddonOption> = [
 
 export const YEARLY_DISCOUNT = 0.2;
 const TAX_RATE = 0.08;
-export const COUPONS: Readonly<Record<string, number>> = { WELCOME10: 0.1 };
+export const COUPONS: Readonly<globalThis.Record<string, number>> = { WELCOME10: 0.1 };
 
 export type Period = 'monthly' | 'yearly';
 

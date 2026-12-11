@@ -58,18 +58,15 @@ function plot(h: H, scene: PaymentsScene) {
               .class(stylex.props(studioKitWeb.mark, studioKitWeb.reveal).className)
               .attr('opacity', seg.dim ? '0.3' : '1')
               .children(
-                seg.fillD
-                  ? h.path.attrs({ d: seg.fillD, fill: seg.color, 'fill-opacity': '0.2' })
-                  : null,
-                seg.dotsD
-                  ? h.path.attrs({
-                      d: seg.dotsD,
-                      fill: 'none',
-                      stroke: seg.color,
-                      'stroke-width': '2.4',
-                      'stroke-dasharray': '2.4 1.6',
-                    })
-                  : null,
+                seg.fillD && h.path.attrs({ d: seg.fillD, fill: seg.color, 'fill-opacity': '0.2' }),
+                seg.dotsD &&
+                  h.path.attrs({
+                    d: seg.dotsD,
+                    fill: 'none',
+                    stroke: seg.color,
+                    'stroke-width': '2.4',
+                    'stroke-dasharray': '2.4 1.6',
+                  }),
               ),
           ),
           scene.segments.map((seg) =>
@@ -183,26 +180,23 @@ const Control = Html.component(paymentsSpec).make({
             })
             .children(
               plot(h, scene),
-              tip
-                ? h.div
-                    .key('tooltip')
-                    .class(
-                      stylex.props(
-                        studioKit.tooltip,
-                        tip.x > scene.innerWidth / 2
-                          ? studioKit.tooltipLeft
-                          : studioKit.tooltipRight,
-                      ).className,
-                    )
-                    .children(
-                      h.span
-                        .class(stylex.props(studioKit.tooltipTitle).className)
-                        .children(tip.title),
-                      h.span
-                        .class(stylex.props(studioKit.tooltipValue, studioKitWeb.tabular).className)
-                        .children(formatMoney(tip.amount)),
-                    )
-                : null,
+              tip &&
+                h.div
+                  .key('tooltip')
+                  .class(
+                    stylex.props(
+                      studioKit.tooltip,
+                      tip.x > scene.innerWidth / 2 ? studioKit.tooltipLeft : studioKit.tooltipRight,
+                    ).className,
+                  )
+                  .children(
+                    h.span
+                      .class(stylex.props(studioKit.tooltipTitle).className)
+                      .children(tip.title),
+                    h.span
+                      .class(stylex.props(studioKit.tooltipValue, studioKitWeb.tabular).className)
+                      .children(formatMoney(tip.amount)),
+                  ),
             ),
           h.div.class(stylex.props(studioKit.branchRow).className).children(
             range.branches.map((branch, i) =>

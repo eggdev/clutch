@@ -94,28 +94,26 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
             .children(view.label),
           glyph(view.expanded ? ChevronUp : ChevronDown),
         ),
-      view.expanded
-        ? h.view
-            .key('panel')
-            .style(s.panel.view)
-            .children(
-              h.view
-                .style(s.list.view)
-                .children(
-                  view.data.query === undefined
-                    ? null
-                    : h.view
-                        .key('query')
-                        .style(s.line.view)
-                        .children(
-                          glyph(Search),
-                          h.text.style(s.primary.text).children(view.data.query),
-                        ),
-                  view.rows.map(rowView),
-                  view.more ? h.text.key('more').style(s.more.text).children('+7 more') : null,
-                ),
-            )
-        : null,
+      view.expanded &&
+        h.view
+          .key('panel')
+          .style(s.panel.view)
+          .children(
+            h.view
+              .style(s.list.view)
+              .children(
+                view.data.query !== undefined &&
+                  h.view
+                    .key('query')
+                    .style(s.line.view)
+                    .children(
+                      glyph(Search),
+                      h.text.style(s.primary.text).children(view.data.query),
+                    ),
+                view.rows.map(rowView),
+                view.more && h.text.key('more').style(s.more.text).children('+7 more'),
+              ),
+          ),
     );
   },
 });
@@ -153,6 +151,6 @@ export function ThinkingTraceItem<M, R = never>(
   return withClass.children(
     Icon(h, { icon: Check, size: 14, color: h.reads.theme.fgMuted }),
     h.text.style(s.itemTitle.text).prop('numberOfLines', 1).children(options.title),
-    trailing === undefined || trailing === null ? null : trailingView(h, trailing),
+    !(trailing === undefined || trailing === null) && trailingView(h, trailing),
   );
 }

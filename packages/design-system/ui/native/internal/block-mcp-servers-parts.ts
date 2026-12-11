@@ -77,7 +77,7 @@ function statusLineNative(h: H, s: McpServer) {
     .children(h.text.style(sub).children(`Not connected  ${s.host}`));
 }
 
-const NATIVE_EMPTY_DETAIL_COPY: Readonly<Record<string, string>> = {
+const NATIVE_EMPTY_DETAIL_COPY: Readonly<globalThis.Record<string, string>> = {
   connecting: 'Connecting. Its tools appear here when it is ready.',
   signin: 'Sign in to see what this server can do.',
   failed: 'The server did not answer. Retry to ask again.',
@@ -150,24 +150,21 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                   .children(s.name),
                 statusLineNative(h, s),
               ),
-              isOn
-                ? h.view.style({ alignItems: 'flex-end', gap: 2 }).children(
-                    h.text
-                      .style(smallMuted)
-                      .children(`${toolsOn.length} of ${s.tools.length} tools`),
-                    h.text
-                      .style({
-                        ...smallMuted,
-                        color: theme.fg,
-                        fontWeight: '600',
-                        fontVariant: ['tabular-nums'],
-                      })
-                      .children(
-                        RollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
-                        ' tokens',
-                      ),
-                  )
-                : undefined,
+              isOn &&
+                h.view.style({ alignItems: 'flex-end', gap: 2 }).children(
+                  h.text.style(smallMuted).children(`${toolsOn.length} of ${s.tools.length} tools`),
+                  h.text
+                    .style({
+                      ...smallMuted,
+                      color: theme.fg,
+                      fontWeight: '600',
+                      fontVariant: ['tabular-nums'],
+                    })
+                    .children(
+                      RollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
+                      ' tokens',
+                    ),
+                ),
               Icon(h, {
                 icon: open ? ChevronUp : ChevronDown,
                 size: 16,
@@ -226,56 +223,55 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
               );
           })(),
         ),
-      open
-        ? h.view
-            .key(`detail-${s.id}`)
-            .style({ paddingLeft: 40, paddingBottom: 10, gap: 6 })
-            .children(
-              isOn
-                ? s.tools.map((t, i) => {
-                    const blocked = !t.on && t.tokens > left;
-                    return h.view
-                      .key(`tool-${s.id}-${i}`)
-                      .style({
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 12,
-                        paddingVertical: 6,
-                      })
-                      .children(
-                        h.view
-                          .style({ flex: 1, minWidth: 0, gap: 2 })
-                          .children(
-                            h.text.style(bodyText).children(t.name),
-                            h.text.style(smallMuted).children(t.desc),
-                          ),
-                        h.view
-                          .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
-                          .children(
-                            h.text
-                              .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                              .children(String(t.tokens)),
-                            Switch(h, {
-                              key: `tool-switch-${s.id}-${i}`,
-                              checked: t.on,
-                              disabled: blocked,
-                              onCheckedChange: (on) => Message.Toggle({ id: s.id, index: i, on }),
-                              attrs: {
-                                'aria-label': `${t.name}, ${t.tokens} tokens`,
-                              },
-                            }),
-                          ),
-                      );
-                  })
-                : h.text
-                    .style(smallMuted)
+      open &&
+        h.view
+          .key(`detail-${s.id}`)
+          .style({ paddingLeft: 40, paddingBottom: 10, gap: 6 })
+          .children(
+            isOn
+              ? s.tools.map((t, i) => {
+                  const blocked = !t.on && t.tokens > left;
+                  return h.view
+                    .key(`tool-${s.id}-${i}`)
+                    .style({
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      paddingVertical: 6,
+                    })
                     .children(
-                      NATIVE_EMPTY_DETAIL_COPY[s.status] ??
-                        'Connect this server to bring its tools back.',
-                    ),
-            )
-        : undefined,
+                      h.view
+                        .style({ flex: 1, minWidth: 0, gap: 2 })
+                        .children(
+                          h.text.style(bodyText).children(t.name),
+                          h.text.style(smallMuted).children(t.desc),
+                        ),
+                      h.view
+                        .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
+                        .children(
+                          h.text
+                            .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
+                            .children(String(t.tokens)),
+                          Switch(h, {
+                            key: `tool-switch-${s.id}-${i}`,
+                            checked: t.on,
+                            disabled: blocked,
+                            onCheckedChange: (on) => Message.Toggle({ id: s.id, index: i, on }),
+                            attrs: {
+                              'aria-label': `${t.name}, ${t.tokens} tokens`,
+                            },
+                          }),
+                        ),
+                    );
+                })
+              : h.text
+                  .style(smallMuted)
+                  .children(
+                    NATIVE_EMPTY_DETAIL_COPY[s.status] ??
+                      'Connect this server to bring its tools back.',
+                  ),
+          ),
     );
 }
 

@@ -25,7 +25,7 @@ test('a request with no origin is not from a page, so it passes', () => {
   expect(originAllowed(undefined, Option.some(['https://app.example.com']))).toBe(true);
 });
 
-const from = (env: Record<string, string>) =>
+const from = (env: globalThis.Record<string, string>) =>
   Effect.runPromise(
     devTailnetHost.pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env })))),
   );

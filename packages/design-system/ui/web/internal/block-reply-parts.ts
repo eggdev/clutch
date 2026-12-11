@@ -35,7 +35,7 @@ export const CopyAction = <M>(h: Html.H<M>, o: CopyActionOptions<M>) =>
     .on('click', o.onPress)
     .children(
       Icon(h, { icon: o.copied ? Check : Copy, size: 14 }),
-      o.labelled === true ? h.span.children(o.copied ? 'Copied' : 'Copy') : null,
+      o.labelled === true && h.span.children(o.copied ? 'Copied' : 'Copy'),
       h.span
         .attr('role', 'status')
         .class(srOnly)

@@ -211,12 +211,12 @@ export function IxSwipeDeck<M, T, R = never>(
               entry.active,
             ).children(
               options.children(item),
-              entry.active && scene.intentDir < 0
-                ? renderBadge(h, 'left', leftLabel, scene.progress)
-                : null,
-              entry.active && scene.intentDir > 0
-                ? renderBadge(h, 'right', rightLabel, scene.progress)
-                : null,
+              entry.active &&
+                scene.intentDir < 0 &&
+                renderBadge(h, 'left', leftLabel, scene.progress),
+              entry.active &&
+                scene.intentDir > 0 &&
+                renderBadge(h, 'right', rightLabel, scene.progress),
             );
           }),
         ),

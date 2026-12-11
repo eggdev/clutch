@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { Array } from 'effect';
 import { parse } from 'yaml';
 
 import { loadClutchConfig } from '@/clutch-config/load';
@@ -51,7 +52,10 @@ function matching(files: string[], glob: string, exclude: string[] = []) {
   );
 }
 
-async function json(ctx: Context, file: string): Promise<Record<string, unknown> | undefined> {
+async function json(
+  ctx: Context,
+  file: string,
+): Promise<globalThis.Record<string, unknown> | undefined> {
   const text = await ctx.read(file);
   if (text === undefined) {
     return undefined;
@@ -65,7 +69,7 @@ async function json(ctx: Context, file: string): Promise<Record<string, unknown>
 
 /** The values under `key` anywhere in `value`, such as every `uses:` in a workflow. */
 function collect(value: unknown, key: string, found: unknown[] = []): unknown[] {
-  if (Array.isArray(value)) {
+  if (globalThis.Array.isArray(value)) {
     for (const item of value) {
       collect(item, key, found);
     }
@@ -84,7 +88,7 @@ function events(on: unknown): string[] {
   if (typeof on === 'string') {
     return [on];
   }
-  if (Array.isArray(on)) {
+  if (globalThis.Array.isArray(on)) {
     return on.map(String);
   }
   return typeof on === 'object' && on !== null ? Object.keys(on) : [];
@@ -92,7 +96,7 @@ function events(on: unknown): string[] {
 
 const pinnedRef = /@[0-9a-f]{40}$/u;
 
-function workflowMatches(doc: Record<string, unknown>, match: WorkflowMatch) {
+function workflowMatches(doc: globalThis.Record<string, unknown>, match: WorkflowMatch) {
   // YAML 1.1 reads a bare `on:` key as the boolean true.
   const on = doc['on'] ?? doc['true'];
   const uses = collect(doc['jobs'], 'uses').map(String);
@@ -110,7 +114,7 @@ function workflowMatches(doc: Record<string, unknown>, match: WorkflowMatch) {
   return !match.pinned || (remote.length > 0 && remote.every((ref) => pinnedRef.test(ref)));
 }
 
-function targetsOf(doc: Record<string, unknown> | undefined): object {
+function targetsOf(doc: globalThis.Record<string, unknown> | undefined): object {
   const nx = doc?.['nx'] as { targets?: object } | undefined;
   return (doc?.['targets'] as object | undefined) ?? nx?.targets ?? {};
 }
@@ -130,7 +134,7 @@ function valueAt(doc: unknown, dotted: string): unknown {
       return undefined;
     }
     // nosemgrep: prototype-pollution-loop -- reads only, and Object.hasOwn skips inherited keys.
-    value = (value as Record<string, unknown>)[key];
+    value = (value as globalThis.Record<string, unknown>)[key];
   }
   return value;
 }
@@ -140,12 +144,12 @@ function hasValue(value: unknown) {
   if (value === undefined || value === null || value === '') {
     return false;
   }
-  return typeof value !== 'object' || Object.keys(value).length > 0;
+  return typeof value !== 'object' || Array.isReadonlyArrayNonEmpty(Object.keys(value));
 }
 
 /** The items of `value` that `allowed` names: the value itself, or the items of a list. */
 const allowedIn = (value: unknown, allowed: ReadonlyArray<unknown>) =>
-  (Array.isArray(value) ? value : [value]).filter((item) => allowed.includes(item));
+  (globalThis.Array.isArray(value) ? value : [value]).filter((item) => allowed.includes(item));
 
 /** The factory tree root from the project root, or a result that says why it is unknown. */
 async function factoryRoot(ctx: Context): Promise<string | RuleResult> {
@@ -249,7 +253,7 @@ const evaluators = {
       ? ctx.probe(rule.remote)
       : Promise.resolve({ outcome: 'unknown', evidence: [`remote ${rule.remote} not checked`] }),
   factory: factoryRule,
-} satisfies Record<string, Evaluator>;
+} satisfies globalThis.Record<string, Evaluator>;
 
 /** Evaluates one rule against the repository in `ctx`. */
 export async function evaluate(rule: Rule, ctx: Context): Promise<RuleResult> {

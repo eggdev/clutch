@@ -32,15 +32,11 @@ const Demo = Html.component(rangeGallerySpec).make({
     const { form } = h;
     const summary = (text: string) =>
       h.p.class(stylex.props(range.summary).className).children(text);
-    switch (h.props.name) {
-      case 'rating': {
-        return root.children(ratingSamples(m).map((o) => Rating(h, o)));
-      }
-      case 'ix-slider-detents': {
-        return root.children(detentSamples(m).map((o) => SliderDetents(h, o)));
-      }
-      case 'progress': {
-        return root.children(
+    const views = {
+      rating: () => root.children(ratingSamples(m).map((o) => Rating(h, o))),
+      'ix-slider-detents': () => root.children(detentSamples(m).map((o) => SliderDetents(h, o))),
+      progress: () =>
+        root.children(
           Progress(h, { value: m.progress, label: 'Progress' }),
           Progress(h, { label: 'Indeterminate progress' }),
           row.children(
@@ -57,9 +53,8 @@ const Demo = Html.component(rangeGallerySpec).make({
               onPress: RangeDemoMessage.Reset(),
             }),
           ),
-        );
-      }
-      case 'slider': {
+        ),
+      slider: () => {
         const samples = rangeSamples(m);
         return root.children(
           ...samples.before.map((o) => Slider(h, o)),
@@ -72,8 +67,9 @@ const Demo = Html.component(rangeGallerySpec).make({
           vertical.children(samples.vertical.map((o) => Slider(h, o))),
           form.children(Slider(h, samples.form)),
         );
-      }
-    }
+      },
+    };
+    return views[h.props.name]();
   },
 });
 export function galleryRanges<M>(h: Html.H<M>) {

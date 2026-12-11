@@ -4,7 +4,7 @@ export type Label = { name: string; color: string; description: string };
 /** The prefixes that `clutch labels` owns. The workflow removes a stale label with one of them. */
 export const ownedPrefixes = ['kind/', 'area/', 'size/'] as const;
 
-const kinds: Record<string, string> = {
+const kinds: globalThis.Record<string, string> = {
   feat: 'A new feature. A minor release.',
   fix: 'A bug fix. A patch release.',
   docs: 'Documentation only.',
@@ -85,10 +85,12 @@ export function kindLabel(title: string): Label | undefined {
 /** The workspace folders that `package.json` names, such as `apps/*`, as globs for one folder. */
 export function workspaceGlobs(manifest: unknown) {
   const workspaces = (manifest as { workspaces?: unknown } | null)?.workspaces;
-  const list = Array.isArray(workspaces)
+  const list = globalThis.Array.isArray(workspaces)
     ? workspaces
     : (workspaces as { packages?: unknown } | undefined)?.packages;
-  return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : [];
+  return globalThis.Array.isArray(list)
+    ? list.filter((item): item is string => typeof item === 'string')
+    : [];
 }
 
 /**

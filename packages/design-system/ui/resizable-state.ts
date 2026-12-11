@@ -349,47 +349,35 @@ export const resizableState = {
         Stream.make(ResizableMessage.Run()),
       ),
   ],
-  update: ($: Update, m: typeof ResizableMessage.Type) => {
-    switch (m._tag) {
-      case 'Synced': {
-        return synced($, m.saved);
-      }
-      case 'Key': {
-        return pressed($, m);
-      }
-      case 'Run': {
-        return run($);
-      }
-      case 'Direction': {
-        return m.rtl === $.model.rtl ? $.model : $.evolve({ rtl: m.rtl });
-      }
-      case 'Measured': {
-        return m.extent === $.model.extent ? $.model : $.evolve({ extent: m.extent });
-      }
-      case 'DragStart': {
-        const handle = $.props.handles.find((candidate) => candidate.id === m.handle);
+  update: ($: Update, m: typeof ResizableMessage.Type) =>
+    ResizableMessage.match(m, {
+      Synced: ({ saved }) => synced($, saved),
+      Key: (msg) => pressed($, msg),
+      Run: () => run($),
+      Direction: ({ rtl }) => (rtl === $.model.rtl ? $.model : $.evolve({ rtl })),
+      Measured: ({ extent }) => (extent === $.model.extent ? $.model : $.evolve({ extent })),
+      DragStart: ({ handle: handleId }) => {
+        const handle = $.props.handles.find((candidate) => candidate.id === handleId);
         if (handle === undefined || handle.disabled) {
           return $.model;
         }
-        return $.evolve({ drag: { handle: m.handle, initial: $.model.eager } }).emit(
-          ResizableEvent.Dragging({ id: m.handle, dragging: true }),
+        return $.evolve({ drag: { handle: handleId, initial: $.model.eager } }).emit(
+          ResizableEvent.Dragging({ id: handleId, dragging: true }),
         );
-      }
-      case 'Drag': {
-        const index = $.props.handles.findIndex((handle) => handle.id === m.handle);
-        if ($.model.drag?.handle !== m.handle || index === -1) {
+      },
+      Drag: ({ handle: handleId, delta }) => {
+        const index = $.props.handles.findIndex((handle) => handle.id === handleId);
+        if ($.model.drag?.handle !== handleId || index === -1) {
           return $.model;
         }
-        const next = adjust($, m.delta, [index, index + 1], $.model.drag.initial);
+        const next = adjust($, delta, [index, index + 1], $.model.drag.initial);
         return sameLayout($.model.eager, next) ? $.model : commit($, next, contextOf($.model));
-      }
-      case 'DragEnd': {
-        return $.model.drag?.handle === m.handle
+      },
+      DragEnd: ({ handle: handleId }) =>
+        $.model.drag?.handle === handleId
           ? $.evolve({ drag: null }).emit(
-              ResizableEvent.Dragging({ id: m.handle, dragging: false }),
+              ResizableEvent.Dragging({ id: handleId, dragging: false }),
             )
-          : $.model;
-      }
-    }
-  },
+          : $.model,
+    }),
 };

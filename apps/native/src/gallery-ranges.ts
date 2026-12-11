@@ -37,15 +37,11 @@ const Demo = Native.component({ ...rangeGallerySpec, reads: nativeThemeReads }).
     const vertical = h.view.style({ ...styles.row.view, ...styles.verticalDemo.view });
     const form = h.view;
     const summary = (text: string) => h.text.style(styles.summary.text).children(text);
-    switch (h.props.name) {
-      case 'rating': {
-        return root.children(ratingSamples(m).map((o) => Rating(h, o)));
-      }
-      case 'ix-slider-detents': {
-        return root.children(detentSamples(m).map((o) => SliderDetents(h, o)));
-      }
-      case 'progress': {
-        return root.children(
+    const views = {
+      rating: () => root.children(ratingSamples(m).map((o) => Rating(h, o))),
+      'ix-slider-detents': () => root.children(detentSamples(m).map((o) => SliderDetents(h, o))),
+      progress: () =>
+        root.children(
           Progress(h, { value: m.progress, label: 'Progress' }),
           Progress(h, { label: 'Indeterminate progress' }),
           row.children(
@@ -62,9 +58,8 @@ const Demo = Native.component({ ...rangeGallerySpec, reads: nativeThemeReads }).
               onPress: RangeDemoMessage.Reset(),
             }),
           ),
-        );
-      }
-      case 'slider': {
+        ),
+      slider: () => {
         const samples = rangeSamples(m);
         return root.children(
           ...samples.before.map((o) => Slider(h, o)),
@@ -77,8 +72,9 @@ const Demo = Native.component({ ...rangeGallerySpec, reads: nativeThemeReads }).
           vertical.children(samples.vertical.map((o) => Slider(h, o))),
           form.children(Slider(h, allThumbs(samples.form))),
         );
-      }
-    }
+      },
+    };
+    return views[h.props.name]();
   },
 });
 export function galleryRanges<M>(h: ThemedH<M>) {

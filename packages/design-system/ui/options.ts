@@ -254,7 +254,7 @@ const variants = {
   warning: 'warning',
   'warning-light': 'warningLight',
   outline: 'outline',
-} as const satisfies Record<BadgeVariant, string>;
+} as const satisfies globalThis.Record<BadgeVariant, string>;
 export function badgeParts(options: BadgeOptions) {
   const legacy = { accent: 'primary', danger: 'destructive', neutral: 'default' } as const;
   return {
@@ -307,7 +307,7 @@ export type ToggleOptions<M, Content> = SurfacePartOptions & {
   readonly onPressedChange?: ((pressed: boolean) => M | undefined) | undefined;
   readonly variant?: 'default' | 'outline' | undefined;
   readonly size?: 'default' | 'sm' | 'lg' | undefined;
-  readonly attrs?: Readonly<Record<string, string | undefined>> | undefined;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>> | undefined;
   readonly children?: Content | undefined;
 };
 
@@ -331,7 +331,7 @@ export type InputOptions = SurfacePartOptions & {
 
 export type IconShape = readonly [
   tag: string,
-  attributes: Readonly<Record<string, string | number | undefined>>,
+  attributes: Readonly<globalThis.Record<string, string | number | undefined>>,
 ];
 export type IconOptions = SurfacePartOptions & {
   readonly icon: ReadonlyArray<IconShape>;

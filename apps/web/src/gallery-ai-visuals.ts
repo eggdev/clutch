@@ -188,7 +188,10 @@ function cursorDemo<M>(h: Html.H<M>) {
 
 const BASE_SEC = 1_740_000_000;
 const makePoints = (count: number, fn: (i: number) => number): ReadonlyArray<LivelinePoint> =>
-  Array.from({ length: count }, (_, k) => ({ time: BASE_SEC - (count - 1 - k), value: fn(k) }));
+  globalThis.Array.from({ length: count }, (_, k) => ({
+    time: BASE_SEC - (count - 1 - k),
+    value: fn(k),
+  }));
 
 const RISING = makePoints(
   60,

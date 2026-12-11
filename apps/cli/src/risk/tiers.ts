@@ -1,4 +1,4 @@
-import { Effect, Schema } from 'effect';
+import { Effect, Result, Schema } from 'effect';
 
 import { schemaErrors } from '@/schema-errors';
 
@@ -76,7 +76,7 @@ export function validateRiskConfig(data: unknown): {
   const decoded = Schema.decodeUnknownResult(Input, { errors: 'all', onExcessProperty: 'error' })(
     data,
   );
-  if (decoded._tag === 'Failure') {
+  if (Result.isFailure(decoded)) {
     return { errors: schemaErrors(decoded.failure, '', true) };
   }
   const { schemaVersion: _version, ...config } = decoded.success;

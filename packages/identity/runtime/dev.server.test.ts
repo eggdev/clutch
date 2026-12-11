@@ -5,7 +5,7 @@ import { Actors } from '@repo/identity/service/actors';
 import type { RequestHeaders } from '@repo/identity/service/actors';
 import { ConfigProvider, Effect, Layer } from 'effect';
 
-function actorFrom(env: Record<string, string>, headers: RequestHeaders = {}) {
+function actorFrom(env: globalThis.Record<string, string>, headers: RequestHeaders = {}) {
   return Effect.runPromise(
     Effect.gen(function* () {
       const actors = yield* Actors;

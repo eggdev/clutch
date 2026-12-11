@@ -41,7 +41,7 @@ export function makeLiveLineSeries(
   ticks: number,
   spikes: ReadonlyArray<number>,
 ): ReadonlyArray<LiveLinePoint> {
-  return Array.from({ length: ticks + 61 }, (_, k) => {
+  return globalThis.Array.from({ length: ticks + 61 }, (_, k) => {
     const i = k - 60;
     const raw = wave(i) + (spikes.includes(i) ? 30 : 0);
     return { time: liveLineBaseSec + i, value: Math.round(raw * 10) / 10 };

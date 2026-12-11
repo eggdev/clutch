@@ -8,6 +8,7 @@ import { createPool } from '@repo/sync/runtime/pool';
 import { testStamps } from '@repo/sync/testing/pool-state';
 import { ClientSync } from '@repo/sync/ui/client';
 import { Deferred, Effect, Fiber, Layer, Stream } from 'effect';
+import { AsyncResult } from 'effect/reactivity';
 import { Query } from 'effect/ui';
 
 test('Effect UI stream queries follow optimistic creates, renames and rejection rollback', async () => {
@@ -26,7 +27,7 @@ test('Effect UI stream queries follow optimistic creates, renames and rejection 
         const fiber = yield* Note.changes({ id: 'n1' }).pipe(
           Stream.runForEach((result) =>
             Effect.gen(function* () {
-              if (result._tag !== 'Success') {
+              if (!AsyncResult.isSuccess(result)) {
                 return;
               }
               seen.push(result.value?.title);

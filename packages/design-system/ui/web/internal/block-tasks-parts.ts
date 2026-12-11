@@ -302,5 +302,5 @@ export const taskRow = (h: H, t: Task, expanded: boolean) =>
           ),
         h.div.class(css(styles.action)).children(action(h, t)),
       ),
-      expanded ? steps(h, t) : null,
+      expanded && steps(h, t),
     );

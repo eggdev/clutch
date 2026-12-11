@@ -57,8 +57,8 @@ const dataCodewords = (version: number) => {
 };
 const countBits = (version: number) => (version >= 10 ? 16 : 8);
 
-const EXP = Array.from({ length: 512 }, () => 0);
-const LOG = Array.from({ length: 256 }, () => 0);
+const EXP = globalThis.Array.from({ length: 512 }, () => 0);
+const LOG = globalThis.Array.from({ length: 256 }, () => 0);
 {
   let x = 1;
   for (let i = 0; i < 255; i++) {
@@ -79,7 +79,7 @@ const mul = (a: number, b: number) =>
 const generator = (degree: number) => {
   let poly = [1];
   for (let i = 0; i < degree; i++) {
-    const next = Array.from({ length: poly.length + 1 }, () => 0);
+    const next = globalThis.Array.from({ length: poly.length + 1 }, () => 0);
     for (let j = 0; j < poly.length; j++) {
       const coef = poly[j] ?? 0;
       next[j] = (next[j] ?? 0) ^ coef;
@@ -92,7 +92,7 @@ const generator = (degree: number) => {
 
 const remainder = (data: ReadonlyArray<number>, degree: number) => {
   const gen = generator(degree);
-  const rem = Array.from({ length: degree }, () => 0);
+  const rem = globalThis.Array.from({ length: degree }, () => 0);
   for (const byte of data) {
     const factor = byte ^ (rem.shift() ?? 0);
     rem.push(0);
@@ -315,8 +315,12 @@ const bestMaskedGrid = (
 
 const buildMatrix = (codewords: ReadonlyArray<number>, version: number): QrGrid => {
   const size = 17 + 4 * version;
-  const base = Array.from({ length: size }, () => Array.from({ length: size }, () => false));
-  const reserved = Array.from({ length: size }, () => Array.from({ length: size }, () => false));
+  const base = globalThis.Array.from({ length: size }, () =>
+    globalThis.Array.from({ length: size }, () => false),
+  );
+  const reserved = globalThis.Array.from({ length: size }, () =>
+    globalThis.Array.from({ length: size }, () => false),
+  );
   const put = (x: number, y: number, dark: boolean) => {
     if (x < 0 || y < 0 || x >= size || y >= size) {
       return;

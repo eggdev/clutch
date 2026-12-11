@@ -168,13 +168,10 @@ export function IxAccordion<M, R = never>(
                           ).className,
                         )
                         .children(item.title),
-                      item.meta === undefined
-                        ? null
-                        : h.span
-                            .class(
-                              stylex.props(ixAccordion.meta, ixDisclosureWeb.tabular).className,
-                            )
-                            .children(item.meta),
+                      item.meta !== undefined &&
+                        h.span
+                          .class(stylex.props(ixAccordion.meta, ixDisclosureWeb.tabular).className)
+                          .children(item.meta),
                       Icon(h, {
                         icon: disclosureChevron,
                         size: 14,

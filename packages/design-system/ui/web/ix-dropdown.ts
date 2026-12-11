@@ -234,78 +234,75 @@ export function IxDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
                 )
                 .children(Icon(h, { icon: ChevronDown, size: 14 })),
             ),
-          parts.open
-            ? h.div
-                .key('menu')
-                .class(stylex.props(styles.menu, web.dropdownMenu).className)
-                .children(
-                  parts
-                    .list(
-                      h.ul
-                        .attrs({
-                          id: listId,
-                          role: 'listbox',
-                          tabindex: '-1',
-                          'aria-activedescendant':
-                            parts.active >= 0 ? `${uid}-opt-${parts.active}` : undefined,
-                          'aria-label': label,
-                        })
-                        .class(stylex.props(styles.list, web.dropdownList).className),
-                    )
-                    .children(
-                      ...options.items.map((item, index) => {
-                        const isActive = index === parts.active && !item.disabled;
-                        const picked = index === parts.selectedIndex;
-                        return parts
-                          .item(
-                            h.li
-                              .key(item.value)
-                              .attrs({
-                                id: `${uid}-opt-${index}`,
-                                role: 'option',
-                                'aria-selected': `${picked}`,
-                                'aria-disabled': item.disabled ? 'true' : undefined,
-                                'data-active': isActive ? 'true' : undefined,
-                              })
-                              .class(
-                                stylex.props(
-                                  styles.option,
-                                  web.dropdownOption,
-                                  isActive && styles.optionActive,
-                                  item.disabled && styles.optionDisabled,
-                                ).className,
-                              ),
-                            index,
-                          )
-                          .children(
-                            h.span
-                              .class(stylex.props(styles.optionBody).className)
-                              .children(
+          parts.open &&
+            h.div
+              .key('menu')
+              .class(stylex.props(styles.menu, web.dropdownMenu).className)
+              .children(
+                parts
+                  .list(
+                    h.ul
+                      .attrs({
+                        id: listId,
+                        role: 'listbox',
+                        tabindex: '-1',
+                        'aria-activedescendant':
+                          parts.active >= 0 ? `${uid}-opt-${parts.active}` : undefined,
+                        'aria-label': label,
+                      })
+                      .class(stylex.props(styles.list, web.dropdownList).className),
+                  )
+                  .children(
+                    ...options.items.map((item, index) => {
+                      const isActive = index === parts.active && !item.disabled;
+                      const picked = index === parts.selectedIndex;
+                      return parts
+                        .item(
+                          h.li
+                            .key(item.value)
+                            .attrs({
+                              id: `${uid}-opt-${index}`,
+                              role: 'option',
+                              'aria-selected': `${picked}`,
+                              'aria-disabled': item.disabled ? 'true' : undefined,
+                              'data-active': isActive ? 'true' : undefined,
+                            })
+                            .class(
+                              stylex.props(
+                                styles.option,
+                                web.dropdownOption,
+                                isActive && styles.optionActive,
+                                item.disabled && styles.optionDisabled,
+                              ).className,
+                            ),
+                          index,
+                        )
+                        .children(
+                          h.span
+                            .class(stylex.props(styles.optionBody).className)
+                            .children(
+                              h.span
+                                .class(stylex.props(styles.optionLabel).className)
+                                .children(item.label),
+                              item.hint &&
                                 h.span
-                                  .class(stylex.props(styles.optionLabel).className)
-                                  .children(item.label),
-                                item.hint
-                                  ? h.span
-                                      .class(stylex.props(styles.optionHint).className)
-                                      .children(item.hint)
-                                  : null,
-                              ),
-                            h.span
-                              .attr('aria-hidden', 'true')
-                              .class(stylex.props(web.dropdownCheck).className)
-                              .children(picked ? Icon(h, { icon: Check, size: 14 }) : null),
-                          );
-                      }),
-                      options.items.length === 0
-                        ? h.li
-                            .key('empty')
-                            .attr('role', 'presentation')
-                            .class(stylex.props(styles.empty).className)
-                            .children(emptyLabel)
-                        : null,
-                    ),
-                )
-            : null,
+                                  .class(stylex.props(styles.optionHint).className)
+                                  .children(item.hint),
+                            ),
+                          h.span
+                            .attr('aria-hidden', 'true')
+                            .class(stylex.props(web.dropdownCheck).className)
+                            .children(picked && Icon(h, { icon: Check, size: 14 })),
+                        );
+                    }),
+                    options.items.length === 0 &&
+                      h.li
+                        .key('empty')
+                        .attr('role', 'presentation')
+                        .class(stylex.props(styles.empty).className)
+                        .children(emptyLabel),
+                  ),
+              ),
         ),
   });
 }

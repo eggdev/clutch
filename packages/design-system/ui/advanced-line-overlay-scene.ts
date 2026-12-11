@@ -253,7 +253,7 @@ export function buildLoadingSkeleton(width: number, height: number) {
   const padY = 20;
   const innerW = w - padX * 2;
   const innerH = h - padY * 2;
-  const pts: Point[] = Array.from({ length: 16 }, (_, i) => ({
+  const pts: Point[] = globalThis.Array.from({ length: 16 }, (_, i) => ({
     x: padX + (i / 15) * innerW,
     y: padY + innerH * (0.55 - Math.sin(i * 0.55) * 0.22 - (i / 15) * 0.14),
   }));

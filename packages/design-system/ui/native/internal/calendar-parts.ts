@@ -28,7 +28,7 @@ export type NativeCalendarChild = NativeCalendarContent | string | false | null 
 export type NativePartProps = {
   readonly key?: string | undefined;
   readonly style: Native.TextStyle;
-  readonly props: Readonly<Record<string, unknown>>;
+  readonly props: Readonly<globalThis.Record<string, unknown>>;
   readonly onPress?: CalendarMessage | undefined;
   readonly disabled?: boolean | undefined;
   readonly children: ReadonlyArray<NativeCalendarChild>;

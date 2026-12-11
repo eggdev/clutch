@@ -34,7 +34,7 @@ function oneOf<T extends string>(values: ReadonlyArray<T>, value: unknown): valu
 const show = (value: unknown) => JSON.stringify(value);
 
 /** One check per frontmatter field. Each returns a problem, or nothing when the value is fine. */
-const checks: Record<string, (value: unknown) => string | undefined> = {
+const checks: globalThis.Record<string, (value: unknown) => string | undefined> = {
   id: (value) =>
     typeof value === 'string' && idPattern.test(value)
       ? undefined
@@ -48,7 +48,8 @@ const checks: Record<string, (value: unknown) => string | undefined> = {
       ? undefined
       : `Expected one of ${statuses.join(', ')}. Got ${show(value)}.`,
   depends_on: (value) =>
-    Array.isArray(value) && value.every((dep) => typeof dep === 'string' && idPattern.test(dep))
+    globalThis.Array.isArray(value) &&
+    value.every((dep) => typeof dep === 'string' && idPattern.test(dep))
       ? undefined
       : 'Expected a list of issue ids.',
   pr: (value) =>
@@ -68,7 +69,7 @@ export function frontmatter(text: string) {
   return match && yaml !== undefined ? { yaml, end: match[0].length } : undefined;
 }
 
-function readFrontmatter(text: string): Record<string, unknown> | string {
+function readFrontmatter(text: string): globalThis.Record<string, unknown> | string {
   const block = frontmatter(text);
   if (!block) {
     return 'The file does not start with a --- frontmatter block.';

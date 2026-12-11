@@ -372,7 +372,7 @@ export function gallerySamples<M>(
           ),
           Typography.Code(h).children('const greeting = "hello"\nconsole.log(greeting)'),
         ),
-  } satisfies Record<
+  } satisfies globalThis.Record<
     Exclude<GalleryName, 'aspect-ratio' | 'button-link' | 'sidebar-group-label' | 'separator'>,
     () => unknown
   >;

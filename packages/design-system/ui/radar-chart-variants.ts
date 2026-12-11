@@ -93,7 +93,7 @@ const filled = series('desktop', { fillOpacity: 0.5 });
 const pair = [series('desktop', { fillOpacity: 0.6 }), series('mobile')];
 const both = rows(customDesktop, customMobile);
 
-export const variants: Record<RadarChartName, RadarVariant> = {
+export const variants: globalThis.Record<RadarChartName, RadarVariant> = {
   'chart-radar': {
     ...base,
     title: 'Radar Chart',

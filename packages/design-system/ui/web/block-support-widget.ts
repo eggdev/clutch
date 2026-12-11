@@ -101,12 +101,12 @@ const Control = Html.component(blockSupportWidgetSpec).make({
           .on('click', Message.Toggled())
           .children(
             Icon(h, { icon: model.open ? X : MessageCircle, size: 20 }),
-            model.unread > 0 && !model.open
-              ? h.span
-                  .attr('aria-hidden', 'true')
-                  .class(css(web.launcherBadge))
-                  .children(String(model.unread))
-              : null,
+            model.unread > 0 &&
+              !model.open &&
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(css(web.launcherBadge))
+                .children(String(model.unread)),
           ),
       );
   },

@@ -78,11 +78,10 @@ const Control = Native.component({
           h.view
             .style(s.controls.view)
             .children(
-              reducedMotion ? null : control('Replay', StreamingCodeMessage.Replayed()),
-              reducedMotion
-                ? null
-                : control(model.paused ? 'Resume' : 'Pause', StreamingCodeMessage.PauseToggled()),
-              reducedMotion ? null : control('Step', StreamingCodeMessage.Stepped()),
+              !reducedMotion && control('Replay', StreamingCodeMessage.Replayed()),
+              !reducedMotion &&
+                control(model.paused ? 'Resume' : 'Pause', StreamingCodeMessage.PauseToggled()),
+              !reducedMotion && control('Step', StreamingCodeMessage.Stepped()),
               control(model.copied ? 'Copied' : 'Copy code', StreamingCodeMessage.CopyPressed()),
             ),
         ),
@@ -100,12 +99,12 @@ const Control = Native.component({
                     h.text.key(`token-${at}`).style(s[toneOf(token.c)].text).children(token.t),
                   ),
                 ),
-              index === shown - 1 && streaming
-                ? h.view
-                    .prop('accessibilityElementsHidden', true)
-                    .prop('testID', 'streaming-cursor')
-                    .style(s.cursor.view)
-                : null,
+              index === shown - 1 &&
+                streaming &&
+                h.view
+                  .prop('accessibilityElementsHidden', true)
+                  .prop('testID', 'streaming-cursor')
+                  .style(s.cursor.view),
             ),
         ),
       ),

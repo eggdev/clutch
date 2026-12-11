@@ -1,4 +1,5 @@
 import type { IconOptions, IconShape } from '@repo/design-system/ui/options';
+import { Match } from 'effect';
 
 export function iconMetrics(options: IconOptions) {
   const size = options.size ?? 24;
@@ -12,26 +13,22 @@ export function iconMetrics(options: IconOptions) {
 /** Lucide's seven SVG primitives. Fabric draws the same subpaths in its 24-unit viewBox. */
 export function iconPath([tag, attributes]: IconShape): string {
   const num = (key: string) => Number(attributes[key] ?? 0);
-  switch (tag) {
-    case 'path': {
-      return String(attributes['d'] ?? '');
-    }
-    case 'line': {
-      return `M ${num('x1')} ${num('y1')} L ${num('x2')} ${num('y2')}`;
-    }
-    case 'polygon':
-    case 'polyline': {
-      return `M ${String(attributes['points'] ?? '')}${tag === 'polygon' ? ' Z' : ''}`;
-    }
-    case 'ellipse':
-    case 'circle': {
+  return Match.value(tag).pipe(
+    Match.when('path', () => String(attributes['d'] ?? '')),
+    Match.when('line', () => `M ${num('x1')} ${num('y1')} L ${num('x2')} ${num('y2')}`),
+    Match.whenOr(
+      'polygon',
+      'polyline',
+      () => `M ${String(attributes['points'] ?? '')}${tag === 'polygon' ? ' Z' : ''}`,
+    ),
+    Match.whenOr('ellipse', 'circle', () => {
       const x = num('cx');
       const y = num('cy');
       const rx = num(tag === 'circle' ? 'r' : 'rx');
       const ry = num(tag === 'circle' ? 'r' : 'ry');
       return `M ${x + rx} ${y} A ${rx} ${ry} 0 1 0 ${x - rx} ${y} A ${rx} ${ry} 0 1 0 ${x + rx} ${y} Z`;
-    }
-    case 'rect': {
+    }),
+    Match.when('rect', () => {
       const x = num('x');
       const y = num('y');
       const w = num('width');
@@ -43,9 +40,9 @@ export function iconPath([tag, attributes]: IconShape): string {
       }
       const a = `a ${rx} ${ry} 0 0 1`;
       return `M ${x + rx} ${y} h ${w - 2 * rx} ${a} ${rx} ${ry} v ${h - 2 * ry} ${a} ${-rx} ${ry} h ${2 * rx - w} ${a} ${-rx} ${-ry} v ${2 * ry - h} ${a} ${rx} ${-ry} Z`;
-    }
-    default: {
+    }),
+    Match.orElse(() => {
       throw new Error(`Unsupported icon shape: ${tag}`);
-    }
-  }
+    }),
+  );
 }

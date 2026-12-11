@@ -130,7 +130,7 @@ export function buildProjection(
     p.mode === 'target' && p.endValue !== undefined
       ? p.endValue
       : lastVal + slope * p.horizonPoints;
-  const pts = Array.from({ length: p.horizonPoints + 1 }, (_, step) => {
+  const pts = globalThis.Array.from({ length: p.horizonPoints + 1 }, (_, step) => {
     const t = step / p.horizonPoints;
     const eased = p.curveKind === 'bezier' ? t * t * (3 - 2 * t) : t;
     return { x: xOf(n - 1 + step), y: yOf(lastVal + (targetVal - lastVal) * eased) };

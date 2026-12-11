@@ -101,13 +101,12 @@ const Control = Html.component(blockCatchUpSpec).make({
           .class(css(web.toolsGrid))
           .children(TOOLS.map(toolCard)),
         h.div.class(css(web.goWrap)).children(
-          idle
-            ? Button(h, { variant: 'primary', className: css(web.goBtn) })
-                .key('go')
-                .attr('type', 'button')
-                .on('click', Message.Started())
-                .children(Icon(h, { icon: Sparkles, size: 16 }), 'Catch me up')
-            : null,
+          idle &&
+            Button(h, { variant: 'primary', className: css(web.goBtn) })
+              .key('go')
+              .attr('type', 'button')
+              .on('click', Message.Started())
+              .children(Icon(h, { icon: Sparkles, size: 16 }), 'Catch me up'),
         ),
       );
 
@@ -131,9 +130,9 @@ const Control = Html.component(blockCatchUpSpec).make({
               .class(css(web.rowText, isRead && web.rowTextRead))
               .children(
                 tokens.slice(0, words).join(''),
-                running && !finished
-                  ? h.span.key('caret').attr('aria-hidden', 'true').class(css(web.caret))
-                  : null,
+                running &&
+                  !finished &&
+                  h.span.key('caret').attr('aria-hidden', 'true').class(css(web.caret)),
               ),
             h.div.class(css(web.rowMeta, !finished && web.rowMetaHidden)).children(
               h.span.class(css(web.avatars)).children(

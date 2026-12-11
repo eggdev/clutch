@@ -38,7 +38,7 @@ const jobContext = {
 
 function run<A, E>(
   program: Effect.Effect<A, E, EventLog | Database>,
-  env: Record<string, string> = {},
+  env: globalThis.Record<string, string> = {},
 ) {
   return Effect.runPromise(
     program.pipe(
@@ -164,7 +164,9 @@ test('a transaction sent again after the trim deleted its event applies once, wi
         after: yield* kept,
         syncId,
         titles: titles.map((row) =>
-          row.data ? (JSON.parse(row.data) as Record<string, unknown>)['title'] : undefined,
+          row.data
+            ? (JSON.parse(row.data) as globalThis.Record<string, unknown>)['title']
+            : undefined,
         ),
       };
     }),

@@ -68,29 +68,27 @@ const Control = Native.component({
       .prop('accessibilityLabel', label ? `${label}: ${h.props.text}` : h.props.text)
       .style(s.root.view)
       .children(
-        showCard
-          ? h.view
-              .key('card')
-              .style(s.card.view)
-              .children(
-                h.text.style(s.text.text).children(text),
-                h.view
-                  .prop('accessibilityElementsHidden', true)
-                  .prop('testID', `cursor-caret-${variant}`)
-                  .style({ ...caretStyle(s, variant), backgroundColor: caretColor }),
-              )
-          : null,
-        label
-          ? h.view
-              .key('label')
-              .style(s.labelRow.view)
-              .children(
-                h.view
-                  .prop('accessibilityElementsHidden', true)
-                  .style({ ...s.dot.view, backgroundColor: caretColor }),
-                h.text.style(s.label.text).children(label),
-              )
-          : null,
+        showCard &&
+          h.view
+            .key('card')
+            .style(s.card.view)
+            .children(
+              h.text.style(s.text.text).children(text),
+              h.view
+                .prop('accessibilityElementsHidden', true)
+                .prop('testID', `cursor-caret-${variant}`)
+                .style({ ...caretStyle(s, variant), backgroundColor: caretColor }),
+            ),
+        Boolean(label) &&
+          h.view
+            .key('label')
+            .style(s.labelRow.view)
+            .children(
+              h.view
+                .prop('accessibilityElementsHidden', true)
+                .style({ ...s.dot.view, backgroundColor: caretColor }),
+              h.text.style(s.label.text).children(label),
+            ),
       );
   },
 });

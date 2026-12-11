@@ -108,7 +108,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
         .style({ gap: 12, paddingBottom: 16 })
         .children(
           h.text.style({ ...muted12, paddingHorizontal: 20, fontSize: 13 }).children(headline),
-          heatFocused ? renderSummaryBar(model.heatCohort, model.heatMonth, labels.month) : null,
+          heatFocused && renderSummaryBar(model.heatCohort, model.heatMonth, labels.month),
           h.scroll
             .horizontal()
             .style({ paddingHorizontal: 16 })
@@ -123,7 +123,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                     h.text
                       .style({ ...muted12, width: 44, textAlign: 'right' })
                       .children(labels.size),
-                    ...Array.from({ length: months }, (_, m) =>
+                    ...globalThis.Array.from({ length: months }, (_, m) =>
                       h.text
                         .key(`hm-${m}`)
                         .style({ ...muted12, width: 46, textAlign: 'center' })
@@ -146,7 +146,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                           fontVariant: ['tabular-nums'],
                         })
                         .children(v.int(cohort.size)),
-                      ...Array.from({ length: months }, (_, m) => {
+                      ...globalThis.Array.from({ length: months }, (_, m) => {
                         const keptVal = cohort.kept[m];
                         if (keptVal === undefined) {
                           return h.view.key(`empty-${m}`).style({ width: 46, height: 28 });
@@ -219,7 +219,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
         .style({ gap: 12, paddingBottom: 16 })
         .children(
           h.text.style({ ...muted12, paddingHorizontal: 20, fontSize: 13 }).children(headline),
-          curveFocused ? renderSummaryBar(model.cohort, model.month, labels.month) : null,
+          curveFocused && renderSummaryBar(model.cohort, model.month, labels.month),
           h.view.style({ paddingHorizontal: 16, alignItems: 'center' }).children(
             chartSurface
               .prop('vbWidth', CURVE_W)
@@ -239,7 +239,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                 ...ticks.map((t) =>
                   chartText(PAD_L - 6, py(t) + 3, `${t}%`, theme.fgMuted, 'end', 10),
                 ),
-                ...Array.from({ length: months }, (_, m) =>
+                ...globalThis.Array.from({ length: months }, (_, m) =>
                   chartText(px(m), CURVE_H - 6, String(m), theme.fgMuted, 'middle', 10),
                 ),
                 ...cohorts.map(({ kept: row, id }, i) =>

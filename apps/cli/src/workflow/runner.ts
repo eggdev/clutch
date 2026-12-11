@@ -44,7 +44,7 @@ export type StepHandler<E = never, R = never> = (
 
 /** Exhaustive typed handler map keyed by every step ID in a workflow. */
 export type StepHandlerMap<StepIds extends string, E = never, R = never> = Readonly<
-  Record<StepIds, StepHandler<E, R>>
+  globalThis.Record<StepIds, StepHandler<E, R>>
 >;
 
 /** One recorded step execution in a workflow run trace. */
@@ -81,7 +81,7 @@ export class WorkflowRunError extends Data.TaggedError('WorkflowRunError')<{
 }> {}
 
 /** Priority order when applying a batch of parallel step results deterministically. */
-const outcomeOrder: Record<Outcome, number> = {
+const outcomeOrder: globalThis.Record<Outcome, number> = {
   cancel: 0,
   fail: 1,
   pass: 2,

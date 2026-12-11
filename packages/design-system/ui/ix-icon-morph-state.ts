@@ -16,7 +16,7 @@ type PresetDefinition = {
   readonly glyphs: ReadonlyArray<MorphGlyph>;
 };
 
-export const iconMorphPresets: Readonly<Record<IconMorphPreset, PresetDefinition>> = {
+export const iconMorphPresets: Readonly<globalThis.Record<IconMorphPreset, PresetDefinition>> = {
   'menu-close': {
     mode: 'stroke',
     labels: ['Menu', 'Close'],
@@ -79,7 +79,7 @@ export function normalizeIconMorph(
     }
   }
   return glyphs.map((glyph) =>
-    Array.from({ length: slots }, (_, i) => {
+    globalThis.Array.from({ length: slots }, (_, i) => {
       const own = glyph.d[i];
       const sibling = glyphs.find((item) => item.d[i] !== undefined)?.d[i] ?? '';
       const d = own ?? sibling.replace(NUMBER, CENTER);

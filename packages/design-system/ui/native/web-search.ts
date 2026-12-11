@@ -49,46 +49,44 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
             }),
           ),
       ),
-      view.open
-        ? h.view
-            .key('results')
-            .style(s.results.view)
-            .children(
-              h.view.style(s.rail.view),
-              h.view
-                .style(s.list.view)
-                .prop('accessibilityRole', 'list')
-                .children(
-                  view.sites.map(({ site, status }) => {
-                    const bullet = bullets[status];
-                    return Link(h, { href: `https://${site.url}` })
-                      .key(site.url)
-                      .style(s.site.view)
-                      .prop('accessible', true)
-                      .prop(
-                        'accessibilityLabel',
-                        `${site.title}, ${site.url}, ${statusLabel(status)}`,
-                      )
-                      .children(
-                        h.view
-                          .style(s.bullet.view)
-                          .children(Icon(h, { icon: bullet.icon, size: 14, color: bullet.color })),
-                        h.text
-                          .style({
-                            ...s.title.text,
-                            ...(status === 'pending' && s.titlePending.text),
-                          })
-                          .children(site.title),
-                        h.text.style(s.sep.text).children('·'),
-                        h.text.style(s.url.text).prop('numberOfLines', 1).children(site.url),
-                        status === 'done'
-                          ? Icon(h, { icon: ArrowUpRight, size: 12, color: theme.fgMuted })
-                          : null,
-                      );
-                  }),
-                ),
-            )
-        : null,
+      view.open &&
+        h.view
+          .key('results')
+          .style(s.results.view)
+          .children(
+            h.view.style(s.rail.view),
+            h.view
+              .style(s.list.view)
+              .prop('accessibilityRole', 'list')
+              .children(
+                view.sites.map(({ site, status }) => {
+                  const bullet = bullets[status];
+                  return Link(h, { href: `https://${site.url}` })
+                    .key(site.url)
+                    .style(s.site.view)
+                    .prop('accessible', true)
+                    .prop(
+                      'accessibilityLabel',
+                      `${site.title}, ${site.url}, ${statusLabel(status)}`,
+                    )
+                    .children(
+                      h.view
+                        .style(s.bullet.view)
+                        .children(Icon(h, { icon: bullet.icon, size: 14, color: bullet.color })),
+                      h.text
+                        .style({
+                          ...s.title.text,
+                          ...(status === 'pending' && s.titlePending.text),
+                        })
+                        .children(site.title),
+                      h.text.style(s.sep.text).children('·'),
+                      h.text.style(s.url.text).prop('numberOfLines', 1).children(site.url),
+                      status === 'done' &&
+                        Icon(h, { icon: ArrowUpRight, size: 12, color: theme.fgMuted }),
+                    );
+                }),
+              ),
+          ),
     );
   },
 });

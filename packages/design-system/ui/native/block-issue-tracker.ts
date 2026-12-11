@@ -33,7 +33,7 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
   const status = options.status ?? 'ready';
   const root = h.view.style({ width: '100%', flexDirection: 'column' });
   const keyed = options.key === undefined ? root : root.key(options.key);
-  const dotColor: Readonly<Record<Priority, string>> = {
+  const dotColor: Readonly<globalThis.Record<Priority, string>> = {
     urgent: theme.errorFg,
     high: theme.warningFg,
     medium: theme.infoFg,
@@ -71,7 +71,7 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
       .prop('accessibilityLabel', l.loading)
       .prop('accessibilityState', { busy: true })
       .children(
-        Array.from({ length: SKELETON_ROWS }, (_, i) =>
+        globalThis.Array.from({ length: SKELETON_ROWS }, (_, i) =>
           h.view
             .key(`skeleton-${i}`)
             .style(rowStyle)

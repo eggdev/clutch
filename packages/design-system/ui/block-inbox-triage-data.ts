@@ -108,7 +108,7 @@ export const INBOX_FOLDERS: ReadonlyArray<{ readonly id: InboxFolder; readonly l
   { id: 'archive', label: 'Archive' },
 ];
 
-export const INBOX_EMPTY: Readonly<Record<InboxFolder, readonly [string, string]>> = {
+export const INBOX_EMPTY: Readonly<globalThis.Record<InboxFolder, readonly [string, string]>> = {
   inbox: ['Inbox zero', 'Every message here has been dealt with.'],
   snoozed: ['Nothing snoozed', 'Press s on a message to bring it back on Monday.'],
   archive: ['Nothing archived', 'Press e on a message to put it away.'],

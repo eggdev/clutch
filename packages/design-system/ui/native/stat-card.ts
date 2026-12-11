@@ -48,32 +48,29 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
           h.view
             .style(s.text.view)
             .children(h.text.style(s.label.text).children(options.label), value()),
-          options.icon
-            ? h.view.style(s.icon.view).children(Icon(h, { icon: options.icon, size: 16 }))
-            : null,
+          options.icon &&
+            h.view.style(s.icon.view).children(Icon(h, { icon: options.icon, size: 16 })),
         ),
-      !loading && !failed && (change || options.description)
-        ? h.view.style(s.details.view).children(
-            change
-              ? h.view
-                  .prop('accessible', true)
-                  .prop(
-                    'accessibilityLabel',
-                    `${labels[change.trend]} ${statCardValue(change.value, options.locale)}`,
-                  )
-                  .style({ ...s.change.view, ...trend.view })
-                  .children(
-                    Icon(h, { icon: trendIcons[change.trend], size: 12, color: trend.text.color }),
-                    h.text
-                      .style({ ...s.change.text, ...trend.text })
-                      .children(statCardValue(change.value, options.locale)),
-                  )
-              : null,
-            options.description
-              ? h.text.style(s.description.text).children(options.description)
-              : null,
-          )
-        : null,
+      Boolean(!loading && !failed && (change || options.description)) &&
+        h.view.style(s.details.view).children(
+          change &&
+            h.view
+              .prop('accessible', true)
+              .prop(
+                'accessibilityLabel',
+                `${labels[change.trend]} ${statCardValue(change.value, options.locale)}`,
+              )
+              .style({ ...s.change.view, ...trend.view })
+              .children(
+                Icon(h, { icon: trendIcons[change.trend], size: 12, color: trend.text.color }),
+                h.text
+                  .style({ ...s.change.text, ...trend.text })
+                  .children(statCardValue(change.value, options.locale)),
+              ),
+          options.description !== undefined &&
+            options.description !== '' &&
+            h.text.style(s.description.text).children(options.description),
+        ),
     ),
   );
 }

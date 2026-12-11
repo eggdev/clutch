@@ -50,30 +50,27 @@ const Control = Html.component(eventCalendarSpec).make({
               ]
             : [],
         }),
-        h.props.status === 'error'
-          ? dataError(h, {
-              message: h.props.errorMessage === '' ? scene.labels.error : h.props.errorMessage,
-              retryLabel: scene.labels.retry,
-              onRetry: h.props.canRetry ? message.Retried() : undefined,
-            })
-          : null,
-        h.props.status === 'loading'
-          ? loadingBody(
-              h,
-              scene.labels.loading,
-              eventCalendarLoadingShape(scene.view, h.props.dayStartHour, h.props.dayEndHour),
-            )
-          : null,
-        h.props.status === 'ready' ? calendarBody(h, scene) : null,
-        selected === null
-          ? null
-          : detail(h, {
-              color: selected.color,
-              title: selected.title,
-              lines: [scene.formatFull(selected.start), selected.range],
-              close: message.Selected({ id: selected.id }),
-              words: scene.labels,
-            }),
+        h.props.status === 'error' &&
+          dataError(h, {
+            message: h.props.errorMessage === '' ? scene.labels.error : h.props.errorMessage,
+            retryLabel: scene.labels.retry,
+            onRetry: h.props.canRetry ? message.Retried() : undefined,
+          }),
+        h.props.status === 'loading' &&
+          loadingBody(
+            h,
+            scene.labels.loading,
+            eventCalendarLoadingShape(scene.view, h.props.dayStartHour, h.props.dayEndHour),
+          ),
+        h.props.status === 'ready' && calendarBody(h, scene),
+        selected !== null &&
+          detail(h, {
+            color: selected.color,
+            title: selected.title,
+            lines: [scene.formatFull(selected.start), selected.range],
+            close: message.Selected({ id: selected.id }),
+            words: scene.labels,
+          }),
       );
   },
 });

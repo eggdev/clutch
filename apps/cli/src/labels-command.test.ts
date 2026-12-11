@@ -17,7 +17,7 @@ async function clutchLabels(root: string, ...args: string[]) {
 }
 
 const lines = (count: number) =>
-  `${Array.from({ length: count }, (_, i) => `line ${i}`).join('\n')}\n`;
+  `${globalThis.Array.from({ length: count }, (_, i) => `line ${i}`).join('\n')}\n`;
 
 test('a large change gets size/XL and a warning, and still exits 0', async () => {
   await using repo = await gitRepo({

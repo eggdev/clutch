@@ -192,7 +192,7 @@ export function dataGridPage(props: Props, model: Model) {
 export function dataGridWindow(page: number, pages: number): ReadonlyArray<number> {
   const count = Math.min(5, pages);
   const start = Math.max(0, Math.min(pages - count, page - Math.floor(count / 2)));
-  return Array.from({ length: count }, (_, i) => start + i);
+  return globalThis.Array.from({ length: count }, (_, i) => start + i);
 }
 
 /** A cell's text: a currency or number column prints in the locale, the others print the value. */

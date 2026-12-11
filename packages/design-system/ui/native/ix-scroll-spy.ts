@@ -106,12 +106,11 @@ export function IxScrollSpy<M>(h: ThemedH<M>, options: IxScrollSpyOptions<M>) {
                     .key(section.id)
                     .style(styles.item.view)
                     .children(
-                      active
-                        ? h.view
-                            .key('thumb')
-                            .prop('accessibilityElementsHidden', true)
-                            .style(styles.thumb.view)
-                        : null,
+                      active &&
+                        h.view
+                          .key('thumb')
+                          .prop('accessibilityElementsHidden', true)
+                          .style(styles.thumb.view),
                       parts
                         .item(h.view.key('link'), section.id, section.label, active)
                         .style(styles.link.view)
@@ -125,12 +124,11 @@ export function IxScrollSpy<M>(h: ThemedH<M>, options: IxScrollSpyOptions<M>) {
               ),
             ),
           ),
-          parts.announce === ''
-            ? null
-            : h.text
-                .prop('accessibilityLiveRegion', 'polite')
-                .style({ opacity: 0, height: 0 })
-                .children(parts.announce),
+          parts.announce !== '' &&
+            h.text
+              .prop('accessibilityLiveRegion', 'polite')
+              .style({ opacity: 0, height: 0 })
+              .children(parts.announce),
         ),
   });
 }

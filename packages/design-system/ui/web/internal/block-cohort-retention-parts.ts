@@ -88,7 +88,7 @@ export function renderCohortHeatmap(
                 .class(css(web.colRight))
                 .children(v.labels.size),
               h.span.key('gap').attr('aria-hidden', 'true'),
-              ...Array.from({ length: months }, (_, m) =>
+              ...globalThis.Array.from({ length: months }, (_, m) =>
                 h.span
                   .key(`m${m}`)
                   .attr('role', 'columnheader')
@@ -114,7 +114,7 @@ export function renderCohortHeatmap(
                   .class(css(web.rowSize))
                   .children(v.int(cohort.size)),
                 h.span.key('gap').attr('aria-hidden', 'true'),
-                ...Array.from({ length: months }, (_, m) => {
+                ...globalThis.Array.from({ length: months }, (_, m) => {
                   const keptVal = cohort.kept[m];
                   if (keptVal === undefined) {
                     return h.span
@@ -147,13 +147,12 @@ export function renderCohortHeatmap(
                         .on('pointerleave', Message.CellFocused({ cohort: -1, month: -1 }))
                         .on('blur', Message.CellFocused({ cohort: -1, month: -1 }))
                         .children(v.whole(pct)),
-                      active
-                        ? h.div
-                            .key('tip')
-                            .attr('role', 'tooltip')
-                            .class(css(web.tipBox, m >= months / 2 ? web.tipLeft : web.tipRight))
-                            .children(renderCohortTooltip(h, v, summaryFor(r, m)))
-                        : null,
+                      active &&
+                        h.div
+                          .key('tip')
+                          .attr('role', 'tooltip')
+                          .class(css(web.tipBox, m >= months / 2 ? web.tipLeft : web.tipRight))
+                          .children(renderCohortTooltip(h, v, summaryFor(r, m))),
                     );
                 }),
               ),
@@ -265,7 +264,7 @@ export function renderCohortCurves(
                 .style({ top: `${curveYOf(t) * 100}%` })
                 .children(`${t}%`),
             ),
-            ...Array.from({ length: months }, (_, m) =>
+            ...globalThis.Array.from({ length: months }, (_, m) =>
               h.span
                 .key(`xlabel-${m}`)
                 .attr('aria-hidden', 'true')
@@ -278,32 +277,29 @@ export function renderCohortCurves(
               .attr('aria-hidden', 'true')
               .class(css(web.axisCaption))
               .children(v.labels.monthsSince),
-            curveFocused
-              ? h.div
-                  .key('cross')
-                  .attr('aria-hidden', 'true')
-                  .class(css(web.crosshair))
-                  .style({ left: `${fx * 100}%` })
-              : null,
-            curveFocused
-              ? h.span
-                  .key('dot')
-                  .attr('aria-hidden', 'true')
-                  .class(css(web.focusDot))
-                  .style({ left: `${fx * 100}%`, top: `${fy * 100}%` })
-              : null,
-            curveFocused
-              ? h.div
-                  .key('tip')
-                  .attr('role', 'status')
-                  .class(css(web.tipBox))
-                  .style({
-                    left: fx > 0.6 ? `calc(${fx * 100}% - 16px)` : `calc(${fx * 100}% + 16px)`,
-                    top: `max(0px, calc(${fy * 100}% - 60px))`,
-                    transform: fx > 0.6 ? 'translateX(-100%)' : undefined,
-                  })
-                  .children(renderCohortTooltip(h, v, summaryFor(cohort, month)))
-              : null,
+            curveFocused &&
+              h.div
+                .key('cross')
+                .attr('aria-hidden', 'true')
+                .class(css(web.crosshair))
+                .style({ left: `${fx * 100}%` }),
+            curveFocused &&
+              h.span
+                .key('dot')
+                .attr('aria-hidden', 'true')
+                .class(css(web.focusDot))
+                .style({ left: `${fx * 100}%`, top: `${fy * 100}%` }),
+            curveFocused &&
+              h.div
+                .key('tip')
+                .attr('role', 'status')
+                .class(css(web.tipBox))
+                .style({
+                  left: fx > 0.6 ? `calc(${fx * 100}% - 16px)` : `calc(${fx * 100}% + 16px)`,
+                  top: `max(0px, calc(${fy * 100}% - 60px))`,
+                  transform: fx > 0.6 ? 'translateX(-100%)' : undefined,
+                })
+                .children(renderCohortTooltip(h, v, summaryFor(cohort, month))),
           ),
       ),
     );

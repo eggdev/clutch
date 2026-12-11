@@ -135,11 +135,10 @@ export function IxFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOption
               ...(invalid ? styles.hintInvalid.text : {}),
             })
             .children(hint ?? ''),
-          maxLength === undefined
-            ? null
-            : h.text
-                .style({ ...styles.counter.view, ...styles.counter.text })
-                .children(`${parts.length} / ${maxLength}`),
+          maxLength !== undefined &&
+            h.text
+              .style({ ...styles.counter.view, ...styles.counter.text })
+              .children(`${parts.length} / ${maxLength}`),
         ),
       );
     },

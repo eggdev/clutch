@@ -7,7 +7,7 @@ import type {
 export const statFlowSparkWidth = 144;
 export const statFlowSparkHeight = 32;
 
-const toneColors: Readonly<Record<StatFlowTone, string>> = {
+const toneColors: Readonly<globalThis.Record<StatFlowTone, string>> = {
   accent: '#5e6ad2',
   positive: '#34d399',
   negative: '#f87171',

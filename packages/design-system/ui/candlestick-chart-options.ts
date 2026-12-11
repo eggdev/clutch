@@ -36,7 +36,7 @@ const roundPrice = (n: number) => Math.round(n * 100) / 100;
 
 function makeCandlestickSeries(phase: number): ReadonlyArray<OHLCDataPoint> {
   let price = 100;
-  return Array.from({ length: 24 }, (_, i) => {
+  return globalThis.Array.from({ length: 24 }, (_, i) => {
     const open = price;
     const close = open + Math.sin(i * 1.3 + phase) * 6 + Math.cos(i * 0.7) * 3;
     const high = Math.max(open, close) + 2 + Math.abs(Math.sin(i * 2.1 + phase)) * 3;
@@ -55,7 +55,7 @@ function makeCandlestickSeries(phase: number): ReadonlyArray<OHLCDataPoint> {
 export type CandlestickDemoKey = 'base' | 'shuffle';
 
 export const candlestickDemoDatasets: Readonly<
-  Record<CandlestickDemoKey, ReadonlyArray<OHLCDataPoint>>
+  globalThis.Record<CandlestickDemoKey, ReadonlyArray<OHLCDataPoint>>
 > = {
   base: makeCandlestickSeries(0),
   shuffle: makeCandlestickSeries(2.4),

@@ -193,9 +193,8 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
                       .style(chrome.title.text)
                       .children(props.title),
                   ),
-                props.subtitle === ''
-                  ? undefined
-                  : h.text.style(chrome.subtitle.text).children(props.subtitle),
+                props.subtitle !== '' &&
+                  h.text.style(chrome.subtitle.text).children(props.subtitle),
               ),
             StatusBody(h, {
               status: props.status,
@@ -245,37 +244,36 @@ const Control = Native.component({ ...blockModelArenaSpec, reads: nativeThemeRea
               onPress: live ? Message.Stopped() : Message.Ran(),
             }).key('arena-run'),
           ),
-          props.presets.length === 0
-            ? undefined
-            : h.view
-                .prop('accessibilityLabel', l.examples)
-                .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 })
-                .children(
-                  props.presets.map((p, i) => {
-                    const matched = model.prompt === p.prompt;
-                    return Pressable(h, {
-                      onPress: Message.Preset({ index: i }),
-                      props: { disabled: live, pressedStyle: { backgroundColor: theme.press } },
+          props.presets.length !== 0 &&
+            h.view
+              .prop('accessibilityLabel', l.examples)
+              .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 })
+              .children(
+                props.presets.map((p, i) => {
+                  const matched = model.prompt === p.prompt;
+                  return Pressable(h, {
+                    onPress: Message.Preset({ index: i }),
+                    props: { disabled: live, pressedStyle: { backgroundColor: theme.press } },
+                  })
+                    .key(`preset-${i}`)
+                    .prop('accessible', true)
+                    .prop('accessibilityRole', 'button')
+                    .prop('accessibilityLabel', p.label)
+                    .prop('accessibilityState', { selected: matched, disabled: live })
+                    .style({
+                      minHeight: nativeMetrics.controlHeight,
+                      paddingHorizontal: sp * 3,
+                      borderRadius: nativeMetrics.radiusControl,
+                      borderWidth: nativeMetrics.hairline,
+                      borderColor: theme.line,
+                      backgroundColor: matched ? theme.press : 'transparent',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: live ? 0.5 : 1,
                     })
-                      .key(`preset-${i}`)
-                      .prop('accessible', true)
-                      .prop('accessibilityRole', 'button')
-                      .prop('accessibilityLabel', p.label)
-                      .prop('accessibilityState', { selected: matched, disabled: live })
-                      .style({
-                        minHeight: nativeMetrics.controlHeight,
-                        paddingHorizontal: sp * 3,
-                        borderRadius: nativeMetrics.radiusControl,
-                        borderWidth: nativeMetrics.hairline,
-                        borderColor: theme.line,
-                        backgroundColor: matched ? theme.press : 'transparent',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        opacity: live ? 0.5 : 1,
-                      })
-                      .children(h.text.style({ ...label, fontWeight: '500' }).children(p.label));
-                  }),
-                ),
+                    .children(h.text.style({ ...label, fontWeight: '500' }).children(p.label));
+                }),
+              ),
           card('a'),
           card('b'),
           h.view

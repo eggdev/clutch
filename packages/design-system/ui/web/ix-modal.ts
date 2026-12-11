@@ -115,28 +115,24 @@ export function IxModal<M, R = never>(
                 kit
                   .title(h.h2.class(stylex.props(ixModal.title).className))
                   .children(options.title),
-                options.description === undefined
-                  ? false
-                  : kit
-                      .description(h.p.class(stylex.props(ixModal.description).className))
-                      .children(options.description),
+                options.description !== undefined &&
+                  kit
+                    .description(h.p.class(stylex.props(ixModal.description).className))
+                    .children(options.description),
               ),
-            defaults.showClose
-              ? kit
-                  .close(h.button)
-                  .attrs({ type: 'button', 'aria-label': defaults.closeLabel })
-                  .class(stylex.props(ixModal.closeButton, ixOverlaysWeb.iconButtonWeb).className)
-                  .children(Icon(h, { icon: X, size: 14 }))
-              : false,
+            defaults.showClose &&
+              kit
+                .close(h.button)
+                .attrs({ type: 'button', 'aria-label': defaults.closeLabel })
+                .class(stylex.props(ixModal.closeButton, ixOverlaysWeb.iconButtonWeb).className)
+                .children(Icon(h, { icon: X, size: 14 })),
           ),
-          options.children === undefined
-            ? false
-            : h.div
-                .class(stylex.props(ixModal.body, ixOverlaysWeb.scrollBody).className)
-                .children(options.children),
-          options.footer === undefined
-            ? false
-            : h.div.class(stylex.props(ixModal.footer).className).children(options.footer),
+          options.children !== undefined &&
+            h.div
+              .class(stylex.props(ixModal.body, ixOverlaysWeb.scrollBody).className)
+              .children(options.children),
+          options.footer !== undefined &&
+            h.div.class(stylex.props(ixModal.footer).className).children(options.footer),
         );
       return h.div.children(
         portal.children(

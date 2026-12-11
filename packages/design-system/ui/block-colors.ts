@@ -28,7 +28,7 @@ export type Hue = (typeof hues)[number];
 export type DataSlot = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 /** The slot that each hue reads. Slot order is the chart order: sky, amber, rose, violet first. */
-export const hueSlot: Readonly<Record<Hue, DataSlot>> = {
+export const hueSlot: Readonly<globalThis.Record<Hue, DataSlot>> = {
   sky: 1,
   amber: 2,
   rose: 3,
@@ -49,7 +49,9 @@ export const dataColors = (slot: DataSlot) => ({
 });
 
 /** Each hue at its fill and its ink strength. */
-export const hueColors: Readonly<Record<Hue, { readonly fill: string; readonly ink: string }>> = {
+export const hueColors: Readonly<
+  globalThis.Record<Hue, { readonly fill: string; readonly ink: string }>
+> = {
   amber: dataColors(hueSlot.amber),
   sky: dataColors(hueSlot.sky),
   emerald: dataColors(hueSlot.emerald),
@@ -77,14 +79,14 @@ export function withAlpha(color: string, alpha: number): string {
 /** How a reading stands: fine, worth a look or at risk. */
 export type Status = 'good' | 'watch' | 'risk';
 
-export const statusLabel: Readonly<Record<Status, string>> = {
+export const statusLabel: Readonly<globalThis.Record<Status, string>> = {
   good: 'Good',
   watch: 'Watch',
   risk: 'At risk',
 };
 
 /** The dot beside a status label: the success, warning and error roles. The label carries the meaning. */
-export const statusDot: Readonly<Record<Status, string>> = {
+export const statusDot: Readonly<globalThis.Record<Status, string>> = {
   good: palette.successFg,
   watch: palette.warningFg,
   risk: palette.errorFg,

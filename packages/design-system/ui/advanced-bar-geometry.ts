@@ -57,7 +57,7 @@ function squarePositions(lengthPx: number, size: number, gap: number, fit: boole
     return {
       count,
       height: lengthPx,
-      positions: Array.from({ length: count }, (_, i) => lengthPx - size - i * step),
+      positions: globalThis.Array.from({ length: count }, (_, i) => lengthPx - size - i * step),
     };
   }
   const step = size + gap;
@@ -66,7 +66,7 @@ function squarePositions(lengthPx: number, size: number, gap: number, fit: boole
   return {
     count,
     height,
-    positions: Array.from({ length: count }, (_, i) => height - size - i * step),
+    positions: globalThis.Array.from({ length: count }, (_, i) => height - size - i * step),
   };
 }
 

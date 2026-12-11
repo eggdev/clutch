@@ -3,7 +3,7 @@ import { Context } from 'effect';
 import type { Effect } from 'effect';
 
 /** The request headers of a connection, keyed by lowercase name. */
-export type RequestHeaders = Readonly<Record<string, string | undefined>>;
+export type RequestHeaders = Readonly<globalThis.Record<string, string | undefined>>;
 
 /**
  * How people reach the product: `sign-in` gives each connection an actor,

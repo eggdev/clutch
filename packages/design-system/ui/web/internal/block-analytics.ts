@@ -43,7 +43,9 @@ export function StatusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
       .class(css(s.body))
       .children(
         h.span.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(o.labels.loading),
-        Array.from({ length: o.rows ?? 4 }, (_, i) => Skeleton(h, { height: 12 }).key(`row-${i}`)),
+        globalThis.Array.from({ length: o.rows ?? 4 }, (_, i) =>
+          Skeleton(h, { height: 12 }).key(`row-${i}`),
+        ),
       );
   }
   if (o.status === 'error') {

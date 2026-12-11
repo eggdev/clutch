@@ -1,3 +1,5 @@
+import { Match } from 'effect';
+
 /**
  * What a menu holds, as data: items, groups, a submenu. A menu is declared with
  * its nodes because the web kit needs every item up front, and the native sheet
@@ -228,40 +230,34 @@ export type KitItem = {
 
 /** Every pickable entry of the nodes, in the order they are drawn. */
 export function itemsOf<M>(nodes: ReadonlyArray<MenuNode<M>>): ReadonlyArray<KitItem> {
-  return nodes.flatMap((node): ReadonlyArray<KitItem> => {
-    switch (node.kind) {
-      case 'item':
-      case 'sub': {
-        return [
-          { value: node.value, label: node.label, ...(node.disabled ? { disabled: true } : {}) },
-        ];
-      }
-      case 'checkbox': {
-        return [
+  return nodes.flatMap((node): ReadonlyArray<KitItem> =>
+    Match.value(node).pipe(
+      Match.discriminatorsExhaustive('kind')({
+        item: (n) => [
+          { value: n.value, label: n.label, ...(n.disabled ? { disabled: true } : {}) },
+        ],
+        sub: (n) => [{ value: n.value, label: n.label, ...(n.disabled ? { disabled: true } : {}) }],
+        checkbox: (n) => [
           {
-            value: node.value,
-            label: node.label,
-            checked: node.checked,
-            ...(node.disabled ? { disabled: true } : {}),
+            value: n.value,
+            label: n.label,
+            checked: n.checked,
+            ...(n.disabled ? { disabled: true } : {}),
           },
-        ];
-      }
-      case 'radioGroup': {
-        return node.nodes.map((radio) => ({
-          value: radio.value,
-          label: radio.label,
-          checked: node.value === radio.value,
-          ...(radio.disabled ? { disabled: true } : {}),
-        }));
-      }
-      case 'group': {
-        return itemsOf(node.nodes);
-      }
-      default: {
-        return [];
-      }
-    }
-  });
+        ],
+        radioGroup: (n) =>
+          n.nodes.map((radio) => ({
+            value: radio.value,
+            label: radio.label,
+            checked: n.value === radio.value,
+            ...(radio.disabled ? { disabled: true } : {}),
+          })),
+        group: (n) => itemsOf(n.nodes),
+        label: () => [],
+        separator: () => [],
+      }),
+    ),
+  );
 }
 
 /** The handler of each item value, called with the new checked state for a checkbox item. */

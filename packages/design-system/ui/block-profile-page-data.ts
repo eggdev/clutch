@@ -10,7 +10,7 @@ export const PROFILE_FIELDS = [
   { id: 'site', label: 'Website' },
 ] as const;
 
-export const INITIAL_PROFILE: Readonly<Record<string, string>> = {
+export const INITIAL_PROFILE: Readonly<globalThis.Record<string, string>> = {
   name: 'Amara Okafor',
   role: 'Clinic lead and physiotherapist',
   bio: 'Twelve years of knee and hip rehab. I run the Monday case review and look after new graduates in their first year at Harbour Street.',

@@ -12,15 +12,15 @@ export type Matchers = Matcher | ReadonlyArray<Matcher>;
 
 const isDate = (value: unknown): value is Date => value instanceof Date;
 const isDateList = (value: unknown): value is ReadonlyArray<Date> =>
-  Array.isArray(value) && value.every(isDate);
+  globalThis.Array.isArray(value) && value.every(isDate);
 export const isRange = (value: unknown): value is DateRange =>
   typeof value === 'object' &&
   value !== null &&
   !isDate(value) &&
-  !Array.isArray(value) &&
+  !globalThis.Array.isArray(value) &&
   ('from' in value || 'to' in value);
 const isMatcherList = (value: Matchers): value is ReadonlyArray<Matcher> =>
-  Array.isArray(value) && !isDateList(value);
+  globalThis.Array.isArray(value) && !isDateList(value);
 
 /** Whether `date` is in the range; `excludeEnds` leaves out its first and last days. */
 export function rangeIncludes(range: DateRange, date: Date, excludeEnds = false): boolean {
@@ -276,7 +276,7 @@ export function selectionFromTimes(
   if (typeof value === 'number') {
     return toDate(value);
   }
-  if (Array.isArray(value)) {
+  if (globalThis.Array.isArray(value)) {
     return value.map(toDate);
   }
   if (value === undefined || typeof value !== 'object' || !('from' in value || 'to' in value)) {

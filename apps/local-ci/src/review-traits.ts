@@ -7,7 +7,7 @@ const traitsManifest = '.clutch/effect-traits.yaml';
 const traitsDir = '.agents/traits';
 
 type TraitsManifest = {
-  heldBy?: Record<string, string>;
+  heldBy?: globalThis.Record<string, string>;
 };
 
 export function heldTraitNames(manifestText: string | null): Set<string> {

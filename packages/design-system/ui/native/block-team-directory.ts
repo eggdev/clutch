@@ -35,7 +35,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
       return h.view;
     }
 
-    const presenceDot: Readonly<Record<Presence, string>> = {
+    const presenceDot: Readonly<globalThis.Record<Presence, string>> = {
       available: theme.statusOnline,
       away: theme.statusAway,
       offline: theme.statusOffline,

@@ -32,9 +32,9 @@ const Sample = Native.component({
       color: h.reads.theme.fgMuted,
       fontFamily: nativeMetrics.fontFamily,
     });
-    switch (h.props.kind) {
-      case 'number-input': {
-        return stack('number').children(
+    const views = {
+      'number-input': () =>
+        stack('number').children(
           NumberInput(h, {
             value: model.quantity,
             min: 0,
@@ -47,10 +47,9 @@ const Sample = Native.component({
             disabled: true,
             attrs: { 'aria-label': 'Disabled quantity' },
           }),
-        );
-      }
-      case 'password-input': {
-        return stack('normal').children(
+        ),
+      'password-input': () =>
+        stack('normal').children(
           PasswordInput(h, {
             key: 'password',
             attrs: { placeholder: 'Password', 'aria-label': 'Password' },
@@ -59,10 +58,9 @@ const Sample = Native.component({
             key: 'disabled',
             attrs: { placeholder: 'Disabled', disabled: '', 'aria-label': 'Disabled password' },
           }),
-        );
-      }
-      case 'search-input': {
-        return stack('normal').children(
+        ),
+      'search-input': () =>
+        stack('normal').children(
           SearchInput(h, {
             value: model.query,
             attrs: { placeholder: 'Search residents', 'aria-label': 'Search residents' },
@@ -76,10 +74,9 @@ const Sample = Native.component({
               'aria-label': 'Disabled search',
             },
           }),
-        );
-      }
-      case 'tag-input': {
-        return stack('tags').children(
+        ),
+      'tag-input': () =>
+        stack('tags').children(
           TagInput(h, {
             key: 'tags',
             value: model.tags,
@@ -101,9 +98,9 @@ const Sample = Native.component({
             value: ['locked'],
             attrs: { 'aria-label': 'Locked' },
           }),
-        );
-      }
-    }
+        ),
+    };
+    return views[h.props.kind]();
   },
 });
 export function gallerySpecialtyInputs<M>(h: ThemedH<M>) {

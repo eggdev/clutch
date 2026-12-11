@@ -114,16 +114,15 @@ function renderForecastTooltip(
                 ),
               h.span.class(css(web.tipVal)).children(`${t.int(activeRow.y)} ${usage.unit}`),
             ),
-          activeRow.forecast
-            ? h.div
-                .class(css(web.tipRow))
-                .children(
-                  h.span.class(css(web.tipLabel)).children(t.labels.range),
-                  h.span
-                    .class(css(web.tipVal))
-                    .children(`${t.int(activeRow.low)} ${t.labels.to} ${t.int(activeRow.high)}`),
-                )
-            : undefined,
+          activeRow.forecast &&
+            h.div
+              .class(css(web.tipRow))
+              .children(
+                h.span.class(css(web.tipLabel)).children(t.labels.range),
+                h.span
+                  .class(css(web.tipVal))
+                  .children(`${t.int(activeRow.low)} ${t.labels.to} ${t.int(activeRow.high)}`),
+              ),
           h.div
             .class(css(web.tipRow))
             .children(
@@ -281,31 +280,29 @@ export function renderForecastChart(
                 'stroke-dasharray': '2 3',
                 'vector-effect': 'non-scaling-stroke',
               }),
-              geom.mark === null
-                ? undefined
-                : h.line.key('drop').attrs({
-                    x1: String(geom.mark.x),
-                    x2: String(geom.mark.x),
-                    y1: String(geom.mark.y),
-                    y2: String(geom.base),
-                    stroke: 'var(--fg)',
-                    'stroke-opacity': '0.7',
-                    'stroke-width': '1',
-                    'stroke-dasharray': '2 3',
-                    'vector-effect': 'non-scaling-stroke',
-                  }),
-            ),
-          geom.mark === null
-            ? undefined
-            : h.span
-                .key('cross-dot')
-                .attr('aria-hidden', 'true')
-                .class(css(web.hoverDot))
-                .style({
-                  left: `${geom.mark.x}%`,
-                  top: `${geom.mark.y}%`,
-                  backgroundColor: 'var(--fg)',
+              geom.mark !== null &&
+                h.line.key('drop').attrs({
+                  x1: String(geom.mark.x),
+                  x2: String(geom.mark.x),
+                  y1: String(geom.mark.y),
+                  y2: String(geom.base),
+                  stroke: 'var(--fg)',
+                  'stroke-opacity': '0.7',
+                  'stroke-width': '1',
+                  'stroke-dasharray': '2 3',
+                  'vector-effect': 'non-scaling-stroke',
                 }),
+            ),
+          geom.mark !== null &&
+            h.span
+              .key('cross-dot')
+              .attr('aria-hidden', 'true')
+              .class(css(web.hoverDot))
+              .style({
+                left: `${geom.mark.x}%`,
+                top: `${geom.mark.y}%`,
+                backgroundColor: 'var(--fg)',
+              }),
           h.span
             .key('caption-today')
             .attr('aria-hidden', 'true')
@@ -350,20 +347,17 @@ export function renderForecastChart(
                   `${t.labels.budget} ${t.int(budget)}${pending ? ` · ${t.labels.saving}` : ''}`,
                 ),
             ),
-          activeRow === undefined
-            ? undefined
-            : h.span
-                .key('hover-dot')
-                .attr('aria-hidden', 'true')
-                .class(css(web.hoverDot))
-                .style({
-                  left: `${activeX}%`,
-                  top: `${activeY}%`,
-                  backgroundColor: 'var(--data-1-ink)',
-                }),
-          activeRow === undefined
-            ? undefined
-            : renderForecastTooltip(h, t, usage, budget, activeRow, activeX),
+          activeRow !== undefined &&
+            h.span
+              .key('hover-dot')
+              .attr('aria-hidden', 'true')
+              .class(css(web.hoverDot))
+              .style({
+                left: `${activeX}%`,
+                top: `${activeY}%`,
+                backgroundColor: 'var(--data-1-ink)',
+              }),
+          activeRow !== undefined && renderForecastTooltip(h, t, usage, budget, activeRow, activeX),
           h.span
             .key('chart-sr')
             .attr('aria-live', 'polite')

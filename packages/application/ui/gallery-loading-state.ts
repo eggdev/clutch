@@ -1,5 +1,6 @@
+import type { Update } from '@repo/application/ui/update';
 import { Schema, Stream } from 'effect';
-import { Subscription, UiSchema } from 'effect/ui';
+import { Component, Subscription, UiSchema } from 'effect/ui';
 
 /**
  * The loading-state sample's simulator: a gallery clock that ticks each
@@ -14,13 +15,16 @@ export const loadingSampleSpec = {
 } as const;
 type Model = typeof loadingSampleSpec.model.Type;
 
+const definition = Component.define(loadingSampleSpec);
+const update = definition.update({
+  Started: ($) => $.evolve({ started: true }),
+  Ticked: ($) => $.evolve({ ticks: $.model.ticks + 1 }),
+});
+
 export const loadingSampleState = {
   init: (): Model => ({ started: false, ticks: 0 }),
-  update: ($: { readonly model: Model }, message: typeof loadingSampleMessage.Type): Model =>
-    loadingSampleMessage.match(message, {
-      Started: () => ({ ...$.model, started: true }),
-      Ticked: () => ({ ...$.model, ticks: $.model.ticks + 1 }),
-    }),
+  update: ($: Update<typeof definition>, message: typeof loadingSampleMessage.Type) =>
+    update($, message),
   subscriptions: ({ model }: { readonly model: Model }) => [
     model.started &&
       Subscription.make(

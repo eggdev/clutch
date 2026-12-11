@@ -15,7 +15,7 @@ export type Target = {
   draft: boolean;
   event: 'pull_request' | 'push';
   actor: string;
-  payload: Record<string, unknown>;
+  payload: globalThis.Record<string, unknown>;
 };
 
 export function pullTarget(repo: string, pull: Pull): Target {
@@ -102,7 +102,7 @@ function acceptsEvent(on: unknown, event: Target['event']) {
   if (typeof on === 'string') {
     return on === event;
   }
-  return Array.isArray(on)
+  return globalThis.Array.isArray(on)
     ? on.includes(event)
     : typeof on === 'object' && on !== null && event in on;
 }
@@ -114,12 +114,16 @@ function labelsOf(runsOn: unknown) {
 
 /** The job `name` in the first workflow of one commit that runs on the requested event, or null. */
 export function planJob(
-  files: Record<string, string>,
+  files: globalThis.Record<string, string>,
   name: string,
   event: Target['event'] = 'pull_request',
 ): Plan | null {
   for (const [file, text] of Object.entries(files).toSorted()) {
-    let workflow: { on?: unknown; env?: unknown; jobs?: Record<string, Record<string, unknown>> };
+    let workflow: {
+      on?: unknown;
+      env?: unknown;
+      jobs?: globalThis.Record<string, globalThis.Record<string, unknown>>;
+    };
     try {
       workflow = parse(text) ?? {};
     } catch {
@@ -129,7 +133,7 @@ export function planJob(
     if (!job || !acceptsEvent(workflow.on, event)) {
       continue;
     }
-    const steps = Array.isArray(job['steps']) ? job['steps'] : [];
+    const steps = globalThis.Array.isArray(job['steps']) ? job['steps'] : [];
     const uses: string[] = steps.map((step) => String(step?.uses ?? ''));
     const runs: string[] = steps.map((step) => String(step?.run ?? ''));
     const needsDocker =
@@ -197,7 +201,7 @@ export function redact(line: string, values: ReadonlyArray<string>) {
 
 /** Reads `NAME=value` lines. A name with nothing after `=` is empty on purpose. */
 export function parseEnv(text: string) {
-  const values: Record<string, string> = {};
+  const values: globalThis.Record<string, string> = {};
   for (const line of text.split('\n')) {
     const [, name, value] = /^([A-Za-z_]\w*)=(.*)$/u.exec(line.trim()) ?? [];
     if (name) {
@@ -208,7 +212,7 @@ export function parseEnv(text: string) {
 }
 
 /** Writes the file that `act` reads its secrets or variables from. */
-export function dotenv(values: Record<string, string>) {
+export function dotenv(values: globalThis.Record<string, string>) {
   return Object.entries(values)
     .map(([name, value]) =>
       /['\n]/u.test(value)

@@ -19,7 +19,7 @@ export function SliderDetents<M>(h: Html.H<M>, o: SliderDetentsOptions<M>) {
         h.span
           .attr('aria-hidden', 'true')
           .class(stylex.props(range.counter, rangeDetent.value).className)
-          .children(details.formatted, details.suffix ? ` · ${details.suffix}` : null),
+          .children(details.formatted, details.suffix && ` · ${details.suffix}`),
       ),
     ),
     Slider(

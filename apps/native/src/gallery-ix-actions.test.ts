@@ -42,9 +42,11 @@ const withProp = (name: string, key: string, value: unknown) =>
 
 const labelled = (label: string) => withProp(label, 'accessibilityLabel', label);
 
-const readA11yState = (node: { props?: Record<string, unknown> | undefined }) => {
+const readA11yState = (node: { props?: globalThis.Record<string, unknown> | undefined }) => {
   const state = node.props?.['accessibilityState'];
-  return typeof state === 'object' && state !== null ? (state as Record<string, unknown>) : {};
+  return typeof state === 'object' && state !== null
+    ? (state as globalThis.Record<string, unknown>)
+    : {};
 };
 
 test('native ix-signature-pad draws strokes, switches color/width, and supports undo/clear/save', () =>

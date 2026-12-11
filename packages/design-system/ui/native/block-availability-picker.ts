@@ -100,7 +100,7 @@ const Control = Native.component({ ...blockAvailabilityPickerSpec, reads: native
         .prop('accessibilityState', { checked: on })
         .style({ ...own.slot.view, ...over.slot.view })
         .children(
-          on ? h.view.prop('accessible', false).style(own.slotRing.view) : null,
+          on && h.view.prop('accessible', false).style(own.slotRing.view),
           h.text
             .style({ ...own.slotTime.text, ...over.slotTime.view, fontVariant: ['tabular-nums'] })
             .children(range(i)),
@@ -127,7 +127,7 @@ const Control = Native.component({ ...blockAvailabilityPickerSpec, reads: native
     const group = (
       key: string,
       label: string,
-      layout: Record<string, unknown>,
+      layout: globalThis.Record<string, unknown>,
       value: number,
       pick: (index: number) => typeof Message.Type,
       items: (p: Radio) => ReadonlyArray<ReturnType<typeof slotRadio>>,
@@ -238,18 +238,18 @@ const Control = Native.component({ ...blockAvailabilityPickerSpec, reads: native
             .prop('accessibilityLiveRegion', 'polite')
             .style(own.status.view)
             .children(
-              model.confirmed ? Icon(h, { icon: CircleCheck, size: 16, color: green }) : null,
+              model.confirmed && Icon(h, { icon: CircleCheck, size: 16, color: green }),
               h.view
                 .style(own.statusText.view)
                 .children(
                   h.text
                     .style(own.chosen.text)
                     .children(model.confirmed ? `Invites sent for ${chosen}` : chosen),
-                  !model.confirmed && busy > 0
-                    ? h.text
-                        .style(own.miss.text)
-                        .children(`${busy} of ${people} people would miss it`)
-                    : null,
+                  !model.confirmed &&
+                    busy > 0 &&
+                    h.text
+                      .style(own.miss.text)
+                      .children(`${busy} of ${people} people would miss it`),
                 ),
             ),
           (model.confirmed

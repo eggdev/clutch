@@ -26,7 +26,7 @@ export type RunnersConfig = {
   nx_cache_token_file?: string;
   cache_base?: string;
   defaults: { cpus: number; memory: string; shm_size: string };
-  repos: Record<string, RunnerRepoConfig>;
+  repos: globalThis.Record<string, RunnerRepoConfig>;
 };
 
 type WorkflowRun = { id: number; event: string; status: string; created_at?: string };
@@ -44,7 +44,11 @@ export type RunnersIo = {
   fetchJson: (token: string, route: string, etag?: string) => Promise<FetchResult>;
   postJson: (token: string, route: string, body?: unknown) => Promise<unknown>;
   del: (token: string, route: string) => Promise<void>;
-  spawnRunner: (args: string[], stdin: string, extraEnv: Record<string, string>) => Promise<number>;
+  spawnRunner: (
+    args: string[],
+    stdin: string,
+    extraEnv: globalThis.Record<string, string>,
+  ) => Promise<number>;
   readPrivate: (file: string) => string;
   mkdir: (dir: string) => Promise<unknown>;
   exists: (file: string) => boolean;
@@ -91,7 +95,11 @@ async function githubFetch(
   };
 }
 
-async function liveSpawnRunner(args: string[], stdin: string, extraEnv: Record<string, string>) {
+async function liveSpawnRunner(
+  args: string[],
+  stdin: string,
+  extraEnv: globalThis.Record<string, string>,
+) {
   const proc = Bun.spawn(['docker', ...args], {
     stdin: new Blob([stdin]),
     stdout: 'ignore',
@@ -261,7 +269,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     slot: number,
     args: string[],
     jitConfig: string,
-    extraEnv: Record<string, string>,
+    extraEnv: globalThis.Record<string, string>,
     jobId: number,
   ) {
     try {
@@ -297,7 +305,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     const prefix = `spark-ci-${io.hostname()}-`;
 
     for (const item of candidates) {
-      const slot = Array.from({ length: config.max_slots }, (_, i) => i).find(
+      const slot = globalThis.Array.from({ length: config.max_slots }, (_, i) => i).find(
         (i) => !activeSlots.has(i),
       );
       if (slot === undefined) {

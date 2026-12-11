@@ -76,14 +76,14 @@ function fakeGh(extra: (args: string[]) => string | null = () => null) {
 
 /** An OpenAI-compatible server that gives each reply in turn, and records each request body. */
 function fakeServer(replies: string[]) {
-  const bodies: Record<string, unknown>[] = [];
+  const bodies: globalThis.Record<string, unknown>[] = [];
   const server = Bun.serve({
     port: 0,
     async fetch(request) {
       if (new URL(request.url).pathname !== '/v1/chat/completions') {
         return new Response('no', { status: 404 });
       }
-      bodies.push((await request.json()) as Record<string, unknown>);
+      bodies.push((await request.json()) as globalThis.Record<string, unknown>);
       const content = replies[Math.min(bodies.length - 1, replies.length - 1)];
       // Stream the content 3 characters to an event, with a reasoning event and a usage event.
       const pieces = defined(content).match(/[\s\S]{1,3}/gu) ?? [];
@@ -160,7 +160,7 @@ test('the prompt fences the PR as data, and says which part was cut', () => {
   expect(defined(user).content).toContain('No work item:');
   expect(defined(user).content).toContain('<files count="1">\nmodified a.ts (+1 -0)\n</files>');
 
-  const big = Array.from({ length: budget.files + 5 }, (_, index) => ({
+  const big = globalThis.Array.from({ length: budget.files + 5 }, (_, index) => ({
     ...defined(files[0]),
     filename: `f${index}.ts`,
     patch: `${'+line\n'.repeat(400)}`,
@@ -179,8 +179,12 @@ test('the prompt fences the PR as data, and says which part was cut', () => {
 });
 
 test('sampled picks the same PRs each run, and 0 and 100 are none and all', () => {
-  const picks = Array.from({ length: 200 }, (_, pr) => sampled('fit', 'o/r', pr + 1, 25));
-  expect(picks).toEqual(Array.from({ length: 200 }, (_, pr) => sampled('fit', 'o/r', pr + 1, 25)));
+  const picks = globalThis.Array.from({ length: 200 }, (_, pr) =>
+    sampled('fit', 'o/r', pr + 1, 25),
+  );
+  expect(picks).toEqual(
+    globalThis.Array.from({ length: 200 }, (_, pr) => sampled('fit', 'o/r', pr + 1, 25)),
+  );
   const share = picks.filter(Boolean).length / picks.length;
   expect(share).toBeGreaterThan(0.15);
   expect(share).toBeLessThan(0.35);

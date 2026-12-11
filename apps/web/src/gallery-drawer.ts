@@ -33,7 +33,7 @@ const styles = stylex.create({
   unit: { fontSize: 11.2, textTransform: 'uppercase', color: 'var(--fg-muted)' },
   centered: { width: '100%', maxWidth: 384, marginInline: 'auto' },
 });
-const rows = Array.from({ length: 12 }, (_, i) => `Activity ${i + 1}`);
+const rows = globalThis.Array.from({ length: 12 }, (_, i) => `Activity ${i + 1}`);
 
 function renderDrawer<M>(
   h: Html.H<M>,

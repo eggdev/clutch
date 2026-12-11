@@ -19,6 +19,7 @@ import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { Spinner } from '@repo/design-system/ui/web/spinner';
 import { Switch } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import {
@@ -41,39 +42,39 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 const STAGE_PX = 41;
 
 function sourceRight(h: Html.H<typeof Message.Type>, s: KbSource) {
-  switch (s.state) {
-    case 'ready': {
-      return Button(h, {
+  return Match.value(s.state).pipe(
+    Match.when('ready', () =>
+      Button(h, {
         variant: 'ghost',
         size: 'icon-sm',
         onPress: Message.Remove({ id: s.id }),
       })
         .key(`remove-${s.id}`)
         .attr('aria-label', `Remove ${s.name} from the knowledge base`)
-        .children(Icon(h, { icon: CircleCheck, size: 16 }), Icon(h, { icon: X, size: 14 }));
-    }
-    case 'failed': {
-      return Button(h, {
+        .children(Icon(h, { icon: CircleCheck, size: 16 }), Icon(h, { icon: X, size: 14 })),
+    ),
+    Match.when('failed', () =>
+      Button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: Message.Retry({ id: s.id }),
       })
         .key(`retry-${s.id}`)
         .attr('aria-label', `Retry indexing ${s.name}`)
-        .children(Icon(h, { icon: RotateCw, size: 14 }), 'Retry');
-    }
-    case 'paused': {
-      return Button(h, {
+        .children(Icon(h, { icon: RotateCw, size: 14 }), 'Retry'),
+    ),
+    Match.when('paused', () =>
+      Button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: Message.Resume({ id: s.id }),
       })
         .key(`resume-${s.id}`)
         .attr('aria-label', `Resume indexing ${s.name}`)
-        .children(Icon(h, { icon: Play, size: 14 }), `${s.progress}%`);
-    }
-    default: {
-      return h.span.class(css(web.sourceRight)).children(
+        .children(Icon(h, { icon: Play, size: 14 }), `${s.progress}%`),
+    ),
+    Match.orElse(() =>
+      h.span.class(css(web.sourceRight)).children(
         Button(h, {
           variant: 'ghost',
           size: 'icon-sm',
@@ -85,9 +86,9 @@ function sourceRight(h: Html.H<typeof Message.Type>, s: KbSource) {
         h.span
           .class(css(web.pctText))
           .children(RollingNumber(h, { key: `pct-${s.id}`, text: `${s.progress}%` })),
-      );
-    }
-  }
+      ),
+    ),
+  );
 }
 
 export function kbSourcesTab(h: Html.H<typeof Message.Type>, model: BlockKnowledgeBaseModel) {

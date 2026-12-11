@@ -25,23 +25,23 @@ const byMagnitude = (xs: ReadonlyArray<WaterfallAccount>) =>
 export type WaterfallPeriod = {
   readonly start: number;
   readonly end: number;
-  readonly accounts: Readonly<Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>;
-  readonly amounts: Readonly<Record<WaterfallKind, number>>;
+  readonly accounts: Readonly<globalThis.Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>;
+  readonly amounts: Readonly<globalThis.Record<WaterfallKind, number>>;
 };
 
 /** A period's moves sorted by size, their sums and the ending revenue. */
 export const periodOf = (
   start: number,
-  moves: Readonly<Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>,
+  moves: Readonly<globalThis.Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>,
 ): WaterfallPeriod => {
-  const accounts: Readonly<Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>> = {
+  const accounts: Readonly<globalThis.Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>> = {
     new: byMagnitude(moves.new),
     upgrades: byMagnitude(moves.upgrades),
     returned: byMagnitude(moves.returned),
     downgrades: byMagnitude(moves.downgrades),
     left: byMagnitude(moves.left),
   };
-  const amounts: Readonly<Record<WaterfallKind, number>> = {
+  const amounts: Readonly<globalThis.Record<WaterfallKind, number>> = {
     new: sumAccounts(accounts.new),
     upgrades: sumAccounts(accounts.upgrades),
     returned: sumAccounts(accounts.returned),

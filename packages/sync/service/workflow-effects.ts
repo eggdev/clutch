@@ -29,7 +29,7 @@ export type WorkflowSnapshot<Name extends string = string, State extends string 
   readonly state: State;
   readonly version: number;
   readonly terminal: boolean;
-  readonly data: Readonly<Record<string, unknown>>;
+  readonly data: Readonly<globalThis.Record<string, unknown>>;
   readonly updatedAt: string;
 };
 
@@ -46,7 +46,7 @@ export type WorkflowEffectPayload<
   readonly toState: State;
   readonly effect: EffectName;
   readonly version: number;
-  readonly data: Readonly<Record<string, unknown>>;
+  readonly data: Readonly<globalThis.Record<string, unknown>>;
 };
 
 /** Exhaustive typed handler map covering every effect declared by a workflow machine. */
@@ -56,7 +56,7 @@ export type WorkflowEffectHandlers<
   EffectName extends string,
   R = never,
 > = Readonly<
-  Record<
+  globalThis.Record<
     EffectName,
     (
       payload: WorkflowEffectPayload<State, Event, EffectName>,

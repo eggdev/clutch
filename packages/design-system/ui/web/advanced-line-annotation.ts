@@ -73,12 +73,10 @@ export function AdvancedLineAnnotationLoading<M>(
             }),
           ),
         ),
-      options.loadingStyle === 'sweep'
-        ? h.div.class(stylex.props(annotationMotion.sweepBar).className)
-        : null,
-      options.label
-        ? h.span.class(stylex.props(styles.loadingBadge).className).children(options.label)
-        : null,
+      options.loadingStyle === 'sweep' &&
+        h.div.class(stylex.props(annotationMotion.sweepBar).className),
+      options.label &&
+        h.span.class(stylex.props(styles.loadingBadge).className).children(options.label),
     );
 }
 
@@ -170,48 +168,48 @@ const Chart = Html.component({
               ),
           ),
         ),
-        hover && h.props.tooltipMode !== 'none'
-          ? h.div
-              .key('tooltip')
-              .class(
-                stylex.props(
-                  styles.tooltipBox,
-                  h.props.tooltipMode !== 'static' && annotationMotion.tooltipAnimated,
-                ).className,
-              )
-              .style({
-                left: flipLeft
-                  ? `${Math.max(4, ((scene.margin.left + hover.x) / scene.width) * 100 - 30)}%`
-                  : `${Math.min(68, ((scene.margin.left + hover.x) / scene.width) * 100 + 2)}%`,
-              })
-              .children(
-                h.div.class(stylex.props(styles.tooltipHeader).className).children(hover.dateLabel),
-                ...hover.items.map((item) =>
-                  h.div
-                    .key(item.key)
-                    .class(stylex.props(styles.tooltipRow).className)
-                    .children(
-                      h.div
-                        .class(stylex.props(styles.tooltipName).className)
-                        .children(
-                          h.div
-                            .class(stylex.props(styles.tooltipDot).className)
-                            .style({ backgroundColor: item.color }),
-                          item.label,
-                        ),
-                      h.span
-                        .class(stylex.props(styles.tooltipValue).className)
-                        .children(`${h.props.tooltipValuePrefix ?? ''}${item.formatted}`),
-                    ),
-                ),
-                ...hover.milestones.map((ms) =>
-                  h.div
-                    .key(ms.title)
-                    .class(stylex.props(styles.tooltipNote).className)
-                    .children(ms.description ? `${ms.title}: ${ms.description}` : ms.title),
-                ),
-              )
-          : null,
+        hover &&
+          h.props.tooltipMode !== 'none' &&
+          h.div
+            .key('tooltip')
+            .class(
+              stylex.props(
+                styles.tooltipBox,
+                h.props.tooltipMode !== 'static' && annotationMotion.tooltipAnimated,
+              ).className,
+            )
+            .style({
+              left: flipLeft
+                ? `${Math.max(4, ((scene.margin.left + hover.x) / scene.width) * 100 - 30)}%`
+                : `${Math.min(68, ((scene.margin.left + hover.x) / scene.width) * 100 + 2)}%`,
+            })
+            .children(
+              h.div.class(stylex.props(styles.tooltipHeader).className).children(hover.dateLabel),
+              ...hover.items.map((item) =>
+                h.div
+                  .key(item.key)
+                  .class(stylex.props(styles.tooltipRow).className)
+                  .children(
+                    h.div
+                      .class(stylex.props(styles.tooltipName).className)
+                      .children(
+                        h.div
+                          .class(stylex.props(styles.tooltipDot).className)
+                          .style({ backgroundColor: item.color }),
+                        item.label,
+                      ),
+                    h.span
+                      .class(stylex.props(styles.tooltipValue).className)
+                      .children(`${h.props.tooltipValuePrefix ?? ''}${item.formatted}`),
+                  ),
+              ),
+              ...hover.milestones.map((ms) =>
+                h.div
+                  .key(ms.title)
+                  .class(stylex.props(styles.tooltipNote).className)
+                  .children(ms.description ? `${ms.title}: ${ms.description}` : ms.title),
+              ),
+            ),
       );
   },
 });

@@ -23,13 +23,13 @@ import { Html } from 'effect/ui/html';
 const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const dotStyle: Record<FilterTableTone, typeof filterTable.dotNeutral> = {
+const dotStyle: globalThis.Record<FilterTableTone, typeof filterTable.dotNeutral> = {
   neutral: filterTable.dotNeutral,
   info: filterTable.dotInfo,
   success: filterTable.dotSuccess,
   warning: filterTable.dotWarning,
 };
-const pillStyle: Record<FilterTableTone, typeof filterTable.pillNeutral> = {
+const pillStyle: globalThis.Record<FilterTableTone, typeof filterTable.pillNeutral> = {
   neutral: filterTable.pillNeutral,
   info: filterTable.pillInfo,
   success: filterTable.pillSuccess,
@@ -77,11 +77,10 @@ const Control = Html.component(filterTableSpec).make({
                 .class(cls(filterTable.chip, active && filterTable.active))
                 .on('click', FilterTableMessage.ChoseFilter({ key: chip.key }))
                 .children(
-                  chip.tone === undefined
-                    ? null
-                    : h.span
-                        .attr('aria-hidden', 'true')
-                        .class(cls(filterTable.dot, dotStyle[chip.tone])),
+                  chip.tone !== undefined &&
+                    h.span
+                      .attr('aria-hidden', 'true')
+                      .class(cls(filterTable.dot, dotStyle[chip.tone])),
                   chip.label,
                   h.span
                     .class(cls(filterTable.count, active && filterTable.countActive))
@@ -119,7 +118,7 @@ const Control = Html.component(filterTableSpec).make({
                     .children(labels.statusColumn),
                 ),
               loading
-                ? Array.from({ length: 4 }, (_, index) =>
+                ? globalThis.Array.from({ length: 4 }, (_, index) =>
                     h.div
                       .key(`skeleton-${index}`)
                       .attr('role', 'row')
@@ -130,9 +129,7 @@ const Control = Html.component(filterTableSpec).make({
                           .class(cls(filterTable.cell))
                           .children(
                             Skeleton(h, { className: cls(filterTable.skeleton) }),
-                            index === 0
-                              ? h.span.class(cls(a11y.hidden)).children(labels.loading)
-                              : null,
+                            index === 0 && h.span.class(cls(a11y.hidden)).children(labels.loading),
                           ),
                       ),
                   )
@@ -159,11 +156,11 @@ const Control = Html.component(filterTableSpec).make({
                       );
                   }),
             ),
-          !loading && visible.length === 0
-            ? h.div
-                .class(cls(filterTable.empty))
-                .children(filterTableEmptyText(h.props, labels, query))
-            : null,
+          !loading &&
+            visible.length === 0 &&
+            h.div
+              .class(cls(filterTable.empty))
+              .children(filterTableEmptyText(h.props, labels, query)),
         ),
     );
   },

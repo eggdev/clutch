@@ -107,14 +107,13 @@ function backNext(h: Host, model: Model, last: boolean) {
       small: true,
       onPress: message.Went({ index: Math.min(lastStep, model.index + 1) }),
     }),
-    last
-      ? Button(h, {
-          label: 'Last',
-          variant: 'outline',
-          small: true,
-          onPress: message.Went({ index: lastStep }),
-        })
-      : null,
+    last &&
+      Button(h, {
+        label: 'Last',
+        variant: 'outline',
+        small: true,
+        onPress: message.Went({ index: lastStep }),
+      }),
   );
 }
 

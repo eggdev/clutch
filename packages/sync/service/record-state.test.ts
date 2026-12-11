@@ -47,7 +47,7 @@ const recordRows = (db: Context.Service.Shape<typeof Database>) =>
           recordId: row.record_id,
           groups: (JSON.parse(row.groups) as string[]).toSorted(),
           syncId: row.sync_id,
-          data: row.data ? (JSON.parse(row.data) as Record<string, unknown>) : null,
+          data: row.data ? (JSON.parse(row.data) as globalThis.Record<string, unknown>) : null,
           deleted: row.deleted !== 0,
         })),
     ),
@@ -199,7 +199,7 @@ test('a log with events and no record state gets the state of each record from i
         recordId: row.record_id,
         groups: JSON.parse(row.groups) as string[],
         syncId: row.sync_id,
-        data: row.data ? (JSON.parse(row.data) as Record<string, unknown>) : null,
+        data: row.data ? (JSON.parse(row.data) as globalThis.Record<string, unknown>) : null,
         deleted: row.deleted !== 0,
       }));
       // A second run changes nothing, and the next move names the group that it left.

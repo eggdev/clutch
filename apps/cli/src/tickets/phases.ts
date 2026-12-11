@@ -22,7 +22,7 @@ export type PhaseEntry = {
   check?: string;
   needs?: ('device' | 'dev_stack')[];
   advance?: 'agent' | 'owner';
-  statuses?: Partial<Record<PhaseStatus, StatusEntry>>;
+  statuses?: Partial<globalThis.Record<PhaseStatus, StatusEntry>>;
 };
 
 export type PhaseFile = {
@@ -36,12 +36,12 @@ export type PhaseFile = {
 
 export const phaseFilePath = (root: string) => path.join(root, '.clutch', 'phases.yaml');
 
-type Shape = Record<string, (value: unknown) => boolean>;
+type Shape = globalThis.Record<string, (value: unknown) => boolean>;
 
 const isText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
 const isList = (allowed?: ReadonlyArray<string>) => (value: unknown) =>
-  Array.isArray(value) &&
+  globalThis.Array.isArray(value) &&
   value.every((item) => isText(item) && (!allowed || allowed.includes(item as string)));
 const isOneOf = (allowed: ReadonlyArray<string>) => (value: unknown) =>
   allowed.includes(value as string);
@@ -63,10 +63,10 @@ const entryShape: Shape = {
 
 /** The error of each key of `value` that `shape` does not name or whose value it refuses. */
 function shapeErrors(where: string, value: unknown, shape: Shape, required: string[]) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+  if (typeof value !== 'object' || value === null || globalThis.Array.isArray(value)) {
     return [`${where} must be a mapping.`];
   }
-  const record = value as Record<string, unknown>;
+  const record = value as globalThis.Record<string, unknown>;
   return [
     ...required.filter((key) => !(key in record)).map((key) => `${where} needs ${key}.`),
     ...Object.entries(record).flatMap(([key, item]) => {
@@ -89,7 +89,7 @@ function phaseFileErrors(data: unknown) {
       command: isText,
       limits: () => true,
       work_thread: () => true,
-      phases: Array.isArray,
+      phases: globalThis.Array.isArray,
     },
     ['schemaVersion', 'limits', 'work_thread', 'phases'],
   );

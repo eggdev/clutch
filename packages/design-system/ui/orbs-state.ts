@@ -134,7 +134,7 @@ export type LensShape = {
   readonly delayMs: number;
 };
 
-const LENS_TABLE: Readonly<Record<LensVariant, ReadonlyArray<LensShape>>> = {
+const LENS_TABLE: Readonly<globalThis.Record<LensVariant, ReadonlyArray<LensShape>>> = {
   B1: [
     { key: 'a', cx: 9.5, cy: 9.5, r: 3, opacity: 1, ox: -4.5, oy: -4.5, delayMs: 0 },
     { key: 'b', cx: 18.5, cy: 9.5, r: 3, opacity: 0.45, ox: 4.5, oy: -4.5, delayMs: -3000 },
@@ -167,7 +167,7 @@ export const lensShapes = (v: LensVariant): ReadonlyArray<LensShape> => LENS_TAB
 // --- Ring (8 dots on a circle) ---
 const RING_N = 8;
 const RING_R = 8;
-const RING_DURATIONS: Readonly<Record<RingVariant, number>> = {
+const RING_DURATIONS: Readonly<globalThis.Record<RingVariant, number>> = {
   C1: 1600,
   C2: 2000,
   C3: 1800,
@@ -202,7 +202,7 @@ function ringDotOpacity(v: RingVariant, i: number): number {
 }
 
 export function ringDots(v: RingVariant): ReadonlyArray<RingDot> {
-  return Array.from({ length: RING_N }, (_, i) => {
+  return globalThis.Array.from({ length: RING_N }, (_, i) => {
     const angle = (i / RING_N) * Math.PI * 2 - Math.PI / 2;
     return {
       key: i,
@@ -240,7 +240,7 @@ export type GlobeDot = {
   readonly x: number;
   readonly y: number;
   readonly opacity: number;
-  readonly vars: Readonly<Record<string, string>>;
+  readonly vars: Readonly<globalThis.Record<string, string>>;
 };
 
 export function globeDots(v: HelixVariant): ReadonlyArray<GlobeDot> {
@@ -255,7 +255,7 @@ export function globeDots(v: HelixVariant): ReadonlyArray<GlobeDot> {
       const lon = (j / 8) * Math.PI * 2;
       const x0 = Math.cos(lon) * ringR;
       const z0 = Math.sin(lon) * ringR;
-      const vars: Record<string, string> = {};
+      const vars: globalThis.Record<string, string> = {};
       let firstX = 0;
       let firstY = 0;
       let firstO = 0.5;
@@ -330,7 +330,9 @@ const shapeScatter: ShapeFn = (i) => {
   return [-Math.cos(a) * MORPH_R, Math.sin(a) * MORPH_R];
 };
 
-const MORPH_TABLE: Readonly<Record<MorphVariant, readonly [ShapeFn, ShapeFn, ShapeFn, ShapeFn]>> = {
+const MORPH_TABLE: Readonly<
+  globalThis.Record<MorphVariant, readonly [ShapeFn, ShapeFn, ShapeFn, ShapeFn]>
+> = {
   M1: [shapeCircle, shapeSquare, shapeDiamond, shapeSquare],
   M2: [shapeCenter, shapeCircle, shapeCenter, shapeCircle],
   M3: [
@@ -357,7 +359,7 @@ export type MorphDot = {
 
 export function morphDots(v: MorphVariant): ReadonlyArray<MorphDot> {
   const [s1, s2, s3, s4] = MORPH_TABLE[v];
-  return Array.from({ length: MORPH_N }, (_, i) => {
+  return globalThis.Array.from({ length: MORPH_N }, (_, i) => {
     const [x1, y1] = s1(i);
     const [x2, y2] = s2(i);
     const [x3, y3] = s3(i);

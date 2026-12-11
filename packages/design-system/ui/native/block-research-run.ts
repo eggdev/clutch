@@ -74,15 +74,14 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
               color: isDone || isActive ? theme.fg : theme.fgMuted,
             })
             .children(s.label),
-          isDone
-            ? h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: 12,
-                  color: theme.fgMuted,
-                })
-                .children(s.metric)
-            : null,
+          isDone &&
+            h.text
+              .style({
+                fontFamily: nativeMetrics.fontFamily,
+                fontSize: 12,
+                color: theme.fgMuted,
+              })
+              .children(s.metric),
         );
     };
 
@@ -154,193 +153,185 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
                   color: theme.fg,
                 }),
               ),
-              running
-                ? Button(h, {
-                    variant: 'outline',
-                    size: 'sm',
-                    label: 'Stop',
-                    onPress: Message.Stopped(),
-                  }).children(Icon(h, { icon: Square, size: 12, color: theme.fg }))
-                : null,
-            ),
-          ),
-        model.stepsOpen
-          ? h.view
-              .style({
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: theme.line,
-                backgroundColor: theme.bg,
-                padding: 16,
-                gap: 12,
-              })
-              .children(
-                h.view.children(run.steps.map(stepRow)),
-                h.view
-                  .style({
-                    borderTopWidth: 1,
-                    borderColor: theme.line,
-                    paddingTop: 12,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  })
-                  .children(
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: 14,
-                        fontWeight: '600',
-                        color: theme.fg,
-                      })
-                      .children(
-                        `${read.length} ${read.length === 1 ? 'source read' : 'sources read'}`,
-                      ),
-                    h.view
-                      .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 4 })
-                      .children(
-                        read.map((n) =>
-                          nativeSourceTile(h, n, active === n, theme.fg).key(`r-${n}`),
-                        ),
-                      ),
-                  ),
-              )
-          : null,
-        pieces.length > 0
-          ? h.view.style({ gap: 8 }).children(
-              h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: 15,
-                  lineHeight: 26,
-                  color: theme.fg,
-                })
-                .children(answerLine),
-              citedChips.length > 0
-                ? h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }).children(
-                    citedChips.map((n) =>
-                      Pressable(h, {
-                        onPress: Message.Pinned({ n }),
-                      })
-                        .key(`cite-${n}`)
-                        .prop('accessible', true)
-                        .prop('accessibilityRole', 'button')
-                        .prop('accessibilityLabel', `Source ${n}: ${SOURCES[n - 1]?.title ?? ''}`)
-                        .style({
-                          width: 22,
-                          height: 22,
-                          borderRadius: 9999,
-                          borderWidth: 1,
-                          borderColor: active === n ? theme.fgMuted : theme.line,
-                          backgroundColor: active === n ? theme.press : theme.bg,
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        })
-                        .children(
-                          h.text
-                            .style({
-                              fontFamily: nativeMetrics.fontFamily,
-                              fontSize: 11,
-                              fontWeight: '600',
-                              color: theme.fg,
-                            })
-                            .children(String(n)),
-                        ),
-                    ),
-                  )
-                : null,
-            )
-          : null,
-        stopped
-          ? h.view.style({ flexDirection: 'row' }).children(
-              Button(h, {
-                variant: 'outline',
-                size: 'sm',
-                label: 'Start again',
-                onPress: Message.Restarted(),
-              }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
-            )
-          : null,
-        done
-          ? h.view.style({ gap: 16 }).children(
-              h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                CopyButton(h, {
-                  key: 'copy-answer',
-                  value: plainAnswer(run),
-                  label: 'Copy the answer',
-                }),
+              running &&
                 Button(h, {
                   variant: 'outline',
                   size: 'sm',
-                  label: 'Research again',
-                  onPress: Message.Restarted(),
-                }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
-              ),
-              h.view.style({ gap: 8 }).children(
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: 12,
-                    color: theme.fgMuted,
-                  })
-                  .children('Sources'),
-                citedSources(run).map((n) => {
-                  const s = SOURCES[n - 1] ?? SOURCES[0];
-                  if (s === undefined) {
-                    return null;
-                  }
-                  return Pressable(h, {
-                    onPress: Message.Pinned({ n }),
-                  })
-                    .key(`source-${n}`)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', `Source ${n}: ${s.title}, ${s.kind}`)
+                  label: 'Stop',
+                  onPress: Message.Stopped(),
+                }).children(Icon(h, { icon: Square, size: 12, color: theme.fg })),
+            ),
+          ),
+        model.stepsOpen &&
+          h.view
+            .style({
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: theme.line,
+              backgroundColor: theme.bg,
+              padding: 16,
+              gap: 12,
+            })
+            .children(
+              h.view.children(run.steps.map(stepRow)),
+              h.view
+                .style({
+                  borderTopWidth: 1,
+                  borderColor: theme.line,
+                  paddingTop: 12,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                })
+                .children(
+                  h.text
                     .style({
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 12,
-                      paddingVertical: 6,
-                      paddingHorizontal: 8,
-                      borderRadius: 8,
-                      backgroundColor: active === n ? theme.press : 'transparent',
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: 14,
+                      fontWeight: '600',
+                      color: theme.fg,
                     })
                     .children(
-                      nativeSourceTile(h, n, active === n, theme.fg),
-                      h.view.style({ flex: 1, minWidth: 0 }).children(
-                        h.text
-                          .prop('numberOfLines', 1)
-                          .style({
-                            fontFamily: nativeMetrics.fontFamily,
-                            fontSize: 14,
-                            color: theme.fg,
-                          })
-                          .children(s.title),
-                        h.text
-                          .style({
-                            fontFamily: nativeMetrics.fontFamily,
-                            fontSize: 12,
-                            color: theme.fgMuted,
-                          })
-                          .children(s.kind),
-                      ),
-                    );
-                }),
+                      `${read.length} ${read.length === 1 ? 'source read' : 'sources read'}`,
+                    ),
+                  h.view
+                    .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 4 })
+                    .children(
+                      read.map((n) => nativeSourceTile(h, n, active === n, theme.fg).key(`r-${n}`)),
+                    ),
+                ),
+            ),
+        pieces.length > 0 &&
+          h.view.style({ gap: 8 }).children(
+            h.text
+              .style({
+                fontFamily: nativeMetrics.fontFamily,
+                fontSize: 15,
+                lineHeight: 26,
+                color: theme.fg,
+              })
+              .children(answerLine),
+            citedChips.length > 0 &&
+              h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }).children(
+                citedChips.map((n) =>
+                  Pressable(h, {
+                    onPress: Message.Pinned({ n }),
+                  })
+                    .key(`cite-${n}`)
+                    .prop('accessible', true)
+                    .prop('accessibilityRole', 'button')
+                    .prop('accessibilityLabel', `Source ${n}: ${SOURCES[n - 1]?.title ?? ''}`)
+                    .style({
+                      width: 22,
+                      height: 22,
+                      borderRadius: 9999,
+                      borderWidth: 1,
+                      borderColor: active === n ? theme.fgMuted : theme.line,
+                      backgroundColor: active === n ? theme.press : theme.bg,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    })
+                    .children(
+                      h.text
+                        .style({
+                          fontFamily: nativeMetrics.fontFamily,
+                          fontSize: 11,
+                          fontWeight: '600',
+                          color: theme.fg,
+                        })
+                        .children(String(n)),
+                    ),
+                ),
               ),
-              h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-                FOLLOW_UPS.map((f, i) => ({ f, i }))
-                  .filter(({ i }) => i !== model.which)
-                  .map(({ f, i }) =>
-                    Button(h, {
-                      variant: 'secondary',
-                      size: 'sm',
-                      label: f.question,
-                      onPress: Message.Asked({ index: i }),
-                    }).key(`chip-${i}`),
-                  ),
-              ),
-            )
-          : null,
+          ),
+        stopped &&
+          h.view.style({ flexDirection: 'row' }).children(
+            Button(h, {
+              variant: 'outline',
+              size: 'sm',
+              label: 'Start again',
+              onPress: Message.Restarted(),
+            }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
+          ),
+        done &&
+          h.view.style({ gap: 16 }).children(
+            h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+              CopyButton(h, {
+                key: 'copy-answer',
+                value: plainAnswer(run),
+                label: 'Copy the answer',
+              }),
+              Button(h, {
+                variant: 'outline',
+                size: 'sm',
+                label: 'Research again',
+                onPress: Message.Restarted(),
+              }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
+            ),
+            h.view.style({ gap: 8 }).children(
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: 12,
+                  color: theme.fgMuted,
+                })
+                .children('Sources'),
+              citedSources(run).map((n) => {
+                const s = SOURCES[n - 1] ?? SOURCES[0];
+                if (s === undefined) {
+                  return null;
+                }
+                return Pressable(h, {
+                  onPress: Message.Pinned({ n }),
+                })
+                  .key(`source-${n}`)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', `Source ${n}: ${s.title}, ${s.kind}`)
+                  .style({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    paddingVertical: 6,
+                    paddingHorizontal: 8,
+                    borderRadius: 8,
+                    backgroundColor: active === n ? theme.press : 'transparent',
+                  })
+                  .children(
+                    nativeSourceTile(h, n, active === n, theme.fg),
+                    h.view.style({ flex: 1, minWidth: 0 }).children(
+                      h.text
+                        .prop('numberOfLines', 1)
+                        .style({
+                          fontFamily: nativeMetrics.fontFamily,
+                          fontSize: 14,
+                          color: theme.fg,
+                        })
+                        .children(s.title),
+                      h.text
+                        .style({
+                          fontFamily: nativeMetrics.fontFamily,
+                          fontSize: 12,
+                          color: theme.fgMuted,
+                        })
+                        .children(s.kind),
+                    ),
+                  );
+              }),
+            ),
+            h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
+              FOLLOW_UPS.map((f, i) => ({ f, i }))
+                .filter(({ i }) => i !== model.which)
+                .map(({ f, i }) =>
+                  Button(h, {
+                    variant: 'secondary',
+                    size: 'sm',
+                    label: f.question,
+                    onPress: Message.Asked({ index: i }),
+                  }).key(`chip-${i}`),
+                ),
+            ),
+          ),
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12 })
           .children(

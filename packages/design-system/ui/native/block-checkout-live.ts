@@ -222,11 +222,10 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
           .prop('accessibilityLabel', 'Send the receipt to')
           .prop('keyboardType', 'email-address')
           .on('input', ({ value }) => Message.EditedEmail({ value })),
-        model.emailError
-          ? h.text
-              .style({ ...mutedSmall, color: theme.errorFg })
-              .children('Enter a valid email address.')
-          : null,
+        model.emailError &&
+          h.text
+            .style({ ...mutedSmall, color: theme.errorFg })
+            .children('Enter a valid email address.'),
         Button(h, {
           size: 'lg',
           label: `Pay ${usd(order.total)}`,

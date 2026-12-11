@@ -59,12 +59,11 @@ export function IxProgressBar<M>(h: Html.H<M>, options: IxProgressBarOptions) {
           .attr('aria-hidden', 'true')
           .class(stylex.props(ixProgressBar.fill, ixProgressWeb.fillScale).className)
           .style({ transform: `scaleX(${indeterminate ? 0 : fraction})` }),
-        indeterminate
-          ? h.span
-              .key('sweep')
-              .attr('aria-hidden', 'true')
-              .class(stylex.props(ixProgressBar.sweep, ixProgressWeb.sweepMotion).className)
-          : null,
+        indeterminate &&
+          h.span
+            .key('sweep')
+            .attr('aria-hidden', 'true')
+            .class(stylex.props(ixProgressBar.sweep, ixProgressWeb.sweepMotion).className),
       ),
     ),
     h.span

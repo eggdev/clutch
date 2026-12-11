@@ -186,7 +186,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
           .prop('accessibilityLabel', `${MEMBERS} members, ${invited} invited, ${open} open`)
           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp })
           .children(
-            Array.from({ length: model.paid }, (_, i) =>
+            globalThis.Array.from({ length: model.paid }, (_, i) =>
               h.view.key(`chip-${i}`).style({
                 height: 24,
                 width: 18,
@@ -282,56 +282,54 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
                 .children('a month'),
             ),
           ),
-        model.reviewing
-          ? h.view
-              .style({
-                borderRadius: sp * 2,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: t.line,
-                backgroundColor: t.press,
-                padding: sp * 3,
-                gap: sp * 3,
-              })
-              .children(
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.spacing * 3.5,
-                    color: t.fg,
-                  })
-                  .children(
-                    diff > 0
-                      ? `Add ${diff} ${diff === 1 ? 'seat' : 'seats'} for ${usd(charge.dueToday)} today, then ${usd(charge.monthly)} a month from Dec 1.`
-                      : `Remove ${-diff} ${diff === -1 ? 'seat' : 'seats'}. You keep them until Dec 1, then pay ${usd(charge.monthly)} a month.`,
-                  ),
-                h.view
-                  .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
-                  .children(
-                    Button(h, {
-                      variant: 'ghost',
-                      size: 'sm',
-                      label: 'Back',
-                      onPress: Message.Cancelled(),
-                    }),
-                    Button(h, {
-                      size: 'sm',
-                      label: 'Confirm change',
-                      onPress: Message.Confirmed(),
-                    }),
-                  ),
-              )
-          : null,
-        model.notice === null
-          ? null
-          : h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
-                color: t.successFg,
-              })
-              .children(model.notice),
+        model.reviewing &&
+          h.view
+            .style({
+              borderRadius: sp * 2,
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: t.line,
+              backgroundColor: t.press,
+              padding: sp * 3,
+              gap: sp * 3,
+            })
+            .children(
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: nativeMetrics.spacing * 3.5,
+                  color: t.fg,
+                })
+                .children(
+                  diff > 0
+                    ? `Add ${diff} ${diff === 1 ? 'seat' : 'seats'} for ${usd(charge.dueToday)} today, then ${usd(charge.monthly)} a month from Dec 1.`
+                    : `Remove ${-diff} ${diff === -1 ? 'seat' : 'seats'}. You keep them until Dec 1, then pay ${usd(charge.monthly)} a month.`,
+                ),
+              h.view
+                .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
+                .children(
+                  Button(h, {
+                    variant: 'ghost',
+                    size: 'sm',
+                    label: 'Back',
+                    onPress: Message.Cancelled(),
+                  }),
+                  Button(h, {
+                    size: 'sm',
+                    label: 'Confirm change',
+                    onPress: Message.Confirmed(),
+                  }),
+                ),
+            ),
+        model.notice !== null &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: nativeMetrics.textCaption,
+              color: t.successFg,
+            })
+            .children(model.notice),
         h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 }).children(
           Button(h, {
             variant: 'ghost',

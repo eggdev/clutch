@@ -64,19 +64,16 @@ const Control = Html.component(filterBuilderSpec).make({
               .class(segment(styles.segmentJoin, styles.segmentMuted, web.control))
               .on('click', Message.Toggled({ kind: 'op', uid: rule.uid }))
               .children(info.opLabel),
-            info.needsValue
-              ? h.button
-                  .attrs({
-                    type: 'button',
-                    'aria-haspopup': 'listbox',
-                    'aria-expanded': open('val', rule.uid) ? 'true' : 'false',
-                  })
-                  .class(
-                    segment(styles.segmentJoin, info.empty && styles.segmentMuted, web.control),
-                  )
-                  .on('click', Message.Toggled({ kind: 'val', uid: rule.uid }))
-                  .children(info.tone === undefined ? null : toneDot(h, info.tone), info.summary)
-              : null,
+            info.needsValue &&
+              h.button
+                .attrs({
+                  type: 'button',
+                  'aria-haspopup': 'listbox',
+                  'aria-expanded': open('val', rule.uid) ? 'true' : 'false',
+                })
+                .class(segment(styles.segmentJoin, info.empty && styles.segmentMuted, web.control))
+                .on('click', Message.Toggled({ kind: 'val', uid: rule.uid }))
+                .children(info.tone !== undefined && toneDot(h, info.tone), info.summary),
             h.button
               .attrs({
                 type: 'button',
@@ -115,14 +112,13 @@ const Control = Html.component(filterBuilderSpec).make({
               .children(Icon(h, { icon: ListFilterPlus, size: 16 })),
             panel('add', 0),
           ),
-          model.rules.length > 0
-            ? h.button
-                .key('clear')
-                .attr('type', 'button')
-                .class(css(styles.addButton, web.control))
-                .on('click', Message.Cleared())
-                .children(clearLabel)
-            : null,
+          model.rules.length > 0 &&
+            h.button
+              .key('clear')
+              .attr('type', 'button')
+              .class(css(styles.addButton, web.control))
+              .on('click', Message.Cleared())
+              .children(clearLabel),
         ),
       h.div
         .attrs({ role: 'status', 'aria-live': 'polite' })

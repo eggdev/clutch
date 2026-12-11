@@ -114,14 +114,13 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
                   justifyContent: 'center',
                 })
                 .children(
-                  checked
-                    ? h.view.style({
-                        width: 8,
-                        height: 8,
-                        borderRadius: 4,
-                        backgroundColor: theme.accent,
-                      })
-                    : undefined,
+                  checked &&
+                    h.view.style({
+                      width: 8,
+                      height: 8,
+                      borderRadius: 4,
+                      backgroundColor: theme.accent,
+                    }),
                 ),
               h.text
                 .prop('numberOfLines', 1)
@@ -147,13 +146,12 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
             .children(
               uptimeStripSvg((day) => d.statusOn(i, day), d.days, activeDay, model.stripWidth, ink),
             ),
-          activeDay >= 0
-            ? h.text
-                .style(smallMuted)
-                .children(
-                  `${d.longDay(d.dayDate(activeDay))}: ${d.statusLabel[d.statusOn(i, activeDay)]}${found ? ` — ${found.title} (${d.minutes(found.minutes)})` : ''}`,
-                )
-            : undefined,
+          activeDay >= 0 &&
+            h.text
+              .style(smallMuted)
+              .children(
+                `${d.longDay(d.dayDate(activeDay))}: ${d.statusLabel[d.statusOn(i, activeDay)]}${found ? ` — ${found.title} (${d.minutes(found.minutes)})` : ''}`,
+              ),
         );
     };
 
@@ -307,11 +305,11 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
                 ),
             ),
           ),
-          chartAt >= 0 && chartValue !== undefined
-            ? h.text
-                .style(smallMuted)
-                .children(`${d.pointTime(chartAt).long}: ${d.count(chartValue)} ms`)
-            : undefined,
+          chartAt >= 0 &&
+            chartValue !== undefined &&
+            h.text
+              .style(smallMuted)
+              .children(`${d.pointTime(chartAt).long}: ${d.count(chartValue)} ms`),
         ),
         ok && renderNativeIncidentsPane(h, d, { listed, opened, selected }),
       );

@@ -4,7 +4,7 @@
 export type DataToken = `data-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 
 /** One row of chart data: the category under `xKey` and a number under each series key. */
-export type ChartRow = Readonly<Record<string, string | number>>;
+export type ChartRow = Readonly<globalThis.Record<string, string | number>>;
 
 /** One plotted field of the rows. Give each series a fixed token, never one by rank. */
 export type ChartSeries = {

@@ -14,7 +14,7 @@ type SearchRecord = {
 export const blue = { fill: 'oklch(62.3% 0.214 259.815)', ink: 'oklch(80.9% 0.105 251.813)' };
 
 export const BADGE: Readonly<
-  Record<Kind, { readonly label: string; readonly wash: string; readonly ink: string }>
+  globalThis.Record<Kind, { readonly label: string; readonly wash: string; readonly ink: string }>
 > = {
   Patients: { label: 'Patient', wash: withAlpha(blue.fill, 0.2), ink: blue.ink },
   Bookings: {

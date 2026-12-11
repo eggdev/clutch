@@ -219,7 +219,7 @@ export const newRoutine = (id: number): Routine => ({
 });
 
 /** The bar of one run in the history strip: good, slow or failed. */
-export const BAR_COLORS: Readonly<Record<string, string>> = {
+export const BAR_COLORS: Readonly<globalThis.Record<string, string>> = {
   g: '#7bf1a8e6',
   y: '#ffd230',
   r: '#ffb86a',

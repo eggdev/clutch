@@ -174,18 +174,17 @@ export function IxTabs<M, R = never>(h: Html.H<M>, options: IxTabsOptions<M, Vie
                 .children(item.label);
             }),
           ),
-        options.renderPanel === undefined
-          ? null
-          : h.div
-              .key(`panel-${parts.value}`)
-              .attrs({
-                id: `${uid}-panel-${parts.value}`,
-                role: 'tabpanel',
-                'aria-labelledby': `${uid}-tab-${parts.value}`,
-                tabindex: '0',
-              })
-              .class(stylex.props(styles.panel, web.tabPanel).className, options.panelClassName)
-              .children(options.renderPanel(parts.value)),
+        options.renderPanel !== undefined &&
+          h.div
+            .key(`panel-${parts.value}`)
+            .attrs({
+              id: `${uid}-panel-${parts.value}`,
+              role: 'tabpanel',
+              'aria-labelledby': `${uid}-tab-${parts.value}`,
+              tabindex: '0',
+            })
+            .class(stylex.props(styles.panel, web.tabPanel).className, options.panelClassName)
+            .children(options.renderPanel(parts.value)),
       ),
   });
 }

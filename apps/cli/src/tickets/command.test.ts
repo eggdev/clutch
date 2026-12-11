@@ -73,7 +73,7 @@ test('when 20 processes claim one phase at once, 1 exits 0 and 19 exit 1', async
   await using repo = await gitRepo({ 'clutch.yaml': config('SH') });
   await tickets(repo.root, 'add', 'Race', '--description', 'One claim wins.');
   const claims = await Promise.all(
-    Array.from({ length: 20 }, (_, index) =>
+    globalThis.Array.from({ length: 20 }, (_, index) =>
       tickets(repo.root, 'claim', 'SH-1000', 'triage', '--as', `agent-${index}`),
     ),
   );

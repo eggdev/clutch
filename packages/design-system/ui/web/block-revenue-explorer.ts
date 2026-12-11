@@ -212,62 +212,55 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                         'stroke-width': '1',
                       }),
                     ),
-                    shown('new')
-                      ? h.path
-                          .key('new-fill')
-                          .attrs({ d: geom.newFill, fill: BLUE, 'fill-opacity': '0.58' })
-                      : null,
-                    shown('new')
-                      ? h.path.key('new-edge').attrs({
-                          d: geom.newEdge,
-                          fill: 'none',
-                          stroke: BLUE,
-                          'stroke-width': '1',
-                        })
-                      : null,
-                    shown('upgrades')
-                      ? h.path
-                          .key('up-fill')
-                          .attrs({ d: geom.upgradesFill, fill: GREEN, 'fill-opacity': '0.5' })
-                      : null,
-                    shown('upgrades')
-                      ? h.path.key('up-edge').attrs({
-                          d: geom.upgradesEdge,
-                          fill: 'none',
-                          stroke: GREEN,
-                          'stroke-width': '1',
-                        })
-                      : null,
-                    shown('lost')
-                      ? h.path
-                          .key('lost-fill')
-                          .attrs({ d: geom.lostFill, fill: CORAL, 'fill-opacity': '0.55' })
-                      : null,
-                    shown('lost')
-                      ? h.path.key('lost-edge').attrs({
-                          d: geom.lostEdge,
-                          fill: 'none',
-                          stroke: CORAL,
-                          'stroke-width': '1',
-                        })
-                      : null,
-                    model.earlier && geom.prevLine !== null
-                      ? h.path.key('prev-net').attrs({
-                          d: geom.prevLine,
-                          fill: 'none',
-                          stroke: 'var(--fg-muted)',
-                          'stroke-width': '1.25',
-                          'stroke-dasharray': '3 3',
-                        })
-                      : null,
-                    model.earlier
-                      ? h.path.key('now-net').attrs({
-                          d: geom.netLine,
-                          fill: 'none',
-                          stroke: 'var(--fg)',
-                          'stroke-width': '1.75',
-                        })
-                      : null,
+                    shown('new') &&
+                      h.path
+                        .key('new-fill')
+                        .attrs({ d: geom.newFill, fill: BLUE, 'fill-opacity': '0.58' }),
+                    shown('new') &&
+                      h.path.key('new-edge').attrs({
+                        d: geom.newEdge,
+                        fill: 'none',
+                        stroke: BLUE,
+                        'stroke-width': '1',
+                      }),
+                    shown('upgrades') &&
+                      h.path
+                        .key('up-fill')
+                        .attrs({ d: geom.upgradesFill, fill: GREEN, 'fill-opacity': '0.5' }),
+                    shown('upgrades') &&
+                      h.path.key('up-edge').attrs({
+                        d: geom.upgradesEdge,
+                        fill: 'none',
+                        stroke: GREEN,
+                        'stroke-width': '1',
+                      }),
+                    shown('lost') &&
+                      h.path
+                        .key('lost-fill')
+                        .attrs({ d: geom.lostFill, fill: CORAL, 'fill-opacity': '0.55' }),
+                    shown('lost') &&
+                      h.path.key('lost-edge').attrs({
+                        d: geom.lostEdge,
+                        fill: 'none',
+                        stroke: CORAL,
+                        'stroke-width': '1',
+                      }),
+                    model.earlier &&
+                      geom.prevLine !== null &&
+                      h.path.key('prev-net').attrs({
+                        d: geom.prevLine,
+                        fill: 'none',
+                        stroke: 'var(--fg-muted)',
+                        'stroke-width': '1.25',
+                        'stroke-dasharray': '3 3',
+                      }),
+                    model.earlier &&
+                      h.path.key('now-net').attrs({
+                        d: geom.netLine,
+                        fill: 'none',
+                        stroke: 'var(--fg)',
+                        'stroke-width': '1.75',
+                      }),
                     rows.map((_, i) =>
                       h.rect
                         .key(`hit-${i}`)
@@ -281,14 +274,13 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                         .on('pointerenter', Message.Hovered({ index: i })),
                     ),
                   ),
-                activeRow === undefined
-                  ? null
-                  : h.div
-                      .class(css(web.tooltipBox))
-                      .children(
-                        h.div.children(v.monthOfDate(activeRow.date)),
-                        h.div.children(fill(words.net, { amount: fmtSignedMoney(activeRow.net) })),
-                      ),
+                activeRow !== undefined &&
+                  h.div
+                    .class(css(web.tooltipBox))
+                    .children(
+                      h.div.children(v.monthOfDate(activeRow.date)),
+                      h.div.children(fill(words.net, { amount: fmtSignedMoney(activeRow.net) })),
+                    ),
               ),
             h.div
               .class(css(web.xLabels))

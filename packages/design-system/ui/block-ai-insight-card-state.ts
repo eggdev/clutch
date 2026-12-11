@@ -137,7 +137,7 @@ export const insightState = {
   update: ($: Update, message: typeof Message.Type) => state.update($, message),
 };
 
-const STATUS: Record<string, string> = {
+const STATUS: globalThis.Record<string, string> = {
   streaming: 'Explaining why booked visits moved',
   done: 'Explanation ready',
   stopped: 'Stopped',

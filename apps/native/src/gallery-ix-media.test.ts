@@ -48,7 +48,7 @@ const withProp = (name: string, key: string, value: unknown) =>
 
 const labelled = (label: string) => withProp(label, 'accessibilityLabel', label);
 
-const isBusy = (props: Record<string, unknown> | undefined) => {
+const isBusy = (props: globalThis.Record<string, unknown> | undefined) => {
   const state = props?.['accessibilityState'];
   return typeof state === 'object' && state !== null && 'busy' in state && state.busy === true;
 };

@@ -46,7 +46,7 @@ export async function runAgent(options: {
   agent: Agent;
   prompt: string;
   root: string;
-  env: Record<string, string | undefined>;
+  env: globalThis.Record<string, string | undefined>;
   captureOutput?: boolean;
 }) {
   const { agent, prompt, root, env } = options;

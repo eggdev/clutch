@@ -175,7 +175,9 @@ export const FILES: ReadonlyArray<FileChange> = [
 ];
 
 /** The dot of the status line is a data color, and its label is what the run is doing. */
-export const STATUS: Readonly<Record<Phase, { readonly label: string; readonly dot: string }>> = {
+export const STATUS: Readonly<
+  globalThis.Record<Phase, { readonly label: string; readonly dot: string }>
+> = {
   running: { label: 'Working', dot: '#50a2ff' },
   waiting: { label: 'Waiting for you', dot: '#ffd230' },
   writing: { label: 'Writing', dot: '#50a2ff' },

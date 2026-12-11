@@ -84,31 +84,30 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                   .prop('accessibilityViewIsModal', true)
                   .style({ ...s.sheet.view, ...s.rangeBody.view })
                   .children(
-                    presets.length === 0
-                      ? null
-                      : h.view
-                          .prop('accessibilityLabel', labels.presets)
-                          .style(s.presets.view)
-                          .children(
-                            presets.map((preset) => {
-                              const on = isPresetRange(range, preset.range);
-                              return Pressable(h, {
-                                onPress: Message.Preset({ range: preset.range }),
-                                props: { hitSlop: 6 },
-                              })
-                                .key(preset.label)
-                                .prop('accessible', true)
-                                .prop('accessibilityRole', 'button')
-                                .prop('accessibilityLabel', preset.label)
-                                .prop('accessibilityState', { selected: on })
-                                .style({ ...s.preset.view, ...(on ? s.presetOn.view : {}) })
-                                .children(
-                                  h.text
-                                    .style({ ...s.preset.text, ...(on ? s.presetOn.text : {}) })
-                                    .children(preset.label),
-                                );
-                            }),
-                          ),
+                    presets.length !== 0 &&
+                      h.view
+                        .prop('accessibilityLabel', labels.presets)
+                        .style(s.presets.view)
+                        .children(
+                          presets.map((preset) => {
+                            const on = isPresetRange(range, preset.range);
+                            return Pressable(h, {
+                              onPress: Message.Preset({ range: preset.range }),
+                              props: { hitSlop: 6 },
+                            })
+                              .key(preset.label)
+                              .prop('accessible', true)
+                              .prop('accessibilityRole', 'button')
+                              .prop('accessibilityLabel', preset.label)
+                              .prop('accessibilityState', { selected: on })
+                              .style({ ...s.preset.view, ...(on ? s.presetOn.view : {}) })
+                              .children(
+                                h.text
+                                  .style({ ...s.preset.text, ...(on ? s.presetOn.text : {}) })
+                                  .children(preset.label),
+                              );
+                          }),
+                        ),
                     Calendar(h, {
                       key: 'calendar',
                       mode: 'range',
@@ -122,16 +121,15 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                       onMonthChange: (month) => Message.Paged({ month }),
                       onSelect: (selected) => Message.Picked({ range: asPickedRange(selected) }),
                     }),
-                    range?.from === undefined
-                      ? null
-                      : h.view.style(s.rangeFooter.view).children(
-                          Button(h, {
-                            label: labels.clear,
-                            variant: 'ghost',
-                            size: 'sm',
-                            onPress: Message.Picked({ range: undefined }),
-                          }),
-                        ),
+                    range?.from !== undefined &&
+                      h.view.style(s.rangeFooter.view).children(
+                        Button(h, {
+                          label: labels.clear,
+                          variant: 'ghost',
+                          size: 'sm',
+                          onPress: Message.Picked({ range: undefined }),
+                        }),
+                      ),
                   ),
               ),
           ),

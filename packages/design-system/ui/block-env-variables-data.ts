@@ -212,9 +212,9 @@ export const envDiffers = (v: EnvVariable): boolean =>
 
 export const envFingerprintAll = (
   vars: ReadonlyArray<EnvVariable>,
-  existing: Readonly<Record<string, string>>,
-): Record<string, string> => {
-  const next: Record<string, string> = { ...existing };
+  existing: Readonly<globalThis.Record<string, string>>,
+): globalThis.Record<string, string> => {
+  const next: globalThis.Record<string, string> = { ...existing };
   for (const v of vars) {
     for (const e of ENVS) {
       const val = v.values[e.id];

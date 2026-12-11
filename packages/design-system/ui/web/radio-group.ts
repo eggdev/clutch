@@ -106,15 +106,14 @@ export function RadioGroup<M, R = never>(
                       stylex.props(choice.cardTitle, disabled && choice.disabledText).className,
                     )
                     .children(opt.label ?? ''),
-                  opt.description === undefined
-                    ? null
-                    : h.span
-                        .id(descriptionId)
-                        .class(
-                          stylex.props(choice.cardDescription, disabled && choice.disabledText)
-                            .className,
-                        )
-                        .children(opt.description),
+                  opt.description !== undefined &&
+                    h.span
+                      .id(descriptionId)
+                      .class(
+                        stylex.props(choice.cardDescription, disabled && choice.disabledText)
+                          .className,
+                      )
+                      .children(opt.description),
                 ),
               );
           }

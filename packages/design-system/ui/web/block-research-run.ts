@@ -269,85 +269,78 @@ const Control = Html.component(blockResearchRunSpec).make({
                 model.stepsOpen ? 'Hide steps' : 'Show steps',
                 Icon(h, { icon: model.stepsOpen ? ChevronUp : ChevronDown, size: 14 }),
               ),
-            running
-              ? Button(h, {
-                  variant: 'outline',
-                  size: 'sm',
-                  onPress: Message.Stopped(),
-                })
-                  .key('stop')
-                  .attr('type', 'button')
-                  .attr('aria-label', 'Stop')
-                  .children(Icon(h, { icon: Square, size: 12 }), 'Stop')
-              : null,
+            running &&
+              Button(h, {
+                variant: 'outline',
+                size: 'sm',
+                onPress: Message.Stopped(),
+              })
+                .key('stop')
+                .attr('type', 'button')
+                .attr('aria-label', 'Stop')
+                .children(Icon(h, { icon: Square, size: 12 }), 'Stop'),
           ),
         ),
-        model.stepsOpen ? stepsPanel : null,
+        model.stepsOpen && stepsPanel,
         h.div.class(css(web.answerSection)).children(
-          pieces.length > 0
-            ? h.p.key('answer').class(css(web.answerText)).children(answerNodes)
-            : null,
-          stopped
-            ? h.div
-                .key('again')
-                .class(css(web.actionsRow))
-                .children(
-                  Button(h, {
-                    variant: 'outline',
-                    size: 'sm',
-                    onPress: Message.Restarted(),
-                  })
-                    .attr('type', 'button')
-                    .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Start again'),
-                )
-            : null,
-          done
-            ? h.div
-                .key('actions')
-                .class(css(web.actionsRow))
-                .children(
-                  CopyButton(h, {
-                    key: 'copy-answer',
-                    value: plainAnswer(run),
-                    label: 'Copy the answer',
-                  }),
-                  Button(h, {
-                    variant: 'outline',
-                    size: 'sm',
-                    onPress: Message.Restarted(),
-                  })
-                    .attr('type', 'button')
-                    .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Research again'),
-                )
-            : null,
-          done
-            ? h.div
-                .key('sources')
-                .class(css(web.sourcesSection))
-                .children(
-                  h.p.class(css(web.sourcesHeading)).children('Sources'),
-                  h.ul.class(css(web.sourcesGrid)).children(citedSources(run).map(sourceRow)),
-                )
-            : null,
-          done
-            ? h.div
-                .key('chips')
-                .class(css(web.chipsRow))
-                .children(
-                  FOLLOW_UPS.map((f, i) => ({ f, i }))
-                    .filter(({ i }) => i !== model.which)
-                    .map(({ f, i }) =>
-                      Button(h, {
-                        variant: 'secondary',
-                        size: 'sm',
-                        onPress: Message.Asked({ index: i }),
-                      })
-                        .key(`chip-${i}`)
-                        .attr('type', 'button')
-                        .children(f.question),
-                    ),
-                )
-            : null,
+          pieces.length > 0 && h.p.key('answer').class(css(web.answerText)).children(answerNodes),
+          stopped &&
+            h.div
+              .key('again')
+              .class(css(web.actionsRow))
+              .children(
+                Button(h, {
+                  variant: 'outline',
+                  size: 'sm',
+                  onPress: Message.Restarted(),
+                })
+                  .attr('type', 'button')
+                  .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Start again'),
+              ),
+          done &&
+            h.div
+              .key('actions')
+              .class(css(web.actionsRow))
+              .children(
+                CopyButton(h, {
+                  key: 'copy-answer',
+                  value: plainAnswer(run),
+                  label: 'Copy the answer',
+                }),
+                Button(h, {
+                  variant: 'outline',
+                  size: 'sm',
+                  onPress: Message.Restarted(),
+                })
+                  .attr('type', 'button')
+                  .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Research again'),
+              ),
+          done &&
+            h.div
+              .key('sources')
+              .class(css(web.sourcesSection))
+              .children(
+                h.p.class(css(web.sourcesHeading)).children('Sources'),
+                h.ul.class(css(web.sourcesGrid)).children(citedSources(run).map(sourceRow)),
+              ),
+          done &&
+            h.div
+              .key('chips')
+              .class(css(web.chipsRow))
+              .children(
+                FOLLOW_UPS.map((f, i) => ({ f, i }))
+                  .filter(({ i }) => i !== model.which)
+                  .map(({ f, i }) =>
+                    Button(h, {
+                      variant: 'secondary',
+                      size: 'sm',
+                      onPress: Message.Asked({ index: i }),
+                    })
+                      .key(`chip-${i}`)
+                      .attr('type', 'button')
+                      .children(f.question),
+                  ),
+              ),
         ),
         h.div.class(css(web.boxRow)).children(
           Input(h, { className: css(web.boxInput) })

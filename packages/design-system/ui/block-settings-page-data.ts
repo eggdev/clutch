@@ -1,7 +1,7 @@
 import { hueColors } from '@repo/design-system/ui/block-colors';
 import { Bell, CreditCard, ShieldCheck, User } from 'lucide';
 
-export type SettingsValues = Readonly<Record<string, string>>;
+export type SettingsValues = Readonly<globalThis.Record<string, string>>;
 
 export const INITIAL_SETTINGS: SettingsValues = {
   name: 'Amara Osei',

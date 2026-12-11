@@ -45,7 +45,7 @@ export async function loadScorer(root: string, name: string): Promise<Scorer> {
     passingScore: number;
     samplingRate: number;
   };
-  const list = (tree.models?.data['models'] ?? []) as Record<string, unknown>[];
+  const list = (tree.models?.data['models'] ?? []) as globalThis.Record<string, unknown>[];
   const model = list.find((item) => item['id'] === judge);
   if (!model) {
     throw new Error(

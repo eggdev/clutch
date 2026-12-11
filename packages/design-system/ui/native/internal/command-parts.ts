@@ -14,6 +14,7 @@ import { Icon } from '@repo/design-system/ui/native/icon';
 import { command } from '@repo/design-system/ui/native/styles/command';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import type { Component, View } from 'effect/ui';
 import { Search } from 'lucide';
 
@@ -95,51 +96,47 @@ export function commandPart<M>(
           ...(afterShown && s.groupAfter.view),
         })
         .children(
-          titled
-            ? h.text
-                .prop('accessibilityRole', 'header')
-                .style({ ...s.heading.view, ...s.heading.text })
-                .children(node.heading)
-            : null,
+          titled &&
+            h.text
+              .prop('accessibilityRole', 'header')
+              .style({ ...s.heading.view, ...s.heading.text })
+              .children(node.heading),
           ...inner,
         );
     };
-    const renderNode = (node: NativeNode<M>): Native.NoTextInput<M> | null => {
-      switch (node.kind) {
-        case 'item': {
-          const active = node.value === selected;
+    const renderNode = (node: NativeNode<M>): Native.NoTextInput<M> | null =>
+      Match.value(node).pipe(
+        Match.discriminator('kind')('item', (item) => {
+          const active = item.value === selected;
           return parts
             .item(
               h.view
-                .key(node.id)
+                .key(item.id)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'menuitem')
-                .prop('accessibilityState', { selected: active, disabled: node.disabled })
+                .prop('accessibilityState', { selected: active, disabled: item.disabled })
                 .style({
                   ...s.item.view,
                   ...(dialog && s.itemDialog.view),
                   ...(active && s.selected.view),
-                  ...(node.disabled && s.disabled.view),
+                  ...(item.disabled && s.disabled.view),
                 }),
-              node.value,
-              node.disabled,
+              item.value,
+              item.disabled,
             )
-            .children(...node.children);
-        }
-        case 'separator': {
-          return h.view.key(node.id).style(s.separator.view);
-        }
-        case 'empty': {
-          return h.text
-            .key(node.id)
+            .children(...item.children);
+        }),
+        Match.discriminator('kind')('separator', (separator) =>
+          h.view.key(separator.id).style(s.separator.view),
+        ),
+        Match.discriminator('kind')('empty', (empty) =>
+          h.text
+            .key(empty.id)
             .style({ ...s.empty.view, ...s.empty.text })
-            .children(...node.children);
-        }
-        default: {
-          return null;
-        }
-      }
-    };
+            .children(...empty.children),
+        ),
+        Match.orElse(() => null),
+      );
     const renderNodes = (nodes: ReadonlyArray<NativeNode<M>>): Native.NoTextInput<M>[] => {
       if (layout === undefined) {
         return [];

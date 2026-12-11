@@ -146,7 +146,7 @@ export const groups = (
           ),
         h.view.style(s.rows.view).children(
           rows.map((n) => noteRow(h, model, n)),
-          writing ? writingRow(h, model, c.tone) : null,
+          writing && writingRow(h, model, c.tone),
         ),
       );
   });

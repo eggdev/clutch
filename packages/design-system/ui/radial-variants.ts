@@ -5,7 +5,7 @@ type RadialRow = {
   readonly key: string;
   readonly label: string;
   readonly color: string;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 type RadialSeries = {
   readonly key: string;
@@ -84,7 +84,7 @@ const base: Omit<RadialVariant, 'title' | 'rows' | 'series'> = {
 };
 const named = { heading: false, names: 'row' } as const;
 
-export const variants: Record<RadialChartName, RadialVariant> = {
+export const variants: globalThis.Record<RadialChartName, RadialVariant> = {
   'chart-radial': {
     ...base,
     title: 'Radial Chart',

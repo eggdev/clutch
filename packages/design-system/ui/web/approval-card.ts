@@ -126,16 +126,15 @@ const Control = Html.component(approvalCardSpec).make({
             .on('click', ApprovalMessage.Stepped({ delta: 1 }))
             .children('\u203A'),
         ),
-        sent
-          ? null
-          : h.button
-              .key('send')
-              .attr('type', 'button')
-              .attr('aria-label', last ? 'Send answers' : 'Next question')
-              .disabled(!answered)
-              .class(css(s.send, !answered && s.sendOff))
-              .on('click', ApprovalMessage.SendPressed())
-              .children('\u2191'),
+        !sent &&
+          h.button
+            .key('send')
+            .attr('type', 'button')
+            .attr('aria-label', last ? 'Send answers' : 'Next question')
+            .disabled(!answered)
+            .class(css(s.send, !answered && s.sendOff))
+            .on('click', ApprovalMessage.SendPressed())
+            .children('\u2191'),
       ),
     );
   },

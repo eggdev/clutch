@@ -47,7 +47,7 @@ export function hexShapes(
   const raw = regions.map((r) => {
     const cx = r.col * HEX_W;
     const cy = -((3 - r.row) * ROW_STEP + HEX_R);
-    return Array.from({ length: 6 }, (_, k) => {
+    return globalThis.Array.from({ length: 6 }, (_, k) => {
       const angle = (Math.PI / 180) * (60 * k - 30);
       return [cx + HEX_R * Math.cos(angle), cy - HEX_R * Math.sin(angle)] as const;
     });

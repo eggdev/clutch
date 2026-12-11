@@ -83,7 +83,7 @@ const count = (m: M) => flat(m.paras).length;
 const span = (m: M) =>
   m.head < 0
     ? []
-    : Array.from(
+    : globalThis.Array.from(
         { length: Math.abs(m.head - m.anchor) + 1 },
         (_, i) => Math.min(m.head, m.anchor) + i,
       );

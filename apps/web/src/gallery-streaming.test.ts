@@ -38,7 +38,7 @@ const run = <A, E>(
       }).pipe(Effect.provide(Layer.mergeAll(TestHost.layer()))),
     ),
   );
-type Play = HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>;
+type Play = HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>;
 const attr = (name: string, value: string) =>
   Locator.make(`${name}=${value}`, (root) =>
     Locator.elements(root).filter((node) => node.attrs?.[name] === value),

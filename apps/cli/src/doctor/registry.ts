@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { Array } from 'effect';
 import { parse } from 'yaml';
 
 const registryFile = 'docs/contributing/capabilities/registry.yaml';
@@ -49,16 +50,16 @@ export type CapabilityEntry = {
 /** A problem in the registry. `id` names the entry, `field` the YAML path inside it. */
 export type RegistryError = { id: string; field: string; message: string };
 
-type Data = Record<string, unknown>;
+type Data = globalThis.Record<string, unknown>;
 
 function isObject(value: unknown): value is Data {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 }
 
 const text = (value: unknown) => typeof value === 'string' && value.length > 0;
 
 /** The problem with the body of one rule kind, or nothing when it is fine. */
-const kindChecks: Record<string, (value: unknown) => string | undefined> = {
+const kindChecks: globalThis.Record<string, (value: unknown) => string | undefined> = {
   file: (value) => (text(value) ? undefined : 'Expected a glob.'),
   grep: (value) =>
     isObject(value) && text(value['files']) && text(value['pattern'])
@@ -68,7 +69,7 @@ const kindChecks: Record<string, (value: unknown) => string | undefined> = {
   target: (value) => (text(value) ? undefined : 'Expected a target name.'),
   workflow: (value) =>
     isObject(value) &&
-    Object.keys(value).length > 0 &&
+    Array.isReadonlyArrayNonEmpty(Object.keys(value)) &&
     Object.keys(value).every((key) => workflowFields.includes(key))
       ? undefined
       : `Expected one or more of ${workflowFields.join(', ')}.`,
@@ -78,7 +79,7 @@ const kindChecks: Record<string, (value: unknown) => string | undefined> = {
     text(value['path']) &&
     Object.keys(value).every((key) => ['file', 'path', 'in'].includes(key)) &&
     (value['in'] === undefined ||
-      (Array.isArray(value['in']) &&
+      (globalThis.Array.isArray(value['in']) &&
         value['in'].length > 0 &&
         value['in'].every((item) => ['string', 'number', 'boolean'].includes(typeof item))))
       ? undefined
@@ -109,7 +110,7 @@ function checkRule(rule: unknown, at: string, fail: (field: string, message: str
   }
   const body = rule[kind];
   if (kind === 'any' || kind === 'all') {
-    if (!Array.isArray(body) || body.length === 0) {
+    if (!globalThis.Array.isArray(body) || body.length === 0) {
       fail(`${at}.${kind}`, 'Expected a list of rules.');
       return;
     }
@@ -130,7 +131,7 @@ function checkRule(rule: unknown, at: string, fail: (field: string, message: str
 }
 
 function checkRules(value: unknown, field: string, fail: (field: string, message: string) => void) {
-  if (!Array.isArray(value) || value.length === 0) {
+  if (!globalThis.Array.isArray(value) || value.length === 0) {
     fail(field, 'Expected a list of rules.');
     return;
   }
@@ -140,7 +141,7 @@ function checkRules(value: unknown, field: string, fail: (field: string, message
 }
 
 /** Field checks for one entry. Each returns a problem, or nothing when the value is fine. */
-const fieldChecks: Record<string, (value: unknown) => string | undefined> = {
+const fieldChecks: globalThis.Record<string, (value: unknown) => string | undefined> = {
   name: (value) => (text(value) ? undefined : 'Expected a name.'),
   category: (value) =>
     categories.includes(String(value)) ? undefined : `Expected one of ${categories.join(', ')}.`,
@@ -176,7 +177,7 @@ function checkEntry(entry: Data, index: number, errors: RegistryError[]) {
 /** Checks parsed registry data. Returns the entries only when there is no error. */
 export function validateRegistry(data: unknown) {
   const errors: RegistryError[] = [];
-  if (!isObject(data) || data['version'] !== 1 || !Array.isArray(data['capabilities'])) {
+  if (!isObject(data) || data['version'] !== 1 || !globalThis.Array.isArray(data['capabilities'])) {
     errors.push({ id: '', field: '', message: 'Expected version: 1 and a capabilities list.' });
     return { errors };
   }

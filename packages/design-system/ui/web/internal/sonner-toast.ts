@@ -15,6 +15,7 @@ import { sonner } from '@repo/design-system/ui/styles/sonner';
 import { sonnerWeb } from '@repo/design-system/ui/web/internal/sonner-motion.stylex';
 import { sonnerToastMount } from '@repo/design-system/ui/web/internal/sonner-mounts';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
@@ -61,23 +62,13 @@ function actionEvent(): SonnerActionEvent {
 
 /** The colors `richColors` gives a type of toast. */
 function richStyle(type: SonnerType | undefined) {
-  switch (type) {
-    case 'success': {
-      return sonner.success;
-    }
-    case 'info': {
-      return sonner.info;
-    }
-    case 'warning': {
-      return sonner.warning;
-    }
-    case 'error': {
-      return sonner.error;
-    }
-    default: {
-      return null;
-    }
-  }
+  return Match.value(type).pipe(
+    Match.when('success', () => sonner.success),
+    Match.when('info', () => sonner.info),
+    Match.when('warning', () => sonner.warning),
+    Match.when('error', () => sonner.error),
+    Match.orElse(() => null),
+  );
 }
 
 /** The icon the Toaster sets for a type of toast: a node, `null` for none, or unset. */
@@ -93,7 +84,7 @@ function typeIconOf(icons: SonnerIcons<never>, type: SonnerType | undefined) {
 }
 
 const shift = ({ px, pct }: SonnerShift) => (pct === 0 ? `${px}px` : `calc(${px}px + ${pct}%)`);
-const BARS = Array.from({ length: 12 }, (_, bar) => bar);
+const BARS = globalThis.Array.from({ length: 12 }, (_, bar) => bar);
 
 function spinner(h: SonnerHost, visible: boolean, icon: SonnerStored | undefined): Content {
   if (icon !== undefined) {
@@ -237,7 +228,7 @@ function iconBlock({ h, scene, entry, child }: Part) {
     .key('icon')
     .attr('data-icon', '')
     .class(stylex.props(sonner.icon).className, child)
-    .children(lead, loading ? null : (named ?? typeMark(h, toast.type, Boolean(toast.promise))));
+    .children(lead, !loading && (named ?? typeMark(h, toast.type, Boolean(toast.promise))));
 }
 
 function contentBlock({ h, scene, entry, child }: Part) {
@@ -253,17 +244,16 @@ function contentBlock({ h, scene, entry, child }: Part) {
         .attr('data-title', '')
         .class(stylex.props(sonner.title).className)
         .children(drawn(h, toast.jsx ?? toast.title)),
-      toast.description
-        ? h.div
-            .key('description')
-            .attr('data-description', '')
-            .class(
-              stylex.props(sonner.description).className,
-              toastOptions?.descriptionClassName,
-              toast.descriptionClassName,
-            )
-            .children(drawn(h, toast.description))
-        : null,
+      toast.description &&
+        h.div
+          .key('description')
+          .attr('data-description', '')
+          .class(
+            stylex.props(sonner.description).className,
+            toastOptions?.descriptionClassName,
+            toast.descriptionClassName,
+          )
+          .children(drawn(h, toast.description)),
     );
 }
 

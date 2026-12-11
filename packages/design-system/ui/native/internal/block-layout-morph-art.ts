@@ -6,6 +6,7 @@ import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 
 const rectPath = (x: number, y: number, w: number, h: number) =>
   `M ${x},${y} h ${w} v ${h} h ${-w} Z`;
@@ -22,93 +23,82 @@ export function morphNativePicture(
   const bg = nativeColor(withAlpha(hueColors[room.hue].fill, 0.22));
   const mid = nativeColor(withAlpha(hueColors[room.hue].fill, 0.55));
 
-  const shapesForArt = () => {
-    switch (room.art) {
-      case 'bed': {
-        return [
-          chartPath
-            .key('a')
-            .prop('d', rectPath(14, 48, 56, 10))
-            .prop('fill', fill),
-          chartPath
-            .key('b')
-            .prop('d', rectPath(14, 42, 16, 8))
-            .prop('fill', mid),
-          chartPath
-            .key('c')
-            .prop('d', 'M20 58v12M64 58v12')
-            .prop('fill', 'none')
-            .prop('stroke', fill)
-            .prop('strokeWidth', 2.5),
-        ];
-      }
-      case 'studio': {
-        return [
-          chartPath
-            .key('a')
-            .prop('d', rectPath(10, 66, 32, 7))
-            .prop('fill', fill),
-          chartPath
-            .key('b')
-            .prop('d', rectPath(48, 66, 32, 7))
-            .prop('fill', mid),
-          chartPath
-            .key('c')
-            .prop('d', circlePath(98, 62, 10))
-            .prop('fill', fill),
-          chartPath
-            .key('d')
-            .prop('d', rectPath(10, 14, 4, 46))
-            .prop('fill', mid),
-        ];
-      }
-      case 'pair': {
-        return [
-          chartPath
-            .key('a')
-            .prop('d', rectPath(16, 40, 18, 22))
-            .prop('fill', fill),
-          chartPath
-            .key('b')
-            .prop('d', rectPath(52, 40, 18, 22))
-            .prop('fill', fill),
-          chartPath
-            .key('c')
-            .prop('d', rectPath(36, 56, 14, 4))
-            .prop('fill', mid),
-          chartPath
-            .key('d')
-            .prop('d', 'M38 60v10M48 60v10')
-            .prop('fill', 'none')
-            .prop('stroke', fill)
-            .prop('strokeWidth', 1.5),
-        ];
-      }
-      default: {
-        return [
-          chartPath
-            .key('a')
-            .prop('d', rectPath(10, 50, 62, 9))
-            .prop('fill', fill),
-          chartPath
-            .key('b')
-            .prop('d', 'M16 59v11M66 59v11')
-            .prop('fill', 'none')
-            .prop('stroke', fill)
-            .prop('strokeWidth', 2.5),
-          chartPath
-            .key('c')
-            .prop('d', rectPath(88, 56, 12, 14))
-            .prop('fill', mid),
-          chartPath
-            .key('d')
-            .prop('d', circlePath(94, 48, 9))
-            .prop('fill', fill),
-        ];
-      }
-    }
-  };
-  const shapes = shapesForArt();
+  const shapes = Match.value(room.art).pipe(
+    Match.when('bed', () => [
+      chartPath
+        .key('a')
+        .prop('d', rectPath(14, 48, 56, 10))
+        .prop('fill', fill),
+      chartPath
+        .key('b')
+        .prop('d', rectPath(14, 42, 16, 8))
+        .prop('fill', mid),
+      chartPath
+        .key('c')
+        .prop('d', 'M20 58v12M64 58v12')
+        .prop('fill', 'none')
+        .prop('stroke', fill)
+        .prop('strokeWidth', 2.5),
+    ]),
+    Match.when('studio', () => [
+      chartPath
+        .key('a')
+        .prop('d', rectPath(10, 66, 32, 7))
+        .prop('fill', fill),
+      chartPath
+        .key('b')
+        .prop('d', rectPath(48, 66, 32, 7))
+        .prop('fill', mid),
+      chartPath
+        .key('c')
+        .prop('d', circlePath(98, 62, 10))
+        .prop('fill', fill),
+      chartPath
+        .key('d')
+        .prop('d', rectPath(10, 14, 4, 46))
+        .prop('fill', mid),
+    ]),
+    Match.when('pair', () => [
+      chartPath
+        .key('a')
+        .prop('d', rectPath(16, 40, 18, 22))
+        .prop('fill', fill),
+      chartPath
+        .key('b')
+        .prop('d', rectPath(52, 40, 18, 22))
+        .prop('fill', fill),
+      chartPath
+        .key('c')
+        .prop('d', rectPath(36, 56, 14, 4))
+        .prop('fill', mid),
+      chartPath
+        .key('d')
+        .prop('d', 'M38 60v10M48 60v10')
+        .prop('fill', 'none')
+        .prop('stroke', fill)
+        .prop('strokeWidth', 1.5),
+    ]),
+    Match.orElse(() => [
+      chartPath
+        .key('a')
+        .prop('d', rectPath(10, 50, 62, 9))
+        .prop('fill', fill),
+      chartPath
+        .key('b')
+        .prop('d', 'M16 59v11M66 59v11')
+        .prop('fill', 'none')
+        .prop('stroke', fill)
+        .prop('strokeWidth', 2.5),
+      chartPath
+        .key('c')
+        .prop('d', rectPath(88, 56, 12, 14))
+        .prop('fill', mid),
+      chartPath
+        .key('d')
+        .prop('d', circlePath(94, 48, 9))
+        .prop('fill', fill),
+    ]),
+  );
 
   return chartSurface
     .style({ width: '100%', height: '100%' })
@@ -170,7 +160,7 @@ export function morphNativeCardFace<M>(
             overflow: 'hidden',
             backgroundColor: tileBg,
           })
-          .children(room.art === 'price' ? null : morphNativePicture(room, theme, 56, 44)),
+          .children(room.art !== 'price' && morphNativePicture(room, theme, 56, 44)),
         h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
           h.text
             .prop('numberOfLines', 1)

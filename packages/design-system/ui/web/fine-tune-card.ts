@@ -24,13 +24,13 @@ import { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const layoutLabels: Record<FineTuneLayout, string> = {
+const layoutLabels: globalThis.Record<FineTuneLayout, string> = {
   row: 'Row',
   col: 'Col',
   grid: 'Grid',
 };
 
-const scrubDirections: Readonly<Record<string, number>> = {
+const scrubDirections: Readonly<globalThis.Record<string, number>> = {
   ArrowUp: 1,
   ArrowRight: 1,
   ArrowDown: -1,
@@ -81,7 +81,7 @@ const Control = Html.component(fineTuneCardSpec).make({
             .value(String(value))
             .class(css(s.fieldInput))
             .on('input', ({ value: raw }) => FineTuneMessage.Typed({ field: name, raw })),
-          spec.suffix === '' ? null : h.span.class(css(s.suffix)).children(spec.suffix),
+          spec.suffix !== '' && h.span.class(css(s.suffix)).children(spec.suffix),
         );
     };
     return h.div.class(css(s.root), className).children(
@@ -134,23 +134,22 @@ const Control = Html.component(fineTuneCardSpec).make({
             h.span.attr('aria-hidden', 'true').children(menuOpen ? '\u25B4' : '\u25BE'),
           ),
       ),
-      menuOpen
-        ? h.div
-            .key('menu')
-            .attr('role', 'group')
-            .attr('aria-label', 'Type options')
-            .class(css(s.menu))
-            .children(
-              typeOptions.map((item) =>
-                h.button
-                  .key(item)
-                  .attr('type', 'button')
-                  .class(css(s.menuItem, item === typeValue && s.menuItemActive))
-                  .on('click', FineTuneMessage.TypePicked({ item }))
-                  .children(item),
-              ),
-            )
-        : null,
+      menuOpen &&
+        h.div
+          .key('menu')
+          .attr('role', 'group')
+          .attr('aria-label', 'Type options')
+          .class(css(s.menu))
+          .children(
+            typeOptions.map((item) =>
+              h.button
+                .key(item)
+                .attr('type', 'button')
+                .class(css(s.menuItem, item === typeValue && s.menuItemActive))
+                .on('click', FineTuneMessage.TypePicked({ item }))
+                .children(item),
+            ),
+          ),
       h.div.class(css(s.footer)).children(
         h.button
           .attr('type', 'button')

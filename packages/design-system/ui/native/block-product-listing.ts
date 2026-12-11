@@ -98,7 +98,7 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
                 ),
             ),
           ),
-        model.panel ? nativeFilterPanel(h, theme, model, dirty) : undefined,
+        model.panel && nativeFilterPanel(h, theme, model, dirty),
         shown.length === 0
           ? h.view
               .style({

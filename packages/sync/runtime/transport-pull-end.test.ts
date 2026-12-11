@@ -8,7 +8,7 @@ import { SyncRpcs } from '@repo/sync/types/protocol';
 import type { SyncActor, SyncMessage } from '@repo/sync/types/protocol';
 import { ServerBehind } from '@repo/sync/types/server-behind';
 import { SessionEnded, sessionEndedCode } from '@repo/sync/types/session-ended';
-import { Effect, Schedule, Stream } from 'effect';
+import { Effect, Match, Schedule, Stream } from 'effect';
 import { RpcClient, RpcServer } from 'effect/rpc';
 import type { RpcGroup } from 'effect/rpc';
 import { RpcClientError } from 'effect/rpc/RpcClientError';
@@ -91,26 +91,24 @@ test('the engine tells the pool at the end of each pull, however the pull ended'
     Pull: () => {
       pulls += 1;
       events.push(`pull ${pulls}`);
-      switch (pulls) {
-        case 1: {
+      return Match.value(pulls).pipe(
+        Match.when(1, () => {
           // The socket drops before the client acknowledges the first message.
           socket.dropping = true;
           return Stream.concat(Stream.make(named(ada)), Stream.never);
-        }
-        case 2: {
-          return Stream.concat(Stream.make(named(ada)), Stream.fail(new ServerBehind({ head: 0 })));
-        }
-        case 3: {
-          return Stream.concat(Stream.make(named(ada)), Stream.die('A defect of the server.'));
-        }
-        case 4: {
+        }),
+        Match.when(2, () =>
+          Stream.concat(Stream.make(named(ada)), Stream.fail(new ServerBehind({ head: 0 }))),
+        ),
+        Match.when(3, () =>
+          Stream.concat(Stream.make(named(ada)), Stream.die('A defect of the server.')),
+        ),
+        Match.when(4, () =>
           // Another actor: the pool drops its copy, and the engine pulls again from 0.
-          return Stream.make(named(bea));
-        }
-        default: {
-          return Stream.fail(new SessionEnded({ code: sessionEndedCode }));
-        }
-      }
+          Stream.make(named(bea)),
+        ),
+        Match.orElse(() => Stream.fail(new SessionEnded({ code: sessionEndedCode }))),
+      );
     },
   });
   await Effect.runPromise(

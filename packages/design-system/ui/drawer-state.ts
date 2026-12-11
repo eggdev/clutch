@@ -138,48 +138,32 @@ export const drawerBehavior = {
   })),
   update: ($: Update, m: typeof DrawerMessage.Type) => {
     const p = $.props;
-    switch (m._tag) {
-      case 'Shown': {
-        return $.model;
-      }
-      case 'Open': {
-        return setOpen($, m.open);
-      }
-      case 'Move': {
-        return $.evolve({ delta: m.delta });
-      }
-      case 'Viewport': {
-        return $.evolve({ width: m.width, height: m.height });
-      }
-      case 'Panel': {
-        return $.evolve({ extent: m.extent });
-      }
-      case 'Measure': {
-        return $.evolve({ width: m.width, height: m.height, extent: m.extent });
-      }
-      case 'Cancel': {
-        return $.evolve({ delta: null });
-      }
-      case 'Cycle': {
-        return settle(
+    return DrawerMessage.match(m, {
+      Shown: () => $.model,
+      Open: ({ open }) => setOpen($, open),
+      Move: ({ delta }) => $.evolve({ delta }),
+      Viewport: ({ width, height }) => $.evolve({ width, height }),
+      Panel: ({ extent }) => $.evolve({ extent }),
+      Measure: ({ width, height, extent }) => $.evolve({ width, height, extent }),
+      Cancel: () => $.evolve({ delta: null }),
+      Cycle: () =>
+        settle(
           $,
           nextDrawerHandleSnap(
             drawerPresentation(p, $.model).index,
             p.snapPoints.length,
             p.dismissible,
           ),
-        );
-      }
-      case 'Previous': {
-        return settle($, {
+        ),
+      Previous: () =>
+        settle($, {
           kind: 'snap',
           index: Math.max(0, drawerPresentation(p, $.model).index - 1),
-        });
-      }
-      case 'Release': {
+        }),
+      Release: ({ delta, velocity: rawVelocity }) => {
         const scene = drawerPresentation(p, $.model);
-        const draggedDistance = drawerDraggedDistance(p.direction, m.delta);
-        const velocity = Math.abs(m.velocity);
+        const draggedDistance = drawerDraggedDistance(p.direction, delta);
+        const velocity = Math.abs(rawVelocity);
         return settle(
           $,
           p.snapPoints.length
@@ -194,7 +178,7 @@ export const drawerBehavior = {
                 dismissible: p.dismissible,
               })
             : releaseDrawerWithoutSnaps({
-                swipeOffset: m.delta,
+                swipeOffset: delta,
                 draggedDistance,
                 velocity,
                 dimension: Math.min($.model.extent, scene.dimension),
@@ -202,8 +186,8 @@ export const drawerBehavior = {
                 dismissible: p.dismissible,
               }),
         );
-      }
-    }
+      },
+    });
   },
 };
 export function drawerBindings<M, Parts, Content>(

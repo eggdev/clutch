@@ -32,6 +32,7 @@ import { Spinner } from '@repo/design-system/ui/native/spinner';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import { ArrowRight, Building2, KeyRound, ShieldCheck } from 'lucide';
 
 const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads }).make({
@@ -81,7 +82,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
           minHeight: nativeMetrics.spacing * 11,
         })
         .children(
-          busy ? Spinner(h, { size: 'sm', label }) : null,
+          busy && Spinner(h, { size: 'sm', label }),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -284,13 +285,11 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
         ? loginNativeDoneView(h, theme, 'signup', l.signupDoneTitle, l.signupDoneLede)
         : loginNativeSignupFlow(h, theme, model, l, pending('signup'), props);
 
-    const body = (layout: string) => {
-      switch (layout) {
-        case 'centred': {
-          return h.view.style({ padding: 20 }).children(passwordFlow());
-        }
-        case 'split': {
-          return h.view
+    const body = (layout: string) =>
+      Match.value(layout).pipe(
+        Match.when('centred', () => h.view.style({ padding: 20 }).children(passwordFlow())),
+        Match.when('split', () =>
+          h.view
             .style({ padding: 20, gap: 16 })
             .children(
               h.view
@@ -303,10 +302,10 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                 ),
               loginNativeCalendarArt(h, theme),
               codeFlow(l.codeTitle),
-            );
-        }
-        case 'immersive': {
-          return h.view
+            ),
+        ),
+        Match.when('immersive', () =>
+          h.view
             .style({
               position: 'relative',
               overflow: 'hidden',
@@ -325,16 +324,11 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                   padding: 20,
                 })
                 .children(codeFlow(l.codeTitle)),
-            );
-        }
-        case 'signup': {
-          return h.view.style({ padding: 20 }).children(signupFlow());
-        }
-        default: {
-          return h.view.style({ padding: 20 }).children(codeFlow(l.codeTitle));
-        }
-      }
-    };
+            ),
+        ),
+        Match.when('signup', () => h.view.style({ padding: 20 }).children(signupFlow())),
+        Match.orElse(() => h.view.style({ padding: 20 }).children(codeFlow(l.codeTitle))),
+      );
 
     return h.view.style(chrome.card.view).children(body(props.layout));
   },

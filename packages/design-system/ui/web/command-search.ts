@@ -35,13 +35,12 @@ const Control = Html.component(commandSearchSpec).make({
             .attrs({ placeholder: placeholder || undefined, 'aria-label': label })
             .class(stylex.props(styles.input).className)
             .on('input', ({ value }) => commandSearchMessage.Typed({ value })),
-          model.query
-            ? h.button
-                .attrs({ type: 'button', 'aria-label': h.props.clearLabel })
-                .class(stylex.props(styles.clear, fadeIn.clear).className)
-                .on('click', commandSearchMessage.Cleared())
-                .children(Icon(h, { icon: X, size: 11, strokeWidth: 2.2 }))
-            : null,
+          model.query &&
+            h.button
+              .attrs({ type: 'button', 'aria-label': h.props.clearLabel })
+              .class(stylex.props(styles.clear, fadeIn.clear).className)
+              .on('click', commandSearchMessage.Cleared())
+              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2.2 })),
         ),
         empty
           ? h.div

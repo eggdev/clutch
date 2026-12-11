@@ -39,7 +39,9 @@ export type StatFlowDemoSnapshot = {
   readonly ratingSparkline: ReadonlyArray<number>;
 };
 
-export const statFlowDemoDatasets: Readonly<Record<StatFlowDemoKey, StatFlowDemoSnapshot>> = {
+export const statFlowDemoDatasets: Readonly<
+  globalThis.Record<StatFlowDemoKey, StatFlowDemoSnapshot>
+> = {
   base: {
     revenue: 128_400,
     previousRevenue: 112_600,

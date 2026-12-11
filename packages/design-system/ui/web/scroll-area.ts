@@ -65,13 +65,14 @@ export function ScrollArea<M>(h: Html.H<M>, options: ScrollAreaOptions = {}) {
             options.viewportClassName,
           )
           .children(content),
-        vertical ? scrollBar(h, 'vertical', type) : undefined,
-        horizontal ? scrollBar(h, 'horizontal', type) : undefined,
-        vertical && horizontal && type !== 'scroll'
-          ? h.div
-              .attr('data-scroll-area-corner', '')
-              .class(stylex.props(scrollArea.corner).className)
-          : undefined,
+        vertical && scrollBar(h, 'vertical', type),
+        horizontal && scrollBar(h, 'horizontal', type),
+        vertical &&
+          horizontal &&
+          type !== 'scroll' &&
+          h.div
+            .attr('data-scroll-area-corner', '')
+            .class(stylex.props(scrollArea.corner).className),
       ),
   );
 }

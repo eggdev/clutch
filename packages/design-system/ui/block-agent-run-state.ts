@@ -66,33 +66,22 @@ export const runState = {
   }),
   update: ($: Update, m: typeof RunMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'Beat': {
-        return beat($);
-      }
-      case 'Toggle': {
-        return $.evolve({
-          open: model.open.includes(m.index)
-            ? model.open.filter((i) => i !== m.index)
-            : [...model.open, m.index],
-        });
-      }
-      case 'Pick': {
-        return $.evolve({ file: m.index });
-      }
-      case 'Approve': {
-        return model.phase === 'waiting' ? $.evolve({ phase: 'writing', approved: true }) : model;
-      }
-      case 'Reject': {
-        return model.phase === 'waiting' ? $.evolve({ phase: 'rejected' }) : model;
-      }
-      case 'Stop': {
-        return isLive(model.phase) || model.phase === 'waiting'
-          ? $.evolve({ phase: 'stopped' })
-          : model;
-      }
-      case 'Restart': {
-        return $.evolve({
+    return RunMessage.match(m, {
+      Beat: () => beat($),
+      Toggle: ({ index }) =>
+        $.evolve({
+          open: model.open.includes(index)
+            ? model.open.filter((i) => i !== index)
+            : [...model.open, index],
+        }),
+      Pick: ({ index }) => $.evolve({ file: index }),
+      Approve: () =>
+        model.phase === 'waiting' ? $.evolve({ phase: 'writing', approved: true }) : model,
+      Reject: () => (model.phase === 'waiting' ? $.evolve({ phase: 'rejected' }) : model),
+      Stop: () =>
+        isLive(model.phase) || model.phase === 'waiting' ? $.evolve({ phase: 'stopped' }) : model,
+      Restart: () =>
+        $.evolve({
           phase: 'running',
           t: 0,
           open: [],
@@ -100,12 +89,9 @@ export const runState = {
           run: model.run + 1,
           approved: false,
           pr: -1,
-        });
-      }
-      case 'OpenPr': {
-        return model.pr === -1 ? $.evolve({ pr: 0 }) : model;
-      }
-    }
+        }),
+      OpenPr: () => (model.pr === -1 ? $.evolve({ pr: 0 }) : model),
+    });
   },
   /** One tenth of a second at a time while the agent works or a pull request opens. Waiting for you, Stop and Escape end it. */
   subscriptions: ({

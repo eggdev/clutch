@@ -21,7 +21,7 @@ import { Switch } from '@repo/design-system/ui/web/switch';
 import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Match, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Search } from 'lucide';
@@ -149,65 +149,63 @@ const Control = Html.component(blockSettingsCommandSpec).make({
     const v = (id: string) => model.values[id] ?? '';
 
     const control = (s: SettingItem) => {
-      const c = s.control;
       const label = s.title;
-      switch (c.kind) {
-        case 'text': {
-          return Input(h, { className: css(web.controlWidth) })
-            .attr('type', 'text')
-            .attr('aria-label', label)
-            .attr('aria-describedby', `sc-${s.id}-hint`)
-            .value(v(s.id))
-            .on('input', ({ value }) => Message.SetValue({ id: s.id, value }));
-        }
-        case 'select': {
-          return Select(h, {
-            key: `sc-${s.id}`,
-            value: v(s.id),
-            onValueChange: (value) => Message.SetValue({ id: s.id, value }),
-            items: c.options.map((o) => ({ value: o, label: o })),
-            view: (sel) => [
-              sel.trigger(
-                { className: css(web.controlWidth), attrs: { 'aria-label': label } },
-                sel.value(),
-              ),
-              sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
-            ],
-          });
-        }
-        case 'segment': {
-          const rootCls = css(web.segmentRoot);
-          const itemCls = css(web.segmentItem);
-          return ToggleGroup(h, {
-            key: `sc-${s.id}`,
-            type: 'single',
-            value: v(s.id),
-            onValueChange: (value) =>
-              value === '' || Array.isArray(value)
-                ? undefined
-                : Message.SetValue({ id: s.id, value }),
-            ...(rootCls === undefined ? {} : { className: rootCls }),
-            attrs: { 'aria-label': label },
-            view: (g) =>
-              g
-                .root()
-                .children(
-                  c.options.map((o) =>
-                    g.item(o, itemCls === undefined ? {} : { className: itemCls }).children(o),
-                  ),
+      return Match.value(s.control).pipe(
+        Match.discriminatorsExhaustive('kind')({
+          text: () =>
+            Input(h, { className: css(web.controlWidth) })
+              .attr('type', 'text')
+              .attr('aria-label', label)
+              .attr('aria-describedby', `sc-${s.id}-hint`)
+              .value(v(s.id))
+              .on('input', ({ value }) => Message.SetValue({ id: s.id, value })),
+          select: (c) =>
+            Select(h, {
+              key: `sc-${s.id}`,
+              value: v(s.id),
+              onValueChange: (value) => Message.SetValue({ id: s.id, value }),
+              items: c.options.map((o) => ({ value: o, label: o })),
+              view: (sel) => [
+                sel.trigger(
+                  { className: css(web.controlWidth), attrs: { 'aria-label': label } },
+                  sel.value(),
                 ),
-          });
-        }
-        case 'switch': {
-          return Switch(h, {
-            key: `sc-${s.id}`,
-            id: `sc-${s.id}`,
-            checked: v(s.id) === '1',
-            onCheckedChange: (on) => Message.SetValue({ id: s.id, value: on ? '1' : '0' }),
-            attrs: { 'aria-label': label, 'aria-describedby': `sc-${s.id}-hint` },
-          });
-        }
-      }
+                sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
+              ],
+            }),
+          segment: (c) => {
+            const rootCls = css(web.segmentRoot);
+            const itemCls = css(web.segmentItem);
+            return ToggleGroup(h, {
+              key: `sc-${s.id}`,
+              type: 'single',
+              value: v(s.id),
+              onValueChange: (value) =>
+                value === '' || globalThis.Array.isArray(value)
+                  ? undefined
+                  : Message.SetValue({ id: s.id, value }),
+              ...(rootCls === undefined ? {} : { className: rootCls }),
+              attrs: { 'aria-label': label },
+              view: (g) =>
+                g
+                  .root()
+                  .children(
+                    c.options.map((o) =>
+                      g.item(o, itemCls === undefined ? {} : { className: itemCls }).children(o),
+                    ),
+                  ),
+            });
+          },
+          switch: () =>
+            Switch(h, {
+              key: `sc-${s.id}`,
+              id: `sc-${s.id}`,
+              checked: v(s.id) === '1',
+              onCheckedChange: (on) => Message.SetValue({ id: s.id, value: on ? '1' : '0' }),
+              attrs: { 'aria-label': label, 'aria-describedby': `sc-${s.id}-hint` },
+            }),
+        }),
+      );
     };
 
     const row = (s: SettingItem) =>

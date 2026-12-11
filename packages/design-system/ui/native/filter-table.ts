@@ -25,7 +25,7 @@ const toneKey = {
   info: 'Info',
   success: 'Success',
   warning: 'Warning',
-} as const satisfies Record<FilterTableTone, string>;
+} as const satisfies globalThis.Record<FilterTableTone, string>;
 
 const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }).make({
   ...filterTableState,
@@ -72,9 +72,8 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
                 .prop('accessibilityState', { selected: active })
                 .style({ ...s.chip.view, ...(active ? s.active.view : {}) })
                 .children(
-                  chip.tone === undefined
-                    ? null
-                    : h.view.style({ ...s.dot.view, ...dot(chip.tone).view }),
+                  chip.tone !== undefined &&
+                    h.view.style({ ...s.dot.view, ...dot(chip.tone).view }),
                   h.text
                     .style({ ...s.chip.text, ...(active ? s.active.text : {}) })
                     .children(chip.label),
@@ -112,7 +111,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
                 .children(labels.statusColumn),
             ),
           ...(loading
-            ? Array.from({ length: 4 }, (_, index) =>
+            ? globalThis.Array.from({ length: 4 }, (_, index) =>
                 h.view
                   .key(`skeleton-${index}`)
                   .style(s.row.view)
@@ -152,11 +151,11 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
                       ),
                   );
               })),
-          !loading && visible.length === 0
-            ? h.text
-                .style({ ...s.empty.view, ...s.empty.text })
-                .children(filterTableEmptyText(h.props, labels, query))
-            : null,
+          !loading &&
+            visible.length === 0 &&
+            h.text
+              .style({ ...s.empty.view, ...s.empty.text })
+              .children(filterTableEmptyText(h.props, labels, query)),
         ),
     );
   },

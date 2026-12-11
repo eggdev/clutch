@@ -54,7 +54,7 @@ const NativeProgressBarDemo = Native.component({
     ),
 });
 
-const paragraphs = Array.from(
+const paragraphs = globalThis.Array.from(
   { length: 8 },
   (_, index) =>
     `Paragraph ${index + 1}. The quick brown fox jumps over the lazy dog while the reader scrolls through a long passage of text.`,

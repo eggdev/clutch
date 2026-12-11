@@ -65,32 +65,31 @@ export function nativeAvatarRow<M>(h: ThemedH<M>, theme: NativePalette) {
     .style({ flexDirection: 'row', alignItems: 'center' })
     .children(
       shown.map((p, index) => nativeInitials(h, theme, p, index > 0).key(`row-${p.id}`)),
-      more > 0
-        ? h.view
-            .key('row-more')
-            .style({
-              width: sp * 7,
-              height: sp * 7,
-              borderRadius: nativeMetrics.radiusPill,
-              borderWidth: 2,
-              borderStyle: 'solid',
-              borderColor: theme.line,
-              backgroundColor: theme.surface,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -6,
-            })
-            .children(
-              h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
-                  fontWeight: '500',
-                  color: theme.fgMuted,
-                })
-                .children(`+${more}`),
-            )
-        : undefined,
+      more > 0 &&
+        h.view
+          .key('row-more')
+          .style({
+            width: sp * 7,
+            height: sp * 7,
+            borderRadius: nativeMetrics.radiusPill,
+            borderWidth: 2,
+            borderStyle: 'solid',
+            borderColor: theme.line,
+            backgroundColor: theme.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: -6,
+          })
+          .children(
+            h.text
+              .style({
+                fontFamily: nativeMetrics.fontFamily,
+                fontSize: nativeMetrics.textCaption,
+                fontWeight: '500',
+                color: theme.fgMuted,
+              })
+              .children(`+${more}`),
+          ),
     );
 }
 
@@ -232,7 +231,7 @@ export function nativeTaskCard(h: ThemedH<BoardMessage>, theme: NativePalette, t
         })
         .children(task.title),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-        owner ? nativeInitials(h, theme, owner) : undefined,
+        owner && nativeInitials(h, theme, owner),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
           Icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
           h.text

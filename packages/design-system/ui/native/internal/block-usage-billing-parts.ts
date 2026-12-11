@@ -75,24 +75,23 @@ export function renderNativeBillingMeter(h: H, m: MeterItem) {
       h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 })
         .children(
-          m.tone === 'ok'
-            ? undefined
-            : h.view
-                .style({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                  paddingHorizontal: 8,
-                  paddingVertical: 2,
-                  borderRadius: nativeMetrics.radiusPill,
-                  backgroundColor: theme.warningTint,
-                })
-                .children(
-                  Icon(h, { icon: TriangleAlert, size: 12, color: theme.warningFg }),
-                  h.text
-                    .style({ ...smallMuted, fontWeight: '500', color: theme.warningFg })
-                    .children(m.tone === 'over' ? 'Over the limit' : 'Near the limit'),
-                ),
+          m.tone !== 'ok' &&
+            h.view
+              .style({
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 6,
+                paddingHorizontal: 8,
+                paddingVertical: 2,
+                borderRadius: nativeMetrics.radiusPill,
+                backgroundColor: theme.warningTint,
+              })
+              .children(
+                Icon(h, { icon: TriangleAlert, size: 12, color: theme.warningFg }),
+                h.text
+                  .style({ ...smallMuted, fontWeight: '500', color: theme.warningFg })
+                  .children(m.tone === 'over' ? 'Over the limit' : 'Near the limit'),
+              ),
           h.text
             .style(smallMuted)
             .children(

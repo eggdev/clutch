@@ -43,86 +43,71 @@ const Message = UiSchema.TaggedEnum({ Raise: { kind: Schema.Literals(kinds) } })
 const LONG = 30_000;
 
 /** Each button raises one toast, as the original demo does. */
-const raise = (kind: Kind) => {
-  switch (kind) {
-    case 'show': {
-      return toast({
-        title: 'Scheduled: Catch up',
-        description: 'Friday, February 10, 2023 at 5:57 PM',
-      });
-    }
-    case 'destructive': {
-      return toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem with your request.',
-      });
-    }
-    case 'action': {
-      return toast({
-        title: 'Undo available',
-        description: 'Your changes were saved.',
-        action: { altText: 'Undo the change', label: 'Undo' },
-      });
-    }
-    case 'title': {
-      return toast({ title: 'Title only' });
-    }
-    case 'rich': {
-      return toast<ToasterHost, ToasterParts>({
-        title: (h) =>
-          h.span
-            .class(stylex.props(styles.inline).className)
-            .children(h.el('strong').children('Build'), ' finished'),
-        description: (h) =>
-          h.p
-            .class(stylex.props(styles.mono).className)
-            .children(
-              'Deployed ',
-              h.el('code').attr('class', stylex.props(styles.code).className).children('v2.4.1'),
-              ' to production',
-            ),
-      });
-    }
-    case 'view': {
-      return toast<ToasterHost, ToasterParts>({
-        title: 'File shared',
-        description: 'Anyone with the link can view it.',
-        action: (_h, t) =>
-          t
-            .action({
-              altText: 'Open the file',
-              className: stylex.props(styles.primary).className,
-            })
-            .children('Open'),
-      });
-    }
-    case 'background': {
-      return toast({
-        title: 'Background toast',
-        description: 'Announced politely.',
-        type: 'background',
-        duration: LONG,
-      });
-    }
-    case 'success': {
-      return toast.success(toastToneCopy.saved);
-    }
-    case 'error': {
-      return toast.error(toastToneCopy.failed);
-    }
-    case 'promise': {
-      return toast.promise(simulatedUpload(), {
-        loading: toastToneCopy.uploading,
-        success: toastToneCopy.uploaded,
-        error: toastToneCopy.refused,
-      });
-    }
-    case 'dismiss': {
-      return dismissToast();
-    }
-  }
+const raiseByKind: globalThis.Record<Kind, () => unknown> = {
+  show: () =>
+    toast({
+      title: 'Scheduled: Catch up',
+      description: 'Friday, February 10, 2023 at 5:57 PM',
+    }),
+  destructive: () =>
+    toast({
+      variant: 'destructive',
+      title: 'Uh oh! Something went wrong.',
+      description: 'There was a problem with your request.',
+    }),
+  action: () =>
+    toast({
+      title: 'Undo available',
+      description: 'Your changes were saved.',
+      action: { altText: 'Undo the change', label: 'Undo' },
+    }),
+  title: () => toast({ title: 'Title only' }),
+  rich: () =>
+    toast<ToasterHost, ToasterParts>({
+      title: (h) =>
+        h.span
+          .class(stylex.props(styles.inline).className)
+          .children(h.el('strong').children('Build'), ' finished'),
+      description: (h) =>
+        h.p
+          .class(stylex.props(styles.mono).className)
+          .children(
+            'Deployed ',
+            h.el('code').attr('class', stylex.props(styles.code).className).children('v2.4.1'),
+            ' to production',
+          ),
+    }),
+  view: () =>
+    toast<ToasterHost, ToasterParts>({
+      title: 'File shared',
+      description: 'Anyone with the link can view it.',
+      action: (_h, t) =>
+        t
+          .action({
+            altText: 'Open the file',
+            className: stylex.props(styles.primary).className,
+          })
+          .children('Open'),
+    }),
+  background: () =>
+    toast({
+      title: 'Background toast',
+      description: 'Announced politely.',
+      type: 'background',
+      duration: LONG,
+    }),
+  success: () => toast.success(toastToneCopy.saved),
+  error: () => toast.error(toastToneCopy.failed),
+  promise: () =>
+    toast.promise(simulatedUpload(), {
+      loading: toastToneCopy.uploading,
+      success: toastToneCopy.uploaded,
+      error: toastToneCopy.refused,
+    }),
+  dismiss: () => dismissToast(),
 };
+
+const raise = (kind: Kind) => raiseByKind[kind]();
 
 const run = Command.make('ToastDemoRaise', { args: { kind: Schema.Literals(kinds) } }, ({ kind }) =>
   Effect.sync(() => raise(kind)).pipe(Effect.as(Component.noop)),
@@ -143,10 +128,10 @@ const labels: ReadonlyArray<readonly [Kind, string]> = [
 
 const Demo = Html.component({
   name: 'ToastDemo',
-  model: Schema.Struct({}),
+  model: Schema.Null,
   message: Message,
 }).make({
-  init: () => ({}),
+  init: () => null,
   update: { Raise: ($, { kind }) => $.run(run.make({ kind })) },
   view: (h) =>
     h.div

@@ -76,16 +76,15 @@ const Control = Native.component({ ...imageGenerationSpec, reads: nativeThemeRea
           h.view
             .style(s.resolution.view)
             .children(h.text.style(s.resolution.text).children(resolution)),
-          stage === 'progress'
-            ? h.view
-                .key('progress')
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'progressbar')
-                .prop('accessibilityLabel', 'Image generation progress')
-                .prop('accessibilityValue', { min: 0, max: 100, now: progress })
-                .style(s.progressTrack.view)
-                .children(h.view.style({ ...s.progressFill.view, width: `${progress}%` }))
-            : null,
+          stage === 'progress' &&
+            h.view
+              .key('progress')
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'progressbar')
+              .prop('accessibilityLabel', 'Image generation progress')
+              .prop('accessibilityValue', { min: 0, max: 100, now: progress })
+              .style(s.progressTrack.view)
+              .children(h.view.style({ ...s.progressFill.view, width: `${progress}%` })),
         ),
       h.view.style(s.meta.view).children(
         h.view.style(s.metaRow.view).children(

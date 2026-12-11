@@ -155,15 +155,14 @@ export function summaryCard(
             onPress: Message.AppliedCoupon(),
           }),
         ),
-        model.couponError === null
-          ? null
-          : h.text
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: 12,
-                color: theme.errorFg,
-              })
-              .children(model.couponError),
+        model.couponError !== null &&
+          h.text
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: 12,
+              color: theme.errorFg,
+            })
+            .children(model.couponError),
       );
     }
     return Button(h, {
@@ -190,9 +189,7 @@ export function summaryCard(
       .style({ gap: 10, paddingVertical: 12 })
       .children(
         sumRow(h, 'Subtotal', usd(order.subtotal)),
-        order.discount > 0
-          ? sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`, true)
-          : null,
+        order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`, true),
         sumRow(h, 'Sales tax, 8%', usd(order.tax)),
       ),
     Separator(h),
@@ -270,7 +267,7 @@ export function receiptView(
       Separator(h),
       h.view.style({ gap: 8 }).children(
         sumRow(h, 'Subtotal', usd(order.subtotal)),
-        order.discount > 0 ? sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`) : null,
+        order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`),
         sumRow(h, 'Sales tax, 8%', usd(order.tax)),
         sumRow(h, 'Paid with', method),
         h.view

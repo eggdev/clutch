@@ -77,7 +77,7 @@ const Control = Native.component({ ...blockSupportConversationSpec, reads: nativ
             marginTop: first ? sp * 4 : sp,
           })
           .children(
-            h.view.style({ width: sp * 8 }).children(!mine && first ? avatar() : null),
+            h.view.style({ width: sp * 8 }).children(!mine && first && avatar()),
             h.view
               .style({
                 maxWidth: '80%',

@@ -72,15 +72,14 @@ function renderNativePlot(
           ]),
         ),
       ),
-      scene.status === 'loading'
-        ? chartPath
-            .key('loading-wave')
-            .prop('d', scene.loadingWaveD)
-            .prop('fill', 'none')
-            .prop('stroke', p.color)
-            .prop('strokeOpacity', 0.45)
-            .prop('strokeWidth', p.lineWidth)
-        : null,
+      scene.status === 'loading' &&
+        chartPath
+          .key('loading-wave')
+          .prop('d', scene.loadingWaveD)
+          .prop('fill', 'none')
+          .prop('stroke', p.color)
+          .prop('strokeOpacity', 0.45)
+          .prop('strokeWidth', p.lineWidth),
       scene.gridLines.map((line, i) =>
         chartPath
           .key(`grid-line-${i}`)
@@ -95,29 +94,28 @@ function renderNativePlot(
           `grid-lbl-${i}`,
         ),
       ),
-      scene.reference
-        ? chartPath
-            .key('ref-line')
-            .prop(
-              'd',
-              `M ${scene.plotLeft},${scene.reference.y} L ${scene.plotRight},${scene.reference.y}`,
-            )
-            .prop('fill', 'none')
-            .prop('stroke', theme.fgMuted)
-            .prop('strokeOpacity', 0.55)
-            .prop('strokeWidth', 1)
-            .prop('strokeDasharray', [4, 4])
-        : null,
-      scene.reference?.label
-        ? chartText(
-            scene.plotRight - 4,
-            scene.reference.y - 4,
-            scene.reference.label,
-            theme.fgMuted,
-            'end',
-            10,
-          ).key('ref-label')
-        : null,
+      scene.reference &&
+        chartPath
+          .key('ref-line')
+          .prop(
+            'd',
+            `M ${scene.plotLeft},${scene.reference.y} L ${scene.plotRight},${scene.reference.y}`,
+          )
+          .prop('fill', 'none')
+          .prop('stroke', theme.fgMuted)
+          .prop('strokeOpacity', 0.55)
+          .prop('strokeWidth', 1)
+          .prop('strokeDasharray', [4, 4]),
+      scene.reference?.label !== undefined &&
+        scene.reference.label !== '' &&
+        chartText(
+          scene.plotRight - 4,
+          scene.reference.y - 4,
+          scene.reference.label,
+          theme.fgMuted,
+          'end',
+          10,
+        ).key('ref-label'),
       scene.traces.flatMap((trace) => [
         trace.areaD
           ? chartPath
@@ -137,17 +135,16 @@ function renderNativePlot(
           .prop('d', orbCirclePath(trace.endX, trace.endY, 3.2))
           .prop('fill', nativeDotColor(scene.momentum, theme.trendUp, theme.errorFg, trace.color)),
       ]),
-      scene.badge
-        ? chartText(
-            scene.badge.x + 2,
-            scene.badge.y + 3,
-            scene.badge.label,
-            theme.fg,
-            'start',
-            10,
-            '600',
-          ).key('badge-text')
-        : null,
+      scene.badge &&
+        chartText(
+          scene.badge.x + 2,
+          scene.badge.y + 3,
+          scene.badge.label,
+          theme.fg,
+          'start',
+          10,
+          '600',
+        ).key('badge-text'),
     );
 }
 
@@ -220,30 +217,28 @@ const Control = Native.component({
       .prop('accessibilityLabel', p.label)
       .style(s.root.view)
       .children(
-        p.showValue || showToggles
-          ? h.view.style(s.header.view).children(
-              p.showValue
-                ? h.text
-                    .style({ ...s.value.text, ...nativeValueTone(p.valueMomentumColor, scene, s) })
-                    .children(scene.formattedValue)
-                : null,
-              showToggles && p.series
-                ? h.view.style(s.toggles.view).children(
-                    p.series.map((item) => {
-                      const visible = !model.hidden.includes(item.id);
-                      return Button(h, {
-                        label: item.label ?? item.id,
-                        variant: visible ? 'secondary' : 'ghost',
-                        size: 'sm',
-                        onPress: LivelineMessage.SeriesToggled({ id: item.id }),
-                      })
-                        .key(item.id)
-                        .prop('accessibilityState', { selected: visible });
-                    }),
-                  )
-                : null,
-            )
-          : null,
+        (p.showValue || showToggles) &&
+          h.view.style(s.header.view).children(
+            p.showValue &&
+              h.text
+                .style({ ...s.value.text, ...nativeValueTone(p.valueMomentumColor, scene, s) })
+                .children(scene.formattedValue),
+            showToggles &&
+              p.series &&
+              h.view.style(s.toggles.view).children(
+                p.series.map((item) => {
+                  const visible = !model.hidden.includes(item.id);
+                  return Button(h, {
+                    label: item.label ?? item.id,
+                    variant: visible ? 'secondary' : 'ghost',
+                    size: 'sm',
+                    onPress: LivelineMessage.SeriesToggled({ id: item.id }),
+                  })
+                    .key(item.id)
+                    .prop('accessibilityState', { selected: visible });
+                }),
+              ),
+          ),
         h.view
           .style({ ...s.plotBox.view, height: 150 })
           .children(renderNativePlot(p, scene, t), statusOverlay),

@@ -123,16 +123,11 @@ const Control = Native.component({ ...approvalCardSpec, reads: nativeThemeReads 
               .style(stepOff(last || sent))
               .children(glyph('\u203A', s.step.text)),
           ),
-          sent
-            ? null
-            : press(
-                ApprovalMessage.SendPressed(),
-                last ? 'Send answers' : 'Next question',
-                !answered,
-              )
-                .key('send')
-                .style({ ...s.send.view, ...(!answered && s.sendOff.view) })
-                .children(glyph('\u2191', { ...s.send.text, ...(!answered && s.sendOff.text) })),
+          !sent &&
+            press(ApprovalMessage.SendPressed(), last ? 'Send answers' : 'Next question', !answered)
+              .key('send')
+              .style({ ...s.send.view, ...(!answered && s.sendOff.view) })
+              .children(glyph('\u2191', { ...s.send.text, ...(!answered && s.sendOff.text) })),
         ),
       );
   },

@@ -46,23 +46,20 @@ export function Item<M, R = never>(
     )
     .attr('aria-disabled', disabled ? 'true' : undefined)
     .children(
-      options.leading === undefined
-        ? null
-        : h.div.class(stylex.props(item.leading).className).children(options.leading),
+      options.leading !== undefined &&
+        h.div.class(stylex.props(item.leading).className).children(options.leading),
       h.div
         .class(stylex.props(item.text).className)
         .children(
           h.span
             .class(stylex.props(item.title, options.wrap === true && item.titleWrap).className)
             .children(options.title),
-          options.subtitle === undefined
-            ? null
-            : h.span.class(stylex.props(item.subtitle).className).children(options.subtitle),
+          options.subtitle !== undefined &&
+            h.span.class(stylex.props(item.subtitle).className).children(options.subtitle),
           options.content ?? null,
         ),
-      options.trailing === undefined
-        ? null
-        : h.div.class(stylex.props(item.trailing).className).children(options.trailing),
+      options.trailing !== undefined &&
+        h.div.class(stylex.props(item.trailing).className).children(options.trailing),
     );
 }
 

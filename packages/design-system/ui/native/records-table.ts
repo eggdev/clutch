@@ -67,18 +67,17 @@ export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
         .prop('accessibilityLabel', labels.filterBy)
         .style(s.tags.view)
         .children((['all', ...recordStrengths] as const).map(chip)),
-      options.onBulkAction === undefined
-        ? null
-        : (selected.length === 0 ? h.view : Pressable(h, { onPress: options.onBulkAction() }))
-            .prop('accessible', true)
-            .prop('accessibilityRole', 'button')
-            .prop('accessibilityState', { disabled: selected.length === 0 })
-            .style(s.action.view)
-            .children(
-              h.text
-                .style(s.action.text)
-                .children(fillLabel(labels.actions, { count: selected.length })),
-            ),
+      options.onBulkAction !== undefined &&
+        (selected.length === 0 ? h.view : Pressable(h, { onPress: options.onBulkAction() }))
+          .prop('accessible', true)
+          .prop('accessibilityRole', 'button')
+          .prop('accessibilityState', { disabled: selected.length === 0 })
+          .style(s.action.view)
+          .children(
+            h.text
+              .style(s.action.text)
+              .children(fillLabel(labels.actions, { count: selected.length })),
+          ),
     ),
     h.scroll.horizontal().children(
       h.view
@@ -95,7 +94,7 @@ export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
             ),
           ),
           ...(loading
-            ? Array.from({ length: 4 }, (_, index) =>
+            ? globalThis.Array.from({ length: 4 }, (_, index) =>
                 h.view
                   .key(`skeleton-${index}`)
                   .style(s.cell.view)
@@ -106,11 +105,11 @@ export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
                   ),
               )
             : []),
-          !loading && rows.length === 0
-            ? h.text
-                .style({ ...text(s.cell), ...s.muted.text, ...s.center.text })
-                .children(labels.empty)
-            : null,
+          !loading &&
+            rows.length === 0 &&
+            h.text
+              .style({ ...text(s.cell), ...s.muted.text, ...s.center.text })
+              .children(labels.empty),
           ...rows.map((row) => {
             const isSelected = selected.includes(row.id);
             const onPress = options.onSelect?.(row.id, !isSelected);

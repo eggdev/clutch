@@ -50,11 +50,11 @@ const SampleMessage = UiSchema.TaggedEnum({ Pressed: {}, Typed: { value: Schema.
 
 const StyleSamples = Native.component({
   name: 'NativeDesignSystemStyleSamples',
-  model: Schema.Struct({}),
+  model: Schema.Null,
   message: SampleMessage,
   reads: nativeThemeReads,
 }).make({
-  init: () => ({}),
+  init: () => null,
   update: { Pressed: ($) => $, Typed: ($) => $ },
   view: (h) =>
     Screen(h).children(
@@ -92,7 +92,7 @@ const StyleRoot = Native.component({
 
 /** The style each control drew before StyleX generated it, for each palette. */
 const expected = (t: NativePalette) => {
-  const foreground: Record<ButtonVariant, string> = {
+  const foreground: globalThis.Record<ButtonVariant, string> = {
     primary: t.onAccent,
     secondary: t.secondaryFg,
     outline: t.fg,
@@ -100,7 +100,7 @@ const expected = (t: NativePalette) => {
     ghost: t.fgMuted,
     link: t.accentText,
   };
-  const background: Record<ButtonVariant, string> = {
+  const background: globalThis.Record<ButtonVariant, string> = {
     primary: t.accent,
     secondary: t.press,
     outline: 'transparent',

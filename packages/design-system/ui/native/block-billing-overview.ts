@@ -142,12 +142,11 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
           ),
         ),
       model.panel === 'plans' ? plansPanel : planActions,
-      model.notice === null
-        ? null
-        : h.text
-            .prop('accessibilityLiveRegion', 'polite')
-            .style(own.notice.text)
-            .children(model.notice),
+      model.notice !== null &&
+        h.text
+          .prop('accessibilityLiveRegion', 'polite')
+          .style(own.notice.text)
+          .children(model.notice),
     );
 
     const cardForm = h.view
@@ -177,12 +176,11 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
             { placeholder: '', numeric: false, max: 80 },
           ),
         ),
-        model.cardError === null
-          ? null
-          : h.text
-              .prop('accessibilityLiveRegion', 'assertive')
-              .style(own.errorText.text)
-              .children(model.cardError),
+        model.cardError !== null &&
+          h.text
+            .prop('accessibilityLiveRegion', 'assertive')
+            .style(own.errorText.text)
+            .children(model.cardError),
         h.view.style(own.buttonRow.view).children(
           TextButton(h, { label: 'Save card', variant: 'primary', onPress: Message.SavedCard() }),
           TextButton(h, {

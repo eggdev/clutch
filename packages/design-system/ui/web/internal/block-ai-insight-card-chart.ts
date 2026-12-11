@@ -16,6 +16,7 @@ import { blockAiInsightCard as styles } from '@repo/design-system/ui/styles/bloc
 import { css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { insightPlotTrack } from '@repo/design-system/ui/web/internal/block-ai-insight-card-mount';
 import { blockAiInsightCardWeb as web } from '@repo/design-system/ui/web/internal/block-ai-insight-card.stylex';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 
 type H = Html.H<typeof Message.Type>;
@@ -32,22 +33,12 @@ const move = (key: string, shift: boolean, at: number): number => {
   const last = DAYS.length - 1;
   const from = at >= 0 ? at : last;
   const step = shift ? 4 : 1;
-  switch (key) {
-    case 'ArrowLeft':
-    case 'ArrowDown': {
-      return Math.max(0, from - step);
-    }
-    case 'ArrowRight':
-    case 'ArrowUp': {
-      return Math.min(last, from + step);
-    }
-    case 'Home': {
-      return 0;
-    }
-    default: {
-      return last;
-    }
-  }
+  return Match.value(key).pipe(
+    Match.whenOr('ArrowLeft', 'ArrowDown', () => Math.max(0, from - step)),
+    Match.whenOr('ArrowRight', 'ArrowUp', () => Math.min(last, from + step)),
+    Match.when('Home', () => 0),
+    Match.orElse(() => last),
+  );
 };
 
 const series = (h: H) =>
@@ -190,7 +181,7 @@ export const chart = (h: H, v: View, tick: number, day: number) =>
     .children(
       h.div
         .class(css(styles.plot))
-        .children(series(h), markers(h, v, tick), day < 0 ? undefined : tooltip(h, day)),
+        .children(series(h), markers(h, v, tick), !(day < 0) && tooltip(h, day)),
       DAYS.map((label, i) =>
         h.span
           .key(`day-${label}`)

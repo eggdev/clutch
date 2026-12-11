@@ -162,7 +162,7 @@ export function overviewDirection(h: ProposalH, width: Width, frame: OverviewFra
     frame === 'space-rejected' ||
     frame === 'space-cold'
   ) {
-    const states: Record<typeof frame, State> = {
+    const states: globalThis.Record<typeof frame, State> = {
       space: 'list',
       'space-empty': 'empty',
       'space-rejected': 'list',

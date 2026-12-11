@@ -7,7 +7,7 @@ const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(input|textarea|select)$/iu.test(target.tagName));
 
-const LIST_KEYS: Readonly<Record<string, () => typeof Message.Type>> = {
+const LIST_KEYS: Readonly<globalThis.Record<string, () => typeof Message.Type>> = {
   arrowdown: () => Message.Moved({ delta: 1, edge: '' }),
   arrowup: () => Message.Moved({ delta: -1, edge: '' }),
   home: () => Message.Moved({ delta: 0, edge: 'first' }),
@@ -16,7 +16,7 @@ const LIST_KEYS: Readonly<Record<string, () => typeof Message.Type>> = {
   arrowright: () => Message.Folder({ id: '', delta: 1 }),
 };
 
-const GLOBAL_KEYS: Readonly<Record<string, () => typeof Message.Type>> = {
+const GLOBAL_KEYS: Readonly<globalThis.Record<string, () => typeof Message.Type>> = {
   j: () => Message.Moved({ delta: 1, edge: '' }),
   k: () => Message.Moved({ delta: -1, edge: '' }),
   e: () => Message.Archive({ id: '' }),

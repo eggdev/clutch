@@ -25,6 +25,7 @@ import { blockAiSearchBar } from '@repo/design-system/ui/native/styles/block-ai-
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import type { View as Ui } from 'effect/ui';
 import { Clock, Search, Sparkles, X } from 'lucide';
 
@@ -70,22 +71,22 @@ const title = (h: H, text: string, query: string) => {
 const rowFor = (h: H, e: Entry, i: number, active: boolean, query: string) => {
   const s = blockAiSearchBar(h.reads.theme);
   const { theme } = h.reads;
-  switch (e.type) {
-    case 'record': {
-      const badge = BADGE[e.record.kind];
+  return Match.value(e).pipe(
+    Match.discriminator('type')('record', (entry) => {
+      const badge = BADGE[entry.record.kind];
       return pressRow(
         h,
         i,
-        e,
-        `${badge.label}: ${e.record.title}, ${e.record.meta}`,
+        entry,
+        `${badge.label}: ${entry.record.title}, ${entry.record.meta}`,
         active,
       ).children(
         h.view.style(s.rowText.view).children(
           h.text
             .prop('numberOfLines', 1)
             .style(textOf(s.rowTitle))
-            .children(...title(h, e.record.title, query)),
-          h.text.prop('numberOfLines', 1).style(textOf(s.rowMeta)).children(e.record.meta),
+            .children(...title(h, entry.record.title, query)),
+          h.text.prop('numberOfLines', 1).style(textOf(s.rowMeta)).children(entry.record.meta),
         ),
         h.view
           .style({ ...s.badge.view, backgroundColor: nativeColor(badge.wash) })
@@ -93,32 +94,32 @@ const rowFor = (h: H, e: Entry, i: number, active: boolean, query: string) => {
             h.text.style({ ...s.badge.text, color: nativeColor(badge.ink) }).children(badge.label),
           ),
       );
-    }
-    case 'ask': {
-      return pressRow(h, i, e, `Ask Fernhill about ${query.trim()}`, active).children(
+    }),
+    Match.discriminator('type')('ask', (entry) =>
+      pressRow(h, i, entry, `Ask Fernhill about ${query.trim()}`, active).children(
         Icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
         h.text
           .prop('numberOfLines', 1)
           .style({ ...s.rowText.view, ...s.rowTitle.text })
           .children(`Ask Fernhill about “${query.trim()}”`),
-      );
-    }
-    default: {
-      return pressRow(
+      ),
+    ),
+    Match.orElse((entry) =>
+      pressRow(
         h,
         i,
-        e,
-        `${e.type === 'recent' ? 'Recent search' : 'Try'}: ${e.query}`,
+        entry,
+        `${entry.type === 'recent' ? 'Recent search' : 'Try'}: ${entry.query}`,
         active,
       ).children(
-        Icon(h, { icon: e.type === 'recent' ? Clock : Search, size: 16, color: theme.fgMuted }),
+        Icon(h, { icon: entry.type === 'recent' ? Clock : Search, size: 16, color: theme.fgMuted }),
         h.text
           .prop('numberOfLines', 1)
           .style({ ...s.rowText.view, ...s.rowTitle.text })
-          .children(e.query),
-      );
-    }
-  }
+          .children(entry.query),
+      ),
+    ),
+  );
 };
 
 const label = (h: H, text: string) => {
@@ -267,16 +268,15 @@ const Control = Native.component({ ...searchSpec, reads: nativeThemeReads }).mak
             .style({ ...tf.field.view, ...tf.field.text, ...s.field.view, ...s.field.text })
             .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
             .on('submit', () => Message.Entered()),
-          v.searching
-            ? IconButton(h, {
-                variant: 'ghost',
-                px: 8,
-                label: 'Clear the search',
-                onPress: Message.Cleared(),
-              })
-                .key('clear')
-                .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted }))
-            : null,
+          v.searching &&
+            IconButton(h, {
+              variant: 'ghost',
+              px: 8,
+              label: 'Clear the search',
+              onPress: Message.Cleared(),
+            })
+              .key('clear')
+              .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
         ),
         h.scroll
           .prop('nestedScrollEnabled', true)

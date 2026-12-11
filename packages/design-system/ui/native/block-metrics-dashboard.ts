@@ -245,7 +245,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                   ),
               ),
             ),
-            activeText === '' ? undefined : h.text.style(smallMuted).children(activeText),
+            activeText !== '' && h.text.style(smallMuted).children(activeText),
           ),
         p.splits.length > 0 &&
           h.view

@@ -24,8 +24,8 @@ const KNOWN_DOMAINS = [
 const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/u;
 
 function editDistance(a: string, b: string): number {
-  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) =>
-    Array.from({ length: b.length + 1 }, (_v, j) => {
+  const d: number[][] = globalThis.Array.from({ length: a.length + 1 }, (_, i) =>
+    globalThis.Array.from({ length: b.length + 1 }, (_v, j) => {
       if (i === 0) {
         return j;
       }

@@ -3,7 +3,7 @@ import { ScrollArea } from '@repo/design-system/ui/native/scroll-area';
 import { Separator } from '@repo/design-system/ui/native/separator';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const tags = Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`);
+const tags = globalThis.Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`);
 const artists = [
   'Ornella Binni',
   'Tom Byrom',
@@ -89,7 +89,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
           h.view
             .style({ width: 640, flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 })
             .children(
-              Array.from({ length: 40 }, (_, index) =>
+              globalThis.Array.from({ length: 40 }, (_, index) =>
                 h.view
                   .key(`cell-${index}`)
                   .style({

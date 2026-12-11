@@ -69,7 +69,7 @@ export type OverlayBrushGeometry = {
   readonly endLabel: string;
 };
 
-export type Row = Readonly<Record<string, unknown>>;
+export type Row = Readonly<globalThis.Record<string, unknown>>;
 
 const numeric = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;

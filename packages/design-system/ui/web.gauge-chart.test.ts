@@ -21,7 +21,7 @@ const Root = (options: GaugeOptions) =>
 function run(
   options: GaugeOptions,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, unknown>,
 ) {
   return Effect.runPromise(

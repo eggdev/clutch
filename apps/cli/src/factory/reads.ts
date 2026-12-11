@@ -82,7 +82,7 @@ async function checkAgent(agent: Entry, root: string, project: string, tree: Tre
   const flagged = tree.problems.some(
     (problem) => problem.file === agent.file && /^reads(?:$|\[)/u.test(problem.key),
   );
-  if (!Array.isArray(reads) || flagged) {
+  if (!globalThis.Array.isArray(reads) || flagged) {
     return;
   }
   const dir = path.dirname(path.join(root, agent.file));

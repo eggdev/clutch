@@ -1,5 +1,6 @@
+import type { Update } from '@repo/application/ui/update';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 
 export const sampleInputMessage = UiSchema.TaggedEnum({
   Typed: { value: Schema.String },
@@ -18,14 +19,26 @@ export const sampleInputSpec = {
   }),
   message: sampleInputMessage,
 } as const;
-type Model = typeof sampleInputSpec.model.Type;
+const definition = Component.define({
+  ...sampleInputSpec,
+  props: Schema.Struct({ kind: sampleInputSpec.props }),
+});
 export const sampleInputState = {
   init: () => ({ query: '', quantity: 2, tags: ['design', 'ui'], limited: ['one', 'two'] }),
-  update: ($: { readonly model: Model }, message: typeof sampleInputMessage.Type): Model =>
-    sampleInputMessage.match(message, {
-      Typed: ({ value }) => ({ ...$.model, query: value }),
-      NumberChanged: ({ value }) => ({ ...$.model, quantity: value }),
-      TagsChanged: ({ tags }) => ({ ...$.model, tags }),
-      LimitedChanged: ({ limited }) => ({ ...$.model, limited }),
-    }),
+  update: {
+    Typed: ($: Update<typeof definition>, { value }: typeof sampleInputMessage.cases.Typed.Type) =>
+      $.evolve({ query: value }),
+    NumberChanged: (
+      $: Update<typeof definition>,
+      { value }: typeof sampleInputMessage.cases.NumberChanged.Type,
+    ) => $.evolve({ quantity: value }),
+    TagsChanged: (
+      $: Update<typeof definition>,
+      { tags }: typeof sampleInputMessage.cases.TagsChanged.Type,
+    ) => $.evolve({ tags }),
+    LimitedChanged: (
+      $: Update<typeof definition>,
+      { limited }: typeof sampleInputMessage.cases.LimitedChanged.Type,
+    ) => $.evolve({ limited }),
+  },
 };

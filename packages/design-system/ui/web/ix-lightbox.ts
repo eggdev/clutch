@@ -184,41 +184,38 @@ export function IxLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View
                   kit
                     .title(h.h2.class(stylex.props(ixLightbox.captionText).className))
                     .children(item.caption ?? item.alt),
-                  multiple
-                    ? h.span
-                        .class(stylex.props(ixLightbox.counterText).className)
-                        .children(`${activeIndex + 1} / ${items.length}`)
-                    : false,
+                  multiple &&
+                    h.span
+                      .class(stylex.props(ixLightbox.counterText).className)
+                      .children(`${activeIndex + 1} / ${items.length}`),
                 ),
               h.div
                 .class(stylex.props(ixLightbox.controls, ixOverlaysWeb.pointerAuto).className)
                 .children(
-                  multiple
-                    ? prevButton(h.button)
-                        .attrs({ type: 'button', 'aria-label': defaults.prevLabel })
-                        .disabled(!canPrev)
-                        .class(
-                          stylex.props(
-                            ixLightbox.chromeButton,
-                            ixOverlaysWeb.chromeButtonWeb,
-                            !canPrev && ixLightbox.chromeButtonDisabled,
-                          ).className,
-                        )
-                        .children(Icon(h, { icon: ChevronLeft, size: 15 }))
-                    : false,
-                  multiple
-                    ? nextButton(h.button)
-                        .attrs({ type: 'button', 'aria-label': defaults.nextLabel })
-                        .disabled(!canNext)
-                        .class(
-                          stylex.props(
-                            ixLightbox.chromeButton,
-                            ixOverlaysWeb.chromeButtonWeb,
-                            !canNext && ixLightbox.chromeButtonDisabled,
-                          ).className,
-                        )
-                        .children(Icon(h, { icon: ChevronRight, size: 15 }))
-                    : false,
+                  multiple &&
+                    prevButton(h.button)
+                      .attrs({ type: 'button', 'aria-label': defaults.prevLabel })
+                      .disabled(!canPrev)
+                      .class(
+                        stylex.props(
+                          ixLightbox.chromeButton,
+                          ixOverlaysWeb.chromeButtonWeb,
+                          !canPrev && ixLightbox.chromeButtonDisabled,
+                        ).className,
+                      )
+                      .children(Icon(h, { icon: ChevronLeft, size: 15 })),
+                  multiple &&
+                    nextButton(h.button)
+                      .attrs({ type: 'button', 'aria-label': defaults.nextLabel })
+                      .disabled(!canNext)
+                      .class(
+                        stylex.props(
+                          ixLightbox.chromeButton,
+                          ixOverlaysWeb.chromeButtonWeb,
+                          !canNext && ixLightbox.chromeButtonDisabled,
+                        ).className,
+                      )
+                      .children(Icon(h, { icon: ChevronRight, size: 15 })),
                   zoom(h.button)
                     .attrs({
                       type: 'button',

@@ -195,17 +195,16 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
             .class(stylex.props(ixBlurUpImage.root, radiusStyle).className, className),
         )
         .children(
-          placeholder
-            ? h.img
-                .attrs({
-                  src: placeholder,
-                  alt: '',
-                  'aria-hidden': 'true',
-                  draggable: 'false',
-                })
-                .class(stylex.props(ixBlurUpImage.layer, ixMediaWeb.cover).className)
-                .style({ filter: `blur(${blur}px)`, transform: 'scale(1.08)' })
-            : null,
+          placeholder &&
+            h.img
+              .attrs({
+                src: placeholder,
+                alt: '',
+                'aria-hidden': 'true',
+                draggable: 'false',
+              })
+              .class(stylex.props(ixBlurUpImage.layer, ixMediaWeb.cover).className)
+              .style({ filter: `blur(${blur}px)`, transform: 'scale(1.08)' }),
           parts.img(
             h.img
               .attrs({
@@ -230,12 +229,11 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
                 ).className,
               ),
           ),
-          parts.status === 'error'
-            ? h.div
-                .attr('aria-hidden', 'true')
-                .class(stylex.props(ixBlurUpImage.errorOverlay, ixMediaWeb.errorFade).className)
-                .children(Icon(h, { icon: ImageOff, size: 22 }))
-            : null,
+          parts.status === 'error' &&
+            h.div
+              .attr('aria-hidden', 'true')
+              .class(stylex.props(ixBlurUpImage.errorOverlay, ixMediaWeb.errorFade).className)
+              .children(Icon(h, { icon: ImageOff, size: 22 })),
         );
     },
   });

@@ -50,14 +50,14 @@ export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
                   .class(stylex.props(steps.marker, markerState).className)
                   .attrs({ 'aria-hidden': 'true' })
                   .children(completed ? Icon(h, { icon: checkIcon, size: 16 }) : String(index + 1)),
-                horizontal && !last
-                  ? h.div
-                      .class(
-                        stylex.props(steps.connector, completed ? steps.completedConnector : null)
-                          .className,
-                      )
-                      .attrs({ 'aria-hidden': 'true' })
-                  : null,
+                horizontal &&
+                  !last &&
+                  h.div
+                    .class(
+                      stylex.props(steps.connector, completed ? steps.completedConnector : null)
+                        .className,
+                    )
+                    .attrs({ 'aria-hidden': 'true' }),
               ),
             h.div
               .class(
@@ -72,20 +72,17 @@ export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
                       .class(stylex.props(a11y.hidden).className)
                       .children(`, ${stepStateLabel(labels, state)}`),
                   ),
-                step.description === undefined
-                  ? null
-                  : h.p.class(stylex.props(steps.description).className).children(step.description),
+                step.description !== undefined &&
+                  h.p.class(stylex.props(steps.description).className).children(step.description),
               ),
-            !horizontal && !last
-              ? h.div
-                  .class(
-                    stylex.props(
-                      steps.verticalConnector,
-                      completed ? steps.completedConnector : null,
-                    ).className,
-                  )
-                  .attrs({ 'aria-hidden': 'true' })
-              : null,
+            !horizontal &&
+              !last &&
+              h.div
+                .class(
+                  stylex.props(steps.verticalConnector, completed ? steps.completedConnector : null)
+                    .className,
+                )
+                .attrs({ 'aria-hidden': 'true' }),
           );
       }),
     );

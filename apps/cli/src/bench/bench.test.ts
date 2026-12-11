@@ -166,7 +166,7 @@ test(
     const result = JSON.parse(await readFile(path.join(folder, defined(name)), 'utf-8'));
     expect(result).toMatchObject({ benchmark: 'demo', commit: head, agent: 'implement', limits });
     const pairs = result.runs.map(
-      (pair: Record<string, unknown>) =>
+      (pair: globalThis.Record<string, unknown>) =>
         `${pair['task']} ${pair['config']} ${pair['pass']} ${pair['exit']}`,
     );
     expect(pairs).toEqual([

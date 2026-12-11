@@ -59,7 +59,7 @@ export const otpDisplay = (p: Props, m: Model) => p.value ?? m.value;
 export const otpPatternSource = (pattern: string | RegExp | undefined) =>
   pattern instanceof RegExp ? pattern.source : pattern;
 
-const modePatterns: Record<InputOTPMode, string> = {
+const modePatterns: globalThis.Record<InputOTPMode, string> = {
   numeric: '^[0-9]+$',
   alphanumeric: '^[0-9a-zA-Z]+$',
 };
@@ -116,8 +116,8 @@ export function otpNote(
 export function otpGroups(maxLength: number, groupEvery: number | undefined) {
   const size =
     groupEvery !== undefined && groupEvery > 0 ? Math.floor(groupEvery) : Math.max(1, maxLength);
-  return Array.from({ length: Math.ceil(maxLength / size) }, (_group, group) =>
-    Array.from(
+  return globalThis.Array.from({ length: Math.ceil(maxLength / size) }, (_group, group) =>
+    globalThis.Array.from(
       { length: Math.min(size, maxLength - group * size) },
       (_slot, offset) => group * size + offset,
     ),
@@ -167,7 +167,7 @@ export const otpState = {
 export function otpView(p: Props, m: Model) {
   const value = otpDisplay(p, m);
   const { maxLength, placeholder } = p;
-  const slots = Array.from({ length: maxLength }, (_, index) => {
+  const slots = globalThis.Array.from({ length: maxLength }, (_, index) => {
     const { start, end } = m;
     const isActive =
       m.focused &&

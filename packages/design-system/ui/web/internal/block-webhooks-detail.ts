@@ -21,6 +21,7 @@ import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome
 import { blockWebhooksWeb as web } from '@repo/design-system/ui/web/internal/block-webhooks.stylex';
 import { Tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 import { LoaderCircle, RotateCw } from 'lucide';
 
@@ -39,22 +40,14 @@ const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
     ...looks,
   );
 
-export const pillTone = (tone: PillTone) => {
-  switch (tone) {
-    case 'success': {
-      return s.pillSuccess;
-    }
-    case 'warning': {
-      return s.pillWarning;
-    }
-    case 'danger': {
-      return s.pillDanger;
-    }
-    case 'neutral': {
-      return s.pillNeutral;
-    }
-  }
-};
+export const pillTone = (tone: PillTone) =>
+  Match.value(tone).pipe(
+    Match.when('success', () => s.pillSuccess),
+    Match.when('warning', () => s.pillWarning),
+    Match.when('danger', () => s.pillDanger),
+    Match.when('neutral', () => s.pillNeutral),
+    Match.exhaustive,
+  );
 
 const deliveryTone = (state: Delivery['state']): PillTone => {
   if (state === 'retrying') {

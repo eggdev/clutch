@@ -22,7 +22,7 @@ const layout = stylex.create({
   caption: { fontSize: 14, lineHeight: '20px', color: 'var(--fg-muted)' },
   actions: { display: 'flex', gap: 8 },
 });
-const digits = (count: number) => Array.from({ length: count }, (_, index) => index);
+const digits = (count: number) => globalThis.Array.from({ length: count }, (_, index) => index);
 
 const Demo = Html.component(otpSampleSpec).make({
   ...otpSampleState,

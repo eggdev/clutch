@@ -53,6 +53,6 @@ export function LoadingState<M>(h: ThemedH<M>, options: LoadingStateOptions) {
         }),
       ),
     h.text.style(s.label.text).children(label),
-    elapsed === undefined ? null : h.text.style(s.elapsed.text).children(formatElapsed(elapsed)),
+    elapsed !== undefined && h.text.style(s.elapsed.text).children(formatElapsed(elapsed)),
   );
 }

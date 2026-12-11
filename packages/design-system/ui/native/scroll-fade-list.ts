@@ -65,13 +65,12 @@ export function ScrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions)
                 .prop('accessibilityLabel', item.label)
                 .style({ ...styles.row.view, ...(index === last && styles.row.last) })
                 .children(
-                  item.badge === undefined
-                    ? null
-                    : h.view
-                        .key('badge')
-                        .prop('accessibilityElementsHidden', true)
-                        .style(styles.badge.view)
-                        .children(h.text.style(styles.badge.text).children(item.badge)),
+                  item.badge !== undefined &&
+                    h.view
+                      .key('badge')
+                      .prop('accessibilityElementsHidden', true)
+                      .style(styles.badge.view)
+                      .children(h.text.style(styles.badge.text).children(item.badge)),
                   h.text.key('label').style(styles.label.text).children(item.label),
                 ),
             ),

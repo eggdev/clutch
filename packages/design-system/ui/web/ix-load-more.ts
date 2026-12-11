@@ -14,7 +14,7 @@ import { ixLoadMore } from '@repo/design-system/ui/styles/ix-load-more';
 import { Icon } from '@repo/design-system/ui/web/icon';
 import { ixListsWeb } from '@repo/design-system/ui/web/internal/ix-lists.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Match, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, LoaderCircle, RotateCcw } from 'lucide';
@@ -122,41 +122,29 @@ const IxLoadMoreControl = Html.component(ixLoadMoreSpec).make({
 });
 
 function statusIcon<M>(h: Html.H<M>, status: IxLoadMoreStatus) {
-  switch (status) {
-    case 'idle': {
-      return Icon(h, { icon: ChevronDown, size: 14 });
-    }
-    case 'loading': {
-      return Icon(h, {
+  return Match.value(status).pipe(
+    Match.when('idle', () => Icon(h, { icon: ChevronDown, size: 14 })),
+    Match.when('loading', () =>
+      Icon(h, {
         icon: LoaderCircle,
         size: 14,
         className: stylex.props(ixListsWeb.spinner).className,
-      });
-    }
-    case 'error': {
-      return Icon(h, { icon: RotateCcw, size: 14 });
-    }
-    case 'end': {
-      return Icon(h, { icon: Check, size: 14 });
-    }
-  }
+      }),
+    ),
+    Match.when('error', () => Icon(h, { icon: RotateCcw, size: 14 })),
+    Match.when('end', () => Icon(h, { icon: Check, size: 14 })),
+    Match.exhaustive,
+  );
 }
 
 function toneStyle(status: IxLoadMoreStatus) {
-  switch (status) {
-    case 'idle': {
-      return ixLoadMore.toneIdle;
-    }
-    case 'loading': {
-      return ixLoadMore.toneLoading;
-    }
-    case 'error': {
-      return ixLoadMore.toneError;
-    }
-    case 'end': {
-      return ixLoadMore.toneEnd;
-    }
-  }
+  return Match.value(status).pipe(
+    Match.when('idle', () => ixLoadMore.toneIdle),
+    Match.when('loading', () => ixLoadMore.toneLoading),
+    Match.when('error', () => ixLoadMore.toneError),
+    Match.when('end', () => ixLoadMore.toneEnd),
+    Match.exhaustive,
+  );
 }
 
 export function IxLoadMore<M>(h: Html.H<M>, options: IxLoadMoreOptions<M>) {

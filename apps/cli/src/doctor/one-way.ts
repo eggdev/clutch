@@ -5,8 +5,8 @@
  * them. Both baselines share this rule, so neither keeps its own copy.
  */
 export function backwardMoves<T>(
-  old: Record<string, T>,
-  next: Record<string, T>,
+  old: globalThis.Record<string, T>,
+  next: globalThis.Record<string, T>,
   isBackward: (before: T, after: T) => boolean,
 ) {
   const previous = new Map<string, { value: T }>(

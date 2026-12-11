@@ -15,6 +15,7 @@ import { NumberInput } from '@repo/design-system/ui/web/number-input';
 import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
 import { Select } from '@repo/design-system/ui/web/select';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
@@ -88,9 +89,9 @@ export function renderFormStepBody(
         }),
       );
 
-  switch (model.index) {
-    case 0: {
-      return h.div
+  return Match.value(model.index).pipe(
+    Match.when(0, () =>
+      h.div
         .key('fields-clinic')
         .class(css(web.fieldsStack))
         .children(
@@ -139,10 +140,10 @@ export function renderFormStepBody(
                 },
               }),
             ),
-        );
-    }
-    case 1: {
-      return h.div
+        ),
+    ),
+    Match.when(1, () =>
+      h.div
         .key('fields-hours')
         .class(css(web.fieldsStack))
         .children(
@@ -181,10 +182,10 @@ export function renderFormStepBody(
                 .children(timeSelect('opens', 'Opens at'), timeSelect('closes', 'Closes at')),
               h.p.attr('role', 'alert').class(css(web.errorText)).children(model.hoursError),
             ),
-        );
-    }
-    case 2: {
-      return h.div
+        ),
+    ),
+    Match.when(2, () =>
+      h.div
         .key('fields-team')
         .class(css(web.fieldsStack))
         .children(
@@ -216,10 +217,10 @@ export function renderFormStepBody(
                 ],
               }),
             ),
-        );
-    }
-    default: {
-      return h.dl
+        ),
+    ),
+    Match.orElse(() =>
+      h.dl
         .key('summary')
         .class(css(web.summaryList))
         .children(
@@ -241,7 +242,7 @@ export function renderFormStepBody(
                 ),
               ),
           ),
-        );
-    }
-  }
+        ),
+    ),
+  );
 }

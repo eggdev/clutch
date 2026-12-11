@@ -179,12 +179,11 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     .prop('fill', slotFill(c.slot))
                     .prop('fillOpacity', c.dim ? 0.35 : 1),
                 ),
-                scene.hq === null
-                  ? null
-                  : chartPath
-                      .key('hq')
-                      .prop('d', circlePath(scene.hq.x, scene.hq.y, 3.5))
-                      .prop('fill', theme.fg),
+                scene.hq !== null &&
+                  chartPath
+                    .key('hq')
+                    .prop('d', circlePath(scene.hq.x, scene.hq.y, 3.5))
+                    .prop('fill', theme.fg),
               ),
           ),
         h.view

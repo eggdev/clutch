@@ -120,7 +120,7 @@ const CITIES: ReadonlyArray<City> = [
 ];
 
 const split = (total: number, n: number, rand: () => number): number[] => {
-  const weights = Array.from({ length: n }, () => 0.45 + rand() * 1.1);
+  const weights = globalThis.Array.from({ length: n }, () => 0.45 + rand() * 1.1);
   const sum = weights.reduce((a, b) => a + b, 0);
   const spare = total - 20 * n;
   const out = weights.map((w) => 20 + Math.floor((w / sum) * spare));

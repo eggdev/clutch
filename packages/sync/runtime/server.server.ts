@@ -133,7 +133,10 @@ export function SyncServer<R>(
       // The actor of a call on an open socket. When the session ended since
       // the upgrade, the socket closes with code 4401, as at the upgrade, and
       // the call stops. Each other defect stays a server fault.
-      const actorOf = (client: Rpc.ServerClient, headers: Readonly<Record<string, string>>) =>
+      const actorOf = (
+        client: Rpc.ServerClient,
+        headers: Readonly<globalThis.Record<string, string>>,
+      ) =>
         actors
           .fromHeaders(headers)
           .pipe(
@@ -167,7 +170,7 @@ export function SyncServer<R>(
       const push = (
         transaction: Transaction,
         client: Rpc.ServerClient,
-        headers: Readonly<Record<string, string>>,
+        headers: Readonly<globalThis.Record<string, string>>,
       ) =>
         Effect.gen(function* () {
           const actor = yield* actorOf(client, headers);

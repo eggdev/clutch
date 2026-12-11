@@ -81,7 +81,7 @@ export const Field = <M>(
     readonly value: string;
     readonly invalid: boolean;
     readonly onInput: (value: string) => M | undefined;
-    readonly extra?: Readonly<Record<string, string>>;
+    readonly extra?: Readonly<globalThis.Record<string, string>>;
   },
 ) =>
   h.div.class(css(s.field)).children(
@@ -97,7 +97,7 @@ export const Field = <M>(
       .on('input', ({ value }: { readonly value: string }) => o.onInput(value)),
   );
 
-const LIMIT_TEXT: Readonly<Record<Exclude<UsageState, 'ok'>, string>> = {
+const LIMIT_TEXT: Readonly<globalThis.Record<Exclude<UsageState, 'ok'>, string>> = {
   near: 'Near the limit',
   over: 'Over the limit',
 };

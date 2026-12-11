@@ -7,7 +7,7 @@ const providers: Provider[] = [
 ];
 
 /** The providers whose CLI is on `env.PATH`, in table order. */
-export function findProviders(env: Record<string, string | undefined>) {
+export function findProviders(env: globalThis.Record<string, string | undefined>) {
   return providers.filter((provider) => Bun.which(provider.bin, { PATH: env['PATH'] ?? '' }));
 }
 

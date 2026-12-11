@@ -87,30 +87,28 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                       color: theme.fg,
                     })
                     .children(v.key),
-                  v.sensitive ? Icon(h, { icon: Lock, size: 12, color: '#fbbf24' }) : null,
+                  v.sensitive && Icon(h, { icon: Lock, size: 12, color: '#fbbf24' }),
                 ),
                 h.text.style(smallMuted).children(`${v.owner}, ${envRelativeTime(v.updated)}`),
               ),
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-                v.sensitive
-                  ? null
-                  : [
-                      Button(h, {
-                        variant: 'ghost',
-                        size: 'icon-sm',
-                        accessibleName: `${shownValue ? 'Hide' : 'Reveal'} ${v.key}`,
-                        onPress: Message.Revealed({ key: v.key }),
-                      })
-                        .key(`rev-${v.key}`)
-                        .children(
-                          Icon(h, { icon: shownValue ? EyeOff : Eye, size: 14, color: theme.fg }),
-                        ),
-                      CopyButton(h, {
-                        key: `env-copy-${v.key}`,
-                        value: envFirstValue(v),
-                        label: `Copy ${v.key}`,
-                      }),
-                    ],
+                !v.sensitive && [
+                  Button(h, {
+                    variant: 'ghost',
+                    size: 'icon-sm',
+                    accessibleName: `${shownValue ? 'Hide' : 'Reveal'} ${v.key}`,
+                    onPress: Message.Revealed({ key: v.key }),
+                  })
+                    .key(`rev-${v.key}`)
+                    .children(
+                      Icon(h, { icon: shownValue ? EyeOff : Eye, size: 14, color: theme.fg }),
+                    ),
+                  CopyButton(h, {
+                    key: `env-copy-${v.key}`,
+                    value: envFirstValue(v),
+                    label: `Copy ${v.key}`,
+                  }),
+                ],
                 Button(h, {
                   variant: 'ghost',
                   size: 'icon-sm',
@@ -142,35 +140,34 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 );
             }),
           ),
-          editing
-            ? h.view.style({ gap: 8, paddingTop: 4 }).children(
-                h.text
-                  .style(smallMuted)
-                  .children(
-                    v.sensitive
-                      ? 'New value, saved write-only in every environment it is set in'
-                      : 'Value in every environment it is set in',
-                  ),
-                Input(h, {})
-                  .prop('accessibilityLabel', `Edit ${v.key}`)
-                  .prop('placeholder', v.sensitive ? 'Enter a new value' : '')
-                  .prop(
-                    'value',
-                    model.editValue === '' && !v.sensitive ? envFirstValue(v) : model.editValue,
-                  )
-                  .on('input', ({ value }: { readonly value: string }) =>
-                    Message.TypedEdit({ value }),
-                  ),
-                h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
-                  Button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedEdit() }),
-                  Button(h, {
-                    label: 'Save',
-                    disabled: v.sensitive && model.editValue === '',
-                    onPress: Message.SavedEdit(),
-                  }),
+          editing &&
+            h.view.style({ gap: 8, paddingTop: 4 }).children(
+              h.text
+                .style(smallMuted)
+                .children(
+                  v.sensitive
+                    ? 'New value, saved write-only in every environment it is set in'
+                    : 'Value in every environment it is set in',
                 ),
-              )
-            : null,
+              Input(h, {})
+                .prop('accessibilityLabel', `Edit ${v.key}`)
+                .prop('placeholder', v.sensitive ? 'Enter a new value' : '')
+                .prop(
+                  'value',
+                  model.editValue === '' && !v.sensitive ? envFirstValue(v) : model.editValue,
+                )
+                .on('input', ({ value }: { readonly value: string }) =>
+                  Message.TypedEdit({ value }),
+                ),
+              h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
+                Button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedEdit() }),
+                Button(h, {
+                  label: 'Save',
+                  disabled: v.sensitive && model.editValue === '',
+                  onPress: Message.SavedEdit(),
+                }),
+              ),
+            ),
         );
     };
 
@@ -231,8 +228,8 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 .children(Icon(h, { icon: Plus, size: 14, color: theme.onAccent }), 'Add variable'),
             ),
           ),
-        model.adding ? renderNativeEnvAddForm(h, model) : null,
-        model.importing ? renderNativeEnvImportForm(h, model) : null,
+        model.adding && renderNativeEnvAddForm(h, model),
+        model.importing && renderNativeEnvImportForm(h, model),
         h.view
           .style({
             flexDirection: 'row',

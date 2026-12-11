@@ -43,7 +43,7 @@ const Demo = Native.component({ ...sidebarGallerySpec, reads: nativeThemeReads }
               SidebarGroup(h, { spaced: index > 0 })
                 .key(group.label)
                 .children(
-                  collapsed ? null : SidebarGroupLabel(h).children(group.label),
+                  !collapsed && SidebarGroupLabel(h).children(group.label),
                   group.items.map((item) =>
                     SidebarItem(h, {
                       key: item.id,

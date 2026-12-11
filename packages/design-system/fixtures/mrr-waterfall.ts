@@ -10,7 +10,7 @@ type MonthData = {
   readonly label: string;
   readonly sentence: string;
   readonly start: number;
-  readonly accounts: Readonly<Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>;
+  readonly accounts: Readonly<globalThis.Record<WaterfallKind, ReadonlyArray<WaterfallAccount>>>;
 };
 
 const a = (name: string, plan: string, amount: number): WaterfallAccount => ({

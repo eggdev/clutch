@@ -17,7 +17,7 @@ export type PlannerPerson = {
   readonly color: 1 | 2 | 3 | 4 | 5;
 };
 
-export const PEOPLE: Readonly<Record<string, PlannerPerson>> = {
+export const PEOPLE: Readonly<globalThis.Record<string, PlannerPerson>> = {
   ines: { id: 'ines', name: 'Ines Varga', first: 'Ines', initials: 'IV', color: 1 },
   tomas: { id: 'tomas', name: 'Tomas Reyes', first: 'Tomas', initials: 'TR', color: 2 },
   noor: { id: 'noor', name: 'Noor Haddad', first: 'Noor', initials: 'NH', color: 3 },
@@ -26,7 +26,7 @@ export const PEOPLE: Readonly<Record<string, PlannerPerson>> = {
   arjun: { id: 'arjun', name: 'Arjun Patel', first: 'Arjun', initials: 'AP', color: 2 },
 };
 
-export const PERSON_COLOR: Readonly<Record<1 | 2 | 3 | 4 | 5, string>> = {
+export const PERSON_COLOR: Readonly<globalThis.Record<1 | 2 | 3 | 4 | 5, string>> = {
   1: hueColors.sky.fill,
   2: hueColors.green.fill,
   3: hueColors.orange.fill,

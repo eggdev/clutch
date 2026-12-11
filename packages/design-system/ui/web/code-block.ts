@@ -9,14 +9,13 @@ import type { Html } from 'effect/ui/html';
 export const CodeBlock = <M>(h: Html.H<M>, options: CodeBlockOptions<M>) => {
   const lines = options.code.split('\n');
   return h.div.class(stylex.props(codeBlock.root).className, options.className).children(
-    options.filename === undefined && options.language === undefined
-      ? null
-      : h.div
-          .class(stylex.props(codeBlock.header).className)
-          .children(
-            h.span.children(options.filename ?? ''),
-            options.language === undefined ? null : h.span.children(options.language),
-          ),
+    !(options.filename === undefined && options.language === undefined) &&
+      h.div
+        .class(stylex.props(codeBlock.header).className)
+        .children(
+          h.span.children(options.filename ?? ''),
+          options.language !== undefined && h.span.children(options.language),
+        ),
     h.pre
       .attrs({
         tabindex: '0',

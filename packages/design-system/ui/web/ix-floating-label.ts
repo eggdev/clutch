@@ -135,12 +135,11 @@ export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions
             )
             .children(
               label,
-              required
-                ? h.span
-                    .attr('aria-hidden', 'true')
-                    .class(stylex.props(ixFloatingLabel.requiredMark).className)
-                    .children('*')
-                : null,
+              required &&
+                h.span
+                  .attr('aria-hidden', 'true')
+                  .class(stylex.props(ixFloatingLabel.requiredMark).className)
+                  .children('*'),
             ),
         ),
         h.div.class(stylex.props(ixFloatingLabel.footer).className).children(
@@ -154,18 +153,16 @@ export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions
               ).className,
             )
             .children(hint ?? ''),
-          maxLength === undefined
-            ? null
-            : h.span
-                .attr('aria-hidden', 'true')
-                .class(stylex.props(ixFloatingLabel.counter, ixInputsAWeb.tabular).className)
-                .children(`${parts.length} / ${maxLength}`),
-          hint
-            ? h.span
-                .id(parts.hintId)
-                .class(stylex.props(ixInputsAWeb.srOnly).className)
-                .children(hint)
-            : null,
+          maxLength !== undefined &&
+            h.span
+              .attr('aria-hidden', 'true')
+              .class(stylex.props(ixFloatingLabel.counter, ixInputsAWeb.tabular).className)
+              .children(`${parts.length} / ${maxLength}`),
+          hint &&
+            h.span
+              .id(parts.hintId)
+              .class(stylex.props(ixInputsAWeb.srOnly).className)
+              .children(hint),
         ),
       );
     },

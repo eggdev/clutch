@@ -247,21 +247,20 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                 color: t.fg,
               })
               .children(`Your seats ${model.picks.length} of ${MAX_SEATS}`),
-            remaining === 0
-              ? null
-              : h.view
-                  .key('hold-timer')
-                  .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
-                  .children(
-                    Icon(h, { icon: Clock, size: 16, color: t.fgMuted }),
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: sp * 3.5,
-                        color: t.fgMuted,
-                      })
-                      .children(`Held for ${formatMinutes(remaining)}`),
-                  ),
+            remaining !== 0 &&
+              h.view
+                .key('hold-timer')
+                .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
+                .children(
+                  Icon(h, { icon: Clock, size: 16, color: t.fgMuted }),
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      color: t.fgMuted,
+                    })
+                    .children(`Held for ${formatMinutes(remaining)}`),
+                ),
           ),
         model.picks.length === 0
           ? h.text
@@ -364,12 +363,11 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                 ),
             ),
         ),
-        model.status === ''
-          ? null
-          : h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
-              .children(model.status),
+        model.status !== '' &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
+            .children(model.status),
         Button(h, {
           disabled: model.picks.length === 0,
           label:

@@ -204,14 +204,13 @@ export function IxWizardSteps<M, R = never>(
                         .prop('accessible', true)
                         .prop('accessibilityLabel', stepAria)
                         .children(tile),
-                  i < wizard.total - 1
-                    ? h.view.style(styles.connector.view).children(
-                        h.view.style({
-                          ...styles.connectorFill.view,
-                          width: done ? '100%' : '0%',
-                        }),
-                      )
-                    : null,
+                  i < wizard.total - 1 &&
+                    h.view.style(styles.connector.view).children(
+                      h.view.style({
+                        ...styles.connectorFill.view,
+                        width: done ? '100%' : '0%',
+                      }),
+                    ),
                 );
             }),
           ),
@@ -231,20 +230,18 @@ export function IxWizardSteps<M, R = never>(
         h.view
           .style(styles.footer.view)
           .children(
-            wizard.isFirst
-              ? null
-              : wizard
-                  .back(h.view, backLabel)
-                  .key('back')
-                  .style(styles.backButton.view)
-                  .children(h.text.style(styles.backButton.text).children(backLabel)),
-            wizard.complete
-              ? null
-              : wizard
-                  .advance(h.view, advanceLabel)
-                  .key('advance')
-                  .style(styles.advanceButton.view)
-                  .children(h.text.style(styles.advanceButton.text).children(advanceLabel)),
+            !wizard.isFirst &&
+              wizard
+                .back(h.view, backLabel)
+                .key('back')
+                .style(styles.backButton.view)
+                .children(h.text.style(styles.backButton.text).children(backLabel)),
+            !wizard.complete &&
+              wizard
+                .advance(h.view, advanceLabel)
+                .key('advance')
+                .style(styles.advanceButton.view)
+                .children(h.text.style(styles.advanceButton.text).children(advanceLabel)),
           ),
       );
     },

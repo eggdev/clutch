@@ -74,9 +74,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
         .children(
           Icon(h, { icon: GripVertical, size: 14, className: css(web.chipGrip) }),
           h.span.key('name').class(css(web.chipName)).children(info.label),
-          suffix === ''
-            ? undefined
-            : h.span.key('suffix').class(css(web.chipSuffix)).children(suffix),
+          suffix !== '' && h.span.key('suffix').class(css(web.chipSuffix)).children(suffix),
           DropdownMenu(h, {
             key: `pivot-menu-${where}-${field}`,
             trigger: h.button

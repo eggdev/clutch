@@ -39,7 +39,7 @@ export function radialChartGeometry(name: RadialChartName, options: RadialChartO
   const margin = step * 0.1;
   const room = step - margin * 2;
   const thickness = room > 1 ? Math.floor(room) : room;
-  const ticks = Array.from({ length: slots }, (_, slot) => innerRadius + step * slot);
+  const ticks = globalThis.Array.from({ length: slots }, (_, slot) => innerRadius + step * slot);
   const sum = (row: (typeof rows)[number]) =>
     series.reduce((total, item) => total + (row.values[item.key] ?? 0), 0);
   const peak = Math.max(
@@ -82,7 +82,7 @@ export function radialChartGeometry(name: RadialChartName, options: RadialChartO
   }));
   const spokes =
     variant.grid === 'rings' && peak > 0
-      ? Array.from({ length: Math.floor(peak / tickStep(peak, 10)) + 1 }, (_, index) => {
+      ? globalThis.Array.from({ length: Math.floor(peak / tickStep(peak, 10)) + 1 }, (_, index) => {
           const angle = angleAt(index * tickStep(peak, 10));
           return {
             from: polarPoint(cx, cy, innerRadius, angle),

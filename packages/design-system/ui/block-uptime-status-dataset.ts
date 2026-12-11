@@ -16,7 +16,7 @@ export type UptimeDataInput = {
   readonly days: number;
   readonly responseTimes: ReadonlyArray<string>;
   readonly locale?: string | undefined;
-  readonly labels: Readonly<Record<string, string>>;
+  readonly labels: Readonly<globalThis.Record<string, string>>;
 };
 
 const noService: UptimeService = { id: '', name: '', uptime: 0, status: 'good', response: [] };
@@ -60,7 +60,7 @@ export function uptimeDataOf(props: UptimeDataInput) {
     new Date(first.getFullYear(), first.getMonth(), first.getDate() + day);
   const incidentOn = (service: number, day: number) =>
     placed.find((i) => i.service === service && i.day === day);
-  const statusLabel: Readonly<Record<Status, string>> = {
+  const statusLabel: Readonly<globalThis.Record<Status, string>> = {
     good: labels.good,
     watch: labels.watch,
     risk: labels.risk,

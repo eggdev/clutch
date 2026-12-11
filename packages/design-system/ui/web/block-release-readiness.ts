@@ -156,41 +156,39 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
                 onCheckedChange: (on) => Message.SetNotify({ on }),
               }),
             ),
-          model.phase === 'idle'
-            ? null
-            : h.div.class(css(web.rolloutWrap)).children(
-                h.div.class(css(web.rolloutHeader)).children(
-                  h.span
-                    .class(css(web.rolloutStatus, model.phase === 'done' && web.rolloutStatusDone))
-                    .attr('role', 'status')
-                    .children(
-                      model.phase === 'done'
-                        ? Icon(h, {
-                            icon: CircleCheck,
-                            size: 16,
-                            className: css(web.doneIcon),
-                          })
-                        : null,
-                      rolloutLabel,
-                    ),
-                  h.span
-                    .class(css(web.progressCount))
-                    .children(`${model.waves} of ${WAVES.length} waves`),
-                ),
-                Progress(h, {
-                  value: rolloutPct,
-                  label: 'Rollout',
-                  className: css(web.progressBar) ?? '',
-                }),
+          model.phase !== 'idle' &&
+            h.div.class(css(web.rolloutWrap)).children(
+              h.div.class(css(web.rolloutHeader)).children(
+                h.span
+                  .class(css(web.rolloutStatus, model.phase === 'done' && web.rolloutStatusDone))
+                  .attr('role', 'status')
+                  .children(
+                    model.phase === 'done' &&
+                      Icon(h, {
+                        icon: CircleCheck,
+                        size: 16,
+                        className: css(web.doneIcon),
+                      }),
+                    rolloutLabel,
+                  ),
+                h.span
+                  .class(css(web.progressCount))
+                  .children(`${model.waves} of ${WAVES.length} waves`),
               ),
+              Progress(h, {
+                value: rolloutPct,
+                label: 'Rollout',
+                className: css(web.progressBar) ?? '',
+              }),
+            ),
           h.div.class(css(web.actionsRow)).children(
             h.p
               .attr('id', 'release-readiness-hint')
               .class(css(web.hint))
               .children(
-                model.phase === 'idle' && !complete
-                  ? Icon(h, { icon: Lock, size: 14, className: css(web.lockIcon) })
-                  : null,
+                model.phase === 'idle' &&
+                  !complete &&
+                  Icon(h, { icon: Lock, size: 14, className: css(web.lockIcon) }),
                 hintText,
               ),
             action(),

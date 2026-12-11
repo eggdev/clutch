@@ -75,7 +75,7 @@ export function describeActivityPhase(activity: IxActivity | null): string {
   if (activity === null) {
     return '';
   }
-  const suffix: Record<IxActivityPhase, string> = {
+  const suffix: globalThis.Record<IxActivityPhase, string> = {
     running: 'started.',
     success: 'finished.',
     error: 'failed.',

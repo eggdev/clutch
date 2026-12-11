@@ -63,55 +63,54 @@ const Control = Html.component(sonnerSpec).make({
       })
       .onMount(sonnerRootMount({ hotkey }))
       .children(
-        mine.length === 0
-          ? null
-          : positions.map((at, positionIndex) => {
-              const [side, edge] = at.split('-');
-              const here = mine.filter(({ toast }) =>
-                toast.position === undefined ? positionIndex === 0 : toast.position === at,
+        mine.length !== 0 &&
+          positions.map((at, positionIndex) => {
+            const [side, edge] = at.split('-');
+            const here = mine.filter(({ toast }) =>
+              toast.position === undefined ? positionIndex === 0 : toast.position === at,
+            );
+            const same = (toast: (typeof mine)[number]['toast']) =>
+              mine.filter((other) => other.toast.position === toast.position).length;
+            return h.ol
+              .key(at)
+              .attrs({
+                tabindex: '-1',
+                'data-sonner-toaster': 'true',
+                'data-y-position': side,
+                'data-x-position': edge,
+              })
+              .class(
+                stylex.props(
+                  sonnerWeb.toaster,
+                  side === 'top' ? sonnerWeb.top : sonnerWeb.bottom,
+                  edge === 'left' && sonnerWeb.left,
+                  edge === 'right' && sonnerWeb.right,
+                  edge === 'center' && sonnerWeb.center,
+                ).className,
+                options.className,
+              )
+              .style(placed(options.offset, side === 'top', edge))
+              .onMount(sonnerListMount({ interacting: model.interacting }))
+              .children(
+                here.map((entry, index) =>
+                  sonnerToast(
+                    h,
+                    {
+                      options,
+                      model,
+                      position: at,
+                      length: same(entry.toast),
+                      gap,
+                      visible,
+                      frontHeight,
+                      directions: options.swipeDirections ?? at.split('-'),
+                    },
+                    entry,
+                    index,
+                  ).key(`toast-${entry.toast.id}`),
+                ),
               );
-              const same = (toast: (typeof mine)[number]['toast']) =>
-                mine.filter((other) => other.toast.position === toast.position).length;
-              return h.ol
-                .key(at)
-                .attrs({
-                  tabindex: '-1',
-                  'data-sonner-toaster': 'true',
-                  'data-y-position': side,
-                  'data-x-position': edge,
-                })
-                .class(
-                  stylex.props(
-                    sonnerWeb.toaster,
-                    side === 'top' ? sonnerWeb.top : sonnerWeb.bottom,
-                    edge === 'left' && sonnerWeb.left,
-                    edge === 'right' && sonnerWeb.right,
-                    edge === 'center' && sonnerWeb.center,
-                  ).className,
-                  options.className,
-                )
-                .style(placed(options.offset, side === 'top', edge))
-                .onMount(sonnerListMount({ interacting: model.interacting }))
-                .children(
-                  here.map((entry, index) =>
-                    sonnerToast(
-                      h,
-                      {
-                        options,
-                        model,
-                        position: at,
-                        length: same(entry.toast),
-                        gap,
-                        visible,
-                        frontHeight,
-                        directions: options.swipeDirections ?? at.split('-'),
-                      },
-                      entry,
-                      index,
-                    ).key(`toast-${entry.toast.id}`),
-                  ),
-                );
-            }),
+          }),
       );
   },
 });

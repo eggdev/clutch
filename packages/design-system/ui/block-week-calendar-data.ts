@@ -38,7 +38,7 @@ export const HOUR_PX = 56;
 export const STEP = 15;
 export const DEFAULT_LENGTH = 45;
 
-export const HOURS: ReadonlyArray<number> = Array.from(
+export const HOURS: ReadonlyArray<number> = globalThis.Array.from(
   { length: LAST_HOUR - FIRST_HOUR },
   (_, i) => FIRST_HOUR + i,
 );
@@ -63,7 +63,7 @@ export const parseCalendarView = (value: string): CalendarView => {
 export const rangeDays = (view: CalendarView, anchor: number): ReadonlyArray<number> => {
   const first = weekStart(anchor);
   const count = view === 'work' ? 5 : 7;
-  return view === 'day' ? [anchor] : Array.from({ length: count }, (_, i) => first + i);
+  return view === 'day' ? [anchor] : globalThis.Array.from({ length: count }, (_, i) => first + i);
 };
 
 export const rangeLabel = (view: CalendarView, days: ReadonlyArray<number>): string => {

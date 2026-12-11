@@ -33,7 +33,10 @@ const serverProcess = (wake = WakeSqlite) =>
   Layer.fresh(eventLog([cards]).pipe(Layer.provide(Layer.fresh(wake))));
 
 /** A warning that the program logged, with its annotations. */
-type Warning = { readonly message: unknown; readonly annotations: Record<string, unknown> };
+type Warning = {
+  readonly message: unknown;
+  readonly annotations: globalThis.Record<string, unknown>;
+};
 
 /** Runs the program with a logger that keeps each warning, and gives its result and the warnings. */
 function withWarnings<A, E>(program: Effect.Effect<A, E>) {
@@ -109,12 +112,12 @@ const liveSyncIds = (
 /** Commits `commits` cards through `log`, five at a time. */
 const writeMany = (log: Context.Service.Shape<typeof EventLog>) =>
   Effect.forEach(
-    Array.from({ length: commits }, (_, index) => `c${index + 1}`),
+    globalThis.Array.from({ length: commits }, (_, index) => `c${index + 1}`),
     (id) => log.commit('org-a', `t-${id}`, () => Effect.succeed([upsert(id)])),
     { concurrency: 5 },
   );
 
-const inOrder = Array.from({ length: commits }, (_, index) => index + 1);
+const inOrder = globalThis.Array.from({ length: commits }, (_, index) => index + 1);
 
 test('a commit through one process reaches a connection of another, in order, with none dropped', async () => {
   const syncIds = await Effect.runPromise(
@@ -186,7 +189,10 @@ test('a process that hears no signal reads the log again at a fixed interval, an
   const covered = lost.flatMap((warning) => {
     const { events, firstSyncId, lastSyncId } = warning.annotations;
     expect(Number(lastSyncId) - Number(firstSyncId) + 1).toBe(Number(events));
-    return Array.from({ length: Number(events) }, (_, index) => Number(firstSyncId) + index);
+    return globalThis.Array.from(
+      { length: Number(events) },
+      (_, index) => Number(firstSyncId) + index,
+    );
   });
   expect(covered).toEqual(inOrder);
 });

@@ -143,12 +143,11 @@ const modelCards = (h: H, model: WizardModel) => {
                   borderColor: nativeColor(on ? WIZARD.blue : `${h.reads.theme.fgMuted}99`),
                 })
                 .children(
-                  on
-                    ? h.view.style({
-                        ...st.radioDot.view,
-                        backgroundColor: nativeColor(WIZARD.blue),
-                      })
-                    : null,
+                  on &&
+                    h.view.style({
+                      ...st.radioDot.view,
+                      backgroundColor: nativeColor(WIZARD.blue),
+                    }),
                 ),
             ),
             h.text.style(textOf(st.modelDetail)).children(m.detail),
@@ -285,14 +284,13 @@ const answerBox = (h: H, model: WizardModel, v: View) => {
               Icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }),
               h.view.style(st.answerBody.view).children(
                 answerText(h, model, v),
-                v.sourcesUnder
-                  ? h.text
-                      .key('under')
-                      .style(textOf(st.under))
-                      .children(
-                        `Sources: ${v.cited.map((n) => SOURCES[n - 1]?.name ?? '').join(', ')}`,
-                      )
-                  : null,
+                v.sourcesUnder &&
+                  h.text
+                    .key('under')
+                    .style(textOf(st.under))
+                    .children(
+                      `Sources: ${v.cited.map((n) => SOURCES[n - 1]?.name ?? '').join(', ')}`,
+                    ),
               ),
             ),
     );

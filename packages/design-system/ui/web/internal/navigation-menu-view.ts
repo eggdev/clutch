@@ -43,7 +43,7 @@ const motionStyle = {
   'from-start': navigationMenu.motionFromStart,
   'to-end': navigationMenu.motionToEnd,
   'to-start': navigationMenu.motionToStart,
-} as const satisfies Record<NavigationMotion, stylex.StaticStyles>;
+} as const satisfies globalThis.Record<NavigationMotion, stylex.StaticStyles>;
 
 const State = Html.component(navigationSpec).make({
   ...navigationState,

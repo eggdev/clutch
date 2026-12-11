@@ -146,7 +146,7 @@ function framed<M, R>(
           ).className,
         )
         .children(
-          note.tone === 'hint' ? false : Icon(h, { icon: noteIcons[note.tone], size: 12 }),
+          note.tone !== 'hint' && Icon(h, { icon: noteIcons[note.tone], size: 12 }),
           note.text,
         ),
   );

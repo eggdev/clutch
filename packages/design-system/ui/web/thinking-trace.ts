@@ -126,35 +126,32 @@ const Control = Html.component(thinkingTraceSpec).make({
               className: classes(thinkingTrace.sparkle),
             }),
           ),
-        view.expanded
-          ? h.div
-              .key('panel')
-              .class(classes(thinkingTrace.panel))
-              .children(
-                h.div.class(classes(thinkingTrace.list)).children(
-                  view.data.query === undefined
-                    ? null
-                    : h.div
-                        .key('query')
-                        .class(classes(thinkingTrace.line), motion(0))
-                        .children(
-                          Icon(h, {
-                            icon: Search,
-                            size: 14,
-                            className: classes(thinkingTrace.sparkle),
-                          }),
-                          h.span.class(classes(thinkingTrace.primary)).children(view.data.query),
-                        ),
-                  view.rows.map(rowView),
-                  view.more
-                    ? h.span
-                        .key('more')
-                        .class(classes(thinkingTrace.more), classes(thinkingTraceMotion.settle))
-                        .children('+7 more')
-                    : null,
-                ),
-              )
-          : null,
+        view.expanded &&
+          h.div
+            .key('panel')
+            .class(classes(thinkingTrace.panel))
+            .children(
+              h.div.class(classes(thinkingTrace.list)).children(
+                view.data.query !== undefined &&
+                  h.div
+                    .key('query')
+                    .class(classes(thinkingTrace.line), motion(0))
+                    .children(
+                      Icon(h, {
+                        icon: Search,
+                        size: 14,
+                        className: classes(thinkingTrace.sparkle),
+                      }),
+                      h.span.class(classes(thinkingTrace.primary)).children(view.data.query),
+                    ),
+                view.rows.map(rowView),
+                view.more &&
+                  h.span
+                    .key('more')
+                    .class(classes(thinkingTrace.more), classes(thinkingTraceMotion.settle))
+                    .children('+7 more'),
+              ),
+            ),
       );
   },
 });
@@ -183,8 +180,7 @@ export function ThinkingTraceItem<M, R = never>(
     .children(
       Icon(h, { icon: Check, size: 14, className: classes(thinkingTrace.sparkle) }),
       h.span.class(classes(thinkingTrace.itemTitle)).children(options.title),
-      options.children === undefined || options.children === null
-        ? null
-        : h.span.class(classes(thinkingTrace.secondary)).children(options.children),
+      !(options.children === undefined || options.children === null) &&
+        h.span.class(classes(thinkingTrace.secondary)).children(options.children),
     );
 }

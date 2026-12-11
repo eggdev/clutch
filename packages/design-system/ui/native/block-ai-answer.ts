@@ -57,60 +57,57 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
         text: answer.thought,
       }),
       strip(h, { open: model.sources, lit: model.lit, pending: v.thinking }),
-      v.thinking
-        ? null
-        : h.view.style(st.answer.view).children(
-            h.view
-              .style(st.spark.view)
-              .children(Icon(h, { icon: Sparkles, size: 16, color: theme.successFg })),
-            h.view.style(st.blocks.view).children(
-              ...renderAnswerBlocks(h, blocks, {
-                key: 'ai-answer',
-                count: v.count,
-                caret: model.live,
-                sources: SOURCES,
-                onCite: (n) => Message.Cited({ n }),
-                onCopy: (id, value) => Message.Copy({ id, value }),
-                copied: model.copied,
-              }),
-              model.live
-                ? h.view.style({ alignItems: 'flex-start' }).children(
-                    TextButton(h, {
-                      label: 'Stop',
-                      variant: 'outline',
-                      onPress: Message.Stopped(),
-                    }).key('stop'),
-                  )
-                : null,
-            ),
+      !v.thinking &&
+        h.view.style(st.answer.view).children(
+          h.view
+            .style(st.spark.view)
+            .children(Icon(h, { icon: Sparkles, size: 16, color: theme.successFg })),
+          h.view.style(st.blocks.view).children(
+            ...renderAnswerBlocks(h, blocks, {
+              key: 'ai-answer',
+              count: v.count,
+              caret: model.live,
+              sources: SOURCES,
+              onCite: (n) => Message.Cited({ n }),
+              onCopy: (id, value) => Message.Copy({ id, value }),
+              copied: model.copied,
+            }),
+            model.live &&
+              h.view.style({ alignItems: 'flex-start' }).children(
+                TextButton(h, {
+                  label: 'Stop',
+                  variant: 'outline',
+                  onPress: Message.Stopped(),
+                }).key('stop'),
+              ),
           ),
-      finished
-        ? h.view.style(st.toolbar.view).children(
-            CopyAction(h, {
-              key: 'ai-answer-copy',
-              label: 'Copy answer',
-              copied: model.copied === 'answer',
-              onPress: Message.Copy({ id: 'answer', value: answerText(blocks) }),
-            }),
-            IconAction(h, {
-              key: 'up',
-              label: 'Good answer',
-              icon: ThumbsUp,
-              pressed: model.rating === 'up',
-              onPress: Message.Rated({ rating: 'up' }),
-            }),
-            IconAction(h, {
-              key: 'down',
-              label: 'Poor answer',
-              icon: ThumbsDown,
-              pressed: model.rating === 'down',
-              onPress: Message.Rated({ rating: 'down' }),
-            }),
-            regenerate(h),
-            model.stopped ? h.text.style(st.stoppedNote.text).children('Stopped') : null,
-          )
-        : null,
-      model.live || !v.has ? null : related(h),
+        ),
+      finished &&
+        h.view.style(st.toolbar.view).children(
+          CopyAction(h, {
+            key: 'ai-answer-copy',
+            label: 'Copy answer',
+            copied: model.copied === 'answer',
+            onPress: Message.Copy({ id: 'answer', value: answerText(blocks) }),
+          }),
+          IconAction(h, {
+            key: 'up',
+            label: 'Good answer',
+            icon: ThumbsUp,
+            pressed: model.rating === 'up',
+            onPress: Message.Rated({ rating: 'up' }),
+          }),
+          IconAction(h, {
+            key: 'down',
+            label: 'Poor answer',
+            icon: ThumbsDown,
+            pressed: model.rating === 'down',
+            onPress: Message.Rated({ rating: 'down' }),
+          }),
+          regenerate(h),
+          model.stopped && h.text.style(st.stoppedNote.text).children('Stopped'),
+        ),
+      !(model.live || !v.has) && related(h),
     );
 
     return h.view

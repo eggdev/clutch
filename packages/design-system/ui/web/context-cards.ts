@@ -21,7 +21,7 @@ import { ArrowUpRight, TextAlignStart } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const badgeTone: Record<BadgeTone, typeof s.badgeAccent> = {
+const badgeTone: globalThis.Record<BadgeTone, typeof s.badgeAccent> = {
   error: s.badgeError,
   success: s.badgeSuccess,
   accent: s.badgeAccent,
@@ -102,23 +102,20 @@ export function ContextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
         h.span
           .class(css(s.titleGroup))
           .children(h.span.class(css(s.title, w.ellipsis)).children(title)),
-        chars === undefined
-          ? null
-          : h.span.class(css(s.chars, w.tabular)).children(charsLabel(chars)),
+        chars !== undefined && h.span.class(css(s.chars, w.tabular)).children(charsLabel(chars)),
       ),
-    body === undefined || body === '' ? null : h.p.class(css(s.body, w.bodyReset)).children(body),
-    source === undefined
-      ? null
-      : h.div.class(css(s.chipRow)).children(
-          h.span
-            .attr('aria-label', `Source: ${source.name}, ${source.kind}`)
-            .class(css(s.chip))
-            .children(
-              h.span
-                .class(css(s.badge, s.badgeAccent))
-                .children(h.span.class(css(s.badgeText)).children(source.kind)),
-              h.span.class(css(s.chipLabel)).children(source.name),
-            ),
-        ),
+    !(body === undefined || body === '') && h.p.class(css(s.body, w.bodyReset)).children(body),
+    source !== undefined &&
+      h.div.class(css(s.chipRow)).children(
+        h.span
+          .attr('aria-label', `Source: ${source.name}, ${source.kind}`)
+          .class(css(s.chip))
+          .children(
+            h.span
+              .class(css(s.badge, s.badgeAccent))
+              .children(h.span.class(css(s.badgeText)).children(source.kind)),
+            h.span.class(css(s.chipLabel)).children(source.name),
+          ),
+      ),
   );
 }

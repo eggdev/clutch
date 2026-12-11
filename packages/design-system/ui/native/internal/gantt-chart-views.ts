@@ -138,11 +138,10 @@ export function ganttBody(h: H, scene: GanttScene) {
             spans(h, scene.groups),
             spans(h, scene.cells),
             scene.rows.map((row) => lane(h, row)),
-            scene.today === null
-              ? null
-              : h.view
-                  .prop('accessibilityElementsHidden', true)
-                  .style({ ...st.today.view, left: `${scene.today}%` }),
+            scene.today !== null &&
+              h.view
+                .prop('accessibilityElementsHidden', true)
+                .style({ ...st.today.view, left: `${scene.today}%` }),
           ),
         ),
     );

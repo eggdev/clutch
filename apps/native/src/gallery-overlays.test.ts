@@ -42,7 +42,7 @@ const titled = (text: string) =>
       (node) => node.props?.['accessibilityRole'] === 'header' && Locator.textOf(node) === text,
     ),
   );
-const lineHeight = (node: { readonly props?: Record<string, unknown> | undefined }) =>
+const lineHeight = (node: { readonly props?: globalThis.Record<string, unknown> | undefined }) =>
   node.props?.['lineHeight'];
 
 test('native alert and sheet titles keep the 28px text-lg line height, a dialog title 18px', async () => {

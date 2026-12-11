@@ -23,6 +23,7 @@ import { blockSmallMultiplesWeb as web } from '@repo/design-system/ui/web/intern
 import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { Switch } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
+import { Match, Option } from 'effect';
 import { Html } from 'effect/ui/html';
 import { ArrowDown, ArrowUp } from 'lucide';
 
@@ -33,35 +34,15 @@ const onGridKeys =
   (last: number) =>
   ({ key, shift }: { readonly key: string; readonly shift: boolean }) => {
     const step = shift ? 4 : 1;
-    let msg: typeof Message.Type | undefined;
-    switch (key) {
-      case 'ArrowLeft':
-      case 'ArrowDown': {
-        msg = Message.Nudged({ delta: -step });
-        break;
-      }
-      case 'ArrowRight':
-      case 'ArrowUp': {
-        msg = Message.Nudged({ delta: step });
-        break;
-      }
-      case 'Home': {
-        msg = Message.Hovered({ week: 0 });
-        break;
-      }
-      case 'End': {
-        msg = Message.Hovered({ week: last });
-        break;
-      }
-      case 'Escape': {
-        msg = Message.Hovered({ week: -1 });
-        break;
-      }
-      default: {
-        break;
-      }
-    }
-    return msg;
+    return Match.value(key).pipe(
+      Match.whenOr('ArrowLeft', 'ArrowDown', () => Message.Nudged({ delta: -step })),
+      Match.whenOr('ArrowRight', 'ArrowUp', () => Message.Nudged({ delta: step })),
+      Match.when('Home', () => Message.Hovered({ week: 0 })),
+      Match.when('End', () => Message.Hovered({ week: last })),
+      Match.when('Escape', () => Message.Hovered({ week: -1 })),
+      Match.option,
+      Option.getOrUndefined,
+    );
   };
 
 const Control = Html.component(blockSmallMultiplesSpec).make({
@@ -136,12 +117,11 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
                       'vector-effect': 'non-scaling-stroke',
                     }),
                   ),
-                model.hover >= 0
-                  ? h.div
-                      .key('cross')
-                      .class(css(web.crosshair))
-                      .style({ left: `${geom.x(at)}%` })
-                  : null,
+                model.hover >= 0 &&
+                  h.div
+                    .key('cross')
+                    .class(css(web.crosshair))
+                    .style({ left: `${geom.x(at)}%` }),
                 h.span
                   .key('dot')
                   .attr('aria-hidden', 'true')

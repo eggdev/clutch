@@ -179,11 +179,10 @@ export function ResizablePanelGroup<M>(
               'data-resize-handle-active': model.drag?.handle === handle ? 'pointer' : undefined,
             })
             .children(
-              o.withHandle
-                ? h.div
-                    .class(stylex.props(styles.grip, vertical && styles.gripVertical).className)
-                    .children(Icon(h, { icon: GripVertical, size: 10 }))
-                : null,
+              o.withHandle &&
+                h.div
+                  .class(stylex.props(styles.grip, vertical && styles.gripVertical).className)
+                  .children(Icon(h, { icon: GripVertical, size: 10 })),
             );
         },
       };

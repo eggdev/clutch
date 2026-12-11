@@ -216,13 +216,12 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
           }),
         ),
         h.view.style(s.actions.view).children(
-          model.note === ''
-            ? null
-            : h.text
-                .key('note')
-                .prop('accessibilityLiveRegion', 'polite')
-                .style({ ...s.note.view, ...s.note.text })
-                .children(model.note),
+          model.note !== '' &&
+            h.text
+              .key('note')
+              .prop('accessibilityLiveRegion', 'polite')
+              .style({ ...s.note.view, ...s.note.text })
+              .children(model.note),
           TextButton(h, {
             label: 'Learn more',
             variant: 'outline',

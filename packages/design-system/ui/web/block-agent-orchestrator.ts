@@ -109,14 +109,13 @@ const Control = Html.component(orchestratorSpec).make({
                 .class(css(kit.dot, kit.dot2))
                 .style({ backgroundColor: toneColors[w.tone].solid }),
               h.span.class(css(styles.planName, kitWeb.truncate)).children(w.name),
-              st?.state === 'done'
-                ? Icon(h, {
-                    icon: Check,
-                    size: 14,
-                    color: toneColors[w.tone].solid,
-                    className: css(styles.planDone),
-                  }).key(`plan-done-${i}`)
-                : null,
+              st?.state === 'done' &&
+                Icon(h, {
+                  icon: Check,
+                  size: 14,
+                  color: toneColors[w.tone].solid,
+                  className: css(styles.planDone),
+                }).key(`plan-done-${i}`),
             );
         }),
       );
@@ -148,13 +147,12 @@ const Control = Html.component(orchestratorSpec).make({
             .attr('aria-hidden', 'true')
             .class(css(styles.branch, web.branch))
             .style(waiting ? {} : { backgroundColor: tone.solid }),
-          st.state === 'working'
-            ? h.span
-                .key(`dot-${i}`)
-                .attr('aria-hidden', 'true')
-                .class(css(styles.pulse, kit.dot, kitWeb.pulse))
-                .style({ backgroundColor: tone.solid })
-            : null,
+          st.state === 'working' &&
+            h.span
+              .key(`dot-${i}`)
+              .attr('aria-hidden', 'true')
+              .class(css(styles.pulse, kit.dot, kitWeb.pulse))
+              .style({ backgroundColor: tone.solid }),
           h.div.class(css(styles.card, web.card)).children(
             h.button
               .attr('type', 'button')
@@ -210,25 +208,24 @@ const Control = Html.component(orchestratorSpec).make({
                   className: css(web.chevron, open && web.chevronOpen),
                 }),
               ),
-            open
-              ? h.ol
-                  .attr('id', `worker-detail-${i}`)
-                  .attr('aria-label', `Steps for ${def.name}`)
-                  .class(css(styles.steps))
-                  .children(
-                    def.steps.map((label, s) => {
-                      const state = view.stepState(s);
-                      return h.li
-                        .key(`step-${i}-${s}`)
-                        .class(css(styles.step, state === 'next' && styles.stepNext))
-                        .children(
-                          stepMark(h, state, tone.solid),
-                          label,
-                          h.span.class(srOnly).children(`, ${stepWord[state]}`),
-                        );
-                    }),
-                  )
-              : null,
+            open &&
+              h.ol
+                .attr('id', `worker-detail-${i}`)
+                .attr('aria-label', `Steps for ${def.name}`)
+                .class(css(styles.steps))
+                .children(
+                  def.steps.map((label, s) => {
+                    const state = view.stepState(s);
+                    return h.li
+                      .key(`step-${i}-${s}`)
+                      .class(css(styles.step, state === 'next' && styles.stepNext))
+                      .children(
+                        stepMark(h, state, tone.solid),
+                        label,
+                        h.span.class(srOnly).children(`, ${stepWord[state]}`),
+                      );
+                  }),
+                ),
           ),
         );
     };
@@ -250,11 +247,11 @@ const Control = Html.component(orchestratorSpec).make({
                 .class(css(styles.summaryText))
                 .children(
                   SUMMARY_WORDS.slice(0, model.words).join(''),
-                  phase === 'merging' && model.words === 0
-                    ? h.span
-                        .class(css(styles.summaryWait))
-                        .children('Every worker is done. The lead is merging the results.')
-                    : null,
+                  phase === 'merging' &&
+                    model.words === 0 &&
+                    h.span
+                      .class(css(styles.summaryWait))
+                      .children('Every worker is done. The lead is merging the results.'),
                 ),
             )
         : null;

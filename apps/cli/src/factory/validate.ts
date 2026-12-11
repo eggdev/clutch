@@ -1,4 +1,4 @@
-import { Schema } from 'effect';
+import { Result, Schema } from 'effect';
 
 import { schemaErrors } from '@/schema-errors';
 
@@ -14,7 +14,7 @@ export function check(
   const decoded = Schema.decodeUnknownResult(schema, { errors: 'all', onExcessProperty: 'error' })(
     value,
   );
-  if (decoded._tag === 'Success') {
+  if (Result.isSuccess(decoded)) {
     return;
   }
   for (const issue of schemaErrors(decoded.failure, at)) {

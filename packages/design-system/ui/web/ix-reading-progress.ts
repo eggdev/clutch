@@ -166,49 +166,48 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
                 .style({ transform: `scaleX(${derived.progress})` }),
             ),
           ),
-        derived.estimate
-          ? h.div
-              .key('estimate')
-              .class(
-                stylex.props(ixReadingProgress.estimate, ixProgressWeb.stack, ixProgressWeb.tabular)
-                  .className,
-              )
-              .children(
-                h.span
-                  .attr('aria-hidden', 'true')
-                  .class(stylex.props(ixReadingProgress.finish, ixProgressWeb.stackSizer).className)
-                  .children(Icon(h, { icon: Check, size: 12 }), derived.finish),
-                h.span
-                  .attr('aria-hidden', 'true')
-                  .class(
-                    stylex.props(
-                      ixReadingProgress.readout,
-                      ixProgressWeb.stackSlot,
-                      derived.complete
-                        ? ixProgressWeb.stackSlotHidden
-                        : ixProgressWeb.stackSlotVisible,
-                    ).className,
-                  )
-                  .children(derived.readout),
-                h.span
-                  .attr('aria-hidden', 'true')
-                  .class(
-                    stylex.props(
-                      ixReadingProgress.finish,
-                      ixProgressWeb.stackSlot,
-                      derived.complete
-                        ? ixProgressWeb.stackSlotVisible
-                        : ixProgressWeb.stackSlotHidden,
-                    ).className,
-                  )
-                  .children(
-                    Icon(h, { icon: Check, size: 12 }),
-                    h.span
-                      .class(stylex.props(ixReadingProgress.finishText).className)
-                      .children(derived.finish),
-                  ),
-              )
-          : null,
+        derived.estimate &&
+          h.div
+            .key('estimate')
+            .class(
+              stylex.props(ixReadingProgress.estimate, ixProgressWeb.stack, ixProgressWeb.tabular)
+                .className,
+            )
+            .children(
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(stylex.props(ixReadingProgress.finish, ixProgressWeb.stackSizer).className)
+                .children(Icon(h, { icon: Check, size: 12 }), derived.finish),
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(
+                  stylex.props(
+                    ixReadingProgress.readout,
+                    ixProgressWeb.stackSlot,
+                    derived.complete
+                      ? ixProgressWeb.stackSlotHidden
+                      : ixProgressWeb.stackSlotVisible,
+                  ).className,
+                )
+                .children(derived.readout),
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(
+                  stylex.props(
+                    ixReadingProgress.finish,
+                    ixProgressWeb.stackSlot,
+                    derived.complete
+                      ? ixProgressWeb.stackSlotVisible
+                      : ixProgressWeb.stackSlotHidden,
+                  ).className,
+                )
+                .children(
+                  Icon(h, { icon: Check, size: 12 }),
+                  h.span
+                    .class(stylex.props(ixReadingProgress.finishText).className)
+                    .children(derived.finish),
+                ),
+            ),
       );
   },
 });

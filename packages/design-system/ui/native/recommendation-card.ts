@@ -72,27 +72,26 @@ const Control = Native.component({ ...recommendationCardSpec, reads: nativeTheme
               ),
             ),
         ),
-        open
-          ? h.view
-              .key('alternatives')
-              .style(s.drawer.view)
-              .children(
-                h.text.style(s.drawerTitle.text).children('Other options'),
-                others.map(({ option, index }) =>
-                  Pressable(h, { onPress: RecommendationMessage.Picked({ index }) })
-                    .key(option.key)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', `${option.short}, ${option.label}`)
-                    .style(s.alt.view)
-                    .children(
-                      meter(option.signal, signalText(option.signal, option.label)),
-                      h.text.style(s.altShort.text).children(option.short),
-                      h.text.style(s.altLabel.text).children(option.label),
-                    ),
-                ),
-              )
-          : null,
+        open &&
+          h.view
+            .key('alternatives')
+            .style(s.drawer.view)
+            .children(
+              h.text.style(s.drawerTitle.text).children('Other options'),
+              others.map(({ option, index }) =>
+                Pressable(h, { onPress: RecommendationMessage.Picked({ index }) })
+                  .key(option.key)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', `${option.short}, ${option.label}`)
+                  .style(s.alt.view)
+                  .children(
+                    meter(option.signal, signalText(option.signal, option.label)),
+                    h.text.style(s.altShort.text).children(option.short),
+                    h.text.style(s.altLabel.text).children(option.label),
+                  ),
+              ),
+            ),
         h.view
           .style(s.footer.view)
           .children(

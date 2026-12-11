@@ -49,7 +49,7 @@ function gallery<M>(h: Html.H<M>, onRetry: M, name?: string) {
   return Gallery(h, {
     props: { name },
     fallback: (result) =>
-      result._tag === 'Failure'
+      AsyncResult.isFailure(result)
         ? h.div.class('flex min-h-dvh flex-col items-start gap-3 p-10').children(
             Alert(h, {
               variant: 'destructive',

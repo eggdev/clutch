@@ -130,13 +130,8 @@ export function MiniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
           })
       : frame;
   return wired.children(
-    description === ''
-      ? null
-      : h.span
-          .key('desc')
-          .class(cx(motion.hidden))
-          .attrs({ id: describedBy })
-          .children(description),
+    description !== '' &&
+      h.span.key('desc').class(cx(motion.hidden)).attrs({ id: describedBy }).children(description),
     drawn(h, scene),
     scene.columns.map((column) => {
       const cell = h.div

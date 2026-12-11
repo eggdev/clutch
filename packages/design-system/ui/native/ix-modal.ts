@@ -115,28 +115,22 @@ export function IxModal<M, R = never>(
                               .prop('accessibilityRole', 'header')
                               .style(styles.title.text)
                               .children(options.title),
-                            options.description === undefined
-                              ? false
-                              : h.text.style(styles.description.text).children(options.description),
+                            options.description !== undefined &&
+                              h.text.style(styles.description.text).children(options.description),
                           ),
-                        defaults.showClose
-                          ? p
-                              .close(h.view)
-                              .prop('accessibilityLabel', defaults.closeLabel)
-                              .style(styles.closeButton.view)
-                              .children(
-                                Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted }),
-                              )
-                          : false,
+                        defaults.showClose &&
+                          p
+                            .close(h.view)
+                            .prop('accessibilityLabel', defaults.closeLabel)
+                            .style(styles.closeButton.view)
+                            .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
                       ),
-                      options.children === undefined
-                        ? false
-                        : h.view
-                            .style({ ...styles.body.view, flex: undefined, flexShrink: 1 })
-                            .children(options.children),
-                      options.footer === undefined
-                        ? false
-                        : h.view.style(styles.footer.view).children(options.footer),
+                      options.children !== undefined &&
+                        h.view
+                          .style({ ...styles.body.view, flex: undefined, flexShrink: 1 })
+                          .children(options.children),
+                      options.footer !== undefined &&
+                        h.view.style(styles.footer.view).children(options.footer),
                     ),
                 ),
             ),

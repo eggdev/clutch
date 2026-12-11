@@ -111,7 +111,7 @@ function withLog<A>(program: Effect.Effect<A, unknown, EventLog | SyncGroups>) {
 }
 
 /** The data of a read, or a failure with the result that came back instead. */
-function dataOf(result: ToolResult): Record<string, unknown> {
+function dataOf(result: ToolResult): globalThis.Record<string, unknown> {
   if (!('data' in result)) {
     throw new Error(`The read gave no data: ${JSON.stringify(result)}`);
   }
@@ -287,7 +287,7 @@ test('a get tool returns the whole record, and the refusals of a read name the c
 /** The IDs that a list tool gave. */
 function listedIds(result: ToolResult) {
   const { items } = dataOf(result);
-  return Array.isArray(items) ? items.map((item: { id: string }) => item.id) : [];
+  return globalThis.Array.isArray(items) ? items.map((item: { id: string }) => item.id) : [];
 }
 
 /** Files card `id` in a space, and lists the open space. */

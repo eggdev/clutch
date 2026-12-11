@@ -42,24 +42,23 @@ export function IxReadingProgress<M>(h: ThemedH<M>, options: IxReadingProgressOp
           }),
         ),
       ),
-    derived.estimate
-      ? h.view
-          .key('estimate')
-          .style(styles.estimate.view)
-          .children(
-            derived.complete
-              ? h.view
-                  .style(styles.finish.view)
-                  .children(
-                    Icon(h, { icon: Check, size: 12, color: h.reads.theme.fg }),
-                    h.text
-                      .style({ ...styles.finishText.text, fontVariant: ['tabular-nums'] })
-                      .children(derived.finish),
-                  )
-              : h.text
-                  .style({ ...styles.readout.text, fontVariant: ['tabular-nums'] })
-                  .children(derived.readout),
-          )
-      : null,
+    derived.estimate &&
+      h.view
+        .key('estimate')
+        .style(styles.estimate.view)
+        .children(
+          derived.complete
+            ? h.view
+                .style(styles.finish.view)
+                .children(
+                  Icon(h, { icon: Check, size: 12, color: h.reads.theme.fg }),
+                  h.text
+                    .style({ ...styles.finishText.text, fontVariant: ['tabular-nums'] })
+                    .children(derived.finish),
+                )
+            : h.text
+                .style({ ...styles.readout.text, fontVariant: ['tabular-nums'] })
+                .children(derived.readout),
+        ),
   );
 }

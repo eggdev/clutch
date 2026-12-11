@@ -39,7 +39,7 @@ const paths = Locator.make('trace path', (root) =>
   Locator.elements(root).filter((node) => node.tag === 'path'),
 );
 
-const style = (node: { readonly attrs?: Record<string, unknown> | undefined }) =>
+const style = (node: { readonly attrs?: globalThis.Record<string, unknown> | undefined }) =>
   String(node.attrs?.['style']);
 
 test('web animated signature is a named image with one stroke that draws from its start', () =>

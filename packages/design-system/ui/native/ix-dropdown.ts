@@ -90,77 +90,73 @@ export function IxDropdown<M>(h: ThemedH<M>, options: IxDropdownOptions<M>) {
             h.text.style(styles.triggerLabel.text).children(label),
             Icon(h, { icon: ChevronDown, size: 14, color: h.reads.theme.fgMuted }),
           ),
-        parts.open
-          ? parts
-              .portal(
-                Modal(h, {
-                  onRequestClose: () => {
-                    /* The owned portal part binds the hardware back handler. */
-                  },
-                  transparent: true,
-                  animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                  statusBarTranslucent: true,
-                }),
-              )
-              .children(
-                h.view.style({ flex: 1 }).children(
-                  parts.backdrop(h.view.style(styles.backdrop.view)),
-                  h.view
-                    .prop('pointerEvents', 'box-none')
-                    .style(styles.modal.view)
-                    .children(
-                      h.view
-                        .prop('accessibilityViewIsModal', true)
-                        .prop('accessibilityLabel', label)
-                        .style(styles.menu.view)
-                        .children(
-                          h.view.style(styles.list.view).children(
-                            ...options.items.map((item, index) => {
-                              const picked = index === parts.selectedIndex;
-                              const isActive = index === parts.active && !item.disabled;
-                              return parts
-                                .option(
-                                  h.view
-                                    .key(item.value)
-                                    .prop('accessibilityLabel', item.label)
-                                    .prop('accessibilityState', {
-                                      selected: picked,
-                                      disabled: item.disabled === true,
-                                    })
-                                    .style({
-                                      ...styles.option.view,
-                                      ...(isActive && styles.optionActive.view),
-                                      ...(item.disabled && styles.optionDisabled.view),
-                                    }),
-                                  index,
-                                  item.disabled === true,
-                                )
-                                .children(
-                                  h.view
-                                    .style(styles.optionBody.view)
-                                    .children(
-                                      h.text.style(styles.optionLabel.text).children(item.label),
-                                      item.hint
-                                        ? h.text.style(styles.optionHint.text).children(item.hint)
-                                        : null,
-                                    ),
-                                  picked
-                                    ? Icon(h, { icon: Check, size: 14, color: h.reads.theme.fg })
-                                    : null,
-                                );
-                            }),
-                            options.items.length === 0
-                              ? h.view
-                                  .key('empty')
-                                  .style(styles.empty.view)
-                                  .children(h.text.style(styles.empty.text).children(emptyLabel))
-                              : null,
-                          ),
+        parts.open &&
+          parts
+            .portal(
+              Modal(h, {
+                onRequestClose: () => {
+                  /* The owned portal part binds the hardware back handler. */
+                },
+                transparent: true,
+                animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
+                statusBarTranslucent: true,
+              }),
+            )
+            .children(
+              h.view.style({ flex: 1 }).children(
+                parts.backdrop(h.view.style(styles.backdrop.view)),
+                h.view
+                  .prop('pointerEvents', 'box-none')
+                  .style(styles.modal.view)
+                  .children(
+                    h.view
+                      .prop('accessibilityViewIsModal', true)
+                      .prop('accessibilityLabel', label)
+                      .style(styles.menu.view)
+                      .children(
+                        h.view.style(styles.list.view).children(
+                          ...options.items.map((item, index) => {
+                            const picked = index === parts.selectedIndex;
+                            const isActive = index === parts.active && !item.disabled;
+                            return parts
+                              .option(
+                                h.view
+                                  .key(item.value)
+                                  .prop('accessibilityLabel', item.label)
+                                  .prop('accessibilityState', {
+                                    selected: picked,
+                                    disabled: item.disabled === true,
+                                  })
+                                  .style({
+                                    ...styles.option.view,
+                                    ...(isActive && styles.optionActive.view),
+                                    ...(item.disabled && styles.optionDisabled.view),
+                                  }),
+                                index,
+                                item.disabled === true,
+                              )
+                              .children(
+                                h.view
+                                  .style(styles.optionBody.view)
+                                  .children(
+                                    h.text.style(styles.optionLabel.text).children(item.label),
+                                    Boolean(item.hint) &&
+                                      h.text.style(styles.optionHint.text).children(item.hint),
+                                  ),
+                                picked &&
+                                  Icon(h, { icon: Check, size: 14, color: h.reads.theme.fg }),
+                              );
+                          }),
+                          options.items.length === 0 &&
+                            h.view
+                              .key('empty')
+                              .style(styles.empty.view)
+                              .children(h.text.style(styles.empty.text).children(emptyLabel)),
                         ),
-                    ),
-                ),
-              )
-          : null,
+                      ),
+                  ),
+              ),
+            ),
       ),
   });
 }

@@ -3,7 +3,7 @@ import { Schema } from 'effect';
 
 export type KbTone = 'blue' | 'green' | 'orange' | 'violet' | 'pink';
 
-export const KB_TONE_COLORS: Readonly<Record<KbTone, string>> = {
+export const KB_TONE_COLORS: Readonly<globalThis.Record<KbTone, string>> = {
   blue: hueColors.sky.fill,
   green: hueColors.emerald.fill,
   orange: hueColors.orange.fill,

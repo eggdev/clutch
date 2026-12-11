@@ -82,9 +82,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                     .class(css(web.toggleLabel))
                     .children(
                       period === 'monthly' ? 'Monthly' : 'Yearly',
-                      period === 'yearly'
-                        ? h.span.class(css(web.saveNote)).children('Save 20%')
-                        : undefined,
+                      period === 'yearly' && h.span.class(css(web.saveNote)).children('Save 20%'),
                     ),
                 );
             }),
@@ -222,12 +220,11 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                         h.h3.class(css(web.planTitle)).children(card.plan.name),
                         h.p.class(css(web.planTagline)).children(card.copy.tagline),
                       ),
-                    card.isRecommended
-                      ? Badge(h, {
-                          label: 'Recommended',
-                          className: css(web.recommendedBadge),
-                        })
-                      : undefined,
+                    card.isRecommended &&
+                      Badge(h, {
+                        label: 'Recommended',
+                        className: css(web.recommendedBadge),
+                      }),
                   ),
                   h.div.children(
                     h.p

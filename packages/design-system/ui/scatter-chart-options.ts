@@ -14,7 +14,7 @@ export type ScatterSeriesSpec = {
 /** One data row with a date and numeric values keyed by series key. */
 export type ScatterDatum = {
   readonly date: Date;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 
 /** Optional deterministic jitter configuration (for strip / overplotted scatter plots). */
@@ -54,7 +54,7 @@ export const SCATTER_PALETTE = {
 } as const;
 
 function makeScatterDataset(count: number, base: number, amp: number, phase: number) {
-  return Array.from({ length: count }, (_, i) => ({
+  return globalThis.Array.from({ length: count }, (_, i) => ({
     date: new Date(2025, 0, 1 + i),
     values: {
       alpha: Math.round(base + Math.sin(i * 0.9 + phase) * amp + i * 6),
@@ -83,17 +83,20 @@ export const scatterDemoLegend: ReadonlyArray<ScatterLegendItem> = [
 ];
 
 /** Six months, eight samples each sharing an x value (a strip plot with jitter). */
-export const scatterJitterData: ReadonlyArray<ScatterDatum> = Array.from({ length: 48 }, (_, i) => {
-  const month = Math.floor(i / 8);
-  const k = i % 8;
-  return {
-    date: new Date(2025, month, 1),
-    values: {
-      score: Math.round(60 + Math.sin(i * 1.7) * 25 + month * 5),
-      rating: Math.round(40 + Math.cos(i * 1.3) * 20 + k * 2),
-    },
-  };
-});
+export const scatterJitterData: ReadonlyArray<ScatterDatum> = globalThis.Array.from(
+  { length: 48 },
+  (_, i) => {
+    const month = Math.floor(i / 8);
+    const k = i % 8;
+    return {
+      date: new Date(2025, month, 1),
+      values: {
+        score: Math.round(60 + Math.sin(i * 1.7) * 25 + month * 5),
+        rating: Math.round(40 + Math.cos(i * 1.3) * 20 + k * 2),
+      },
+    };
+  },
+);
 
 export const scatterJitterSeries: ReadonlyArray<ScatterSeriesSpec> = [
   {

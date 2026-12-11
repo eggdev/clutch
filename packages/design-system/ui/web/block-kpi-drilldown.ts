@@ -74,9 +74,8 @@ function tableRow(h: Html.H<typeof Message.Type>, r: Row) {
               h.div
                 .class(css(web.shareTrack))
                 .children(
-                  r.width === null
-                    ? null
-                    : h.div.class(css(web.shareBar)).style({ width: `${r.width}%` }),
+                  r.width !== null &&
+                    h.div.class(css(web.shareBar)).style({ width: `${r.width}%` }),
                 ),
               h.span.class(css(web.sharePct, blockChromeWeb.tabular)).children(r.share),
             ),
@@ -135,15 +134,14 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
                 class: css(web.chartSvg),
               })
               .children(
-                d.beforePath === ''
-                  ? null
-                  : h.path.key('before').attrs({
-                      d: d.beforePath,
-                      class: css(web.mutedLine),
-                      'stroke-width': '1.25',
-                      'stroke-dasharray': '3 3',
-                      'vector-effect': 'non-scaling-stroke',
-                    }),
+                d.beforePath !== '' &&
+                  h.path.key('before').attrs({
+                    d: d.beforePath,
+                    class: css(web.mutedLine),
+                    'stroke-width': '1.25',
+                    'stroke-dasharray': '3 3',
+                    'vector-effect': 'non-scaling-stroke',
+                  }),
                 h.path
                   .key('area')
                   .attrs({ d: d.areaPath, class: css(web.area), 'fill-opacity': '0.12' }),

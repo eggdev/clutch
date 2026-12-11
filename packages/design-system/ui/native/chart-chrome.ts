@@ -69,9 +69,8 @@ function ChromeLegend(h: H, options: ChromeLegendOptions) {
     .key(options.label)
     .style(s.chromeLegend.view)
     .children(
-      options.title === undefined
-        ? null
-        : h.text.key('title').style(s.chromeTitle.text).children(options.title),
+      options.title !== undefined &&
+        h.text.key('title').style(s.chromeTitle.text).children(options.title),
       options.items.map((item, index) => {
         const share = Math.round(legendShare(item));
         const figure = options.showPercentage && item.maxValue ? `, ${share}%` : '';
@@ -97,11 +96,10 @@ function ChromeLegend(h: H, options: ChromeLegendOptions) {
                 h.view.style({ ...s.chromeMarker.view, backgroundColor: item.color }),
                 h.text.style(s.chromeLabel.text).children(item.label),
                 h.text.style(s.chromeValue.text).children(groupedInteger(item.value)),
-                options.showPercentage && item.maxValue
-                  ? h.text.style(s.chromePercent.text).children(`${share}%`)
-                  : null,
+                Boolean(options.showPercentage && item.maxValue) &&
+                  h.text.style(s.chromePercent.text).children(`${share}%`),
               ),
-            options.showProgress && item.maxValue ? progress(h, item) : null,
+            Boolean(options.showProgress && item.maxValue) && progress(h, item),
           );
       }),
     );

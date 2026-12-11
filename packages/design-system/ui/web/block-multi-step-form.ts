@@ -41,76 +41,72 @@ const Control = Html.component(blockMultiStepFormSpec).make({
           ` of ${FORM_STEPS.length}`,
         ),
       ),
-      model.created
-        ? undefined
-        : h.ol
-            .attr('aria-label', 'Clinic setup steps')
-            .class(css(web.stepperList))
-            .children(
-              FORM_STEPS.map((s, i) => {
-                const done = i < model.index;
-                const here = i === model.index;
-                const reached = i <= model.furthest;
-                const isLast = i === FORM_STEPS.length - 1;
-                return h.li
-                  .key(s.id)
-                  .class(css(web.stepperItem, isLast && web.stepperItemLast))
-                  .children(
-                    h.button
-                      .key('step')
-                      .attrs({
-                        type: 'button',
-                        'aria-label': `Step ${i + 1}, ${s.label}`,
-                        'aria-current': here ? 'step' : undefined,
-                      })
-                      .disabled(!reached || busy)
-                      .class(
-                        css(
-                          web.stepBtn,
-                          blockChromeWeb.interactive,
-                          blockChromeWeb.buttonReset,
-                          (!reached || busy) && blockChrome.disabled,
+      !model.created &&
+        h.ol
+          .attr('aria-label', 'Clinic setup steps')
+          .class(css(web.stepperList))
+          .children(
+            FORM_STEPS.map((s, i) => {
+              const done = i < model.index;
+              const here = i === model.index;
+              const reached = i <= model.furthest;
+              const isLast = i === FORM_STEPS.length - 1;
+              return h.li
+                .key(s.id)
+                .class(css(web.stepperItem, isLast && web.stepperItemLast))
+                .children(
+                  h.button
+                    .key('step')
+                    .attrs({
+                      type: 'button',
+                      'aria-label': `Step ${i + 1}, ${s.label}`,
+                      'aria-current': here ? 'step' : undefined,
+                    })
+                    .disabled(!reached || busy)
+                    .class(
+                      css(
+                        web.stepBtn,
+                        blockChromeWeb.interactive,
+                        blockChromeWeb.buttonReset,
+                        (!reached || busy) && blockChrome.disabled,
+                      ),
+                    )
+                    .on('click', Message.ChangedIndex({ index: i }))
+                    .children(
+                      h.span
+                        .attr('aria-hidden', 'true')
+                        .class(
+                          css(
+                            web.stepCircle,
+                            here && web.stepCircleHere,
+                            done && web.stepCircleDone,
+                          ),
+                        )
+                        .children(
+                          done ? Icon(h, { icon: Check, size: 14, strokeWidth: 3 }) : String(i + 1),
                         ),
-                      )
-                      .on('click', Message.ChangedIndex({ index: i }))
+                      h.span
+                        .class(
+                          css(
+                            web.stepLabel,
+                            (here || done) && web.stepLabelActive,
+                            here && web.stepLabelHere,
+                          ),
+                        )
+                        .children(s.label),
+                    ),
+                  !isLast &&
+                    h.span
+                      .attr('aria-hidden', 'true')
+                      .class(css(web.connectorTrack))
                       .children(
                         h.span
-                          .attr('aria-hidden', 'true')
-                          .class(
-                            css(
-                              web.stepCircle,
-                              here && web.stepCircleHere,
-                              done && web.stepCircleDone,
-                            ),
-                          )
-                          .children(
-                            done
-                              ? Icon(h, { icon: Check, size: 14, strokeWidth: 3 })
-                              : String(i + 1),
-                          ),
-                        h.span
-                          .class(
-                            css(
-                              web.stepLabel,
-                              (here || done) && web.stepLabelActive,
-                              here && web.stepLabelHere,
-                            ),
-                          )
-                          .children(s.label),
+                          .class(css(web.connectorFill))
+                          .style({ transform: done ? 'scaleX(1)' : 'scaleX(0)' }),
                       ),
-                    isLast
-                      ? undefined
-                      : h.span
-                          .attr('aria-hidden', 'true')
-                          .class(css(web.connectorTrack))
-                          .children(
-                            h.span
-                              .class(css(web.connectorFill))
-                              .style({ transform: done ? 'scaleX(1)' : 'scaleX(0)' }),
-                          ),
-                  );
-              }),
-            ),
+                );
+            }),
+          ),
     );
 
     const finished = h.div

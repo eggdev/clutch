@@ -11,7 +11,7 @@ import { workspaceViews } from '@repo/design-system/ui/native/styles/workspace-v
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Ban, Check, CircleDot, Copy, Flag, Search, Trash2, Type } from 'lucide';
 
-const icons: Readonly<Record<string, typeof CircleDot>> = {
+const icons: Readonly<globalThis.Record<string, typeof CircleDot>> = {
   status: CircleDot,
   priority: Flag,
   text: Type,
@@ -24,7 +24,7 @@ export const filterIcon = (key: string | undefined) => icons[key ?? 'status'] ??
 
 type Styles = ReturnType<typeof workspaceViews>;
 
-const toneDot = (s: Styles): Record<FilterTone, Styles['dotNeutral']> => ({
+const toneDot = (s: Styles): globalThis.Record<FilterTone, Styles['dotNeutral']> => ({
   neutral: s.dotNeutral,
   info: s.dotInfo,
   success: s.dotSuccess,
@@ -49,10 +49,10 @@ const row = (h: ThemedH<FilterBuilderMessage>, item: FilterPickItem) => {
     .prop('accessibilityState', { selected: item.checked })
     .style(s.row.view)
     .children(
-      item.tone === undefined ? null : nativeToneDot(h, item.tone),
-      item.icon === undefined ? null : Icon(h, { icon: filterIcon(item.icon), size: 16, color }),
+      item.tone !== undefined && nativeToneDot(h, item.tone),
+      item.icon !== undefined && Icon(h, { icon: filterIcon(item.icon), size: 16, color }),
       h.text.style({ ...s.row.text, ...s.rowLabel.text, color }).children(item.label),
-      item.checked ? Icon(h, { icon: Check, size: 16, color }) : null,
+      item.checked && Icon(h, { icon: Check, size: 16, color }),
     );
 };
 
@@ -82,18 +82,17 @@ export function renderPicker(
     .prop('accessibilityLabel', picker.label)
     .style(s.panel.view)
     .children(
-      search === undefined
-        ? null
-        : h.view.style(s.panelSearch.view).children(
-            Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
-            nativeInput(h, { 'aria-label': picker.label, placeholder: search.placeholder })
-              .prop('placeholderTextColor', theme.fgMuted)
-              .prop('returnKeyType', 'done')
-              .value(query)
-              .style({ ...s.searchInput.view, ...s.searchInput.text })
-              .on('input', ({ value }: { readonly value: string }) => Message.Searched({ value }))
-              .on('submit', () => first?.message),
-          ),
+      search !== undefined &&
+        h.view.style(s.panelSearch.view).children(
+          Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+          nativeInput(h, { 'aria-label': picker.label, placeholder: search.placeholder })
+            .prop('placeholderTextColor', theme.fgMuted)
+            .prop('returnKeyType', 'done')
+            .value(query)
+            .style({ ...s.searchInput.view, ...s.searchInput.text })
+            .on('input', ({ value }: { readonly value: string }) => Message.Searched({ value }))
+            .on('submit', () => first?.message),
+        ),
       ...(picker.items.length === 0
         ? [h.text.style({ ...s.empty.view, ...s.empty.text }).children(search?.empty ?? '')]
         : picker.items.map((item) => row(h, item))),

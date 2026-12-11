@@ -14,7 +14,7 @@ export type ClientOptions = {
   readonly url: string;
   readonly connectionReady: Effect.Effect<void>;
   readonly stamps?: Stamps;
-  readonly headers?: Readonly<Record<string, string>>;
+  readonly headers?: Readonly<globalThis.Record<string, string>>;
 };
 
 /**

@@ -88,7 +88,7 @@ export function renderCalendar(
     );
   const navButton = (
     which: 'previous' | 'next',
-    extra?: Record<string, string | undefined>,
+    extra?: globalThis.Record<string, string | undefined>,
   ): PartProps => {
     const isPrevious = which === 'previous';
     const target = isPrevious ? view.previousMonth : view.nextMonth;

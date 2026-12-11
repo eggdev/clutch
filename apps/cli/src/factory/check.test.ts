@@ -32,7 +32,7 @@ const scorer = (labels: string, pass = 1) =>
 const label = (value: string, score: number) =>
   `  - value: ${value}\n    score: ${score}\n    description: A grade.\n`;
 
-const tree = (files: Record<string, string>) => gitRepo(files, { git: false });
+const tree = (files: globalThis.Record<string, string>) => gitRepo(files, { git: false });
 const automation = (trigger: string) =>
   `---\nagent: implement\ntrigger:\n${trigger}---\n\nStart.\n`;
 
@@ -52,7 +52,7 @@ test('the good tree passes and counts each kind', async () => {
 });
 
 test('each bad fixture names its file and its key', async () => {
-  const cases: Record<string, string[]> = {
+  const cases: globalThis.Record<string, string[]> = {
     'unknown-key': ['runners/spark.yaml gpu'],
     'missing-runner': ['agents/implement/agent.md runner'],
     'missing-agent': ['automations/nightly-triage/automation.md agent'],

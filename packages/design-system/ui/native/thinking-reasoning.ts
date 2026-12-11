@@ -59,13 +59,12 @@ const Control = Native.component({
           h.text
             .style(s.header.text)
             .children(model.done ? reasoningSummary(h.props.sentences) : 'Thinking…'),
-          model.done ? h.text.prop('accessible', false).children(model.open ? '⌃' : '⌄') : null,
+          model.done && h.text.prop('accessible', false).children(model.open ? '⌃' : '⌄'),
         ),
-      expanded
-        ? (viewport.scrollable ? h.scroll : h.view)
-            .style({ ...s.viewport.view, height: viewport.height })
-            .children(body)
-        : null,
+      expanded &&
+        (viewport.scrollable ? h.scroll : h.view)
+          .style({ ...s.viewport.view, height: viewport.height })
+          .children(body),
     );
   },
 });

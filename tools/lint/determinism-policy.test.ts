@@ -131,20 +131,29 @@ test('the global objects and bracket access fail too', async () => {
   ).toEqual(Array.from({ length: 6 }, () => 'features/notes/screens/globals.tsx no-ambient-time'));
 });
 
-test('the server, the pool, tests, testing helpers and server apps pass', async () => {
+test('product server code fails on ambient time and randomness, while pool defaults, tests, testing helpers and CLI apps pass', async () => {
+  const clock = 'export const at = Date.now(); export const id = crypto.randomBytes(16);';
   expect(
     await lint({
-      'packages/notes/commands/rename-note.server.ts': sixForms,
-      'packages/notes/service/notes.ts': sixForms,
+      'packages/notes/commands/rename-note.server.ts': clock,
+      'packages/notes/service/notes.ts': clock,
       'packages/sync/runtime/pool.ts': sixForms,
+      'packages/sync/runtime/tools.server.ts': sixForms,
       'packages/notes/commands/rename-note.test.ts': sixForms,
       'packages/notes/testing/x.ts': sixForms,
       'apps/api/package.json': serverApp,
-      'apps/api/src/main.ts': sixForms,
+      'apps/api/src/main.ts': clock,
       'apps/cli/package.json': commandLineApp,
       'apps/cli/src/main.ts': sixForms,
     }),
-  ).toEqual([]);
+  ).toEqual([
+    'apps/api/src/main.ts no-ambient-time',
+    'apps/api/src/main.ts no-ambient-time',
+    'packages/notes/commands/rename-note.server.ts no-ambient-time',
+    'packages/notes/commands/rename-note.server.ts no-ambient-time',
+    'packages/notes/service/notes.ts no-ambient-time',
+    'packages/notes/service/notes.ts no-ambient-time',
+  ]);
 });
 
 test('a date with an argument, a string that names a call, and a comment pass', async () => {

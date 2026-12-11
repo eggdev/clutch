@@ -44,17 +44,16 @@ function ring(h: H, scene: DonutScene) {
                     'stroke-opacity': String(item.opacity),
                   }),
               ),
-              slice.sector
-                ? h.path
-                    .class(stylex.props(studioKitWeb.pick).className)
-                    .attrs({
-                      d: slice.sector,
-                      fill: 'transparent',
-                      'data-row': String(slice.index),
-                    })
-                    .on('pointerenter', DonutMessage.Hovered({ index: slice.index }))
-                    .on('click', DonutMessage.Pinned({ index: slice.index }))
-                : null,
+              slice.sector &&
+                h.path
+                  .class(stylex.props(studioKitWeb.pick).className)
+                  .attrs({
+                    d: slice.sector,
+                    fill: 'transparent',
+                    'data-row': String(slice.index),
+                  })
+                  .on('pointerenter', DonutMessage.Hovered({ index: slice.index }))
+                  .on('click', DonutMessage.Pinned({ index: slice.index })),
             ),
         ),
       ),

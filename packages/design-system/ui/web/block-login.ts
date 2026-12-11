@@ -34,6 +34,7 @@ import {
 } from '@repo/design-system/ui/web/internal/block-login-views';
 import { blockLoginWeb as web } from '@repo/design-system/ui/web/internal/block-login.stylex';
 import type * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import { Html } from 'effect/ui/html';
 import { ArrowRight, Building2, KeyRound, ShieldCheck } from 'lucide';
 
@@ -296,25 +297,14 @@ const Control = Html.component(blockLoginSpec).make({
           h.div.class(loginCss(web.immersiveCard)).children(codeFlow(l.codeTitle)),
         );
 
-    const body = (layout: string) => {
-      switch (layout) {
-        case 'centred': {
-          return column(web.colCentred, passwordFlow(), true);
-        }
-        case 'split': {
-          return splitBody();
-        }
-        case 'immersive': {
-          return immersiveBody();
-        }
-        case 'signup': {
-          return column(web.colSignup, signupFlow());
-        }
-        default: {
-          return column(web.colCode, codeFlow(l.codeTitle));
-        }
-      }
-    };
+    const body = (layout: string) =>
+      Match.value(layout).pipe(
+        Match.when('centred', () => column(web.colCentred, passwordFlow(), true)),
+        Match.when('split', () => splitBody()),
+        Match.when('immersive', () => immersiveBody()),
+        Match.when('signup', () => column(web.colSignup, signupFlow())),
+        Match.orElse(() => column(web.colCode, codeFlow(l.codeTitle))),
+      );
 
     return h.section
       .class(loginCss(web.card), props.className)

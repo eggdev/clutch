@@ -19,7 +19,7 @@ export type ChoroplethMetric = {
 export type ChoroplethPlace = {
   readonly id: string;
   readonly name: string;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 
 /** A region: its hexagon's column and row on the grid, and the places inside it. */

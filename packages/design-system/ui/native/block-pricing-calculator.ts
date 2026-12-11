@@ -63,11 +63,10 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
           h.text
             .style({ ...bodyText, fontWeight: '500', color: checked ? theme.fg : theme.fgMuted })
             .children(label),
-          note === undefined
-            ? undefined
-            : h.text
-                .style({ ...smallMuted, fontWeight: '500', color: theme.successFg })
-                .children(note),
+          note !== undefined &&
+            h.text
+              .style({ ...smallMuted, fontWeight: '500', color: theme.successFg })
+              .children(note),
         );
     };
 
@@ -222,9 +221,8 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
                           .children(card.plan.name),
                         h.text.style(mutedText).children(card.copy.tagline),
                       ),
-                      card.isRecommended
-                        ? Badge(h, { label: 'Recommended', variant: 'secondary' })
-                        : undefined,
+                      card.isRecommended &&
+                        Badge(h, { label: 'Recommended', variant: 'secondary' }),
                     ),
                   h.view.style({ gap: 4 }).children(
                     h.view.style({ flexDirection: 'row', alignItems: 'baseline', gap: 6 }).children(

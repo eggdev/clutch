@@ -45,7 +45,7 @@ export type ApplyWorkflowEventInput<Event extends string> = {
   readonly instanceId: string;
   readonly eventId: string;
   readonly event: Event;
-  readonly data?: Readonly<Record<string, unknown>>;
+  readonly data?: Readonly<globalThis.Record<string, unknown>>;
   readonly scope?: GroupScope;
 };
 
@@ -108,7 +108,7 @@ function decodeStoredSnapshot<
     readonly state: string;
     readonly version: number;
     readonly terminal: boolean;
-    readonly data: Readonly<Record<string, unknown>>;
+    readonly data: Readonly<globalThis.Record<string, unknown>>;
     readonly updatedAt: Date;
   },
 ): Effect.Effect<WorkflowSnapshot<Name, State>, WorkflowStateCorrupt> {
@@ -197,7 +197,7 @@ export function stepWorkflowInTransaction<
     const now = new Date(nowMs);
     const nextVersion = currentVersion + 1;
     const terminal = workflow.terminal.includes(outcome.state);
-    const nextData: Readonly<Record<string, unknown>> = data
+    const nextData: Readonly<globalThis.Record<string, unknown>> = data
       ? { ...currentData, ...data }
       : currentData;
 

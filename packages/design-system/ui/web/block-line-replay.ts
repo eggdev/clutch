@@ -139,14 +139,13 @@ const Control = Html.component(blockLineReplaySpec).make({
                       'stroke-dasharray': '3 3',
                       'vector-effect': 'non-scaling-stroke',
                     }),
-                    area
-                      ? h.path.key('area').attrs({
-                          d: area,
-                          fill: 'var(--data-1-fill)',
-                          'fill-opacity': '0.12',
-                          stroke: 'none',
-                        })
-                      : null,
+                    area &&
+                      h.path.key('area').attrs({
+                        d: area,
+                        fill: 'var(--data-1-fill)',
+                        'fill-opacity': '0.12',
+                        stroke: 'none',
+                      }),
                     h.path.key('today').attrs({
                       d: line,
                       fill: 'none',
@@ -299,7 +298,7 @@ const Control = Html.component(blockLineReplaySpec).make({
                             h.span
                               .class(css(web.momentTitle, reached[i] && web.momentTitleReached))
                               .children(`${timeAt(m.at)} ${m.title}`),
-                            reached[i] ? h.span.class(css(web.momentDesc)).children(m.text) : null,
+                            reached[i] && h.span.class(css(web.momentDesc)).children(m.text),
                           ),
                       ),
                   ),

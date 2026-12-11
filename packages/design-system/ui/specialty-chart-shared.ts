@@ -126,7 +126,7 @@ export function stepIndex(current: number | null, key: string, count: number) {
   }
   const at = current ?? -1;
   const back = current === null ? count - 1 : (at - 1 + count) % count;
-  const steps: Record<string, number | null> = {
+  const steps: globalThis.Record<string, number | null> = {
     ArrowRight: (at + 1) % count,
     ArrowDown: (at + 1) % count,
     ArrowLeft: back,

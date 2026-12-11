@@ -44,7 +44,7 @@ type ToolId = (typeof TOOLS)[number]['id'];
 
 export type Hue = 'emerald' | 'violet' | 'sky' | 'pink' | 'orange' | 'amber';
 
-export const HUE_COLORS: Record<Hue, { readonly bg: string; readonly fg: string }> = {
+export const HUE_COLORS: globalThis.Record<Hue, { readonly bg: string; readonly fg: string }> = {
   emerald: { bg: 'oklch(0.696 0.17 162.48 / 0.2)', fg: 'oklch(0.845 0.143 164.978)' },
   violet: { bg: 'oklch(0.606 0.25 292.717 / 0.2)', fg: 'oklch(0.811 0.111 293.571)' },
   sky: { bg: 'oklch(0.685 0.169 237.323 / 0.2)', fg: 'oklch(0.828 0.111 230.318)' },

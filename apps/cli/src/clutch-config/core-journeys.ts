@@ -1,5 +1,5 @@
 import { coreJourneys } from '@repo/journeys/types/catalog';
-import { Schema, SchemaGetter } from 'effect';
+import { Array, Schema, SchemaGetter } from 'effect';
 
 export type CoreJourney = (typeof coreJourneys)[number];
 const reason = Schema.String.check(Schema.isPattern(/\S/u));
@@ -15,7 +15,9 @@ export const CoreDecisionSchema = Schema.Union([
     status: Schema.Literal('adopted'),
     without: Schema.Record(Schema.String, reason).check(
       Schema.makeFilter(
-        (value) => Object.keys(value).length > 0 || 'Expected a map of failure states to reasons.',
+        (value) =>
+          Array.isReadonlyArrayNonEmpty(Object.keys(value)) ||
+          'Expected a map of failure states to reasons.',
       ),
     ),
   }),

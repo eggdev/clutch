@@ -71,12 +71,11 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
             .prop('keyboardType', 'url')
             .value(model.addUrl)
             .on('input', ({ value }: { readonly value: string }) => Message.TypedUrl({ value })),
-          model.addError === ''
-            ? null
-            : h.text
-                .prop('accessibilityLiveRegion', 'assertive')
-                .style(s.errorText.text)
-                .children(model.addError),
+          model.addError !== '' &&
+            h.text
+              .prop('accessibilityLiveRegion', 'assertive')
+              .style(s.errorText.text)
+              .children(model.addError),
         ),
         h.view.style(s.addActions.view).children(
           Pressable(h, {
@@ -140,13 +139,12 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
                     RollingNumber(h, { key: `rate-${e.id}`, text: `${t.rate.toFixed(1)}%` }),
                   ),
             h.view.style({ ...s.pill.view, ...look.view }).children(
-              t.rate === null
-                ? null
-                : Icon(h, {
-                    icon: bad > 0 ? TriangleAlert : CircleCheck,
-                    size: 12,
-                    color: look.text.color ?? theme.fg,
-                  }),
+              t.rate !== null &&
+                Icon(h, {
+                  icon: bad > 0 ? TriangleAlert : CircleCheck,
+                  size: 12,
+                  color: look.text.color ?? theme.fg,
+                }),
               h.text.style({ ...s.pill.text, ...look.text }).children(status.label),
             ),
           ),
@@ -201,12 +199,12 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
               h.text.style(addBtnText).children('Add endpoint'),
             ),
         ),
-        model.adding ? addForm : null,
+        model.adding && addForm,
         h.view
           .prop('accessibilityLabel', 'Endpoints')
           .style(s.endpointList.view)
           .children(model.endpoints.map(endpointRow)),
-        ep === undefined ? null : renderEndpointDetail(h, model, ep),
+        ep !== undefined && renderEndpointDetail(h, model, ep),
       );
   },
 });

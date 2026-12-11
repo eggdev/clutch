@@ -216,25 +216,24 @@ export function renderNativePlusMenu(
               h.text.style(s.menuName.text).children('Skills'),
               Icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
             ),
-          model.skillsOpen
-            ? h.view
-                .key('flyout')
-                .style(s.menuFlyout.view)
-                .children(
-                  skills.map((skill) =>
-                    Pressable(h, {
-                      onPress: AiAgentInputMessage.SkillPicked({ id: skill.id }),
-                      props: { pressedStyle: { backgroundColor: theme.hover } },
-                    })
-                      .key(skill.id)
-                      .prop('accessible', true)
-                      .prop('accessibilityRole', 'menuitem')
-                      .prop('accessibilityLabel', skill.name)
-                      .style(s.menuItem.view)
-                      .children(h.text.style(s.menuName.text).children(skill.name)),
-                  ),
-                )
-            : null,
+          model.skillsOpen &&
+            h.view
+              .key('flyout')
+              .style(s.menuFlyout.view)
+              .children(
+                skills.map((skill) =>
+                  Pressable(h, {
+                    onPress: AiAgentInputMessage.SkillPicked({ id: skill.id }),
+                    props: { pressedStyle: { backgroundColor: theme.hover } },
+                  })
+                    .key(skill.id)
+                    .prop('accessible', true)
+                    .prop('accessibilityRole', 'menuitem')
+                    .prop('accessibilityLabel', skill.name)
+                    .style(s.menuItem.view)
+                    .children(h.text.style(s.menuName.text).children(skill.name)),
+                ),
+              ),
         ),
       h.view.key('divider-2').style(s.menuDivider.view),
       h.text.key('model-label').style(s.menuLabel.text).children('Model'),
@@ -253,18 +252,17 @@ export function renderNativePlusMenu(
           .children(
             Icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75, color: theme.fg }),
             h.text.style(s.menuName.text).prop('numberOfLines', 1).children(item.name),
-            selected ? Icon(h, { icon: Check, size: 14, strokeWidth: 2, color: theme.fg }) : null,
+            selected && Icon(h, { icon: Check, size: 14, strokeWidth: 2, color: theme.fg }),
           );
       }),
-      activeModel === undefined
-        ? null
-        : h.view
-            .key('model-meta')
-            .style(s.menuPopover.view)
-            .children(
-              h.text.style(s.popoverTitle.text).children(activeModel.name),
-              h.text.style(s.popoverDesc.text).children(activeModel.desc),
-              h.text.style(s.popoverMeta.text).children(activeModel.context),
-            ),
+      activeModel !== undefined &&
+        h.view
+          .key('model-meta')
+          .style(s.menuPopover.view)
+          .children(
+            h.text.style(s.popoverTitle.text).children(activeModel.name),
+            h.text.style(s.popoverDesc.text).children(activeModel.desc),
+            h.text.style(s.popoverMeta.text).children(activeModel.context),
+          ),
     );
 }

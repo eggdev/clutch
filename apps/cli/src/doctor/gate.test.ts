@@ -29,7 +29,7 @@ const context = {
   today: '2026-10-29',
 };
 
-const kinds = (rows: Row[], baseline?: Record<string, string>) =>
+const kinds = (rows: Row[], baseline?: globalThis.Record<string, string>) =>
   gate(rows, { ...context, ...(baseline === undefined ? {} : { baseline }) }).failures.map(
     (finding) => [finding.id, finding.kind],
   );

@@ -117,7 +117,7 @@ export function configOf(settings: CalendarSettings): GridConfig {
     timeZone,
     settings.numerals,
   );
-  const modifiers: Record<string, Matchers> = {};
+  const modifiers: globalThis.Record<string, Matchers> = {};
   for (const [name, value] of Object.entries(settings.modifiers ?? {})) {
     modifiers[name] = convertMatchers(value, timeZone) ?? false;
   }
@@ -168,7 +168,7 @@ const navKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Pag
 export const isNavKey = (key: string) => navKeys.has(key) || key === 'Home' || key === 'End';
 
 type KeyMove = readonly [MoveBy, 'before' | 'after'];
-const keyMoves: Readonly<Record<string, (shift: boolean, rtl: boolean) => KeyMove>> = {
+const keyMoves: Readonly<globalThis.Record<string, (shift: boolean, rtl: boolean) => KeyMove>> = {
   ArrowLeft: (shift, rtl) => [shift ? 'month' : 'day', rtl ? 'after' : 'before'],
   ArrowRight: (shift, rtl) => [shift ? 'month' : 'day', rtl ? 'before' : 'after'],
   ArrowDown: (shift) => [shift ? 'year' : 'week', 'after'],
@@ -298,49 +298,25 @@ export const calendarState = {
   },
   update: ($: Update, m: CalendarMessage): Step | Model => {
     const day = (key: string) => dayFromKey(configOf($.props.settings), key).date;
-    switch (m._tag) {
-      case 'ClickedPrevious': {
-        return stepMonth($, 'previous');
-      }
-      case 'ClickedNext': {
-        return stepMonth($, 'next');
-      }
-      case 'ClickedDay': {
-        return pressDay($, m.key, m.disabled, m.modifiers);
-      }
-      case 'FocusedDay': {
-        return $.evolve({ focused: m.key }).emit(
-          calendarEvents.DayFocused({ date: day(m.key), modifiers: m.modifiers, key: '' }),
-        );
-      }
-      case 'BlurredDay': {
-        return blurDay($, m.key, m.modifiers);
-      }
-      case 'EnteredDay': {
-        return $.emit(
-          calendarEvents.DayMouseEnter({ date: day(m.key), modifiers: m.modifiers, key: '' }),
-        );
-      }
-      case 'LeftDay': {
-        return $.emit(
-          calendarEvents.DayMouseLeave({ date: day(m.key), modifiers: m.modifiers, key: '' }),
-        );
-      }
-      case 'PressedKey': {
-        return pressKey($, m.key, m.shift, m.day, m.modifiers);
-      }
-      case 'ChangedMonth': {
-        return changeCaption($, m.time, m.value);
-      }
-      case 'ChangedYear': {
-        return changeCaption($, m.time, undefined, m.value);
-      }
-      case 'OpenedSheet': {
-        return $.evolve({ sheet: m.name });
-      }
-      case 'ClosedSheet': {
-        return $.evolve({ sheet: null });
-      }
-    }
+    return calendarMessage.match(m, {
+      ClickedPrevious: () => stepMonth($, 'previous'),
+      ClickedNext: () => stepMonth($, 'next'),
+      ClickedDay: ({ key, disabled, modifiers }) => pressDay($, key, disabled, modifiers),
+      FocusedDay: ({ key, modifiers }) =>
+        $.evolve({ focused: key }).emit(
+          calendarEvents.DayFocused({ date: day(key), modifiers, key: '' }),
+        ),
+      BlurredDay: ({ key, modifiers }) => blurDay($, key, modifiers),
+      EnteredDay: ({ key, modifiers }) =>
+        $.emit(calendarEvents.DayMouseEnter({ date: day(key), modifiers, key: '' })),
+      LeftDay: ({ key, modifiers }) =>
+        $.emit(calendarEvents.DayMouseLeave({ date: day(key), modifiers, key: '' })),
+      PressedKey: ({ key, shift, day: targetDay, modifiers }) =>
+        pressKey($, key, shift, targetDay, modifiers),
+      ChangedMonth: ({ time, value }) => changeCaption($, time, value),
+      ChangedYear: ({ time, value }) => changeCaption($, time, undefined, value),
+      OpenedSheet: ({ name }) => $.evolve({ sheet: name }),
+      ClosedSheet: () => $.evolve({ sheet: null }),
+    });
   },
 };

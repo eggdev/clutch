@@ -132,15 +132,14 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
                 text: String(model.cards.length),
               }).style(chrome.subtitle.text),
               h.text.style(chrome.subtitle.text).children('cards'),
-              model.notice === ''
-                ? undefined
-                : h.text
-                    .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: 12,
-                      color: theme.errorFg,
-                    })
-                    .children(model.notice),
+              model.notice !== '' &&
+                h.text
+                  .style({
+                    fontFamily: nativeMetrics.fontFamily,
+                    fontSize: 12,
+                    color: theme.errorFg,
+                  })
+                  .children(model.notice),
             ),
             nativeKanbanModeSwitch(h, theme, model.mode, (mode) => Message.SwitchedMode({ mode })),
           ),

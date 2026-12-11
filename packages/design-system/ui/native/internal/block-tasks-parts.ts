@@ -285,6 +285,6 @@ export const taskRow = (h: H, t: Task, expanded: boolean) => {
           ),
         h.view.style(s.action.view).children(action(h, t)),
       ),
-      expanded ? steps(h, t) : null,
+      expanded && steps(h, t),
     );
 };

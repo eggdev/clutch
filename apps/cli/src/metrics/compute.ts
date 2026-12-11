@@ -166,7 +166,7 @@ export function flowMetrics(pulls: MergedPull[], days: number) {
     pull.lastGreenAt ? [(time(pull.mergedAt) - time(pull.lastGreenAt)) / hour] : [],
   );
   const commits = pulls.flatMap((pull) => pull.commitMessages);
-  const byAgent: Record<string, number> = {};
+  const byAgent: globalThis.Record<string, number> = {};
   let agentCommits = 0;
   for (const message of commits) {
     const agents = agentsIn(message);

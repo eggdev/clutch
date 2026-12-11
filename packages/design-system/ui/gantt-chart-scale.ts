@@ -9,6 +9,7 @@ import {
   weekStart,
 } from '@repo/design-system/ui/scheduling-time';
 import type { CalendarText } from '@repo/design-system/ui/scheduling-time';
+import { Match } from 'effect';
 
 // The gantt chart's time scales: the window each scale shows, its title and its step.
 
@@ -54,8 +55,8 @@ export function windowOf(
   const weekLabel = t.short;
   const a = dayStart(anchor);
   const weekOf = weekStart(a, 0);
-  switch (scale) {
-    case 'day': {
+  return Match.value(scale).pipe(
+    Match.when('day', () => {
       const start = shiftDays(a, -1);
       const end = shiftDays(a, 2);
       const hours = run(
@@ -65,20 +66,20 @@ export function windowOf(
         t.hour,
       );
       return { start, end, cellPx: 56, cells: hours, groups: run(start, end, day, t.full) };
-    }
-    case 'week': {
+    }),
+    Match.when('week', () => {
       const start = shiftDays(weekOf, -7);
       const end = shiftDays(start, 21);
       const days = run(start, end, day, t.weekdayDay);
       return { start, end, cellPx: 56, cells: days, groups: run(start, end, week, weekLabel) };
-    }
-    case 'month': {
+    }),
+    Match.when('month', () => {
       const start = shiftDays(weekOf, -14);
       const end = shiftDays(start, 56);
       const days = run(start, end, day, t.weekdayDay);
       return { start, end, cellPx: 40, cells: days, groups: run(start, end, week, weekLabel) };
-    }
-    case 'quarter': {
+    }),
+    Match.when('quarter', () => {
       const start = shiftMonths(startOfQuarter(a), -3);
       const end = shiftMonths(start, 9);
       const weeks = run(weekStart(start, 0), end, week, weekLabel).map((s) => ({
@@ -92,8 +93,8 @@ export function windowOf(
         cells: weeks,
         groups: run(start, end, month, t.monthLong),
       };
-    }
-    case 'year': {
+    }),
+    Match.when('year', () => {
       const start = shiftMonths(monthStart(a), -new Date(a).getMonth());
       const end = shiftMonths(start, 24);
       const quarters = run(start, end, quarter, (ms) => quarterName(labels, t, ms));
@@ -104,8 +105,9 @@ export function windowOf(
         cells: run(start, end, month, t.monthShort),
         groups: quarters,
       };
-    }
-  }
+    }),
+    Match.exhaustive,
+  );
 }
 
 export const titleOf = (
@@ -113,27 +115,22 @@ export const titleOf = (
   anchor: number,
   t: CalendarText,
   labels: GanttChartLabels,
-) => {
-  switch (scale) {
-    case 'day': {
-      return t.full(anchor);
-    }
-    case 'week': {
+) =>
+  Match.value(scale).pipe(
+    Match.when('day', () => t.full(anchor)),
+    Match.when('week', () => {
       const first = weekStart(anchor, 0);
       return t.range(first, shiftDays(first, 6));
-    }
-    case 'month': {
-      return t.monthYear(anchor);
-    }
-    case 'quarter': {
-      return quarterName(labels, t, anchor);
-    }
-    case 'year': {
-      return t.year(anchor);
-    }
-  }
-};
-export const steppers: Record<GanttScale, (anchor: number, direction: number) => number> = {
+    }),
+    Match.when('month', () => t.monthYear(anchor)),
+    Match.when('quarter', () => quarterName(labels, t, anchor)),
+    Match.when('year', () => t.year(anchor)),
+    Match.exhaustive,
+  );
+export const steppers: globalThis.Record<
+  GanttScale,
+  (anchor: number, direction: number) => number
+> = {
   day: (anchor, direction) => shiftDays(anchor, direction),
   week: (anchor, direction) => shiftDays(anchor, 7 * direction),
   month: (anchor, direction) => shiftMonths(anchor, direction),

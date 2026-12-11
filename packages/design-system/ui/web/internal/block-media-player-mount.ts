@@ -23,7 +23,7 @@ function handlePlayerKey(event: KeyboardEvent, emit: (msg: typeof Message.Type) 
     }
     return;
   }
-  const keyMap: Readonly<Record<string, typeof Message.Type>> = {
+  const keyMap: Readonly<globalThis.Record<string, typeof Message.Type>> = {
     j: Message.Nudged({ by: -10 }),
     J: Message.Nudged({ by: -10 }),
     l: Message.Nudged({ by: 10 }),

@@ -3,7 +3,7 @@ import { Schema } from 'effect';
 
 export type KanbanTone = 'blue' | 'green' | 'orange' | 'violet' | 'pink';
 
-export const KANBAN_TONE_COLORS: Readonly<Record<KanbanTone, string>> = {
+export const KANBAN_TONE_COLORS: Readonly<globalThis.Record<KanbanTone, string>> = {
   blue: hueColors.sky.fill,
   green: hueColors.emerald.fill,
   orange: hueColors.orange.fill,
@@ -18,7 +18,7 @@ export type KanbanPerson = {
   readonly tone: KanbanTone;
 };
 
-export const KANBAN_PEOPLE: Readonly<Record<string, KanbanPerson>> = {
+export const KANBAN_PEOPLE: Readonly<globalThis.Record<string, KanbanPerson>> = {
   iv: { id: 'iv', name: 'Ines Varga', initials: 'IV', tone: 'blue' },
   tr: { id: 'tr', name: 'Tomas Reyes', initials: 'TR', tone: 'green' },
   nh: { id: 'nh', name: 'Noor Haddad', initials: 'NH', tone: 'orange' },
@@ -43,7 +43,7 @@ export const KANBAN_LANES = [
   { id: 'rest', title: 'Everything else' },
 ] as const;
 
-export const KANBAN_LABEL_TONES: Readonly<Record<string, KanbanTone>> = {
+export const KANBAN_LABEL_TONES: Readonly<globalThis.Record<string, KanbanTone>> = {
   'Patient app': 'blue',
   'Front desk': 'orange',
   Rooms: 'violet',

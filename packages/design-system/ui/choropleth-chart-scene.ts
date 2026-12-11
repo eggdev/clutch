@@ -84,7 +84,7 @@ export function choroplethScene(options: ChoroplethChartOptions = {}) {
     y: ((point.y - view.y) / view.height) * height,
   });
   const graticule = [
-    ...Array.from({ length: 11 }, (_, i) => west + (i + 1) * 30).map((lon) => ({
+    ...globalThis.Array.from({ length: 11 }, (_, i) => west + (i + 1) * 30).map((lon) => ({
       key: `lon-${lon}`,
       path: `M${round(project([lon, north]).x)},${round(project([lon, north]).y)} L${round(project([lon, -60]).x)},${round(project([lon, -60]).y)}`,
     })),

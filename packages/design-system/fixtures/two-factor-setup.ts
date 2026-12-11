@@ -24,9 +24,10 @@ const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 export const BACKUP_CODES: ReadonlyArray<string> = (() => {
   const rand = seeded(`${SECRET}-backup`);
   const pick = () => ALPHABET[Math.floor(rand() * ALPHABET.length)] ?? 'a';
-  return Array.from(
+  return globalThis.Array.from(
     { length: 10 },
-    () => `${Array.from({ length: 4 }, pick).join('')}-${Array.from({ length: 4 }, pick).join('')}`,
+    () =>
+      `${globalThis.Array.from({ length: 4 }, pick).join('')}-${globalThis.Array.from({ length: 4 }, pick).join('')}`,
   );
 })();
 

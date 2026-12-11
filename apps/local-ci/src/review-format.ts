@@ -47,7 +47,7 @@ export function parseReview(text: string): Review {
     !('summary' in value) ||
     typeof value.summary !== 'string' ||
     !('findings' in value) ||
-    !Array.isArray(value.findings)
+    !globalThis.Array.isArray(value.findings)
   ) {
     throw new Error('Agent review returned no structured summary/findings');
   }

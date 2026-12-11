@@ -117,7 +117,7 @@ test('only a member of a space can write a note there, and the note is in its sp
     }),
   );
   expect(outsider).toMatchObject({ code: 'forbidden', reason: 'You may not change records here.' });
-  expect(Array.isArray(member) && member[0]?.groups).toEqual(['space:design']);
+  expect(globalThis.Array.isArray(member) && member[0]?.groups).toEqual(['space:design']);
 });
 
 test('local CRUD preserves unrelated records and repeated create keeps the first note', () => {

@@ -11,14 +11,14 @@ function isoDay(year: number, monthIndex: number, day: number): string {
 }
 
 function revenueRows(length: number, startDay = 1): ReadonlyArray<AnnotationPoint> {
-  return Array.from({ length }, (_, i) => ({
+  return globalThis.Array.from({ length }, (_, i) => ({
     date: isoDay(2025, 0, startDay + i),
     values: { revenue: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14) },
   }));
 }
 
 function revenueCostRows(length: number): ReadonlyArray<AnnotationPoint> {
-  return Array.from({ length }, (_, i) => ({
+  return globalThis.Array.from({ length }, (_, i) => ({
     date: isoDay(2025, 0, 1 + i),
     values: {
       revenue: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14),
@@ -151,7 +151,7 @@ export const lineMarkersDemos: readonly [
   },
 ];
 
-const phaseData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 24 }, (_, i) => ({
+const phaseData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from({ length: 24 }, (_, i) => ({
   date: isoDay(2025, 0, 1 + i),
   values: { value: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14) },
 }));
@@ -170,7 +170,7 @@ export function phaseDemoChart(status: 'ready' | 'loading'): AdvancedLineAnnotat
   };
 }
 
-const pnlData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 24 }, (_, i) => ({
+const pnlData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from({ length: 24 }, (_, i) => ({
   date: isoDay(2025, 0, 1 + i),
   values: { pnl: Math.round(Math.sin(i * 0.55) * 400 + 60) },
 }));
@@ -195,10 +195,13 @@ export function profitLossDemoChart(
   };
 }
 
-const projectionData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 20 }, (_, i) => ({
-  date: isoDay(2025, 0, 1 + i),
-  values: { revenue: Math.round(900 + Math.sin(i * 0.6) * 140 + i * 24) },
-}));
+const projectionData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from(
+  { length: 20 },
+  (_, i) => ({
+    date: isoDay(2025, 0, 1 + i),
+    values: { revenue: Math.round(900 + Math.sin(i * 0.6) * 140 + i * 24) },
+  }),
+);
 
 export const projectionDemos: readonly [
   AdvancedLineAnnotationOptions,

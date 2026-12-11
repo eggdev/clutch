@@ -251,14 +251,13 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
         promoCode,
         h.dl.class(css(styles.totalsList, web.totalsList)).children(
           row('Subtotal', usd(totals.subtotal), 'subtotal'),
-          totals.discount > 0
-            ? row(
-                PROMOS[model.code]?.label ?? 'Discount',
-                `-${usd(totals.discount)}`,
-                'discount',
-                true,
-              )
-            : null,
+          totals.discount > 0 &&
+            row(
+              PROMOS[model.code]?.label ?? 'Discount',
+              `-${usd(totals.discount)}`,
+              'discount',
+              true,
+            ),
           row('Delivery', totals.delivery === 0 ? 'Free' : usd(totals.delivery), 'delivery'),
           h.div
             .key('total')

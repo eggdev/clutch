@@ -182,67 +182,61 @@ export function IxCollapsibleBanner<M, R = never>(
                               ),
                           )
                       : titleNode,
-                    dismissible
-                      ? parts
-                          .dismiss(
-                            h.button
-                              .attrs({ type: 'button', 'aria-label': dismissLabel })
-                              .class(
-                                stylex.props(
-                                  ixCollapsibleBanner.dismiss,
-                                  ixDisclosureWeb.interactive,
-                                  ixDisclosureWeb.bannerDismiss,
-                                ).className,
-                              ),
-                          )
-                          .children(
-                            Icon(h, { icon: ixBannerCloseIcon, size: 13, strokeWidth: 1.75 }),
-                          )
-                      : null,
-                  ),
-                  hasBody
-                    ? h.div
-                        .id(parts.bodyId)
-                        .attrs({
-                          'aria-hidden': open ? undefined : 'true',
-                          inert: open ? undefined : '',
-                        })
-                        .class(
-                          stylex.props(
-                            ixDisclosureWeb.collapseGrid,
-                            open && ixDisclosureWeb.collapseGridOpen,
-                          ).className,
-                        )
-                        .children(
-                          h.div
-                            .class(stylex.props(ixDisclosureWeb.collapseClip).className)
-                            .children(
-                              h.div
-                                .class(
-                                  stylex.props(
-                                    ixCollapsibleBanner.bodyInner,
-                                    ixDisclosureWeb.bannerNudge,
-                                    open && ixDisclosureWeb.bannerNudgeOpen,
-                                  ).className,
-                                )
-                                .children(
-                                  options.description === undefined
-                                    ? null
-                                    : h.p
-                                        .class(
-                                          stylex.props(ixCollapsibleBanner.description).className,
-                                        )
-                                        .children(options.description),
-                                  options.children ?? null,
-                                  options.action === undefined
-                                    ? null
-                                    : h.div
-                                        .class(stylex.props(ixCollapsibleBanner.action).className)
-                                        .children(options.action),
-                                ),
+                    dismissible &&
+                      parts
+                        .dismiss(
+                          h.button
+                            .attrs({ type: 'button', 'aria-label': dismissLabel })
+                            .class(
+                              stylex.props(
+                                ixCollapsibleBanner.dismiss,
+                                ixDisclosureWeb.interactive,
+                                ixDisclosureWeb.bannerDismiss,
+                              ).className,
                             ),
                         )
-                    : null,
+                        .children(
+                          Icon(h, { icon: ixBannerCloseIcon, size: 13, strokeWidth: 1.75 }),
+                        ),
+                  ),
+                  hasBody &&
+                    h.div
+                      .id(parts.bodyId)
+                      .attrs({
+                        'aria-hidden': open ? undefined : 'true',
+                        inert: open ? undefined : '',
+                      })
+                      .class(
+                        stylex.props(
+                          ixDisclosureWeb.collapseGrid,
+                          open && ixDisclosureWeb.collapseGridOpen,
+                        ).className,
+                      )
+                      .children(
+                        h.div
+                          .class(stylex.props(ixDisclosureWeb.collapseClip).className)
+                          .children(
+                            h.div
+                              .class(
+                                stylex.props(
+                                  ixCollapsibleBanner.bodyInner,
+                                  ixDisclosureWeb.bannerNudge,
+                                  open && ixDisclosureWeb.bannerNudgeOpen,
+                                ).className,
+                              )
+                              .children(
+                                options.description !== undefined &&
+                                  h.p
+                                    .class(stylex.props(ixCollapsibleBanner.description).className)
+                                    .children(options.description),
+                                options.children ?? null,
+                                options.action !== undefined &&
+                                  h.div
+                                    .class(stylex.props(ixCollapsibleBanner.action).className)
+                                    .children(options.action),
+                              ),
+                          ),
+                      ),
                 ),
             ),
           ),

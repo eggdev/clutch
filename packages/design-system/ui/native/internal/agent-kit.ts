@@ -59,7 +59,7 @@ export const PillTabs = <M>(h: ThemedH<M>, o: PillTabsOptions<M>) => {
           })
           .children(
             h.text.style({ ...s.pill.text, ...wash?.text }).children(t.label),
-            t.count === undefined ? null : h.text.style(s.pillCount.text).children(String(t.count)),
+            t.count !== undefined && h.text.style(s.pillCount.text).children(String(t.count)),
           );
       }),
     );
@@ -163,10 +163,9 @@ export const TextButton = <M>(h: ThemedH<M>, o: TextButtonOptions<M>) => {
       ...(inert && styles.disabled.view),
     })
     .children(
-      o.loading === true ? Spinner(h, { size: 'sm' }) : null,
-      o.icon === undefined
-        ? null
-        : Icon(h, { icon: o.icon, size: 16, color: o.iconColor ?? h.reads.theme.fg }),
+      o.loading === true && Spinner(h, { size: 'sm' }),
+      o.icon !== undefined &&
+        Icon(h, { icon: o.icon, size: 16, color: o.iconColor ?? h.reads.theme.fg }),
       h.text
         .style({ ...styles.base.text, ...styles[o.variant].text, ...styles.regular.text })
         .children(o.text ?? o.label),

@@ -28,7 +28,7 @@ const sample = (name: string, pick: 'command' | 'command-search') => {
 const Command = sample('Command', 'command');
 const Search = sample('CommandSearch', 'command-search');
 
-const where = (name: string, matches: (props: Record<string, unknown>) => boolean) =>
+const where = (name: string, matches: (props: globalThis.Record<string, unknown>) => boolean) =>
   Locator.make(name, (root) => Locator.elements(root).filter((el) => matches(el.props ?? {})));
 const item = (label: string) =>
   Locator.make(label, (root) =>

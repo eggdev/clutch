@@ -163,27 +163,23 @@ export function OnboardingStepper<M, R = never>(
                     .class(cx(s.panel))
                     .children(
                       host.h2.class(cx(s.title)).children(shownStep.title),
-                      shownStep.description
-                        ? host.p.class(cx(s.description)).children(shownStep.description)
-                        : null,
-                      shownStep.content
-                        ? host.div.class(cx(s.stepContent)).children(shownStep.content)
-                        : null,
+                      shownStep.description &&
+                        host.p.class(cx(s.description)).children(shownStep.description),
+                      shownStep.content &&
+                        host.div.class(cx(s.stepContent)).children(shownStep.content),
                     ),
                 ),
                 host.div
                   .class(cx(s.footer))
                   .children(
-                    options.onSkip
-                      ? parts
-                          .skip(onboardingButton(host, 'skip'))
-                          .children(options.skipLabel ?? 'Skip for now')
-                      : null,
-                    index > 0
-                      ? parts
-                          .previous(onboardingButton(host, 'back'))
-                          .children(options.backLabel ?? 'Previous step')
-                      : null,
+                    options.onSkip &&
+                      parts
+                        .skip(onboardingButton(host, 'skip'))
+                        .children(options.skipLabel ?? 'Skip for now'),
+                    index > 0 &&
+                      parts
+                        .previous(onboardingButton(host, 'back'))
+                        .children(options.backLabel ?? 'Previous step'),
                     parts
                       .next(onboardingButton(host, 'next', { disabled: step.complete === false }))
                       .children(

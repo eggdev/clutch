@@ -117,9 +117,8 @@ const IxTaskStepsControl = Html.component(ixTaskStepsSpec).make({
                     .children(
                       statusCell(h, row.status),
                       labelNode,
-                      metaNode === null
-                        ? null
-                        : h.span.class(stylex.props(ixProgressWeb.srOnly).className).children(' '),
+                      metaNode !== null &&
+                        h.span.class(stylex.props(ixProgressWeb.srOnly).className).children(' '),
                       metaNode,
                     ),
                 );

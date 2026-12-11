@@ -76,11 +76,10 @@ const Control = Native.component({
           h.view
             .style(s.controls.view)
             .children(
-              reducedMotion ? null : control('Replay', StreamingTextMessage.Replayed()),
-              reducedMotion
-                ? null
-                : control(model.paused ? 'Resume' : 'Pause', StreamingTextMessage.PauseToggled()),
-              reducedMotion ? null : control('Step', StreamingTextMessage.Stepped()),
+              !reducedMotion && control('Replay', StreamingTextMessage.Replayed()),
+              !reducedMotion &&
+                control(model.paused ? 'Resume' : 'Pause', StreamingTextMessage.PauseToggled()),
+              !reducedMotion && control('Step', StreamingTextMessage.Stepped()),
             ),
         ),
       h.view.style(s.answer.view).children(
@@ -94,63 +93,62 @@ const Control = Native.component({
             })
             .children(word.text),
         ),
-        citeAfterWord > 0 && shown >= citeAfterWord && sources.length > 0
-          ? h.text
-              .prop('accessibilityLabel', `Source: ${sources[0]?.name ?? ''}`)
-              .style({ ...s.cite.text, ...s.cite.view })
-              .children('1')
-          : null,
-        done
-          ? null
-          : h.view
-              .prop('accessibilityElementsHidden', true)
-              .prop('testID', 'streaming-cursor')
-              .style(s.cursor.view),
+        citeAfterWord > 0 &&
+          shown >= citeAfterWord &&
+          sources.length > 0 &&
+          h.text
+            .prop('accessibilityLabel', `Source: ${sources[0]?.name ?? ''}`)
+            .style({ ...s.cite.text, ...s.cite.view })
+            .children('1'),
+        !done &&
+          h.view
+            .prop('accessibilityElementsHidden', true)
+            .prop('testID', 'streaming-cursor')
+            .style(s.cursor.view),
       ),
-      done
-        ? h.view
-            .style(s.actions.view)
-            .children(
-              control(model.copied ? 'Copied' : 'Copy', StreamingTextMessage.CopyPressed()),
-              control('Regenerate', StreamingTextMessage.Replayed()),
-              control(
-                sourceLabel(h.props.totalSources),
-                StreamingTextMessage.SourcesToggled(),
-              ).prop('accessibilityState', { expanded: model.sourcesOpen }),
-            )
-        : null,
-      done && model.sourcesOpen
-        ? h.view.style(s.section.view).children(
-            h.view.style(s.chips.view).children(
-              sources.map((source) =>
-                h.view
-                  .key(source.host)
-                  .style(s.source.view)
-                  .children(
-                    h.view
-                      .style(s.mark.view)
-                      .children(h.text.style(s.mark.text).children(source.name.charAt(0))),
-                    h.text.style(s.sourceName.text).children(source.name),
-                    h.text.style(s.sourceHost.text).children(source.host),
-                  ),
-              ),
+      done &&
+        h.view
+          .style(s.actions.view)
+          .children(
+            control(model.copied ? 'Copied' : 'Copy', StreamingTextMessage.CopyPressed()),
+            control('Regenerate', StreamingTextMessage.Replayed()),
+            control(sourceLabel(h.props.totalSources), StreamingTextMessage.SourcesToggled()).prop(
+              'accessibilityState',
+              { expanded: model.sourcesOpen },
             ),
-          )
-        : null,
-      done && followUps.length > 0
-        ? h.view
-            .style(s.section.view)
-            .children(
-              h.text.style(s.sectionLabel.text).children('Follow-ups'),
+          ),
+      done &&
+        model.sourcesOpen &&
+        h.view.style(s.section.view).children(
+          h.view.style(s.chips.view).children(
+            sources.map((source) =>
               h.view
-                .style(s.chips.view)
+                .key(source.host)
+                .style(s.source.view)
                 .children(
-                  followUps.map((item) =>
-                    control(item, StreamingTextMessage.FollowedUp({ item })).key(item),
-                  ),
+                  h.view
+                    .style(s.mark.view)
+                    .children(h.text.style(s.mark.text).children(source.name.charAt(0))),
+                  h.text.style(s.sourceName.text).children(source.name),
+                  h.text.style(s.sourceHost.text).children(source.host),
                 ),
-            )
-        : null,
+            ),
+          ),
+        ),
+      done &&
+        followUps.length > 0 &&
+        h.view
+          .style(s.section.view)
+          .children(
+            h.text.style(s.sectionLabel.text).children('Follow-ups'),
+            h.view
+              .style(s.chips.view)
+              .children(
+                followUps.map((item) =>
+                  control(item, StreamingTextMessage.FollowedUp({ item })).key(item),
+                ),
+              ),
+          ),
     );
   },
 });

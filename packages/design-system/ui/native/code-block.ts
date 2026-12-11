@@ -11,14 +11,13 @@ export const CodeBlock = <M>(h: ThemedH<M>, options: CodeBlockOptions<M>) => {
   return (
     options.className === undefined ? root : root.prop('className', options.className)
   ).children(
-    options.filename === undefined && options.language === undefined
-      ? null
-      : h.view
-          .style(s.header.view)
-          .children(
-            h.text.children(options.filename ?? ''),
-            options.language === undefined ? null : h.text.children(options.language),
-          ),
+    !(options.filename === undefined && options.language === undefined) &&
+      h.view
+        .style(s.header.view)
+        .children(
+          h.text.children(options.filename ?? ''),
+          options.language !== undefined && h.text.children(options.language),
+        ),
     h.view.style(s.pre.view).children(
       options.showLineNumbers === true
         ? lines.map((line, index) =>

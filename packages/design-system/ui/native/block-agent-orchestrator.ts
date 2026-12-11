@@ -138,26 +138,25 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                 color: theme.fgMuted,
               }),
             ),
-          open
-            ? h.view
-                .prop('accessibilityLabel', `Steps for ${def.name}`)
-                .style(s.steps.view)
-                .children(
-                  def.steps.map((label, n) => {
-                    const state = view.stepState(n);
-                    return h.view
-                      .key(`step-${i}-${n}`)
-                      .style(s.step.view)
-                      .children(
-                        stepMark(h, state, tone.solid, theme.fgMuted, s.stepRing.view),
-                        text(
-                          { ...s.step.text, ...(state === 'next' && s.stepNext.text) },
-                          `${label}, ${stepWord[state]}`,
-                        ),
-                      );
-                  }),
-                )
-            : null,
+          open &&
+            h.view
+              .prop('accessibilityLabel', `Steps for ${def.name}`)
+              .style(s.steps.view)
+              .children(
+                def.steps.map((label, n) => {
+                  const state = view.stepState(n);
+                  return h.view
+                    .key(`step-${i}-${n}`)
+                    .style(s.step.view)
+                    .children(
+                      stepMark(h, state, tone.solid, theme.fgMuted, s.stepRing.view),
+                      text(
+                        { ...s.step.text, ...(state === 'next' && s.stepNext.text) },
+                        `${label}, ${stepWord[state]}`,
+                      ),
+                    );
+                }),
+              ),
         );
     };
 
@@ -246,9 +245,8 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                           backgroundColor: toneColors[w.tone].solid,
                         }),
                         text({ ...s.planRow.text, flexShrink: 1 }, w.name),
-                        works[i]?.state === 'done'
-                          ? Icon(h, { icon: Check, size: 14, color: toneColors[w.tone].solid })
-                          : null,
+                        works[i]?.state === 'done' &&
+                          Icon(h, { icon: Check, size: 14, color: toneColors[w.tone].solid }),
                       ),
                   ),
                 ),
@@ -256,24 +254,23 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
             .prop('accessibilityLabel', 'Workers')
             .style(s.workers.view)
             .children(WORKERS.map(workerRow)),
-          phase === 'merging' || phase === 'done'
-            ? h.view
-                .prop('accessibilityLabel', 'Merged summary')
-                .style(s.summary.view)
-                .children(
-                  h.view
-                    .style(s.summaryTitle.view)
-                    .children(
-                      Icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
-                      text(s.summaryTitle.text, 'Merged summary'),
-                    ),
-                  text(
-                    s.summaryText.text,
-                    SUMMARY_WORDS.slice(0, model.words).join('') ||
-                      'Every worker is done. The lead is merging the results.',
+          (phase === 'merging' || phase === 'done') &&
+            h.view
+              .prop('accessibilityLabel', 'Merged summary')
+              .style(s.summary.view)
+              .children(
+                h.view
+                  .style(s.summaryTitle.view)
+                  .children(
+                    Icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
+                    text(s.summaryTitle.text, 'Merged summary'),
                   ),
-                )
-            : null,
+                text(
+                  s.summaryText.text,
+                  SUMMARY_WORDS.slice(0, model.words).join('') ||
+                    'Every worker is done. The lead is merging the results.',
+                ),
+              ),
         ),
         h.text
           .prop('accessibilityLiveRegion', 'polite')

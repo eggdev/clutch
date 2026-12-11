@@ -32,21 +32,23 @@ async function clutchRisk(root: string, ...args: string[]) {
 const read = (file: string) => readFile(path.join(cliRoot, file), 'utf-8');
 
 /** A repo with Clutch's own risk rules and guardrail list, and a `change` branch that adds `files`. */
-async function changeOf(files: string[] | Record<string, string>) {
+async function changeOf(files: string[] | globalThis.Record<string, string>) {
   const repo = await gitRepo({
     '.clutch/risk.yaml': await read('.clutch/risk.yaml'),
     'tools/guardrail-files.json': await read('tools/guardrail-files.json'),
   });
   await gitOrThrow(repo.root, 'switch', '--quiet', '--create', 'change');
   await repo.write(
-    Array.isArray(files) ? Object.fromEntries(files.map((file) => [file, 'changed\n'])) : files,
+    globalThis.Array.isArray(files)
+      ? Object.fromEntries(files.map((file) => [file, 'changed\n']))
+      : files,
   );
   await commitAll(repo.root, 'Change');
   return repo;
 }
 
 /** One run of `clutch risk` over a change: the tier of the change, and the tier of each file by its path. */
-async function riskOf(files: string[] | Record<string, string>) {
+async function riskOf(files: string[] | globalThis.Record<string, string>) {
   await using repo = await changeOf(files);
   const result = await clutchRisk(repo.root, '--base', 'main', '--json');
   expect(result.code).toBe(0);

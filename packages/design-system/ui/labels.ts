@@ -5,7 +5,7 @@
  */
 export const fillLabel = (
   template: string,
-  values: Readonly<Record<string, string | number>>,
+  values: Readonly<globalThis.Record<string, string | number>>,
 ): string =>
   template.replaceAll(/\{(\w+)\}/gu, (slot, name: string) =>
     name in values ? String(values[name]) : slot,

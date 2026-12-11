@@ -67,16 +67,16 @@ export function nextIxFilterGridIndex(
 }
 
 export type IxFilterGridCounts<T> = {
-  readonly counts: Readonly<Record<string, number>>;
-  readonly visibleByFilter: Readonly<Record<string, ReadonlyArray<T>>>;
+  readonly counts: Readonly<globalThis.Record<string, number>>;
+  readonly visibleByFilter: Readonly<globalThis.Record<string, ReadonlyArray<T>>>;
 };
 
 export function partitionIxFilterGridItems<T>(
   items: ReadonlyArray<T>,
   filters: ReadonlyArray<IxFilterDefinition<T>>,
 ): IxFilterGridCounts<T> {
-  const counts: Record<string, number> = {};
-  const visibleByFilter: Record<string, T[]> = {};
+  const counts: globalThis.Record<string, number> = {};
+  const visibleByFilter: globalThis.Record<string, T[]> = {};
   for (const filter of filters) {
     const { match } = filter;
     const matched: T[] = [];

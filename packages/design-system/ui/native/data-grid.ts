@@ -127,7 +127,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                 }),
               ),
             ...(loading
-              ? Array.from({ length: model.size }, (_, index) =>
+              ? globalThis.Array.from({ length: model.size }, (_, index) =>
                   h.view
                     .key(`${id}-skeleton-${index}`)
                     .style(s.cell.view)
@@ -179,11 +179,10 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                                 h.text
                                   .style({ ...s.root.text, ...s.strong.text })
                                   .children(String(value ?? '')),
-                                c.secondary === ''
-                                  ? null
-                                  : h.text
-                                      .style({ ...s.root.text, color: theme.fgMuted })
-                                      .children(String(row[c.secondary] ?? '')),
+                                c.secondary !== '' &&
+                                  h.text
+                                    .style({ ...s.root.text, color: theme.fgMuted })
+                                    .children(String(row[c.secondary] ?? '')),
                               )
                           : h.text.style(s.root.text).children(dataGridText(c, value, format)),
                       );

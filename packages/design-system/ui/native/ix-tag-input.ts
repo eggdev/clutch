@@ -61,7 +61,7 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
     const seen = new Map<string, number>();
 
     return h.view.style(styles.root.view).children(
-      label === undefined ? null : h.text.style(styles.label.text).children(label),
+      label !== undefined && h.text.style(styles.label.text).children(label),
       Pressable(h, { onPress: ixTagMessage.Focused() })
         .prop('accessible', false)
         .style({
@@ -143,9 +143,7 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
           h.text
             .style(showRejection ? styles.message.text : styles.hint.text)
             .children(showRejection ? rejectionText : hint),
-          max === undefined
-            ? null
-            : h.text.style(styles.count.text).children(`${tags.length} / ${max}`),
+          max !== undefined && h.text.style(styles.count.text).children(`${tags.length} / ${max}`),
         ),
       h.text
         .prop('accessibilityLiveRegion', 'polite')

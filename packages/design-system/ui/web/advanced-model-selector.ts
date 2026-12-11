@@ -166,7 +166,7 @@ const Control = Html.component(modelSelectorSpec).make({
               })
               .class(css(styles.amsSegments))
               .children(
-                ...Array.from({ length: 10 }, (_, i) =>
+                ...globalThis.Array.from({ length: 10 }, (_, i) =>
                   h.span
                     .key(`s${i}`)
                     .class(css(styles.amsSegment, i < r.value && styles.amsSegmentOn)),
@@ -174,57 +174,54 @@ const Control = Html.component(modelSelectorSpec).make({
               ),
           ),
       ),
-      shown.settings.length === 0
-        ? null
-        : h.div.class(css(styles.wrap)).children(
-            ...shown.settings.map((s) => {
-              const value = model.settings[settingKey(shown.id, s.id)] ?? s.default;
-              return h.fieldset
-                .key(`${shown.id}-${s.id}`)
-                .class(css(styles.stack, web.bare))
-                .children(
-                  h.legend.class(css(styles.meta, web.bare)).children(s.label),
-                  h.div.class(css(styles.amsSettingGroup)).children(
-                    ...s.values.map((v) =>
-                      h.label
-                        .key(v)
-                        .class(
-                          css(
-                            styles.amsSettingOption,
-                            web.settingOption,
-                            v === value && styles.amsSettingOptionOn,
-                          ),
-                        )
-                        .children(
-                          h.input
-                            .attrs({
-                              type: 'radio',
-                              name: `${uid}-${shown.id}-${s.id}`,
-                              value: v,
-                              'aria-label': `${s.label} ${v}`,
-                            })
-                            .class(css(web.srOnly))
-                            .checked(v === value)
-                            .on(
-                              'change',
-                              modelSelectorMessage.Set({
-                                model: shown.id,
-                                setting: s.id,
-                                value: v,
-                              }),
-                            ),
-                          h.span
-                            .attr('aria-hidden', 'true')
-                            .class(
-                              css(v === value ? styles.strong : styles.meta, styles.capitalize),
-                            )
-                            .children(v),
+      shown.settings.length !== 0 &&
+        h.div.class(css(styles.wrap)).children(
+          ...shown.settings.map((s) => {
+            const value = model.settings[settingKey(shown.id, s.id)] ?? s.default;
+            return h.fieldset
+              .key(`${shown.id}-${s.id}`)
+              .class(css(styles.stack, web.bare))
+              .children(
+                h.legend.class(css(styles.meta, web.bare)).children(s.label),
+                h.div.class(css(styles.amsSettingGroup)).children(
+                  ...s.values.map((v) =>
+                    h.label
+                      .key(v)
+                      .class(
+                        css(
+                          styles.amsSettingOption,
+                          web.settingOption,
+                          v === value && styles.amsSettingOptionOn,
                         ),
-                    ),
+                      )
+                      .children(
+                        h.input
+                          .attrs({
+                            type: 'radio',
+                            name: `${uid}-${shown.id}-${s.id}`,
+                            value: v,
+                            'aria-label': `${s.label} ${v}`,
+                          })
+                          .class(css(web.srOnly))
+                          .checked(v === value)
+                          .on(
+                            'change',
+                            modelSelectorMessage.Set({
+                              model: shown.id,
+                              setting: s.id,
+                              value: v,
+                            }),
+                          ),
+                        h.span
+                          .attr('aria-hidden', 'true')
+                          .class(css(v === value ? styles.strong : styles.meta, styles.capitalize))
+                          .children(v),
+                      ),
                   ),
-                );
-            }),
-          ),
+                ),
+              );
+          }),
+        ),
     );
 
     const panel = h.div
@@ -356,7 +353,7 @@ const Control = Html.component(modelSelectorSpec).make({
               .on('click', modelSelectorMessage.Submitted())
               .children(h.span.class(css(styles.strong, styles.onAccent)).children(sendLabel)),
           ),
-          model.open ? panel : null,
+          model.open && panel,
         ),
       h.p
         .attr('role', 'status')

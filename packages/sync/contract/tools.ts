@@ -4,7 +4,7 @@ import type { Contract } from '@repo/sync/contract/define';
 import { fieldSchema } from '@repo/sync/contract/fields';
 import type { Load } from '@repo/sync/contract/record';
 import { sorted } from '@repo/sync/contract/sort';
-import { Schema } from 'effect';
+import { Array, Schema } from 'effect';
 import type { JsonSchema } from 'effect';
 
 /**
@@ -73,10 +73,9 @@ function commandTool(declared: CommandDeclaration): ToolDefinition[] {
         return [name, Schema.is(fieldSchema(kind))(missing) ? Schema.optionalKey(schema) : schema];
       }),
   );
-  const input =
-    Object.keys(fields).length === 0
-      ? Schema.Record(Schema.String, Schema.Never)
-      : Schema.Struct(fields);
+  const input = Array.isReadonlyArrayEmpty(Object.keys(fields))
+    ? Schema.Record(Schema.String, Schema.Never)
+    : Schema.Struct(fields);
   return [
     {
       name: toolName(declared.name),

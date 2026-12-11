@@ -61,23 +61,21 @@ const IxStreamingTextControl = Native.component({
           .style({ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' })
           .children(
             h.text.prop('accessibilityLiveRegion', 'polite').style(s.body.text).children(visible),
-            done
-              ? null
-              : h.view
-                  .prop('accessibilityElementsHidden', true)
-                  .prop('testID', 'ix-streaming-caret')
-                  .style(s.caret.view),
+            !done &&
+              h.view
+                .prop('accessibilityElementsHidden', true)
+                .prop('testID', 'ix-streaming-caret')
+                .style(s.caret.view),
           ),
-        props.showSkip
-          ? h.view.style(s.footer.view).children(
-              Button(h, {
-                variant: 'outline',
-                size: 'sm',
-                label: done ? 'Replay' : 'Skip',
-                onPress: done ? ixStreamingMessage.Replay() : ixStreamingMessage.Skip(),
-              }).prop('accessibilityLabel', done ? `Replay ${props.label}` : 'Skip to the end'),
-            )
-          : null,
+        props.showSkip &&
+          h.view.style(s.footer.view).children(
+            Button(h, {
+              variant: 'outline',
+              size: 'sm',
+              label: done ? 'Replay' : 'Skip',
+              onPress: done ? ixStreamingMessage.Replay() : ixStreamingMessage.Skip(),
+            }).prop('accessibilityLabel', done ? `Replay ${props.label}` : 'Skip to the end'),
+          ),
       );
   },
 });

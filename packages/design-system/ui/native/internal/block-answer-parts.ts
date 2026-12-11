@@ -84,12 +84,11 @@ export const strip = (
           h.text.style({ ...pt.stripToggle.text, ...pt.stripLabel.text }).children(label),
           Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
         ),
-      o.open
-        ? h.view
-            .key('ai-answer-panel')
-            .style(pt.cards.view)
-            .children(SOURCES.map((s) => card(h, s, o.lit === s.n)))
-        : null,
+      o.open &&
+        h.view
+          .key('ai-answer-panel')
+          .style(pt.cards.view)
+          .children(SOURCES.map((s) => card(h, s, o.lit === s.n))),
     );
 };
 

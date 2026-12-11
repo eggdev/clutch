@@ -11,7 +11,7 @@ import type { Page } from '@playwright/test';
 /** A JSON-RPC answer of `/mcp`: a result with the tool's answer, or an error. */
 type Reply = {
   readonly result?: {
-    readonly structuredContent?: Record<string, unknown>;
+    readonly structuredContent?: globalThis.Record<string, unknown>;
     readonly isError?: boolean;
   };
   readonly error?: { readonly code: number; readonly message: string };
@@ -25,8 +25,8 @@ type Reply = {
 export async function callTool(
   page: Page,
   name: string,
-  input: Readonly<Record<string, unknown>>,
-): Promise<Record<string, unknown>> {
+  input: Readonly<globalThis.Record<string, unknown>>,
+): Promise<globalThis.Record<string, unknown>> {
   const response = await page.request.post('/mcp', {
     headers: { 'content-type': 'application/json' },
     data: {

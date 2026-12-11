@@ -163,9 +163,7 @@ const IxTypingIndicatorControl = Native.component({
               });
             }),
           ),
-        props.showLabel && visibleLabel !== ''
-          ? h.text.style(s.label.text).children(visibleLabel)
-          : null,
+        props.showLabel && visibleLabel !== '' && h.text.style(s.label.text).children(visibleLabel),
       );
   },
 });

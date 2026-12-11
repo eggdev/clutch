@@ -110,7 +110,7 @@ export function patternSwatchPath(kind: PatternSwatchKind, w: number, h: number)
 export function buildLoadingWavePath(width: number, height: number): string {
   return seriesLinePath(
     'line',
-    Array.from({ length: 16 }, (_, i) => ({
+    globalThis.Array.from({ length: 16 }, (_, i) => ({
       x: (i / 15) * width,
       y: height * (0.55 - Math.sin(i * 0.65) * 0.22 - (i / 15) * 0.12),
     })),

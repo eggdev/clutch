@@ -47,27 +47,25 @@ const Control = Html.component(imageGenerationSpec).make({
                   h.span.class(css(styles.revealBadge)).children('Generated'),
                 )
             : h.span.key('dots').attr('aria-hidden', 'true').class(css(styles.dotLayer, web.dots)),
-          revealed
-            ? null
-            : h.span.key('glow').attr('aria-hidden', 'true').class(css(styles.glowLayer, web.glow)),
+          !revealed &&
+            h.span.key('glow').attr('aria-hidden', 'true').class(css(styles.glowLayer, web.glow)),
           h.span.class(css(styles.resolution, web.resolution)).children(resolution),
-          stage === 'progress'
-            ? h.div
-                .key('progress')
-                .attrs({
-                  role: 'progressbar',
-                  'aria-label': 'Image generation progress',
-                  'aria-valuemin': '0',
-                  'aria-valuemax': '100',
-                  'aria-valuenow': String(progress),
-                })
-                .class(css(styles.progressTrack))
-                .children(
-                  h.div
-                    .class(css(styles.progressFill, web.progressFill))
-                    .style({ width: `${progress}%` }),
-                )
-            : null,
+          stage === 'progress' &&
+            h.div
+              .key('progress')
+              .attrs({
+                role: 'progressbar',
+                'aria-label': 'Image generation progress',
+                'aria-valuemin': '0',
+                'aria-valuemax': '100',
+                'aria-valuenow': String(progress),
+              })
+              .class(css(styles.progressTrack))
+              .children(
+                h.div
+                  .class(css(styles.progressFill, web.progressFill))
+                  .style({ width: `${progress}%` }),
+              ),
         ),
       h.div.class(css(styles.meta)).children(
         h.div.class(css(styles.metaRow)).children(

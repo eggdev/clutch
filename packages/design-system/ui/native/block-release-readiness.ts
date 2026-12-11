@@ -240,40 +240,38 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                   onCheckedChange: (on) => Message.SetNotify({ on }),
                 }),
               ),
-            model.phase === 'idle'
-              ? null
-              : h.view.style({ gap: nativeMetrics.spacing * 2 }).children(
-                  h.view
-                    .style({
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: nativeMetrics.spacing * 3,
-                    })
-                    .children(
-                      h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                        model.phase === 'done'
-                          ? Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg })
-                          : null,
-                        h.text
-                          .style({
-                            fontFamily: nativeMetrics.fontFamily,
-                            fontSize: 14,
-                            fontWeight: model.phase === 'done' ? '500' : '400',
-                            color: theme.fg,
-                          })
-                          .children(rolloutLabel),
-                      ),
+            model.phase !== 'idle' &&
+              h.view.style({ gap: nativeMetrics.spacing * 2 }).children(
+                h.view
+                  .style({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: nativeMetrics.spacing * 3,
+                  })
+                  .children(
+                    h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+                      model.phase === 'done' &&
+                        Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
                       h.text
                         .style({
                           fontFamily: nativeMetrics.fontFamily,
                           fontSize: 14,
-                          color: theme.fgMuted,
+                          fontWeight: model.phase === 'done' ? '500' : '400',
+                          color: theme.fg,
                         })
-                        .children(`${model.waves} of ${WAVES.length} waves`),
+                        .children(rolloutLabel),
                     ),
-                  Progress(h, { value: rolloutPct, label: 'Rollout', size: 'sm' }),
-                ),
+                    h.text
+                      .style({
+                        fontFamily: nativeMetrics.fontFamily,
+                        fontSize: 14,
+                        color: theme.fgMuted,
+                      })
+                      .children(`${model.waves} of ${WAVES.length} waves`),
+                  ),
+                Progress(h, { value: rolloutPct, label: 'Rollout', size: 'sm' }),
+              ),
             h.view
               .style({
                 flexDirection: 'row',
@@ -286,9 +284,9 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                 h.view
                   .style({ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 })
                   .children(
-                    model.phase === 'idle' && !complete
-                      ? Icon(h, { icon: Lock, size: 14, color: theme.fgMuted })
-                      : null,
+                    model.phase === 'idle' &&
+                      !complete &&
+                      Icon(h, { icon: Lock, size: 14, color: theme.fgMuted }),
                     h.text
                       .style({
                         fontFamily: nativeMetrics.fontFamily,

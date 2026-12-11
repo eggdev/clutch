@@ -144,7 +144,7 @@ function captionParts(
           name: 'month',
           value: month.getMonth(),
           label: labels.labelMonthDropdown(),
-          options: Array.from({ length: 12 }, (_, m) => {
+          options: globalThis.Array.from({ length: 12 }, (_, m) => {
             const date = mk(month, month.getFullYear(), m, 1);
             return {
               value: m,
@@ -238,7 +238,7 @@ export function calendarView(settings: CalendarSettings, model: CalendarViewMode
         days: week.days.map(dayView),
       })),
     })),
-    weekdays: Array.from({ length: 7 }, (_, i) => {
+    weekdays: globalThis.Array.from({ length: 7 }, (_, i) => {
       const date = addDays(weekdayStart, i);
       return {
         key: `weekday-${date.getDay()}`,

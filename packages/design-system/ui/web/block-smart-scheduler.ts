@@ -204,7 +204,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                     .class(css(web.slotTitle))
                     .children(
                       slotLabel(s, parsed.minutes),
-                      s.kind === 'best' ? h.span.class(css(web.bestPill)).children('Best') : null,
+                      s.kind === 'best' && h.span.class(css(web.bestPill)).children('Best'),
                     ),
                   h.span.class(css(web.slotReason)).children(reasonOf(s, parsed.noun)),
                   ...s.conflicts.map((c) =>
@@ -275,7 +275,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               .attr('role', 'status')
               .class(css(web.sentStatus))
               .children(
-                sent ? Icon(h, { icon: CircleCheck, size: 16 }) : null,
+                sent && Icon(h, { icon: CircleCheck, size: 16 }),
                 sent ? `Invite sent to ${p.guests.length} people` : '',
               ),
             sent
@@ -358,12 +358,12 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               .attr('aria-live', 'polite')
               .class(css(web.chipRow))
               .children(
-                working && parsed !== null
-                  ? h.span
-                      .key('checking')
-                      .class(css(web.checking))
-                      .children(`Checking ${parsed.guests.length} calendars`)
-                  : null,
+                working &&
+                  parsed !== null &&
+                  h.span
+                    .key('checking')
+                    .class(css(web.checking))
+                    .children(`Checking ${parsed.guests.length} calendars`),
                 ...chips.slice(0, shown).map((c, i) =>
                   h.span
                     .key(`chip-${i}`)
@@ -376,7 +376,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                           web.chipDim,
                       ),
                     )
-                    .children(c.icon ? Icon(h, { icon: Sparkles, size: 12 }) : null, c.text),
+                    .children(c.icon && Icon(h, { icon: Sparkles, size: 12 }), c.text),
                 ),
               ),
           ),

@@ -69,7 +69,7 @@ function layoutOf(input: JourneyInput) {
   const { steps } = input;
   const last = steps.length - 1;
   const channelIds = input.channels.map((c) => c.id);
-  const channels: Readonly<Record<string, PlacedChannel>> = Object.fromEntries(
+  const channels: Readonly<globalThis.Record<string, PlacedChannel>> = Object.fromEntries(
     input.channels.map((c, i) => [c.id, { ...c, steps: c.counts, slot: slotAt(i) }]),
   );
   const totals = steps.map((_, k) => sum(input.channels.map((c) => c.counts[k] ?? 0)));
@@ -80,7 +80,7 @@ function layoutOf(input: JourneyInput) {
   const stepIds = steps.map((s) => s.id);
   const dropIds = steps.slice(1).map((s) => s.drop?.id ?? `drop-${s.id}`);
 
-  const sourceTop: Record<string, number> = {};
+  const sourceTop: globalThis.Record<string, number> = {};
   let top = 19;
   for (const c of input.channels) {
     sourceTop[c.id] = top;

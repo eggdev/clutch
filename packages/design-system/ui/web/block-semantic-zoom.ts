@@ -91,10 +91,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
       }
       return h.li
         .key(id)
-        .children(
-          label,
-          n.children.length > 0 ? h.ul.children(n.children.map(outline)) : undefined,
-        );
+        .children(label, n.children.length > 0 && h.ul.children(n.children.map(outline)));
     };
 
     const stat = (label: string, value: string | number) =>

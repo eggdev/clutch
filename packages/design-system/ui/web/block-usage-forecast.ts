@@ -51,7 +51,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
             .class(css(web.statValue))
             .children(
               RollingNumber(h, { key: `usage-${id}`, text: value }),
-              unit === '' ? undefined : h.span.key('unit').children(` ${unit}`),
+              unit !== '' && h.span.key('unit').children(` ${unit}`),
             ),
           h.span.class(css(web.statSub)).children(sub),
         );

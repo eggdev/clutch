@@ -195,7 +195,7 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
               .prop('accessibilityRole', 'menu')
               .prop('accessibilityLabel', label)
               .style({ ...parts.popup.view, ...sheet.panel.view })
-              .children(page === '' ? false : back, h.scroll.children(...rows)),
+              .children(page !== '' && back, h.scroll.children(...rows)),
           ),
     );
   },

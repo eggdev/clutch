@@ -105,24 +105,23 @@ export function nativeVersionRow<M>(
           .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
           .children(v.saved),
       ),
-      v.n === production
-        ? h.view
-            .style({
-              borderRadius: 9999,
-              backgroundColor: greenBg,
-              paddingHorizontal: 8,
-              paddingVertical: 2,
-            })
-            .children(
-              h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: 12,
-                  fontWeight: '500',
-                  color: greenInk,
-                })
-                .children('Production'),
-            )
-        : null,
+      v.n === production &&
+        h.view
+          .style({
+            borderRadius: 9999,
+            backgroundColor: greenBg,
+            paddingHorizontal: 8,
+            paddingVertical: 2,
+          })
+          .children(
+            h.text
+              .style({
+                fontFamily: nativeMetrics.fontFamily,
+                fontSize: 12,
+                fontWeight: '500',
+                color: greenInk,
+              })
+              .children('Production'),
+          ),
     );
 }

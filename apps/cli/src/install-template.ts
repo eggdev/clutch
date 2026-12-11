@@ -42,7 +42,7 @@ function mergeLines(project: string, template: string): Merged {
   return { content, conflicts: [] };
 }
 
-const mergers: Record<
+const mergers: globalThis.Record<
   string,
   (
     project: string,

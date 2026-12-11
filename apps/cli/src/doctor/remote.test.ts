@@ -6,7 +6,7 @@ import { defined } from '@/testing/defined';
 import { gitRepo } from '@/testing/git-repo';
 
 /** A fake `gh`. It answers `api <route>` from `routes`, records each call, and fails on anything else. */
-function fakeGh(routes: Record<string, unknown | number>) {
+function fakeGh(routes: globalThis.Record<string, unknown | number>) {
   const calls: string[][] = [];
   const gh: Gh = (args) => {
     calls.push(args);
@@ -116,7 +116,7 @@ function liveMain(change: (live: typeof mainFile) => void = () => {}) {
   };
 }
 
-async function protectedMain(routes: Record<string, unknown>) {
+async function protectedMain(routes: globalThis.Record<string, unknown>) {
   await using project = await gitRepo(
     { '.github/rulesets/main.json': JSON.stringify(mainFile) },
     { git: false },
@@ -264,7 +264,7 @@ test('bot_review passes when a named bot reviewed or commented on a recent pull 
 
 test('code_scanning passes on a public repository, and fails on a 403 from a private one', async () => {
   const alerts = `repos/${repo}/code-scanning/alerts?per_page=1`;
-  const outcome = (routes: Record<string, unknown>) =>
+  const outcome = (routes: globalThis.Record<string, unknown>) =>
     outcomeOf(remoteProber({ root: '.', repo, gh: fakeGh(routes).gh }), 'code_scanning');
   expect(await outcome({ [`repos/${repo}`]: settings({ private: false }) })).toBe('pass');
   const priv = { [`repos/${repo}`]: settings({ private: true }) };

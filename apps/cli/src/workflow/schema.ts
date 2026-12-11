@@ -1,4 +1,4 @@
-import { Schema } from 'effect';
+import { Result, Schema } from 'effect';
 
 import { namePattern } from '@/factory/common';
 import type { ExecutionMode, StepSpec } from '@/workflow/kernel.machine';
@@ -127,11 +127,11 @@ export function validateWorkflowConfig(
 ): { readonly config?: WorkflowDefinition; readonly problems: WorkflowValidationProblem[] } {
   const strict = { onExcessProperty: 'error' } as const;
   const graphResult = Schema.decodeUnknownResult(WorkflowGraphSchema, strict)(graph);
-  if (graphResult._tag === 'Failure') {
+  if (Result.isFailure(graphResult)) {
     return { problems: [{ key: 'workflowSpec', reason: String(graphResult.failure) }] };
   }
   const bindingResult = Schema.decodeUnknownResult(WorkflowBindingsSchema, strict)(bindings);
-  if (bindingResult._tag === 'Failure') {
+  if (Result.isFailure(bindingResult)) {
     return { problems: [{ key: 'workflowBindings', reason: String(bindingResult.failure) }] };
   }
   const decoded = graphResult.success;

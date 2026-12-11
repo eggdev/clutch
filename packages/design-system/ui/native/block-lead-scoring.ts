@@ -122,24 +122,23 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
         .prop('accessibilityLabel', r.whyText)
         .style({ gap: sp * 4, paddingHorizontal: sp * 4, paddingBottom: sp * 5 })
         .children(
-          lead.tags.length === 0
-            ? undefined
-            : h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
-                lead.tags.map((t) =>
-                  h.text
-                    .key(t)
-                    .style({
-                      ...caption,
-                      color: theme.fg,
-                      paddingHorizontal: sp * 3,
-                      paddingVertical: sp,
-                      borderRadius: nativeMetrics.radiusPill,
-                      borderWidth: nativeMetrics.hairline,
-                      borderColor: theme.line,
-                    })
-                    .children(t),
-                ),
+          lead.tags.length !== 0 &&
+            h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
+              lead.tags.map((t) =>
+                h.text
+                  .key(t)
+                  .style({
+                    ...caption,
+                    color: theme.fg,
+                    paddingHorizontal: sp * 3,
+                    paddingVertical: sp,
+                    borderRadius: nativeMetrics.radiusPill,
+                    borderWidth: nativeMetrics.hairline,
+                    borderColor: theme.line,
+                  })
+                  .children(t),
               ),
+            ),
           h.view.style({ gap: sp * 3 }).children(
             v.factors.map((f, j) => {
               const val = lead.scores[j] ?? 0;
@@ -190,12 +189,12 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                 disabled: r.sent,
                 onPress: Message.Send({ id: lead.id }),
               }).key(`send-${lead.id}`),
-              r.sent && props.sentNote !== ''
-                ? h.text
-                    .prop('accessibilityLiveRegion', 'polite')
-                    .style(caption)
-                    .children(props.sentNote)
-                : undefined,
+              r.sent &&
+                props.sentNote !== '' &&
+                h.text
+                  .prop('accessibilityLiveRegion', 'polite')
+                  .style(caption)
+                  .children(props.sentNote),
             ),
         );
 
@@ -251,7 +250,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
               ring(lead.id, r.score, r.band, lead.scoring),
               Icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
             ),
-          isOpen ? detail(lead, r) : undefined,
+          isOpen && detail(lead, r),
         );
     };
 
@@ -275,12 +274,11 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                   .prop('accessibilityRole', 'header')
                   .style(chrome.title.text)
                   .children(props.title),
-                props.status === 'ready'
-                  ? h.text
-                      .prop('accessibilityLiveRegion', 'polite')
-                      .style(chrome.subtitle.text)
-                      .children(v.summary)
-                  : undefined,
+                props.status === 'ready' &&
+                  h.text
+                    .prop('accessibilityLiveRegion', 'polite')
+                    .style(chrome.subtitle.text)
+                    .children(v.summary),
               ),
             h.view
               .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: sp * 2 })

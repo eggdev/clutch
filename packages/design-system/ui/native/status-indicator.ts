@@ -29,26 +29,25 @@ export function StatusIndicator<M>(h: ThemedH<M>, options: StatusIndicatorOption
     h.view
       .style({ ...s.dot.view, ...s[size].view, ...s[options.status].view, overflow: 'visible' })
       .children(
-        pulse
-          ? h.view
-              .pipe(
-                Animation.style({ opacity: 0, transform: [{ scale: 2 }] }, ping, {
-                  opacity: 0.75,
-                  transform: [{ scale: 1 }],
-                }),
-              )
-              .style({
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                bottom: 0,
-                left: 0,
-                borderRadius: 9999,
-                backgroundColor: h.reads.theme.statusOnline,
-              })
-          : null,
+        pulse &&
+          h.view
+            .pipe(
+              Animation.style({ opacity: 0, transform: [{ scale: 2 }] }, ping, {
+                opacity: 0.75,
+                transform: [{ scale: 1 }],
+              }),
+            )
+            .style({
+              position: 'absolute',
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+              borderRadius: 9999,
+              backgroundColor: h.reads.theme.statusOnline,
+            }),
       ),
-    options.showLabel ? h.text.style(s.label.text).children(labels[options.status]) : null,
+    options.showLabel && h.text.style(s.label.text).children(labels[options.status]),
   );
 }
 

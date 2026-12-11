@@ -143,7 +143,7 @@ export function blockUsageBillingView(model: Model) {
   ];
   const top = Math.max(BILLING_PROJECTED, ...thresholds.map((t) => t.value));
   const yMax = Math.max(800, Math.ceil(top / 200) * 200);
-  const yTicks = Array.from({ length: yMax / 200 + 1 }, (_, i) => i * 200);
+  const yTicks = globalThis.Array.from({ length: yMax / 200 + 1 }, (_, i) => i * 200);
   const alertSummary =
     firstAlert === undefined
       ? 'No alert is left to reach this period.'

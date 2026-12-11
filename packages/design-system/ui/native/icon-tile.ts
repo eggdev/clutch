@@ -7,7 +7,7 @@ import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { iconTile } from '@repo/design-system/ui/native/styles/icon-tile';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const dimensions: Record<IconTileSize, { size: number; icon: number; inset: number }> = {
+const dimensions: globalThis.Record<IconTileSize, { size: number; icon: number; inset: number }> = {
   xs: { size: 24, icon: 14, inset: 2 },
   sm: { size: 32, icon: 16, inset: 2 },
   default: { size: 40, icon: 18, inset: 3 },

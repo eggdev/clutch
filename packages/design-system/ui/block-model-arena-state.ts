@@ -173,7 +173,7 @@ export function blockModelArenaView(props: Props, model: Model) {
     if (answer === undefined) {
       return '';
     }
-    const words: Record<ArenaAnswer['status'], string> = {
+    const words: globalThis.Record<ArenaAnswer['status'], string> = {
       thinking: l.thinking,
       writing: l.writing,
       done: l.done,

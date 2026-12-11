@@ -218,7 +218,7 @@ const Control = Native.component({ ...blockLayoutMorphSpec, reads: nativeThemeRe
                     marginTop: 4,
                   })
                   .children(
-                    requested ? Icon(h, { icon: Check, size: 16, color: theme.secondaryFg }) : null,
+                    requested && Icon(h, { icon: Check, size: 16, color: theme.secondaryFg }),
                     h.text
                       .style({
                         ...chrome.button.text,

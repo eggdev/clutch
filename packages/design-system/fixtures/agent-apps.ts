@@ -13,7 +13,7 @@ import {
 /** Sample tools an agent can reach, for the gallery, the tests and the journeys. */
 const diary: App = { id: 'diary', name: 'Fernhill Diary', icon: Calendar, tone: 'blue' };
 
-const agentApps: Readonly<Record<string, App>> = {
+const agentApps: Readonly<globalThis.Record<string, App>> = {
   diary,
   records: { id: 'records', name: 'Patient records', icon: Database, tone: 'orange' },
   inbox: { id: 'inbox', name: 'Front desk inbox', icon: Mail, tone: 'green' },

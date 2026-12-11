@@ -17,41 +17,37 @@ function renderNotification<M>(
 ) {
   const show = (id: string) => !dismissed.includes(id);
   return h.view.style({ width: '100%', maxWidth: 420, gap: 12 }).children(
-    show('payment')
-      ? Notification(h, {
-          title: 'Payment received',
-          description: 'Your rent for March was processed.',
-          variant: 'success',
-          icon: Icon(h, { icon: Check, size: 16, color: h.reads.theme.fgMuted }),
-          unread: true,
-          action: Button(h, { label: 'View receipt', variant: 'outline', small: true }),
-          onDismiss: () => dismiss('payment'),
-        })
-      : null,
-    show('maintenance')
-      ? Notification(h, {
-          title: 'Maintenance scheduled',
-          description: 'A technician will visit on Tuesday between 9 and 11.',
-          onDismiss: () => dismiss('maintenance'),
-        })
-      : null,
-    show('lease')
-      ? Notification(h, {
-          title: 'Lease renewal due',
-          description: 'Review the terms before the 30th.',
-          variant: 'warning',
-          icon: Icon(h, { icon: Activity, size: 16, color: h.reads.theme.fgMuted }),
-          onDismiss: () => dismiss('lease'),
-        })
-      : null,
-    show('sync')
-      ? Notification(h, {
-          title: 'Failed to sync',
-          description: 'Try again from settings.',
-          variant: 'destructive',
-          onDismiss: () => dismiss('sync'),
-        })
-      : null,
+    show('payment') &&
+      Notification(h, {
+        title: 'Payment received',
+        description: 'Your rent for March was processed.',
+        variant: 'success',
+        icon: Icon(h, { icon: Check, size: 16, color: h.reads.theme.fgMuted }),
+        unread: true,
+        action: Button(h, { label: 'View receipt', variant: 'outline', small: true }),
+        onDismiss: () => dismiss('payment'),
+      }),
+    show('maintenance') &&
+      Notification(h, {
+        title: 'Maintenance scheduled',
+        description: 'A technician will visit on Tuesday between 9 and 11.',
+        onDismiss: () => dismiss('maintenance'),
+      }),
+    show('lease') &&
+      Notification(h, {
+        title: 'Lease renewal due',
+        description: 'Review the terms before the 30th.',
+        variant: 'warning',
+        icon: Icon(h, { icon: Activity, size: 16, color: h.reads.theme.fgMuted }),
+        onDismiss: () => dismiss('lease'),
+      }),
+    show('sync') &&
+      Notification(h, {
+        title: 'Failed to sync',
+        description: 'Try again from settings.',
+        variant: 'destructive',
+        onDismiss: () => dismiss('sync'),
+      }),
   );
 }
 

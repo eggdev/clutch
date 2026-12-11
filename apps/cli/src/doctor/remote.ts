@@ -139,8 +139,9 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
     if (response.status !== 200) {
       return unknown(response.reason);
     }
-    const status = (response.body as { security_and_analysis?: Record<string, { status: string }> })
-      .security_and_analysis?.[key]?.status;
+    const status = (
+      response.body as { security_and_analysis?: globalThis.Record<string, { status: string }> }
+    ).security_and_analysis?.[key]?.status;
     if (status === undefined) {
       return unknown(`${key} is not visible to this token`);
     }
@@ -172,7 +173,7 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
     return new Set(logins.map((login) => login.replace(/\[bot\]$/u, '')));
   };
 
-  const probes: Record<string, (argument?: string) => Promise<RuleResult>> = {
+  const probes: globalThis.Record<string, (argument?: string) => Promise<RuleResult>> = {
     /** `bot_review:a|b`: bot a or b reviewed or commented on one of the 10 latest pull requests. */
     bot_review: async (logins) => {
       const seen = await reviewers();

@@ -56,43 +56,39 @@ const Control = Native.component({ ...ganttSpec, reads: nativeThemeReads }).make
             zoom(scene.labels.zoomIn, -1, scene.canZoomIn),
           ],
         }),
-        h.props.status === 'error'
-          ? dataError(h, {
-              message: h.props.errorMessage === '' ? scene.labels.error : h.props.errorMessage,
-              retryLabel: scene.labels.retry,
-              onRetry: h.props.canRetry ? message.Retried() : undefined,
-            })
-          : null,
-        h.props.status === 'loading'
-          ? loadingBody(h, scene.labels.loading, ganttLoadingShape)
-          : null,
-        h.props.status === 'ready' && h.props.tasks.length === 0
-          ? EmptyState(h, {
-              title: scene.labels.empty,
-              description: scene.labels.emptyDescription,
-              action:
-                h.props.emptyActionLabel === ''
-                  ? undefined
-                  : Button(h, {
-                      label: h.props.emptyActionLabel,
-                      variant: 'primary',
-                      onPress: message.EmptyActionPressed(),
-                    }),
-            })
-          : null,
-        h.props.status === 'ready' && h.props.tasks.length > 0 ? ganttBody(h, scene) : null,
-        selected === null
-          ? null
-          : detail(h, {
-              color: selected.color,
-              title: selected.title,
-              lines: [
-                selected.range,
-                fillLabel(scene.labels.complete, { percent: selected.progress }),
-              ],
-              close: message.Selected({ id: selected.id }),
-              words: scene.labels,
-            }),
+        h.props.status === 'error' &&
+          dataError(h, {
+            message: h.props.errorMessage === '' ? scene.labels.error : h.props.errorMessage,
+            retryLabel: scene.labels.retry,
+            onRetry: h.props.canRetry ? message.Retried() : undefined,
+          }),
+        h.props.status === 'loading' && loadingBody(h, scene.labels.loading, ganttLoadingShape),
+        h.props.status === 'ready' &&
+          h.props.tasks.length === 0 &&
+          EmptyState(h, {
+            title: scene.labels.empty,
+            description: scene.labels.emptyDescription,
+            action:
+              h.props.emptyActionLabel === ''
+                ? undefined
+                : Button(h, {
+                    label: h.props.emptyActionLabel,
+                    variant: 'primary',
+                    onPress: message.EmptyActionPressed(),
+                  }),
+          }),
+        h.props.status === 'ready' && h.props.tasks.length > 0 && ganttBody(h, scene),
+        selected !== null &&
+          detail(h, {
+            color: selected.color,
+            title: selected.title,
+            lines: [
+              selected.range,
+              fillLabel(scene.labels.complete, { percent: selected.progress }),
+            ],
+            close: message.Selected({ id: selected.id }),
+            words: scene.labels,
+          }),
       );
   },
 });

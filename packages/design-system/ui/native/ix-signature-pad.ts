@@ -23,6 +23,7 @@ import {
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { ixSignaturePad } from '@repo/design-system/ui/native/styles/ix-signature-pad';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { evolve } from 'effect/ui/UiStruct';
 
 const IxSignaturePadControl = Native.component(ixSignaturePadSpec).make({
   init: ($) => ixSignaturePadInit($.props),
@@ -35,7 +36,12 @@ const IxSignaturePadControl = Native.component(ixSignaturePadSpec).make({
       if ($.props.disabled || $.props.readOnly) {
         return $.model;
       }
-      const nextPoints = appendLiveSignaturePoint($.props, { ...$.model, livePoints: [] }, x, y);
+      const nextPoints = appendLiveSignaturePoint(
+        $.props,
+        evolve($.model, { livePoints: [] }),
+        x,
+        y,
+      );
       return $.evolve({ drawing: true, livePoints: nextPoints }).emit(
         ixSignaturePadEvents.StrokeStarted({ pointerType }),
       );
@@ -186,102 +192,101 @@ export function IxSignaturePad<M>(h: ThemedH<M>, options: IxSignaturePadOptions<
         : null;
 
       return h.view.style(styles.root.view).children(
-        showControls
-          ? h.view.style(styles.toolbar.view).children(
-              h.view.style(styles.controlGroup.view).children(
-                colors.map((preset) => {
-                  const active = parts.selectedColor === preset.value;
-                  return parts
-                    .selectColor(
-                      h.view.key(`color-${preset.value}`),
-                      preset.value,
-                      !parts.interactive,
-                    )
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', preset.label)
-                    .prop('accessibilityState', {
-                      selected: active,
-                      disabled: !parts.interactive,
-                    })
-                    .style({
-                      ...styles.swatchButton.view,
-                      ...(active && styles.swatchButtonActive.view),
-                      ...(!parts.interactive && styles.actionButtonDisabled.view),
-                    })
-                    .children(
-                      h.view.style({
-                        ...styles.swatchDot.view,
-                        backgroundColor: preset.value,
-                      }),
-                    );
-                }),
-              ),
-              h.view.style(styles.controlGroup.view).children(
-                widths.map((preset, index) => {
-                  const active = parts.selectedWidthIndex === index;
-                  return parts
-                    .selectWidth(h.view.key(`width-${preset.label}`), index, !parts.interactive)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', `Stroke width: ${preset.label}`)
-                    .prop('accessibilityState', {
-                      selected: active,
-                      disabled: !parts.interactive,
-                    })
-                    .style({
-                      ...styles.widthButton.view,
-                      ...(active && styles.widthButtonActive.view),
-                      ...(!parts.interactive && styles.actionButtonDisabled.view),
-                    })
-                    .children(
-                      h.text
-                        .style({
-                          ...styles.widthButton.text,
-                          ...(active && styles.widthButtonActive.text),
-                        })
-                        .children(preset.label),
-                    );
-                }),
-              ),
-              h.view.style(styles.controlGroup.view).children(
-                parts
-                  .undo(h.view, undoDisabled)
+        showControls &&
+          h.view.style(styles.toolbar.view).children(
+            h.view.style(styles.controlGroup.view).children(
+              colors.map((preset) => {
+                const active = parts.selectedColor === preset.value;
+                return parts
+                  .selectColor(
+                    h.view.key(`color-${preset.value}`),
+                    preset.value,
+                    !parts.interactive,
+                  )
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Undo')
-                  .prop('accessibilityState', { disabled: undoDisabled })
-                  .style({
-                    ...styles.actionButton.view,
-                    ...(undoDisabled && styles.actionButtonDisabled.view),
+                  .prop('accessibilityLabel', preset.label)
+                  .prop('accessibilityState', {
+                    selected: active,
+                    disabled: !parts.interactive,
                   })
-                  .children(h.text.style(styles.actionButton.text).children('Undo')),
-                parts
-                  .redo(h.view, redoDisabled)
+                  .style({
+                    ...styles.swatchButton.view,
+                    ...(active && styles.swatchButtonActive.view),
+                    ...(!parts.interactive && styles.actionButtonDisabled.view),
+                  })
+                  .children(
+                    h.view.style({
+                      ...styles.swatchDot.view,
+                      backgroundColor: preset.value,
+                    }),
+                  );
+              }),
+            ),
+            h.view.style(styles.controlGroup.view).children(
+              widths.map((preset, index) => {
+                const active = parts.selectedWidthIndex === index;
+                return parts
+                  .selectWidth(h.view.key(`width-${preset.label}`), index, !parts.interactive)
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Redo')
-                  .prop('accessibilityState', { disabled: redoDisabled })
-                  .style({
-                    ...styles.actionButton.view,
-                    ...(redoDisabled && styles.actionButtonDisabled.view),
+                  .prop('accessibilityLabel', `Stroke width: ${preset.label}`)
+                  .prop('accessibilityState', {
+                    selected: active,
+                    disabled: !parts.interactive,
                   })
-                  .children(h.text.style(styles.actionButton.text).children('Redo')),
-                parts
-                  .clear(h.view, clearDisabled)
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Clear signature')
-                  .prop('accessibilityState', { disabled: clearDisabled })
                   .style({
-                    ...styles.actionButton.view,
-                    ...(clearDisabled && styles.actionButtonDisabled.view),
+                    ...styles.widthButton.view,
+                    ...(active && styles.widthButtonActive.view),
+                    ...(!parts.interactive && styles.actionButtonDisabled.view),
                   })
-                  .children(h.text.style(styles.actionButton.text).children('Clear')),
-                saveControl,
-              ),
-            )
-          : null,
+                  .children(
+                    h.text
+                      .style({
+                        ...styles.widthButton.text,
+                        ...(active && styles.widthButtonActive.text),
+                      })
+                      .children(preset.label),
+                  );
+              }),
+            ),
+            h.view.style(styles.controlGroup.view).children(
+              parts
+                .undo(h.view, undoDisabled)
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Undo')
+                .prop('accessibilityState', { disabled: undoDisabled })
+                .style({
+                  ...styles.actionButton.view,
+                  ...(undoDisabled && styles.actionButtonDisabled.view),
+                })
+                .children(h.text.style(styles.actionButton.text).children('Undo')),
+              parts
+                .redo(h.view, redoDisabled)
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Redo')
+                .prop('accessibilityState', { disabled: redoDisabled })
+                .style({
+                  ...styles.actionButton.view,
+                  ...(redoDisabled && styles.actionButtonDisabled.view),
+                })
+                .children(h.text.style(styles.actionButton.text).children('Redo')),
+              parts
+                .clear(h.view, clearDisabled)
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Clear signature')
+                .prop('accessibilityState', { disabled: clearDisabled })
+                .style({
+                  ...styles.actionButton.view,
+                  ...(clearDisabled && styles.actionButtonDisabled.view),
+                })
+                .children(h.text.style(styles.actionButton.text).children('Clear')),
+              saveControl,
+            ),
+          ),
         parts
           .area(h.view)
           .prop('accessible', true)
@@ -293,18 +298,17 @@ export function IxSignaturePad<M>(h: ThemedH<M>, options: IxSignaturePadOptions<
             ...(parts.disabled && styles.areaDisabled.view),
           })
           .children(
-            showGuide
-              ? h.view
-                  .prop('pointerEvents', 'none')
-                  .style(styles.guide.view)
-                  .children(h.text.style(styles.guide.text).children('×'))
-              : null,
-            parts.isEmpty && !parts.isDrawing
-              ? h.view
-                  .prop('pointerEvents', 'none')
-                  .style(styles.placeholder.view)
-                  .children(h.text.style(styles.placeholderText.text).children(placeholder))
-              : null,
+            showGuide &&
+              h.view
+                .prop('pointerEvents', 'none')
+                .style(styles.guide.view)
+                .children(h.text.style(styles.guide.text).children('×')),
+            parts.isEmpty &&
+              !parts.isDrawing &&
+              h.view
+                .prop('pointerEvents', 'none')
+                .style(styles.placeholder.view)
+                .children(h.text.style(styles.placeholderText.text).children(placeholder)),
             chartSurface
               .prop('vbWidth', parts.canvasWidth)
               .prop('vbHeight', areaHeight)
@@ -324,12 +328,11 @@ export function IxSignaturePad<M>(h: ThemedH<M>, options: IxSignaturePadOptions<
                     .prop('d', getSignaturePadStrokePath(stroke))
                     .prop('fill', stroke.color ?? h.reads.theme.fg),
                 ),
-                parts.liveStroke
-                  ? chartPath
-                      .key('live')
-                      .prop('d', getSignaturePadStrokePath(parts.liveStroke))
-                      .prop('fill', parts.liveStroke.color ?? h.reads.theme.fg)
-                  : null,
+                parts.liveStroke &&
+                  chartPath
+                    .key('live')
+                    .prop('d', getSignaturePadStrokePath(parts.liveStroke))
+                    .prop('fill', parts.liveStroke.color ?? h.reads.theme.fg),
               ),
           ),
       );

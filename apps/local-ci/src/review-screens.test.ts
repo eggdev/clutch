@@ -176,7 +176,7 @@ test('the trusted part of the prompt names only plain paths, and says when the c
 test('the cap counts head screens, each with its base baseline, and names what it drops', async () => {
   const source = path.join(dir, 'many');
   await git('init', '--quiet', source);
-  const names = Array.from(
+  const names = globalThis.Array.from(
     { length: 50 },
     (_, index) => `s${String(index).padStart(2, '0')}-mobile-light.png`,
   );

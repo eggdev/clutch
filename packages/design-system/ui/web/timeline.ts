@@ -38,15 +38,13 @@ export function Timeline<M, R = never>(
                 )
                 .attrs({ 'aria-hidden': 'true' })
                 .children(
-                  withIcon
-                    ? h.span.class(stylex.props(timeline.icon).className).children(item.icon)
-                    : null,
+                  withIcon &&
+                    h.span.class(stylex.props(timeline.icon).className).children(item.icon),
                 ),
-              last
-                ? null
-                : h.div
-                    .class(stylex.props(timeline.connector).className)
-                    .attrs({ 'aria-hidden': 'true' }),
+              !last &&
+                h.div
+                  .class(stylex.props(timeline.connector).className)
+                  .attrs({ 'aria-hidden': 'true' }),
             ),
             h.div
               .class(stylex.props(timeline.content, last ? timeline.lastContent : null).className)
@@ -55,15 +53,13 @@ export function Timeline<M, R = never>(
                   .class(stylex.props(timeline.heading).className)
                   .children(
                     h.p.class(stylex.props(timeline.title).className).children(item.title),
-                    item.date === undefined
-                      ? null
-                      : h.span.class(stylex.props(timeline.date).className).children(item.date),
+                    item.date !== undefined &&
+                      h.span.class(stylex.props(timeline.date).className).children(item.date),
                   ),
-                item.description === undefined
-                  ? null
-                  : h.p
-                      .class(stylex.props(timeline.description).className)
-                      .children(item.description),
+                item.description !== undefined &&
+                  h.p
+                    .class(stylex.props(timeline.description).className)
+                    .children(item.description),
               ),
           );
       }),

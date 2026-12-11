@@ -49,7 +49,7 @@ type Part =
       },
     ];
 
-const SUPPLY_PARTS: Readonly<Record<SupplyKind, ReadonlyArray<Part>>> = {
+const SUPPLY_PARTS: Readonly<globalThis.Record<SupplyKind, ReadonlyArray<Part>>> = {
   gloves: [
     ['rect', { x: '22', y: '44', width: '56', height: '44', rx: '4', fill: 'L' }],
     ['rect', { x: '22', y: '44', width: '56', height: '10', rx: '4', fill: 'C' }],

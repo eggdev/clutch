@@ -42,27 +42,25 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
           })
           .children(
             h.view.style({ ...styles.square.view, ...(checked && styles.squareOn.view) }).children(
-              checked
-                ? Icon(h, {
-                    size: 10,
-                    strokeWidth: 4,
-                    color: h.reads.theme.bg,
-                    icon: [['path', { d: 'M5 13 L10 18 L19 7' }]],
-                  })
-                : null,
+              checked &&
+                Icon(h, {
+                  size: 10,
+                  strokeWidth: 4,
+                  color: h.reads.theme.bg,
+                  icon: [['path', { d: 'M5 13 L10 18 L19 7' }]],
+                }),
             ),
             h.view.style(styles.copy.view).children(
               h.text
                 .style({ ...styles.label.text, ...(disabled && styles.disabled.text) })
                 .children(checkboxContent(option.label)),
-              description.length
-                ? h.text
-                    .style({
-                      ...styles.description.text,
-                      ...(disabled && styles.disabledText.text),
-                    })
-                    .children(description)
-                : null,
+              Boolean(description.length) &&
+                h.text
+                  .style({
+                    ...styles.description.text,
+                    ...(disabled && styles.disabledText.text),
+                  })
+                  .children(description),
             ),
           );
       }),

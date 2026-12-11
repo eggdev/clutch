@@ -33,7 +33,7 @@ export const renderNativeHighlight = (
   text: string,
   query: string,
   keyPrefix: string,
-  baseStyle: Record<string, unknown>,
+  baseStyle: globalThis.Record<string, unknown>,
   lines?: number,
 ) => {
   const t = h.reads.theme;
@@ -161,16 +161,15 @@ export function renderNativeSearchPreview(
           label: kind.open,
           onPress: Message.Opened({ id: active.id }),
         }),
-        opened === active.id
-          ? h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
-                color: t.fgMuted,
-              })
-              .children('Opened.')
-          : null,
+        opened === active.id &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({
+              fontFamily: nativeMetrics.fontFamily,
+              fontSize: nativeMetrics.textCaption,
+              color: t.fgMuted,
+            })
+            .children('Opened.'),
       ),
     );
 }

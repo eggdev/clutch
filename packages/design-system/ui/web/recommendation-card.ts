@@ -55,29 +55,28 @@ const Control = Html.component(recommendationCardSpec).make({
             ),
           ),
       ),
-      open
-        ? h.div
-            .key('alternatives')
-            .attr('role', 'group')
-            .attr('aria-label', 'Other options')
-            .class(css(s.drawer))
-            .children(
-              h.span.class(css(s.drawerTitle)).children('Other options'),
-              others.map(({ option, index }) =>
-                h.button
-                  .key(option.key)
-                  .attr('type', 'button')
-                  .attr('aria-label', `${option.short}, ${option.label}`)
-                  .class(css(s.alt))
-                  .on('click', RecommendationMessage.Picked({ index }))
-                  .children(
-                    meter(h, option.signal, signalText(option.signal, option.label)),
-                    h.span.class(css(s.altShort)).children(option.short),
-                    h.span.class(css(s.altLabel)).children(option.label),
-                  ),
-              ),
-            )
-        : null,
+      open &&
+        h.div
+          .key('alternatives')
+          .attr('role', 'group')
+          .attr('aria-label', 'Other options')
+          .class(css(s.drawer))
+          .children(
+            h.span.class(css(s.drawerTitle)).children('Other options'),
+            others.map(({ option, index }) =>
+              h.button
+                .key(option.key)
+                .attr('type', 'button')
+                .attr('aria-label', `${option.short}, ${option.label}`)
+                .class(css(s.alt))
+                .on('click', RecommendationMessage.Picked({ index }))
+                .children(
+                  meter(h, option.signal, signalText(option.signal, option.label)),
+                  h.span.class(css(s.altShort)).children(option.short),
+                  h.span.class(css(s.altLabel)).children(option.label),
+                ),
+            ),
+          ),
       h.div.class(css(s.footer)).children(
         h.span
           .class(css(s.status))

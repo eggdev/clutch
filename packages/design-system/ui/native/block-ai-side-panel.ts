@@ -74,15 +74,14 @@ const page = (h: H, model: PanelModel) => {
         disabled: model.selected === '',
         onPress: Message.AskSelection(),
       }).key('ask-selection'),
-      model.open
-        ? null
-        : TextButton(h, {
-            label: 'Ask Fern',
-            variant: 'ghost',
-            icon: Sparkles,
-            iconColor: h.reads.theme.accent,
-            onPress: Message.PanelToggled({ open: true }),
-          }).key('open-panel'),
+      !model.open &&
+        TextButton(h, {
+          label: 'Ask Fern',
+          variant: 'ghost',
+          icon: Sparkles,
+          iconColor: h.reads.theme.accent,
+          onPress: Message.PanelToggled({ open: true }),
+        }).key('open-panel'),
     ),
     h.scroll
       .prop('nestedScrollEnabled', true)
@@ -145,7 +144,7 @@ const Control = Native.component({ ...panelSpec, reads: nativeThemeReads }).make
     return h.view
       .prop('accessibilityLabel', 'Page assistant')
       .style({ ...kit.surface.view, ...s.card.view, flexDirection: 'column', height: 760 })
-      .children(page(h, model), model.open ? panel(h, model, v) : null);
+      .children(page(h, model), model.open && panel(h, model, v));
   },
 });
 

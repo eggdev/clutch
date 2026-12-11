@@ -59,25 +59,24 @@ const Control = Html.component(toolChipsSpec).make({
                 .children(row.chip),
               chevron(open),
             ),
-          open
-            ? h.div
-                .key('detail')
-                .class(classes(toolChips.detail, toolChipsWeb.detail))
-                .children(
-                  row.detail.map((line) =>
-                    h.span
-                      .key(line.text)
-                      .class(
-                        classes(
-                          toolChips.line,
-                          row.detailMono && toolChips.mono,
-                          line.tone === 'add' && toolChips.lineAdd,
-                        ),
-                      )
-                      .children(line.text),
-                  ),
-                )
-            : null,
+          open &&
+            h.div
+              .key('detail')
+              .class(classes(toolChips.detail, toolChipsWeb.detail))
+              .children(
+                row.detail.map((line) =>
+                  h.span
+                    .key(line.text)
+                    .class(
+                      classes(
+                        toolChips.line,
+                        row.detailMono && toolChips.mono,
+                        line.tone === 'add' && toolChips.lineAdd,
+                      ),
+                    )
+                    .children(line.text),
+                ),
+              ),
         );
     return h.div.class(classes(toolChips.root), h.props.className).children(
       h.button
@@ -88,35 +87,32 @@ const Control = Html.component(toolChipsSpec).make({
           chevron(view.open),
           h.span.class(classes(toolChips.summary, toolChipsWeb.tabular)).children(h.props.summary),
         ),
-      view.open
-        ? h.div
-            .key('panel')
-            .class(classes(toolChips.panel))
-            .children(
-              view.rows.map(rowView),
-              view.diffs.length > 0
-                ? h.div
-                    .key('diffs')
-                    .class(classes(toolChips.diffs, toolChipsWeb.diffs, toolChipsWeb.enter))
-                    .children(
-                      view.diffs.map((diff) =>
+      view.open &&
+        h.div
+          .key('panel')
+          .class(classes(toolChips.panel))
+          .children(
+            view.rows.map(rowView),
+            view.diffs.length > 0 &&
+              h.div
+                .key('diffs')
+                .class(classes(toolChips.diffs, toolChipsWeb.diffs, toolChipsWeb.enter))
+                .children(
+                  view.diffs.map((diff) =>
+                    h.span
+                      .key(diff.file)
+                      .class(classes(toolChips.diff))
+                      .children(
                         h.span
-                          .key(diff.file)
-                          .class(classes(toolChips.diff))
-                          .children(
-                            h.span
-                              .class(classes(toolChips.diffFile, toolChipsWeb.ellipsis))
-                              .children(diff.file),
-                            h.span.class(classes(toolChips.added)).children(diffAdd(diff)),
-                            diffDel(diff) === undefined
-                              ? null
-                              : h.span.class(classes(toolChips.removed)).children(diffDel(diff)),
-                          ),
+                          .class(classes(toolChips.diffFile, toolChipsWeb.ellipsis))
+                          .children(diff.file),
+                        h.span.class(classes(toolChips.added)).children(diffAdd(diff)),
+                        diffDel(diff) !== undefined &&
+                          h.span.class(classes(toolChips.removed)).children(diffDel(diff)),
                       ),
-                    )
-                : null,
-            )
-        : null,
+                  ),
+                ),
+          ),
     );
   },
 });
@@ -155,15 +151,13 @@ export function ToolChip<M>(h: Html.H<M>, options: ToolChipOptions) {
         className: classes(toolChips.icon),
       }),
       h.span.class(classes(toolChips.standaloneName)).children(options.label),
-      options.meta === undefined
-        ? null
-        : h.span.class(classes(toolChips.standaloneMeta)).children(options.meta),
-      status === undefined
-        ? null
-        : Icon(h, {
-            icon: status.icon,
-            size: 12,
-            className: classes(status.style, options.status === 'running' && toolChipsWeb.spinning),
-          }),
+      options.meta !== undefined &&
+        h.span.class(classes(toolChips.standaloneMeta)).children(options.meta),
+      status !== undefined &&
+        Icon(h, {
+          icon: status.icon,
+          size: 12,
+          className: classes(status.style, options.status === 'running' && toolChipsWeb.spinning),
+        }),
     );
 }

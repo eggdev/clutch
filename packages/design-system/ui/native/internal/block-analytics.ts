@@ -42,7 +42,9 @@ export function StatusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
       .prop('accessibilityState', { busy: true })
       .style(s.body.view)
       .children(
-        Array.from({ length: o.rows ?? 4 }, (_, i) => Skeleton(h, { height: 12 }).key(`row-${i}`)),
+        globalThis.Array.from({ length: o.rows ?? 4 }, (_, i) =>
+          Skeleton(h, { height: 12 }).key(`row-${i}`),
+        ),
       );
   }
   if (o.status === 'error') {

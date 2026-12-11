@@ -56,7 +56,7 @@ const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make
                   ...(checked && s.gooOptionTextChecked.text),
                 })
                 .children(option.label),
-              checked ? Icon(h, { icon: Check, size: 14, color: theme.accentText }) : null,
+              checked && Icon(h, { icon: Check, size: 14, color: theme.accentText }),
             );
         }),
       );
@@ -76,7 +76,7 @@ const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make
           h.text.style(s.strong.text).children(selected?.label ?? ''),
           Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
         ),
-      model.open ? menu : null,
+      model.open && menu,
     );
   },
 });

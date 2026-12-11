@@ -30,14 +30,13 @@ export function AvatarGroup<M>(h: Html.H<M>, options: AvatarGroupOptions) {
             .children(a.image({ alt: item.alt }), a.fallback()?.children(item.fallback ?? '?')),
       }),
     ),
-    remaining > 0
-      ? h.div
-          .class(
-            stylex.props(avatarGroup.overflow, sizeStyle, visible.length > 0 && avatarGroup.overlap)
-              .className,
-            ring,
-          )
-          .children(`+${remaining}`)
-      : null,
+    remaining > 0 &&
+      h.div
+        .class(
+          stylex.props(avatarGroup.overflow, sizeStyle, visible.length > 0 && avatarGroup.overlap)
+            .className,
+          ring,
+        )
+        .children(`+${remaining}`),
   );
 }

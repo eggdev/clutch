@@ -50,7 +50,7 @@ const styles = (...values: ReadonlyArray<Style>) => stylex.props(...values).clas
  * field, a checkbox column and a pager; without them the table is the sorted
  * rows alone.
  */
-export function DataTable<M, T extends Record<string, DataTableCell>>(
+export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>(
   h: Html.H<M>,
   options: DataTableOptions<M, T>,
 ) {
@@ -119,57 +119,54 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
       );
       const toolbar = options.searchable === true || selectable === true;
       const glyph = (key: string) => dataTableSortIcon(table.sortKey === key, table.sortDir);
-      const skeletonRows = Array.from({ length: options.pageSize ?? 5 }, (_, index) =>
+      const skeletonRows = globalThis.Array.from({ length: options.pageSize ?? 5 }, (_, index) =>
         h.tr.key(`skeleton-${index}`).children(
           h.td
             .attr('colspan', String(width))
             .class(styles(dataTable.cell))
             .children(
               Skeleton(h, { className: styles(dataTable.skeletonRow) }),
-              index === 0 ? h.span.class(styles(a11y.hidden)).children(labels.loading) : null,
+              index === 0 && h.span.class(styles(a11y.hidden)).children(labels.loading),
             ),
         ),
       );
       return h.div.class(styles(dataTable.root), options.className).children(
-        toolbar
-          ? h.div.class(styles(dataTable.toolbar)).children(
-              options.searchable === true
-                ? h.div.class(styles(dataTable.search)).children(
-                    h.div.class(styles(specialty.relative)).children(
-                      h.span
-                        .attr('aria-hidden', 'true')
-                        .class(styles(specialty.adorn, specialty.left))
-                        .children(Icon(h, { icon: Search, size: 16 })),
-                      table
-                        .search(h.input)
-                        .attr('aria-label', labels.search)
-                        .attr('placeholder', labels.searchPlaceholder)
-                        .value(table.query)
-                        .class(
-                          styles(
-                            specialty.input,
-                            specialty.search,
-                            table.query !== '' && specialty.suffix,
-                          ),
-                        ),
-                      table.query !== '' &&
-                        table
-                          .clear(h.button)
-                          .attr('type', 'button')
-                          .attr('aria-label', labels.clearSearch)
-                          .class(styles(specialty.adorn, specialty.right))
-                          .children(Icon(h, { icon: X, size: 16 })),
+        toolbar &&
+          h.div.class(styles(dataTable.toolbar)).children(
+            options.searchable === true &&
+              h.div.class(styles(dataTable.search)).children(
+                h.div.class(styles(specialty.relative)).children(
+                  h.span
+                    .attr('aria-hidden', 'true')
+                    .class(styles(specialty.adorn, specialty.left))
+                    .children(Icon(h, { icon: Search, size: 16 })),
+                  table
+                    .search(h.input)
+                    .attr('aria-label', labels.search)
+                    .attr('placeholder', labels.searchPlaceholder)
+                    .value(table.query)
+                    .class(
+                      styles(
+                        specialty.input,
+                        specialty.search,
+                        table.query !== '' && specialty.suffix,
+                      ),
                     ),
-                  )
-                : null,
-              selectable === true
-                ? h.span
-                    .attr('aria-live', 'polite')
-                    .class(styles(dataTable.selection))
-                    .children(fillLabel(labels.selected, { count: table.selected.length }))
-                : null,
-            )
-          : null,
+                  table.query !== '' &&
+                    table
+                      .clear(h.button)
+                      .attr('type', 'button')
+                      .attr('aria-label', labels.clearSearch)
+                      .class(styles(specialty.adorn, specialty.right))
+                      .children(Icon(h, { icon: X, size: 16 })),
+                ),
+              ),
+            selectable === true &&
+              h.span
+                .attr('aria-live', 'polite')
+                .class(styles(dataTable.selection))
+                .children(fillLabel(labels.selected, { count: table.selected.length })),
+          ),
         h.div.class(styles(dataTable.scroll)).children(
           h.table
             .class(styles(dataTable.table))
@@ -233,15 +230,14 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                         ),
                       )
                       .children(
-                        selectable === true
-                          ? h.td.class(styles(dataTable.checkboxCell)).children(
-                              table
-                                .select(h.input, id)
-                                .attr('type', 'checkbox')
-                                .attr('aria-label', fillLabel(labels.selectRow, { row: id }))
-                                .attr('checked', checked ? 'checked' : undefined),
-                            )
-                          : null,
+                        selectable === true &&
+                          h.td.class(styles(dataTable.checkboxCell)).children(
+                            table
+                              .select(h.input, id)
+                              .attr('type', 'checkbox')
+                              .attr('aria-label', fillLabel(labels.selectRow, { row: id }))
+                              .attr('checked', checked ? 'checked' : undefined),
+                          ),
                         ...columns.map((col) =>
                           h.td
                             .key(col.key)
@@ -283,7 +279,7 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
               ),
             ),
         ),
-        paged ? footer(table, rows) : null,
+        paged && footer(table, rows),
       );
     },
   });

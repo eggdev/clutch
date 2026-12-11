@@ -29,7 +29,7 @@ export const DialogStates = Html.component(dialogSampleSpec).make({
         label: copy.renameTrigger,
         onPress: Message.Opened({ dialog: 'rename' }),
       }),
-      model.note === '' ? false : Text(h).attr('role', 'status').children(model.note),
+      model.note !== '' && Text(h).attr('role', 'status').children(model.note),
       Dialog(h, {
         key: 'delete-draft',
         open: model.open === 'delete',

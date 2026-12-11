@@ -73,7 +73,7 @@ export type ComposedScene = {
   readonly rangeLabel: string;
 };
 
-function numeric(row: Readonly<Record<string, unknown>>, key: string): number {
+function numeric(row: Readonly<globalThis.Record<string, unknown>>, key: string): number {
   const value = row[key];
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
@@ -102,7 +102,7 @@ export function composedIndexAt(scene: ComposedScene, plotX: number): number {
 }
 
 function computeMaxValue(
-  sorted: ReadonlyArray<{ readonly row: Readonly<Record<string, unknown>> }>,
+  sorted: ReadonlyArray<{ readonly row: Readonly<globalThis.Record<string, unknown>> }>,
   options: ComposedChartOptions,
   stacked: boolean,
 ): number {

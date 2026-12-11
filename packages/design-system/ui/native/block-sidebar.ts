@@ -55,9 +55,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           backgroundColor: on ? theme.press : 'transparent',
         })
         .children(
-          item.icon
-            ? Icon(h, { icon: item.icon, size: 16, color: on ? theme.fg : theme.fgMuted })
-            : null,
+          item.icon && Icon(h, { icon: item.icon, size: 16, color: on ? theme.fg : theme.fgMuted }),
           h.text
             .prop('numberOfLines', 1)
             .style({
@@ -68,24 +66,23 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
               color: on ? theme.fg : theme.fgMuted,
             })
             .children(item.label),
-          item.badge
-            ? h.view
-                .style({
-                  borderRadius: nativeMetrics.radiusPill,
-                  backgroundColor: theme.press,
-                  paddingHorizontal: sp * 1.5,
-                })
-                .children(
-                  h.text
-                    .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: sp * 3,
-                      color: theme.fgMuted,
-                      fontVariant: ['tabular-nums'],
-                    })
-                    .children(item.badge),
-                )
-            : null,
+          Boolean(item.badge) &&
+            h.view
+              .style({
+                borderRadius: nativeMetrics.radiusPill,
+                backgroundColor: theme.press,
+                paddingHorizontal: sp * 1.5,
+              })
+              .children(
+                h.text
+                  .style({
+                    fontFamily: nativeMetrics.fontFamily,
+                    fontSize: sp * 3,
+                    color: theme.fgMuted,
+                    fontVariant: ['tabular-nums'],
+                  })
+                  .children(item.badge),
+              ),
         );
     };
 
@@ -125,18 +122,17 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                 .children(item.label),
               Icon(h, { icon: ChevronDown, size: 16, color: theme.fgMuted }),
             ),
-          open
-            ? h.view
-                .style({
-                  marginLeft: sp * 4.5,
-                  paddingLeft: sp * 2,
-                  borderLeftWidth: 1,
-                  borderStyle: 'solid',
-                  borderLeftColor: theme.line,
-                  gap: sp * 0.5,
-                })
-                .children(item.children.map((c) => navLink(c, true)))
-            : null,
+          open &&
+            h.view
+              .style({
+                marginLeft: sp * 4.5,
+                paddingLeft: sp * 2,
+                borderLeftWidth: 1,
+                borderStyle: 'solid',
+                borderLeftColor: theme.line,
+                gap: sp * 0.5,
+              })
+              .children(item.children.map((c) => navLink(c, true))),
         );
     };
 
@@ -196,18 +192,17 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           .key(`section-${si}`)
           .style({ gap: sp * 0.5 })
           .children(
-            s.label
-              ? h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: sp * 3,
-                    fontWeight: '500',
-                    color: theme.fgMuted,
-                    paddingHorizontal: sp * 3,
-                    paddingBottom: sp * 1,
-                  })
-                  .children(s.label)
-              : null,
+            Boolean(s.label) &&
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: sp * 3,
+                  fontWeight: '500',
+                  color: theme.fgMuted,
+                  paddingHorizontal: sp * 3,
+                  paddingBottom: sp * 1,
+                })
+                .children(s.label),
             ...s.items.map((i) => (i.kind === 'group' ? navGroup(i) : navLink(i, false))),
           ),
       ),
@@ -314,63 +309,62 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
             content: h.view.style({ padding: sp * 3 }).children(frame),
           })),
         }),
-        model.sheet
-          ? Modal(h, {
-              transparent: true,
-              onRequestClose: () => Message.ClosedSheet(),
-            }).children(
-              h.view
-                .style({
-                  flex: 1,
-                  backgroundColor: theme.scrim,
-                  justifyContent: 'flex-start',
-                })
-                .children(
-                  h.view
-                    .prop('accessibilityLabel', `${brandTitle} navigation`)
-                    .style({
-                      width: '80%',
-                      flex: 1,
-                      backgroundColor: theme.surfaceRaised,
-                      borderRightWidth: 1,
-                      borderStyle: 'solid',
-                      borderRightColor: theme.line,
-                    })
-                    .children(
-                      h.view
-                        .style({
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          height: sp * 12,
-                          paddingHorizontal: sp * 4,
-                          borderBottomWidth: 1,
-                          borderStyle: 'solid',
-                          borderBottomColor: theme.line,
-                        })
-                        .children(
-                          h.text
-                            .style({
-                              fontFamily: nativeMetrics.fontFamily,
-                              fontSize: sp * 3.5,
-                              fontWeight: '500',
-                              color: theme.fg,
-                            })
-                            .children(brandTitle),
-                          Pressable(h, {
-                            onPress: Message.ClosedSheet(),
-                            props: { pressedStyle: { opacity: 0.85 } },
+        model.sheet &&
+          Modal(h, {
+            transparent: true,
+            onRequestClose: () => Message.ClosedSheet(),
+          }).children(
+            h.view
+              .style({
+                flex: 1,
+                backgroundColor: theme.scrim,
+                justifyContent: 'flex-start',
+              })
+              .children(
+                h.view
+                  .prop('accessibilityLabel', `${brandTitle} navigation`)
+                  .style({
+                    width: '80%',
+                    flex: 1,
+                    backgroundColor: theme.surfaceRaised,
+                    borderRightWidth: 1,
+                    borderStyle: 'solid',
+                    borderRightColor: theme.line,
+                  })
+                  .children(
+                    h.view
+                      .style({
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        height: sp * 12,
+                        paddingHorizontal: sp * 4,
+                        borderBottomWidth: 1,
+                        borderStyle: 'solid',
+                        borderBottomColor: theme.line,
+                      })
+                      .children(
+                        h.text
+                          .style({
+                            fontFamily: nativeMetrics.fontFamily,
+                            fontSize: sp * 3.5,
+                            fontWeight: '500',
+                            color: theme.fg,
                           })
-                            .prop('accessible', true)
-                            .prop('accessibilityRole', 'button')
-                            .prop('accessibilityLabel', 'Close navigation')
-                            .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
-                        ),
-                      navList,
-                    ),
-                ),
-            )
-          : null,
+                          .children(brandTitle),
+                        Pressable(h, {
+                          onPress: Message.ClosedSheet(),
+                          props: { pressedStyle: { opacity: 0.85 } },
+                        })
+                          .prop('accessible', true)
+                          .prop('accessibilityRole', 'button')
+                          .prop('accessibilityLabel', 'Close navigation')
+                          .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
+                      ),
+                    navList,
+                  ),
+              ),
+          ),
       );
   },
 });

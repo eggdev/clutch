@@ -9,7 +9,7 @@ import { socketClient, syncUrl, testServer } from '@/test/socket';
 
 /** `count` create-space transactions, with space IDs that start with `prefix`. */
 const creates = (prefix: string, count: number) =>
-  Array.from({ length: count }, (_, index) => ({
+  globalThis.Array.from({ length: count }, (_, index) => ({
     id: `t-${prefix}${index}`,
     command: 'access/create-space',
     input: { id: `${prefix}${index}`, name: `${prefix}${index}`, at: '2026-10-28T12:00:00.000Z' },
@@ -44,7 +44,7 @@ test('the server refuses a push of more transactions than a client sends, and ap
   expect(result.spaces.filter((id) => id.startsWith('over-'))).toEqual([]);
   // A push of the most that a client sends applies each of its transactions.
   expect(result.fits.map((outcome) => outcome.status)).toEqual(
-    Array.from({ length: transactionsPerPush }, () => 'accepted'),
+    globalThis.Array.from({ length: transactionsPerPush }, () => 'accepted'),
   );
   expect(result.spaces.filter((id) => id.startsWith('fit-'))).toHaveLength(transactionsPerPush);
 }, 30_000);

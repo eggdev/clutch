@@ -245,57 +245,55 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
           }),
         ),
       ),
-      unsaved
-        ? h.view
-            .key('bar')
-            .style({
-              ...chrome.divider.view,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingHorizontal: sp * 5,
-              paddingVertical: sp * 3,
-              gap: sp * 3,
-            })
-            .children(
-              h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-                RollingNumber(h, { key: 'changes', text: String(changedRoles) }),
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: sp * 3.5,
-                    color: t.fg,
-                  })
-                  .children(changedRoles === 1 ? 'unsaved change' : 'unsaved changes'),
-              ),
-              h.view
-                .style({ flexDirection: 'row', gap: sp * 2 })
-                .children(
-                  Button(h, { variant: 'outline', label: 'Discard', onPress: Message.Discarded() }),
-                  Button(h, { label: 'Save changes', onPress: Message.Saved() }),
-                ),
-            )
-        : null,
-      model.notice !== '' && !unsaved
-        ? h.view
-            .prop('accessibilityLiveRegion', 'polite')
-            .style({
-              ...chrome.divider.view,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: sp * 2,
-              paddingHorizontal: sp * 5,
-              paddingVertical: sp * 3,
-            })
-            .children(
-              model.notice === 'Permissions saved.'
-                ? Icon(h, { icon: CircleCheck, size: 16, color: t.successFg })
-                : null,
+      unsaved &&
+        h.view
+          .key('bar')
+          .style({
+            ...chrome.divider.view,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingHorizontal: sp * 5,
+            paddingVertical: sp * 3,
+            gap: sp * 3,
+          })
+          .children(
+            h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+              RollingNumber(h, { key: 'changes', text: String(changedRoles) }),
               h.text
-                .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fg })
-                .children(model.notice),
-            )
-        : null,
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: sp * 3.5,
+                  color: t.fg,
+                })
+                .children(changedRoles === 1 ? 'unsaved change' : 'unsaved changes'),
+            ),
+            h.view
+              .style({ flexDirection: 'row', gap: sp * 2 })
+              .children(
+                Button(h, { variant: 'outline', label: 'Discard', onPress: Message.Discarded() }),
+                Button(h, { label: 'Save changes', onPress: Message.Saved() }),
+              ),
+          ),
+      model.notice !== '' &&
+        !unsaved &&
+        h.view
+          .prop('accessibilityLiveRegion', 'polite')
+          .style({
+            ...chrome.divider.view,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: sp * 2,
+            paddingHorizontal: sp * 5,
+            paddingVertical: sp * 3,
+          })
+          .children(
+            model.notice === 'Permissions saved.' &&
+              Icon(h, { icon: CircleCheck, size: 16, color: t.successFg }),
+            h.text
+              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fg })
+              .children(model.notice),
+          ),
     );
   },
 });

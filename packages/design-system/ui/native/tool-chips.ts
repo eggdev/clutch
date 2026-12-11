@@ -59,23 +59,22 @@ const Control = Native.component({ ...toolChipsSpec, reads: nativeThemeReads }).
               ),
               chevron(open),
             ),
-          open
-            ? h.view
-                .key('detail')
-                .style(s.detail.view)
-                .children(
-                  row.detail.map((line) =>
-                    h.text
-                      .key(line.text)
-                      .style({
-                        ...s.line.text,
-                        ...(row.detailMono === true && s.mono.text),
-                        ...(line.tone === 'add' && s.lineAdd.text),
-                      })
-                      .children(line.text),
-                  ),
-                )
-            : null,
+          open &&
+            h.view
+              .key('detail')
+              .style(s.detail.view)
+              .children(
+                row.detail.map((line) =>
+                  h.text
+                    .key(line.text)
+                    .style({
+                      ...s.line.text,
+                      ...(row.detailMono === true && s.mono.text),
+                      ...(line.tone === 'add' && s.lineAdd.text),
+                    })
+                    .children(line.text),
+                ),
+              ),
         );
     return (h.props.className === undefined ? h.view : h.view.prop('className', h.props.className))
       .style(s.root.view)
@@ -87,36 +86,33 @@ const Control = Native.component({ ...toolChipsSpec, reads: nativeThemeReads }).
           .prop('accessibilityLabel', h.props.summary)
           .prop('accessibilityState', { expanded: view.open })
           .children(chevron(view.open), h.text.style(s.summary.text).children(h.props.summary)),
-        view.open
-          ? h.view
-              .key('panel')
-              .style(s.panel.view)
-              .children(
-                view.rows.map(rowView),
-                view.diffs.length > 0
-                  ? h.view
-                      .key('diffs')
-                      .style(s.diffs.view)
-                      .children(
-                        view.diffs.map((diff) =>
-                          h.view
-                            .key(diff.file)
-                            .style(s.diff.view)
-                            .children(
-                              h.text
-                                .style(s.diffFile.text)
-                                .prop('numberOfLines', 1)
-                                .children(diff.file),
-                              h.text.style(s.added.text).children(diffAdd(diff)),
-                              diffDel(diff) === undefined
-                                ? null
-                                : h.text.style(s.removed.text).children(diffDel(diff)),
-                            ),
+        view.open &&
+          h.view
+            .key('panel')
+            .style(s.panel.view)
+            .children(
+              view.rows.map(rowView),
+              view.diffs.length > 0 &&
+                h.view
+                  .key('diffs')
+                  .style(s.diffs.view)
+                  .children(
+                    view.diffs.map((diff) =>
+                      h.view
+                        .key(diff.file)
+                        .style(s.diff.view)
+                        .children(
+                          h.text
+                            .style(s.diffFile.text)
+                            .prop('numberOfLines', 1)
+                            .children(diff.file),
+                          h.text.style(s.added.text).children(diffAdd(diff)),
+                          diffDel(diff) !== undefined &&
+                            h.text.style(s.removed.text).children(diffDel(diff)),
                         ),
-                      )
-                  : null,
-              )
-          : null,
+                    ),
+                  ),
+            ),
       );
   },
 });
@@ -152,7 +148,7 @@ export function ToolChip<M>(h: ThemedH<M>, options: ToolChipOptions) {
   ).children(
     Icon(h, { icon: iconOf(kindIcon(options.kind)), size: 12, color: theme.fgMuted }),
     h.text.style(s.standaloneName.text).children(options.label),
-    options.meta === undefined ? null : h.text.style(s.standaloneMeta.text).children(options.meta),
-    badge === undefined ? null : Icon(h, { icon: badge.icon, size: 12, color: badge.color }),
+    options.meta !== undefined && h.text.style(s.standaloneMeta.text).children(options.meta),
+    badge !== undefined && Icon(h, { icon: badge.icon, size: 12, color: badge.color }),
   );
 }

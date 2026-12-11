@@ -321,14 +321,13 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                       ),
                   ),
               ),
-              list.length > WATERFALL_MAX_ROWS
-                ? h.text
-                    .key('more')
-                    .style({ ...smallMuted, paddingTop: 6 })
-                    .children(
-                      many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
-                    )
-                : undefined,
+              list.length > WATERFALL_MAX_ROWS &&
+                h.text
+                  .key('more')
+                  .style({ ...smallMuted, paddingTop: 6 })
+                  .children(
+                    many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
+                  ),
             ),
         ),
       );

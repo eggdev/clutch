@@ -35,7 +35,7 @@ export const FORM_KINDS = [
 export const FORM_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
 /** Half-hour times from 06:00 to 22:00. */
-export const FORM_TIMES = Array.from({ length: 33 }, (_, i) => {
+export const FORM_TIMES = globalThis.Array.from({ length: 33 }, (_, i) => {
   const minutes = 6 * 60 + i * 30;
   const text = `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${minutes % 60 === 0 ? '00' : '30'}`;
   return { value: text, label: text };

@@ -172,41 +172,40 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
                     h.view
                       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                       .children(
-                        s.pending
-                          ? Icon(h, { icon: LoaderCircle, size: 14, color: theme.onAccent })
-                          : undefined,
+                        s.pending &&
+                          Icon(h, { icon: LoaderCircle, size: 14, color: theme.onAccent }),
                         h.text
                           .style({ ...bodyText, fontWeight: '600', color: theme.onAccent })
                           .children(s.pending ? 'Connecting' : 'Connect'),
                       ),
                   ),
             ),
-          s.connected && s.open
-            ? h.view
-                .style({
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  paddingLeft: 54,
-                })
-                .children(
-                  h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-                    Switch(h, {
-                      key: `integrations-setting-${t.id}`,
-                      id: `integrations-setting-${t.id}`,
-                      checked: s.setting,
-                      onCheckedChange: (on) => Message.Switched({ id: t.id, on }),
-                    }),
-                    h.text.style(bodyText).children(t.setting),
-                  ),
-                  Button(h, {
-                    variant: 'ghost',
-                    onPress: Message.Disconnect({ id: t.id }),
-                    label: 'Disconnect',
-                  }).prop('accessibilityLabel', `Disconnect ${t.name}`),
-                )
-            : undefined,
+          s.connected &&
+            s.open &&
+            h.view
+              .style({
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                paddingLeft: 54,
+              })
+              .children(
+                h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
+                  Switch(h, {
+                    key: `integrations-setting-${t.id}`,
+                    id: `integrations-setting-${t.id}`,
+                    checked: s.setting,
+                    onCheckedChange: (on) => Message.Switched({ id: t.id, on }),
+                  }),
+                  h.text.style(bodyText).children(t.setting),
+                ),
+                Button(h, {
+                  variant: 'ghost',
+                  onPress: Message.Disconnect({ id: t.id }),
+                  label: 'Disconnect',
+                }).prop('accessibilityLabel', `Disconnect ${t.name}`),
+              ),
         );
     };
 
@@ -219,12 +218,11 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
           .prop('value', model.query)
           .on('input', ({ value }) => Message.Searched({ value })),
       ),
-      model.query === ''
-        ? undefined
-        : Pressable(h, { onPress: Message.Cleared(), props: { hitSlop: 6 } })
-            .prop('accessible', true)
-            .prop('accessibilityLabel', 'Clear search')
-            .children(Icon(h, { icon: X, size: 14, color: theme.fg })),
+      model.query !== '' &&
+        Pressable(h, { onPress: Message.Cleared(), props: { hitSlop: 6 } })
+          .prop('accessible', true)
+          .prop('accessibilityLabel', 'Clear search')
+          .children(Icon(h, { icon: X, size: 14, color: theme.fg })),
     );
 
     return h.view.style(chrome.card.view).children(
@@ -277,11 +275,10 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
               paddingVertical: 8,
             })
             .children(shown.map(row)),
-      model.notice === ''
-        ? undefined
-        : h.text
-            .style({ ...mutedText, paddingHorizontal: 20, paddingBottom: 16 })
-            .children(model.notice),
+      model.notice !== '' &&
+        h.text
+          .style({ ...mutedText, paddingHorizontal: 20, paddingBottom: 16 })
+          .children(model.notice),
     );
   },
 });

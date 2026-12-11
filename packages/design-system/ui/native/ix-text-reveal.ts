@@ -71,16 +71,15 @@ const IxTextRevealControl = Native.component({
               ),
           ),
         ),
-        props.showReplay
-          ? h.view.style(s.footer.view).children(
-              Button(h, {
-                variant: 'outline',
-                size: 'sm',
-                label: props.replayLabel,
-                onPress: ixTextRevealMessage.Replayed(),
-              }),
-            )
-          : null,
+        props.showReplay &&
+          h.view.style(s.footer.view).children(
+            Button(h, {
+              variant: 'outline',
+              size: 'sm',
+              label: props.replayLabel,
+              onPress: ixTextRevealMessage.Replayed(),
+            }),
+          ),
       );
   },
 });

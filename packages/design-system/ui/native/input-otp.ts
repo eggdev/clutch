@@ -211,13 +211,12 @@ export function InputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
         control,
         note !== undefined &&
           h.view.style(fieldStyles.errorRow.view).children(
-            note.tone === 'hint'
-              ? false
-              : Icon(h, {
-                  icon: note.tone === 'error' ? CircleAlert : CircleCheck,
-                  size: 12,
-                  color: note.tone === 'error' ? theme.errorFg : theme.successFg,
-                }),
+            note.tone !== 'hint' &&
+              Icon(h, {
+                icon: note.tone === 'error' ? CircleAlert : CircleCheck,
+                size: 12,
+                color: note.tone === 'error' ? theme.errorFg : theme.successFg,
+              }),
             h.text
               .prop('accessibilityLiveRegion', note.tone === 'hint' ? 'none' : 'polite')
               .style({ ...fieldStyles.note.text, ...noteColors[note.tone] })

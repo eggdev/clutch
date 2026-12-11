@@ -1,3 +1,5 @@
+import { Match } from 'effect';
+
 export type TierId = 'front' | 'middle' | 'side' | 'upper';
 
 export type SeatTier = {
@@ -175,20 +177,12 @@ export const NAV_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Hom
 
 export const seatNeighbour = (seat: Seat, key: string): Seat => {
   const row = ROW_SEATS[seat.rowIndex] ?? [];
-  switch (key) {
-    case 'ArrowLeft': {
-      return row[Math.max(0, seat.col - 1)] ?? seat;
-    }
-    case 'ArrowRight': {
-      return row[Math.min(row.length - 1, seat.col + 1)] ?? seat;
-    }
-    case 'Home': {
-      return row[0] ?? seat;
-    }
-    case 'End': {
-      return row.at(-1) ?? seat;
-    }
-    default: {
+  return Match.value(key).pipe(
+    Match.when('ArrowLeft', () => row[Math.max(0, seat.col - 1)] ?? seat),
+    Match.when('ArrowRight', () => row[Math.min(row.length - 1, seat.col + 1)] ?? seat),
+    Match.when('Home', () => row[0] ?? seat),
+    Match.when('End', () => row.at(-1) ?? seat),
+    Match.orElse(() => {
       const next = ROW_SEATS[seat.rowIndex + (key === 'ArrowUp' ? -1 : 1)];
       if (next === undefined || next.length === 0) {
         return seat;
@@ -200,8 +194,8 @@ export const seatNeighbour = (seat: Seat, key: string): Seat => {
         }
       }
       return best;
-    }
-  }
+    }),
+  );
 };
 
 export const formatMinutes = (ms: number) => {

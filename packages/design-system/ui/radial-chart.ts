@@ -21,7 +21,7 @@ export function radialDemos<T>(render: (name: RadialChartName) => T) {
     'chart-radial-simple': () => render('chart-radial-simple'),
     'chart-radial-stacked': () => render('chart-radial-stacked'),
     'chart-radial-text': () => render('chart-radial-text'),
-  } satisfies Record<RadialChartName, () => T>;
+  } satisfies globalThis.Record<RadialChartName, () => T>;
 }
 
 /** The measured size of the host box. The source draws a 250px square. */

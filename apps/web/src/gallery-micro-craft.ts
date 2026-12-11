@@ -59,14 +59,13 @@ const SlideDemo = Html.component({
         onUnlock: () => Gate.Opened(),
         onReset: () => Gate.Relocked(),
       }),
-      model.locked
-        ? null
-        : Button(h, {
-            variant: 'ghost',
-            size: 'sm',
-            label: 'Lock again',
-            onPress: Gate.Relocked(),
-          }),
+      !model.locked &&
+        Button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          label: 'Lock again',
+          onPress: Gate.Relocked(),
+        }),
     ),
 });
 

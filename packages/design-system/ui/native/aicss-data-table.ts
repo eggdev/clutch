@@ -24,12 +24,11 @@ export const AiCssDataTable = <M>(h: ThemedH<M>, options: AiCssDataTableOptions 
       ),
     ),
     h.view.style(s.body.view).children(
-      rows.length === 0
-        ? h.view
-            .key('empty')
-            .style({ ...s.row.view, ...s.cell.view, justifyContent: 'center' })
-            .children(h.text.style(s.cellText.text).children('No rows to display.'))
-        : null,
+      rows.length === 0 &&
+        h.view
+          .key('empty')
+          .style({ ...s.row.view, ...s.cell.view, justifyContent: 'center' })
+          .children(h.text.style(s.cellText.text).children('No rows to display.')),
       rows.map((row, index) => {
         const brand = aicssBrandOf(row.model);
         const figure = (value: string) =>

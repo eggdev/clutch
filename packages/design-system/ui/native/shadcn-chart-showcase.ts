@@ -49,12 +49,11 @@ function tooltip(h: H, scene: MiniScene, index: number, tip: Tip) {
     .prop('importantForAccessibility', 'no-hide-descendants')
     .children(
       h.view.style({ ...s.panel.view, ...(tip.compact ? s.panelCompact.view : {}) }).children(
-        tip.label === ''
-          ? null
-          : h.text
-              .key('label')
-              .style({ ...s.tipLabel.text, ...(tip.compact ? s.tipLabelCompact.text : {}) })
-              .children(tip.label),
+        tip.label !== '' &&
+          h.text
+            .key('label')
+            .style({ ...s.tipLabel.text, ...(tip.compact ? s.tipLabelCompact.text : {}) })
+            .children(tip.label),
         h.view
           .key('rows')
           .style(s.tipRows.view)
@@ -145,9 +144,9 @@ function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
         .key('body')
         .style(side ? s.body.view : s.bodyColumn.view)
         .children(
-          top ? key : null,
+          top && key,
           side ? h.view.style(s.chart.view).children(chart) : chart,
-          top ? null : key,
+          !top && key,
         ),
     );
 }

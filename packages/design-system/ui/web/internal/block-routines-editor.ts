@@ -59,20 +59,19 @@ export const routineEditor = (h: H, r: Routine) => {
           raised: true,
         }),
       ),
-      s.repeat === 'weekly'
-        ? h.div.class(css(styles.field)).children(
-            h.p.class(css(styles.fieldLabel)).children('Day'),
-            PillTabs(h, {
-              key: `routine-day-${r.id}`,
-              label: 'Day',
-              value: String(s.day),
-              tabs: DAYS.map((d, i) => ({ value: String(i), label: d })),
-              onChange: (v) => Message.Day({ id: r.id, value: Number(v) }),
-              bar: styles.radios,
-              raised: true,
-            }),
-          )
-        : null,
+      s.repeat === 'weekly' &&
+        h.div.class(css(styles.field)).children(
+          h.p.class(css(styles.fieldLabel)).children('Day'),
+          PillTabs(h, {
+            key: `routine-day-${r.id}`,
+            label: 'Day',
+            value: String(s.day),
+            tabs: DAYS.map((d, i) => ({ value: String(i), label: d })),
+            onChange: (v) => Message.Day({ id: r.id, value: Number(v) }),
+            bar: styles.radios,
+            raised: true,
+          }),
+        ),
       h.div.class(css(styles.field)).children(
         label(s.repeat === 'hourly' ? 'Minute past the hour' : 'Time', `routine-time-${r.id}`),
         s.repeat === 'hourly'

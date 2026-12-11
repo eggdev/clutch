@@ -59,9 +59,9 @@ const strokes = Locator.make('trace stroke', (root) =>
 );
 
 const number = (value: unknown) => (typeof value === 'number' ? value : Number.NaN);
-const dash = (node: { readonly props?: Record<string, unknown> | undefined }) => {
+const dash = (node: { readonly props?: globalThis.Record<string, unknown> | undefined }) => {
   const array = node.props?.['strokeDasharray'];
-  return Array.isArray(array) ? array.map(number) : [];
+  return globalThis.Array.isArray(array) ? array.map(number) : [];
 };
 
 test('native animated signature draws one Fabric stroke: hidden at first, whole once played', () =>

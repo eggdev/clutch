@@ -20,8 +20,8 @@ export function blockActivityTerrainView(props: Props, model: Model) {
   const short = new Intl.DateTimeFormat(props.locale, { weekday: 'short' });
   const clock = new Intl.DateTimeFormat(props.locale, { hour: '2-digit', minute: '2-digit' });
   const axis = new Intl.DateTimeFormat(props.locale, { hour: 'numeric' });
-  const days = Array.from({ length: 7 }, (_, d) => long.format(dayAt(d)));
-  const dayShort = Array.from({ length: 7 }, (_, d) => short.format(dayAt(d)));
+  const days = globalThis.Array.from({ length: 7 }, (_, d) => long.format(dayAt(d)));
+  const dayShort = globalThis.Array.from({ length: 7 }, (_, d) => short.format(dayAt(d)));
   const hourName = (hour: number) => clock.format(new Date(2024, 0, 1, hour));
   const axisHour = (hour: number) => axis.format(new Date(2024, 0, 1, hour));
   const int = count(props.locale);
@@ -70,7 +70,7 @@ export function blockActivityTerrainView(props: Props, model: Model) {
     ],
     isEmpty: props.figures.length === 0,
     dayShort,
-    axisHours: Array.from({ length: 24 }, (_, hour) => axisHour(hour)),
+    axisHours: globalThis.Array.from({ length: 24 }, (_, hour) => axisHour(hour)),
     /** The plain-text table behind the canvas. */
     rows: days.map((name, index) => ({
       name,

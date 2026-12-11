@@ -49,7 +49,7 @@ const TableState = Native.component(dataTableSpec).make({
   }),
 });
 
-export function DataTable<M, T extends Record<string, DataTableCell>>(
+export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>(
   h: ThemedH<M>,
   options: DataTableOptions<M, T, Native.NoTextInput<M, never>>,
 ) {
@@ -90,46 +90,42 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
       const prevDisabled = page === 0;
       const nextDisabled = page >= pages - 1;
       return h.view.style(s.root.view).children(
-        showToolbar
-          ? h.view.style(s.toolbar.view).children(
-              showSearch
-                ? h.view.style({ ...searchStyle.relative.view, ...s.search.view }).children(
-                    table
-                      .search(h.input)
-                      .prop('accessibilityLabel', labels.search)
-                      .prop('placeholder', labels.searchPlaceholder)
-                      .prop('placeholderTextColor', searchStyle.input.placeholderTextColor)
-                      .prop('returnKeyType', 'search')
-                      .style({
-                        ...searchStyle.input.view,
-                        ...searchStyle.input.text,
-                        ...searchStyle.search.view,
-                        ...(showClear ? searchStyle.suffix.view : {}),
-                      })
-                      .value(model.query),
-                    h.view
-                      .prop('pointerEvents', 'none')
-                      .prop('accessibilityElementsHidden', true)
-                      .style({ ...searchStyle.adorn.view, ...searchStyle.left.view })
-                      .children(Icon(h, { icon: Search, size: 16, color: theme.fgMuted })),
-                    showClear
-                      ? table
-                          .clearSearch(h.view)
-                          .prop('accessible', true)
-                          .prop('accessibilityRole', 'button')
-                          .prop('accessibilityLabel', labels.clearSearch)
-                          .style({ ...searchStyle.adorn.view, ...searchStyle.right.view })
-                          .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted }))
-                      : null,
-                  )
-                : null,
-              options.selectable
-                ? h.text
-                    .style(s.selection.text)
-                    .children(fillLabel(labels.selected, { count: model.selected.length }))
-                : null,
-            )
-          : null,
+        showToolbar &&
+          h.view.style(s.toolbar.view).children(
+            showSearch &&
+              h.view.style({ ...searchStyle.relative.view, ...s.search.view }).children(
+                table
+                  .search(h.input)
+                  .prop('accessibilityLabel', labels.search)
+                  .prop('placeholder', labels.searchPlaceholder)
+                  .prop('placeholderTextColor', searchStyle.input.placeholderTextColor)
+                  .prop('returnKeyType', 'search')
+                  .style({
+                    ...searchStyle.input.view,
+                    ...searchStyle.input.text,
+                    ...searchStyle.search.view,
+                    ...(showClear ? searchStyle.suffix.view : {}),
+                  })
+                  .value(model.query),
+                h.view
+                  .prop('pointerEvents', 'none')
+                  .prop('accessibilityElementsHidden', true)
+                  .style({ ...searchStyle.adorn.view, ...searchStyle.left.view })
+                  .children(Icon(h, { icon: Search, size: 16, color: theme.fgMuted })),
+                showClear &&
+                  table
+                    .clearSearch(h.view)
+                    .prop('accessible', true)
+                    .prop('accessibilityRole', 'button')
+                    .prop('accessibilityLabel', labels.clearSearch)
+                    .style({ ...searchStyle.adorn.view, ...searchStyle.right.view })
+                    .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+              ),
+            options.selectable &&
+              h.text
+                .style(s.selection.text)
+                .children(fillLabel(labels.selected, { count: model.selected.length })),
+          ),
         h.view
           .prop('accessible', true)
           .prop('role', 'table')
@@ -145,11 +141,10 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                 borderBottomColor: theme.line,
               })
               .children(
-                options.selectable
-                  ? h.view
-                      .style(s.checkboxCell.view)
-                      .children(h.text.style(s.head.text).children(labels.select))
-                  : null,
+                options.selectable &&
+                  h.view
+                    .style(s.checkboxCell.view)
+                    .children(h.text.style(s.head.text).children(labels.select)),
                 ...options.columns.map((column) => {
                   const active = model.sortKey === column.key;
                   return column.sortable
@@ -188,7 +183,7 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                 }),
               ),
             ...(loading
-              ? Array.from({ length: options.pageSize ?? 5 }, (_, index) =>
+              ? globalThis.Array.from({ length: options.pageSize ?? 5 }, (_, index) =>
                   h.view
                     .key(`skeleton-${index}`)
                     .style({ ...s.row.view, ...s.cell.view })
@@ -211,16 +206,15 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                   ...(checked ? s.selected.view : {}),
                 })
                 .children(
-                  options.selectable
-                    ? table
-                        .select(h.view, id)
-                        .prop('accessible', true)
-                        .prop('accessibilityRole', 'checkbox')
-                        .prop('accessibilityLabel', fillLabel(labels.selectRow, { row: id }))
-                        .prop('accessibilityState', { checked })
-                        .style(s.checkboxCell.view)
-                        .children(h.text.style(s.cell.text).children(checked ? '✓' : '○'))
-                    : null,
+                  options.selectable &&
+                    table
+                      .select(h.view, id)
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'checkbox')
+                      .prop('accessibilityLabel', fillLabel(labels.selectRow, { row: id }))
+                      .prop('accessibilityState', { checked })
+                      .style(s.checkboxCell.view)
+                      .children(h.text.style(s.cell.text).children(checked ? '✓' : '○')),
                   ...options.columns.map((column) =>
                     h.view
                       .key(column.key)
@@ -243,43 +237,42 @@ export function DataTable<M, T extends Record<string, DataTableCell>>(
                   ),
                 );
             }),
-            !loading && shown.length === 0
-              ? h.text
-                  .style({ ...s.empty.view, ...s.empty.text })
-                  .children(query ? fillLabel(labels.noMatches, { query }) : labels.empty)
-              : null,
-          ),
-        paged
-          ? h.view.style(s.footer.view).children(
+            !loading &&
+              shown.length === 0 &&
               h.text
-                .style(s.footer.text)
-                .children(fillLabel(labels.range, { start: rangeStart, end: rangeEnd, total })),
-              h.view.style(s.pager.view).children(
-                table
-                  .goToPage(h.view, Math.max(0, page - 1), prevDisabled)
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', labels.previousPage)
-                  .prop('accessibilityState', { disabled: prevDisabled })
-                  .style({
-                    ...s.pageButton.view,
-                    ...(prevDisabled ? s.pageButtonDisabled.view : {}),
-                  })
-                  .children(h.text.style(s.pageButton.text).children(labels.previous)),
-                table
-                  .goToPage(h.view, Math.min(pages - 1, page + 1), nextDisabled)
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', labels.nextPage)
-                  .prop('accessibilityState', { disabled: nextDisabled })
-                  .style({
-                    ...s.pageButton.view,
-                    ...(nextDisabled ? s.pageButtonDisabled.view : {}),
-                  })
-                  .children(h.text.style(s.pageButton.text).children(labels.next)),
-              ),
-            )
-          : null,
+                .style({ ...s.empty.view, ...s.empty.text })
+                .children(query ? fillLabel(labels.noMatches, { query }) : labels.empty),
+          ),
+        paged &&
+          h.view.style(s.footer.view).children(
+            h.text
+              .style(s.footer.text)
+              .children(fillLabel(labels.range, { start: rangeStart, end: rangeEnd, total })),
+            h.view.style(s.pager.view).children(
+              table
+                .goToPage(h.view, Math.max(0, page - 1), prevDisabled)
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', labels.previousPage)
+                .prop('accessibilityState', { disabled: prevDisabled })
+                .style({
+                  ...s.pageButton.view,
+                  ...(prevDisabled ? s.pageButtonDisabled.view : {}),
+                })
+                .children(h.text.style(s.pageButton.text).children(labels.previous)),
+              table
+                .goToPage(h.view, Math.min(pages - 1, page + 1), nextDisabled)
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', labels.nextPage)
+                .prop('accessibilityState', { disabled: nextDisabled })
+                .style({
+                  ...s.pageButton.view,
+                  ...(nextDisabled ? s.pageButtonDisabled.view : {}),
+                })
+                .children(h.text.style(s.pageButton.text).children(labels.next)),
+            ),
+          ),
       );
     },
   });

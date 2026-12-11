@@ -7,7 +7,7 @@ import {
   previewTotal,
   whereName,
 } from '@repo/design-system/ui/block-agent-gallery-data';
-import { Schema } from 'effect';
+import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
 
@@ -151,26 +151,24 @@ const step = ($: Update, m: Extract<Msgs, { _tag: 'Next' | 'FlowBack' | 'Where' 
   if (flow === null) {
     return model;
   }
-  switch (m._tag) {
-    case 'Where': {
-      return $.evolve({ flow: { ...flow, where: m.value } });
-    }
-    case 'Next': {
-      return $.evolve({
-        flow: { ...flow, step: 'allow' },
-        ...refocus(model, 'panel'),
-        note: 'Choose which apps to allow.',
-      });
-    }
-    case 'FlowBack': {
-      return flow.step === 'installing'
-        ? model
-        : $.evolve({
-            flow: { ...flow, step: 'where', allowing: '', beats: 0 },
-            ...refocus(model, 'panel'),
-          });
-    }
-  }
+  return Match.value(m).pipe(
+    Match.tagsExhaustive({
+      Where: ({ value }) => $.evolve({ flow: { ...flow, where: value } }),
+      Next: () =>
+        $.evolve({
+          flow: { ...flow, step: 'allow' },
+          ...refocus(model, 'panel'),
+          note: 'Choose which apps to allow.',
+        }),
+      FlowBack: () =>
+        flow.step === 'installing'
+          ? model
+          : $.evolve({
+              flow: { ...flow, step: 'where', allowing: '', beats: 0 },
+              ...refocus(model, 'panel'),
+            }),
+    }),
+  );
 };
 
 const allow = ($: Update, id: string) => {
@@ -223,54 +221,34 @@ export const galleryState = {
   }),
   update: ($: Update, m: Msgs) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'Beat': {
-        return beat($);
-      }
-      case 'Tab': {
-        return $.evolve({ tab: m.value });
-      }
-      case 'Query': {
-        return $.evolve({ query: m.value });
-      }
-      case 'ClearFilters': {
-        return $.evolve({ tab: 'all', query: '' });
-      }
-      case 'Preview': {
-        return $.evolve({
-          preview: { id: m.id, beats: 0 },
+    return GalleryMessage.match(m, {
+      Beat: () => beat($),
+      Tab: ({ value }) => $.evolve({ tab: value }),
+      Query: ({ value }) => $.evolve({ query: value }),
+      ClearFilters: () => $.evolve({ tab: 'all', query: '' }),
+      Preview: ({ id }) =>
+        $.evolve({
+          preview: { id, beats: 0 },
           flow: null,
           run: model.run + 1,
           ...refocus(model, 'panel'),
           note: 'Sample run started.',
-        });
-      }
-      case 'Close': {
-        return close($);
-      }
-      case 'Install': {
-        return $.evolve({
+        }),
+      Close: () => close($),
+      Install: ({ id }) =>
+        $.evolve({
           preview: null,
-          flow: { id: m.id, step: 'where', where: 'all', allowed: [], allowing: '', beats: 0 },
+          flow: { id, step: 'where', where: 'all', allowed: [], allowing: '', beats: 0 },
           ...refocus(model, 'panel'),
           note: 'Choose where to install.',
-        });
-      }
-      case 'Where':
-      case 'Next':
-      case 'FlowBack': {
-        return step($, m);
-      }
-      case 'Allow': {
-        return allow($, m.app);
-      }
-      case 'DoInstall': {
-        return doInstall($);
-      }
-      case 'Remove': {
-        return remove($, m.id);
-      }
-    }
+        }),
+      Where: (msg) => step($, msg),
+      Next: (msg) => step($, msg),
+      FlowBack: (msg) => step($, msg),
+      Allow: (msg) => allow($, msg.app),
+      DoInstall: () => doInstall($),
+      Remove: ({ id }) => remove($, id),
+    });
   },
   /** One beat at a time while a sample run, an Allow or an install is pending; Back, Cancel or Escape ends it at once. */
   subscriptions: ({

@@ -28,7 +28,7 @@ export const asDate = (value: CalendarSelection) => (value instanceof Date ? val
 export const asRange = (value: CalendarSelection): DateRange | undefined =>
   isRange(value) ? value : undefined;
 export const asDates = (value: CalendarSelection): ReadonlyArray<Date> | undefined =>
-  Array.isArray(value) ? value.filter((d) => d instanceof Date) : undefined;
+  globalThis.Array.isArray(value) ? value.filter((d) => d instanceof Date) : undefined;
 
 export const demo = stylex.create({
   /** `rounded-md border`. */

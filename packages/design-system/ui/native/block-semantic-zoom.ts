@@ -291,39 +291,38 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                     .children(Icon(h, { icon: Plus, size: 16, color: theme.fg })),
                 ),
             ),
-          children.length > 0
-            ? h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 1.5 }).children(
-                children.map((cid) => {
-                  const cn = w.mapNode(cid);
-                  return Pressable(h, {
-                    onPress: Message.FlyInto({ id: cid }),
-                    props: { pressedStyle: { opacity: 0.85 } },
+          children.length > 0 &&
+            h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 1.5 }).children(
+              children.map((cid) => {
+                const cn = w.mapNode(cid);
+                return Pressable(h, {
+                  onPress: Message.FlyInto({ id: cid }),
+                  props: { pressedStyle: { opacity: 0.85 } },
+                })
+                  .key(`focus-${cid}`)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', cn.name)
+                  .style({
+                    paddingHorizontal: sp * 2.5,
+                    paddingVertical: sp * 1,
+                    borderRadius: nativeMetrics.radiusPill,
+                    borderWidth: 1,
+                    borderStyle: 'solid',
+                    borderColor: theme.line,
+                    backgroundColor: cid === model.selected ? theme.press : 'transparent',
                   })
-                    .key(`focus-${cid}`)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', cn.name)
-                    .style({
-                      paddingHorizontal: sp * 2.5,
-                      paddingVertical: sp * 1,
-                      borderRadius: nativeMetrics.radiusPill,
-                      borderWidth: 1,
-                      borderStyle: 'solid',
-                      borderColor: theme.line,
-                      backgroundColor: cid === model.selected ? theme.press : 'transparent',
-                    })
-                    .children(
-                      h.text
-                        .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: sp * 3,
-                          color: theme.fg,
-                        })
-                        .children(cn.name),
-                    );
-                }),
-              )
-            : null,
+                  .children(
+                    h.text
+                      .style({
+                        fontFamily: nativeMetrics.fontFamily,
+                        fontSize: sp * 3,
+                        color: theme.fg,
+                      })
+                      .children(cn.name),
+                  );
+              }),
+            ),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,

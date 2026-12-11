@@ -15,6 +15,7 @@ import { NumberInput } from '@repo/design-system/ui/native/number-input';
 import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
 import { Select } from '@repo/design-system/ui/native/select';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 
 type FormStepModel = {
   readonly index: number;
@@ -100,9 +101,9 @@ export function renderNativeFormStepBody(
         }),
       );
 
-  switch (model.index) {
-    case 0: {
-      return h.view
+  return Match.value(model.index).pipe(
+    Match.when(0, () =>
+      h.view
         .key('fields-clinic')
         .style({ gap: 16 })
         .children(
@@ -115,7 +116,7 @@ export function renderNativeFormStepBody(
               .style({ height: 42 })
               .value(model.name)
               .on('input', ({ value }) => Message.Named({ value })),
-            model.nameError === '' ? undefined : h.text.style(errorStyle).children(model.nameError),
+            model.nameError !== '' && h.text.style(errorStyle).children(model.nameError),
           ),
           h.view
             .key('kind')
@@ -144,10 +145,10 @@ export function renderNativeFormStepBody(
                   ),
               }),
             ),
-        );
-    }
-    case 1: {
-      return h.view
+        ),
+    ),
+    Match.when(1, () =>
+      h.view
         .key('fields-hours')
         .style({ gap: 16 })
         .children(
@@ -178,9 +179,7 @@ export function renderNativeFormStepBody(
                     );
                 }),
               ),
-              model.daysError === ''
-                ? undefined
-                : h.text.style(errorStyle).children(model.daysError),
+              model.daysError !== '' && h.text.style(errorStyle).children(model.daysError),
             ),
           h.view
             .style({ gap: 6 })
@@ -188,14 +187,12 @@ export function renderNativeFormStepBody(
               h.view
                 .style({ flexDirection: 'row', gap: 12 })
                 .children(timeSelect('opens', 'Opens at'), timeSelect('closes', 'Closes at')),
-              model.hoursError === ''
-                ? undefined
-                : h.text.style(errorStyle).children(model.hoursError),
+              model.hoursError !== '' && h.text.style(errorStyle).children(model.hoursError),
             ),
-        );
-    }
-    case 2: {
-      return h.view
+        ),
+    ),
+    Match.when(2, () =>
+      h.view
         .key('fields-team')
         .style({ gap: 16 })
         .children(
@@ -221,10 +218,10 @@ export function renderNativeFormStepBody(
                 ],
               }),
             ),
-        );
-    }
-    default: {
-      return h.view
+        ),
+    ),
+    Match.orElse(() =>
+      h.view
         .key('summary')
         .style({
           borderRadius: 8,
@@ -260,7 +257,7 @@ export function renderNativeFormStepBody(
                   ),
               ),
           ),
-        );
-    }
-  }
+        ),
+    ),
+  );
 }

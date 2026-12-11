@@ -55,7 +55,9 @@ export type Topic = 'Pricing' | 'Competitor' | 'Objection' | 'Interest';
 
 export const TOPIC_NAMES: ReadonlyArray<Topic> = ['Pricing', 'Competitor', 'Objection', 'Interest'];
 
-export const TOPICS: Readonly<Record<Topic, { readonly dot: string; readonly pill: Chip }>> = {
+export const TOPICS: Readonly<
+  globalThis.Record<Topic, { readonly dot: string; readonly pill: Chip }>
+> = {
   Pricing: { dot: toneColors.blue.solid, pill: blue },
   Competitor: { dot: toneColors.lilac.solid, pill: chip('violet') },
   Objection: { dot: toneColors.orange.solid, pill: chip('orange') },
@@ -135,7 +137,7 @@ const seeded = (seed: number) => {
 /** The heights of the 44 bars of a quote's wave, in pixels. */
 export const barsFor = (index: number): ReadonlyArray<number> => {
   const next = seeded(7 + index * 31);
-  return Array.from({ length: BARS }, (_, i) => {
+  return globalThis.Array.from({ length: BARS }, (_, i) => {
     const swell = 0.45 + 0.55 * Math.abs(Math.sin(i / 5.2 + index));
     return Math.round(8 + next() * 10 + swell * 14);
   });

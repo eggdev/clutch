@@ -276,30 +276,26 @@ export function IxCommandPalette<M>(h: Html.H<M>, options: IxCommandPaletteOptio
                           h.span
                             .class(stylex.props(styles.optionLabel, web.truncate).className)
                             .children(item.label),
-                          item.hint
-                            ? h.span
-                                .class(stylex.props(styles.optionHint).className)
-                                .children(item.hint)
-                            : null,
+                          item.hint &&
+                            h.span
+                              .class(stylex.props(styles.optionHint).className)
+                              .children(item.hint),
                         ),
-                      item.shortcut
-                        ? h.span
-                            .class(stylex.props(styles.shortcutRow).className)
-                            .children(
-                              ...item.shortcut.map((key) =>
-                                h.span
-                                  .key(key)
-                                  .class(stylex.props(styles.shortcutKey).className)
-                                  .children(key),
-                              ),
-                            )
-                        : null,
+                      item.shortcut &&
+                        h.span
+                          .class(stylex.props(styles.shortcutRow).className)
+                          .children(
+                            ...item.shortcut.map((key) =>
+                              h.span
+                                .key(key)
+                                .class(stylex.props(styles.shortcutKey).className)
+                                .children(key),
+                            ),
+                          ),
                     );
                 }),
               ),
-            count === 0
-              ? h.p.class(stylex.props(styles.empty).className).children(emptyLabel)
-              : null,
+            count === 0 && h.p.class(stylex.props(styles.empty).className).children(emptyLabel),
           ),
           h.span
             .attrs({ role: 'status', 'aria-live': 'polite' })

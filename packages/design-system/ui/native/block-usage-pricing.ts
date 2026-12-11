@@ -150,11 +150,10 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
           h.text
             .style({ ...bodyText, fontWeight: '500', color: checked ? theme.fg : theme.fgMuted })
             .children(label),
-          note === undefined
-            ? undefined
-            : h.text
-                .style({ ...smallMuted, fontWeight: '500', color: theme.successFg })
-                .children(note),
+          note !== undefined &&
+            h.text
+              .style({ ...smallMuted, fontWeight: '500', color: theme.successFg })
+              .children(note),
         );
     };
 
@@ -218,22 +217,20 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
                 `${quote.plan.name} seats, ${plural(quote.seats, 'seat', 'seats')} at ${money(quote.plan.monthlyCents)}`,
                 money(quote.seatsCents),
               ),
-              quote.discountCents > 0
-                ? line(
-                    'discount',
-                    'Yearly billing, 20% off seats',
-                    `-${money(quote.discountCents)}`,
-                    true,
-                  )
-                : undefined,
-              quote.extra > 0
-                ? line(
-                    'extra',
-                    `${count(quote.extra)} extra bookings at $0.03`,
-                    money(quote.extraCents),
-                    true,
-                  )
-                : undefined,
+              quote.discountCents > 0 &&
+                line(
+                  'discount',
+                  'Yearly billing, 20% off seats',
+                  `-${money(quote.discountCents)}`,
+                  true,
+                ),
+              quote.extra > 0 &&
+                line(
+                  'extra',
+                  `${count(quote.extra)} extra bookings at $0.03`,
+                  money(quote.extraCents),
+                  true,
+                ),
               h.view.style({ height: 1, backgroundColor: theme.line }),
               h.view
                 .style({
@@ -342,8 +339,8 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
                 specRow('Bookings a month', count(spec.bookings)),
                 specRow('Room calendars', spec.rooms),
                 specRow('Reminders', spec.reminders),
-                spec.frontDesk ? specRow('Front desk check-in', 'Included') : undefined,
-                spec.reports ? specRow('Reports across clinics', 'Included') : undefined,
+                spec.frontDesk && specRow('Front desk check-in', 'Included'),
+                spec.reports && specRow('Reports across clinics', 'Included'),
               ),
               h.view.style({ gap: 10 }).children(
                 Pressable(h, { props: { pressedStyle: { opacity: 0.85 } } })

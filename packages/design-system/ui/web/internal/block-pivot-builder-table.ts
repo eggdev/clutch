@@ -139,7 +139,7 @@ export function renderPivotTableWeb(
     .children(data.labels.total);
 
   const h0Cells = [cornerCell, ...(data.hasColumns ? groupHeaders(0) : []), totalCell];
-  const subRows = Array.from({ length: Math.max(data.colDimsCount - 1, 0) }, (_, l) =>
+  const subRows = globalThis.Array.from({ length: Math.max(data.colDimsCount - 1, 0) }, (_, l) =>
     h.tr.key(`h${l + 1}`).children(groupHeaders(l + 1)),
   );
   const measuresRow = h.tr
@@ -225,7 +225,7 @@ export function renderPivotTableWeb(
       h.caption.class(css(blockChromeWeb.srOnly)).children(data.caption),
       h.colgroup.children(
         h.col.class(css(web.colLead)),
-        ...Array.from({ length: colCount }, (_, i) => h.col.key(`c-${i}`)),
+        ...globalThis.Array.from({ length: colCount }, (_, i) => h.col.key(`c-${i}`)),
       ),
       head,
       h.tbody.children(...bodyRows, grandRow),

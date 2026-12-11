@@ -19,7 +19,7 @@ export type FileInputOptions<M, F extends PickedFile = PickedFile> = {
   readonly maxSize?: number | undefined;
   readonly className?: string | undefined;
   /** Other attributes for the root element, such as `aria-label`. */
-  readonly attrs?: Readonly<Record<string, string>> | undefined;
+  readonly attrs?: Readonly<globalThis.Record<string, string>> | undefined;
   /**
    * Native only: opens the device's file picker and resolves with the chosen
    * files. Left out, native asks the `DeviceFilePicker` the application provides.

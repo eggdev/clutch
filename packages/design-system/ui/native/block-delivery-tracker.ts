@@ -142,9 +142,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                           alignItems: 'center',
                           justifyContent: 'center',
                         })
-                        .children(
-                          done ? Icon(h, { icon: Check, size: 11, color: '#ffffff' }) : null,
-                        ),
+                        .children(done && Icon(h, { icon: Check, size: 11, color: '#ffffff' })),
                 );
             }),
           ),

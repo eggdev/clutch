@@ -40,7 +40,11 @@ async function write(root: string, file: string, content: string) {
 }
 
 /** `clutch.yaml` for a new adopter. A core gap gets a placeholder waiver that the owner replaces. */
-function configText(input: { project: string; repo: string; decisions: Record<string, unknown> }) {
+function configText(input: {
+  project: string;
+  repo: string;
+  decisions: globalThis.Record<string, unknown>;
+}) {
   const doc = new Document({
     schemaVersion: 1,
     project: input.project,
@@ -80,7 +84,7 @@ async function run(args: string[], cwd: string, template: string): Promise<numbe
   const entries = registry.capabilities ?? [];
   const detections = await detect(root, entries);
   const byId = new Map(detections.map((item) => [item.id, item.status]));
-  const decisions: Record<string, unknown> = {};
+  const decisions: globalThis.Record<string, unknown> = {};
   for (const entry of entries) {
     const status = byId.get(entry.id);
     if (status === 'present') {

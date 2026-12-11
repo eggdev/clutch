@@ -52,7 +52,7 @@ export const QUICK: ReadonlyArray<string> = [
   'Can you resend the reminders?',
 ];
 
-export const REPLIES: Readonly<Record<string, string>> = {
+export const REPLIES: Readonly<globalThis.Record<string, string>> = {
   'They look right now':
     "Great. I have also added a check so a template copy can never change a clinic's address again.",
   'Two still show Mill Lane':

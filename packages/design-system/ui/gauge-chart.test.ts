@@ -85,7 +85,7 @@ test('the entry spring starts at nothing, overshoots by a tenth and rests at one
   expect(gaugeSpring(0)).toBe(0);
   expect(gaugeSpring(gaugeSpringSeconds)).toBe(1);
   expect(gaugeSpring(5)).toBe(1);
-  const samples = Array.from({ length: 80 }, (_, i) => gaugeSpring(i / 100));
+  const samples = globalThis.Array.from({ length: 80 }, (_, i) => gaugeSpring(i / 100));
   const peak = Math.max(...samples);
   expect(peak).toBeGreaterThan(1.09);
   expect(peak).toBeLessThan(1.12);

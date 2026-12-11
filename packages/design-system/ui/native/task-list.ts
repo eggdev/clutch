@@ -64,35 +64,34 @@ const Control = Native.component({
           h.text.style({ ...s.title.view, ...s.title.text }).children('To-dos'),
           h.text.style(s.count.text).children(progressLabel(model.current, count)),
         ),
-      model.collapsed
-        ? null
-        : h.view.style(s.list.view).children(
-            tasks.map((label, i) => {
-              const status = taskStatus(i, model.current, count);
-              const labelStyle = {
-                ...s.label.view,
-                ...s.label.text,
-                ...(status === 'active' && s.labelActive.text),
-                ...(status === 'done' && s.labelDone.text),
-              };
-              return h.view
-                .key(String(i))
-                .style(s.item.view)
-                .children(
-                  h.view.style(s.icon.view).children(
-                    Icon(h, {
-                      icon: itemIcon[status],
-                      size: 16,
-                      label: statusLabel[status],
-                      color: { pending: theme.fgMuted, active: theme.fg, done: theme.successFg }[
-                        status
-                      ],
-                    }),
-                  ),
-                  h.text.style(labelStyle).children(label),
-                );
-            }),
-          ),
+      !model.collapsed &&
+        h.view.style(s.list.view).children(
+          tasks.map((label, i) => {
+            const status = taskStatus(i, model.current, count);
+            const labelStyle = {
+              ...s.label.view,
+              ...s.label.text,
+              ...(status === 'active' && s.labelActive.text),
+              ...(status === 'done' && s.labelDone.text),
+            };
+            return h.view
+              .key(String(i))
+              .style(s.item.view)
+              .children(
+                h.view.style(s.icon.view).children(
+                  Icon(h, {
+                    icon: itemIcon[status],
+                    size: 16,
+                    label: statusLabel[status],
+                    color: { pending: theme.fgMuted, active: theme.fg, done: theme.successFg }[
+                      status
+                    ],
+                  }),
+                ),
+                h.text.style(labelStyle).children(label),
+              );
+          }),
+        ),
     );
   },
 });

@@ -117,25 +117,24 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
             'stroke-width': isSelected ? '0.5' : '0.35',
             'stroke-linejoin': 'round',
           }),
-          isSelected
-            ? h.g.key('markers').children(
-                r.places.map((c, k) => {
-                  const spot = (MARKER_SPOTS[Math.min(4, r.places.length)] ?? [])[k] ?? [0, 0];
-                  return h.circle.key(`m-${c.id}`).attrs({
-                    cx: String(shape.cx + spot[0] * HEX_W * 0.47),
-                    cy: String(shape.cy + spot[1] * HEX_R * 0.9),
-                    r: '0.5',
-                    fill: 'var(--fg)',
-                    stroke: 'var(--bg)',
-                    'stroke-width': '0.15',
-                  });
-                }),
-              )
-            : null,
+          isSelected &&
+            h.g.key('markers').children(
+              r.places.map((c, k) => {
+                const spot = (MARKER_SPOTS[Math.min(4, r.places.length)] ?? [])[k] ?? [0, 0];
+                return h.circle.key(`m-${c.id}`).attrs({
+                  cx: String(shape.cx + spot[0] * HEX_W * 0.47),
+                  cy: String(shape.cy + spot[1] * HEX_R * 0.9),
+                  r: '0.5',
+                  fill: 'var(--fg)',
+                  stroke: 'var(--bg)',
+                  'stroke-width': '0.15',
+                });
+              }),
+            ),
         );
     };
 
-    const legend = Array.from({ length: STEPS }, (_, s) => {
+    const legend = globalThis.Array.from({ length: STEPS }, (_, s) => {
       const from = lo + ((hi - lo) / STEPS) * s;
       const to = lo + ((hi - lo) / STEPS) * (s + 1);
       const count = values.filter((value) => stepOf(value) === s).length;
@@ -183,7 +182,7 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         );
     };
 
-    const cells = (place: { readonly values: Readonly<Record<string, number>> }) =>
+    const cells = (place: { readonly values: Readonly<globalThis.Record<string, number>> }) =>
       p.metrics.map((m) =>
         h.td
           .key(`cell-${m.id}`)
@@ -293,22 +292,22 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
                               .children(regions.map((_, i) => hex(i))),
                           ),
                       ),
-                    tipShape !== null && tipRegion !== undefined
-                      ? h.div
-                          .key('tip')
-                          .class(css(web.tip))
-                          .style({
-                            left: `${selected === null ? (tipShape.cx / VIEW.width) * 100 : 50}%`,
-                            top:
-                              selected === null
-                                ? `${(tipShape.top / VIEW.height) * 100}%`
-                                : `${((VIEW.height / 2 - HEX_R * ZOOM * 0.95) / VIEW.height) * 100}%`,
-                          })
-                          .children(
-                            h.p.class(css(web.tipName)).children(tipRegion.name),
-                            h.p.class(css(web.tipVal)).children(format(pick(tipRegion))),
-                          )
-                      : null,
+                    tipShape !== null &&
+                      tipRegion !== undefined &&
+                      h.div
+                        .key('tip')
+                        .class(css(web.tip))
+                        .style({
+                          left: `${selected === null ? (tipShape.cx / VIEW.width) * 100 : 50}%`,
+                          top:
+                            selected === null
+                              ? `${(tipShape.top / VIEW.height) * 100}%`
+                              : `${((VIEW.height / 2 - HEX_R * ZOOM * 0.95) / VIEW.height) * 100}%`,
+                        })
+                        .children(
+                          h.p.class(css(web.tipName)).children(tipRegion.name),
+                          h.p.class(css(web.tipVal)).children(format(pick(tipRegion))),
+                        ),
                   ),
                 h.div
                   .key('legend')

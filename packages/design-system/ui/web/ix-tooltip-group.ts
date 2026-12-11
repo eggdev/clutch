@@ -131,37 +131,34 @@ export function IxTooltipGroup<M, R = never>(
           )
           .children(
             tipOptions.children,
-            open
-              ? h.span
-                  .class(
-                    stylex.props(
-                      web.tooltipPositioner,
-                      side === 'top' ? web.tooltipTop : web.tooltipBottom,
-                    ).className,
-                  )
-                  .children(
-                    h.span
-                      .attrs({
-                        id: tipId,
-                        role: 'tooltip',
-                        'data-side': side,
-                        'data-skipped': String(parts.skipped),
-                      })
-                      .class(
-                        stylex.props(
-                          styles.bubble,
-                          web.tooltipBubble,
-                          side === 'top' ? web.tooltipEnterTop : web.tooltipEnterBottom,
-                        ).className,
-                        tipOptions.contentClassName,
-                      )
-                      .children(
-                        h.span
-                          .class(stylex.props(styles.label).className)
-                          .children(tipOptions.label),
-                      ),
-                  )
-              : null,
+            open &&
+              h.span
+                .class(
+                  stylex.props(
+                    web.tooltipPositioner,
+                    side === 'top' ? web.tooltipTop : web.tooltipBottom,
+                  ).className,
+                )
+                .children(
+                  h.span
+                    .attrs({
+                      id: tipId,
+                      role: 'tooltip',
+                      'data-side': side,
+                      'data-skipped': String(parts.skipped),
+                    })
+                    .class(
+                      stylex.props(
+                        styles.bubble,
+                        web.tooltipBubble,
+                        side === 'top' ? web.tooltipEnterTop : web.tooltipEnterBottom,
+                      ).className,
+                      tipOptions.contentClassName,
+                    )
+                    .children(
+                      h.span.class(stylex.props(styles.label).className).children(tipOptions.label),
+                    ),
+                ),
           );
       };
       return parts

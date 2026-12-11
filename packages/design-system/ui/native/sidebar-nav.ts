@@ -115,19 +115,18 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
                           h.text
                             .style({ ...s.itemLabel.text, ...itemStyle.text, ...itemStyle.view })
                             .children(item.label),
-                          item.count === undefined
-                            ? null
-                            : h.text
-                                .key(`badge-${item.count}`)
-                                .style({
-                                  ...s.badge.view,
-                                  ...s.badge.text,
-                                  ...(current
-                                    ? s.badgeActive.view
-                                    : { backgroundColor: activeBackground }),
-                                  ...(current ? s.badgeActive.text : s.badgeIdle.text),
-                                })
-                                .children(new Intl.NumberFormat().format(item.count)),
+                          item.count !== undefined &&
+                            h.text
+                              .key(`badge-${item.count}`)
+                              .style({
+                                ...s.badge.view,
+                                ...s.badge.text,
+                                ...(current
+                                  ? s.badgeActive.view
+                                  : { backgroundColor: activeBackground }),
+                                ...(current ? s.badgeActive.text : s.badgeIdle.text),
+                              })
+                              .children(new Intl.NumberFormat().format(item.count)),
                         );
                       // The quick-add sits beside the item, never inside its button, and shows on
                       // the current item only, since a finger does not hover.
@@ -136,11 +135,11 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
                         .style(s.entry.view)
                         .children(
                           entry,
-                          item.addLabel !== undefined && current
-                            ? button(item.addLabel, sidebarNavMessage.Added({ key: item.key }))
-                                .style({ ...s.plus.view, ...s.plusShown.view })
-                                .children(glyph(sidebarNavIcons.plus, 10, 2.5, s.plus.text.color))
-                            : null,
+                          item.addLabel !== undefined &&
+                            current &&
+                            button(item.addLabel, sidebarNavMessage.Added({ key: item.key }))
+                              .style({ ...s.plus.view, ...s.plusShown.view })
+                              .children(glyph(sidebarNavIcons.plus, 10, 2.5, s.plus.text.color)),
                         );
                     }),
                   ),

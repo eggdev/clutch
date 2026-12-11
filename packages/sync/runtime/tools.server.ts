@@ -12,7 +12,7 @@ import { SyncGroups } from '@repo/sync/service/sync-groups';
 import type { Delta } from '@repo/sync/types/protocol';
 import { Clock, Effect, Stream } from 'effect';
 
-type Json = Readonly<Record<string, unknown>>;
+type Json = Readonly<globalThis.Record<string, unknown>>;
 
 /**
  * What a tool call gives back. An accepted write names its event and the
@@ -42,7 +42,7 @@ export type AgentTools<R> = {
 };
 
 const isObject = (value: unknown): value is Json =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 const refused = (code: string, reason: string): ToolResult => ({ ok: false, code, reason });
 

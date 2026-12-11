@@ -183,19 +183,18 @@ export function IxInlineValidation<M>(h: Html.H<M>, options: IxInlineValidationO
             .class(stylex.props(ixInlineValidation.messageWrap, ixInputsAWeb.messageGrid).className)
             .style({ minHeight: `${reserveLines * ixInlineValidationLineHeight}px` })
             .children(
-              hint
-                ? h.p
-                    .key('hint')
-                    .attr('aria-hidden', 'true')
-                    .class(
-                      stylex.props(
-                        ixInlineValidation.hintText,
-                        ixInputsAWeb.messageLayer,
-                        invalid ? ixInputsAWeb.hintHidden : ixInputsAWeb.hintVisible,
-                      ).className,
-                    )
-                    .children(hint)
-                : null,
+              hint &&
+                h.p
+                  .key('hint')
+                  .attr('aria-hidden', 'true')
+                  .class(
+                    stylex.props(
+                      ixInlineValidation.hintText,
+                      ixInputsAWeb.messageLayer,
+                      invalid ? ixInputsAWeb.hintHidden : ixInputsAWeb.hintVisible,
+                    ).className,
+                  )
+                  .children(hint),
               h.p
                 .key('error')
                 .attr('aria-hidden', 'true')
@@ -207,12 +206,11 @@ export function IxInlineValidation<M>(h: Html.H<M>, options: IxInlineValidationO
                   ).className,
                 )
                 .children(parts.error ?? parts.message),
-              hint
-                ? h.span
-                    .id(parts.hintId)
-                    .class(stylex.props(ixInputsAWeb.srOnly).className)
-                    .children(hint)
-                : null,
+              hint &&
+                h.span
+                  .id(parts.hintId)
+                  .class(stylex.props(ixInputsAWeb.srOnly).className)
+                  .children(hint),
               h.span
                 .attrs({
                   id: parts.errorId,

@@ -119,7 +119,7 @@ const turnView = (h: H, t: PanelTurn, v: View, model: PanelModel) => {
       h.view
         .style(s.said.view)
         .children(
-          t.quote === '' ? null : h.text.style({ ...textOf(s.quote) }).children(`“${t.quote}”`),
+          t.quote !== '' && h.text.style({ ...textOf(s.quote) }).children(`“${t.quote}”`),
           h.text.style(textOf(s.question)).children(t.question),
         ),
       live && v.thinking
@@ -133,8 +133,8 @@ const turnView = (h: H, t: PanelTurn, v: View, model: PanelModel) => {
         : h.text
             .style(textOf(s.reply))
             .children(replyWords(t.reply).slice(0, count).join(''), ...(live ? [Caret(h)] : [])),
-      done && t.edit >= 0 ? editCard(h, t) : null,
-      !live && t.shown >= 0 ? h.text.style(textOf(s.stopped)).children('Stopped.') : null,
+      done && t.edit >= 0 && editCard(h, t),
+      !live && t.shown >= 0 && h.text.style(textOf(s.stopped)).children('Stopped.'),
     );
 };
 
@@ -180,20 +180,19 @@ export const composer = (h: H, model: PanelModel) => {
       .prop('accessibilityLabel', 'Suggestions')
       .style(s.suggestions.view)
       .children(SUGGESTIONS.map((text) => suggestion(h, text, model))),
-    model.context === ''
-      ? null
-      : h.view.style(s.context.view).children(
-          h.text
-            .prop('numberOfLines', 1)
-            .style({ ...s.contextText.view, ...s.context.text })
-            .children(`About: “${model.context}”`),
-          IconButton(h, {
-            variant: 'ghost',
-            px: 6,
-            label: 'Clear the selected passage',
-            onPress: Message.ClearContext(),
-          }).children(Icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
-        ),
+    model.context !== '' &&
+      h.view.style(s.context.view).children(
+        h.text
+          .prop('numberOfLines', 1)
+          .style({ ...s.contextText.view, ...s.context.text })
+          .children(`About: “${model.context}”`),
+        IconButton(h, {
+          variant: 'ghost',
+          px: 6,
+          label: 'Clear the selected passage',
+          onPress: Message.ClearContext(),
+        }).children(Icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
+      ),
     h.view.style(s.form.view).children(
       h.input
         .prop(

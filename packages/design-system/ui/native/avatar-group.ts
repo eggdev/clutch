@@ -37,19 +37,18 @@ export function AvatarGroup<M>(h: ThemedH<M>, options: AvatarGroupOptions) {
           }),
         ),
     ),
-    remaining > 0
-      ? h.view
-          .style({ ...styles[size].view, ...(visible.length > 0 && styles.overlap.view) })
-          .children(
-            ring(),
-            h.view
-              .style({ ...styles.overflow.view, ...styles[size].view })
-              .children(
-                h.text
-                  .style({ ...styles.overflow.text, ...styles[size].text })
-                  .children(`+${remaining}`),
-              ),
-          )
-      : null,
+    remaining > 0 &&
+      h.view
+        .style({ ...styles[size].view, ...(visible.length > 0 && styles.overlap.view) })
+        .children(
+          ring(),
+          h.view
+            .style({ ...styles.overflow.view, ...styles[size].view })
+            .children(
+              h.text
+                .style({ ...styles.overflow.text, ...styles[size].text })
+                .children(`+${remaining}`),
+            ),
+        ),
   );
 }

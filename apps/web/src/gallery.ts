@@ -7,6 +7,7 @@ import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
+import { AsyncResult } from 'effect/reactivity';
 import { Component, UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { CircleAlert } from 'lucide';
@@ -229,7 +230,7 @@ function proposal<M>(h: Html.H<M>, name: string | undefined) {
     // The stage the proposal opens in, holding the shape of its header until the chunk loads.
     fallback: (result) =>
       h.main.class(stylex.props(styles.stage).className).children(
-        result._tag === 'Failure'
+        AsyncResult.isFailure(result)
           ? Alert(h, {
               variant: 'destructive',
               icon: CircleAlert,

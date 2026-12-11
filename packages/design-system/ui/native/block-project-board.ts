@@ -73,7 +73,7 @@ const Control = Native.component({ ...blockProjectBoardSpec, reads: nativeThemeR
                     .children(String(tasks.length)),
                 ),
             ),
-          stage === 0 && model.adding ? nativeAddForm(h, theme, model.draft) : undefined,
+          stage === 0 && model.adding && nativeAddForm(h, theme, model.draft),
           h.view
             .style({
               flexDirection: 'column',

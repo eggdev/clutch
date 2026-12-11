@@ -67,7 +67,9 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
               type: 'single',
               value: model.filter,
               onValueChange: (value) =>
-                value === '' || Array.isArray(value) ? undefined : Message.Filtered({ value }),
+                value === '' || globalThis.Array.isArray(value)
+                  ? undefined
+                  : Message.Filtered({ value }),
               attrs: { 'aria-label': 'Status' },
               view: (g) =>
                 g
@@ -84,7 +86,7 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
           type: 'single',
           value: model.sort,
           onValueChange: (value) =>
-            value === '' || Array.isArray(value) ? undefined : Message.Sorted({ value }),
+            value === '' || globalThis.Array.isArray(value) ? undefined : Message.Sorted({ value }),
           attrs: { 'aria-label': 'Sort requests' },
           view: (g) =>
             g
@@ -239,75 +241,72 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
                   ),
               ),
             ),
-          open
-            ? h.view
-                .style({
-                  flexDirection: 'column',
-                  gap: sp * 3,
-                  paddingBottom: sp * 4,
-                  paddingLeft: 72,
-                })
-                .children(
-                  item.thread.length === 0
-                    ? h.text.style(mutedSmall).children('No comments yet.')
-                    : h.view.style({ flexDirection: 'column', gap: sp * 3 }).children(
-                        ...item.thread.map((c, ci) =>
-                          h.view
-                            .key(`c-${item.id}-${ci}`)
-                            .style({ flexDirection: 'row', alignItems: 'flex-start', gap: 10 })
-                            .children(
-                              h.view
-                                .style({
-                                  width: 24,
-                                  height: 24,
-                                  borderRadius: 12,
-                                  backgroundColor: theme.press,
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                })
-                                .children(
-                                  h.text
-                                    .style({
-                                      fontFamily: nativeMetrics.fontFamily,
-                                      fontSize: 10,
-                                      fontWeight: '600',
-                                      color: theme.fg,
-                                    })
-                                    .children(feedbackInitials(c.who)),
-                                ),
-                              h.view.style({ flex: 1, flexDirection: 'column' }).children(
-                                h.text.style(mutedSmall).children(`${c.who} ${c.when}`),
+          open &&
+            h.view
+              .style({
+                flexDirection: 'column',
+                gap: sp * 3,
+                paddingBottom: sp * 4,
+                paddingLeft: 72,
+              })
+              .children(
+                item.thread.length === 0
+                  ? h.text.style(mutedSmall).children('No comments yet.')
+                  : h.view.style({ flexDirection: 'column', gap: sp * 3 }).children(
+                      ...item.thread.map((c, ci) =>
+                        h.view
+                          .key(`c-${item.id}-${ci}`)
+                          .style({ flexDirection: 'row', alignItems: 'flex-start', gap: 10 })
+                          .children(
+                            h.view
+                              .style({
+                                width: 24,
+                                height: 24,
+                                borderRadius: 12,
+                                backgroundColor: theme.press,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              })
+                              .children(
                                 h.text
                                   .style({
                                     fontFamily: nativeMetrics.fontFamily,
-                                    fontSize: nativeMetrics.textLabel,
+                                    fontSize: 10,
+                                    fontWeight: '600',
                                     color: theme.fg,
                                   })
-                                  .children(c.text),
+                                  .children(feedbackInitials(c.who)),
                               ),
+                            h.view.style({ flex: 1, flexDirection: 'column' }).children(
+                              h.text.style(mutedSmall).children(`${c.who} ${c.when}`),
+                              h.text
+                                .style({
+                                  fontFamily: nativeMetrics.fontFamily,
+                                  fontSize: nativeMetrics.textLabel,
+                                  color: theme.fg,
+                                })
+                                .children(c.text),
                             ),
-                        ),
+                          ),
                       ),
-                  h.view
-                    .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
-                    .children(
-                      Input(h, {})
-                        .prop('accessibilityLabel', `Add a comment on ${item.title}`)
-                        .prop('placeholder', 'Add a comment')
-                        .prop('value', draft)
-                        .style({ flex: 1 })
-                        .on('input', ({ value }: { readonly value: string }) =>
-                          Message.CommentTyped({ id: item.id, value }),
-                        ),
-                      Button(h, {
-                        variant: 'outline',
-                        label: 'Comment',
-                        disabled: draft.trim() === '',
-                        onPress: Message.CommentPosted({ id: item.id }),
-                      }).children('Comment'),
                     ),
-                )
-            : undefined,
+                h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
+                  Input(h, {})
+                    .prop('accessibilityLabel', `Add a comment on ${item.title}`)
+                    .prop('placeholder', 'Add a comment')
+                    .prop('value', draft)
+                    .style({ flex: 1 })
+                    .on('input', ({ value }: { readonly value: string }) =>
+                      Message.CommentTyped({ id: item.id, value }),
+                    ),
+                  Button(h, {
+                    variant: 'outline',
+                    label: 'Comment',
+                    disabled: draft.trim() === '',
+                    onPress: Message.CommentPosted({ id: item.id }),
+                  }).children('Comment'),
+                ),
+              ),
         );
     };
 
@@ -344,7 +343,7 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
               onPress: Message.FormToggled(),
             }).children(Icon(h, { icon: Plus, size: 16 }), 'New request'),
           ),
-        model.composing ? nativeFeedbackForm(h, theme, model.idea, model.area) : undefined,
+        model.composing && nativeFeedbackForm(h, theme, model.idea, model.area),
         controls,
         visible.length === 0
           ? h.view

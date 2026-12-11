@@ -20,7 +20,7 @@ const section = (github = '`factory`', linear = 'no label', tracker = '`status: 
     '',
   ].join('\n');
 
-const config = (intake?: Partial<Record<'github' | 'linear' | 'tracker', string[]>>) =>
+const config = (intake?: Partial<globalThis.Record<'github' | 'linear' | 'tracker', string[]>>) =>
   ({
     schemaVersion: 1,
     project: 'shop',

@@ -48,26 +48,18 @@ type Update = Component.Update<
 >;
 export const recommendationCardState = {
   init: () => ({ selected: 0, open: false, accepted: false, dismissed: false }),
-  update: ($: Update, m: typeof RecommendationMessage.Type) => {
-    switch (m._tag) {
-      case 'Picked': {
-        return $.evolve({ selected: m.index, accepted: false, dismissed: false, open: false });
-      }
-      case 'Toggled': {
-        return $.evolve({ open: !$.model.open });
-      }
-      case 'Accepted': {
-        return $.evolve({ accepted: true, dismissed: false }).emit(
-          RecommendationEvents.Accept({ index: m.index }),
-        );
-      }
-      case 'Dismissed': {
-        return $.evolve({ dismissed: true, accepted: false, open: false }).emit(
-          RecommendationEvents.Dismiss({ index: m.index }),
-        );
-      }
-    }
-  },
+  update: ($: Update, m: typeof RecommendationMessage.Type) =>
+    RecommendationMessage.match(m, {
+      Picked: ({ index }) =>
+        $.evolve({ selected: index, accepted: false, dismissed: false, open: false }),
+      Toggled: () => $.evolve({ open: !$.model.open }),
+      Accepted: ({ index }) =>
+        $.evolve({ accepted: true, dismissed: false }).emit(RecommendationEvents.Accept({ index })),
+      Dismissed: ({ index }) =>
+        $.evolve({ dismissed: true, accepted: false, open: false }).emit(
+          RecommendationEvents.Dismiss({ index }),
+        ),
+    }),
 };
 
 /** The bar tone for a confidence: none, partial or full. */

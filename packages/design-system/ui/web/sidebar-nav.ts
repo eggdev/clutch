@@ -144,41 +144,39 @@ const Control = Html.component(sidebarNavSpec).make({
                               ).className,
                             )
                             .children(item.label),
-                          item.count === undefined
-                            ? null
-                            : h.span
-                                .key(`badge-${item.count}`)
-                                .class(
-                                  stylex.props(
-                                    s.badge,
-                                    current ? s.badgeActive : s.badgeIdle,
-                                    sidebarNavMotion.pop,
-                                  ).className,
-                                )
-                                .children(new Intl.NumberFormat().format(item.count)),
+                          item.count !== undefined &&
+                            h.span
+                              .key(`badge-${item.count}`)
+                              .class(
+                                stylex.props(
+                                  s.badge,
+                                  current ? s.badgeActive : s.badgeIdle,
+                                  sidebarNavMotion.pop,
+                                ).className,
+                              )
+                              .children(new Intl.NumberFormat().format(item.count)),
                         );
                       return h.div
                         .key(item.key)
                         .class(stylex.props(s.entry).className)
                         .children(
                           button,
-                          item.addLabel === undefined
-                            ? null
-                            : h.button
-                                .attrs({ type: 'button', 'aria-label': item.addLabel })
-                                .on('click', sidebarNavMessage.Added({ key: item.key }))
-                                .on('pointerenter', sidebarNavMessage.Hovered({ key: item.key }))
-                                .class(
-                                  stylex.props(
-                                    s.plus,
-                                    sidebarNavAdd.add,
-                                    (current || hovered === item.key) && [
-                                      s.plusShown,
-                                      sidebarNavAdd.shown,
-                                    ],
-                                  ).className,
-                                )
-                                .children(glyph(sidebarNavIcons.plus, 10, 2.5)),
+                          item.addLabel !== undefined &&
+                            h.button
+                              .attrs({ type: 'button', 'aria-label': item.addLabel })
+                              .on('click', sidebarNavMessage.Added({ key: item.key }))
+                              .on('pointerenter', sidebarNavMessage.Hovered({ key: item.key }))
+                              .class(
+                                stylex.props(
+                                  s.plus,
+                                  sidebarNavAdd.add,
+                                  (current || hovered === item.key) && [
+                                    s.plusShown,
+                                    sidebarNavAdd.shown,
+                                  ],
+                                ).className,
+                              )
+                              .children(glyph(sidebarNavIcons.plus, 10, 2.5)),
                         );
                     }),
                   ),

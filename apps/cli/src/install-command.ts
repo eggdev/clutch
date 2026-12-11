@@ -52,7 +52,7 @@ async function pickProvider(flag: string | undefined) {
   return choice.options.find((provider) => provider.id === id) as Provider;
 }
 
-const unattended: Record<'survey' | 'migrate', { title: string; done: string }> = {
+const unattended: globalThis.Record<'survey' | 'migrate', { title: string; done: string }> = {
   survey: {
     title: 'Surveying the project and drafting the kickoff docs',
     done: 'The survey is done. The interview is ready.',

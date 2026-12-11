@@ -38,16 +38,15 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
             .style({ ...s.input.view, ...s.input.text })
             .value(model.query)
             .on('input', ({ value }) => commandSearchMessage.Typed({ value })),
-          model.query
-            ? Pressable(h, { onPress: commandSearchMessage.Cleared() })
-                .prop('accessible', true)
-                .prop('accessibilityRole', 'button')
-                .prop('accessibilityLabel', h.props.clearLabel)
-                .style(s.clear.view)
-                .children(
-                  Icon(h, { icon: X, size: 11, strokeWidth: 2.2, color: s.clear.text.color }),
-                )
-            : null,
+          Boolean(model.query) &&
+            Pressable(h, { onPress: commandSearchMessage.Cleared() })
+              .prop('accessible', true)
+              .prop('accessibilityRole', 'button')
+              .prop('accessibilityLabel', h.props.clearLabel)
+              .style(s.clear.view)
+              .children(
+                Icon(h, { icon: X, size: 11, strokeWidth: 2.2, color: s.clear.text.color }),
+              ),
         ),
         empty
           ? h.view

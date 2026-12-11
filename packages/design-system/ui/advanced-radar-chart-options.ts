@@ -6,7 +6,7 @@ export type AdvancedRadarMetric = { readonly key: string; readonly label: string
 export type AdvancedRadarSeries = {
   readonly label: string;
   readonly color: string;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 
 /** @public */

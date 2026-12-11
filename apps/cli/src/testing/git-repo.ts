@@ -2,9 +2,11 @@ import { appendFile, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { Array } from 'effect';
+
 import { gitOrThrow } from '@/git';
 
-async function writeFiles(root: string, files: Record<string, string>) {
+async function writeFiles(root: string, files: globalThis.Record<string, string>) {
   for (const [name, content] of Object.entries(files)) {
     await mkdir(path.join(root, path.dirname(name)), { recursive: true });
     await writeFile(path.join(root, name), content);
@@ -27,7 +29,7 @@ const repoConfig =
  * does not change the result. Pass `git: false` for a plain folder.
  */
 export async function gitRepo(
-  files: Record<string, string>,
+  files: globalThis.Record<string, string>,
   options: { git?: boolean; name?: string } = {},
 ) {
   const parent = await realpath(await mkdtemp(path.join(tmpdir(), 'cli-repo-')));
@@ -38,7 +40,7 @@ export async function gitRepo(
     await gitOrThrow(root, 'init', '--quiet', '--initial-branch=main');
     await appendFile(path.join(root, '.git/config'), repoConfig);
     // A repo with no file has nothing to add, so the commit alone makes it.
-    if (Object.keys(files).length > 0) {
+    if (Array.isReadonlyArrayNonEmpty(Object.keys(files))) {
       await gitOrThrow(root, 'add', '--all');
     }
     await gitOrThrow(root, 'commit', '--quiet', '--allow-empty', '--message', 'Initial commit');
@@ -46,7 +48,7 @@ export async function gitRepo(
   return {
     root,
     parent,
-    write: (more: Record<string, string>) => writeFiles(root, more),
+    write: (more: globalThis.Record<string, string>) => writeFiles(root, more),
     [Symbol.asyncDispose]: () => rm(parent, { recursive: true, force: true }),
   };
 }

@@ -185,34 +185,32 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                         'fill-opacity': c.dim ? '0.35' : '1',
                       })
                       .on('click', Message.Select({ city: model.city === c.id ? '' : c.id })),
-                    c.chosen
-                      ? h.circle.attrs({
-                          cx: String(c.x),
-                          cy: String(c.y),
-                          r: String(c.r + 3.5),
-                          fill: 'none',
-                          stroke: 'var(--fg)',
-                          'stroke-width': '2',
-                        })
-                      : null,
-                  ),
-                ),
-                scene.hq === null
-                  ? null
-                  : h.g.key('hq').children(
+                    c.chosen &&
                       h.circle.attrs({
-                        cx: String(scene.hq.x),
-                        cy: String(scene.hq.y),
-                        r: '6',
+                        cx: String(c.x),
+                        cy: String(c.y),
+                        r: String(c.r + 3.5),
                         fill: 'none',
                         stroke: 'var(--fg)',
                         'stroke-width': '2',
                       }),
-                      h.path.attrs({
-                        d: circlePath(scene.hq.x, scene.hq.y, 2.2),
-                        fill: 'var(--fg)',
-                      }),
-                    ),
+                  ),
+                ),
+                scene.hq !== null &&
+                  h.g.key('hq').children(
+                    h.circle.attrs({
+                      cx: String(scene.hq.x),
+                      cy: String(scene.hq.y),
+                      r: '6',
+                      fill: 'none',
+                      stroke: 'var(--fg)',
+                      'stroke-width': '2',
+                    }),
+                    h.path.attrs({
+                      d: circlePath(scene.hq.x, scene.hq.y, 2.2),
+                      fill: 'var(--fg)',
+                    }),
+                  ),
               ),
             h.p.class(css(web.stageHint)).children(words.hint),
             h.div.class(css(web.zoomGroup)).children(

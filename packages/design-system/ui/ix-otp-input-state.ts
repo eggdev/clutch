@@ -6,7 +6,7 @@ import type {
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
-const allowPatterns: Record<IxOtpMode, RegExp> = {
+const allowPatterns: globalThis.Record<IxOtpMode, RegExp> = {
   numeric: /^[0-9]$/u,
   alphanumeric: /^[0-9a-zA-Z]$/u,
 };
@@ -26,7 +26,7 @@ export function ixOtpSeed(mode: IxOtpMode, length: number, defaultValue: string)
     .split('')
     .filter((char) => allowPatterns[mode].test(char))
     .slice(0, length);
-  return Array.from({ length }, (_, i) => seed[i] ?? '');
+  return globalThis.Array.from({ length }, (_, i) => seed[i] ?? '');
 }
 
 export function ixOtpComplete(chars: ReadonlyArray<string>) {
@@ -82,7 +82,7 @@ export type IxOtpModel = typeof ixOtpSpec.model.Type;
 
 export function ixOtpEffectiveChars(props: IxOtpProps, model: IxOtpModel): string[] {
   const base = props.clearToken === model.clearToken ? model.chars : [];
-  return Array.from({ length: props.length }, (_, i) => base[i] ?? '');
+  return globalThis.Array.from({ length: props.length }, (_, i) => base[i] ?? '');
 }
 
 export function ixOtpStatusMessage(props: IxOtpProps): string {
@@ -254,7 +254,7 @@ const reducer = otp.update({
       return $.model;
     }
     const filtered = ixOtpKeep($.props.mode, text).slice(0, $.props.length);
-    const next = Array.from({ length: $.props.length }, (_, i) => filtered[i] ?? '');
+    const next = globalThis.Array.from({ length: $.props.length }, (_, i) => filtered[i] ?? '');
     const value = next.join('');
     const active = Math.min(filtered.length, $.props.length - 1);
     const evolved = $.evolve({

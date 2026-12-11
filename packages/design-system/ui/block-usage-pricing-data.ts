@@ -45,7 +45,7 @@ export const PLANS: ReadonlyArray<Plan> = [
   { id: 'group', name: 'Group', cap: Number.POSITIVE_INFINITY, monthlyCents: 3800 },
 ];
 
-export const PLAN_SPECS: Readonly<Record<PlanId, PlanSpec>> = {
+export const PLAN_SPECS: Readonly<globalThis.Record<PlanId, PlanSpec>> = {
   solo: {
     bookings: 1000,
     rooms: '1',

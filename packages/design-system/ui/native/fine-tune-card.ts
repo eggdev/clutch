@@ -22,7 +22,7 @@ import { fineTuneCard } from '@repo/design-system/ui/native/styles/fine-tune-car
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const layoutLabels: Record<FineTuneLayout, string> = {
+const layoutLabels: globalThis.Record<FineTuneLayout, string> = {
   row: 'Row',
   col: 'Col',
   grid: 'Grid',
@@ -74,7 +74,7 @@ const Control = Native.component({ ...fineTuneCardSpec, reads: nativeThemeReads 
             .prop('accessibilityLabel', `Increase ${spec.label}`)
             .style(s.stepBtn.view)
             .children(h.text.style(s.stepBtn.text).children('+')),
-          spec.suffix === '' ? null : h.text.style(s.suffix.text).children(spec.suffix),
+          spec.suffix !== '' && h.text.style(s.suffix.text).children(spec.suffix),
         );
     };
     const actionBtn = (
@@ -146,29 +146,28 @@ const Control = Native.component({ ...fineTuneCardSpec, reads: nativeThemeReads 
               h.text.style(s.typeLabel.text).children(menuOpen ? '\u25B4' : '\u25BE'),
             ),
         ),
-        menuOpen
-          ? h.view
-              .key('menu')
-              .style(s.menu.view)
-              .children(
-                typeOptions.map((item) =>
-                  Pressable(h, { onPress: FineTuneMessage.TypePicked({ item }) })
-                    .key(item)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', item)
-                    .style({ ...s.menuItem.view, ...(item === typeValue && s.menuItemActive.view) })
-                    .children(
-                      h.text
-                        .style({
-                          ...s.menuItem.text,
-                          ...(item === typeValue && s.menuItemActive.text),
-                        })
-                        .children(item),
-                    ),
-                ),
-              )
-          : null,
+        menuOpen &&
+          h.view
+            .key('menu')
+            .style(s.menu.view)
+            .children(
+              typeOptions.map((item) =>
+                Pressable(h, { onPress: FineTuneMessage.TypePicked({ item }) })
+                  .key(item)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', item)
+                  .style({ ...s.menuItem.view, ...(item === typeValue && s.menuItemActive.view) })
+                  .children(
+                    h.text
+                      .style({
+                        ...s.menuItem.text,
+                        ...(item === typeValue && s.menuItemActive.text),
+                      })
+                      .children(item),
+                  ),
+              ),
+            ),
         h.view
           .style(s.footer.view)
           .children(

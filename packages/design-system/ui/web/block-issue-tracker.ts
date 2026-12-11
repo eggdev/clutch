@@ -134,7 +134,7 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
       .children(
         TableBody(h).children(
           status === 'loading'
-            ? Array.from({ length: SKELETON_ROWS }, (_, i) => loadingRow(i))
+            ? globalThis.Array.from({ length: SKELETON_ROWS }, (_, i) => loadingRow(i))
             : options.issues.map(row),
         ),
       ),

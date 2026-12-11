@@ -141,9 +141,8 @@ export function IxDrawer<M, R = never>(
                         .prop('accessibilityRole', 'header')
                         .style(styles.title.text)
                         .children(options.title),
-                      options.description === undefined
-                        ? false
-                        : h.text.style(styles.description.text).children(options.description),
+                      options.description !== undefined &&
+                        h.text.style(styles.description.text).children(options.description),
                     ),
                   p
                     .close(h.view)
@@ -152,9 +151,8 @@ export function IxDrawer<M, R = never>(
                     .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
                 ),
                 h.view.style(styles.body.view).children(options.children),
-                options.footer === undefined
-                  ? false
-                  : h.view.style(styles.footer.view).children(options.footer),
+                options.footer !== undefined &&
+                  h.view.style(styles.footer.view).children(options.footer),
               ),
           ),
       );

@@ -30,6 +30,7 @@ import {
 } from '@repo/design-system/ui/web/internal/ix-signature-pad-input';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
+import { evolve } from 'effect/ui/UiStruct';
 
 type StrokeStarted = ReturnType<typeof ixSignaturePadMessage.StrokeStarted>;
 type StrokeMoved = ReturnType<typeof ixSignaturePadMessage.StrokeMoved>;
@@ -45,7 +46,12 @@ const IxSignaturePadControl = Html.component(ixSignaturePadSpec).make({
       if ($.props.disabled || $.props.readOnly) {
         return $.model;
       }
-      const nextPoints = appendLiveSignaturePoint($.props, { ...$.model, livePoints: [] }, x, y);
+      const nextPoints = appendLiveSignaturePoint(
+        $.props,
+        evolve($.model, { livePoints: [] }),
+        x,
+        y,
+      );
       return $.evolve({ drawing: true, livePoints: nextPoints }).emit(
         ixSignaturePadEvents.StrokeStarted({ pointerType }),
       );
@@ -253,11 +259,10 @@ function renderToolbar<M>(
         parts
           .clear(actionBtn(h, 'Clear signature', parts.isEmpty || !parts.interactive))
           .children('Clear'),
-        onSave
-          ? actionBtn(h, 'Save signature', parts.isEmpty || parts.disabled)
-              .on('click', () => onSave(parts.strokes))
-              .children('Save')
-          : null,
+        onSave &&
+          actionBtn(h, 'Save signature', parts.isEmpty || parts.disabled)
+            .on('click', () => onSave(parts.strokes))
+            .children('Save'),
       ),
   );
 }
@@ -296,24 +301,21 @@ function renderArea<M>(
         .style(config.height === undefined ? {} : { height: `${config.height}px` }),
     )
     .children(
-      config.showGuide
-        ? h.div
-            .attr('aria-hidden', 'true')
-            .class(stylex.props(ixSignaturePad.guide, ixActionsWeb.signatureOverlay).className)
-            .children('×')
-        : null,
-      parts.isEmpty && !parts.isDrawing
-        ? h.div
-            .attr('aria-hidden', 'true')
-            .class(
-              stylex.props(ixSignaturePad.placeholder, ixActionsWeb.signatureOverlay).className,
-            )
-            .children(
-              h.span
-                .class(stylex.props(ixSignaturePad.placeholderText).className)
-                .children(config.placeholder),
-            )
-        : null,
+      config.showGuide &&
+        h.div
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(ixSignaturePad.guide, ixActionsWeb.signatureOverlay).className)
+          .children('×'),
+      parts.isEmpty &&
+        !parts.isDrawing &&
+        h.div
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(ixSignaturePad.placeholder, ixActionsWeb.signatureOverlay).className)
+          .children(
+            h.span
+              .class(stylex.props(ixSignaturePad.placeholderText).className)
+              .children(config.placeholder),
+          ),
       h.svg
         .attrs({ 'data-slot': 'signature-pad-canvas', 'aria-hidden': 'true' })
         .class(stylex.props(ixActionsWeb.signatureCanvas).className)
@@ -324,12 +326,11 @@ function renderArea<M>(
               fill: stroke.color ?? 'currentColor',
             }),
           ),
-          parts.liveStroke
-            ? h.path.key('live').attrs({
-                d: getSignaturePadStrokePath(parts.liveStroke),
-                fill: parts.liveStroke.color ?? 'currentColor',
-              })
-            : null,
+          parts.liveStroke &&
+            h.path.key('live').attrs({
+              d: getSignaturePadStrokePath(parts.liveStroke),
+              fill: parts.liveStroke.color ?? 'currentColor',
+            }),
         ),
     );
 }
@@ -375,7 +376,7 @@ export function IxSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M
         })
         .class(stylex.props(ixSignaturePad.root).className, options.className)
         .children(
-          showControls ? renderToolbar(h, parts, colors, widths, options.onSave) : null,
+          showControls && renderToolbar(h, parts, colors, widths, options.onSave),
           renderArea(h, parts, areaConfig),
           h.span
             .id(parts.statusId)

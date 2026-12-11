@@ -252,24 +252,23 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                         text: v.format(pinValue),
                       }),
                     ),
-              pinValue !== null && pinDate !== undefined
-                ? h.text.key('when').style(mutedText).children(v.weekOf(pinDate))
-                : undefined,
-              pinValue === null
-                ? undefined
-                : Pressable(h, {
-                    onPress: Message.Unpinned(),
-                    props: { pressedStyle: { opacity: 0.7 } },
-                  })
-                    .key('clear')
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', words.clearPin)
-                    .children(
-                      h.text
-                        .style({ ...mutedText, textDecorationLine: 'underline' })
-                        .children(words.clearPin),
-                    ),
+              pinValue !== null &&
+                pinDate !== undefined &&
+                h.text.key('when').style(mutedText).children(v.weekOf(pinDate)),
+              pinValue !== null &&
+                Pressable(h, {
+                  onPress: Message.Unpinned(),
+                  props: { pressedStyle: { opacity: 0.7 } },
+                })
+                  .key('clear')
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', words.clearPin)
+                  .children(
+                    h.text
+                      .style({ ...mutedText, textDecorationLine: 'underline' })
+                      .children(words.clearPin),
+                  ),
             ),
             h.view.style({ gap: 4 }).children(
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
@@ -312,16 +311,15 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                             text: v.diffText(diff),
                           }),
                         ),
-                      metric.kind === 'count' && pinValue !== null
-                        ? h.text.style(mutedText).children(v.signedPct(pct))
-                        : undefined,
+                      metric.kind === 'count' &&
+                        pinValue !== null &&
+                        h.text.style(mutedText).children(v.signedPct(pct)),
                     ),
-              diff === null
-                ? undefined
-                : h.text
-                    .key('note')
-                    .style(mutedText)
-                    .children(shown === pin ? words.pinnedItself : words.fromPinned),
+              diff !== null &&
+                h.text
+                  .key('note')
+                  .style(mutedText)
+                  .children(shown === pin ? words.pinnedItself : words.fromPinned),
             ),
           ),
       ),

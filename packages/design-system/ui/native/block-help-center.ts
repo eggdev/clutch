@@ -135,45 +135,43 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                   .prop('value', model.query)
                   .on('input', ({ value }) => Message.Typed({ value })),
               ),
-              searching
-                ? Pressable(h, { onPress: Message.Cleared(), props: { hitSlop: 6 } })
-                    .prop('accessible', true)
-                    .prop('accessibilityLabel', 'Clear search')
-                    .children(Icon(h, { icon: X, size: 16, color: theme.fg }))
-                : undefined,
+              searching &&
+                Pressable(h, { onPress: Message.Cleared(), props: { hitSlop: 6 } })
+                  .prop('accessible', true)
+                  .prop('accessibilityLabel', 'Clear search')
+                  .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
             ),
-          searching
-            ? h.view
-                .key('results')
-                .style({
-                  width: '100%',
-                  borderRadius: 12,
-                  borderWidth: 1,
-                  borderStyle: 'solid',
-                  borderColor: theme.line,
-                  backgroundColor: theme.surfaceRaised,
-                  padding: 6,
-                })
-                .children(
-                  hits.length === 0
-                    ? h.text
-                        .style({ ...mutedText, padding: 10 })
-                        .children(`No articles match “${model.query.trim()}”. Try a shorter word.`)
-                    : h.view.children(
-                        hits.map((a) =>
-                          Pressable(h, { onPress: Message.OpenedArticle({ id: a.id }) })
-                            .key(a.id)
-                            .prop('accessible', true)
-                            .prop('accessibilityLabel', a.title)
-                            .style({ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 })
-                            .children(
-                              h.text.style({ ...bodyText, fontWeight: '500' }).children(a.title),
-                              h.text.style(smallMuted).children(a.blurb),
-                            ),
-                        ),
+          searching &&
+            h.view
+              .key('results')
+              .style({
+                width: '100%',
+                borderRadius: 12,
+                borderWidth: 1,
+                borderStyle: 'solid',
+                borderColor: theme.line,
+                backgroundColor: theme.surfaceRaised,
+                padding: 6,
+              })
+              .children(
+                hits.length === 0
+                  ? h.text
+                      .style({ ...mutedText, padding: 10 })
+                      .children(`No articles match “${model.query.trim()}”. Try a shorter word.`)
+                  : h.view.children(
+                      hits.map((a) =>
+                        Pressable(h, { onPress: Message.OpenedArticle({ id: a.id }) })
+                          .key(a.id)
+                          .prop('accessible', true)
+                          .prop('accessibilityLabel', a.title)
+                          .style({ borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8 })
+                          .children(
+                            h.text.style({ ...bodyText, fontWeight: '500' }).children(a.title),
+                            h.text.style(smallMuted).children(a.blurb),
+                          ),
                       ),
-                )
-            : undefined,
+                    ),
+              ),
           h.view
             .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 })
             .children(

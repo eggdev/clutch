@@ -118,25 +118,25 @@ const Control = Html.component(composerSpec).make({
               }),
             chips(h, model),
             toolbar(h, model, busy),
-            menuOpen && v.token !== null ? listbox(h, model, v.token.kind, v.items) : null,
+            menuOpen && v.token !== null && listbox(h, model, v.token.kind, v.items),
           ),
-        model.phase === 'idle' ? null : replyPanel(h, model, v),
-        model.phase === 'idle' && !menuOpen
-          ? h.div
-              .attr('role', 'group')
-              .attr('aria-label', 'Suggestions')
-              .class(css(styles.suggestions))
-              .children(
-                SUGGESTIONS.map((text) =>
-                  h.button
-                    .key(`suggest-${text}`)
-                    .attr('type', 'button')
-                    .class(css(styles.suggestion, web.suggestion))
-                    .on('click', Message.Suggested({ text }))
-                    .children(text),
-                ),
-              )
-          : null,
+        model.phase !== 'idle' && replyPanel(h, model, v),
+        model.phase === 'idle' &&
+          !menuOpen &&
+          h.div
+            .attr('role', 'group')
+            .attr('aria-label', 'Suggestions')
+            .class(css(styles.suggestions))
+            .children(
+              SUGGESTIONS.map((text) =>
+                h.button
+                  .key(`suggest-${text}`)
+                  .attr('type', 'button')
+                  .class(css(styles.suggestion, web.suggestion))
+                  .on('click', Message.Suggested({ text }))
+                  .children(text),
+              ),
+            ),
         h.p.attr('role', 'status').class(srOnly).children(v.status),
       );
   },

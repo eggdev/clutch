@@ -209,12 +209,11 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         .on('click', Message.ToggledMic())
         .children(
           Icon(h, { icon: Mic, size: 16, color: model.listening ? SUCCESS : 'currentColor' }),
-          model.listening
-            ? h.span
-                .attr('aria-hidden', 'true')
-                .class(css(styles.listening, web.pulse))
-                .style({ backgroundColor: SUCCESS })
-            : null,
+          model.listening &&
+            h.span
+              .attr('aria-hidden', 'true')
+              .class(css(styles.listening, web.pulse))
+              .style({ backgroundColor: SUCCESS }),
         ),
       SendButton(h, {
         key: 'send',

@@ -181,7 +181,7 @@ const Control = Html.component(blockSearchResultsSpec).make({
           type: 'single',
           value: model.sort,
           onValueChange: (v) =>
-            v === '' || Array.isArray(v) ? undefined : Message.SetSort({ value: v }),
+            v === '' || globalThis.Array.isArray(v) ? undefined : Message.SetSort({ value: v }),
           className: css(web.sortGroup),
           attrs: { 'aria-label': 'Sort results' },
           view: (g) =>

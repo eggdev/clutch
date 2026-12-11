@@ -1,5 +1,5 @@
 import { coreJourneys } from '@repo/journeys/types/catalog';
-import { Effect, Schema, SchemaGetter } from 'effect';
+import { Effect, Result, Schema, SchemaGetter } from 'effect';
 
 import { BudgetsSchema, CoreDecisionSchema } from '@/clutch-config/core-journeys';
 import { IntakeSchema } from '@/clutch-config/intake';
@@ -193,7 +193,7 @@ export function validateClutchConfig(data: unknown): {
   const decoded = Schema.decodeUnknownResult(Input, { errors: 'all', onExcessProperty: 'error' })(
     data,
   );
-  if (decoded._tag === 'Success') {
+  if (Result.isSuccess(decoded)) {
     // Configuration editors mutate the decoded YAML; Schema's readonly view has no runtime freeze.
     return { config: normalized(decoded.success) as ClutchConfig, errors: [] };
   }

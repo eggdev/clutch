@@ -200,16 +200,12 @@ function empty(h: ProposalH) {
 
 /** The area under the composer, in one state. `shape` picks the loading rows. */
 export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 'list'): Content {
-  switch (state) {
-    case 'empty': {
-      return empty(h);
-    }
-    case 'loading': {
-      return loadingRows(h, shape, 'Loading notes');
-    }
-    case 'cold': {
+  const views: globalThis.Record<State, () => Content> = {
+    empty: () => empty(h),
+    loading: () => loadingRows(h, shape, 'Loading notes'),
+    cold: () =>
       // Nothing is on the device yet, so no count, no list and never an empty state.
-      return h.div.class('flex flex-col items-start gap-3').children(
+      h.div.class('flex flex-col items-start gap-3').children(
         Alert(h, {
           variant: 'destructive',
           size: 'sm',
@@ -218,18 +214,15 @@ export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 
           description: 'Check your connection, then try again.',
         }),
         Button(h, { label: 'Try again', variant: 'secondary', size: 'sm', onPress: press }),
-      );
-    }
-    case 'error': {
+      ),
+    error: () =>
       // A failed read keeps the notes this device holds, so a note added now still shows.
-      return h.div
+      h.div
         .class('flex flex-col gap-4')
-        .children(failure(h, 'notes'), shape === 'items' ? noteItems(h) : noteRows(h));
-    }
-    case 'list': {
-      return shape === 'items' ? noteItems(h) : noteRows(h);
-    }
-  }
+        .children(failure(h, 'notes'), shape === 'items' ? noteItems(h) : noteRows(h)),
+    list: () => (shape === 'items' ? noteItems(h) : noteRows(h)),
+  };
+  return views[state]();
 }
 
 /**

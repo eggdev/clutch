@@ -112,9 +112,9 @@ const Control = Html.component(diffTableSpec).make({
                                 ),
                               )
                               .children(
-                                index === 0 && word !== ''
-                                  ? h.span.class(css(a11y.hidden)).children(`${word}: `)
-                                  : null,
+                                index === 0 &&
+                                  word !== '' &&
+                                  h.span.class(css(a11y.hidden)).children(`${word}: `),
                                 row.cells[column.id] ?? '',
                               ),
                           ),

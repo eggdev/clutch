@@ -28,7 +28,7 @@ const file = {
 };
 
 /** A fake `gh`: answers GET routes from `routes`, and records each write. */
-function fakeGh(routes: Record<string, unknown>) {
+function fakeGh(routes: globalThis.Record<string, unknown>) {
   const writes: string[][] = [];
   const gh: Gh = (args) => {
     if (args.includes('-X')) {
@@ -192,7 +192,7 @@ test('the main ruleset lets only the admin role bypass, requires only validate, 
       type: string;
       parameters?: {
         strict_required_status_checks_policy?: boolean;
-        required_status_checks?: Record<string, unknown>[];
+        required_status_checks?: globalThis.Record<string, unknown>[];
       };
     }[];
   };

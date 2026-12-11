@@ -147,7 +147,7 @@ export const groups = (
           ),
         h.ul.class(css(styles.rows)).children(
           rows.map((n) => noteRow(h, model, n)),
-          writing ? writingRow(h, model, c.tone) : null,
+          writing && writingRow(h, model, c.tone),
         ),
       );
   });

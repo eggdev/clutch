@@ -167,22 +167,21 @@ export function MiniChart<M>(h: ThemedH<M>, options: MiniChartOptions<M>) {
   return live.children(
     plot(h, scene),
     scene.texts.filter((label) => label.angle !== 0).map((label) => turned(h, label, scene)),
-    inspect === undefined || clear === undefined
-      ? null
-      : scene.columns.map((column) =>
-          h.view
-            .key(`column-${column.index}`)
-            .prop('testID', `column-${column.index}`)
-            .style({
-              position: 'absolute',
-              left: percent(column.x, scene.width),
-              top: percent(column.y, scene.height),
-              width: percent(column.width, scene.width),
-              height: percent(column.height, scene.height),
-            })
-            .on('press', () => (at === column.index ? clear() : inspect(column.index)))
-            .on('pointerEnter', () => inspect(column.index)),
-        ),
+    !(inspect === undefined || clear === undefined) &&
+      scene.columns.map((column) =>
+        h.view
+          .key(`column-${column.index}`)
+          .prop('testID', `column-${column.index}`)
+          .style({
+            position: 'absolute',
+            left: percent(column.x, scene.width),
+            top: percent(column.y, scene.height),
+            width: percent(column.width, scene.width),
+            height: percent(column.height, scene.height),
+          })
+          .on('press', () => (at === column.index ? clear() : inspect(column.index)))
+          .on('pointerEnter', () => inspect(column.index)),
+      ),
     ...(options.overlay ?? []),
   );
 }

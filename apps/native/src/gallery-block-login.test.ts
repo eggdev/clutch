@@ -43,7 +43,7 @@ const input = (placeholder: string) =>
       .slice(0, 1),
   );
 /** The n-th match, for the password layout's fields under the code layout's. */
-const nth = (n: number, keep: (props: Record<string, unknown>) => boolean) =>
+const nth = (n: number, keep: (props: globalThis.Record<string, unknown>) => boolean) =>
   Locator.make(`match ${n}`, (root) =>
     Locator.elements(root)
       .filter((node) => keep(node.props ?? {}))

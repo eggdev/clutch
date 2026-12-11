@@ -65,52 +65,50 @@ const Control = Html.component(webSearchSpec).make({
               }),
             ),
         ),
-        view.open
-          ? h.div
-              .key('results')
-              .class(classes(webSearch.results))
-              .children(
-                h.span.class(classes(webSearch.rail, webSearchWeb.rail)),
-                h.ul.class(classes(webSearch.list)).children(
-                  view.sites.map(({ site, status }) =>
-                    h.li.key(site.url).children(
-                      h.a
-                        .attrs({
-                          href: `https://${site.url}`,
-                          target: '_blank',
-                          rel: 'noreferrer',
-                          'aria-label': `${site.title}, ${site.url}, ${statusLabel(status)}`,
-                        })
-                        .attr('data-state', status)
-                        .class(classes(webSearch.site, webSearchWeb.site))
-                        .children(
-                          h.span.class(classes(webSearch.bullet)).children(bullet(status)),
-                          h.span
-                            .class(
-                              classes(
-                                webSearch.title,
-                                status === 'pending' && webSearch.titlePending,
-                                status === 'loading' && webSearchWeb.shimmer,
-                              ),
-                            )
-                            .children(site.title),
-                          h.span.class(classes(webSearch.sep)).children('·'),
-                          h.span
-                            .class(classes(webSearch.url, webSearchWeb.ellipsis))
-                            .children(site.url),
-                          status === 'done'
-                            ? Icon(h, {
-                                icon: ArrowUpRight,
-                                size: 12,
-                                className: classes(webSearch.headerIcon),
-                              })
-                            : null,
-                        ),
-                    ),
+        view.open &&
+          h.div
+            .key('results')
+            .class(classes(webSearch.results))
+            .children(
+              h.span.class(classes(webSearch.rail, webSearchWeb.rail)),
+              h.ul.class(classes(webSearch.list)).children(
+                view.sites.map(({ site, status }) =>
+                  h.li.key(site.url).children(
+                    h.a
+                      .attrs({
+                        href: `https://${site.url}`,
+                        target: '_blank',
+                        rel: 'noreferrer',
+                        'aria-label': `${site.title}, ${site.url}, ${statusLabel(status)}`,
+                      })
+                      .attr('data-state', status)
+                      .class(classes(webSearch.site, webSearchWeb.site))
+                      .children(
+                        h.span.class(classes(webSearch.bullet)).children(bullet(status)),
+                        h.span
+                          .class(
+                            classes(
+                              webSearch.title,
+                              status === 'pending' && webSearch.titlePending,
+                              status === 'loading' && webSearchWeb.shimmer,
+                            ),
+                          )
+                          .children(site.title),
+                        h.span.class(classes(webSearch.sep)).children('·'),
+                        h.span
+                          .class(classes(webSearch.url, webSearchWeb.ellipsis))
+                          .children(site.url),
+                        status === 'done' &&
+                          Icon(h, {
+                            icon: ArrowUpRight,
+                            size: 12,
+                            className: classes(webSearch.headerIcon),
+                          }),
+                      ),
                   ),
                 ),
-              )
-          : null,
+              ),
+            ),
       );
   },
 });

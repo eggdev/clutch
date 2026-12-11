@@ -15,7 +15,7 @@ export type SwitchOptions<M> = {
   readonly name?: string;
   readonly value?: string;
   readonly className?: string;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 export type CheckboxOptions<M> = Omit<SwitchOptions<M>, 'checked' | 'defaultChecked'> & {
@@ -59,7 +59,7 @@ export type CheckboxGroupOptions<M, R = never> = GroupCaption & {
   readonly orientation?: 'vertical' | 'horizontal';
   readonly name?: string;
   readonly className?: string;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 type ChoiceRootOptions = {
@@ -72,14 +72,14 @@ export type ChoiceItemOptions = ChoiceRootOptions & {
   /** Under the label of an item in a `card` radio group. */
   readonly description?: string;
   readonly disabled?: boolean;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 type ChoiceGroupOptions<Value, Root, Item, Content> = {
   readonly key: string;
   readonly className?: string;
   readonly disabled?: boolean;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
   readonly view: (group: {
     readonly value: Value;
     readonly root: (options?: ChoiceRootOptions) => Root;
@@ -140,7 +140,7 @@ export type SliderOptions<M> = {
   readonly thumbs?: number;
   readonly name?: string;
   readonly form?: string;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 export type SliderDetentsOptions<M> = {

@@ -104,9 +104,8 @@ export function summaryAside(
               .attr('type', 'submit')
               .children('Apply'),
           ),
-          model.couponError === null
-            ? null
-            : h.p.class(css(web.couponError)).attr('role', 'alert').children(model.couponError),
+          model.couponError !== null &&
+            h.p.class(css(web.couponError)).attr('role', 'alert').children(model.couponError),
         );
     }
     return Button(h, { variant: 'ghost', className: css(web.couponAddBtn) })
@@ -127,9 +126,8 @@ export function summaryAside(
         .class(css(web.sumList))
         .children(
           sumRow(h, 'Subtotal', usd(order.subtotal)),
-          order.discount > 0
-            ? sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`, true)
-            : null,
+          order.discount > 0 &&
+            sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`, true),
           sumRow(h, 'Sales tax, 8%', usd(order.tax)),
         ),
       Separator(h),
@@ -170,9 +168,7 @@ export function receiptCard(
           .class(css(web.sumListCompact))
           .children(
             sumRow(h, 'Subtotal', usd(order.subtotal)),
-            order.discount > 0
-              ? sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`)
-              : null,
+            order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`),
             sumRow(h, 'Sales tax, 8%', usd(order.tax)),
             sumRow(h, 'Paid with', method),
             h.div

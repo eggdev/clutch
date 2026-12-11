@@ -16,6 +16,7 @@ import { SectionHeader } from '@repo/design-system/ui/web/section-header';
 import { Separator } from '@repo/design-system/ui/web/separator';
 import { Skeleton } from '@repo/design-system/ui/web/skeleton';
 import { H1, Lead } from '@repo/design-system/ui/web/typography';
+import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
@@ -109,7 +110,7 @@ export const notesPage = <M>(h: Html.H<M>, space: string | undefined) =>
     key: notesSpaceId(space),
     props: { spaceId: notesSpaceId(space) },
     fallback: (result) =>
-      result._tag === 'Failure'
+      AsyncResult.isFailure(result)
         ? Screen(h).children(
             Alert(h, {
               variant: 'destructive',

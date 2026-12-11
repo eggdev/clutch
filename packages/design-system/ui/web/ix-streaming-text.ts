@@ -93,27 +93,26 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
           .attrs({ role: 'status', 'aria-live': 'polite' })
           .class(stylex.props(ixTextWeb.srOnly).className)
           .children(done ? props.text : ''),
-        props.showSkip
-          ? h.div
-              .key('actions')
-              .class(stylex.props(ixStreamingText.footer).className)
-              .children(
-                h.button
-                  .attrs({
-                    type: 'button',
-                    'aria-label': done ? `Replay ${props.label}` : 'Skip to the end',
-                  })
-                  .class(
-                    stylex.props(
-                      ixStreamingText.action,
-                      ixTextWeb.interactive,
-                      ixTextWeb.streamAction,
-                    ).className,
-                  )
-                  .on('click', done ? ixStreamingMessage.Replay() : ixStreamingMessage.Skip())
-                  .children(done ? 'Replay' : 'Skip'),
-              )
-          : null,
+        props.showSkip &&
+          h.div
+            .key('actions')
+            .class(stylex.props(ixStreamingText.footer).className)
+            .children(
+              h.button
+                .attrs({
+                  type: 'button',
+                  'aria-label': done ? `Replay ${props.label}` : 'Skip to the end',
+                })
+                .class(
+                  stylex.props(
+                    ixStreamingText.action,
+                    ixTextWeb.interactive,
+                    ixTextWeb.streamAction,
+                  ).className,
+                )
+                .on('click', done ? ixStreamingMessage.Replay() : ixStreamingMessage.Skip())
+                .children(done ? 'Replay' : 'Skip'),
+            ),
       );
   },
 });

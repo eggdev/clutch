@@ -53,10 +53,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
         .attr('type', 'button')
         .attr('aria-pressed', model.period === value ? 'true' : 'false')
         .on('click', Message.PickedPeriod({ period: value }))
-        .children(
-          label,
-          badge === undefined ? null : h.span.class(css(web.saveTag)).children(badge),
-        );
+        .children(label, badge !== undefined && h.span.class(css(web.saveTag)).children(badge));
 
     const planGroupCls = css(web.planGrid);
     return h.div.class(css(web.root), h.props.className).children(
@@ -215,12 +212,11 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
               .attr('aria-invalid', model.emailError ? 'true' : undefined)
               .value(model.email)
               .on('input', ({ value }) => Message.EditedEmail({ value })),
-            model.emailError
-              ? h.p
-                  .class(css(web.emailError))
-                  .attr('role', 'alert')
-                  .children('Enter a valid email address.')
-              : null,
+            model.emailError &&
+              h.p
+                .class(css(web.emailError))
+                .attr('role', 'alert')
+                .children('Enter a valid email address.'),
           ),
           Button(h, { size: 'lg', className: css(web.payBtn) })
             .attr('type', 'button')

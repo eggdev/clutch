@@ -115,9 +115,7 @@ export function IxPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>)
                     h.span
                       .attr('aria-hidden', 'true')
                       .class(stylex.props(ixPollResults.winnerIcon).className)
-                      .children(
-                        poll.revealed && row.winner ? Icon(h, { icon: Check, size: 12 }) : null,
-                      ),
+                      .children(poll.revealed && row.winner && Icon(h, { icon: Check, size: 12 })),
                     h.span
                       .attr('aria-hidden', 'true')
                       .class(

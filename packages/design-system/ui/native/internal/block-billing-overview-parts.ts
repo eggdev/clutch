@@ -66,7 +66,7 @@ export const CardArt = <M>(
     );
 };
 
-const LIMIT_TEXT: Readonly<Record<Exclude<UsageState, 'ok'>, string>> = {
+const LIMIT_TEXT: Readonly<globalThis.Record<Exclude<UsageState, 'ok'>, string>> = {
   near: 'Near the limit',
   over: 'Over the limit',
 };
@@ -110,16 +110,15 @@ export const MeterRow = <M>(
             backgroundColor: nativeColor(METER_FILL[meter.id]),
           }),
         ),
-      meter.state === 'ok'
-        ? null
-        : h.view
-            .style({ ...l.limit.view, backgroundColor: nativeColor(LIMIT_PILL.bg) })
-            .children(
-              Icon(h, { icon: TriangleAlert, size: 12, color: nativeColor(LIMIT_PILL.ink) }),
-              h.text
-                .style({ ...l.limit.text, color: nativeColor(LIMIT_PILL.ink) })
-                .children(LIMIT_TEXT[meter.state]),
-            ),
+      meter.state !== 'ok' &&
+        h.view
+          .style({ ...l.limit.view, backgroundColor: nativeColor(LIMIT_PILL.bg) })
+          .children(
+            Icon(h, { icon: TriangleAlert, size: 12, color: nativeColor(LIMIT_PILL.ink) }),
+            h.text
+              .style({ ...l.limit.text, color: nativeColor(LIMIT_PILL.ink) })
+              .children(LIMIT_TEXT[meter.state]),
+          ),
     );
 };
 

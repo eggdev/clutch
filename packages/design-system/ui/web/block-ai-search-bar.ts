@@ -24,6 +24,7 @@ import { Caret, StopGlyph, agentButton, css } from '@repo/design-system/ui/web/i
 import { searchFocusMover } from '@repo/design-system/ui/web/internal/block-ai-search-bar-mount';
 import { blockAiSearchBarWeb as web } from '@repo/design-system/ui/web/internal/block-ai-search-bar.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View as Ui } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Clock, Search, Sparkles, X } from 'lucide';
@@ -49,52 +50,47 @@ const title = (h: H, text: string, query: string) => {
       ];
 };
 
-const rowBody = (h: H, e: Entry, query: string) => {
-  switch (e.type) {
-    case 'record': {
-      const badge = BADGE[e.record.kind];
+const rowBody = (h: H, e: Entry, query: string) =>
+  Match.value(e).pipe(
+    Match.discriminator('type')('record', (entry) => {
+      const badge = BADGE[entry.record.kind];
       return [
         h.span
           .class(css(styles.rowText))
           .children(
             h.span
               .class(css(styles.rowTitle, web.truncate))
-              .children(...title(h, e.record.title, query)),
-            h.span.class(css(styles.rowMeta, web.truncate)).children(e.record.meta),
+              .children(...title(h, entry.record.title, query)),
+            h.span.class(css(styles.rowMeta, web.truncate)).children(entry.record.meta),
           ),
         h.span
           .class(css(styles.badge))
           .style({ backgroundColor: badge.wash, color: badge.ink })
           .children(badge.label),
       ];
-    }
-    case 'ask': {
-      return [
-        Icon(h, {
-          icon: Sparkles,
-          size: 16,
-          color: 'var(--accent)',
-          className: css(styles.rowIcon),
-        }),
-        h.span
-          .class(css(styles.rowText, styles.rowTitle, web.truncate))
-          .children(`Ask Fernhill about “${query.trim()}”`),
-        h.kbd.class(css(styles.kbd)).children('Enter'),
-      ];
-    }
-    default: {
-      return [
-        Icon(h, {
-          icon: e.type === 'recent' ? Clock : Search,
-          size: 16,
-          color: 'var(--fg-muted)',
-          className: css(styles.rowIcon),
-        }),
-        h.span.class(css(styles.rowText, styles.rowTitle, web.truncate)).children(e.query),
-      ];
-    }
-  }
-};
+    }),
+    Match.discriminator('type')('ask', () => [
+      Icon(h, {
+        icon: Sparkles,
+        size: 16,
+        color: 'var(--accent)',
+        className: css(styles.rowIcon),
+      }),
+      h.span
+        .class(css(styles.rowText, styles.rowTitle, web.truncate))
+        .children(`Ask Fernhill about “${query.trim()}”`),
+      h.kbd.class(css(styles.kbd)).children('Enter'),
+    ]),
+    Match.orElse((entry) => [
+      Icon(h, {
+        icon: entry.type === 'recent' ? Clock : Search,
+        size: 16,
+        color: 'var(--fg-muted)',
+        className: css(styles.rowIcon),
+      }),
+      h.span.class(css(styles.rowText, styles.rowTitle, web.truncate)).children(entry.query),
+    ]),
+  );
 
 const row = (h: H, e: Entry, i: number, active: boolean, query: string) =>
   h.div

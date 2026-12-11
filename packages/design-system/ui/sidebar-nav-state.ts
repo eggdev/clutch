@@ -7,7 +7,7 @@ import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
 
 const sections = Schema.declare((input: unknown): input is ReadonlyArray<SidebarNavSection> =>
-  Array.isArray(input),
+  globalThis.Array.isArray(input),
 );
 
 export const sidebarNavMessage = UiSchema.TaggedEnum({

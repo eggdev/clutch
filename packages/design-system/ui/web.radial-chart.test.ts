@@ -30,7 +30,7 @@ const tooltips = (root: Parameters<typeof Locator.elements>[0]) =>
 function run(
   name: RadialChartName,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, unknown>,
 ) {
   return Effect.runPromise(

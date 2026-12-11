@@ -31,7 +31,7 @@ export type ModelInfo = {
 export type ModelSelectorSubmit = {
   readonly prompt: string;
   readonly model: string;
-  readonly settings: Readonly<Record<string, string>>;
+  readonly settings: Readonly<globalThis.Record<string, string>>;
 };
 
 /** The options of `AdvancedModelSelector`. Web and native share this contract. */

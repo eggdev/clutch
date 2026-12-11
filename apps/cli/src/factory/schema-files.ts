@@ -12,8 +12,8 @@ const dialect = 'https://json-schema.org/draft/2020-12/schema';
  * checks its frontmatter. The rules across files, such as a runner that must
  * exist, are in `clutch factory --check` only.
  */
-export function schemaFiles(): Record<string, unknown> {
-  const files: Record<string, unknown> = {};
+export function schemaFiles(): globalThis.Record<string, unknown> {
+  const files: globalThis.Record<string, unknown> = {};
   for (const kind of kinds) {
     const { title, description, ...rest } = Schema.toJsonSchemaDocument(kind.schema, {
       onExcessProperty: 'error',

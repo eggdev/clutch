@@ -39,7 +39,7 @@ async function loadRiskConfig(root: string): Promise<RiskConfig> {
       const list = JSON.parse(await readFile(path.join(root, rule.guardrails), 'utf-8')) as {
         patterns?: unknown;
       };
-      if (!Array.isArray(list.patterns)) {
+      if (!globalThis.Array.isArray(list.patterns)) {
         throw new TypeError(`${rule.guardrails} has no patterns list.`);
       }
       rule.paths = [...(list.patterns as string[]), ...rule.paths];

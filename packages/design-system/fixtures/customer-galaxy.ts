@@ -88,7 +88,7 @@ const SECOND = [
   'Mews',
   'Fields',
 ];
-const SUFFIX: Record<GalaxyIndustry, string> = {
+const SUFFIX: globalThis.Record<GalaxyIndustry, string> = {
   'Family practice': 'Family Practice',
   Vets: 'Vets',
   Dental: 'Dental',
@@ -115,7 +115,7 @@ const spread = <K extends string>(
   rand: () => number,
 ): K[] =>
   shuffled(
-    entries.flatMap(([key, count]) => Array.from({ length: count }, () => key)),
+    entries.flatMap(([key, count]) => globalThis.Array.from({ length: count }, () => key)),
     rand,
   );
 
@@ -145,8 +145,12 @@ const INDUSTRY_COUNTS: ReadonlyArray<readonly [GalaxyIndustry, number]> = [
   ['Therapy', 327],
 ];
 
-const PLAN_REVENUE: Record<GalaxyPlan, number> = { Solo: 68_289, Team: 144_845, Group: 200_740 };
-const PLAN_FLOOR: Record<GalaxyPlan, number> = { Solo: 12, Team: 90, Group: 260 };
+const PLAN_REVENUE: globalThis.Record<GalaxyPlan, number> = {
+  Solo: 68_289,
+  Team: 144_845,
+  Group: 200_740,
+};
+const PLAN_FLOOR: globalThis.Record<GalaxyPlan, number> = { Solo: 12, Team: 90, Group: 260 };
 
 const GALAXY_N = 1800;
 
@@ -157,7 +161,7 @@ const ACCOUNTS: ReadonlyArray<Account> = (() => {
   const regions = spread(REGION_COUNTS, next);
   const industries = spread(INDUSTRY_COUNTS, next);
   const combos = FIRST.flatMap((a) => SECOND.map((b) => `${a} ${b}`));
-  const pools: Record<GalaxyIndustry, string[]> = {
+  const pools: globalThis.Record<GalaxyIndustry, string[]> = {
     'Family practice': shuffled(combos, next),
     Vets: shuffled(combos, next),
     Dental: shuffled(combos, next),
@@ -165,15 +169,15 @@ const ACCOUNTS: ReadonlyArray<Account> = (() => {
     Therapy: shuffled(combos, next),
   };
 
-  const weights = Array.from({ length: GALAXY_N }, () =>
+  const weights = globalThis.Array.from({ length: GALAXY_N }, () =>
     Math.exp((next() + next() + next() - 1.5) * 1.1),
   );
-  const byPlan: Record<GalaxyPlan, number[]> = { Solo: [], Team: [], Group: [] };
+  const byPlan: globalThis.Record<GalaxyPlan, number[]> = { Solo: [], Team: [], Group: [] };
   for (const [i, p] of plans.entries()) {
     byPlan[p].push(i);
   }
 
-  const revenue = Array.from({ length: GALAXY_N }, () => 0);
+  const revenue = globalThis.Array.from({ length: GALAXY_N }, () => 0);
   for (const plan of GALAXY_PLANS) {
     const ids = byPlan[plan];
     const total = PLAN_REVENUE[plan];
@@ -192,7 +196,7 @@ const ACCOUNTS: ReadonlyArray<Account> = (() => {
     }
   }
 
-  return Array.from({ length: GALAXY_N }, (_, i) => {
+  return globalThis.Array.from({ length: GALAXY_N }, (_, i) => {
     const industry = industries[i] ?? 'Family practice';
     const name = pools[industry].pop() ?? 'Clinic';
     return {
@@ -207,7 +211,7 @@ const ACCOUNTS: ReadonlyArray<Account> = (() => {
   });
 })();
 
-const STATUS: Record<GalaxyHealth, AccountStatus> = {
+const STATUS: globalThis.Record<GalaxyHealth, AccountStatus> = {
   Healthy: 'healthy',
   Steady: 'steady',
   'At risk': 'risk',

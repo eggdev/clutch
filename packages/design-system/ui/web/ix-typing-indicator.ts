@@ -153,13 +153,13 @@ const IxTypingIndicatorControl = Html.component(ixTypingIndicatorSpec).make({
                 }),
             ),
           ),
-        props.showLabel && visibleLabel !== ''
-          ? h.span
-              .key('label')
-              .attr('aria-hidden', 'true')
-              .class(stylex.props(ixTypingIndicator.label, ixTextWeb.typingLabel).className)
-              .children(visibleLabel)
-          : null,
+        props.showLabel &&
+          visibleLabel !== '' &&
+          h.span
+            .key('label')
+            .attr('aria-hidden', 'true')
+            .class(stylex.props(ixTypingIndicator.label, ixTextWeb.typingLabel).className)
+            .children(visibleLabel),
         h.span
           .key('status')
           .attrs({ role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' })

@@ -165,6 +165,13 @@ export default defineConfig({
     'repo-effect/pure-component-callbacks': 'error',
     'repo-effect/tagged-errors': 'error',
     'repo-effect/no-react-effects': 'error',
+    'repo-effect/no-switch': 'error',
+    'repo-effect/use-null-for-stateless-model': 'error',
+    'repo-effect/keep-effect-import-names': 'error',
+    'repo-effect/evolve-model-fields': 'error',
+    'repo-effect/render-optional-children-with-and': 'error',
+    'repo-effect/prefer-union-variant-guards': 'error',
+    'repo-effect/prefer-effect-array-helpers': 'error',
 
     'repo-classes/no-arbitrary-values': 'error',
     'repo-classes/speed-tokens-only': 'error',

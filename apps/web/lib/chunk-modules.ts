@@ -16,7 +16,7 @@ export function chunkModules(repoRoot: string): Plugin {
     name: 'app-build:chunk-modules',
     applyToEnvironment: (environment) => environment.name === 'client',
     generateBundle(_options, bundle) {
-      const chunks: Record<string, string[]> = {};
+      const chunks: globalThis.Record<string, string[]> = {};
       for (const [file, output] of Object.entries(bundle)) {
         if (output.type === 'chunk') {
           chunks[file] = output.moduleIds

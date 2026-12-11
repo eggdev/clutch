@@ -55,7 +55,7 @@ export const CopyAction = <M>(h: ThemedH<M>, o: CopyActionOptions<M>) => {
       size: 14,
       color: labelled ? theme.fg : theme.fgMuted,
     }),
-    labelled ? h.text.style(s.copyPill.text).children(o.copied ? 'Copied' : 'Copy') : null,
+    labelled && h.text.style(s.copyPill.text).children(o.copied ? 'Copied' : 'Copy'),
   );
 };
 
@@ -165,7 +165,7 @@ export const SourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
           h.text.style(s.sourceCount.text).children(`${o.sources.length} sources`),
           Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
         ),
-      o.open ? cards : null,
+      o.open && cards,
     );
 };
 
@@ -208,9 +208,9 @@ export const Thought = <M>(h: ThemedH<M>, o: ThoughtOptions<M>) => {
                 .children(o.label),
               Icon(h, { icon: ChevronDown, size: 12, color: o.open ? theme.fg : theme.fgMuted }),
             ),
-      o.open && o.pending !== true
-        ? h.text.style({ ...s.thoughtText.view, ...s.thoughtText.text }).children(o.text)
-        : null,
+      o.open &&
+        o.pending !== true &&
+        h.text.style({ ...s.thoughtText.view, ...s.thoughtText.text }).children(o.text),
     );
 };
 

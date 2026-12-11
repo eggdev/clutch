@@ -1,4 +1,4 @@
-import { Schema } from 'effect';
+import { Array, Match, Schema } from 'effect';
 
 /** A kind with no parts. `array` is a list and `object` a plain object, of any contents. */
 type Scalar = 'string' | 'number' | 'integer' | 'boolean' | 'array' | 'object';
@@ -35,7 +35,7 @@ export type RecordField =
   | TextField
   | EnumField
   | { readonly kind: 'list'; readonly of: RecordField }
-  | { readonly kind: 'shape'; readonly fields: Readonly<Record<string, RecordField>> }
+  | { readonly kind: 'shape'; readonly fields: Readonly<globalThis.Record<string, RecordField>> }
   | { readonly kind: 'optional'; readonly of: RecordField };
 
 /**
@@ -46,7 +46,7 @@ export type RecordField =
 export type InputField = RecordField | 'new-id' | 'now';
 
 /** The fields of a record or of a command input, by name. */
-export type Fields = Readonly<Record<string, InputField>>;
+export type Fields = Readonly<globalThis.Record<string, InputField>>;
 
 type StampKind = 'new-id' | 'now';
 type CanBeMissing = OptionalScalar | OptionalField;
@@ -67,7 +67,7 @@ type ValueOf<Kind> = [RecordField] extends [Kind]
         : Kind extends 'array'
           ? ReadonlyArray<unknown>
           : Kind extends 'object'
-            ? Readonly<Record<string, unknown>>
+            ? Readonly<globalThis.Record<string, unknown>>
             : Kind extends `${infer Base extends Scalar}?`
               ? ValueOf<Base> | null
               : Kind extends EnumField<infer Value>
@@ -119,7 +119,7 @@ export function list<const Of extends RecordField>(of: Of): ListField<Of> {
 }
 
 /** A plain object with the fields given, each with its own kind. */
-export function shape<const F extends Readonly<Record<string, RecordField>>>(
+export function shape<const F extends Readonly<globalThis.Record<string, RecordField>>>(
   fields: F,
 ): ShapeField<F> {
   return { kind: 'shape', fields };
@@ -131,9 +131,9 @@ export function optional<const Of extends RecordField>(of: Of): OptionalField<Of
 }
 
 const isObject = (value: unknown): value is object =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
-const scalars: Readonly<Record<string, Schema.Top>> = {
+const scalars: Readonly<globalThis.Record<string, Schema.Top>> = {
   string: Schema.String,
   number: Schema.Number.check(Schema.isFinite()),
   integer: Schema.Number.check(
@@ -142,7 +142,7 @@ const scalars: Readonly<Record<string, Schema.Top>> = {
   ),
   boolean: Schema.Boolean,
   array: Schema.Unknown.check(
-    Schema.makeFilter(Array.isArray, { toJsonSchema: () => ({ type: 'array' }) }),
+    Schema.makeFilter(globalThis.Array.isArray, { toJsonSchema: () => ({ type: 'array' }) }),
   ),
   object: Schema.Unknown.check(Schema.makeFilter(isObject)),
   json: Schema.Unknown,
@@ -172,67 +172,62 @@ export function fieldSchema(kind: InputField, forTool = false): Schema.Top {
     }
     return schema;
   };
+  const scalarFromName = (name: string) =>
+    name.endsWith('?') ? nullable(scalarSchema(name.slice(0, -1))) : scalarSchema(name);
   const cached = cache.get(kind);
   if (cached) {
     return cached;
   }
-  let schema: Schema.Top;
-  if (typeof kind === 'string') {
-    schema = kind.endsWith('?') ? nullable(scalarSchema(kind.slice(0, -1))) : scalarSchema(kind);
-  } else {
-    switch (kind.kind) {
-      case 'string': {
-        schema = Schema.String.check(
-          Schema.makeFilter(
-            (value) => value.length <= kind.max && value.length >= (kind.min ?? 0),
-            {
-              toJsonSchema: () => ({
-                maxLength: kind.max,
-                ...(kind.min === undefined ? {} : { minLength: kind.min }),
-              }),
-            },
-          ),
-        );
-        break;
-      }
-      case 'enum': {
-        schema = Schema.Literals(kind.values);
-        break;
-      }
-      case 'list': {
-        const check = Schema.is(fieldSchema(kind.of));
-        schema = forTool
-          ? Schema.Array(fieldSchema(kind.of, true))
-          : Schema.Unknown.check(
-              Schema.makeFilter((values) => Array.isArray(values) && values.every(check)),
-            );
-        break;
-      }
-      case 'shape': {
-        const empty = forTool ? Schema.Record(Schema.String, Schema.Never) : scalarSchema('object');
-        schema =
-          Object.keys(kind.fields).length === 0
-            ? empty
-            : Schema.Struct(
-                Object.fromEntries(
-                  Object.entries(kind.fields).map(([name, of]) => {
-                    const child = fieldSchema(of, forTool);
-                    const missing: unknown = undefined;
-                    return [
-                      name,
-                      Schema.is(fieldSchema(of))(missing) ? Schema.optionalKey(child) : child,
-                    ];
-                  }),
+  const schema: Schema.Top =
+    typeof kind === 'string'
+      ? scalarFromName(kind)
+      : Match.value(kind).pipe(
+          Match.discriminatorsExhaustive('kind')({
+            string: (field) =>
+              Schema.String.check(
+                Schema.makeFilter(
+                  (value) => value.length <= field.max && value.length >= (field.min ?? 0),
+                  {
+                    toJsonSchema: () => ({
+                      maxLength: field.max,
+                      ...(field.min === undefined ? {} : { minLength: field.min }),
+                    }),
+                  },
                 ),
-              ).check(Schema.makeFilter(isObject));
-        break;
-      }
-      case 'optional': {
-        schema = nullable(fieldSchema(kind.of, forTool));
-        break;
-      }
-    }
-  }
+              ),
+            enum: (field) => Schema.Literals(field.values),
+            list: (field) => {
+              const check = Schema.is(fieldSchema(field.of));
+              return forTool
+                ? Schema.Array(fieldSchema(field.of, true))
+                : Schema.Unknown.check(
+                    Schema.makeFilter(
+                      (values) => globalThis.Array.isArray(values) && values.every(check),
+                    ),
+                  );
+            },
+            shape: (field) => {
+              const empty = forTool
+                ? Schema.Record(Schema.String, Schema.Never)
+                : scalarSchema('object');
+              return Array.isReadonlyArrayEmpty(Object.keys(field.fields))
+                ? empty
+                : Schema.Struct(
+                    Object.fromEntries(
+                      Object.entries(field.fields).map(([name, of]) => {
+                        const child = fieldSchema(of, forTool);
+                        const missing: unknown = undefined;
+                        return [
+                          name,
+                          Schema.is(fieldSchema(of))(missing) ? Schema.optionalKey(child) : child,
+                        ];
+                      }),
+                    ),
+                  ).check(Schema.makeFilter(isObject));
+            },
+            optional: (field) => nullable(fieldSchema(field.of, forTool)),
+          }),
+        );
   cache.set(kind, schema);
   return schema;
 }
@@ -288,10 +283,10 @@ export type Stamps = { readonly newId: () => string; readonly now: () => string 
  */
 export function stamped(
   fields: Fields,
-  input: Readonly<Record<string, unknown>>,
+  input: Readonly<globalThis.Record<string, unknown>>,
   stamps: Stamps,
-): Readonly<Record<string, unknown>> {
-  const filled: Record<string, unknown> = { ...input };
+): Readonly<globalThis.Record<string, unknown>> {
+  const filled: globalThis.Record<string, unknown> = { ...input };
   for (const [name, kind] of Object.entries(fields)) {
     if (filled[name] === undefined && kind === 'new-id') {
       filled[name] = stamps.newId();

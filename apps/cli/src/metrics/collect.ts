@@ -66,7 +66,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
     for (let page = 1; page <= 100; page += 1) {
       const sep = route.includes('?') ? '&' : '?';
       const body = await get<unknown>(`${route}${sep}per_page=100&page=${page}`);
-      const found = (key ? (body as Record<string, T[]>)[key] : body) as T[];
+      const found = (key ? (body as globalThis.Record<string, T[]>)[key] : body) as T[];
       items.push(...found);
       if (found.length < 100) {
         break;
@@ -309,7 +309,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         created_at: string;
         issue_url: string;
         user?: Account;
-        reactions?: Record<string, number>;
+        reactions?: globalThis.Record<string, number>;
       }>(`repos/${repo}/issues/comments?since=${encodeURIComponent(since)}`);
       const verdicts = comments.filter(
         (comment) => comment.body?.startsWith(dryRunMarker) && comment.created_at >= since,

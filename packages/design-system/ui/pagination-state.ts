@@ -8,7 +8,7 @@ import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
 
 const span = (from: number, to: number) =>
-  Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
+  globalThis.Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
 
 /** `page` kept inside 1 to `count`. */
 export function clampPage(page: number, count: number) {

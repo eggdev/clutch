@@ -31,29 +31,27 @@ export function CheckboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroup
             ).className,
           )
           .children(
-            selected
-              ? h.span.attr('aria-hidden', 'true').class(stylex.props(checks.fill).className)
-              : null,
+            selected &&
+              h.span.attr('aria-hidden', 'true').class(stylex.props(checks.fill).className),
             h.span
               .attr('aria-hidden', 'true')
               .class(
                 stylex.props(checks.lifted, checks.square, selected && checks.squareOn).className,
               )
               .children(
-                selected
-                  ? h.svg
-                      .attrs({
-                        width: '10',
-                        height: '10',
-                        viewBox: '0 0 12 12',
-                        fill: 'none',
-                        stroke: 'currentColor',
-                        'stroke-width': '2',
-                        'stroke-linecap': 'round',
-                        'stroke-linejoin': 'round',
-                      })
-                      .children(h.path.attr('d', 'M2.5 6.5 L5 9 L9.5 3.5'))
-                  : null,
+                selected &&
+                  h.svg
+                    .attrs({
+                      width: '10',
+                      height: '10',
+                      viewBox: '0 0 12 12',
+                      fill: 'none',
+                      stroke: 'currentColor',
+                      'stroke-width': '2',
+                      'stroke-linecap': 'round',
+                      'stroke-linejoin': 'round',
+                    })
+                    .children(h.path.attr('d', 'M2.5 6.5 L5 9 L9.5 3.5')),
               ),
             h.input
               .attrs({
@@ -73,15 +71,14 @@ export function CheckboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroup
                 .id(`${inputId}-label`)
                 .class(stylex.props(checks.label, option.disabled && checks.disabledText).className)
                 .children(checkboxContent(option.label)),
-              description.length
-                ? h.span
-                    .id(`${inputId}-description`)
-                    .class(
-                      stylex.props(checks.description, option.disabled && checks.disabledText)
-                        .className,
-                    )
-                    .children(description)
-                : null,
+              Boolean(description.length) &&
+                h.span
+                  .id(`${inputId}-description`)
+                  .class(
+                    stylex.props(checks.description, option.disabled && checks.disabledText)
+                      .className,
+                  )
+                  .children(description),
             ),
           );
       }),

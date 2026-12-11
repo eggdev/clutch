@@ -120,18 +120,14 @@ function stepState(stepIndex: number, currentIndex: number) {
   return 'upcoming';
 }
 
+const labelToneByState: globalThis.Record<(typeof stepStates)[number], string> = {
+  completed: labelTones[0],
+  current: labelTones[1],
+  upcoming: labelTones[2],
+};
+
 function labelTone(state: (typeof stepStates)[number]) {
-  switch (state) {
-    case 'completed': {
-      return labelTones[0];
-    }
-    case 'current': {
-      return labelTones[1];
-    }
-    case 'upcoming': {
-      return labelTones[2];
-    }
-  }
+  return labelToneByState[state];
 }
 
 function labelVisible(mode: (typeof labelModes)[number], current: boolean) {

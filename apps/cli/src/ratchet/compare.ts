@@ -2,7 +2,7 @@ import { backwardMoves, refuseBackward } from '@/doctor/one-way';
 import type { Ratchet } from '@/ratchet/config';
 
 /** The violations of a rule in one tree, by path. A path with none is left out. */
-export type Counts = Record<string, number>;
+export type Counts = globalThis.Record<string, number>;
 
 /** How many times `pattern` matches `text`. */
 export function countText(text: string, pattern: string) {

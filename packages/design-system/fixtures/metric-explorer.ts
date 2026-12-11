@@ -17,7 +17,7 @@ export const metricRanges: ReadonlyArray<BlockRangeOption> = [
 function walk(seed: number, from: number, to: number, wobble: number): ReadonlyArray<number> {
   const rand = rng(seed);
   let carry = 0;
-  const raw = Array.from({ length: METRIC_WEEKS }, (_, i) => {
+  const raw = globalThis.Array.from({ length: METRIC_WEEKS }, (_, i) => {
     carry = carry * 0.45 + (rand() - 0.5) * 2 * wobble;
     return from + ((to - from) * i) / (METRIC_WEEKS - 1) + carry * (to - from);
   });

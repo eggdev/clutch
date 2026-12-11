@@ -71,36 +71,35 @@ export function IxPopover<M, R = never>(
               ? h.text.style(styles.trigger.text).children(options.trigger)
               : options.trigger,
           ),
-        parts.open
-          ? parts
-              .portal(
-                Modal(h, {
-                  onRequestClose: () => {
-                    /* The owned portal part binds the hardware back handler. */
-                  },
-                  transparent: true,
-                  animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                  statusBarTranslucent: true,
-                }),
-              )
-              .children(
-                h.view.style({ flex: 1 }).children(
-                  parts.backdrop(h.view.style(styles.backdrop.view)),
-                  h.view
-                    .prop('pointerEvents', 'box-none')
-                    .style(styles.modal.view)
-                    .children(
-                      h.view
-                        .prop('accessibilityViewIsModal', true)
-                        .prop('accessibilityLabel', options.label)
-                        .style(styles.panel.view)
-                        .children(
-                          h.view.style(styles.content.view).children(options.children ?? null),
-                        ),
-                    ),
-                ),
-              )
-          : null,
+        parts.open &&
+          parts
+            .portal(
+              Modal(h, {
+                onRequestClose: () => {
+                  /* The owned portal part binds the hardware back handler. */
+                },
+                transparent: true,
+                animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
+                statusBarTranslucent: true,
+              }),
+            )
+            .children(
+              h.view.style({ flex: 1 }).children(
+                parts.backdrop(h.view.style(styles.backdrop.view)),
+                h.view
+                  .prop('pointerEvents', 'box-none')
+                  .style(styles.modal.view)
+                  .children(
+                    h.view
+                      .prop('accessibilityViewIsModal', true)
+                      .prop('accessibilityLabel', options.label)
+                      .style(styles.panel.view)
+                      .children(
+                        h.view.style(styles.content.view).children(options.children ?? null),
+                      ),
+                  ),
+              ),
+            ),
       ),
   });
 }

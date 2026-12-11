@@ -63,7 +63,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
             Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
             h.text.style(smallMuted).children(label),
           ),
-        ...Array.from({ length: count }, (_, i) =>
+        ...globalThis.Array.from({ length: count }, (_, i) =>
           h.view
             .key(`swatch-${label}-${i}`)
             .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
@@ -82,14 +82,14 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
 
     const strip = (s: HorizonSeries) => {
       const paths = [
-        ...Array.from({ length: count }, (_, i) =>
+        ...globalThis.Array.from({ length: count }, (_, i) =>
           chartPath
             .key(`up-${i}`)
             .prop('d', bandPath(s.gap, 1, i, count))
             .prop('fill', sideColor.above)
             .prop('fillOpacity', bandOpacity(i, count)),
         ),
-        ...Array.from({ length: count }, (_, i) =>
+        ...globalThis.Array.from({ length: count }, (_, i) =>
           chartPath
             .key(`down-${i}`)
             .prop('d', bandPath(s.gap, -1, i, count))
@@ -227,30 +227,29 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
             )
             .children(
               h.view.style({ gap: 4 }).children(...rows.map(strip)),
-              cursor === null
-                ? undefined
-                : h.view
-                    .style({
+              cursor !== null &&
+                h.view
+                  .style({
+                    position: 'absolute',
+                    top: 0,
+                    bottom: 0,
+                    left: `${crosshairX}%`,
+                    width: 2,
+                    backgroundColor: theme.fg,
+                  })
+                  .children(
+                    h.view.style({
                       position: 'absolute',
-                      top: 0,
-                      bottom: 0,
-                      left: `${crosshairX}%`,
-                      width: 2,
-                      backgroundColor: theme.fg,
-                    })
-                    .children(
-                      h.view.style({
-                        position: 'absolute',
-                        top: cursor.row * ROW_PITCH + ROW_H / 2 - 5,
-                        left: -4,
-                        width: 10,
-                        height: 10,
-                        borderRadius: 5,
-                        borderWidth: 2,
-                        borderColor: '#60a5fa',
-                        backgroundColor: theme.bg,
-                      }),
-                    ),
+                      top: cursor.row * ROW_PITCH + ROW_H / 2 - 5,
+                      left: -4,
+                      width: 10,
+                      height: 10,
+                      borderRadius: 5,
+                      borderWidth: 2,
+                      borderColor: '#60a5fa',
+                      backgroundColor: theme.bg,
+                    }),
+                  ),
             ),
           h.view.style({ width: 58, gap: 4 }).children(
             ...rows.map((s) => {
@@ -271,27 +270,26 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
             }),
           ),
         ),
-        cursorSeries === null
-          ? undefined
-          : h.view
-              .style({
-                borderRadius: 8,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: theme.line,
-                backgroundColor: theme.surfaceRaised,
-                padding: 10,
-                gap: 4,
-              })
-              .children(
-                h.text.style(smallMuted).children(v.longDay(date)),
-                h.text
-                  .style({ ...rowText, fontWeight: '600' })
-                  .children(
-                    `${cursorSeries.name}: ${v.int(cursorSeries.values[day] ?? 0)} ${props.unit} (${v.signed(cursorSeries.gap[day] ?? 0)})`,
-                  ),
-                h.text.style(smallMuted).children(v.aboveText),
-              ),
+        cursorSeries !== null &&
+          h.view
+            .style({
+              borderRadius: 8,
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.line,
+              backgroundColor: theme.surfaceRaised,
+              padding: 10,
+              gap: 4,
+            })
+            .children(
+              h.text.style(smallMuted).children(v.longDay(date)),
+              h.text
+                .style({ ...rowText, fontWeight: '600' })
+                .children(
+                  `${cursorSeries.name}: ${v.int(cursorSeries.values[day] ?? 0)} ${props.unit} (${v.signed(cursorSeries.gap[day] ?? 0)})`,
+                ),
+              h.text.style(smallMuted).children(v.aboveText),
+            ),
       ),
     );
   },

@@ -23,7 +23,7 @@ const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads 
   view: (h, model) => {
     const view = contextCardsView(model, h.props);
     const s = contextCards(h.reads.theme);
-    const badgeTone: Record<BadgeTone, object> = {
+    const badgeTone: globalThis.Record<BadgeTone, object> = {
       error: s.badgeError.view,
       success: s.badgeSuccess.view,
       accent: s.badgeAccent.view,
@@ -107,22 +107,21 @@ export function ContextCard<M>(h: ThemedH<M>, options: ContextCardOptions) {
         h.view
           .style(s.titleGroup.view)
           .children(h.text.style(s.title.text).prop('numberOfLines', 1).children(title)),
-        chars === undefined ? null : h.text.style(s.chars.text).children(charsLabel(chars)),
+        chars !== undefined && h.text.style(s.chars.text).children(charsLabel(chars)),
       ),
-    body === undefined || body === '' ? null : h.text.style(s.body.text).children(body),
-    source === undefined
-      ? null
-      : h.view.style(s.chipRow.view).children(
-          h.view
-            .prop('accessible', true)
-            .prop('accessibilityLabel', `Source: ${source.name}, ${source.kind}`)
-            .style(s.chip.view)
-            .children(
-              h.view
-                .style({ ...s.badge.view, ...s.badgeAccent.view })
-                .children(h.text.style(s.badgeText.text).children(source.kind)),
-              h.text.style(s.chipLabel.text).children(source.name),
-            ),
-        ),
+    !(body === undefined || body === '') && h.text.style(s.body.text).children(body),
+    source !== undefined &&
+      h.view.style(s.chipRow.view).children(
+        h.view
+          .prop('accessible', true)
+          .prop('accessibilityLabel', `Source: ${source.name}, ${source.kind}`)
+          .style(s.chip.view)
+          .children(
+            h.view
+              .style({ ...s.badge.view, ...s.badgeAccent.view })
+              .children(h.text.style(s.badgeText.text).children(source.kind)),
+            h.text.style(s.chipLabel.text).children(source.name),
+          ),
+      ),
   );
 }

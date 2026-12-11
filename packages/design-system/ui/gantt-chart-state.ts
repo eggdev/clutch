@@ -109,42 +109,31 @@ export const ganttBehavior = {
   }),
   update: ($: Update, m: typeof ganttMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'ScaleChosen': {
-        return rescale($, m.scale);
-      }
-      case 'Zoomed': {
-        const at = ganttScales.indexOf(model.scale) + m.direction;
+    return ganttMessage.match(m, {
+      ScaleChosen: ({ scale }) => rescale($, scale),
+      Zoomed: ({ direction }) => {
+        const at = ganttScales.indexOf(model.scale) + direction;
         return rescale(
           $,
           ganttScales[Math.min(ganttScales.length - 1, Math.max(0, at))] ?? model.scale,
         );
-      }
-      case 'Stepped': {
-        return $.evolve({ anchor: steppers[model.scale](model.anchor, m.direction) });
-      }
-      case 'WentToday': {
-        return $.evolve({ anchor: dayStart($.props.today) });
-      }
-      case 'Toggled': {
-        return $.evolve({
-          collapsed: model.collapsed.includes(m.id)
-            ? model.collapsed.filter((id) => id !== m.id)
-            : [...model.collapsed, m.id],
-        });
-      }
-      case 'Retried': {
-        return $.emit(events.RetryPressed());
-      }
-      case 'EmptyActionPressed': {
-        return $.emit(events.EmptyActionPressed());
-      }
-      case 'Selected': {
-        return m.id === model.selected
+      },
+      Stepped: ({ direction }) =>
+        $.evolve({ anchor: steppers[model.scale](model.anchor, direction) }),
+      WentToday: () => $.evolve({ anchor: dayStart($.props.today) }),
+      Toggled: ({ id }) =>
+        $.evolve({
+          collapsed: model.collapsed.includes(id)
+            ? model.collapsed.filter((item) => item !== id)
+            : [...model.collapsed, id],
+        }),
+      Retried: () => $.emit(events.RetryPressed()),
+      EmptyActionPressed: () => $.emit(events.EmptyActionPressed()),
+      Selected: ({ id }) =>
+        id === model.selected
           ? $.evolve({ selected: '' })
-          : $.evolve({ selected: m.id }).emit(events.TaskSelected({ id: m.id }));
-      }
-    }
+          : $.evolve({ selected: id }).emit(events.TaskSelected({ id })),
+    });
   },
 };
 

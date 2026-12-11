@@ -100,16 +100,15 @@ const Control = Native.component({
                       .prop('fill', nativeColor(palette.fill)),
                   ];
                 }),
-                scene.check > 0
-                  ? chartPath
-                      .key('check')
-                      .prop('d', 'M88 46l8 8 16-17')
-                      .prop('stroke', nativeColor(CHECK_STROKE))
-                      .prop('strokeWidth', 3)
-                      .prop('strokeLinecap', 1)
-                      .prop('strokeLinejoin', 1)
-                      .prop('fill', 'none')
-                  : undefined,
+                scene.check > 0 &&
+                  chartPath
+                    .key('check')
+                    .prop('d', 'M88 46l8 8 16-17')
+                    .prop('stroke', nativeColor(CHECK_STROKE))
+                    .prop('strokeWidth', 3)
+                    .prop('strokeLinecap', 1)
+                    .prop('strokeLinejoin', 1)
+                    .prop('fill', 'none'),
               ),
           ),
         h.view.style({ padding: 20, gap: 20 }).children(

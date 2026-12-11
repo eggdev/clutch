@@ -24,6 +24,7 @@ import {
 } from '@repo/design-system/ui/native/styles/block-webhooks-detail';
 import { Tabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import { LoaderCircle, RotateCw } from 'lucide';
 
 type H = ThemedH<typeof Message.Type>;
@@ -31,20 +32,13 @@ export type PillTone = 'success' | 'warning' | 'danger' | 'neutral';
 
 export const pillLook = (theme: H['reads']['theme'], tone: PillTone) => {
   const s = blockWebhooks(theme);
-  switch (tone) {
-    case 'success': {
-      return s.pillSuccess;
-    }
-    case 'warning': {
-      return s.pillWarning;
-    }
-    case 'danger': {
-      return s.pillDanger;
-    }
-    case 'neutral': {
-      return s.pillNeutral;
-    }
-  }
+  return Match.value(tone).pipe(
+    Match.when('success', () => s.pillSuccess),
+    Match.when('warning', () => s.pillWarning),
+    Match.when('danger', () => s.pillDanger),
+    Match.when('neutral', () => s.pillNeutral),
+    Match.exhaustive,
+  );
 };
 
 const deliveryTone = (state: Delivery['state']): PillTone => {
@@ -99,14 +93,13 @@ function hourlyChart(h: H, e: Endpoint) {
             .key(`bar-${e.id}-${hour}`)
             .style(d.barCol.view)
             .children(
-              bad > 0 ? h.view.style({ ...d.barDot.view, backgroundColor: failedHex }) : null,
-              bad > 0
-                ? h.view.style({
-                    ...d.barSegment.view,
-                    height: Math.max(4, Math.round((bad / peak) * 120)),
-                    backgroundColor: failedHex,
-                  })
-                : null,
+              bad > 0 && h.view.style({ ...d.barDot.view, backgroundColor: failedHex }),
+              bad > 0 &&
+                h.view.style({
+                  ...d.barSegment.view,
+                  height: Math.max(4, Math.round((bad / peak) * 120)),
+                  backgroundColor: failedHex,
+                }),
               h.view.style({
                 ...d.barSegment.view,
                 height: Math.round((n / peak) * 120),
@@ -164,41 +157,40 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
               t.trigger('headers').children('Headers'),
             ),
           h.view.style(own.tabActions.view).children(
-            d !== undefined && d.state !== 'ok'
-              ? (retrying
-                  ? h.view
-                  : Pressable(h, {
-                      onPress: Message.Retried({ id: d.id }),
-                      props: { pressedStyle: { opacity: 0.85 } },
-                    })
+            d !== undefined &&
+              d.state !== 'ok' &&
+              (retrying
+                ? h.view
+                : Pressable(h, {
+                    onPress: Message.Retried({ id: d.id }),
+                    props: { pressedStyle: { opacity: 0.85 } },
+                  })
+              )
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop(
+                  'accessibilityLabel',
+                  retrying ? `Retrying ${d.event}` : `Retry ${d.event} from ${formatClock(d.at)}`,
                 )
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop(
-                    'accessibilityLabel',
-                    retrying ? `Retrying ${d.event}` : `Retry ${d.event} from ${formatClock(d.at)}`,
-                  )
-                  .prop('accessibilityState', { disabled: retrying, busy: retrying })
-                  .style(retryView)
-                  .children(
-                    Icon(h, {
-                      icon: retrying ? LoaderCircle : RotateCw,
-                      size: 14,
-                      color: theme.fg,
-                    }),
-                    h.text.style(retryText).children(retrying ? 'Retrying' : 'Retry'),
-                  )
-              : null,
-            d === undefined
-              ? null
-              : CopyButton(h, {
-                  key: 'webhooks-copy-body',
-                  value: copyText,
-                  label: model.tab === 'headers' ? 'Copy headers' : 'Copy payload',
-                }),
+                .prop('accessibilityState', { disabled: retrying, busy: retrying })
+                .style(retryView)
+                .children(
+                  Icon(h, {
+                    icon: retrying ? LoaderCircle : RotateCw,
+                    size: 14,
+                    color: theme.fg,
+                  }),
+                  h.text.style(retryText).children(retrying ? 'Retrying' : 'Retry'),
+                ),
+            d !== undefined &&
+              CopyButton(h, {
+                key: 'webhooks-copy-body',
+                value: copyText,
+                label: model.tab === 'headers' ? 'Copy headers' : 'Copy payload',
+              }),
           ),
         ),
-        note === '' ? null : h.text.style(own.attemptNote.text).children(note),
+        note !== '' && h.text.style(own.attemptNote.text).children(note),
         d === undefined
           ? h.view
               .style(own.emptyBox.view)

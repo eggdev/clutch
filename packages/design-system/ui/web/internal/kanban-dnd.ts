@@ -1,6 +1,6 @@
 import { kanbanMessage } from '@repo/design-system/ui/kanban-state';
 import type { KanbanMessage } from '@repo/design-system/ui/kanban-state';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Match, Option, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
 function isReducedMotion(): boolean {
@@ -76,23 +76,15 @@ function clearTransform(el: HTMLElement) {
 }
 
 function keyDirection(key: string): 'up' | 'down' | 'left' | 'right' | undefined {
-  switch (key) {
-    case 'ArrowUp': {
-      return 'up';
-    }
-    case 'ArrowDown': {
-      return 'down';
-    }
-    case 'ArrowLeft': {
-      return 'left';
-    }
-    case 'ArrowRight': {
-      return 'right';
-    }
-    default: {
-      return undefined;
-    }
-  }
+  return Match.value(key).pipe(
+    Match.withReturnType<'up' | 'down' | 'left' | 'right'>(),
+    Match.when('ArrowUp', () => 'up'),
+    Match.when('ArrowDown', () => 'down'),
+    Match.when('ArrowLeft', () => 'left'),
+    Match.when('ArrowRight', () => 'right'),
+    Match.option,
+    Option.getOrUndefined,
+  );
 }
 
 const cardsOf = (column: Element) => [

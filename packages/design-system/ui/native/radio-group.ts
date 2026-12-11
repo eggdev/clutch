@@ -62,14 +62,13 @@ export function RadioGroup<M, R = never>(
                   h.text
                     .style({ ...styles.cardTitle.text, ...(disabled && styles.disabled.text) })
                     .children(opt.label ?? ''),
-                  opt.description === undefined
-                    ? null
-                    : h.text
-                        .style({
-                          ...styles.cardDescription.text,
-                          ...(disabled && styles.disabledText.text),
-                        })
-                        .children(opt.description),
+                  opt.description !== undefined &&
+                    h.text
+                      .style({
+                        ...styles.cardDescription.text,
+                        ...(disabled && styles.disabledText.text),
+                      })
+                      .children(opt.description),
                 ),
               );
           }

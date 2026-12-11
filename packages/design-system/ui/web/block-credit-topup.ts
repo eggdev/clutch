@@ -53,9 +53,8 @@ const Control = Html.component(blockCreditTopupSpec).make({
             .on('click', Message.PickedPack({ pack: pack.id }))
             .children(
               h.span.class(css(web.packCredits)).children(`${int(pack.credits)} credits`),
-              pack.bonus > 0
-                ? Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` })
-                : null,
+              pack.bonus > 0 &&
+                Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` }),
               h.span.class(css(web.packPrice)).children(usd(pack.price).replace('.00', '')),
             );
         }),
@@ -231,16 +230,14 @@ const Control = Html.component(blockCreditTopupSpec).make({
             onPress: Message.Bought(),
             label: `Buy ${int(currentQuote.credits + currentQuote.bonus)} credits`,
           }),
-          model.auto
-            ? h.p
-                .class(css(web.autoNote))
-                .children(
-                  `Auto top-up is on: ${int(currentQuote.credits)} credits will be bought again when the balance runs low.`,
-                )
-            : null,
-          model.notice === null
-            ? null
-            : h.p.class(css(web.notice)).attr('role', 'status').children(model.notice),
+          model.auto &&
+            h.p
+              .class(css(web.autoNote))
+              .children(
+                `Auto top-up is on: ${int(currentQuote.credits)} credits will be bought again when the balance runs low.`,
+              ),
+          model.notice !== null &&
+            h.p.class(css(web.notice)).attr('role', 'status').children(model.notice),
         ),
       ),
     );

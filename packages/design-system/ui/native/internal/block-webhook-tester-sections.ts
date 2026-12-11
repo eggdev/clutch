@@ -42,31 +42,30 @@ export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
                 t.trigger('headers').children('Headers'),
                 t.trigger('request').children('Request'),
               ),
-            answer === null
-              ? null
-              : h.view.style(p.resultMeta.view).children(
-                  h.view
-                    .style({
-                      ...p.pill.view,
-                      ...(answer.status < 300 ? p.pillSuccess.view : p.pillDanger.view),
-                    })
-                    .children(
-                      h.text
-                        .style({
-                          ...p.pill.text,
-                          ...(answer.status < 300 ? p.pillSuccess.text : p.pillDanger.text),
-                        })
-                        .children(`${answer.status} ${answer.statusText}`),
-                    ),
-                  h.text
-                    .style(answer.verified ? p.verifiedOk.text : p.verifiedErr.text)
-                    .children(answer.verified ? 'Signature verified' : 'Signature mismatch'),
-                  CopyButton(h, {
-                    key: 'webhook-tester-copy-result',
-                    value: copyResultText,
-                    label: copyResultLabel,
-                  }),
-                ),
+            answer !== null &&
+              h.view.style(p.resultMeta.view).children(
+                h.view
+                  .style({
+                    ...p.pill.view,
+                    ...(answer.status < 300 ? p.pillSuccess.view : p.pillDanger.view),
+                  })
+                  .children(
+                    h.text
+                      .style({
+                        ...p.pill.text,
+                        ...(answer.status < 300 ? p.pillSuccess.text : p.pillDanger.text),
+                      })
+                      .children(`${answer.status} ${answer.statusText}`),
+                  ),
+                h.text
+                  .style(answer.verified ? p.verifiedOk.text : p.verifiedErr.text)
+                  .children(answer.verified ? 'Signature verified' : 'Signature mismatch'),
+                CopyButton(h, {
+                  key: 'webhook-tester-copy-result',
+                  value: copyResultText,
+                  label: copyResultLabel,
+                }),
+              ),
           ),
           answer === null
             ? h.view
@@ -161,44 +160,43 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
               h.text
                 .style({ ...p.deliveryMeta.text, fontVariant: ['tabular-nums'] })
                 .children(`${d.ms} ms`),
-              ok
-                ? null
-                : (d.retrying
-                    ? h.view
-                    : Pressable(h, {
-                        onPress: Message.Retried({ id: d.id }),
-                        props: { pressedStyle: { opacity: 0.7 } },
-                      })
-                  )
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop(
-                      'accessibilityLabel',
-                      d.retrying
-                        ? `Retrying ${d.event}`
-                        : `Retry ${d.event} from ${formatClock(d.at, true)}`,
-                    )
-                    .prop('accessibilityState', { disabled: d.retrying, busy: d.retrying })
-                    .style({
-                      ...chrome.button.view,
-                      ...chrome.h8.view,
-                      ...chrome.ghostOnFg.view,
-                      ...(d.retrying && chrome.disabled.view),
+              !ok &&
+                (d.retrying
+                  ? h.view
+                  : Pressable(h, {
+                      onPress: Message.Retried({ id: d.id }),
+                      props: { pressedStyle: { opacity: 0.7 } },
                     })
-                    .children(
-                      Icon(h, {
-                        icon: d.retrying ? LoaderCircle : RotateCw,
-                        size: 14,
-                        color: theme.fg,
-                      }),
-                      h.text
-                        .style({
-                          ...chrome.button.text,
-                          ...chrome.semibold.text,
-                          ...chrome.ghostOnFg.text,
-                        })
-                        .children(d.retrying ? 'Retrying' : 'Retry'),
-                    ),
+                )
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop(
+                    'accessibilityLabel',
+                    d.retrying
+                      ? `Retrying ${d.event}`
+                      : `Retry ${d.event} from ${formatClock(d.at, true)}`,
+                  )
+                  .prop('accessibilityState', { disabled: d.retrying, busy: d.retrying })
+                  .style({
+                    ...chrome.button.view,
+                    ...chrome.h8.view,
+                    ...chrome.ghostOnFg.view,
+                    ...(d.retrying && chrome.disabled.view),
+                  })
+                  .children(
+                    Icon(h, {
+                      icon: d.retrying ? LoaderCircle : RotateCw,
+                      size: 14,
+                      color: theme.fg,
+                    }),
+                    h.text
+                      .style({
+                        ...chrome.button.text,
+                        ...chrome.semibold.text,
+                        ...chrome.ghostOnFg.text,
+                      })
+                      .children(d.retrying ? 'Retrying' : 'Retry'),
+                  ),
             );
         }),
       ),

@@ -68,9 +68,8 @@ function ChromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
     .key(options.label)
     .class(cx(styles.chromeLegend))
     .children(
-      options.title === undefined
-        ? null
-        : h.div.key('title').class(cx(styles.chromeTitle)).children(options.title),
+      options.title !== undefined &&
+        h.div.key('title').class(cx(styles.chromeTitle)).children(options.title),
       h.div
         .key('rows')
         .class(cx(styles.chromeLegend))
@@ -109,11 +108,10 @@ function ChromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
                       .style({ backgroundColor: item.color }),
                     h.span.class(cx(styles.chromeLabel)).children(item.label),
                     h.span.class(cx(styles.chromeValue)).children(groupedInteger(item.value)),
-                    options.showPercentage && item.maxValue
-                      ? h.span.class(cx(styles.chromePercent)).children(`${share}%`)
-                      : null,
+                    Boolean(options.showPercentage && item.maxValue) &&
+                      h.span.class(cx(styles.chromePercent)).children(`${share}%`),
                   ),
-                options.showProgress && item.maxValue ? progress(h, item) : null,
+                Boolean(options.showProgress && item.maxValue) && progress(h, item),
               );
           }),
         ),

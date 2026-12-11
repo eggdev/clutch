@@ -95,12 +95,12 @@ const spySections = [
 const spyCopy =
   'Each section is tall enough that the strip above has to follow the scroll position. The line that picks the active section moves down the container as it scrolls, so the last section can become active even when it is shorter than the container.';
 
-const stickyRows = Array.from(
+const stickyRows = globalThis.Array.from(
   { length: 24 },
   (_, index) => `Unit ${100 + index} walkthrough completed with no open items.`,
 );
 
-const hideRows = Array.from(
+const hideRows = globalThis.Array.from(
   { length: 24 },
   (_, index) => `Inspection note ${index + 1}: unit ${100 + index} walkthrough completed.`,
 );

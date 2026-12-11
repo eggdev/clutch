@@ -132,33 +132,31 @@ export function widgetHomeView(
               }
               return msg;
             }),
-          opts.searching
-            ? h.button
-                .key('clear')
-                .attrs({ type: 'button', 'aria-label': 'Clear search' })
-                .class(
-                  css(
-                    blockChrome.button,
-                    blockChrome.ghost,
-                    blockChromeWeb.interactive,
-                    blockChromeWeb.buttonReset,
-                    web.clearBtn,
-                  ),
-                )
-                .on('click', Message.Cleared())
-                .children(Icon(h, { icon: X, size: 16 }))
-            : null,
-        ),
-        opts.searching
-          ? h.p
-              .attr('role', 'status')
-              .class(css(web.statusText))
-              .children(
-                opts.hits.length === 0
-                  ? `No articles match "${opts.query.trim()}".`
-                  : `${plural(opts.hits.length, 'article')} found`,
+          opts.searching &&
+            h.button
+              .key('clear')
+              .attrs({ type: 'button', 'aria-label': 'Clear search' })
+              .class(
+                css(
+                  blockChrome.button,
+                  blockChrome.ghost,
+                  blockChromeWeb.interactive,
+                  blockChromeWeb.buttonReset,
+                  web.clearBtn,
+                ),
               )
-          : null,
+              .on('click', Message.Cleared())
+              .children(Icon(h, { icon: X, size: 16 })),
+        ),
+        opts.searching &&
+          h.p
+            .attr('role', 'status')
+            .class(css(web.statusText))
+            .children(
+              opts.hits.length === 0
+                ? `No articles match "${opts.query.trim()}".`
+                : `${plural(opts.hits.length, 'article')} found`,
+            ),
         h.ul
           .attrs({ id: 'support-widget-hits', role: 'listbox', 'aria-label': 'Help articles' })
           .class(css(web.hitList))
@@ -219,14 +217,13 @@ export function widgetHomeView(
               h.span.class(css(web.hitTitle)).children('Chat with the team'),
               h.span.class(css(web.hitBlurb)).children('Usually replies in 4 minutes'),
             ),
-          opts.unread > 0
-            ? h.span
-                .class(css(web.unreadPill))
-                .children(
-                  String(opts.unread),
-                  h.span.class(css(blockChromeWeb.srOnly)).children(' unread'),
-                )
-            : null,
+          opts.unread > 0 &&
+            h.span
+              .class(css(web.unreadPill))
+              .children(
+                String(opts.unread),
+                h.span.class(css(blockChromeWeb.srOnly)).children(' unread'),
+              ),
         ),
     );
 }
@@ -313,7 +310,7 @@ export function widgetChatView(
               .key(c.id)
               .class(css(web.msgRow, c.from === 'me' ? web.msgMine : web.msgAgent))
               .children(
-                c.from === 'agent' ? agentAvatar(h, true) : null,
+                c.from === 'agent' && agentAvatar(h, true),
                 h.div
                   .class(css(web.bubble, c.from === 'me' ? web.bubbleMine : web.bubbleAgent))
                   .children(
@@ -324,16 +321,15 @@ export function widgetChatView(
                   ),
               ),
           ),
-          opts.typing
-            ? h.div
-                .key('typing')
-                .attr('role', 'status')
-                .class(css(web.msgRow, web.msgAgent))
-                .children(
-                  agentAvatar(h, true),
-                  h.span.class(css(web.typingBubble)).children(`${AGENT.first} is writing`),
-                )
-            : null,
+          opts.typing &&
+            h.div
+              .key('typing')
+              .attr('role', 'status')
+              .class(css(web.msgRow, web.msgAgent))
+              .children(
+                agentAvatar(h, true),
+                h.span.class(css(web.typingBubble)).children(`${AGENT.first} is writing`),
+              ),
         ),
       h.form
         .class(css(web.chatForm))

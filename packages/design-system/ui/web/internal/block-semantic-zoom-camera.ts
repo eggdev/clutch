@@ -184,7 +184,7 @@ export const SemanticZoomCamera = Mount.makeStream(
           tourStep(0);
         };
 
-        const ARROW_DIRS: Readonly<Record<string, readonly [number, number]>> = {
+        const ARROW_DIRS: Readonly<globalThis.Record<string, readonly [number, number]>> = {
           ArrowRight: [1, 0],
           ArrowLeft: [-1, 0],
           ArrowDown: [0, 1],

@@ -89,17 +89,16 @@ export function renderNativeGridCell(
           justifyContent: 'center',
         })
         .children(cellIcon(h, state, locked)),
-      changed
-        ? h.view.style({
-            position: 'absolute',
-            right: 8,
-            top: 4,
-            width: 6,
-            height: 6,
-            borderRadius: nativeMetrics.radiusPill,
-            backgroundColor: '#fb923c',
-          })
-        : null,
+      changed &&
+        h.view.style({
+          position: 'absolute',
+          right: 8,
+          top: 4,
+          width: 6,
+          height: 6,
+          borderRadius: nativeMetrics.radiusPill,
+          backgroundColor: '#fb923c',
+        }),
     );
 }
 

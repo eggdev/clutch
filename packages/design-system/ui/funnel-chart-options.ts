@@ -55,7 +55,7 @@ export const funnelDemoDatasets = {
     { label: 'Paid', value: 800 },
     { label: 'Renewed', value: 300 },
   ],
-} as const satisfies Record<string, ReadonlyArray<FunnelStage>>;
+} as const satisfies globalThis.Record<string, ReadonlyArray<FunnelStage>>;
 
 export const funnelDemoKeys = ['base', 'shuffle'] as const;
 export type FunnelDemoKey = (typeof funnelDemoKeys)[number];

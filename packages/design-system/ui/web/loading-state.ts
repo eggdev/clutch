@@ -39,8 +39,7 @@ export function LoadingState<M>(h: Html.H<M>, options: LoadingStateOptions) {
           ),
         ),
       h.span.class(stylex.props(styles.label, loadingMotion.shimmer).className).children(label),
-      elapsed === undefined
-        ? null
-        : h.span.class(stylex.props(styles.elapsed).className).children(formatElapsed(elapsed)),
+      elapsed !== undefined &&
+        h.span.class(stylex.props(styles.elapsed).className).children(formatElapsed(elapsed)),
     );
 }

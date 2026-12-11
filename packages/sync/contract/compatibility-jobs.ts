@@ -23,8 +23,8 @@ import type { ManifestJob, ManifestKind, ManifestRoute } from '@repo/sync/contra
 function fieldChanges(
   prefix: 'job-payload' | 'route-body',
   name: string,
-  before: Readonly<Record<string, ManifestKind>>,
-  after: Readonly<Record<string, ManifestKind>>,
+  before: Readonly<globalThis.Record<string, ManifestKind>>,
+  after: Readonly<globalThis.Record<string, ManifestKind>>,
 ): ManifestChange[] {
   const changes: ManifestChange[] = [];
   const fields = new Set([...Object.keys(before), ...Object.keys(after)]);

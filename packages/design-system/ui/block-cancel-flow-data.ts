@@ -68,7 +68,7 @@ export const REASONS: ReadonlyArray<Reason> = [
 ];
 
 /** The date billing starts again for each month of pause on offer. */
-const PAUSE_DATES: Readonly<Record<number, string>> = {
+const PAUSE_DATES: Readonly<globalThis.Record<number, string>> = {
   1: 'Jan 1, 2027',
   2: 'Feb 1, 2027',
   3: 'Mar 1, 2027',

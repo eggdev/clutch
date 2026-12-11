@@ -47,7 +47,7 @@ export function advancedRadarScene(options: AdvancedRadarChartOptions = {}) {
   const domain = niceMax(peak);
   const at = (index: number, value: number): Point =>
     polar(cx, cy, (radius * clamp(value, 0, domain)) / domain, angle(index));
-  const rings = Array.from({ length: levels }, (_, level) => {
+  const rings = globalThis.Array.from({ length: levels }, (_, level) => {
     const fraction = (level + 1) / levels;
     return {
       level,

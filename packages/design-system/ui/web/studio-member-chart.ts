@@ -76,26 +76,25 @@ function plot(h: H, scene: MemberScene) {
               }),
             ),
           ),
-          scene.hover
-            ? h.g.key('hover').children(
-                h.line.attrs({
-                  x1: String(scene.hover.x),
-                  x2: String(scene.hover.x),
-                  y1: '0',
-                  y2: String(innerHeight),
-                  stroke: paletteColor(0),
-                  'stroke-opacity': '0.4',
-                }),
-                h.circle.attrs({
-                  cx: String(scene.hover.x),
-                  cy: String(scene.hover.y),
-                  r: '4.5',
-                  fill: paletteColor(0),
-                  stroke: 'var(--surface)',
-                  'stroke-width': '2',
-                }),
-              )
-            : null,
+          scene.hover &&
+            h.g.key('hover').children(
+              h.line.attrs({
+                x1: String(scene.hover.x),
+                x2: String(scene.hover.x),
+                y1: '0',
+                y2: String(innerHeight),
+                stroke: paletteColor(0),
+                'stroke-opacity': '0.4',
+              }),
+              h.circle.attrs({
+                cx: String(scene.hover.x),
+                cy: String(scene.hover.y),
+                r: '4.5',
+                fill: paletteColor(0),
+                stroke: 'var(--surface)',
+                'stroke-width': '2',
+              }),
+            ),
           scene.columns.map((column) =>
             h.rect
               .key(`hit-${column.index}`)
@@ -185,26 +184,25 @@ const Control = Html.component(memberSpec).make({
             )
             .children(
               plot(h, scene),
-              hover
-                ? h.div
-                    .key('tooltip')
-                    .class(
-                      stylex.props(
-                        studioKit.tooltip,
-                        hover.x > scene.innerWidth * 0.55
-                          ? studioKit.tooltipLeft
-                          : studioKit.tooltipRight,
-                      ).className,
-                    )
-                    .children(
-                      h.span
-                        .class(stylex.props(studioKit.tooltipTitle).className)
-                        .children(hover.date),
-                      h.span
-                        .class(stylex.props(studioKit.tooltipValue, studioKitWeb.tabular).className)
-                        .children(`+${hover.value} joined`),
-                    )
-                : null,
+              hover &&
+                h.div
+                  .key('tooltip')
+                  .class(
+                    stylex.props(
+                      studioKit.tooltip,
+                      hover.x > scene.innerWidth * 0.55
+                        ? studioKit.tooltipLeft
+                        : studioKit.tooltipRight,
+                    ).className,
+                  )
+                  .children(
+                    h.span
+                      .class(stylex.props(studioKit.tooltipTitle).className)
+                      .children(hover.date),
+                    h.span
+                      .class(stylex.props(studioKit.tooltipValue, studioKitWeb.tabular).className)
+                      .children(`+${hover.value} joined`),
+                  ),
             ),
           h.span
             .attrs({ role: 'status', 'aria-live': 'polite' })

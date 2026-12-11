@@ -200,7 +200,7 @@ export const modelSelectorState = {
       if (prompt === '' || info === undefined) {
         return $.model;
       }
-      const settings: Record<string, string> = {};
+      const settings: globalThis.Record<string, string> = {};
       for (const setting of info.settings) {
         settings[setting.id] = $.model.settings[settingKey(info.id, setting.id)] ?? setting.default;
       }

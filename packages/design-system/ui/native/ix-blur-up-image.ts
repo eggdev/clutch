@@ -85,31 +85,30 @@ export function IxBlurUpImage<M>(h: ThemedH<M>, options: IxBlurUpImageOptions<M>
         .prop('accessibilityLabel', alt);
       const withClass = className ? root.prop('className', className) : root;
       return withClass.children(
-        placeholder
-          ? Image(h, { source: placeholder, resizeMode: 'cover' })
-              .style(styles.layer.view)
-              .prop('blurRadius', blur)
-              .prop('accessibilityElementsHidden', true)
-              .prop('importantForAccessibility', 'no-hide-descendants')
-          : null,
-        src
-          ? parts
-              .image(Image(h, { source: src, resizeMode: 'cover' }))
-              .style({
-                ...styles.layer.view,
-                opacity: shown ? 1 : 0,
-              })
-              .prop('accessible', true)
-              .prop('accessibilityRole', 'image')
-              .prop('accessibilityLabel', alt)
-          : null,
-        parts.status === 'error'
-          ? h.view
-              .style(styles.errorOverlay.view)
-              .prop('accessibilityElementsHidden', true)
-              .prop('importantForAccessibility', 'no-hide-descendants')
-              .children(Icon(h, { icon: ImageOff, size: 22, color: h.reads.theme.fgMuted }))
-          : null,
+        placeholder !== undefined &&
+          placeholder !== '' &&
+          Image(h, { source: placeholder, resizeMode: 'cover' })
+            .style(styles.layer.view)
+            .prop('blurRadius', blur)
+            .prop('accessibilityElementsHidden', true)
+            .prop('importantForAccessibility', 'no-hide-descendants'),
+        src !== undefined &&
+          src !== '' &&
+          parts
+            .image(Image(h, { source: src, resizeMode: 'cover' }))
+            .style({
+              ...styles.layer.view,
+              opacity: shown ? 1 : 0,
+            })
+            .prop('accessible', true)
+            .prop('accessibilityRole', 'image')
+            .prop('accessibilityLabel', alt),
+        parts.status === 'error' &&
+          h.view
+            .style(styles.errorOverlay.view)
+            .prop('accessibilityElementsHidden', true)
+            .prop('importantForAccessibility', 'no-hide-descendants')
+            .children(Icon(h, { icon: ImageOff, size: 22, color: h.reads.theme.fgMuted })),
       );
     },
   });

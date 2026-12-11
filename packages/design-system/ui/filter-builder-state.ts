@@ -316,8 +316,8 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
   };
 }
 
-const definedLabels = (labels: Partial<Record<string, string>> | undefined) => {
-  const out: Record<string, string> = {};
+const definedLabels = (labels: Partial<globalThis.Record<string, string>> | undefined) => {
+  const out: globalThis.Record<string, string> = {};
   for (const [operator, label] of Object.entries(labels ?? {})) {
     if (label !== undefined) {
       out[operator] = label;

@@ -59,31 +59,30 @@ export function IxSkeletonSwap<M, R = never>(
           .prop('pointerEvents', show ? 'none' : 'auto')
           .prop('accessibilityElementsHidden', show)
           .children(children),
-        show
-          ? h.view
-              .key('skeleton')
-              .style(styles.skeletonOverlay.view)
-              .prop('pointerEvents', 'none')
-              .prop('accessibilityElementsHidden', true)
-              .prop('importantForAccessibility', 'no-hide-descendants')
-              .children(
-                skeleton ??
-                  h.view.style(styles.lines.view).children(
-                    Array.from({ length: lines }, (_, i) =>
-                      h.view
-                        .key(`line-${i}`)
-                        .style({ ...styles.lineRow.view, height: lineHeight })
-                        .children(
-                          h.view.style({
-                            ...styles.bar.view,
-                            height: barHeight,
-                            width: `${skeletonLineWidth(i, lines)}%`,
-                          }),
-                        ),
-                    ),
+        show &&
+          h.view
+            .key('skeleton')
+            .style(styles.skeletonOverlay.view)
+            .prop('pointerEvents', 'none')
+            .prop('accessibilityElementsHidden', true)
+            .prop('importantForAccessibility', 'no-hide-descendants')
+            .children(
+              skeleton ??
+                h.view.style(styles.lines.view).children(
+                  globalThis.Array.from({ length: lines }, (_, i) =>
+                    h.view
+                      .key(`line-${i}`)
+                      .style({ ...styles.lineRow.view, height: lineHeight })
+                      .children(
+                        h.view.style({
+                          ...styles.bar.view,
+                          height: barHeight,
+                          width: `${skeletonLineWidth(i, lines)}%`,
+                        }),
+                      ),
                   ),
-              )
-          : null,
+                ),
+            ),
       );
     },
   });

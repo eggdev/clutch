@@ -70,11 +70,10 @@ export function nativeStatCard<M>(
         .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
         .children(
           badge,
-          note === ''
-            ? null
-            : h.text
-                .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
-                .children(note),
+          note !== '' &&
+            h.text
+              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
+              .children(note),
         ),
     );
 }
@@ -111,42 +110,38 @@ export function nativeExplorerPlot<M>(
           .prop('strokeOpacity', 0.7)
           .prop('strokeWidth', 1),
       ),
-      opts.showNew
-        ? chartPath
-            .key('new-fill')
-            .prop('d', opts.geom.newFill)
-            .prop('fill', blue)
-            .prop('fillOpacity', 0.58)
-        : null,
-      opts.showUpgrades
-        ? chartPath
-            .key('up-fill')
-            .prop('d', opts.geom.upgradesFill)
-            .prop('fill', green)
-            .prop('fillOpacity', 0.5)
-        : null,
-      opts.showLost
-        ? chartPath
-            .key('lost-fill')
-            .prop('d', opts.geom.lostFill)
-            .prop('fill', coral)
-            .prop('fillOpacity', 0.55)
-        : null,
-      opts.earlier && opts.geom.prevLine !== null
-        ? chartPath
-            .key('prev-net')
-            .prop('d', opts.geom.prevLine)
-            .prop('fill', 'none')
-            .prop('stroke', theme.fgMuted)
-            .prop('strokeWidth', 1.25)
-        : null,
-      opts.earlier
-        ? chartPath
-            .key('now-net')
-            .prop('d', opts.geom.netLine)
-            .prop('fill', 'none')
-            .prop('stroke', theme.fg)
-            .prop('strokeWidth', 1.75)
-        : null,
+      opts.showNew &&
+        chartPath
+          .key('new-fill')
+          .prop('d', opts.geom.newFill)
+          .prop('fill', blue)
+          .prop('fillOpacity', 0.58),
+      opts.showUpgrades &&
+        chartPath
+          .key('up-fill')
+          .prop('d', opts.geom.upgradesFill)
+          .prop('fill', green)
+          .prop('fillOpacity', 0.5),
+      opts.showLost &&
+        chartPath
+          .key('lost-fill')
+          .prop('d', opts.geom.lostFill)
+          .prop('fill', coral)
+          .prop('fillOpacity', 0.55),
+      opts.earlier &&
+        opts.geom.prevLine !== null &&
+        chartPath
+          .key('prev-net')
+          .prop('d', opts.geom.prevLine)
+          .prop('fill', 'none')
+          .prop('stroke', theme.fgMuted)
+          .prop('strokeWidth', 1.25),
+      opts.earlier &&
+        chartPath
+          .key('now-net')
+          .prop('d', opts.geom.netLine)
+          .prop('fill', 'none')
+          .prop('stroke', theme.fg)
+          .prop('strokeWidth', 1.75),
     );
 }

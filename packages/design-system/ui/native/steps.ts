@@ -51,12 +51,12 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
                           })
                           .children(String(index + 1)),
                   ),
-                horizontal && !last
-                  ? h.view.style({
-                      ...s.connector.view,
-                      ...(completed ? s.completedConnector.view : {}),
-                    })
-                  : null,
+                horizontal &&
+                  !last &&
+                  h.view.style({
+                    ...s.connector.view,
+                    ...(completed ? s.completedConnector.view : {}),
+                  }),
               ),
             h.view
               .style({ ...s.content.view, ...(horizontal ? {} : s.verticalContent.view) })
@@ -64,16 +64,15 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
                 h.text
                   .style({ ...s.title.text, ...(current ? s.currentTitle.text : {}) })
                   .children(step.title),
-                step.description === undefined
-                  ? null
-                  : h.text.style(s.description.text).children(step.description),
+                step.description !== undefined &&
+                  h.text.style(s.description.text).children(step.description),
               ),
-            !horizontal && !last
-              ? h.view.style({
-                  ...s.verticalConnector.view,
-                  ...(completed ? s.completedConnector.view : {}),
-                })
-              : null,
+            !horizontal &&
+              !last &&
+              h.view.style({
+                ...s.verticalConnector.view,
+                ...(completed ? s.completedConnector.view : {}),
+              }),
           );
       }),
     );

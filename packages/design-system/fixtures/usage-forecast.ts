@@ -55,12 +55,16 @@ const samples: ReadonlyArray<Sample> = [
   },
 ];
 
-const used: Readonly<Record<string, number>> = { reminders: 6256, video: 27_723, forms: 2460 };
+const used: Readonly<globalThis.Record<string, number>> = {
+  reminders: 6256,
+  video: 27_723,
+  forms: 2460,
+};
 
 /** Cumulative usage for each day to today, rising a little faster toward today. */
 function actualOf(seed: number, total: number): ReadonlyArray<number> {
   const next = rng(seed);
-  const weights = Array.from(
+  const weights = globalThis.Array.from(
     { length: TODAY },
     (_, i) => (0.84 + 0.32 * (i / (TODAY - 1))) * (1 + (next() - 0.5) * 0.5),
   );

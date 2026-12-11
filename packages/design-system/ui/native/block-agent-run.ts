@@ -80,9 +80,9 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
             )
           : h.text.style(st.stepState.text).children(running ? 'Working' : 'Stopped'),
       ),
-    expanded && done
-      ? h.view.style(st.io.view).children(io('Input', s.input), io('Output', s.output))
-      : null,
+    expanded &&
+      done &&
+      h.view.style(st.io.view).children(io('Input', s.input), io('Output', s.output)),
   );
 };
 
@@ -105,16 +105,15 @@ const recapRow = (h: H, model: RunModel) => {
         h.text.style(st.doneTitle.text).children('Ran 8 steps in 8s'),
         Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
       ),
-    open
-      ? h.view.style(st.recap.view).children(
-          STEPS.map((s, i) =>
-            h.text
-              .key(`recap-${i}`)
-              .style(st.recap.text)
-              .children(`${s.did} ${s.detail}, ${secs(s.dur)}`),
-          ),
-        )
-      : null,
+    open &&
+      h.view.style(st.recap.view).children(
+        STEPS.map((s, i) =>
+          h.text
+            .key(`recap-${i}`)
+            .style(st.recap.text)
+            .children(`${s.did} ${s.detail}, ${secs(s.dur)}`),
+        ),
+      ),
   );
 };
 

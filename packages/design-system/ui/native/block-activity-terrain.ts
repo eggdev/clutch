@@ -84,22 +84,22 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
       onEnd: Message.Drop(),
       onCancel: Message.Drop(),
     }).children(
-      width > 0 && height > 0
-        ? terrainSurface(
-            scene(width, height, {
-              stops: swatches.map((sw) => sw.view.backgroundColor),
-              dimTo: theme.surface,
-              days: v.dayShort,
-              hour: (hour) => v.axisHours[hour] ?? '',
-            }),
-            width,
-            height,
-            {
-              fg: theme.fg,
-              muted: dim ? blendHex(theme.fgMuted, theme.surface, 0.6) : theme.fgMuted,
-            },
-          )
-        : undefined,
+      width > 0 &&
+        height > 0 &&
+        terrainSurface(
+          scene(width, height, {
+            stops: swatches.map((sw) => sw.view.backgroundColor),
+            dimTo: theme.surface,
+            days: v.dayShort,
+            hour: (hour) => v.axisHours[hour] ?? '',
+          }),
+          width,
+          height,
+          {
+            fg: theme.fg,
+            muted: dim ? blendHex(theme.fgMuted, theme.surface, 0.6) : theme.fgMuted,
+          },
+        ),
     );
 
     const stat = (id: string, last: boolean) =>

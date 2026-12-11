@@ -5,7 +5,7 @@ import { acquireClient } from '@repo/sync/ui/client-runtime';
 import type { ClientOptions } from '@repo/sync/ui/client-runtime';
 import { ReportLog } from '@repo/sync/ui/report-log';
 import type { Scope } from 'effect';
-import { Context, Deferred, Effect, Layer } from 'effect';
+import { Context, Deferred, Effect, Layer, Result } from 'effect';
 
 export class ClientApplication extends Context.Service<
   ClientApplication,
@@ -58,14 +58,14 @@ export function clientLifetime<E, R, RHost>(
           );
           while (true) {
             const finished = yield* client.session.finish(reason).pipe(Effect.result);
-            if (finished._tag === 'Success') {
+            if (Result.isSuccess(finished)) {
               return reason;
             }
             yield* failure(String(finished.failure));
           }
         }),
       ).pipe(Effect.result);
-      if (attempt._tag === 'Success') {
+      if (Result.isSuccess(attempt)) {
         return attempt.success;
       }
       yield* failure(String(attempt.failure));

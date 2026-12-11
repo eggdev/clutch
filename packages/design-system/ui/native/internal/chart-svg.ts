@@ -105,7 +105,10 @@ export function chartArcText(pathName: string, text: string, color: string, size
  * A chart color as Fabric paints it: a role read such as `var(--data-scale-2)`
  * takes the current theme's value, and any other color passes through.
  */
-export function themePaint(theme: Readonly<Record<string, unknown>>, color: string): string {
+export function themePaint(
+  theme: Readonly<globalThis.Record<string, unknown>>,
+  color: string,
+): string {
   const role = /^var\(--([\w-]+)\)$/u.exec(color.trim())?.[1];
   if (role === undefined) {
     return color;

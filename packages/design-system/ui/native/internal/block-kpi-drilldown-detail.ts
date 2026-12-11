@@ -106,35 +106,34 @@ export function kpiNativeDetailView(
               kpiNativeDeltaBadge(h, theme, delta),
             ),
           ),
-        width === null
-          ? null
-          : h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-              h.view
-                .style({
-                  flex: 1,
+        width !== null &&
+          h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+            h.view
+              .style({
+                flex: 1,
+                height: 6,
+                borderRadius: 999,
+                backgroundColor: theme.press,
+                overflow: 'hidden',
+              })
+              .children(
+                h.view.style({
                   height: 6,
+                  width: `${width}%`,
                   borderRadius: 999,
-                  backgroundColor: theme.press,
-                  overflow: 'hidden',
-                })
-                .children(
-                  h.view.style({
-                    height: 6,
-                    width: `${width}%`,
-                    borderRadius: 999,
-                    backgroundColor: blue,
-                  }),
-                ),
-              h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: 12,
-                  color: theme.fgMuted,
-                  width: 44,
-                  textAlign: 'right',
-                })
-                .children(share),
-            ),
+                  backgroundColor: blue,
+                }),
+              ),
+            h.text
+              .style({
+                fontFamily: nativeMetrics.fontFamily,
+                fontSize: 12,
+                color: theme.fgMuted,
+                width: 44,
+                textAlign: 'right',
+              })
+              .children(share),
+          ),
       );
 
   return h.view
@@ -194,13 +193,12 @@ export function kpiNativeDetailView(
         .prop('bbWidth', 320)
         .prop('bbHeight', 150)
         .children(
-          d.beforePath === ''
-            ? null
-            : chartPath
-                .prop('d', d.beforePath)
-                .prop('fill', 'none')
-                .prop('stroke', theme.fgMuted)
-                .prop('strokeWidth', 1.25),
+          d.beforePath !== '' &&
+            chartPath
+              .prop('d', d.beforePath)
+              .prop('fill', 'none')
+              .prop('stroke', theme.fgMuted)
+              .prop('strokeWidth', 1.25),
           chartPath
             .prop('d', d.areaPath)
             .prop('fill', blue)

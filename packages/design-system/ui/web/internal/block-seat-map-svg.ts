@@ -22,7 +22,7 @@ type M = typeof Message.Type;
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const strAttrs = (attrs: Record<string, string | number>) =>
+const strAttrs = (attrs: globalThis.Record<string, string | number>) =>
   Object.fromEntries(Object.entries(attrs).map(([k, v]) => [k, String(v)]));
 
 const onMapKey = (event: KeyboardEvent) => {
@@ -173,7 +173,7 @@ const seatKindOf = (s: Seat, picked: ReadonlySet<string>, taken: ReadonlySet<str
   return 'open';
 };
 
-const KIND_STATUS: Record<SeatKind, string> = {
+const KIND_STATUS: globalThis.Record<SeatKind, string> = {
   chosen: 'chosen',
   sold: 'sold',
   hold: 'on hold for someone else',

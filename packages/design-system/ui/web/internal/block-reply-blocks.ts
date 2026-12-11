@@ -124,15 +124,14 @@ const codeBlock = <M>(
     .children(
       h.div.class(css(styles.codeHead)).children(
         h.span.class(css(styles.codeLabel)).children(block.label),
-        o.onCopy === undefined
-          ? null
-          : CopyAction(h, {
-              key: `${key}-copy`,
-              label: `Copy ${block.label.toLowerCase()}`,
-              copied: o.copied === `${key}-copy`,
-              onPress: o.onCopy(`${key}-copy`, block.lines.join('\n')),
-              labelled: true,
-            }),
+        o.onCopy !== undefined &&
+          CopyAction(h, {
+            key: `${key}-copy`,
+            label: `Copy ${block.label.toLowerCase()}`,
+            copied: o.copied === `${key}-copy`,
+            onPress: o.onCopy(`${key}-copy`, block.lines.join('\n')),
+            labelled: true,
+          }),
       ),
       h.pre
         .class(css(styles.codePre, web.scrollX))

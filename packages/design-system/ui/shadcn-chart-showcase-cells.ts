@@ -148,7 +148,9 @@ const browsers: PieSpec = {
 };
 
 /** The cards of each page, as the source demos lay them out: their data, series, axes, legend and tooltip. */
-export const showcaseCells: Readonly<Record<ShadcnShowcaseName, ReadonlyArray<ShowcaseCell>>> = {
+export const showcaseCells: Readonly<
+  globalThis.Record<ShadcnShowcaseName, ReadonlyArray<ShowcaseCell>>
+> = {
   'charts-shadcn-axis-label': [
     {
       id: 'csal-a',

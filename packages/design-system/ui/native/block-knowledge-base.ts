@@ -68,94 +68,90 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
             ),
           ),
         ),
-        model.menu === 'settings'
-          ? h.view
-              .style({
-                marginHorizontal: sp * 5,
-                marginTop: sp * 3,
-                padding: sp * 2,
-                borderRadius: sp * 2,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: theme.line,
-                gap: sp,
-              })
-              .children(
-                h.text
+        model.menu === 'settings' &&
+          h.view
+            .style({
+              marginHorizontal: sp * 5,
+              marginTop: sp * 3,
+              padding: sp * 2,
+              borderRadius: sp * 2,
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.line,
+              gap: sp,
+            })
+            .children(
+              h.text
+                .style({
+                  fontFamily: nativeMetrics.fontFamily,
+                  fontSize: 12,
+                  color: theme.fgMuted,
+                })
+                .children('Embedding model for new sources'),
+              ...KB_EMBEDS.map((embed) =>
+                Pressable(h, {
+                  onPress: Message.Embed({ value: embed }),
+                })
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: 12,
-                    color: theme.fgMuted,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    paddingVertical: sp * 1.5,
+                    paddingHorizontal: sp * 2,
                   })
-                  .children('Embedding model for new sources'),
-                ...KB_EMBEDS.map((embed) =>
-                  Pressable(h, {
-                    onPress: Message.Embed({ value: embed }),
-                  })
-                    .style({
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      paddingVertical: sp * 1.5,
-                      paddingHorizontal: sp * 2,
-                    })
-                    .key(embed)
-                    .children(
-                      h.text
-                        .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: 14,
-                          color: theme.fg,
-                        })
-                        .children(embed),
-                      model.embed === embed
-                        ? Icon(h, { icon: Check, size: 14, color: theme.fg })
-                        : undefined,
-                    ),
-                ),
-              )
-          : undefined,
-        model.menu === 'add'
-          ? h.view
-              .style({
-                marginHorizontal: sp * 5,
-                marginTop: sp * 3,
-                padding: sp * 2,
-                borderRadius: sp * 2,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: theme.line,
-                gap: sp,
+                  .key(embed)
+                  .children(
+                    h.text
+                      .style({
+                        fontFamily: nativeMetrics.fontFamily,
+                        fontSize: 14,
+                        color: theme.fg,
+                      })
+                      .children(embed),
+                    model.embed === embed && Icon(h, { icon: Check, size: 14, color: theme.fg }),
+                  ),
+              ),
+            ),
+        model.menu === 'add' &&
+          h.view
+            .style({
+              marginHorizontal: sp * 5,
+              marginTop: sp * 3,
+              padding: sp * 2,
+              borderRadius: sp * 2,
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.line,
+              gap: sp,
+            })
+            .children(
+              Pressable(h, {
+                onPress: Message.AddWebOpen(),
               })
-              .children(
-                Pressable(h, {
-                  onPress: Message.AddWebOpen(),
-                })
-                  .style({ paddingVertical: sp * 1.5, paddingHorizontal: sp * 2 })
-                  .children(
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: 14,
-                        color: theme.fg,
-                      })
-                      .children('Add a web page'),
-                  ),
-                Pressable(h, {
-                  onPress: Message.AddFolder(),
-                })
-                  .style({ paddingVertical: sp * 1.5, paddingHorizontal: sp * 2 })
-                  .children(
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: 14,
-                        color: theme.fg,
-                      })
-                      .children('Connect a shared folder'),
-                  ),
-              )
-          : undefined,
+                .style({ paddingVertical: sp * 1.5, paddingHorizontal: sp * 2 })
+                .children(
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: 14,
+                      color: theme.fg,
+                    })
+                    .children('Add a web page'),
+                ),
+              Pressable(h, {
+                onPress: Message.AddFolder(),
+              })
+                .style({ paddingVertical: sp * 1.5, paddingHorizontal: sp * 2 })
+                .children(
+                  h.text
+                    .style({
+                      fontFamily: nativeMetrics.fontFamily,
+                      fontSize: 14,
+                      color: theme.fg,
+                    })
+                    .children('Connect a shared folder'),
+                ),
+            ),
         h.view
           .style({
             flexDirection: 'row',

@@ -78,7 +78,7 @@ const whereRow = (h: H, a: Agent, f: Flow, w: (typeof WHERES)[number]) => {
         .prop('accessibilityElementsHidden', true)
         .prop('importantForAccessibility', 'no-hide-descendants')
         .style({ ...s.radio.view, ...(on && s.radioOn.view) })
-        .children(on ? h.view.style(s.radioDot.view) : null),
+        .children(on && h.view.style(s.radioDot.view)),
       h.view
         .style(s.optionCopy.view)
         .children(

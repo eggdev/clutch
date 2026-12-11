@@ -30,10 +30,10 @@ export type RepoConfig = {
    * GitHub Actions checks each push. Omit to watch only PRs.
    */
   main?: { checks: string[]; push?: boolean };
-  limits?: Record<string, Partial<Limits>>;
+  limits?: globalThis.Record<string, Partial<Limits>>;
   cache_mode?: CacheMode;
   op_environment?: string;
-  vars?: Record<string, string>;
+  vars?: globalThis.Record<string, string>;
 };
 
 export type Config = {
@@ -49,10 +49,10 @@ export type Config = {
   nx_cache_url?: string;
   nx_cache_token_file?: string;
   /** An action that `act` cannot run as pinned: its repository, and the commit to run in its place. */
-  action_overrides?: Record<string, string>;
+  action_overrides?: globalThis.Record<string, string>;
   job_token_file?: string;
   defaults: Limits;
-  repos: Record<string, RepoConfig>;
+  repos: globalThis.Record<string, RepoConfig>;
 };
 
 const xdg = (name: string, fallback: string) =>

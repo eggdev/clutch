@@ -1,4 +1,5 @@
 import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import { Match } from 'effect';
 
 /**
  * What the chat and the prompt box share: the sample models, a small rich-text
@@ -106,19 +107,14 @@ export const runUnits = (runs: ReadonlyArray<Run>): number =>
   runs.reduce((sum, run) => sum + (typeof run === 'string' ? words(run).length : 1), 0);
 
 /** How many units a block streams as: a word, a citation or a code line each. */
-export const blockUnits = (block: Block): number => {
-  switch (block.kind) {
-    case 'p': {
-      return runUnits(block.runs);
-    }
-    case 'ol': {
-      return block.items.reduce((sum, item) => sum + runUnits(item), 0);
-    }
-    case 'code': {
-      return block.lines.length;
-    }
-  }
-};
+export const blockUnits = (block: Block): number =>
+  Match.value(block).pipe(
+    Match.discriminatorsExhaustive('kind')({
+      p: (b) => runUnits(b.runs),
+      ol: (b) => b.items.reduce((sum, item) => sum + runUnits(item), 0),
+      code: (b) => b.lines.length,
+    }),
+  );
 
 export const totalUnits = (blocks: ReadonlyArray<Block>): number =>
   blocks.reduce((sum, b) => sum + blockUnits(b), 0);
@@ -156,7 +152,10 @@ export type SourceTone = 'blue' | 'green' | 'orange';
 
 /** The colors of a source: its tile wash and ink, and its dot. Data colors with no token. */
 export const SOURCE_COLORS: Readonly<
-  Record<SourceTone, { readonly wash: string; readonly ink: string; readonly dot: string }>
+  globalThis.Record<
+    SourceTone,
+    { readonly wash: string; readonly ink: string; readonly dot: string }
+  >
 > = {
   blue: {
     wash: withAlpha('oklch(62.3% 0.214 259.815)', 0.25),

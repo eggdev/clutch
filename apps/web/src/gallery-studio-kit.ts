@@ -17,7 +17,7 @@ const recent = [
   17, 19, 16, 12, 11, 14, 7, 6, 12, 19, 19, 24, 25, 16, 18, 15, 17, 21, 29, 30, 28, 30, 22, 21, 26,
   26, 27, 31, 38, 33,
 ];
-const earlier = Array.from({ length: 90 }, (_, i) =>
+const earlier = globalThis.Array.from({ length: 90 }, (_, i) =>
   Math.max(2, Math.round(7.2 + i * 0.05 + (Math.sin(i / 4.3) * 4 + Math.sin(i / 1.7) * 2) * 0.8)),
 );
 export const memberDaily = [...earlier, ...recent];

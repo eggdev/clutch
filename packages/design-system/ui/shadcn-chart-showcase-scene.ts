@@ -19,7 +19,7 @@ import type {
 export const legendIconSize = 32;
 
 /** A legend icon's outline, as Recharts draws a symbol type on a 32 point square. */
-export const legendIconPaths: Readonly<Record<LegendIcon, string>> = {
+export const legendIconPaths: Readonly<globalThis.Record<LegendIcon, string>> = {
   square: 'M0,4h32v24h-32z',
   circle: circlePath(16, 16, 14),
   diamond: 'M16,2 L30,16 L16,30 L2,16 Z',

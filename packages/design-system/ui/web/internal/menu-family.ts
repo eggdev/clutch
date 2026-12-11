@@ -8,6 +8,7 @@ import { menuWeb } from '@repo/design-system/ui/web/internal/menu-motion.stylex'
 import { physicalAlign, physicalSide } from '@repo/design-system/ui/web/internal/popper';
 import { origin } from '@repo/design-system/ui/web/internal/popper-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 
 type Style = stylex.StaticStyles;
 const cls = (...styles: ReadonlyArray<Style | boolean | null | undefined>) =>
@@ -50,22 +51,13 @@ export type MenuFamily = {
 const originStyle = ({ side, align }: PopupView): Style =>
   origin[`${physicalSide(side)}-${physicalAlign(align)}`];
 
-const entering = (enter: Enter, side: string): Style => {
-  switch (physicalSide(side)) {
-    case 'top': {
-      return enter.enterTop;
-    }
-    case 'left': {
-      return enter.enterLeft;
-    }
-    case 'right': {
-      return enter.enterRight;
-    }
-    default: {
-      return enter.enterBottom;
-    }
-  }
-};
+const entering = (enter: Enter, side: string): Style =>
+  Match.value(physicalSide(side)).pipe(
+    Match.when('top', () => enter.enterTop),
+    Match.when('left', () => enter.enterLeft),
+    Match.when('right', () => enter.enterRight),
+    Match.orElse(() => enter.enterBottom),
+  );
 
 /** What a row adds to the family's own: room for a mark, dimmed, red, or open. */
 type RowFlags = {

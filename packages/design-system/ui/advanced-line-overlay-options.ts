@@ -130,9 +130,9 @@ export type BollingerBandsOptions = {
  * to each row. Rows before `minPeriods` finite samples emit `null`.
  */
 export function withBollingerBands(
-  data: ReadonlyArray<Readonly<Record<string, unknown>>>,
+  data: ReadonlyArray<Readonly<globalThis.Record<string, unknown>>>,
   options: BollingerBandsOptions,
-): Readonly<Record<string, unknown>>[] {
+): Readonly<globalThis.Record<string, unknown>>[] {
   const {
     dataKey,
     period = 20,

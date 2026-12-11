@@ -101,67 +101,65 @@ export function IxContextMenu<M, R = never>(
             disabled,
           )
           .children(options.children),
-        parts.open
-          ? parts
-              .portal(
-                Modal(h, {
-                  onRequestClose: constUndefined,
-                  transparent: true,
-                  animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                  statusBarTranslucent: true,
-                }),
-              )
-              .children(
-                h.view.style({ flex: 1 }).children(
-                  parts.backdrop(h.view.style(styles.backdrop.view)),
-                  h.view
-                    .prop('pointerEvents', 'box-none')
-                    .style(styles.modal.view)
-                    .children(
-                      h.view
-                        .prop('accessibilityViewIsModal', true)
-                        .prop('accessibilityLabel', label)
-                        .style(styles.menu.view)
-                        .children(
-                          ...options.items.map((item, index) => {
-                            if (item.type === 'separator') {
-                              return h.view
+        parts.open &&
+          parts
+            .portal(
+              Modal(h, {
+                onRequestClose: constUndefined,
+                transparent: true,
+                animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
+                statusBarTranslucent: true,
+              }),
+            )
+            .children(
+              h.view.style({ flex: 1 }).children(
+                parts.backdrop(h.view.style(styles.backdrop.view)),
+                h.view
+                  .prop('pointerEvents', 'box-none')
+                  .style(styles.modal.view)
+                  .children(
+                    h.view
+                      .prop('accessibilityViewIsModal', true)
+                      .prop('accessibilityLabel', label)
+                      .style(styles.menu.view)
+                      .children(
+                        ...options.items.map((item, index) => {
+                          if (item.type === 'separator') {
+                            return h.view
+                              .key(item.id)
+                              .style(styles.separatorWrap.view)
+                              .children(h.view.style(styles.separator.view));
+                          }
+                          const isActive = parts.active === index && !item.disabled;
+                          return parts
+                            .item(
+                              h.view
                                 .key(item.id)
-                                .style(styles.separatorWrap.view)
-                                .children(h.view.style(styles.separator.view));
-                            }
-                            const isActive = parts.active === index && !item.disabled;
-                            return parts
-                              .item(
-                                h.view
-                                  .key(item.id)
-                                  .prop('accessibilityLabel', item.label)
-                                  .prop('accessibilityState', { disabled: item.disabled === true })
-                                  .style({
-                                    ...styles.item.view,
-                                    ...(isActive && styles.itemActive.view),
-                                    ...(item.disabled && styles.itemDisabled.view),
-                                  }),
-                                index,
-                                item.disabled === true,
-                              )
-                              .children(
-                                h.text
-                                  .style({
-                                    ...styles.itemLabel.text,
-                                    ...(item.disabled && styles.itemLabelDisabled.text),
-                                  })
-                                  .children(item.label),
-                                item.shortcut
-                                  ? h.text.style(styles.shortcut.text).children(item.shortcut)
-                                  : null,
-                              );
-                          }),
-                        ),
-                    ),
-                ),
-              )
-          : null,
+                                .prop('accessibilityLabel', item.label)
+                                .prop('accessibilityState', { disabled: item.disabled === true })
+                                .style({
+                                  ...styles.item.view,
+                                  ...(isActive && styles.itemActive.view),
+                                  ...(item.disabled && styles.itemDisabled.view),
+                                }),
+                              index,
+                              item.disabled === true,
+                            )
+                            .children(
+                              h.text
+                                .style({
+                                  ...styles.itemLabel.text,
+                                  ...(item.disabled && styles.itemLabelDisabled.text),
+                                })
+                                .children(item.label),
+                              Boolean(item.shortcut) &&
+                                h.text.style(styles.shortcut.text).children(item.shortcut),
+                            );
+                        }),
+                      ),
+                  ),
+              ),
+            ),
       ),
   });
 }

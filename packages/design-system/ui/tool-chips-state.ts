@@ -162,10 +162,14 @@ export function toolChipsView(model: Model, props: Props) {
   };
 }
 
-const KIND_ICON: Record<ToolChipKind, ToolIcon> = { call: 'run', edit: 'write', read: 'read' };
+const KIND_ICON: globalThis.Record<ToolChipKind, ToolIcon> = {
+  call: 'run',
+  edit: 'write',
+  read: 'read',
+};
 export const kindIcon = (kind: ToolChipKind | undefined) => KIND_ICON[kind ?? 'call'];
 
-const STATUS_LABEL: Record<ToolChipStatus, string> = {
+const STATUS_LABEL: globalThis.Record<ToolChipStatus, string> = {
   running: 'running',
   done: 'done',
   failed: 'failed',

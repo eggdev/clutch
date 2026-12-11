@@ -102,12 +102,11 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
               .value(model.name)
               .on('input', ({ value }: { readonly value: string }) => Message.TypedName({ value }))
               .on('submit', () => Message.Submitted()),
-            model.nameError
-              ? h.text
-                  .prop('accessibilityLiveRegion', 'assertive')
-                  .style(fm.errorText.text)
-                  .children('Name the key so you can tell it apart later.')
-              : null,
+            model.nameError &&
+              h.text
+                .prop('accessibilityLiveRegion', 'assertive')
+                .style(fm.errorText.text)
+                .children('Name the key so you can tell it apart later.'),
           ),
           h.view.style(fm.envCol.view).children(
             h.text.style(fm.fieldLabel.text).children('Environment'),
@@ -138,12 +137,11 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
               }),
             ),
           ),
-          model.scopeError
-            ? h.text
-                .prop('accessibilityLiveRegion', 'assertive')
-                .style(fm.errorText.text)
-                .children('Pick at least one scope.')
-            : null,
+          model.scopeError &&
+            h.text
+              .prop('accessibilityLiveRegion', 'assertive')
+              .style(fm.errorText.text)
+              .children('Pick at least one scope.'),
         ),
         h.view.style(fm.actions.view).children(
           TextButton(h, {
@@ -204,16 +202,15 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                     k.env === 'live' ? 'Live' : 'Test',
                   ),
                 ),
-                stale
-                  ? StatusPill(h, 'warning').children(
-                      Icon(h, {
-                        icon: TriangleAlert,
-                        size: 12,
-                        color: nativeColor(PILL.warning.ink),
-                      }),
-                      pillText(h, 'warning').children(`Unused for ${idle} days`),
-                    )
-                  : null,
+                stale &&
+                  StatusPill(h, 'warning').children(
+                    Icon(h, {
+                      icon: TriangleAlert,
+                      size: 12,
+                      color: nativeColor(PILL.warning.ink),
+                    }),
+                    pillText(h, 'warning').children(`Unused for ${idle} days`),
+                  ),
               ),
               h.text.prop('selectable', true).style(own.masked.text).children(maskedSecret(k)),
               h.view
@@ -250,44 +247,43 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                 ),
             ),
           ),
-          open
-            ? h.view.style(merged('details')).children(
-                h.view
-                  .style(merged('facts'))
-                  .children(
-                    h.view
-                      .style(own.fact.view)
-                      .children(
-                        h.text.style(own.factTerm.text).children('Created by'),
-                        h.text.style(own.factValue.text).children(k.creator),
-                      ),
-                    h.view
-                      .style(own.fact.view)
-                      .children(
-                        h.text.style(own.factTerm.text).children('Calls, last 7 days'),
-                        h.text
-                          .style({ ...own.factValue.text, fontVariant: ['tabular-nums'] })
-                          .children(k.calls.toLocaleString('en-US')),
-                      ),
-                  ),
-                model.revoking === k.id
-                  ? h.view.style(mergedForm('confirm')).children(
-                      TextButton(h, {
-                        label: `Keep ${k.name}`,
-                        text: 'Keep key',
-                        variant: 'ghost',
-                        onPress: Message.KeptKey(),
-                      }),
-                      looksButton('revoke', `Revoke ${k.name} now`, Message.Revoked({ id: k.id })),
-                    )
-                  : TextButton(h, {
-                      label: `Revoke ${k.name}`,
-                      text: 'Revoke',
-                      variant: 'outline',
-                      onPress: Message.AskedRevoke({ id: k.id }),
+          open &&
+            h.view.style(merged('details')).children(
+              h.view
+                .style(merged('facts'))
+                .children(
+                  h.view
+                    .style(own.fact.view)
+                    .children(
+                      h.text.style(own.factTerm.text).children('Created by'),
+                      h.text.style(own.factValue.text).children(k.creator),
+                    ),
+                  h.view
+                    .style(own.fact.view)
+                    .children(
+                      h.text.style(own.factTerm.text).children('Calls, last 7 days'),
+                      h.text
+                        .style({ ...own.factValue.text, fontVariant: ['tabular-nums'] })
+                        .children(k.calls.toLocaleString('en-US')),
+                    ),
+                ),
+              model.revoking === k.id
+                ? h.view.style(mergedForm('confirm')).children(
+                    TextButton(h, {
+                      label: `Keep ${k.name}`,
+                      text: 'Keep key',
+                      variant: 'ghost',
+                      onPress: Message.KeptKey(),
                     }),
-              )
-            : null,
+                    looksButton('revoke', `Revoke ${k.name} now`, Message.Revoked({ id: k.id })),
+                  )
+                : TextButton(h, {
+                    label: `Revoke ${k.name}`,
+                    text: 'Revoke',
+                    variant: 'outline',
+                    onPress: Message.AskedRevoke({ id: k.id }),
+                  }),
+            ),
         );
     };
 

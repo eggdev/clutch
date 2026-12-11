@@ -28,7 +28,9 @@ test('paginationRange shows every page when they fit, and gaps around the curren
 });
 
 test('the range keeps one length as the page moves, and a bad page or count is clamped', () => {
-  const lengths = new Set(Array.from({ length: 24 }, (_, i) => paginationRange(24, i + 1).length));
+  const lengths = new Set(
+    globalThis.Array.from({ length: 24 }, (_, i) => paginationRange(24, i + 1).length),
+  );
   expect([...lengths]).toEqual([7]);
   expect(paginationRange(0, 3)).toEqual([1]);
   expect(clampPage(40, 24)).toBe(24);

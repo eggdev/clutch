@@ -33,10 +33,11 @@ function between(
   ).map((change) => `${change.door} ${change.id}`);
 }
 
-const count = (payload: Record<string, ReturnType<typeof text> | 'string' | 'string?'>) =>
-  job('notes/count', { payload });
+const count = (
+  payload: globalThis.Record<string, ReturnType<typeof text> | 'string' | 'string?'>,
+) => job('notes/count', { payload });
 const importNote = (
-  body: Record<string, 'string' | 'string?'> | 'none',
+  body: globalThis.Record<string, 'string' | 'string?'> | 'none',
   says = 'A tester posts.',
 ) => route('notes/import', { method: 'POST', path: '/webhooks/notes', body, says });
 

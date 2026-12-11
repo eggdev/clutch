@@ -9,7 +9,7 @@ import { gitRepo } from '@/testing/git-repo';
 const root = path.resolve(import.meta.dir, '../../../..');
 
 /** The template's own baseline: the status that `doctor --write-baseline` last recorded. */
-const baseline = async (): Promise<Record<string, string>> =>
+const baseline = async (): Promise<globalThis.Record<string, string>> =>
   JSON.parse(await readFile(path.join(root, '.clutch/doctor-baseline.json'), 'utf-8'));
 
 test('the registry has unique ids, and the baseline holds each one', async () => {
@@ -31,10 +31,10 @@ test('each capability detected on the template matches the baseline', async () =
   const found = await detect(root, registry.capabilities ?? []);
   const recorded = await baseline();
   const known = found.filter((item) => item.status !== 'unknown');
-  const detected: Record<string, string | undefined> = Object.fromEntries(
+  const detected: globalThis.Record<string, string | undefined> = Object.fromEntries(
     known.map((item) => [item.id, item.status]),
   );
-  const expected: Record<string, string | undefined> = Object.fromEntries(
+  const expected: globalThis.Record<string, string | undefined> = Object.fromEntries(
     known.map((item) => [item.id, recorded[item.id]]),
   );
   expect(detected).toEqual(expected);

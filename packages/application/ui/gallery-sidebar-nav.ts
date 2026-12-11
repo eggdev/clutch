@@ -1,7 +1,8 @@
+import type { Update } from '@repo/application/ui/update';
 import { sidebarNavIcons } from '@repo/design-system/ui/sidebar-nav-icons';
 import type { SidebarNavSection } from '@repo/design-system/ui/sidebar-nav-options';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 
 /** The gallery's ice-cream workspaces: the switcher moves between them on both hosts. */
 const sidebarNavWorkspaces = [
@@ -27,20 +28,21 @@ export const sidebarNavSampleSpec = {
 } as const;
 type Model = typeof sidebarNavSampleSpec.model.Type;
 
+const definition = Component.define(sidebarNavSampleSpec);
+const update = definition.update({
+  Went: ($, { key }) => $.evolve({ active: key }),
+  AddedTask: ($) => $.evolve({ active: 'tasks', tasks: $.model.tasks + 1 }),
+  // The quick-add answers with one more supplier, so a press shows on the row.
+  Added: ($, { key }) =>
+    key === 'spaces' ? $.evolve({ suppliers: $.model.suppliers + 1 }) : $.model,
+  SwitchedWorkspace: ($) =>
+    $.evolve({ workspace: ($.model.workspace + 1) % sidebarNavWorkspaces.length }),
+});
+
 export const sidebarNavSampleState = {
   init: (): Model => ({ active: 'tasks', tasks: 4, suppliers: 12, workspace: 0 }),
-  update: ($: { readonly model: Model }, message: typeof sidebarNavSampleMessage.Type): Model =>
-    sidebarNavSampleMessage.match(message, {
-      Went: ({ key }) => ({ ...$.model, active: key }),
-      AddedTask: () => ({ ...$.model, active: 'tasks', tasks: $.model.tasks + 1 }),
-      // The quick-add answers with one more supplier, so a press shows on the row.
-      Added: ({ key }) =>
-        key === 'spaces' ? { ...$.model, suppliers: $.model.suppliers + 1 } : $.model,
-      SwitchedWorkspace: () => ({
-        ...$.model,
-        workspace: ($.model.workspace + 1) % sidebarNavWorkspaces.length,
-      }),
-    }),
+  update: ($: Update<typeof definition>, message: typeof sidebarNavSampleMessage.Type) =>
+    update($, message),
 };
 
 /** The workspace the sample's header names. */

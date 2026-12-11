@@ -9,7 +9,7 @@ import { UiSchema } from 'effect/ui';
 const keys = ['base', 'low', 'high'] as const;
 const values = { base: 72, low: 28, high: 91 } as const;
 type Key = keyof typeof values;
-const labels: Record<Key, string> = { base: 'Base', low: 'Low', high: 'High' };
+const labels: globalThis.Record<Key, string> = { base: 'Base', low: 'Low', high: 'High' };
 const Message = UiSchema.TaggedEnum({
   Selected: { key: Schema.Literals(keys) },
 });
