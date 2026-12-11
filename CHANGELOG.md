@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.51.0 (2026-12-11)
+
+### Features
+
+- Adopt Effect and Effect UI coding traits from devinjameson/effect-traits with mechanical Oxlint rules, lowerCamelCase stateless design-system helpers, namespace imports for multi-export modules, Option-based starter models, and PR review wiring.
+
 ## 2.50.6 (2026-12-11)
 
 ### Fixes and maintenance
