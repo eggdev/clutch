@@ -18,10 +18,7 @@ It gives one label: `size/S` (up to 100 lines), `size/M` (300), `size/L` (800)
 or `size/XL`. The Labels workflow sets it on each pull request.
 
 1. Add `pr_size` to `clutch.yaml`, such as `pr_size: { warn: 300, exclude: [] }`.
-2. Above `warn`, the workflow adds a warning to the run. Above `max`,
-   `tools/check-scope.ts` fails the pull request, so the work splits. A
-   `path_limits` entry gives a larger `max` to a PR whose every file matches
-   its `paths`, such as a bundle of generated or mechanical conversions. See
+2. Above `warn`, `clutch labels` prints a warning, and it never fails a pull request. See
    [checks](../setup/checks.md#ci).
 3. Set `pr_size_limits` to `adopted` in `clutch.yaml`.
 

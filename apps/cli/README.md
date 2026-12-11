@@ -404,7 +404,7 @@ mise exec -- bun run clutch labels --base origin/main --head HEAD --title "docs:
 It also gives `size/S` (up to 100 changed lines), `size/M` (300), `size/L`
 (800) or `size/XL`. Lockfiles, snapshots, `.clutch/` and the globs in
 `pr_size.exclude` do not count. Above `pr_size.warn` (300 by default) it
-prints a warning. `tools/check-scope.ts` fails a PR above `pr_size.max`.
+prints a warning, and it never fails a PR.
 
 `--json` adds the color and description of each label, the label prefixes
 that the command owns, and the person labels `one-way-door`, `revert` and
@@ -554,14 +554,7 @@ proposals: # optional
   gate: enforce # off, observe or enforce (the default): what bun run pr merge does with a visible change whose Intent names no direction
 pr_size: # optional
   warn: 300 # the default: clutch labels warns above it
-  max: 1000 # a PR above it fails check-scope and splits
   exclude: [] # globs whose lines do not count, such as generated code
-  # Optional owner-approved exceptions. Repository and PR must both match.
-  exceptions:
-    - repository: acme/shop
-      pr: 123
-      max: 30000
-      reason: Owner approved a repository-wide framework migration.
 factory: # optional
   root: factory # the default: the folder of the factory tree. . is the project root
 journeys: # optional: set webApp, inbox or both

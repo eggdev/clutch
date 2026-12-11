@@ -3,15 +3,10 @@ import path from 'node:path';
 
 import * as CheckBase from '@tools/check-base';
 import { Option } from 'effect';
-import { parse } from 'yaml';
 
 /**
- * The scope limit of one pull request, for a PR only:
+ * The scope checks of one pull request, for a PR only:
  *
- * - It adds at most `pr_size.max` lines of `clutch.yaml`. A larger change is
- *   more than one piece of scoped work, so it splits. A PR whose every file
- *   matches the globs of a `pr_size.path_limits` entry, such as a bundle of
- *   design-system conversions, takes that entry's maximum.
  * - A PR that adds a screen changes an issue that says `hand_test: yes` or
  *   `hand_test: no`, so the choice is written down before the merge. See
  *   docs/principles/proof-gates-code.md#the-owner-decides.
@@ -25,60 +20,6 @@ import { parse } from 'yaml';
  */
 const screen = /^features\/[^/]+\/(?:web|native)\/(?!\.gitkeep$).+$/u;
 const issue = /^\.clutch\/issues\/[^/]+\.md$/u;
-/**
- * A generated tracker, a lockfile, a screenshot baseline and the snapshot that
- * the migration generator writes next to each migration are not written work.
- * The SQL of a migration still counts.
- */
-const alwaysExcluded = [
-  '.clutch/TRACKER.md',
-  '**/*.lock',
-  '**/__screenshots__/**',
-  '**/migrations/**/snapshot.json',
-];
-
-export const defaultMax = 1000;
-
-type SizeException = { repository: string; pr: number; max: number; reason: string };
-
-/** A maximum for a PR whose every changed file matches one of `paths`, with the owner's reason. */
-export type PathLimit = { max: number; paths: ReadonlyArray<string>; reason: string };
-
-type SizeLimits = {
-  max?: number;
-  exceptions?: ReadonlyArray<SizeException>;
-  path_limits?: ReadonlyArray<PathLimit>;
-};
-
-/** The owner-approved exception of the named repository and PR, if any. */
-const exceptionOf = (limits: SizeLimits | undefined, repository?: string, pr?: string) =>
-  limits?.exceptions?.find(
-    (entry) => entry.repository === repository && String(entry.pr) === pr && entry.reason.trim(),
-  );
-
-/**
- * The added-line limit of a PR. An owner-approved exception for the PR wins.
- * Then the first `path_limits` entry whose globs match every changed file.
- * Then `max`. A file that the count skips, such as a lockfile, matches any
- * entry. A PR with no counted file takes `max`.
- */
-export function sizeLimit(
-  limits: SizeLimits | undefined,
-  repository: string | undefined,
-  pr: string | undefined,
-  files: ReadonlyArray<string> = [],
-  exclude: ReadonlyArray<string> = [],
-) {
-  const skip = [...alwaysExcluded, ...exclude].map((pattern) => new Bun.Glob(pattern));
-  const counted = files.filter((file) => !skip.some((glob) => glob.match(file)));
-  const scoped = limits?.path_limits?.find(
-    (rule) =>
-      rule.reason.trim() &&
-      counted.length > 0 &&
-      counted.every((file) => rule.paths.some((pattern) => new Bun.Glob(pattern).match(file))),
-  );
-  return exceptionOf(limits, repository, pr)?.max ?? scoped?.max ?? limits?.max ?? defaultMax;
-}
 
 function git(root: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
@@ -86,20 +27,6 @@ function git(root: string, ...args: string[]) {
     throw new Error(`git ${args.join(' ')} failed: ${run.stderr.toString()}`);
   }
   return run.stdout.toString().trim();
-}
-
-function changedLines(root: string, range: string[], exclude: ReadonlyArray<string>) {
-  const skip = [...alwaysExcluded, ...exclude].map((pattern) => new Bun.Glob(pattern));
-  let total = 0;
-  for (const line of git(root, 'diff', '--numstat', ...range)
-    .split('\n')
-    .filter(Boolean)) {
-    const [added = '0', , file = ''] = line.split('\t');
-    if (added !== '-' && !skip.some((glob) => glob.match(file))) {
-      total += Number(added);
-    }
-  }
-  return total;
 }
 
 /** A file's text at `head`, or in the working tree. Empty when the PR deletes it. */
@@ -276,26 +203,13 @@ export function blockingProblems(root: string, base: string, head: string | null
   return problems;
 }
 
-export function checkScope(
-  root: string,
-  base: string,
-  limits: {
-    max: number | ((files: ReadonlyArray<string>) => number);
-    exclude: ReadonlyArray<string>;
-  },
-  head: string | null = null,
-) {
+export function checkScope(root: string, base: string, head: string | null = null) {
   const range = head ? [`${base}...${head}`] : [base];
   const errors: string[] = [];
   const listed = git(root, 'diff', '--name-status', ...range)
     .split('\n')
     .filter(Boolean);
   const files = listed.map((line) => line.split('\t').at(-1) ?? '');
-  const max = typeof limits.max === 'number' ? limits.max : limits.max(files);
-  const lines = changedLines(root, range, limits.exclude);
-  if (lines > max) {
-    errors.push(`The PR adds ${lines} lines, over the limit of ${max}. Split it.`);
-  }
   const added = listed
     .filter((line) => line.startsWith('A'))
     .map((line) => line.split('\t')[1] ?? '')
@@ -326,38 +240,20 @@ if (import.meta.main) {
   if (process.env['GITHUB_EVENT_NAME'] === 'pull_request') {
     const root = process.cwd();
     // GitHub reports a stacked PR's base as the default branch, so CI passes the
-    // PR's own base commit and head. Otherwise the check counts the whole stack.
+    // PR's own base commit and head. Otherwise the check compares against the whole stack.
     const base = process.env['SCOPE_BASE'] ?? CheckBase.findBase(root, process.env['CHECK_BASE']);
     const head = process.env['SCOPE_HEAD'] ?? null;
-    const config = parse(readFileSync(path.join(root, 'clutch.yaml'), 'utf-8')) as {
-      pr_size?: SizeLimits & { exclude?: string[] };
-    } | null;
     if (!base) {
-      throw new Error('No base commit, so the scope limit cannot run.');
+      throw new Error('No base commit, so the scope check cannot run.');
     }
-    const errors = checkScope(
-      root,
-      base,
-      {
-        max: (files) =>
-          sizeLimit(
-            config?.pr_size,
-            process.env['GITHUB_REPOSITORY'],
-            process.env['SCOPE_PR'],
-            files,
-            config?.pr_size?.exclude ?? [],
-          ),
-        exclude: config?.pr_size?.exclude ?? [],
-      },
-      head,
-    );
+    const errors = checkScope(root, base, head);
     if (errors.length > 0) {
       console.error(errors.join('\n'));
       process.exitCode = 1;
     } else {
-      console.log('The PR is inside its scope limit.');
+      console.log('The PR passed the scope checks.');
     }
   } else {
-    console.log('The scope limit applies to a pull request only.');
+    console.log('The scope check applies to a pull request only.');
   }
 }

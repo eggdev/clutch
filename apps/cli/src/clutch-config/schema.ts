@@ -122,13 +122,13 @@ const Input = Schema.Struct({
   pr_size: optional(
     Schema.Struct({
       warn: positive.pipe(Schema.withDecodingDefaultKey(Effect.succeed(300))),
+      // Legacy keys kept optional so downstream clutch.yaml files stay valid; check-scope does not cap PR size.
       max: optional(positive),
       exceptions: optional(
         Schema.Array(
           Schema.Struct({ repository: repo, pr: positive, max: positive, reason: text }),
         ),
       ),
-      // Read by tools/check-scope.ts: the maximum of a PR whose every changed file matches `paths`.
       path_limits: optional(
         Schema.Array(
           Schema.Struct({
