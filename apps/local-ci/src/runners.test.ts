@@ -116,6 +116,7 @@ test('shared pool caps slots across repos, prioritizes push over PR, passes JIT 
   expect(launched[0]?.args.join(' ')).not.toContain('cache-secret');
   expect(launched[0]?.env).toEqual({ NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: 'cache-secret' });
   expect(launched[0]?.args).toContain('spark-ci-net');
+  expect(launched[0]?.args).toContain('type=volume,dst=/var/lib/docker');
   expect(launched[0]?.args.some((a) => a.includes('mirrors/eggdev/clutch.git'))).toBe(true);
   expect(launched[0]?.args.some((a) => a.endsWith('/sticky/eggdev__clutch/nx'))).toBe(false);
 

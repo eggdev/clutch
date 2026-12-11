@@ -159,6 +159,8 @@ function buildRunnerArgs(
   const args = [
     ...`run --rm -i --name ${name} --label spark-ci=1 --privileged`.split(' '),
     ...`--cpus ${cpus} --memory ${mem} --memory-swap ${mem} --shm-size ${shm}`.split(' '),
+    '--mount',
+    'type=volume,dst=/var/lib/docker',
   ];
   if (config.docker_network) {
     args.push('--network', config.docker_network);
