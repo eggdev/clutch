@@ -29,6 +29,18 @@ test('a CLI failure gets a fixed reason, and the log keeps the exit, the envelop
   expect(cliFailure(3, 'partial output', 'segfault').reason).toBe(
     'Agent review CLI failed with exit 3; read its log',
   );
+  const weeklyLimit = JSON.stringify({
+    type: 'result',
+    subtype: 'error',
+    is_error: true,
+    result: "You've hit your weekly limit · resets Dec 14, 12pm (America/New_York)",
+  });
+  expect(cliFailure(1, weeklyLimit, '')).toEqual({
+    reason: 'Agent review CLI failed: the model hit a usage or weekly limit',
+    detail:
+      "exit: 1\nresult: error: You've hit your weekly limit · resets Dec 14, 12pm (America/New_York)\nstderr (last 2048 bytes):\n\n",
+    permanent: true,
+  });
 });
 
 test('a reason never carries CLI output, and the log keeps only the end of stderr', () => {
