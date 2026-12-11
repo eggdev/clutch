@@ -32,6 +32,39 @@ test('a stop signal ends watch after the running tick', async () => {
   expect(clock.slept).toBe(0);
 });
 
+test('watch backs off when idle and resets to base interval on active tick', async () => {
+  const clock = fakeClock();
+  const stop = new AbortController();
+  const sleeps: Array<number> = [];
+  const wrappedClock = {
+    now: () => clock.now(),
+    sleep: (ms: number) => {
+      sleeps.push(ms);
+      return clock.sleep(ms);
+    },
+  };
+  const results = [false, false, false, false, true, false];
+  let index = 0;
+  await watch(
+    () => {
+      const next = results[index] ?? false;
+      index += 1;
+      if (index >= results.length) {
+        stop.abort();
+      }
+      return Promise.resolve(next);
+    },
+    {
+      interval: 30_000,
+      maxInterval: 120_000,
+      clock: wrappedClock,
+      log: () => {},
+      stop: stop.signal,
+    },
+  );
+  expect(sleeps).toEqual([30_000, 60_000, 120_000, 120_000, 30_000]);
+});
+
 test('an unknown command prints the usage before it reads GitHub', async () => {
   await expect(runSprig(['promote'])).rejects.toThrow(usage);
   await expect(runSprig(['tick', 'extra'])).rejects.toThrow(usage);

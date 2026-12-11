@@ -69,10 +69,10 @@ export async function liveContext(log: (line: string) => void): Promise<Context>
 }
 
 /** One tick under the machine's Sprig lock of the repository. */
-export async function lockedTick(context: Context) {
+export async function lockedTick(context: Context): Promise<boolean> {
   const unlock = await lock(stateDir(context.repo), context.log, 'sprig');
   try {
-    await tick(context);
+    return await tick(context);
   } finally {
     await unlock();
   }
@@ -80,13 +80,14 @@ export async function lockedTick(context: Context) {
 
 /**
  * Runs a tick every `interval` milliseconds, for `span` milliseconds or
- * forever. It stops only between two ticks. A failed tick prints its error,
- * and the next tick runs on time.
+ * forever. When `maxInterval` is set, consecutive `false` (idle) ticks
+ * back off exponentially up to `maxInterval` and reset on activity or errors.
  */
 export async function watch(
-  step: () => Promise<void>,
+  step: (() => Promise<boolean>) | (() => Promise<void>),
   options: {
     interval: number;
+    maxInterval?: number;
     clock: Clock;
     log: (line: string) => void;
     span?: number;
@@ -94,17 +95,24 @@ export async function watch(
     stop?: AbortSignal;
   },
 ) {
+  const maxInterval = Math.max(options.interval, options.maxInterval ?? options.interval);
+  let idleTicks = 0;
   const end = options.span === undefined ? Infinity : options.clock.now() + options.span;
   while (options.clock.now() < end && !options.stop?.aborted) {
+    let active = true;
     try {
-      await step();
+      active = (await step()) !== false;
     } catch (error) {
       options.log(`The tick failed: ${reason(error)}`);
     }
     if (options.stop?.aborted) {
       return;
     }
-    await options.clock.sleep(options.interval);
+    const delay = active
+      ? options.interval
+      : Math.min(maxInterval, options.interval * 2 ** idleTicks);
+    idleTicks = active ? 0 : idleTicks + 1;
+    await options.clock.sleep(delay);
   }
 }
 
@@ -125,12 +133,18 @@ async function watchUntilStopped(context: Context, timing: { interval: number; s
   const step = async () => {
     busy = true;
     try {
-      await lockedTick(context);
+      return await lockedTick(context);
     } finally {
       busy = false;
     }
   };
-  await watch(step, { ...timing, clock: realClock, log: context.log, stop: stop.signal });
+  await watch(step, {
+    ...timing,
+    maxInterval: Math.max(timing.interval, 300_000),
+    clock: realClock,
+    log: context.log,
+    stop: stop.signal,
+  });
 }
 
 /** Runs `bun run sprig <command>`. Returns the exit code. */

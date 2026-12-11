@@ -7,6 +7,7 @@ name: CI
 # docs/contributing/delivery.md#checks and decision record 0016.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
   # Runs validate on a branch head that no pull_request event checked, such as
@@ -30,8 +31,38 @@ env:
   CI: 1
 
 jobs:
-  validate:
+  # Routes trusted repository jobs to Spark self-hosted runners when LINUX_RUNNER
+  # is set, keeping external fork PRs on GitHub-hosted ubuntu-24.04.
+  route:
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      runner: ${{ steps.pick.outputs.runner }}
+      skip_upper_stack: ${{ steps.pick.outputs.skip_upper_stack }}
+    steps:
+      - id: pick
+        env:
+          LINUX_RUNNER_VAR: ${{ vars.LINUX_RUNNER }}
+          TRUSTED_RUNNER: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && (github.actor == 'eggdev' || github.actor == 'eggdev-clutch-bot[bot]')) }}
+          UPPER_STACK: ${{ github.event_name == 'pull_request' && github.base_ref != 'main' && vars.STACK_DEFER_UPPER == 'true' }}
+        run: |
+          runner='"ubuntu-24.04"'
+          if [ "$TRUSTED_RUNNER" = "true" ] && [ -n "$LINUX_RUNNER_VAR" ]; then
+            if echo "$LINUX_RUNNER_VAR" | jq -ce . >/dev/null 2>&1; then
+              runner="$(echo "$LINUX_RUNNER_VAR" | jq -c .)"
+            fi
+          fi
+          echo "runner=$runner" >> "$GITHUB_OUTPUT"
+          if [ "$UPPER_STACK" = "true" ]; then
+            echo "skip_upper_stack=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip_upper_stack=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  validate:
+    needs: [route]
+    if: needs.route.outputs.skip_upper_stack != 'true'
+    runs-on: ${{ fromJSON(needs.route.outputs.runner) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,10 +70,12 @@ jobs:
           # check-migrations compares with the base commit, so it needs history.
           fetch-depth: 0
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        with:
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Check review-helper Python prerequisite
         run: python3 -c 'import sys; assert sys.version_info >= (3, 11), "Python 3.11+ is required"'
       - name: Cache Bun packages and Nx outputs
-        if: env.ACT != 'true'
+        if: env.ACT != 'true' && runner.environment != 'self-hosted'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -66,7 +99,7 @@ jobs:
             echo "No LemmaScript machine files configured; skipping proofs."
           fi
       - name: Cache Dafny 4.11.0 toolchain
-        if: steps.proofs.outputs.listed == 'true' && env.ACT != 'true'
+        if: steps.proofs.outputs.listed == 'true' && env.ACT != 'true' && runner.environment != 'self-hosted'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/dafny
@@ -123,8 +156,9 @@ jobs:
   # such as a local CI test of one commit, checks the commits that the pushed
   # commit merged, or the pushed commit itself.
   commits:
+    needs: [route]
     if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.route.outputs.runner) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -133,6 +167,7 @@ jobs:
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
           install_args: bun
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Conventional commit subjects
         env:
           BEFORE: ${{ github.event.before }}
@@ -151,8 +186,9 @@ jobs:
   # Scans the commits of a push to main for secrets. Pre-commit scans each
   # commit too, but a commit made with --no-verify or on another machine skips it.
   secrets:
+    needs: [route]
     if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.route.outputs.runner) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -161,6 +197,7 @@ jobs:
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
         with:
           install_args: gitleaks
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: gitleaks
         env:
           CHECK_BASE: ${{ github.event.before }}
@@ -178,15 +215,18 @@ jobs:
   # to main. A PR runs the journeys of its change in the session, at pr open.
   # See docs/contributing/end-to-end-testing.md#devices.
   journeys:
+    needs: [route]
     if: github.event_name == 'push'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.route.outputs.runner) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        with:
+          cache: ${{ runner.environment != 'self-hosted' }}
       - name: Cache Bun packages
-        if: env.ACT != 'true'
+        if: env.ACT != 'true' && runner.environment != 'self-hosted'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.bun/install/cache
@@ -199,7 +239,7 @@ jobs:
         id: playwright
         run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: env.ACT != 'true'
+        if: env.ACT != 'true' && runner.environment != 'self-hosted'
         id: browsers
         with:
           path: ~/.cache/ms-playwright
@@ -255,7 +295,8 @@ jobs:
   # native check to local CI, and that check reads these outputs. See
   # docs/contributing/end-to-end-testing.md#native-journeys.
   reach:
-    runs-on: ubuntu-24.04
+    needs: [route]
+    runs-on: ${{ fromJSON(needs.route.outputs.runner) }}
     timeout-minutes: 5
     outputs:
       native: ${{ steps.reach.outputs.native }}
@@ -267,6 +308,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: jdx/mise-action@6be3c7ed4c21d4f76b208d351d95aac273ebb76d # v5.2.4
+        with:
+          cache: ${{ runner.environment != 'self-hosted' }}
       - run: bun install --frozen-lockfile
       - name: Compute the reach
         id: reach

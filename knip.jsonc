@@ -10,6 +10,8 @@
         "tools/**/*.test.{ts,tsx}",
         // Lint-staged loads this config through --config in the hooks:pre-commit script.
         "tools/hooks/paths.mjs",
+        // Git invokes this merge driver via .gitattributes for .clutch/design-system.json.
+        "tools/hooks/merge-design-system.ts",
         // Claude Code and Codex run the agent hooks from .claude/settings.json and .codex/hooks.json.
         ".agents/hooks/*.ts",
         // tools/journeys/run.ts passes this config to Playwright through --config.

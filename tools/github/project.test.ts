@@ -87,6 +87,7 @@ test('the pr commands run in a project made by clutch init', async () => {
       PATH: `${bin}${path.delimiter}${bunDir}${path.delimiter}${process.env['PATH']}`,
       XDG_CACHE_HOME: path.join(parent, 'cache'),
       XDG_STATE_HOME: path.join(parent, 'state'),
+      GIT_EDITOR: 'true',
       GIT_CONFIG_COUNT: '3',
       GIT_CONFIG_KEY_0: `url.${upstream}.insteadOf`,
       GIT_CONFIG_VALUE_0: 'https://github.com/eggdev/clutch.git',

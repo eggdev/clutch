@@ -289,8 +289,8 @@ async function advance(
   }
 }
 
-/** One promoter tick: read, promote, deploy, release and handle a red, each when it is due. */
-export async function tick(context: Context) {
+/** One promoter tick: read, promote, deploy, release and handle a red, each when it is due. Returns true when active. */
+export async function tick(context: Context): Promise<boolean> {
   const file = await stateFile(context.run, context.root);
   const state = await readState(file);
   try {
@@ -300,26 +300,27 @@ export async function tick(context: Context) {
         context.log(
           `Sprig is off in clutch.yaml on ${context.trunk}, so the promoter does nothing.`,
         );
-        return;
+        return false;
       }
       case 'unchecked': {
         context.log(
           `${context.trunk} requires no status checks, so nothing proves a commit. The promoter does nothing.`,
         );
-        return;
+        return false;
       }
       case 'missing': {
         await createVerified(context, view.sprig.verified, view.tip, view.names);
-        return;
+        return true;
       }
       case 'diverged': {
         context.log(
           `origin/${view.sprig.verified} (${short(view.verified)}) is not on ${context.trunk}, so the promoter does nothing. Move it to a commit of ${context.trunk} by hand.`,
         );
-        return;
+        return false;
       }
       case 'range': {
         await advance(context, state, view);
+        return view.judged.length > 0;
       }
     }
   } finally {

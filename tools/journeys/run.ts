@@ -1,10 +1,12 @@
 import { appendFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { availableParallelism, loadavg } from 'node:os';
 import path from 'node:path';
 
 import { missingJourneys } from '@tools/check-journeys';
 import { devApps, urlOf } from '@tools/dev';
 import type { DevApp } from '@tools/dev';
 import { isUp } from '@tools/dev-proxy';
+import { withHostSlot } from '@tools/host-gate';
 import { unprovenCore } from '@tools/journeys/core-proof';
 import { hunt } from '@tools/journeys/hunt';
 import { budgetOf, inboxCommandOf, journeys, webDevices } from '@tools/journeys/journeys';
@@ -254,12 +256,15 @@ async function runJourneys(
 ) {
   const budget = budgetSum(root, selected);
   const dir = runsDir(root);
+  const lowWorkers =
+    !sink.env['JOURNEY_WORKERS'] && (loadavg()[0] ?? 0) > availableParallelism() * 0.5;
   const code = await runPlaywright(
     root,
     selected.map((journey) => journey.file),
     url,
     budget,
     {
+      ...(lowWorkers ? { JOURNEY_WORKERS: '1' } : {}),
       JOURNEY_MEASURES_DIR: dir,
       JOURNEY_BUDGETS: JSON.stringify(budgets),
       JOURNEY_INBOX: JSON.stringify(inboxCommandOf(root) ?? []),
@@ -373,12 +378,14 @@ if (import.meta.main) {
     process.exitCode =
       first === '--native'
         ? await nativeMain(process.cwd(), platform as Platform, journey ? { journey } : {})
-        : await main(
-            process.cwd(),
-            first,
-            undefined,
-            first === '--production' ? platform : undefined,
-            first === '--hunt' ? Number(platform) : undefined,
+        : await withHostSlot('journeys', 1, () =>
+            main(
+              process.cwd(),
+              first,
+              undefined,
+              first === '--production' ? platform : undefined,
+              first === '--hunt' ? Number(platform) : undefined,
+            ),
           );
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
