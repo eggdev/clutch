@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.50.5 (2026-12-11)
+
+### Fixes and maintenance
+
+- Require the browser fixtures to reject when the tested operation fails.
+
 ## 2.50.4 (2026-12-11)
 
 ### Fixes and maintenance
