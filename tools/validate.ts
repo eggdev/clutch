@@ -5,6 +5,7 @@ import { changedFiles, findBase } from '@tools/check-base';
 import { clearFindings, findingChecks, readFindings } from '@tools/findings';
 import type { Finding } from '@tools/findings';
 import { isDocsOnly } from '@tools/hooks/paths.mjs';
+import { loadAdjustedParallel, localNxCacheEnv, withHostSlot } from '@tools/host-gate';
 import { cleanStaleOutTsc } from '@tools/out-tsc';
 
 /**
@@ -83,8 +84,9 @@ export function defaultParallelCount(cores = availableParallelism(), memoryBytes
 
 /** Runs Nx. `stdout` is `inherit`, or 2 to send its output to standard error. */
 function runNx(args: Array<string>, env: Env, stdout: 'inherit' | 2 = 'inherit') {
+  const parallel = loadAdjustedParallel(defaultParallelCount());
   return Bun.spawnSync([process.execPath, 'x', 'nx', ...args], {
-    env: validateEnv({ NX_PARALLEL: String(defaultParallelCount()), ...env }),
+    env: validateEnv({ NX_PARALLEL: String(parallel), ...env }),
     stdout,
     stderr: 'inherit',
   }).exitCode;
@@ -326,7 +328,7 @@ export function changedPlan(base: string | null, files: Array<string> | null) {
 }
 
 /** Runs the plan for the change at `root` and reports the time against the budget. */
-async function validateChanged(root: string, explicitBase: string | undefined) {
+async function validateChanged(root: string, explicitBase?: string, extraEnv: Env = {}) {
   const base = findBase(root, explicitBase ?? process.env['CHECK_BASE']);
   const plan = changedPlan(base, base === null ? null : changedFiles(root, base));
   const why = {
@@ -337,20 +339,19 @@ async function validateChanged(root: string, explicitBase: string | undefined) {
   }[plan.kind];
   console.log(`validate --changed: ${why}.`);
   const started = performance.now();
-  const parallel = defaultParallelCount();
-  const env = validateEnv({ NX_PARALLEL: String(parallel), ...process.env }, { CI: '1' });
-  const start = (step: Array<string>) =>
-    Bun.spawn([process.execPath, 'x', 'nx', ...step], {
-      env,
-      stdout: 'inherit',
-      stderr: 'inherit',
-    });
-  const exits: Array<number> = [];
-  if (parallel >= 6) {
-    exits.push(...(await Promise.all(plan.steps.map((step) => start(step).exited))));
-  } else {
+  const parallel = loadAdjustedParallel(defaultParallelCount());
+  const concurrent = parallel >= 6 && plan.steps.length > 1;
+  const stepParallel = concurrent
+    ? Math.max(2, Math.floor(parallel / plan.steps.length))
+    : parallel;
+  const env = validateEnv(process.env, { NX_PARALLEL: String(stepParallel), CI: '1', ...extraEnv });
+  const runStep = (step: Array<string>) =>
+    Bun.spawn([process.execPath, 'x', 'nx', ...step], { env, stdout: 'inherit', stderr: 'inherit' })
+      .exited;
+  const exits = concurrent ? await Promise.all(plan.steps.map(runStep)) : [];
+  if (!concurrent) {
     for (const step of plan.steps) {
-      exits.push(await start(step).exited);
+      exits.push(await runStep(step));
     }
   }
   const code = await observe(exits.find((exit) => exit !== 0) ?? 0, env, {
@@ -373,22 +374,25 @@ if (import.meta.main) {
     const log = args.includes('--json') ? console.error : console.log;
     log(`Removed stale out-tsc output before validation: ${cleaned.join(', ')}`);
   }
+  if (args.includes('--quick')) {
+    process.exit(runTargets(checkTargets, validateEnv(process.env)));
+  }
+  const cacheEnv = await localNxCacheEnv();
   if (args.includes('--json')) {
-    if (args.includes('--changed') || args.includes('--quick')) {
+    if (args.includes('--changed')) {
       console.error('validate --json runs every target. Run it without --changed and --quick.');
       process.exit(2);
     }
-    process.exit(validateJson(process.cwd(), validateEnv(process.env, { CI: '1' })));
+    process.exit(validateJson(process.cwd(), validateEnv(process.env, { CI: '1', ...cacheEnv })));
   }
-  if (args.includes('--changed')) {
-    const at = args.indexOf('--base');
-    process.exit(await validateChanged(process.cwd(), at === -1 ? undefined : args[at + 1]));
-  }
-  const quick = args.includes('--quick');
-  // CI=1 for validate, so its Nx cache keys match CI's. See docs/contributing/setup/nx.md#cache-keys.
-  const env = quick ? validateEnv(process.env) : validateEnv(process.env, { CI: '1' });
-  if (quick) {
-    process.exit(runTargets(checkTargets, env));
-  }
-  process.exit(await observe(runTargets(validateTargets, env), env));
+  const code = await withHostSlot('validate', 2, () => {
+    if (args.includes('--changed')) {
+      const at = args.indexOf('--base');
+      return validateChanged(process.cwd(), at === -1 ? undefined : args[at + 1], cacheEnv);
+    }
+    // CI=1 for validate, so its Nx cache keys match CI's. See docs/contributing/setup/nx.md#cache-keys.
+    const env = validateEnv(process.env, { CI: '1', ...cacheEnv });
+    return observe(runTargets(validateTargets, env), env);
+  });
+  process.exit(code);
 }
