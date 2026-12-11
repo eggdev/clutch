@@ -137,3 +137,79 @@ test('shared pool caps slots across repos, prioritizes push over PR, passes JIT 
   await pool.idle();
   expect(pool.activeCount()).toBe(0);
 });
+
+test('count-based tracking prevents duplicate burst launches and immediately replaces a crashed boot container', async () => {
+  const releases: Array<() => void> = [];
+  let jobStates = ['queued', 'queued', 'queued'];
+  const config: RunnersConfig = {
+    poll_seconds: 10,
+    max_slots: 6,
+    cache_base: '/tmp/lci-cache',
+    defaults: { cpus: 4, memory: '12g', shm_size: '2g' },
+    repos: { 'eggdev/neighborhood': { image: 'neighborhood-runner:current', labels: nLab } },
+  };
+  const pool = createRunnerPool({
+    now: () => 2_000_000,
+    hostname: () => 'spark',
+    mkdir: () => Promise.resolve(),
+    exists: () => false,
+    del: () => Promise.resolve(),
+    fetchJson(_token, route) {
+      if (route.endsWith('/actions/runners?per_page=100')) {
+        return Promise.resolve({ status: 200, data: { runners: [] } });
+      }
+      if (route === '/repos/eggdev/neighborhood/actions/runs?per_page=30') {
+        return Promise.resolve({
+          status: 200,
+          data: { workflow_runs: [mkRun(301, 'pull_request', 'in_progress', '00:00')] },
+        });
+      }
+      if (route === '/repos/eggdev/neighborhood/actions/runs/301/jobs?filter=latest&per_page=100') {
+        return Promise.resolve({
+          status: 200,
+          data: {
+            jobs: jobStates.map((status, idx) => ({
+              id: 3000 + idx,
+              status,
+              labels: nLab,
+              created_at: t(`00:0${idx}`),
+            })),
+          },
+        });
+      }
+      throw new Error(`Unexpected GET ${route}`);
+    },
+    postJson: (_token, _route, body) =>
+      Promise.resolve({ encoded_jit_config: `jit-${(body as { name: string }).name}` }),
+    spawnRunner: () =>
+      new Promise<number>((resolve) => {
+        releases.push(() => resolve(0));
+      }),
+  });
+
+  // Burst of 3 queued jobs launches 3 runners.
+  await pool.poll(config, 'gh-tok');
+  expect(pool.activeCount()).toBe(3);
+  expect(releases).toHaveLength(3);
+
+  // Two claimed (in_progress), one still booting (queued): launches 0 extras.
+  jobStates = ['in_progress', 'in_progress', 'queued'];
+  await pool.poll(config, 'gh-tok');
+  expect(pool.activeCount()).toBe(3);
+  expect(releases).toHaveLength(3);
+
+  // Booting runner crashes while third job is still queued: next poll launches 1 replacement immediately.
+  releases[2]?.();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(pool.activeCount()).toBe(2);
+  await pool.poll(config, 'gh-tok');
+  expect(pool.activeCount()).toBe(3);
+  expect(releases).toHaveLength(4);
+
+  for (const done of releases) {
+    done();
+  }
+  await pool.idle();
+  expect(pool.activeCount()).toBe(0);
+});
