@@ -3,10 +3,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { addRepository } from '@/add';
+import { runCacheCli } from '@/cache-server';
 import { loadConfig, paths } from '@/config';
 import { readToken } from '@/github';
 import { createPoller } from '@/poller';
 import { writeTestRequest } from '@/requests';
+import { runRunnersCli } from '@/runners';
 import { prune, sweep } from '@/sandbox';
 import { defaultReviews } from '@/slots';
 
@@ -34,6 +36,10 @@ const [command, key, ...rest] = process.argv.slice(2);
 const job = rest[0];
 if (import.meta.main && command === 'serve') {
   await serve();
+} else if (import.meta.main && command === 'cache') {
+  await runCacheCli(process.argv.slice(3));
+} else if (import.meta.main && command === 'runners') {
+  await runRunnersCli(process.argv.slice(3));
 } else if (import.meta.main && command === 'add' && key) {
   console.log(addRepository(key));
   console.log('Reload configuration: systemctl --user restart local-ci');

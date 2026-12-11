@@ -68,6 +68,10 @@ export async function execute(
         logFile,
       });
     }
+    const nxCache =
+      config.nx_cache_url && config.nx_cache_token_file
+        ? { url: config.nx_cache_url, token: io.readPrivate(config.nx_cache_token_file).trim() }
+        : undefined;
     return await io.runJob({
       repo,
       target,
@@ -77,6 +81,8 @@ export async function execute(
       overrides: config.action_overrides ?? {},
       image: config.image,
       cacheMode: rc.cache_mode ?? config.cache_mode ?? 'read-write',
+      ...(config.docker_network === undefined ? {} : { dockerNetwork: config.docker_network }),
+      ...(nxCache === undefined ? {} : { nxCache }),
       token: config.job_token_file ? io.readPrivate(config.job_token_file).trim() : token,
       secrets: io.readSecrets(repo),
       ...(rc.op_environment === undefined ? {} : { environment: rc.op_environment }),

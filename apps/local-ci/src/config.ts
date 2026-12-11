@@ -45,6 +45,9 @@ export type Config = {
   log_days: number;
   image: string;
   cache_mode?: CacheMode;
+  docker_network?: string;
+  nx_cache_url?: string;
+  nx_cache_token_file?: string;
   /** An action that `act` cannot run as pinned: its repository, and the commit to run in its place. */
   action_overrides?: Record<string, string>;
   job_token_file?: string;
