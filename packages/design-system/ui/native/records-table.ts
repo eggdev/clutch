@@ -1,8 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { SearchInput } from '@repo/design-system/ui/native/search-input';
-import { recordsTable } from '@repo/design-system/ui/native/styles/records-table';
+import { searchInput } from '@repo/design-system/ui/native/search-input';
+import { recordsTable as recordsTableStyles } from '@repo/design-system/ui/native/styles/records-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { recordsTableWords } from '@repo/design-system/ui/records-table-options';
 import type { RecordsTableOptions } from '@repo/design-system/ui/records-table-options';
@@ -18,8 +18,8 @@ const text = (style: { readonly view: object; readonly text: object }) => ({
  * a header row and selectable rows that scroll sideways, and a count. The
  * caller owns the records, the search, the filter and the selection.
  */
-export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) => {
-  const s = recordsTable(h.reads.theme);
+export const recordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) => {
+  const s = recordsTableStyles(h.reads.theme);
   const labels = recordsTableWords(options);
   const selected = options.selected ?? [];
   const filter = options.filter ?? 'all';
@@ -56,7 +56,7 @@ export const RecordsTable = <M>(h: ThemedH<M>, options: RecordsTableOptions<M>) 
   };
   return h.view.style(s.root.view).children(
     h.view.style(s.toolbar.view).children(
-      SearchInput(h, {
+      searchInput(h, {
         value: options.search ?? '',
         attrs: { 'aria-label': labels.search, placeholder: labels.search },
         ...(options.onSearch === undefined

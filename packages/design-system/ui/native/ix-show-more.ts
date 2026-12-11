@@ -8,8 +8,8 @@ import {
   ixShowMoreMessage,
   ixShowMoreSpec,
 } from '@repo/design-system/ui/ix-show-more-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixShowMore } from '@repo/design-system/ui/native/styles/ix-show-more';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixShowMore as ixShowMoreStyles } from '@repo/design-system/ui/native/styles/ix-show-more';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -49,7 +49,7 @@ const IxShowMoreControl = Native.component({
   },
 });
 
-export function IxShowMore<M, R = never>(
+export function ixShowMore<M, R = never>(
   h: ThemedH<M>,
   options: IxShowMoreOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -62,7 +62,7 @@ export function IxShowMore<M, R = never>(
     lines = 3,
     maxHeight = 320,
   } = options;
-  const styles = ixShowMore(h.reads.theme);
+  const styles = ixShowMoreStyles(h.reads.theme);
   const collapsedMaxHeight = lines * styles.root.text.lineHeight;
 
   return IxShowMoreControl(h, {
@@ -109,7 +109,7 @@ export function IxShowMore<M, R = never>(
                     transform: [{ rotate: open ? '180deg' : '0deg' }],
                   })
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: disclosureChevron,
                       size: 12,
                       strokeWidth: 1.75,

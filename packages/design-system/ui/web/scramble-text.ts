@@ -49,7 +49,7 @@ const Control = Html.component({
 });
 
 /** Text that resolves out of noise, one character at a time, on mount and whenever `text` changes. */
-export const ScrambleText = <M>(h: Html.H<M>, options: ScrambleTextOptions) =>
+export const scrambleText = <M>(h: Html.H<M>, options: ScrambleTextOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

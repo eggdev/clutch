@@ -19,8 +19,8 @@ import {
 import type { RunModel } from '@repo/design-system/ui/block-agent-run-state';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentRun as styles } from '@repo/design-system/ui/styles/block-agent-run';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StopGlyph, agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { stopGlyph, agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import { FocusMover } from '@repo/design-system/ui/web/internal/block-agent-gallery-focus';
 import { blockAgentRunWeb as web } from '@repo/design-system/ui/web/internal/block-agent-run.stylex';
@@ -56,7 +56,7 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
       )
       .on('click', Message.Toggle({ index: i }))
       .children(
-        Icon(h, {
+        icon(h, {
           icon: s.icon,
           size: 16,
           color: 'var(--fg-muted)',
@@ -73,8 +73,8 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
               .class(css(styles.stepEnd))
               .children(
                 h.span.class(css(styles.duration, kitWeb.tabular)).children(secs(s.dur)),
-                Icon(h, { icon: Check, size: 16, color: 'var(--success-fg)' }),
-                Icon(h, { icon: caret(expanded), size: 16, color: 'var(--fg-muted)' }),
+                icon(h, { icon: Check, size: 16, color: 'var(--success-fg)' }),
+                icon(h, { icon: caret(expanded), size: 16, color: 'var(--fg-muted)' }),
               )
           : h.span.class(css(styles.stepState)).children(running ? 'Working' : 'Stopped'),
       ),
@@ -93,14 +93,14 @@ const recapRow = (h: H, model: RunModel) => {
       .class(css(styles.stepButton, web.stepButton))
       .on('click', Message.Toggle({ index: RECAP }))
       .children(
-        Icon(h, {
+        icon(h, {
           icon: Check,
           size: 16,
           color: 'var(--success-fg)',
           className: css(kitWeb.noShrink),
         }),
         h.span.class(css(styles.doneTitle)).children('Ran 8 steps in 8s'),
-        Icon(h, { icon: caret(open), size: 16, color: 'var(--fg-muted)' }),
+        icon(h, { icon: caret(open), size: 16, color: 'var(--fg-muted)' }),
       ),
     open &&
       h.ol
@@ -152,7 +152,7 @@ const Control = Html.component(runSpec).make({
               h.p.class(css(styles.meta)).children(
                 h.span
                   .class(css(styles.branch))
-                  .children(Icon(h, { icon: GitBranch, size: 14 }), 'fernhill/booking-web'),
+                  .children(icon(h, { icon: GitBranch, size: 14 }), 'fernhill/booking-web'),
                 h.span.children('Larch 2'),
                 h.span
                   .class(css(styles.state))
@@ -180,7 +180,7 @@ const Control = Html.component(runSpec).make({
               .attr('aria-label', going ? 'Stop the run' : 'Restart the run')
               .attr('title', going ? 'Stop (Escape)' : 'Restart the run')
               .on('click', going ? Message.Stop() : Message.Restart())
-              .children(going ? StopGlyph(h, 12) : Icon(h, { icon: RotateCw, size: 16 })),
+              .children(going ? stopGlyph(h, 12) : icon(h, { icon: RotateCw, size: 16 })),
           ),
         h.ol.class(css(styles.steps)).children(rows),
         tail,
@@ -195,7 +195,7 @@ const Control = Html.component(runSpec).make({
  * timings and the diff are canned, and the clock advances a tenth of a second
  * at a time on Effect sleeps. Waiting for approval, Stop and Escape end it.
  */
-export function AgentRun<M>(h: Html.H<M>, options: AgentRunOptions = {}) {
+export function agentRun<M>(h: Html.H<M>, options: AgentRunOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

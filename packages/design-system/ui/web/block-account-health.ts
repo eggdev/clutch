@@ -14,15 +14,15 @@ import {
 import type { Status } from '@repo/design-system/ui/block-colors';
 import {
   accountStatusDot,
-  blockAccountHealth,
+  blockAccountHealth as blockAccountHealthStyles,
 } from '@repo/design-system/ui/styles/block-account-health';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockAccountHealthWeb as web } from '@repo/design-system/ui/web/internal/block-account-health.stylex';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowDown, ArrowUp, Check, CircleAlert, Plus, RotateCw, Sparkles } from 'lucide';
@@ -41,12 +41,12 @@ const Control = Html.component(blockAccountHealthSpec).make({
     const dot = (value: Status) =>
       h.span
         .attr('aria-hidden', 'true')
-        .class(css(blockAccountHealth.dot, accountStatusDot[value]));
+        .class(css(blockAccountHealthStyles.dot, accountStatusDot[value]));
     const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
       css(
         blockChrome.button,
         blockChrome.h9,
-        blockAccountHealth.action,
+        blockAccountHealthStyles.action,
         blockChromeWeb.interactive,
         blockChromeWeb.nowrap,
         ...looks,
@@ -58,25 +58,25 @@ const Control = Html.component(blockAccountHealthSpec).make({
       return h.div
         .key(`signal-${s.id}`)
         .attr('role', 'listitem')
-        .class(css(blockAccountHealth.signal, blockAccountHealth.signalFixed))
+        .class(css(blockAccountHealthStyles.signal, blockAccountHealthStyles.signalFixed))
         .children(
           h.span
             .key('label')
-            .class(css(blockAccountHealth.signalLabel))
+            .class(css(blockAccountHealthStyles.signalLabel))
             .children(
-              Icon(h, { icon: s.icon, size: 16, className: css(blockAccountHealth.icon) }),
+              icon(h, { icon: s.icon, size: 16, className: css(blockAccountHealthStyles.icon) }),
               h.span
-                .class(css(blockAccountHealth.signalName, blockChromeWeb.truncate))
+                .class(css(blockAccountHealthStyles.signalName, blockChromeWeb.truncate))
                 .children(s.label),
             ),
           h.span
             .key('value')
-            .class(css(blockAccountHealth.signalValue, blockChromeWeb.tabular))
+            .class(css(blockAccountHealthStyles.signalValue, blockChromeWeb.tabular))
             .children(s.value),
           h.span
             .key('spark')
             .attr('aria-hidden', 'true')
-            .class(css(blockAccountHealth.spark))
+            .class(css(blockAccountHealthStyles.spark))
             .children(
               h.svg
                 .attrs({
@@ -98,18 +98,18 @@ const Control = Html.component(blockAccountHealthSpec).make({
             ),
           h.span
             .key('delta')
-            .class(css(blockAccountHealth.delta, blockChromeWeb.tabular))
+            .class(css(blockAccountHealthStyles.delta, blockChromeWeb.tabular))
             .children(
-              Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
+              icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
               h.span.class(css(blockChromeWeb.srOnly)).children(up ? words.up : words.down),
-              RollingNumber(h, { key: `delta-${s.id}`, text: v.changeText(delta) }),
+              rollingNumber(h, { key: `delta-${s.id}`, text: v.changeText(delta) }),
             ),
           h.span
             .key('status')
-            .class(css(blockAccountHealth.statusCell))
+            .class(css(blockAccountHealthStyles.statusCell))
             .children(
               dot(s.status),
-              h.span.class(css(blockAccountHealth.statusText)).children(statusWord[s.status]),
+              h.span.class(css(blockAccountHealthStyles.statusText)).children(statusWord[s.status]),
             ),
         );
     };
@@ -122,7 +122,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
             .attr('aria-live', 'polite')
             .disabled(true)
             .class(button(blockChrome.secondary, blockChrome.disabled, blockChromeWeb.disabled))
-            .children(Icon(h, { icon: Check, size: 16 }), words.taskAdded)
+            .children(icon(h, { icon: Check, size: 16 }), words.taskAdded)
         : h.button
             .key('add')
             .attr('type', 'button')
@@ -137,23 +137,23 @@ const Control = Html.component(blockAccountHealthSpec).make({
             )
             .on('click', Message.AddedTask())
             .children(
-              Icon(h, { icon: Plus, size: 16 }),
+              icon(h, { icon: Plus, size: 16 }),
               p.addingTask ? words.addingTask : words.addTask,
             );
 
-    const header = h.header.class(css(blockAccountHealth.header)).children(
+    const header = h.header.class(css(blockAccountHealthStyles.header)).children(
       h.div
         .key('title')
-        .class(css(blockAccountHealth.titleBlock))
+        .class(css(blockAccountHealthStyles.titleBlock))
         .children(
           h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
           p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
         ),
       h.div
         .key('controls')
-        .class(css(blockAccountHealth.controls))
+        .class(css(blockAccountHealthStyles.controls))
         .children(
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'account-health-period',
             label: words.period,
             options: p.periods,
@@ -169,7 +169,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -189,22 +189,22 @@ const Control = Html.component(blockAccountHealthSpec).make({
         header,
         h.div
           .key('score')
-          .class(css(blockAccountHealth.score))
+          .class(css(blockAccountHealthStyles.score))
           .children(
             h.div
               .key('score-figure')
-              .class(css(blockAccountHealth.figure))
+              .class(css(blockAccountHealthStyles.figure))
               .children(
                 h.p
-                  .class(css(blockAccountHealth.figureLine))
+                  .class(css(blockAccountHealthStyles.figureLine))
                   .children(
                     h.span
-                      .class(css(blockAccountHealth.scoreNumber, web.scoreTracking))
+                      .class(css(blockAccountHealthStyles.scoreNumber, web.scoreTracking))
                       .children(v.score),
-                    h.span.class(css(blockAccountHealth.ofHundred)).children(words.ofHundred),
+                    h.span.class(css(blockAccountHealthStyles.ofHundred)).children(words.ofHundred),
                   ),
                 h.p
-                  .class(css(blockAccountHealth.statusLine))
+                  .class(css(blockAccountHealthStyles.statusLine))
                   .children(
                     dot(status),
                     statusWord[status],
@@ -213,21 +213,21 @@ const Control = Html.component(blockAccountHealthSpec).make({
               ),
             h.div
               .key('renewal')
-              .class(css(blockAccountHealth.renewal))
+              .class(css(blockAccountHealthStyles.renewal))
               .children(
-                h.p.class(css(blockAccountHealth.renewText)).children(v.renews),
+                h.p.class(css(blockAccountHealthStyles.renewText)).children(v.renews),
                 h.div
-                  .class(css(blockAccountHealth.track))
+                  .class(css(blockAccountHealthStyles.track))
                   .attr('role', 'img')
                   .attr('aria-label', v.termPassed)
                   .children(
                     h.div
                       .key('fill')
-                      .class(css(blockAccountHealth.fill))
+                      .class(css(blockAccountHealthStyles.fill))
                       .style({ width: `${elapsed}%` }),
                     h.div
                       .key('tick')
-                      .class(css(blockAccountHealth.tick))
+                      .class(css(blockAccountHealthStyles.tick))
                       .style({ left: `${elapsed}%` }),
                   ),
               ),
@@ -236,25 +236,29 @@ const Control = Html.component(blockAccountHealthSpec).make({
           .key('signals')
           .attr('role', 'list')
           .attr('aria-label', words.signals)
-          .class(css(blockAccountHealth.signals))
+          .class(css(blockAccountHealthStyles.signals))
           .children(p.signals.map(signalRow)),
         h.div
           .key('notes')
-          .class(css(blockAccountHealth.notes))
+          .class(css(blockAccountHealthStyles.notes))
           .children(
             h.div
               .key('summary')
-              .class(css(blockAccountHealth.cell, blockAccountHealth.cellRule))
+              .class(css(blockAccountHealthStyles.cell, blockAccountHealthStyles.cellRule))
               .children(
-                h.div.class(css(blockAccountHealth.summaryRow)).children(
-                  Icon(h, { icon: Sparkles, size: 16, className: css(blockAccountHealth.sparkle) }),
+                h.div.class(css(blockAccountHealthStyles.summaryRow)).children(
+                  icon(h, {
+                    icon: Sparkles,
+                    size: 16,
+                    className: css(blockAccountHealthStyles.sparkle),
+                  }),
                   h.p
                     .attr('aria-live', 'polite')
                     .class(
                       css(
-                        blockAccountHealth.summary,
+                        blockAccountHealthStyles.summary,
                         web.fade,
-                        writing && blockAccountHealth.summaryDim,
+                        writing && blockAccountHealthStyles.summaryDim,
                       ),
                     )
                     .children(summary),
@@ -262,7 +266,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
                     .class(css(blockChromeWeb.srOnly))
                     .children(writing ? words.writingSummary : ''),
                 ),
-                h.div.class(css(blockAccountHealth.actions)).children(
+                h.div.class(css(blockAccountHealthStyles.actions)).children(
                   p.canRewrite &&
                     h.button
                       .attr('type', 'button')
@@ -277,7 +281,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
                       )
                       .on('click', Message.Rewrite())
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: RotateCw,
                           size: 16,
                           className: css(writing && web.spin),
@@ -288,14 +292,14 @@ const Control = Html.component(blockAccountHealthSpec).make({
               ),
             h.div
               .key('next')
-              .class(css(blockAccountHealth.cell))
+              .class(css(blockAccountHealthStyles.cell))
               .children(
                 h.div.children(
                   h.h3.class(css(blockChromeWeb.srOnly)).children(words.nextStep),
-                  h.p.class(css(blockAccountHealth.nextStep)).children(p.nextStep),
+                  h.p.class(css(blockAccountHealthStyles.nextStep)).children(p.nextStep),
                 ),
                 h.div
-                  .class(css(blockAccountHealth.actions))
+                  .class(css(blockAccountHealthStyles.actions))
                   .children(!added && !p.canAddTask ? '' : addButton(added)),
                 p.taskError !== '' &&
                   !added &&
@@ -303,8 +307,8 @@ const Control = Html.component(blockAccountHealthSpec).make({
                   h.p
                     .key('task-error')
                     .attr('role', 'alert')
-                    .class(css(blockAccountHealth.taskError))
-                    .children(Icon(h, { icon: CircleAlert, size: 16 }), p.taskError),
+                    .class(css(blockAccountHealthStyles.taskError))
+                    .children(icon(h, { icon: CircleAlert, size: 16 }), p.taskError),
               ),
           ),
       );
@@ -315,7 +319,7 @@ const Control = Html.component(blockAccountHealthSpec).make({
  * One account's health: a score, the renewal date and its signals with a
  * trend each over the period picked, a written summary and a next step.
  */
-export function BlockAccountHealth<M>(h: Html.H<M>, options: BlockAccountHealthOptions<M>) {
+export function blockAccountHealth<M>(h: Html.H<M>, options: BlockAccountHealthOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockAccountHealthProps(options),

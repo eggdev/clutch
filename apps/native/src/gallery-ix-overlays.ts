@@ -1,11 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
 import type { IxLightboxItem } from '@repo/design-system/ui/ix-lightbox-options';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Input } from '@repo/design-system/ui/native/input';
-import { IxDrawer } from '@repo/design-system/ui/native/ix-drawer';
-import { IxLightbox } from '@repo/design-system/ui/native/ix-lightbox';
-import { IxModal } from '@repo/design-system/ui/native/ix-modal';
-import { Text } from '@repo/design-system/ui/native/text';
+import { button } from '@repo/design-system/ui/native/button';
+import { input } from '@repo/design-system/ui/native/input';
+import { ixDrawer } from '@repo/design-system/ui/native/ix-drawer';
+import { ixLightbox } from '@repo/design-system/ui/native/ix-lightbox';
+import { ixModal } from '@repo/design-system/ui/native/ix-modal';
+import { text } from '@repo/design-system/ui/native/text';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -60,38 +60,38 @@ const IxModalDemo = Native.component({
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 12 }).children(
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           label: 'Book a tour',
           variant: 'outline',
           size: 'sm',
           onPress: ModalDemoMessage.TourChanged({ open: true }),
         }),
-        Button(h, {
+        button(h, {
           label: 'Read terms',
           variant: 'outline',
           size: 'sm',
           onPress: ModalDemoMessage.TermsChanged({ open: true }),
         }),
       ),
-      Text(h)
+      text(h)
         .style({ color: h.reads.theme.fgMuted })
         .children(
           `tour ${model.tour ? 'open' : 'closed'}, terms ${model.terms ? 'open' : 'closed'}`,
         ),
-      IxModal(h, {
+      ixModal(h, {
         key: 'tour',
         open: model.tour,
         onClose: () => ModalDemoMessage.TourChanged({ open: false }),
         title: 'Book a tour',
         description: 'Pick a time and we will confirm by email.',
         footer: h.view.style({ flexDirection: 'row', gap: 8 }).children(
-          Button(h, {
+          button(h, {
             label: 'Cancel',
             variant: 'outline',
             size: 'sm',
             onPress: ModalDemoMessage.TourChanged({ open: false }),
           }),
-          Button(h, {
+          button(h, {
             label: 'Confirm',
             variant: 'primary',
             size: 'sm',
@@ -101,11 +101,11 @@ const IxModalDemo = Native.component({
         children: h.view
           .style({ flexDirection: 'column', gap: 4 })
           .children(
-            Text(h).style({ color: h.reads.theme.fgMuted }).children('Name'),
-            Input(h, { size: 'sm' }).prop('placeholder', 'Your name'),
+            text(h).style({ color: h.reads.theme.fgMuted }).children('Name'),
+            input(h, { size: 'sm' }).prop('placeholder', 'Your name'),
           ),
       }),
-      IxModal(h, {
+      ixModal(h, {
         key: 'terms',
         open: model.terms,
         onClose: () => ModalDemoMessage.TermsChanged({ open: false }),
@@ -114,13 +114,13 @@ const IxModalDemo = Native.component({
         closeOnBackdrop: false,
         maxWidth: 380,
         maxHeight: 320,
-        footer: Button(h, {
+        footer: button(h, {
           label: 'Got it',
           variant: 'outline',
           size: 'sm',
           onPress: ModalDemoMessage.TermsChanged({ open: false }),
         }),
-        children: Text(h).children(clauses),
+        children: text(h).children(clauses),
       }),
     ),
 });
@@ -144,31 +144,31 @@ const IxDrawerDemo = Native.component({
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 12 }).children(
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           label: 'Open filters',
           variant: 'outline',
           size: 'sm',
           onPress: DrawerDemoMessage.FiltersChanged({ open: true }),
         }),
-        Button(h, {
+        button(h, {
           label: 'Open menu',
           variant: 'outline',
           size: 'sm',
           onPress: DrawerDemoMessage.MenuChanged({ open: true }),
         }),
       ),
-      Text(h)
+      text(h)
         .style({ color: h.reads.theme.fgMuted })
         .children(
           `filters ${model.filters ? 'open' : 'closed'}, menu ${model.menu ? 'open' : 'closed'}`,
         ),
-      IxDrawer(h, {
+      ixDrawer(h, {
         key: 'filters',
         open: model.filters,
         onOpenChange: (open) => DrawerDemoMessage.FiltersChanged({ open }),
         title: 'Filters',
         description: 'Narrow the listings',
-        footer: Button(h, {
+        footer: button(h, {
           label: 'Apply',
           variant: 'outline',
           size: 'sm',
@@ -177,12 +177,12 @@ const IxDrawerDemo = Native.component({
         children: h.view
           .style({ flexDirection: 'column', gap: 8 })
           .children(
-            Button(h, { label: 'Studio', variant: 'outline', size: 'sm' }),
-            Button(h, { label: 'One bedroom', variant: 'outline', size: 'sm' }),
-            Button(h, { label: 'Two bedroom', variant: 'outline', size: 'sm' }),
+            button(h, { label: 'Studio', variant: 'outline', size: 'sm' }),
+            button(h, { label: 'One bedroom', variant: 'outline', size: 'sm' }),
+            button(h, { label: 'Two bedroom', variant: 'outline', size: 'sm' }),
           ),
       }),
-      IxDrawer(h, {
+      ixDrawer(h, {
         key: 'menu',
         open: model.menu,
         onOpenChange: (open) => DrawerDemoMessage.MenuChanged({ open }),
@@ -190,7 +190,7 @@ const IxDrawerDemo = Native.component({
         width: 280,
         title: 'Menu',
         closeLabel: 'Close menu',
-        children: Text(h)
+        children: text(h)
           .style({ color: h.reads.theme.fgMuted })
           .children('Tours, applications, payments and maintenance requests.'),
       }),
@@ -217,16 +217,16 @@ const IxLightboxDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 12 }).children(
-      Button(h, {
+      button(h, {
         label: 'Open image',
         variant: 'outline',
         size: 'sm',
         onPress: LightboxDemoMessage.Opened(),
       }),
-      Text(h)
+      text(h)
         .style({ color: h.reads.theme.fgMuted })
         .children(model.open ? `viewer open (${model.index + 1}/3)` : 'viewer closed'),
-      IxLightbox(h, {
+      ixLightbox(h, {
         key: 'poster',
         open: model.open,
         onClose: () => LightboxDemoMessage.Closed(),

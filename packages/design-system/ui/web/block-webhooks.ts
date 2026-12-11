@@ -9,8 +9,8 @@ import {
 } from '@repo/design-system/ui/block-webhooks-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhooks as s } from '@repo/design-system/ui/styles/block-webhooks';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   pillTone,
@@ -18,7 +18,7 @@ import {
 } from '@repo/design-system/ui/web/internal/block-webhooks-detail';
 import { blockWebhooksWeb as web } from '@repo/design-system/ui/web/internal/block-webhooks.stylex';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, Plus, TriangleAlert } from 'lucide';
@@ -48,11 +48,11 @@ const Control = Html.component(blockWebhooksSpec).make({
       if (bad > 0) {
         return h.span
           .class(css(s.pill, pillTone('warning'), blockChromeWeb.nowrap))
-          .children(Icon(h, { icon: TriangleAlert, size: 12 }), `${bad} failing`);
+          .children(icon(h, { icon: TriangleAlert, size: 12 }), `${bad} failing`);
       }
       return h.span
         .class(css(s.pill, pillTone('success'), blockChromeWeb.nowrap))
-        .children(Icon(h, { icon: CircleCheck, size: 12 }), 'Healthy');
+        .children(icon(h, { icon: CircleCheck, size: 12 }), 'Healthy');
     };
 
     const addForm = h.form
@@ -63,7 +63,7 @@ const Control = Html.component(blockWebhooksSpec).make({
       .children(
         h.div.class(css(s.nameCol)).children(
           h.label.attr('for', 'webhooks-add-name').class(css(s.fieldLabel)).children('Name'),
-          Input(h)
+          input(h)
             .attr('id', 'webhooks-add-name')
             .attr('placeholder', 'Room display')
             .attr('autocomplete', 'off')
@@ -78,7 +78,7 @@ const Control = Html.component(blockWebhooksSpec).make({
             .attr('for', 'webhooks-add-url')
             .class(css(s.fieldLabel))
             .children('Endpoint address'),
-          Input(h)
+          input(h)
             .attr('id', 'webhooks-add-url')
             .attr('inputmode', 'url')
             .attr('autocomplete', 'off')
@@ -143,7 +143,7 @@ const Control = Html.component(blockWebhooksSpec).make({
             h.span.class(css(s.endpointRight)).children(
               t.rate === null
                 ? h.span.class(css(s.rateText, s.rateMuted)).children('No posts yet')
-                : RollingNumber(h, {
+                : rollingNumber(h, {
                     key: `rate-${e.id}`,
                     text: `${t.rate.toFixed(1)}%`,
                     className: css(s.rateText),
@@ -184,7 +184,7 @@ const Control = Html.component(blockWebhooksSpec).make({
               ),
             )
             .on('click', Message.OpenedAdd())
-            .children(Icon(h, { icon: Plus, size: 14 }), 'Add endpoint'),
+            .children(icon(h, { icon: Plus, size: 14 }), 'Add endpoint'),
         ),
         model.adding ? addForm : '',
         h.ul
@@ -201,7 +201,7 @@ const Control = Html.component(blockWebhooksSpec).make({
  * Webhooks monitor: endpoint health, 24-hour delivery bar chart, delivery
  * history, HMAC-SHA-256 signed headers/payload inspection and manual retries.
  */
-export function BlockWebhooks<M>(h: Html.H<M>, options: BlockWebhooksOptions = {}) {
+export function blockWebhooks<M>(h: Html.H<M>, options: BlockWebhooksOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

@@ -1,5 +1,5 @@
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Skeleton } from '@repo/design-system/ui/native/skeleton';
+import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const sp = nativeMetrics.spacing;
@@ -49,8 +49,8 @@ export function twoFactorLoading<M>(h: ThemedH<M>) {
     .prop('accessibilityState', { busy: true })
     .style({ gap: sp * 5 })
     .children(
-      Skeleton(h).style({ height: sp * 7, width: '60%' }),
-      Skeleton(h).style({ height: sp * 40, width: sp * 40 }),
-      Skeleton(h).style({ height: sp * 24 }),
+      skeleton(h).style({ height: sp * 7, width: '60%' }),
+      skeleton(h).style({ height: sp * 40, width: sp * 40 }),
+      skeleton(h).style({ height: sp * 24 }),
     );
 }

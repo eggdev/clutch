@@ -170,17 +170,32 @@ test('a Switch with a label, an association, or no title beside it passes', asyn
 
 test('a button labelled OK, Submit or Yes fails, and a verb that names the result passes', async () => {
   const source = [
-    "export const a = (h) => Button(h, { variant: 'primary', label: 'OK' });",
+    "export const a = (h) => button(h, { variant: 'primary', label: 'OK' });",
     "export const b = (h) => Button(h, { variant: 'primary', label: 'Submit' });",
-    "export const c = (h) => AlertDialogButton(h, { variant: 'primary', label: 'Yes.' });",
-    "export const d = (h) => Button(h, { variant: 'primary', label: 'Save note' });",
-    "export const e = (h) => Button(h, { variant: 'primary', label: 'Submit report' });",
-    "export const f = (h) => Badge(h, { label: 'OK' });",
+    "export const c = (h) => alertDialogButton(h, { variant: 'primary', label: 'Yes.' });",
+    "export const d = (h) => button(h, { variant: 'primary', label: 'Save note' });",
+    "export const e = (h) => button(h, { variant: 'primary', label: 'Submit report' });",
+    "export const f = (h) => badge(h, { label: 'OK' });",
   ].join('\n');
   expect(await lint({ [screen]: source })).toEqual([
     `vague-action-label ${screen}:1`,
     `vague-action-label ${screen}:2`,
     `vague-action-label ${screen}:3`,
+  ]);
+});
+
+test('lowerCamelCase view helpers and namespace calls obey placeholder, icon-button and control-label rules', async () => {
+  const source = [
+    "export const a = (h) => select(h, { items: [], placeholder: 'Pick one' });",
+    "export const b = (h) => field(h, { label: 'Email', children: input(h).attr('placeholder', 'a@b.c') });",
+    "export const c = (h) => ui.input(h, { id: 'name' }).attr('placeholder', 'Ada');",
+    "export const d = (h) => iconButton(h, { variant: 'ghost' });",
+    "export const e = (h) => h.div.children(h.p.children('Alerts'), switchControl(h, { attrs: { 'aria-label': 'Alerts' } }));",
+  ].join('\n');
+  expect(await lint({ [screen]: source })).toEqual([
+    `control-label ${screen}:5`,
+    `icon-button-name ${screen}:4`,
+    `placeholder-label ${screen}:1`,
   ]);
 });
 

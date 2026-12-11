@@ -99,7 +99,7 @@ function drawn<M>(h: Html.H<M>, scene: MiniScene) {
  * A mini chart: its SVG over the page, one hit area per row, and, when it can inspect rows, a group a
  * keyboard reaches with the arrow keys, Home, End and Escape, and a live region for a screen reader.
  */
-export function MiniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
+export function miniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
   const { scene, inspect, clear } = options;
   const at = options.hovered ?? -1;
   const interactive = inspect !== undefined && clear !== undefined;
@@ -158,7 +158,7 @@ export function MiniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
 }
 
 /** A legend icon: its outline on a 32 point square, in the color of its series. */
-export function LegendGlyph<M>(h: Html.H<M>, icon: LegendIcon, color: string) {
+export function legendGlyph<M>(h: Html.H<M>, icon: LegendIcon, color: string) {
   return h.svg
     .class(cx(styles.legendIcon))
     .attrs({

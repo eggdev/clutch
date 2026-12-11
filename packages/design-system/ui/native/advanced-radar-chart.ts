@@ -18,7 +18,7 @@ function circle(cx: number, cy: number, r: number) {
 }
 
 /** Public native adapter for the shared radar geometry: grid, labeled axes and one inspectable polygon per series. */
-export function AdvancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOptions<M>) {
+export function advancedRadarChart<M>(h: ThemedH<M>, props: AdvancedRadarChartOptions<M>) {
   const t = h.reads.theme;
   const s = chartsSpecialty(t);
   const scene = advancedRadarScene(props);

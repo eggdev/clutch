@@ -3,11 +3,11 @@ import type { ComposerModel, composerView } from '@repo/design-system/ui/block-a
 import { withAlpha } from '@repo/design-system/ui/block-colors';
 import { SUCCESS, plainText } from '@repo/design-system/ui/block-reply-data';
 import { blockAiComposer as styles } from '@repo/design-system/ui/styles/block-ai-composer';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiComposerWeb as web } from '@repo/design-system/ui/web/internal/block-ai-composer.stylex';
 import { renderBlocks } from '@repo/design-system/ui/web/internal/block-reply-blocks';
-import { CopyAction } from '@repo/design-system/ui/web/internal/block-reply-parts';
+import { copyAction } from '@repo/design-system/ui/web/internal/block-reply-parts';
 import type { Html } from 'effect/ui/html';
 import { Lightbulb, Sparkles } from 'lucide';
 
@@ -27,7 +27,7 @@ export const replyPanel = (h: H, model: ComposerModel, v: ReturnType<typeof comp
           .attr('aria-hidden', 'true')
           .class(css(styles.disc))
           .style({ backgroundColor: withAlpha(SUCCESS, 0.15) })
-          .children(Icon(h, { icon: Sparkles, size: 12, color: SUCCESS })),
+          .children(icon(h, { icon: Sparkles, size: 12, color: SUCCESS })),
         h.div
           .class(css(styles.body))
           .attr('aria-live', 'off')
@@ -37,7 +37,7 @@ export const replyPanel = (h: H, model: ComposerModel, v: ReturnType<typeof comp
                   .attr('role', 'status')
                   .class(css(styles.thinking))
                   .children(
-                    Icon(h, { icon: Lightbulb, size: 14, className: css(web.pulse) }),
+                    icon(h, { icon: Lightbulb, size: 14, className: css(web.pulse) }),
                     model.thinking ? 'Thinking it through' : 'Thinking',
                   )
               : h.div.class(css(styles.body)).children(
@@ -52,7 +52,7 @@ export const replyPanel = (h: H, model: ComposerModel, v: ReturnType<typeof comp
           ),
         (model.phase === 'done' || model.phase === 'stopped') &&
           h.div.class(css(styles.actions)).children(
-            CopyAction(h, {
+            copyAction(h, {
               key: 'copy',
               label: 'Copy reply',
               copied: model.copied === 'copy',

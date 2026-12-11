@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { TaskList } from '@repo/design-system/ui/native/task-list';
-import { TaskRows } from '@repo/design-system/ui/native/task-rows';
+import { taskList } from '@repo/design-system/ui/native/task-list';
+import { taskRows } from '@repo/design-system/ui/native/task-rows';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -24,12 +24,12 @@ const Root = (name: Name) => {
     update: {},
     view: (h) => {
       if (name === 'single') {
-        return TaskRows(h, { key: 'single' });
+        return taskRows(h, { key: 'single' });
       }
       if (name === 'quick') {
         return h.view.children(
-          TaskList(h, { key: 'quick', tasks: ['One', 'Two'], startDelayMs: 5, stepMs: 20 }),
-          TaskRows(h, { key: 'rows', tickMs: 15 }),
+          taskList(h, { key: 'quick', tasks: ['One', 'Two'], startDelayMs: 5, stepMs: 20 }),
+          taskRows(h, { key: 'rows', tickMs: 15 }),
         );
       }
       return galleryTasks(h)[name]();

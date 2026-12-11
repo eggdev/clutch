@@ -2,10 +2,10 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { List, ListHeader, ListItem, ListNote, ListRow } from '@repo/design-system/ui/native/list';
-import { Screen } from '@repo/design-system/ui/native/screen';
-import { TextField } from '@repo/design-system/ui/native/text-field';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import { list, listHeader, listItem, listNote, listRow } from '@repo/design-system/ui/native/list';
+import { screen } from '@repo/design-system/ui/native/screen';
+import { textField } from '@repo/design-system/ui/native/text-field';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ButtonVariant } from '@repo/design-system/ui/options';
 import { Effect, Layer, Schema } from 'effect';
@@ -57,21 +57,21 @@ const StyleSamples = Native.component({
   init: () => null,
   update: { Pressed: ($) => $, Typed: ($) => $ },
   view: (h) =>
-    Screen(h).children(
+    screen(h).children(
       ...buttonSamples.map(({ variant, small, disabled, label }) =>
-        Button(h, { label, variant, small, disabled, onPress: SampleMessage.Pressed() }),
+        uiButton(h, { label, variant, small, disabled, onPress: SampleMessage.Pressed() }),
       ),
-      List(h).prop('testID', 'list'),
-      ListItem(h).prop('testID', 'item'),
-      ...rowSamples.map(({ first, last, id }) => ListRow(h, { first, last }).prop('testID', id)),
-      ListHeader(h).prop('testID', 'header'),
-      ListNote(h).prop('testID', 'note'),
-      TextField(h, {
+      list(h).prop('testID', 'list'),
+      listItem(h).prop('testID', 'item'),
+      ...rowSamples.map(({ first, last, id }) => listRow(h, { first, last }).prop('testID', id)),
+      listHeader(h).prop('testID', 'header'),
+      listNote(h).prop('testID', 'note'),
+      textField(h, {
         label: 'enabled',
         value: '',
         onUpdate: (value) => SampleMessage.Typed({ value }),
       }),
-      TextField(h, {
+      textField(h, {
         label: 'disabled',
         value: '',
         disabled: true,

@@ -17,9 +17,9 @@ import {
 } from '@repo/design-system/ui/block-horizon-chart-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { horizonPlotTrack } from '@repo/design-system/ui/web/internal/block-horizon-chart-mount';
 import { blockHorizonChartWeb as web } from '@repo/design-system/ui/web/internal/block-horizon-chart.stylex';
@@ -47,7 +47,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
         .children(
           h.span
             .class(css(web.legendSideLabel))
-            .children(Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), label),
+            .children(icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), label),
           ...globalThis.Array.from({ length: count }, (_, i) =>
             h.span
               .key(`swatch-${label}-${i}`)
@@ -104,7 +104,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
             .class(css(web.controlGroup))
             .children(
               h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children(labels.sort),
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'horizon-sort',
                 label: labels.sortBy,
                 options: v.sorts,
@@ -120,7 +120,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
                 .class(css(web.controlLabel))
                 .attr('aria-hidden', 'true')
                 .children(labels.bands),
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'horizon-bands',
                 label: labels.bandsLabel,
                 options: v.bandOptions,
@@ -137,7 +137,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
         .attr('aria-busy', props.status === 'loading' ? 'true' : undefined)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
             retry: props.canRetry ? Message.Retried() : undefined,
@@ -304,7 +304,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
                       .key(`latest-${s.id}`)
                       .class(css(web.latestCell))
                       .children(
-                        Icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12 }),
+                        icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12 }),
                         v.signed(g),
                         h.span.class(css(blockChromeWeb.srOnly)).children(v.gapWord(g)),
                       );
@@ -326,7 +326,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
  * Horizon chart: daily series folded into bands above and below each one's
  * average, with sorting, band count, crosshair and keyboard scrub.
  */
-export function BlockHorizonChart<M>(h: Html.H<M>, options: BlockHorizonChartOptions<M>) {
+export function blockHorizonChart<M>(h: Html.H<M>, options: BlockHorizonChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockHorizonChartProps(options),

@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { toggle } from '@repo/design-system/ui/native/styles/toggle';
+import { toggle as toggleStyles } from '@repo/design-system/ui/native/styles/toggle';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ToggleOptions } from '@repo/design-system/ui/options';
@@ -25,7 +25,7 @@ const ToggleControl = Native.component({ ...toggleSpec, reads: nativeThemeReads 
     const disabled = h.props.disabled ?? false;
     const outline = h.props.variant === 'outline';
     const size = h.props.size === 'default' ? 'regular' : (h.props.size ?? 'regular');
-    const styles = toggle(h.reads.theme);
+    const styles = toggleStyles(h.reads.theme);
     return Pressable(h, { props: { disabled }, onPress: ToggleMessage.Pressed() })
       .prop('accessible', true)
       .prop('accessibilityRole', 'togglebutton')
@@ -50,7 +50,7 @@ const ToggleControl = Native.component({ ...toggleSpec, reads: nativeThemeReads 
   },
 });
 
-export function Toggle<M, R = never>(h: ThemedH<M>, options: ToggleOptions<M, View.Input<M, R>>) {
+export function toggle<M, R = never>(h: ThemedH<M>, options: ToggleOptions<M, View.Input<M, R>>) {
   const { key, onPressedChange, children, ...props } = options;
   return ToggleControl(h, {
     key,

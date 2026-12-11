@@ -7,8 +7,8 @@ import {
   SpaceRowMessage,
 } from '@features/notes/model/space-row';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { SidebarItem } from '@repo/design-system/ui/native/sidebar';
+import { button } from '@repo/design-system/ui/native/button';
+import { sidebarItem } from '@repo/design-system/ui/native/sidebar';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
@@ -40,13 +40,13 @@ export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeT
           gap: nativeMetrics.spacing,
         })
         .children(
-          SidebarItem(h, {
+          sidebarItem(h, {
             label: name,
             active: h.props.current,
             onPress: SpaceRowMessage.ClickedOpen(),
           }).style({ flex: 1, minWidth: 0 }),
           member
-            ? Button(h, {
+            ? button(h, {
                 label: leaveLabel,
                 variant: 'ghost',
                 size: 'sm',
@@ -54,7 +54,7 @@ export const SpaceRow = Native.component({ ...spaceRowDefinition, reads: nativeT
                 accessibleName: `${leaveLabel} ${name}`,
                 onPress: SpaceRowMessage.ClickedLeave(),
               }).style({ alignSelf: 'center' })
-            : Button(h, {
+            : button(h, {
                 label: joinLabel,
                 variant: 'secondary',
                 size: 'sm',

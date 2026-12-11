@@ -15,7 +15,7 @@ import {
   tasksSpec,
   tasksState,
 } from '@repo/design-system/ui/block-agent-tasks-state';
-import { PillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
+import { pillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
 import { composer, taskRow } from '@repo/design-system/ui/native/internal/block-tasks-parts';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentTasks } from '@repo/design-system/ui/native/styles/block-agent-tasks';
@@ -47,7 +47,7 @@ const Control = Native.component({ ...tasksSpec, reads: nativeThemeReads }).make
         h.view.style(s.body.view).children(
           composer(h, model, { repos: REPOS, branches: BRANCHES, models: MODELS }),
           h.view.style(s.tabsWrap.view).children(
-            PillTabs(h, {
+            pillTabs(h, {
               key: 'tasks-filter',
               label: 'Show tasks',
               value: model.filter,
@@ -79,7 +79,7 @@ const Control = Native.component({ ...tasksSpec, reads: nativeThemeReads }).make
  * canned: a beat of Effect sleeps ages every running task, and it stops when
  * the last task finishes or is cancelled.
  */
-export function AgentTasks<M>(h: ThemedH<M>, options: AgentTasksOptions = {}) {
+export function agentTasks<M>(h: ThemedH<M>, options: AgentTasksOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

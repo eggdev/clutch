@@ -8,8 +8,8 @@ import {
   ixStreamingSpec,
   ixStreamingSubscriptions,
 } from '@repo/design-system/ui/ix-streaming-text-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { ixStreamingText } from '@repo/design-system/ui/native/styles/ix-streaming-text';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixStreamingText as ixStreamingTextStyles } from '@repo/design-system/ui/native/styles/ix-streaming-text';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -49,7 +49,7 @@ const IxStreamingTextControl = Native.component({
   subscriptions: ({ model, props }) => ixStreamingSubscriptions(model, props),
   view: (h, model) => {
     const { props } = h;
-    const s = ixStreamingText(h.reads.theme);
+    const s = ixStreamingTextStyles(h.reads.theme);
     const { visible, status, done } = ixStreamingDerived(model, props);
 
     return h.view
@@ -69,7 +69,7 @@ const IxStreamingTextControl = Native.component({
           ),
         props.showSkip &&
           h.view.style(s.footer.view).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: done ? 'Replay' : 'Skip',
@@ -81,7 +81,7 @@ const IxStreamingTextControl = Native.component({
 });
 
 /** Incrementally streams text with a caret and a Skip/Replay control. */
-export function IxStreamingText<M>(h: ThemedH<M>, options: IxStreamingTextOptions<M>) {
+export function ixStreamingText<M>(h: ThemedH<M>, options: IxStreamingTextOptions<M>) {
   return IxStreamingTextControl(h, {
     key: options.key,
     props: {

@@ -8,7 +8,7 @@ import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/bl
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMarketTerminalWeb as web } from '@repo/design-system/ui/web/internal/block-market-terminal.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -311,7 +311,7 @@ export function renderWatchlistRow(
             .key(`pill-${b.id}`)
             .class(css(web.watchPill))
             .style({ background: `color-mix(in oklch, ${col} 12%, transparent)` })
-            .children(RollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
+            .children(rollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
           h.span.class(css(web.watchPct)).style({ color: col }).children(f.pct(ch)),
         ),
       ),

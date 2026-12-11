@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { TextFlip } from '@repo/design-system/ui/native/text-flip';
+import { textFlip } from '@repo/design-system/ui/native/text-flip';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { shimmerIntensity } from '@repo/design-system/ui/shimmering-text-options';
 import { Effect, Layer, Schema } from 'effect';
@@ -140,7 +140,7 @@ const Flip = (reducedMotion: boolean) => {
     init: () => null,
     update: {},
     view: (h) =>
-      TextFlip(h, {
+      textFlip(h, {
         key: 'flip',
         prefix: 'I am a',
         words: ['Ann', 'Bo'],

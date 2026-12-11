@@ -24,7 +24,7 @@ const preventDoubleSelection = Mount.make('LabelPreventDoubleSelection', {}, (no
   }).pipe(Effect.scoped),
 );
 
-export function Label<M>(h: Html.H<M>, options: LabelOptions = {}) {
+export function label<M>(h: Html.H<M>, options: LabelOptions = {}) {
   return h.label
     .attr('for', options.htmlFor)
     .class(

@@ -203,6 +203,6 @@ const Chart = Native.component({
  * diagonal hatch stripes, and stage conversion + drop-off inspection.
  * @public
  */
-export function FunnelChart<M>(h: ThemedH<M>, options: FunnelChartOptions) {
+export function funnelChart<M>(h: ThemedH<M>, options: FunnelChartOptions) {
   return Chart(h, { key: options.title, props: funnelProps(options) });
 }

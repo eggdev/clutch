@@ -9,14 +9,14 @@ import {
   blockConnectedScatterView,
 } from '@repo/design-system/ui/block-connected-scatter-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockConnectedScatterWeb as web } from '@repo/design-system/ui/web/internal/block-connected-scatter.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Pause, Play } from 'lucide';
@@ -54,7 +54,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
           h.dt.class(css(web.statTerm)).children(label),
           h.dd
             .class(css(web.statValue))
-            .children(RollingNumber(h, { key: `${key}-value`, text: value })),
+            .children(rollingNumber(h, { key: `${key}-value`, text: value })),
         );
 
     const startPoint = points[0] ?? { x: 0, y: 0 };
@@ -69,7 +69,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
           p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
         ),
       p.channels.length > 1 &&
-        BlockRangePicker(h, {
+        blockRangePicker(h, {
           key: 'connected-scatter-channel',
           label: words.channel,
           options: v.channelOptions,
@@ -84,7 +84,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -228,7 +228,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                   .key('scrub')
                   .class(css(web.scrubRow))
                   .children(
-                    Button(h, {
+                    button(h, {
                       variant: 'outline',
                       size: 'sm',
                       className: css(web.playBtn),
@@ -236,7 +236,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                     })
                       .attr('aria-pressed', model.playing ? 'true' : 'false')
                       .children(
-                        Icon(h, { icon: model.playing ? Pause : Play, size: 16 }),
+                        icon(h, { icon: model.playing ? Pause : Play, size: 16 }),
                         model.playing ? words.pause : words.play,
                       ),
                     h.div
@@ -252,7 +252,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
                               .attr('aria-hidden', 'true')
                               .children(monthLabel),
                           ),
-                        Slider(h, {
+                        slider(h, {
                           key: 'connected-scatter-month',
                           value: [index],
                           min: 0,
@@ -332,7 +332,7 @@ const Control = Html.component(blockConnectedScatterSpec).make({
  * period by period, as a connected scatter with a target zone. Play steps
  * through the periods; the scrubber picks one.
  */
-export function BlockConnectedScatter<M>(h: Html.H<M>, options: BlockConnectedScatterOptions<M>) {
+export function blockConnectedScatter<M>(h: Html.H<M>, options: BlockConnectedScatterOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockConnectedScatterProps(options),

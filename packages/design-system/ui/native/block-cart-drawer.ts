@@ -14,16 +14,16 @@ import {
   blockCartDrawerState,
   blockCartDrawerView,
 } from '@repo/design-system/ui/block-cart-drawer-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
   cartDrawerBody,
   cartStyles,
   kitArtNative,
 } from '@repo/design-system/ui/native/internal/block-cart-drawer-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Sheet } from '@repo/design-system/ui/native/sheet';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { sheet } from '@repo/design-system/ui/native/sheet';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -59,7 +59,7 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
             ),
           h.view.style({ ...st.productFoot.view, flexWrap: 'wrap' }).children(
             h.text.style({ ...st.productPrice.text, ...tabular }).children(usd0(s.price)),
-            TextButton(h, {
+            textButton(h, {
               label: `Add to cart, ${s.name}`,
               text: 'Add to cart',
               variant: 'outline',
@@ -83,7 +83,7 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
                 .style(st.subtitle.text)
                 .children('Kit that makes check-in faster at your clinic.'),
             ),
-          Sheet(h, {
+          sheet(h, {
             key: 'cart-drawer-sheet',
             open: model.open,
             onOpenChange: (open) => Message.SetOpen({ open }),
@@ -99,14 +99,14 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
                     ...st.trigger.view,
                   })
                   .children(
-                    Icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
+                    icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
                     h.text.style(st.triggerLabel.text).children('Cart'),
                     h.view
                       .style({ ...st.countPill.view, backgroundColor: nativeColor(SKY_SOFT) })
                       .children(
                         h.text
                           .style({ ...st.countPill.text, ...tabular, color: sky })
-                          .children(RollingNumber(h, { key: 'cart-count', text: String(count) })),
+                          .children(rollingNumber(h, { key: 'cart-count', text: String(count) })),
                       ),
                   ),
                 s.content({ side: 'right', showCloseButton: false })?.children(
@@ -116,7 +116,7 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
                       .close()
                       .prop('accessibilityLabel', 'Close the cart')
                       .style({ ...chrome.button.view, ...kit.sq8.view })
-                      .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
+                      .children(icon(h, { icon: X, size: 16, color: theme.fg })),
                   ),
                   cartDrawerBody(h, model),
                 ),
@@ -130,7 +130,7 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
 });
 
 /** Front desk shop with slide-over cart drawer, quantities, promo code, and checkout. */
-export function BlockCartDrawer<M>(h: ThemedH<M>, options: BlockCartDrawerOptions = {}) {
+export function blockCartDrawer<M>(h: ThemedH<M>, options: BlockCartDrawerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

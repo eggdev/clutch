@@ -1,8 +1,8 @@
 import { LayoutAnimation, Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { slideToUnlock } from '@repo/design-system/ui/native/styles/micro-craft';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { slideToUnlock as slideToUnlockStyles } from '@repo/design-system/ui/native/styles/micro-craft';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SlideToUnlockOptions } from '@repo/design-system/ui/slide-to-unlock-options';
@@ -92,9 +92,9 @@ const SlideToUnlockControl = Native.component({
   },
 });
 
-export function SlideToUnlock<M>(h: ThemedH<M>, options: SlideToUnlockOptions<M>) {
+export function slideToUnlock<M>(h: ThemedH<M>, options: SlideToUnlockOptions<M>) {
   const { theme } = h.reads;
-  const styles = slideToUnlock(theme);
+  const styles = slideToUnlockStyles(theme);
   const label = options.label ?? 'Slide to unlock';
   const unlockedLabel = options.unlockedLabel ?? 'Unlocked';
   return SlideToUnlockControl(h, {
@@ -151,7 +151,7 @@ export function SlideToUnlock<M>(h: ThemedH<M>, options: SlideToUnlockOptions<M>
                 ...(parts.disabled && { opacity: 0.5 }),
               })
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: parts.unlocked ? Check : ChevronsRight,
                   size: 20,
                   color: theme.onAccent,

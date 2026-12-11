@@ -12,7 +12,7 @@ import {
   toIconMorphIndex,
 } from '@repo/design-system/ui/ix-icon-morph-state';
 import { svgPaints } from '@repo/design-system/ui/native/internal/svg-paint';
-import { ixIconMorph } from '@repo/design-system/ui/native/styles/ix-icon-morph';
+import { ixIconMorph as ixIconMorphStyles } from '@repo/design-system/ui/native/styles/ix-icon-morph';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -53,7 +53,7 @@ const IxIconMorphControl = Native.component({
   },
   view: (h, model) => {
     const { props } = h;
-    const s = ixIconMorph(h.reads.theme);
+    const s = ixIconMorphStyles(h.reads.theme);
     const { source, names, mode } = resolveIconMorph(props);
     const count = source.length;
     const raw = props.active === undefined ? model.internal : toIconMorphIndex(props.active);
@@ -121,7 +121,7 @@ const IxIconMorphControl = Native.component({
 });
 
 /** A toggle button whose icon morphs between SVG glyph states. */
-export function IxIconMorph<M>(h: ThemedH<M>, options: IxIconMorphOptions<M>) {
+export function ixIconMorph<M>(h: ThemedH<M>, options: IxIconMorphOptions<M>) {
   return IxIconMorphControl(h, {
     key: options.key,
     props: {

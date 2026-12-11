@@ -6,17 +6,17 @@ import { plainText } from '@repo/design-system/ui/block-reply-data';
 import { blockAiChat as styles } from '@repo/design-system/ui/styles/block-ai-chat';
 import { blockReply as replyStyles } from '@repo/design-system/ui/styles/block-reply';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { questionMarker } from '@repo/design-system/ui/web/internal/block-ai-chat-marker.stylex';
 import { blockAiChatWeb as web } from '@repo/design-system/ui/web/internal/block-ai-chat.stylex';
 import { renderBlocks } from '@repo/design-system/ui/web/internal/block-reply-blocks';
 import {
-  AssistantDisc,
-  CopyAction,
-  IconAction,
-  SourceStrip,
-  Thought,
+  assistantDisc,
+  copyAction,
+  iconAction,
+  sourceStrip,
+  thought,
 } from '@repo/design-system/ui/web/internal/block-reply-parts';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -77,7 +77,7 @@ const question = (h: H, t: Turn, editing: { readonly text: string } | null, busy
       .attr('disabled', busy ? '' : undefined)
       .class(css(styles.editButton, web.edit))
       .on('click', Message.EditStarted({ turn: t.id }))
-      .children(Icon(h, { icon: Pencil, size: 14 })),
+      .children(icon(h, { icon: Pencil, size: 14 })),
     h.p.class(css(styles.bubble)).children(t.q),
   );
 };
@@ -86,27 +86,27 @@ const question = (h: H, t: Turn, editing: { readonly text: string } | null, busy
 const actions = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
   const copyId = `copy-${t.id}`;
   return h.div.class(css(replyStyles.actions)).children(
-    CopyAction(h, {
+    copyAction(h, {
       key: copyId,
       label: 'Copy reply',
       copied: model.copied === copyId,
       onPress: Message.Copy({ id: copyId, value: plainText(replyAt(t.reply).blocks) }),
     }),
-    IconAction(h, {
+    iconAction(h, {
       key: `retry-${t.id}`,
       label: 'Retry',
       icon: RotateCw,
       onPress: Message.Retried({ turn: t.id }),
       disabled: busy,
     }),
-    IconAction(h, {
+    iconAction(h, {
       key: `up-${t.id}`,
       label: 'Good reply',
       icon: ThumbsUp,
       pressed: t.rating === 'up',
       onPress: Message.Rated({ turn: t.id, rating: 'up' }),
     }),
-    IconAction(h, {
+    iconAction(h, {
       key: `down-${t.id}`,
       label: 'Poor reply',
       icon: ThumbsDown,
@@ -133,9 +133,9 @@ export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
     .children(
       question(h, t, editing, busy),
       h.div.class(css(styles.reply)).children(
-        AssistantDisc(h, Sparkles),
+        assistantDisc(h, Sparkles),
         h.div.class(css(styles.replyBody)).children(
-          Thought(h, {
+          thought(h, {
             key: `thought-${t.id}`,
             label: thinking ? 'Thinking' : `Thought for ${reply.seconds} s`,
             open: t.thought,
@@ -145,7 +145,7 @@ export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
           }),
           thinking
             ? ''
-            : SourceStrip(h, {
+            : sourceStrip(h, {
                 key: `sources-${t.id}`,
                 label: reply.strip,
                 sources: reply.sources,

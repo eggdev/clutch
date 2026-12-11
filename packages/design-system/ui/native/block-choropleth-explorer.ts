@@ -19,9 +19,9 @@ import {
   blockChoroplethExplorerView,
 } from '@repo/design-system/ui/block-choropleth-explorer-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -210,12 +210,12 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         })
         .children(
           h.view.style({ alignItems: 'flex-start' }).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: words.allRegions,
               onPress: Message.Back(),
-            }).children(Icon(h, { icon: ArrowLeft, size: 16, color: theme.fg })),
+            }).children(icon(h, { icon: ArrowLeft, size: 16, color: theme.fg })),
           ),
           h.view
             .style({ gap: 2 })
@@ -282,7 +282,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         })
         .children(
           v.metricOptions.map((opt) =>
-            Button(h, {
+            button(h, {
               variant: metric.id === opt.value ? 'secondary' : 'ghost',
               size: 'sm',
               label: opt.label,
@@ -298,7 +298,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -350,7 +350,7 @@ const Control = Native.component({ ...blockChoroplethExplorerSpec, reads: native
  * Regions on a hex map shaded by the metric picked, a ranked list under it,
  * and a region's places when it opens. The legend picks out a step.
  */
-export function BlockChoroplethExplorer<M>(
+export function blockChoroplethExplorer<M>(
   h: ThemedH<M>,
   options: BlockChoroplethExplorerOptions<M>,
 ) {

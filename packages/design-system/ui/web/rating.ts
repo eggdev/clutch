@@ -7,7 +7,7 @@ import {
   starIcon,
 } from '@repo/design-system/ui/rating';
 import { range } from '@repo/design-system/ui/styles/range';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { choiceNavigation } from '@repo/design-system/ui/web/internal/choice-control';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -44,10 +44,10 @@ const Stars = Html.component(ratingSpec).make({
             .on('pointerenter', RatingMessage.Hover({ value }))
             .on('pointerleave', RatingMessage.Hover({ value: null }))
             .on('click', RatingMessage.Pick({ value }))
-            .children(Icon(h, { size: h.props.size, icon: starIcon(filled) }));
+            .children(icon(h, { size: h.props.size, icon: starIcon(filled) }));
         }),
       ),
 });
-export function Rating<M>(h: Html.H<M>, options: RatingOptions<M> = {}) {
+export function rating<M>(h: Html.H<M>, options: RatingOptions<M> = {}) {
   return Stars(h, ratingProps(options));
 }

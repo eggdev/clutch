@@ -12,13 +12,13 @@ import {
   blockReleaseReadinessView,
 } from '@repo/design-system/ui/block-release-readiness-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { Progress } from '@repo/design-system/ui/native/progress';
+import { progress } from '@repo/design-system/ui/native/progress';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, Lock } from 'lucide';
@@ -81,7 +81,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
         })
         .children(
           h.view.style({ marginTop: 2 }).children(
-            Checkbox(h, {
+            checkbox(h, {
               key: `release-check-${c.id}`,
               checked,
               disabled: locked,
@@ -114,16 +114,16 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
 
     const action = () => {
       if (model.phase === 'done') {
-        return Button(h, {
+        return button(h, {
           variant: 'outline',
           label: 'Plan the next release',
           onPress: Message.Reset(),
         });
       }
       if (model.phase === 'rolling') {
-        return Button(h, { loading: true, label: 'Rolling out' });
+        return button(h, { loading: true, label: 'Rolling out' });
       }
-      return Button(h, {
+      return button(h, {
         disabled: !complete,
         label: 'Start release',
         onPress: Message.Started(),
@@ -189,7 +189,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                   })
                   .children(`${doneCount} of ${total}`),
               ),
-            Progress(h, { value: (doneCount / total) * 100, label: 'Checks done', size: 'sm' }),
+            progress(h, { value: (doneCount / total) * 100, label: 'Checks done', size: 'sm' }),
           ),
         h.view
           .style({
@@ -232,7 +232,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                     })
                     .children('Posts when the rollout starts and when it ends'),
                 ),
-                Switch(h, {
+                switchControl(h, {
                   key: 'release-notify',
                   checked: model.notify,
                   disabled: model.phase === 'rolling',
@@ -252,7 +252,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                   .children(
                     h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
                       model.phase === 'done' &&
-                        Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
+                        icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
                       h.text
                         .style({
                           fontFamily: nativeMetrics.fontFamily,
@@ -270,7 +270,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                       })
                       .children(`${model.waves} of ${WAVES.length} waves`),
                   ),
-                Progress(h, { value: rolloutPct, label: 'Rollout', size: 'sm' }),
+                progress(h, { value: rolloutPct, label: 'Rollout', size: 'sm' }),
               ),
             h.view
               .style({
@@ -286,7 +286,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
                   .children(
                     model.phase === 'idle' &&
                       !complete &&
-                      Icon(h, { icon: Lock, size: 14, color: theme.fgMuted }),
+                      icon(h, { icon: Lock, size: 14, color: theme.fgMuted }),
                     h.text
                       .style({
                         fontFamily: nativeMetrics.fontFamily,
@@ -302,7 +302,7 @@ const Control = Native.component({ ...blockReleaseReadinessSpec, reads: nativeTh
   },
 });
 
-export function BlockReleaseReadiness<M>(
+export function blockReleaseReadiness<M>(
   h: ThemedH<M>,
   options: BlockReleaseReadinessOptions = {},
 ) {

@@ -11,7 +11,7 @@ import {
 import type { WizardModel } from '@repo/design-system/ui/block-ai-setup-wizard-state';
 import { blockAiSetupWizard as styles } from '@repo/design-system/ui/styles/block-ai-setup-wizard';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import {
   stepOne,
@@ -36,7 +36,7 @@ const stepMark = (h: H, i: number, step: number) => {
     .attr('aria-hidden', 'true')
     .class(css(styles.mark))
     .style(markColors[kind])
-    .children(kind === 'done' ? Icon(h, { icon: Check, size: 12 }) : String(i + 1));
+    .children(kind === 'done' ? icon(h, { icon: Check, size: 12 }) : String(i + 1));
 };
 
 const stepper = (h: H, step: number) =>
@@ -85,7 +85,7 @@ const header = (h: H, model: WizardModel) =>
           .attr('aria-hidden', 'true')
           .class(css(styles.tile))
           .style({ backgroundColor: WIZARD.assistantWash, color: WIZARD.assistantInk })
-          .children(Icon(h, { icon: Sparkles, size: 14 })),
+          .children(icon(h, { icon: Sparkles, size: 14 })),
         h.div.children(
           h.h2.class(css(styles.title)).children('Front desk assistant'),
           h.p.class(css(styles.subtitle)).children('Answers patient questions for Harbour Street'),
@@ -165,7 +165,7 @@ const Control = Html.component(wizardSpec).make({
  * and the step names move between the steps, and the model cards are a radio
  * group the arrow keys walk.
  */
-export function BlockAiSetupWizard<M>(h: Html.H<M>, options: BlockAiSetupWizardOptions = {}) {
+export function blockAiSetupWizard<M>(h: Html.H<M>, options: BlockAiSetupWizardOptions = {}) {
   const reducedMotion =
     options.reducedMotion ??
     (typeof window !== 'undefined' &&

@@ -25,14 +25,14 @@ import {
   blockSeatMapState,
 } from '@repo/design-system/ui/block-seat-map-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import {
   NATIVE_MAP_H,
   NATIVE_MAP_W,
   renderNativeSeatMapSvg,
 } from '@repo/design-system/ui/native/internal/block-seat-map-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -96,7 +96,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
           justifyContent: 'center',
           opacity: disabled ? 0.4 : 1,
         })
-        .children(Icon(h, { icon, size: 16, color: t.fg }));
+        .children(uiIcon(h, { icon, size: 16, color: t.fg }));
 
     let rawSubtotal = 0;
     for (const id of model.picks) {
@@ -121,7 +121,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: Calendar, size: 20, color: t.infoFg })),
+          .children(uiIcon(h, { icon: Calendar, size: 20, color: t.infoFg })),
         h.view
           .style(chrome.headerLead.view)
           .children(
@@ -252,7 +252,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                 .key('hold-timer')
                 .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
                 .children(
-                  Icon(h, { icon: Clock, size: 16, color: t.fgMuted }),
+                  uiIcon(h, { icon: Clock, size: 16, color: t.fgMuted }),
                   h.text
                     .style({
                       fontFamily: nativeMetrics.fontFamily,
@@ -317,7 +317,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                               alignItems: 'center',
                               justifyContent: 'center',
                             })
-                            .children(Icon(h, { icon: X, size: 14, color: t.fgMuted })),
+                            .children(uiIcon(h, { icon: X, size: 14, color: t.fgMuted })),
                         ),
                     ),
                 ];
@@ -334,7 +334,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
               .children(`Booking fee, ${usd(FEE)} a seat`),
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
-              .children(RollingNumber(h, { key: 'seat-map-fee', text: usd(fee) })),
+              .children(rollingNumber(h, { key: 'seat-map-fee', text: usd(fee) })),
           ),
           h.view
             .style({
@@ -359,7 +359,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                   color: t.fg,
                 })
                 .children(
-                  RollingNumber(h, { key: 'seat-map-total', text: usd(cents(subtotal + fee)) }),
+                  rollingNumber(h, { key: 'seat-map-total', text: usd(cents(subtotal + fee)) }),
                 ),
             ),
         ),
@@ -368,7 +368,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
             .prop('accessibilityLiveRegion', 'polite')
             .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
             .children(model.status),
-        Button(h, {
+        button(h, {
           disabled: model.picks.length === 0,
           label:
             model.picks.length === 0
@@ -381,7 +381,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
   },
 });
 
-export function BlockSeatMap<M>(h: ThemedH<M>, options: BlockSeatMapOptions = {}) {
+export function blockSeatMap<M>(h: ThemedH<M>, options: BlockSeatMapOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

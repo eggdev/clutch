@@ -19,8 +19,8 @@ import {
   wordsOf,
   writeText,
 } from '@repo/design-system/ui/streaming-text-state';
-import { streamingText } from '@repo/design-system/ui/styles/streaming-text';
-import { Button } from '@repo/design-system/ui/web/button';
+import { streamingText as streamingTextStyles } from '@repo/design-system/ui/styles/streaming-text';
+import { button } from '@repo/design-system/ui/web/button';
 import { streamingMotion } from '@repo/design-system/ui/web/internal/streaming.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
@@ -66,23 +66,23 @@ const Control = Html.component({
     const done = textDone(model, h.props);
     const reveal = !reducedMotion && streamingMotion.reveal;
     const control = (label: string, onPress: typeof StreamingTextMessage.Type) =>
-      Button(h, { label, variant: 'ghost', size: 'sm', onPress });
+      button(h, { label, variant: 'ghost', size: 'sm', onPress });
     const chips = (items: View.Children<typeof StreamingTextMessage.Type, never>) =>
-      h.div.class(stylex.props(streamingText.chips).className).children(items);
+      h.div.class(stylex.props(streamingTextStyles.chips).className).children(items);
     return h.div
       .attr('role', 'group')
       .attr('aria-label', 'Streaming answer')
-      .class(stylex.props(streamingText.root).className, h.props.className)
+      .class(stylex.props(streamingTextStyles.root).className, h.props.className)
       .children(
         h.div
-          .class(stylex.props(streamingText.header).className)
+          .class(stylex.props(streamingTextStyles.header).className)
           .children(
             h.span
               .attr('role', 'status')
-              .class(stylex.props(streamingText.status).className)
+              .class(stylex.props(streamingTextStyles.status).className)
               .children(textStatus(model, h.props)),
             h.div
-              .class(stylex.props(streamingText.controls).className)
+              .class(stylex.props(streamingTextStyles.controls).className)
               .children(
                 !reducedMotion && control('Replay', StreamingTextMessage.Replayed()),
                 !reducedMotion &&
@@ -90,40 +90,45 @@ const Control = Html.component({
                 !reducedMotion && control('Step', StreamingTextMessage.Stepped()),
               ),
           ),
-        h.p.class(stylex.props(streamingText.answer, streamingMotion.prose).className).children(
-          words.slice(0, shown).map((word, index) =>
-            h.span
-              .key(`word-${index}`)
-              .class(
-                stylex.props(
-                  streamingText.word,
-                  word.kind === 'bold' && streamingText.bold,
-                  word.kind === 'code' && streamingText.code,
-                  reveal,
-                ).className,
-              )
-              .children(`${word.text} `),
+        h.p
+          .class(stylex.props(streamingTextStyles.answer, streamingMotion.prose).className)
+          .children(
+            words.slice(0, shown).map((word, index) =>
+              h.span
+                .key(`word-${index}`)
+                .class(
+                  stylex.props(
+                    streamingTextStyles.word,
+                    word.kind === 'bold' && streamingTextStyles.bold,
+                    word.kind === 'code' && streamingTextStyles.code,
+                    reveal,
+                  ).className,
+                )
+                .children(`${word.text} `),
+            ),
+            citeAfterWord > 0 &&
+              shown >= citeAfterWord &&
+              sources.length > 0 &&
+              h.span
+                .attr('data-cite', 'true')
+                .attr('aria-label', `Source: ${sources[0]?.name ?? ''}`)
+                .class(stylex.props(streamingTextStyles.cite, reveal).className)
+                .children('1'),
+            !done &&
+              h.span
+                .attr('aria-hidden', 'true')
+                .attr('data-cursor', 'true')
+                .class(
+                  stylex.props(
+                    streamingTextStyles.cursor,
+                    streamingMotion.cursor,
+                    streamingMotion.inline,
+                  ).className,
+                ),
           ),
-          citeAfterWord > 0 &&
-            shown >= citeAfterWord &&
-            sources.length > 0 &&
-            h.span
-              .attr('data-cite', 'true')
-              .attr('aria-label', `Source: ${sources[0]?.name ?? ''}`)
-              .class(stylex.props(streamingText.cite, reveal).className)
-              .children('1'),
-          !done &&
-            h.span
-              .attr('aria-hidden', 'true')
-              .attr('data-cursor', 'true')
-              .class(
-                stylex.props(streamingText.cursor, streamingMotion.cursor, streamingMotion.inline)
-                  .className,
-              ),
-        ),
         done &&
           h.div
-            .class(stylex.props(streamingText.actions).className)
+            .class(stylex.props(streamingTextStyles.actions).className)
             .children(
               control(model.copied ? 'Copied' : 'Copy', StreamingTextMessage.CopyPressed()),
               control('Regenerate', StreamingTextMessage.Replayed()),
@@ -134,7 +139,7 @@ const Control = Html.component({
             ),
         done &&
           model.sourcesOpen &&
-          h.div.class(stylex.props(streamingText.section).className).children(
+          h.div.class(stylex.props(streamingTextStyles.section).className).children(
             chips(
               sources.map((source) =>
                 h.a
@@ -142,17 +147,17 @@ const Control = Html.component({
                   .attr('href', source.href ?? `https://${source.host}`)
                   .attr('target', '_blank')
                   .attr('rel', 'noreferrer')
-                  .class(stylex.props(streamingText.source, streamingMotion.link).className)
+                  .class(stylex.props(streamingTextStyles.source, streamingMotion.link).className)
                   .children(
                     h.span
                       .attr('aria-hidden', 'true')
-                      .class(stylex.props(streamingText.mark).className)
+                      .class(stylex.props(streamingTextStyles.mark).className)
                       .children(source.name.charAt(0)),
                     h.span
-                      .class(stylex.props(streamingText.sourceName).className)
+                      .class(stylex.props(streamingTextStyles.sourceName).className)
                       .children(source.name),
                     h.span
-                      .class(stylex.props(streamingText.sourceHost).className)
+                      .class(stylex.props(streamingTextStyles.sourceHost).className)
                       .children(source.host),
                   ),
               ),
@@ -161,10 +166,10 @@ const Control = Html.component({
         done &&
           followUps.length > 0 &&
           h.div
-            .class(stylex.props(streamingText.section).className)
+            .class(stylex.props(streamingTextStyles.section).className)
             .children(
               h.span
-                .class(stylex.props(streamingText.sectionLabel).className)
+                .class(stylex.props(streamingTextStyles.sectionLabel).className)
                 .children('Follow-ups'),
               chips(
                 followUps.map((item) =>
@@ -176,7 +181,7 @@ const Control = Html.component({
   },
 });
 
-export const StreamingText = <M>(h: Html.H<M>, options: StreamingTextOptions<M> = {}) =>
+export const streamingText = <M>(h: Html.H<M>, options: StreamingTextOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

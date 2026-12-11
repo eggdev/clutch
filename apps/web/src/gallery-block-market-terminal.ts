@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { marketOptions, marketSimulator } from '@repo/application/ui/gallery-market-terminal';
-import { BlockMarketTerminal } from '@repo/design-system/ui/web/block-market-terminal';
+import { blockMarketTerminal } from '@repo/design-system/ui/web/block-market-terminal';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const market = marketSimulator('GalleryBlockMarketTerminal');
 const Live = Html.component(market.spec).make({
   ...market.state,
   view: (h, model) =>
-    BlockMarketTerminal(h, {
+    blockMarketTerminal(h, {
       key: 'market-terminal',
       ...marketOptions(),
       ...market.optionsOf(model),
@@ -29,7 +29,7 @@ const listings = loadSimulator('GalleryBlockMarketTerminalLoad');
 const Failing = Html.component(listings.spec).make({
   ...listings.state,
   view: (h, model) =>
-    BlockMarketTerminal(h, {
+    blockMarketTerminal(h, {
       key: 'market-terminal',
       ...marketOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -45,9 +45,9 @@ export function galleryBlockMarketTerminal<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: {} }),
-        BlockMarketTerminal(h, { key: 'loading', ...marketOptions(false), status: 'loading' }),
+        blockMarketTerminal(h, { key: 'loading', ...marketOptions(false), status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('listings', 'error') }),
-        BlockMarketTerminal(h, { key: 'empty', ...marketOptions(false) }),
+        blockMarketTerminal(h, { key: 'empty', ...marketOptions(false) }),
       ),
   };
 }

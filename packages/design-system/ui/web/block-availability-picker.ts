@@ -20,7 +20,7 @@ import {
 import { radioProps } from '@repo/design-system/ui/choice-state';
 import { blockAvailabilityPicker as s } from '@repo/design-system/ui/styles/block-availability-picker';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockAvailabilityPickerWeb as web } from '@repo/design-system/ui/web/internal/block-availability-picker.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
@@ -190,10 +190,10 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
                   .children(
                     h.span
                       .class(css(s.fact))
-                      .children(Icon(h, { icon: Clock, size: 16 }), `${MINUTES} minutes`),
+                      .children(icon(h, { icon: Clock, size: 16 }), `${MINUTES} minutes`),
                     h.span
                       .class(css(s.fact))
-                      .children(Icon(h, { icon: Globe, size: 16 }), 'London time'),
+                      .children(icon(h, { icon: Globe, size: 16 }), 'London time'),
                   ),
               ),
             avatars,
@@ -240,7 +240,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
             .class(css(s.status))
             .children(
               model.confirmed
-                ? Icon(h, {
+                ? icon(h, {
                     icon: CircleCheck,
                     size: 16,
                     color: green,
@@ -288,7 +288,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
  * Meeting time picker: pick a day and a time slot that suits everyone invited,
  * then confirm it. Each slot shows who is free as one bar per invitee.
  */
-export function BlockAvailabilityPicker<M>(
+export function blockAvailabilityPicker<M>(
   h: Html.H<M>,
   options: BlockAvailabilityPickerOptions = {},
 ) {

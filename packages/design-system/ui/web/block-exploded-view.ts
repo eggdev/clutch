@@ -9,9 +9,9 @@ import {
   blockExplodedViewView,
 } from '@repo/design-system/ui/block-exploded-view-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   explodedFocusWhen,
@@ -94,7 +94,7 @@ const Control = Html.component(blockExplodedViewSpec).make({
             ),
         ),
       ),
-      h.div.class(css(web.noticeFace)).children(Icon(h, { icon: Check, size: 14 }), screen.notice),
+      h.div.class(css(web.noticeFace)).children(icon(h, { icon: Check, size: 14 }), screen.notice),
     ];
 
     const layerEls = p.layers.map((layer, i) =>
@@ -135,7 +135,7 @@ const Control = Html.component(blockExplodedViewSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -191,7 +191,7 @@ const Control = Html.component(blockExplodedViewSpec).make({
             .class(css(web.stepBar))
             .children(
               ...p.steps.map((s, i) =>
-                Button(h, {
+                button(h, {
                   variant: i === model.step ? 'secondary' : 'ghost',
                   size: 'sm',
                   onPress: Message.StepChosen({ step: i, focus: false }),
@@ -229,7 +229,7 @@ const Control = Html.component(blockExplodedViewSpec).make({
  * layers spread and each is named, then it closes again. The step bar jumps
  * through the story; each step has a caption.
  */
-export function BlockExplodedView<M>(h: Html.H<M>, options: BlockExplodedViewOptions<M>) {
+export function blockExplodedView<M>(h: Html.H<M>, options: BlockExplodedViewOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockExplodedViewProps(options),

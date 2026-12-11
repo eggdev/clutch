@@ -9,10 +9,10 @@ import {
   blockMultiStepFormView,
 } from '@repo/design-system/ui/block-multi-step-form-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { renderNativeFormStepBody } from '@repo/design-system/ui/native/internal/block-multi-step-form-steps';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -63,7 +63,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
               .children('Set up your clinic'),
             h.text.style(mutedText).children(
               'Step ',
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'step-roll',
                 text: String(model.created ? FORM_STEPS.length : model.index + 1),
               }),
@@ -118,7 +118,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                       })
                       .children(
                         done
-                          ? Icon(h, { icon: Check, size: 14, color: theme.bg, strokeWidth: 3 })
+                          ? icon(h, { icon: Check, size: 14, color: theme.bg, strokeWidth: 3 })
                           : h.text
                               .style({
                                 ...smallText,
@@ -159,7 +159,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
             justifyContent: 'center',
             marginBottom: 6,
           })
-          .children(Icon(h, { icon: Check, size: 28, color: '#4ade80' })),
+          .children(icon(h, { icon: Check, size: 28, color: '#4ade80' })),
         h.text
           .style({
             fontFamily: nativeMetrics.fontFamily,
@@ -173,7 +173,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
           .children(
             `${plural(model.rooms, 'room', 'rooms')} and ${plural(model.people, 'practitioner', 'practitioners')} are set up. Next, invite your team.`,
           ),
-        Button(h, { variant: 'outline', onPress: Message.Restart() })
+        button(h, { variant: 'outline', onPress: Message.Restart() })
           .prop('accessibilityLabel', 'Start again')
           .children('Start again'),
       );
@@ -214,7 +214,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                     borderColor: theme.line,
                   })
                   .children(
-                    Button(h, {
+                    button(h, {
                       variant: 'outline',
                       disabled: model.index === 0 || busy,
                       onPress: Message.Back(),
@@ -227,11 +227,11 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
                       const continueLabel = busy ? 'Creating the clinic' : actionLabel;
                       const continueContent = busy
                         ? [
-                            Icon(h, { icon: LoaderCircle, size: 16, color: theme.onAccent }),
+                            icon(h, { icon: LoaderCircle, size: 16, color: theme.onAccent }),
                             'Creating the clinic',
                           ]
                         : actionLabel;
-                      return Button(h, {
+                      return button(h, {
                         variant: 'primary',
                         disabled: busy,
                         onPress: Message.Continue(),
@@ -250,7 +250,7 @@ const Control = Native.component({ ...blockMultiStepFormSpec, reads: nativeTheme
  * Clinic setup form: four decisions, one screen each, with validation,
  * step navigation, and review summary.
  */
-export function BlockMultiStepForm<M>(h: ThemedH<M>, options: BlockMultiStepFormOptions = {}) {
+export function blockMultiStepForm<M>(h: ThemedH<M>, options: BlockMultiStepFormOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

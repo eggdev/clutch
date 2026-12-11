@@ -4,8 +4,8 @@ import { DIFF, FILES, stoppedLine } from '@repo/design-system/ui/block-agent-run
 import type { Phase } from '@repo/design-system/ui/block-agent-run-data';
 import { RunMessage as Message } from '@repo/design-system/ui/block-agent-run-state';
 import type { RunModel } from '@repo/design-system/ui/block-agent-run-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAgentRun } from '@repo/design-system/ui/native/styles/block-agent-run';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, GitPullRequest } from 'lucide';
@@ -98,10 +98,10 @@ export const approval = (h: H, model: RunModel) => {
       fileTabs(h, model),
       diffTable(h, model),
       h.view.style(s.decide.view).children(
-        TextButton(h, { label: 'Reject', variant: 'ghost', onPress: Message.Reject() }).key(
+        textButton(h, { label: 'Reject', variant: 'ghost', onPress: Message.Reject() }).key(
           'reject',
         ),
-        TextButton(h, {
+        textButton(h, {
           label: 'Approve and write',
           variant: 'primary',
           onPress: Message.Approve(),
@@ -133,7 +133,7 @@ export const summary = (h: H, model: RunModel) => {
     h.text.style({ ...s.factValue.text, color }).children(text);
   const pull = () => {
     if (pr === -1) {
-      return TextButton(h, {
+      return textButton(h, {
         label: 'Open pull request',
         variant: 'primary',
         icon: GitPullRequest,
@@ -142,7 +142,7 @@ export const summary = (h: H, model: RunModel) => {
       }).key('open-pr');
     }
     return pr < 8
-      ? TextButton(h, {
+      ? textButton(h, {
           label: 'Opening',
           variant: 'primary',
           loading: true,
@@ -152,7 +152,7 @@ export const summary = (h: H, model: RunModel) => {
           .key('open-pr')
           .style(s.prOpen.view)
           .children(
-            Icon(h, { icon: GitPullRequest, size: 16, color: DIFF.pr }),
+            icon(h, { icon: GitPullRequest, size: 16, color: DIFF.pr }),
             h.text.style(s.prOpen.text).children('Pull request 612 is open'),
           );
   };
@@ -169,7 +169,7 @@ export const summary = (h: H, model: RunModel) => {
           fact(
             h,
             'Checks',
-            Icon(h, { icon: Check, size: 16, color: theme.successFg }),
+            icon(h, { icon: Check, size: 16, color: theme.successFg }),
             value(theme.fg, '18 of 18'),
           ),
         ),
@@ -194,7 +194,7 @@ export const stopped = (h: H, phase: Phase, approved: boolean) => {
       h.text
         .style({ ...s.footText.text, ...s.footText.view })
         .children(stoppedLine(phase, approved)),
-      TextButton(h, { label: 'Start again', variant: 'outline', onPress: Message.Restart() }).key(
+      textButton(h, { label: 'Start again', variant: 'outline', onPress: Message.Restart() }).key(
         'again',
       ),
     );

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { GanttChart } from '@repo/design-system/ui/web/gantt-chart';
+import { ganttChart } from '@repo/design-system/ui/web/gantt-chart';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -158,7 +158,7 @@ const EmptyPlan = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    GanttChart(h, {
+    ganttChart(h, {
       key: 'empty-plan',
       today: 0,
       tasks: [],

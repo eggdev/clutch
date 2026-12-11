@@ -6,15 +6,15 @@ import {
 } from '@repo/design-system/ui/block-profile-page-data';
 import { BlockProfilePageMessage as Message } from '@repo/design-system/ui/block-profile-page-state';
 import type { BlockProfilePageModel } from '@repo/design-system/ui/block-profile-page-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockProfilePageWeb as web } from '@repo/design-system/ui/web/internal/block-profile-page.stylex';
-import { Label } from '@repo/design-system/ui/web/label';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Sheet, SheetFooter, SheetHeader } from '@repo/design-system/ui/web/sheet';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
+import { label as uiLabel } from '@repo/design-system/ui/web/label';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { sheet, sheetFooter, sheetHeader } from '@repo/design-system/ui/web/sheet';
+import { textarea } from '@repo/design-system/ui/web/textarea';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -118,8 +118,8 @@ export function projectsGrid(h: Html.H<ProfileMessage>, starred: ReadonlyArray<s
               .class(css(web.starButton, blockChromeWeb.interactive, blockChromeWeb.hoverFill))
               .on('click', Message.Starred({ id: p.id }))
               .children(
-                Icon(h, { icon: Star, size: 16 }),
-                RollingNumber(h, { key: `star-${p.id}`, text: String(count) }),
+                icon(h, { icon: Star, size: 16 }),
+                rollingNumber(h, { key: `star-${p.id}`, text: String(count) }),
               ),
           ),
           h.p.class(css(web.projectDesc)).children(p.text),
@@ -137,15 +137,15 @@ export function editProfileSheet(h: Html.H<ProfileMessage>, model: BlockProfileP
       .key(id)
       .class(css(web.fieldWrap))
       .children(
-        Label(h, { htmlFor: fieldId }).children(label),
+        uiLabel(h, { htmlFor: fieldId }).children(label),
         id === 'bio'
-          ? Textarea(h, {})
+          ? textarea(h, {})
               .attr('id', fieldId)
               .value(value)
               .on('input', ({ value: next }: { readonly value: string }) =>
                 Message.Edited({ field: id, value: next }),
               )
-          : (id === 'name' ? Input(h, {}).onMount(FocusSelect({})) : Input(h, {}))
+          : (id === 'name' ? input(h, {}).onMount(FocusSelect({})) : input(h, {}))
               .attr('id', fieldId)
               .attr('aria-invalid', bad ? 'true' : undefined)
               .attr('aria-describedby', bad ? 'profile-name-error' : undefined)
@@ -163,15 +163,15 @@ export function editProfileSheet(h: Html.H<ProfileMessage>, model: BlockProfileP
       );
   };
 
-  return Sheet(h, {
+  return sheet(h, {
     key: 'profile-sheet',
     open: model.open,
     onOpenChange: (open) => Message.SetOpen({ open }),
     view: (s) =>
       h.div.style({ display: 'contents' }).children(
-        s.trigger(Button(h, {})).children(Icon(h, { icon: Pencil, size: 14 }), 'Edit profile'),
+        s.trigger(button(h, {})).children(icon(h, { icon: Pencil, size: 14 }), 'Edit profile'),
         s.content()?.children(
-          SheetHeader(h, {}).children(
+          sheetHeader(h, {}).children(
             s.title().children('Edit profile'),
             s.description().children('Colleagues at every Fernhill clinic see this profile.'),
           ),
@@ -179,11 +179,11 @@ export function editProfileSheet(h: Html.H<ProfileMessage>, model: BlockProfileP
             .class(css(web.sheetBody))
             .on('submit', Message.SavedProfile(), { preventDefault: true })
             .children(PROFILE_FIELDS.map((f) => field(f.id, f.label))),
-          SheetFooter(h, {}).children(
+          sheetFooter(h, {}).children(
             s
-              .close(Button(h, { variant: 'outline', onPress: Message.Cancelled() }))
+              .close(button(h, { variant: 'outline', onPress: Message.Cancelled() }))
               .children('Cancel'),
-            Button(h, { onPress: Message.SavedProfile() }).children('Save profile'),
+            button(h, { onPress: Message.SavedProfile() }).children('Save profile'),
           ),
         ),
       ),

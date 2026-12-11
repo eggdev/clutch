@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AiAgentInput, PromptInput } from '@repo/design-system/ui/native/ai-agent-input';
+import { aiAgentInput, promptInput } from '@repo/design-system/ui/native/ai-agent-input';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -40,7 +40,7 @@ const fastRoute = () => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => PromptInput(h, { key: 'native-fast-agent-input', enhanceDelayMs: 40 }),
+    view: (h) => promptInput(h, { key: 'native-fast-agent-input', enhanceDelayMs: 40 }),
   });
   return Native.component({
     name: 'NativeFastAiAgentInputRoot',
@@ -183,5 +183,5 @@ test('native ai-agent-input-failing surfaces alert, retries, and clears notice o
   ));
 
 test('native AiAgentInput and PromptInput are identical exports', () => {
-  expect(PromptInput).toBe(AiAgentInput);
+  expect(promptInput).toBe(aiAgentInput);
 });

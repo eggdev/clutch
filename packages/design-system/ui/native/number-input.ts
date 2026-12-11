@@ -1,7 +1,7 @@
 import { Animation, Pressable } from '@effect/ui-native/kit';
 import type { NumberInputOptions } from '@repo/design-system/ui/field-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeInput } from '@repo/design-system/ui/native/internal/specialty-input';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -47,7 +47,7 @@ function roller<M>(h: ThemedH<M>, value: number) {
       }),
     );
 }
-export function NumberInput<M>(h: ThemedH<M>, options: NumberInputOptions<M> = {}) {
+export function numberInput<M>(h: ThemedH<M>, options: NumberInputOptions<M> = {}) {
   const a = numberActions(options);
   const style = specialty(h.reads.theme);
   const step = (decrease: boolean) => {
@@ -69,7 +69,7 @@ export function NumberInput<M>(h: ThemedH<M>, options: NumberInputOptions<M> = {
         ...(a.pill ? style.roundStep.view : side.view),
       })
       .children(
-        Icon(h, {
+        icon(h, {
           icon: decrease ? Minus : Plus,
           size: a.pill ? 16 : 14,
           color: blocked ? h.reads.theme.disabledFg : h.reads.theme.fgMuted,

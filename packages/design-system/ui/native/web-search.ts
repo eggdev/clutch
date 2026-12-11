@@ -1,7 +1,7 @@
 import { Link, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { webSearch } from '@repo/design-system/ui/native/styles/web-search';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { webSearch as webSearchStyles } from '@repo/design-system/ui/native/styles/web-search';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { WebSearchOptions } from '@repo/design-system/ui/web-search-options';
@@ -19,7 +19,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
   ...webSearchState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const s = webSearch(theme);
+    const s = webSearchStyles(theme);
     const view = webSearchView(model, h.props);
     const bullets = {
       pending: { icon: CircleDashed, color: theme.fgMuted },
@@ -30,7 +30,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
       h.props.className === undefined ? h.view : h.view.prop('className', h.props.className);
     return root.style(s.root.view).children(
       h.view.style(s.header.view).children(
-        Icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
+        icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
         h.text
           .style(s.label.text)
           .prop('numberOfLines', 1)
@@ -44,7 +44,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
           .prop('accessibilityLabel', 'Toggle results')
           .prop('accessibilityState', { expanded: view.open })
           .children(
-            Icon(h, { icon: ChevronUp, size: 12, color: theme.fgMuted }).style({
+            icon(h, { icon: ChevronUp, size: 12, color: theme.fgMuted }).style({
               transform: [{ rotate: view.open ? '0deg' : '180deg' }],
             }),
           ),
@@ -72,7 +72,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
                     .children(
                       h.view
                         .style(s.bullet.view)
-                        .children(Icon(h, { icon: bullet.icon, size: 14, color: bullet.color })),
+                        .children(icon(h, { icon: bullet.icon, size: 14, color: bullet.color })),
                       h.text
                         .style({
                           ...s.title.text,
@@ -82,7 +82,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
                       h.text.style(s.sep.text).children('·'),
                       h.text.style(s.url.text).prop('numberOfLines', 1).children(site.url),
                       status === 'done' &&
-                        Icon(h, { icon: ArrowUpRight, size: 12, color: theme.fgMuted }),
+                        icon(h, { icon: ArrowUpRight, size: 12, color: theme.fgMuted }),
                     );
                 }),
               ),
@@ -92,7 +92,7 @@ const Control = Native.component({ ...webSearchSpec, reads: nativeThemeReads }).
 });
 
 /** A search that reports the pages it reads, with a list of sources that folds away. */
-export function WebSearch<M>(h: ThemedH<M>, options: WebSearchOptions = {}) {
+export function webSearch<M>(h: ThemedH<M>, options: WebSearchOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: webSearchProps(options),

@@ -8,13 +8,13 @@ import {
   blockModelPickerView,
 } from '@repo/design-system/ui/block-model-picker-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockModelPickerWeb as web } from '@repo/design-system/ui/web/internal/block-model-picker.stylex';
-import { Popover } from '@repo/design-system/ui/web/popover';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
+import { popover } from '@repo/design-system/ui/web/popover';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { spinner } from '@repo/design-system/ui/web/spinner';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown } from 'lucide';
@@ -62,7 +62,7 @@ const Control = Html.component(blockModelPickerSpec).make({
               h.span.class(css(web.modelBlurb, blockChromeWeb.truncate)).children(m.blurb),
             ),
           selected &&
-            Icon(h, {
+            icon(h, {
               icon: Check,
               size: 16,
               color: props.pending ? 'var(--fg-muted)' : 'var(--fg)',
@@ -102,7 +102,7 @@ const Control = Html.component(blockModelPickerSpec).make({
         ),
     );
 
-    const picker = Popover(h, {
+    const picker = popover(h, {
       key: 'model-picker-popover',
       open: model.open,
       onOpenChange: (open) => Message.Opened({ open }),
@@ -125,8 +125,8 @@ const Control = Html.component(blockModelPickerSpec).make({
               h.span.class(css(web.triggerName, blockChromeWeb.truncate)).children(mdl?.name ?? ''),
               h.span.class(css(web.triggerEffort)).children(eff?.label ?? ''),
               props.pending
-                ? Spinner(h, { size: 'sm', label: l.saving })
-                : Icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
+                ? spinner(h, { size: 'sm', label: l.saving })
+                : icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
             ),
           p.content({ className: css(web.popoverContent) })?.children(
             h.div
@@ -147,7 +147,7 @@ const Control = Html.component(blockModelPickerSpec).make({
               h.div
                 .attr('role', 'status')
                 .class(css(web.savingBar))
-                .children(Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true'), l.saving),
+                .children(spinner(h, { size: 'sm' }).attr('aria-hidden', 'true'), l.saving),
           ),
         ),
     });
@@ -164,7 +164,7 @@ const Control = Html.component(blockModelPickerSpec).make({
                 h.dt.class(css(web.statLabel)).children(s.label),
                 h.dd
                   .class(css(web.statValue, blockChromeWeb.tabular))
-                  .children(RollingNumber(h, { key: `${s.key}-value`, text: s.value })),
+                  .children(rollingNumber(h, { key: `${s.key}-value`, text: s.value })),
                 h.dd.class(css(web.statSub)).children(s.sub),
               ),
           ),
@@ -187,7 +187,7 @@ const Control = Html.component(blockModelPickerSpec).make({
               .children(props.title),
             props.status === 'ready' && mdl !== undefined && picker,
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: props.status,
           errorMessage: props.errorMessage,
           retry: props.canRetry ? Message.Retried() : undefined,
@@ -206,7 +206,7 @@ const Control = Html.component(blockModelPickerSpec).make({
  * context window and prices. The caller owns the choice and answers
  * `onModelChange` and `onEffortChange`.
  */
-export function BlockModelPicker<M>(h: Html.H<M>, options: BlockModelPickerOptions<M>) {
+export function blockModelPicker<M>(h: Html.H<M>, options: BlockModelPickerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockModelPickerProps(options),

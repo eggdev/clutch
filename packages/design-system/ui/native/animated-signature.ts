@@ -88,7 +88,7 @@ const Control = Native.component({
 });
 
 /** A stroke that draws itself, like a pen signing. Pass a new `replay` to draw again. */
-export function AnimatedSignature<M>(h: ThemedH<M>, options: AnimatedSignatureOptions = {}) {
+export function animatedSignature<M>(h: ThemedH<M>, options: AnimatedSignatureOptions = {}) {
   return Control(h, {
     key: `${options.key ?? 'animated-signature'}-${options.replay ?? 0}`,
     props: {

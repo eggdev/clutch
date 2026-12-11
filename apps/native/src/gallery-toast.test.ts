@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Toaster } from '@repo/design-system/ui/native/toaster';
+import { toaster } from '@repo/design-system/ui/native/toaster';
 import { toast as sonner } from '@repo/design-system/ui/sonner-store';
 import { toast as raise } from '@repo/design-system/ui/toast-store';
 import { Effect, Layer, Schema } from 'effect';
@@ -360,7 +360,7 @@ const DefaultToaster = Native.component({
   model: Schema.Null,
   message: Schema.Never,
   reads: nativeThemeReads,
-}).make({ init: () => null, update: {}, view: (h) => h.view.children(Toaster(h)) });
+}).make({ init: () => null, update: {}, view: (h) => h.view.children(toaster(h)) });
 const DefaultRoot = Native.component({
   name: 'NativeDefaultToasterRoot',
   model: Schema.Null,

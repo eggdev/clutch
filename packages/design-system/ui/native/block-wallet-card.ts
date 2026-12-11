@@ -19,9 +19,9 @@ import {
   blockWalletCardState,
   blockWalletCardView,
 } from '@repo/design-system/ui/block-wallet-card-state';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   chartDefs,
@@ -30,10 +30,10 @@ import {
   chartSurface,
   chartText,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import {
-  blockWalletCard,
+  blockWalletCard as blockWalletCardStyles,
   blockWalletCardNative,
 } from '@repo/design-system/ui/native/styles/block-wallet-card';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -44,7 +44,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
   ...blockWalletCardState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockWalletCard(theme);
+    const own = blockWalletCardStyles(theme);
     const over = blockWalletCardNative(theme);
     const chrome = blockChrome(theme);
     const s = {
@@ -130,7 +130,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
           h.view
             .prop('accessible', false)
             .style({ ...s.activityIcon.view, backgroundColor: iconBg })
-            .children(Icon(h, { icon: iconFor(item.kind), size: 16, color: iconFg })),
+            .children(icon(h, { icon: iconFor(item.kind), size: 16, color: iconFg })),
           h.view
             .style(s.activityMeta.view)
             .children(
@@ -144,7 +144,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               fontVariant: ['tabular-nums'],
             })
             .children(
-              RollingNumber(h, { key: `activity-amount-${item.id}`, text: signed(item.amount) }),
+              rollingNumber(h, { key: `activity-amount-${item.id}`, text: signed(item.amount) }),
             ),
         );
     };
@@ -175,7 +175,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
           h.text.style(s.formTitle.text).children(action.title),
           h.view.style(s.formRow.view).children(
             h.text.style(s.dollarSign.text).children('$'),
-            Input(h)
+            input(h)
               .prop('accessibilityLabel', action.title)
               .prop('placeholder', '0.00')
               .prop('keyboardType', 'decimal-pad')
@@ -236,7 +236,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
                 .prop('accessibilityRole', 'header')
                 .style(s.accountName.text)
                 .children('Harbour Street'),
-              Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+              icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
             ),
           h.view.style(s.topIcons.view).children(
             h.view
@@ -244,14 +244,14 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', 'Search')
               .style({ ...chrome.button.view, ...s.iconBtn.view })
-              .children(Icon(h, { icon: Search, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: Search, size: 16, color: theme.fg })),
             h.view
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', 'Notifications, 1 unread')
               .style({ ...chrome.button.view, ...s.iconBtn.view })
               .children(
-                Icon(h, { icon: Bell, size: 16, color: theme.fg }),
+                icon(h, { icon: Bell, size: 16, color: theme.fg }),
                 h.view.prop('accessible', false).style(s.unreadDot.view),
               ),
           ),
@@ -267,12 +267,12 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
                   .children(
                     model.hidden
                       ? '$•••••••'
-                      : RollingNumber(h, { key: 'wallet-balance', text: usd(model.balance) }),
+                      : rollingNumber(h, { key: 'wallet-balance', text: usd(model.balance) }),
                   ),
                 h.text.style(s.currency.text).children('USD'),
               ),
               h.view.style(s.trendRow.view).children(
-                Icon(h, {
+                icon(h, {
                   icon: range.change >= 0 ? ArrowUp : TrendingDown,
                   size: 12,
                   color: theme.trendUp,
@@ -290,10 +290,10 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
               .prop('accessibilityLabel', model.hidden ? 'Show balance' : 'Hide balance')
               .prop('accessibilityState', { selected: model.hidden })
               .style({ ...chrome.button.view, ...s.iconBtn.view })
-              .children(Icon(h, { icon: model.hidden ? EyeOff : Eye, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: model.hidden ? EyeOff : Eye, size: 16, color: theme.fg })),
           ),
           h.view.style(s.rangeWrap.view).children(
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'wallet-card-range',
               label: 'Chart range',
               options: RANGE_OPTIONS,
@@ -317,7 +317,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
                 .prop('accessibilityState', { expanded: open })
                 .style({ ...s.actionTile.view, ...(open && s.actionTileOpen.view) })
                 .children(
-                  Icon(h, { icon: a.icon, size: 16, color: theme.fg }),
+                  icon(h, { icon: a.icon, size: 16, color: theme.fg }),
                   h.text.style(s.actionText.text).children(a.label),
                 );
             }),
@@ -353,7 +353,7 @@ const Control = Native.component({ ...blockWalletCardSpec, reads: nativeThemeRea
  * Clinic wallet card: balance over a week, month or year, money actions
  * (send, deposit, move, pay bill) and recent payments.
  */
-export function BlockWalletCard<M>(h: ThemedH<M>, options: BlockWalletCardOptions = {}) {
+export function blockWalletCard<M>(h: ThemedH<M>, options: BlockWalletCardOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

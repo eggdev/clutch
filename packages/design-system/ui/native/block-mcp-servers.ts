@@ -13,13 +13,13 @@ import {
   blockMcpServersState,
 } from '@repo/design-system/ui/block-mcp-servers-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   renderNativeMcpAddForm,
   renderNativeMcpServerRow,
 } from '@repo/design-system/ui/native/internal/block-mcp-servers-parts';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -71,7 +71,7 @@ const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeRea
               .prop('accessibilityState', { expanded: model.adding })
               .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.ghost.view })
               .children(
-                Icon(h, { icon: Plus, size: 16, color: theme.fgMuted }),
+                icon(h, { icon: Plus, size: 16, color: theme.fgMuted }),
                 h.text
                   .style({ ...chrome.button.text, ...chrome.ghost.text })
                   .children('Add server'),
@@ -93,11 +93,11 @@ const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeRea
                 .children(
                   h.text
                     .style({ ...mutedText, color: theme.fg, fontWeight: '600' })
-                    .children(RollingNumber(h, { key: 'tools-on', text: String(toolsOn) })),
+                    .children(rollingNumber(h, { key: 'tools-on', text: String(toolsOn) })),
                   ` ${toolsOn === 1 ? 'tool' : 'tools'} in use, `,
                   h.text
                     .style({ ...mutedText, color: theme.fg, fontWeight: '600' })
-                    .children(RollingNumber(h, { key: 'tokens-used', text: fmtMcpInt(total) })),
+                    .children(rollingNumber(h, { key: 'tokens-used', text: fmtMcpInt(total) })),
                   ' tokens of context',
                 ),
               h.text
@@ -142,7 +142,7 @@ const Control = Native.component({ ...blockMcpServersSpec, reads: nativeThemeRea
   },
 });
 
-export function BlockMcpServers<M>(h: ThemedH<M>, options: BlockMcpServersOptions = {}) {
+export function blockMcpServers<M>(h: ThemedH<M>, options: BlockMcpServersOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

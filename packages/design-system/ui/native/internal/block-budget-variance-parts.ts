@@ -9,7 +9,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * The bar: fill up to the actual in the team's slot, a tick at the budget, and
  * the part past it in the warning fill. The track runs to 125% of the budget.
  */
-export const Bar = <M>(
+export const bar = <M>(
   h: ThemedH<M>,
   o: {
     readonly figures: Figures;
@@ -43,7 +43,7 @@ export const Bar = <M>(
 };
 
 /** `$593.6K of $612K`: spend against budget. */
-export const SubLine = <M>(h: ThemedH<M>, t: FigureText, of: string) => {
+export const subLine = <M>(h: ThemedH<M>, t: FigureText, of: string) => {
   const s = blockBudgetVariance(h.reads.theme);
   return h.text
     .style({ ...s.subLine.text, fontVariant: ['tabular-nums'] })
@@ -51,7 +51,7 @@ export const SubLine = <M>(h: ThemedH<M>, t: FigureText, of: string) => {
 };
 
 /** The variance in money and as a share of the budget, in the ink of under or over. */
-export const FigureBlock = <M>(h: ThemedH<M>, f: Figures, t: FigureText) => {
+export const figureBlock = <M>(h: ThemedH<M>, f: Figures, t: FigureText) => {
   const s = blockBudgetVariance(h.reads.theme);
   return h.view.style(s.figures.view).children(
     h.text

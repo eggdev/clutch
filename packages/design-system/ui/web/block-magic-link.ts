@@ -8,10 +8,10 @@ import {
   magicLinkLabels,
   magicLinkView,
 } from '@repo/design-system/ui/block-magic-link-state';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { magicLinkFocusTitle } from '@repo/design-system/ui/web/internal/block-magic-link-mount';
 import { blockMagicLinkWeb as web } from '@repo/design-system/ui/web/internal/block-magic-link.stylex';
@@ -35,7 +35,7 @@ const writeWebClipboard = (value: string) => navigator.clipboard.writeText(value
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-function Envelope<M>(h: Html.H<M>) {
+function envelope<M>(h: Html.H<M>) {
   return h.svg
     .attrs({
       viewBox: '0 0 96 72',
@@ -95,14 +95,14 @@ const Control = Html.component(blockMagicLinkSpec).make({
       message: typeof Message.Type,
       loading: boolean,
     ) =>
-      Button(h, {
+      button(h, {
         variant: 'outline',
         loading,
         onPress: message,
         className: css(web.fullBtn),
       })
         .key(key)
-        .children(Icon(h, { icon, size: 14, className: css(web.btnIcon) }), label);
+        .children(uiIcon(h, { icon, size: 14, className: css(web.btnIcon) }), label);
 
     const legal = (label: string, href: string) =>
       h.a.attr('href', href).class(css(web.legalLink, blockChromeWeb.hoverInk)).children(label);
@@ -142,7 +142,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
         h.span
           .class(css(web.logoTile))
           .attr('aria-hidden', 'true')
-          .children(Icon(h, { icon: Sprout, size: 18, className: css(web.logoIcon) })),
+          .children(uiIcon(h, { icon: Sprout, size: 18, className: css(web.logoIcon) })),
         title(l.title, web.titleMt3),
         lede(l.lede),
         h.div
@@ -166,7 +166,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
           ),
         h.div.class(css(web.field)).children(
           h.label.attr('for', inputId).class(css(web.fieldLabel)).children(l.workEmail),
-          Input(h, { className: css(web.emailInput) })
+          input(h, { className: css(web.emailInput) })
             .attrs({
               id: inputId,
               type: 'email',
@@ -187,20 +187,20 @@ const Control = Html.component(blockMagicLinkSpec).make({
         ),
         serverError === ''
           ? ''
-          : Alert(h, {
+          : alert(h, {
               variant: 'destructive',
               size: 'sm',
               icon: CircleAlert,
               description: serverError,
             }),
-        Button(h, {
+        button(h, {
           variant: 'primary',
           loading: props.pending === 'email',
           onPress: Message.Submitted(),
           className: css(web.submitBtn),
         })
           .attr('type', 'submit')
-          .children(Icon(h, { icon: Mail, size: 14, className: css(web.btnIcon) }), l.submit),
+          .children(uiIcon(h, { icon: Mail, size: 14, className: css(web.btnIcon) }), l.submit),
         props.termsHref === ''
           ? ''
           : h.p
@@ -220,7 +220,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
             .key('wait')
             .class(css(web.cooldownText, blockChromeWeb.tabular))
             .children(`${l.resendIn} ${props.resendInSeconds} ${l.seconds}`)
-        : Button(h, {
+        : button(h, {
             variant: 'link',
             loading: props.pending === 'resend',
             onPress: Message.ResentLink(),
@@ -234,7 +234,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
       .key('sent')
       .class(css(web.col))
       .children(
-        h.div.class(css(web.envelopeWrap)).children(Envelope(h)),
+        h.div.class(css(web.envelopeWrap)).children(envelope(h)),
         title(l.sentTitle, web.titleMt6, web.textCenter),
         h.p
           .class(css(web.lede, web.textCenter))
@@ -246,28 +246,28 @@ const Control = Html.component(blockMagicLinkSpec).make({
             ),
           ),
         h.div.class(css(web.methods)).children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             element: h.a.attr('href', 'mailto:'),
             className: css(web.fullBtn),
           }).children(
-            Icon(h, { icon: MailOpen, size: 14, className: css(web.btnIcon) }),
+            uiIcon(h, { icon: MailOpen, size: 14, className: css(web.btnIcon) }),
             l.openMail,
           ),
           props.subject === ''
             ? ''
-            : Button(h, {
+            : button(h, {
                 variant: 'outline',
                 onPress: Message.CopyPressed(),
                 className: css(web.fullBtn),
               }).children(
-                Icon(h, { icon: copyIcon, size: 14, className: css(web.btnIcon) }),
+                uiIcon(h, { icon: copyIcon, size: 14, className: css(web.btnIcon) }),
                 h.span.attr('aria-live', 'polite').children(copyWord),
               ),
         ),
         serverError === ''
           ? ''
-          : Alert(h, {
+          : alert(h, {
               variant: 'destructive',
               size: 'sm',
               icon: CircleAlert,
@@ -278,7 +278,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
           ? ''
           : h.p.key('notice').class(css(web.notice)).attr('role', 'status').children(props.notice),
         h.div.class(css(web.sentFooter)).children(
-          Button(h, {
+          button(h, {
             variant: 'link',
             onPress: Message.ChangedEmail(),
             className: css(web.linkBtn),
@@ -295,7 +295,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
         h.span
           .class(css(web.doneBadge))
           .attr('aria-hidden', 'true')
-          .children(Icon(h, { icon: CircleCheck, size: 20, className: css(web.doneIcon) })),
+          .children(uiIcon(h, { icon: CircleCheck, size: 20, className: css(web.doneIcon) })),
         title(l.doneTitle, web.titleMt4),
         lede(l.doneLede, web.ledeMax),
       );
@@ -315,7 +315,7 @@ const Control = Html.component(blockMagicLinkSpec).make({
  * inbox. The block checks the address and offers a fix for a mistyped domain;
  * the caller sends the link and answers each intent.
  */
-export function BlockMagicLink<M>(h: Html.H<M>, options: BlockMagicLinkOptions<M> = {}) {
+export function blockMagicLink<M>(h: Html.H<M>, options: BlockMagicLinkOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMagicLinkProps(options, { writeText: writeWebClipboard }),

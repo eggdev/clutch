@@ -11,10 +11,10 @@ import type {
   LoginFlagField,
   LoginTextField,
 } from '@repo/design-system/ui/block-login-state';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLoginWeb as web } from '@repo/design-system/ui/web/internal/block-login.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -61,7 +61,7 @@ export function loginLogoTile(h: LoginH, small = false) {
   return h.span
     .class(loginCss(web.logoTile, small && web.logoTileSm))
     .attr('aria-hidden', 'true')
-    .children(Icon(h, { icon: Sprout, size: small ? 14 : 18 }));
+    .children(uiIcon(h, { icon: Sprout, size: small ? 14 : 18 }));
 }
 
 export function loginOrDivider(h: LoginH, text: string) {
@@ -112,7 +112,7 @@ export function loginTextInput(
   value: string,
   attrs: Readonly<globalThis.Record<string, string>> = {},
 ) {
-  return Input(h, { className: loginCss(web.inputBase) })
+  return input(h, { className: loginCss(web.inputBase) })
     .attrs({ ...loginFieldProps(id, model.errors[field]), ...attrs })
     .value(value)
     .on('input', ({ value: next }) => Message.Edited({ field, value: next }));
@@ -130,7 +130,7 @@ export function loginPasswordInput(
   labels: BlockLoginLabels,
 ) {
   return h.div.class(loginCss(web.pwRow)).children(
-    Input(h, { className: loginCss(web.pwInput) })
+    input(h, { className: loginCss(web.pwInput) })
       .attrs({
         ...loginFieldProps(id, model.errors[field], field === 'suPw'),
         type: shown ? 'text' : 'password',
@@ -139,7 +139,7 @@ export function loginPasswordInput(
       })
       .value(value)
       .on('input', ({ value: next }) => Message.Edited({ field, value: next })),
-    Button(h, {
+    button(h, {
       variant: 'outline',
       size: 'icon',
       onPress: Message.Flagged({ field: flag, on: !shown }),
@@ -147,7 +147,7 @@ export function loginPasswordInput(
       .key(`${id}-toggle`)
       .attr('aria-label', shown ? labels.hidePassword : labels.showPassword)
       .attr('aria-pressed', shown ? 'true' : 'false')
-      .children(Icon(h, { icon: shown ? EyeOff : Eye, size: 16 })),
+      .children(uiIcon(h, { icon: shown ? EyeOff : Eye, size: 16 })),
   );
 }
 
@@ -160,14 +160,14 @@ export function loginMethodButton(
   quiet = false,
   loading = false,
 ) {
-  return Button(h, {
+  return button(h, {
     variant: quiet ? 'secondary' : 'outline',
     onPress: message,
     loading,
     className: loginCss(web.methodBtn, quiet && web.methodBtnQuiet),
   })
     .key(key)
-    .children(Icon(h, { icon, size: 14 }), label);
+    .children(uiIcon(h, { icon, size: 14 }), label);
 }
 
 export function loginDoneView(h: LoginH, key: string, heading: string, text: string) {
@@ -179,7 +179,7 @@ export function loginDoneView(h: LoginH, key: string, heading: string, text: str
       h.span
         .class(loginCss(web.doneBadge))
         .attr('aria-hidden', 'true')
-        .children(Icon(h, { icon: CircleCheck, size: 20 })),
+        .children(uiIcon(h, { icon: CircleCheck, size: 20 })),
       loginTitle(h, heading, web.titleMt4),
       loginLede(h, text, web.ledeMax),
     );
@@ -255,7 +255,7 @@ export function loginResendControl(
         .class(loginCss(web.resendWait, blockChromeWeb.tabular))
         .attr('aria-live', 'off')
         .children(`${labels.resendIn} ${seconds} ${labels.seconds}`)
-    : Button(h, {
+    : button(h, {
         variant: 'link',
         loading,
         onPress: Message.ResentCode(),
@@ -273,7 +273,7 @@ export function loginServerNote(h: LoginH, key: string, error: string, notice: s
   return [
     error === ''
       ? ''
-      : Alert(h, { variant: 'destructive', icon: CircleAlert, description: error })
+      : alert(h, { variant: 'destructive', icon: CircleAlert, description: error })
           .key(`${key}-error`)
           .class(loginCss(web.serverError)),
     notice === ''

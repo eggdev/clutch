@@ -1,7 +1,7 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { List } from '@repo/design-system/ui/native/list';
+import { button } from '@repo/design-system/ui/native/button';
+import { list } from '@repo/design-system/ui/native/list';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 function trailingLabel<M>(
@@ -73,7 +73,7 @@ export function optionSheet<M>(
           padding: nativeMetrics.spacing * 4,
         })
         .children(
-          List(h)
+          list(h)
             .style({ backgroundColor: colors.surfaceRaised })
             .children(
               ...options.items.map((item) =>
@@ -111,7 +111,7 @@ export function optionSheet<M>(
                   ),
               ),
             ),
-          Button(h, { label: 'Cancel', onPress: options.onClose }),
+          button(h, { label: 'Cancel', onPress: options.onClose }),
         ),
     ),
   );

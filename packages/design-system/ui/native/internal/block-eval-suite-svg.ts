@@ -3,7 +3,7 @@ import { EVAL_CATEGORIES, EVAL_HISTORY } from '@repo/design-system/ui/block-eval
 import type { EvalCase } from '@repo/design-system/ui/block-eval-suite-data';
 import { BlockEvalSuiteMessage as Message } from '@repo/design-system/ui/block-eval-suite-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp } from 'lucide';
@@ -12,7 +12,7 @@ function circleD(cx: number, cy: number, r: number): string {
   return `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
 }
 
-export function EvalSparkSvg<M>(h: ThemedH<M>, sparkValues: ReadonlyArray<number>) {
+export function evalSparkSvg<M>(h: ThemedH<M>, sparkValues: ReadonlyArray<number>) {
   const W = 280;
   const Hh = 46;
   const baseline = EVAL_HISTORY.at(-1) ?? 90.6;
@@ -104,7 +104,7 @@ export function evalChangeRow(
         .style({ flexDirection: 'row', alignItems: 'center', gap: 10 })
         .children(
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4, width: 88 }).children(
-            Icon(h, {
+            icon(h, {
               icon: worseOne ? ArrowDown : ArrowUp,
               size: 14,
               color: worseOne ? '#fdba74' : '#4ade80',
@@ -123,7 +123,7 @@ export function evalChangeRow(
               h.text.prop('numberOfLines', 1).style(bodyText).children(x.c.text),
               h.text.style(smallMuted).children(EVAL_CATEGORIES[x.c.cat]?.name ?? ''),
             ),
-          Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
+          icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
         ),
       open &&
         h.view

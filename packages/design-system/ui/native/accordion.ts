@@ -1,6 +1,6 @@
 import type { AccordionOptions } from '@repo/design-system/ui/disclosure-options';
 import { disclosureChevron, valueArray } from '@repo/design-system/ui/disclosure-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { Box } from '@repo/design-system/ui/native/internal/disclosure-control';
 import {
   DisclosureControl,
@@ -10,7 +10,7 @@ import { disclosure } from '@repo/design-system/ui/native/styles/disclosure';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-export function Accordion<M, R = never>(
+export function accordion<M, R = never>(
   h: ThemedH<M>,
   options: AccordionOptions<M, Box<M>, Box<M>, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -69,7 +69,7 @@ export function Accordion<M, R = never>(
                       const chevron = h.view
                         .style({ transform: [{ rotate: open ? '180deg' : '0deg' }] })
                         .children(
-                          Icon(h, {
+                          icon(h, {
                             icon: disclosureChevron,
                             size: compact ? 20 : 16,
                             strokeWidth: 1.5,

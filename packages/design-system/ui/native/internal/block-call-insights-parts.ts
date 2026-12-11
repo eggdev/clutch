@@ -19,8 +19,8 @@ import type { Chip, Person } from '@repo/design-system/ui/block-call-insights-da
 import { CallMessage as Message, callView } from '@repo/design-system/ui/block-call-insights-state';
 import type { CallModel } from '@repo/design-system/ui/block-call-insights-state';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   blockCallInsights,
@@ -241,12 +241,12 @@ export const quoteCard = (h: H, model: CallModel) => {
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', playing ? 'Pause the quote' : 'Play the quote')
         .style({ ...buttons.base.view, ...buttons.primary.view, ...buttons.icon.view })
-        .children(Icon(h, { icon: playing ? Pause : Play, size: 16, color: theme.onAccent })),
+        .children(icon(h, { icon: playing ? Pause : Play, size: 16, color: theme.onAccent })),
       wave(h, model, progress),
       h.text
         .style({ ...st.clock.text, ...tabular })
         .children(`${clock(seconds)} / ${clock(length)}`),
-      CopyButton(h, {
+      copyButton(h, {
         key: 'copy-quote',
         value: `“${moment.quote}” ${speaker.name}, ${clock(moment.at)}`,
         label: 'Copy quote',

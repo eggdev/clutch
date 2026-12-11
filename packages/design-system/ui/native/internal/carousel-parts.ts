@@ -1,6 +1,6 @@
 import { Animation } from '@effect/ui-native/kit';
 import type { CarouselButtonOptions } from '@repo/design-system/ui/carousel-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { carousel } from '@repo/design-system/ui/native/styles/carousel';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -74,7 +74,7 @@ export function carouselControl<M>(
           ...(enabled ? {} : styles.disabled.view),
         })
         .children(
-          Icon(h, {
+          icon(h, {
             icon: side === 'previous' ? ChevronLeft : ChevronRight,
             size: 16,
             color: tone.text.color ?? h.reads.theme.fg,

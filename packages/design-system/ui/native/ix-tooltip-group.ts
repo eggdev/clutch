@@ -9,7 +9,7 @@ import {
   ixTooltipGroupSpec,
   ixTooltipGroupState,
 } from '@repo/design-system/ui/ix-tooltip-group-state';
-import { ixTooltipGroup } from '@repo/design-system/ui/native/styles/ix-tooltip-group';
+import { ixTooltipGroup as ixTooltipGroupStyles } from '@repo/design-system/ui/native/styles/ix-tooltip-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -47,11 +47,11 @@ type NativeContent<M, R> = Exclude<View.Content<M, R>, View.Text>;
  * trigger displays its tooltip in a modal; tapping outside or pressing back
  * dismisses it.
  */
-export function IxTooltipGroup<M, R = never>(
+export function ixTooltipGroup<M, R = never>(
   h: ThemedH<M>,
   options: IxTooltipGroupOptions<M, NativeContent<M, R>>,
 ) {
-  const styles = ixTooltipGroup(h.reads.theme);
+  const styles = ixTooltipGroupStyles(h.reads.theme);
   const groupUid = h.id('ix-tooltip-group', options.key);
   return GroupControl(h, {
     key: options.key,
@@ -122,11 +122,11 @@ export function IxTooltipGroup<M, R = never>(
  * A standalone tooltip on native opened by press or long-press and dismissed
  * by tapping outside or pressing back.
  */
-export function IxTooltip<M, R = never>(
+export function ixTooltip<M, R = never>(
   h: ThemedH<M>,
   options: IxTooltipOptions<M, NativeContent<M, R>>,
 ) {
-  return IxTooltipGroup<M, R>(h, {
+  return ixTooltipGroup<M, R>(h, {
     key: options.key ? `solo-${options.key}` : undefined,
     openDelay: options.openDelay,
     closeDelay: options.closeDelay,

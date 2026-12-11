@@ -2,10 +2,10 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { KanbanColumn, KanbanMove } from '@repo/design-system/ui/kanban-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { dataError, dataLoading } from '@repo/design-system/ui/native/internal/data-state';
-import { Kanban } from '@repo/design-system/ui/native/kanban';
-import { SearchInput } from '@repo/design-system/ui/native/search-input';
+import { kanban } from '@repo/design-system/ui/native/kanban';
+import { searchInput } from '@repo/design-system/ui/native/search-input';
 import { workspaceViews } from '@repo/design-system/ui/native/styles/workspace-views';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -61,7 +61,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
         .prop('accessibilityLabel', fillLabel(labels.moveTo, { item: card.name, column: to }))
         .prop('accessibilityState', { disabled: locked })
         .style(s.moveButton.view)
-        .children(Icon(h, { icon, size: 14, color: theme.fgMuted }));
+        .children(uiIcon(h, { icon, size: 14, color: theme.fgMuted }));
     };
 
     const stages = () =>
@@ -119,7 +119,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
       if (model.view === 'list') {
         return stages();
       }
-      return Kanban(h, {
+      return kanban(h, {
         key: `${id}-board`,
         label: title,
         status: h.props.status === 'loading' ? 'loading' : 'ready',
@@ -152,7 +152,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
                 .children(description),
           ),
           h.view.style(s.boardControls.view).children(
-            SearchInput(h, {
+            searchInput(h, {
               value: model.query,
               attrs: { 'aria-label': labels.filter, placeholder: `${labels.filter}…` },
               onInput: (value) => Message.Searched({ query: value }),
@@ -200,7 +200,7 @@ const Control = Native.component({ ...pipelineBoardSpec, reads: nativeThemeReads
  * the cards by name, detail or note. The caller owns the cards: each move
  * arrives as `onMove`, and `applyPipelineMove` applies it.
  */
-export function PipelineBoard<M>(h: ThemedH<M>, options: PipelineBoardOptions<M>) {
+export function pipelineBoard<M>(h: ThemedH<M>, options: PipelineBoardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: pipelineBoardProps(options),

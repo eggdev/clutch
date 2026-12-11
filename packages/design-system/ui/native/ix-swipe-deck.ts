@@ -9,8 +9,8 @@ import {
   ixSwipeDeckSpec,
   resolveIxSwipeRelease,
 } from '@repo/design-system/ui/ix-swipe-deck-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixSwipeDeck } from '@repo/design-system/ui/native/styles/ix-swipe-deck';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixSwipeDeck as ixSwipeDeckStyles } from '@repo/design-system/ui/native/styles/ix-swipe-deck';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, RotateCcw, X } from 'lucide';
@@ -115,11 +115,11 @@ const IxSwipeDeckControl = Native.component({
 });
 
 /** `<IxSwipeDeck>`: a stack of swipeable cards with pan gestures, skip/keep, undo and reset controls. */
-export function IxSwipeDeck<M, T>(
+export function ixSwipeDeck<M, T>(
   h: ThemedH<M>,
   options: IxSwipeDeckOptions<M, T, Native.NoTextInput<M>>,
 ) {
-  const styles = ixSwipeDeck(h.reads.theme);
+  const styles = ixSwipeDeckStyles(h.reads.theme);
   const { items } = options;
   const label = options.label ?? 'Card deck';
   const leftLabel = options.leftLabel ?? 'Skip';
@@ -222,7 +222,7 @@ export function IxSwipeDeck<M, T>(
                 ...(scene.done && styles.actionButtonDisabled.view),
               })
               .children(
-                Icon(h, { icon: X, size: 12, color: h.reads.theme.fg }),
+                icon(h, { icon: X, size: 12, color: h.reads.theme.fg }),
                 h.text.style(styles.actionButton.text).children(leftLabel),
               ),
             h.view.style(styles.centerMeta.view).children(
@@ -235,7 +235,7 @@ export function IxSwipeDeck<M, T>(
                   ...(!scene.canUndo && styles.subtleButtonDisabled.view),
                 })
                 .children(
-                  Icon(h, { icon: RotateCcw, size: 12, color: h.reads.theme.fg }),
+                  icon(h, { icon: RotateCcw, size: 12, color: h.reads.theme.fg }),
                   h.text.style(styles.subtleButton.text).children(undoLabel),
                 ),
               action(h.view.key('reset'), ixSwipeDeckMessage.Reset(), scene.canReset, resetLabel)
@@ -257,7 +257,7 @@ export function IxSwipeDeck<M, T>(
               })
               .children(
                 h.text.style(styles.actionButton.text).children(rightLabel),
-                Icon(h, { icon: Check, size: 12, color: h.reads.theme.fg }),
+                icon(h, { icon: Check, size: 12, color: h.reads.theme.fg }),
               ),
           ),
         );

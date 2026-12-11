@@ -255,7 +255,7 @@ const Control = Html.component(ixContextMenuSpec).make({
  * A context menu opened by right-click, touch long-press, or Shift+F10 / ContextMenu key,
  * with arrow/Home/End/typeahead navigation and Escape / outside dismissal.
  */
-export function IxContextMenu<M, R = never>(
+export function ixContextMenu<M, R = never>(
   h: Html.H<M>,
   options: IxContextMenuOptions<M, View.Content<M, R>>,
 ) {

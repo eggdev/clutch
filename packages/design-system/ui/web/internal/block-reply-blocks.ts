@@ -1,8 +1,8 @@
 import { blockUnits, runUnits, totalUnits, words } from '@repo/design-system/ui/block-reply-data';
 import type { Block, Run, Source } from '@repo/design-system/ui/block-reply-data';
 import { blockReply as styles } from '@repo/design-system/ui/styles/block-reply';
-import { Caret, css } from '@repo/design-system/ui/web/internal/agent-kit';
-import { CopyAction } from '@repo/design-system/ui/web/internal/block-reply-parts';
+import { caret as uiCaret, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { copyAction } from '@repo/design-system/ui/web/internal/block-reply-parts';
 import { blockReplyWeb as web } from '@repo/design-system/ui/web/internal/block-reply.stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -101,7 +101,7 @@ const orderedList = <M>(
       h.li
         .key(`${key}-i${ii}`)
         .class(css(styles.item, web.decimalItem, web.marker))
-        .children(...runs(h, item, shown, o, `${key}-i${ii}`), ...(lastItem ? [Caret(h)] : [])),
+        .children(...runs(h, item, shown, o, `${key}-i${ii}`), ...(lastItem ? [uiCaret(h)] : [])),
     );
   }
   return h.ol
@@ -125,7 +125,7 @@ const codeBlock = <M>(
       h.div.class(css(styles.codeHead)).children(
         h.span.class(css(styles.codeLabel)).children(block.label),
         o.onCopy !== undefined &&
-          CopyAction(h, {
+          copyAction(h, {
             key: `${key}-copy`,
             label: `Copy ${block.label.toLowerCase()}`,
             copied: o.copied === `${key}-copy`,
@@ -137,7 +137,7 @@ const codeBlock = <M>(
         .class(css(styles.codePre, web.scrollX))
         .children(
           h.code.children(block.lines.slice(0, n).join('\n')),
-          ...(o.caret === true && last ? [Caret(h)] : []),
+          ...(o.caret === true && last ? [uiCaret(h)] : []),
         ),
     );
 
@@ -163,7 +163,7 @@ export const renderBlocks = <M>(
     const key = `${o.key}-b${bi}`;
     const last = o.count < total && before >= o.count;
     if (block.kind === 'p') {
-      const caret = o.caret === true && last ? [Caret(h)] : [];
+      const caret = o.caret === true && last ? [uiCaret(h)] : [];
       out.push(
         h.p
           .key(key)

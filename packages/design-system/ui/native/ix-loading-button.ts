@@ -10,9 +10,9 @@ import {
   resetLoadingButtonAfter,
   runLoadingButtonAction,
 } from '@repo/design-system/ui/ix-loading-button-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
-import { ixLoadingButton } from '@repo/design-system/ui/native/styles/ix-loading-button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { spinner } from '@repo/design-system/ui/native/spinner';
+import { ixLoadingButton as ixLoadingButtonStyles } from '@repo/design-system/ui/native/styles/ix-loading-button';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { AlertCircle, Check } from 'lucide';
@@ -75,9 +75,9 @@ const IxLoadingButtonControl = Native.component({
   },
 });
 
-export function IxLoadingButton<M>(h: ThemedH<M>, options: IxLoadingButtonOptions<M>) {
+export function ixLoadingButton<M>(h: ThemedH<M>, options: IxLoadingButtonOptions<M>) {
   registerLoadingButtonAction(options.key, options.action);
-  const styles = ixLoadingButton(h.reads.theme);
+  const styles = ixLoadingButtonStyles(h.reads.theme);
   const loadingLabel = options.loadingLabel ?? options.label;
   const successLabel = options.successLabel ?? 'Done';
   const errorLabel = options.errorLabel ?? 'Try again';
@@ -99,13 +99,13 @@ export function IxLoadingButton<M>(h: ThemedH<M>, options: IxLoadingButtonOption
     },
     view: (parts) => {
       let labelStyle = styles.labelIdle.text;
-      let statusIndicator: ReturnType<typeof Spinner<M>> | ReturnType<typeof Icon<M>> | null = null;
+      let statusIndicator: ReturnType<typeof spinner<M>> | ReturnType<typeof icon<M>> | null = null;
       if (parts.status === 'loading') {
         labelStyle = styles.labelLoading.text;
-        statusIndicator = Spinner(h, { size: 'sm' });
+        statusIndicator = spinner(h, { size: 'sm' });
       } else if (parts.status === 'success') {
         labelStyle = styles.labelSuccess.text;
-        statusIndicator = Icon(h, {
+        statusIndicator = icon(h, {
           icon: Check,
           size: 14,
           strokeWidth: 2,
@@ -113,7 +113,7 @@ export function IxLoadingButton<M>(h: ThemedH<M>, options: IxLoadingButtonOption
         });
       } else if (parts.status === 'error') {
         labelStyle = styles.labelError.text;
-        statusIndicator = Icon(h, {
+        statusIndicator = icon(h, {
           icon: AlertCircle,
           size: 14,
           strokeWidth: 2,

@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { smallMultiplesOptions } from '@repo/application/ui/gallery-small-multiples';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockSmallMultiples } from '@repo/design-system/ui/native/block-small-multiples';
+import { blockSmallMultiples } from '@repo/design-system/ui/native/block-small-multiples';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const bookings = loadSimulator('NativeGalleryBlockSmallMultiples');
 const Failing = Native.component({ ...bookings.spec, reads: nativeThemeReads }).make({
   ...bookings.state,
   view: (h, model) =>
-    BlockSmallMultiples(h, {
+    blockSmallMultiples(h, {
       key: 'small-multiples',
       ...smallMultiplesOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockSmallMultiples<M>(h: ThemedH<M>) {
   return {
     'block-small-multiples': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
-        BlockSmallMultiples(h, { key: 'small-multiples', ...smallMultiplesOptions() }),
-        BlockSmallMultiples(h, {
+        blockSmallMultiples(h, { key: 'small-multiples', ...smallMultiplesOptions() }),
+        blockSmallMultiples(h, {
           key: 'loading',
           ...smallMultiplesOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('bookings', 'error') }),
-        BlockSmallMultiples(h, { key: 'empty', ...smallMultiplesOptions(false) }),
+        blockSmallMultiples(h, { key: 'empty', ...smallMultiplesOptions(false) }),
       ),
   };
 }

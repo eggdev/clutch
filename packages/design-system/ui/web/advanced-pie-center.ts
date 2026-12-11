@@ -35,7 +35,7 @@ const styles = stylex.create({
 });
 
 /** The value and label inside a donut hole, sized from the hole as the source's container units size them. */
-export function AdvancedPieCenter<M>(h: Html.H<M>, options: AdvancedPieCenterOptions) {
+export function advancedPieCenter<M>(h: Html.H<M>, options: AdvancedPieCenterOptions) {
   const metrics = pieCenterMetrics(options.innerRadius);
   const box = h.div
     .class(stylex.props(styles.box, options.variant !== 'stacked' && styles.stat).className)

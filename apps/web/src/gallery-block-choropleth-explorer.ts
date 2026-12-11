@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { choroplethOptions } from '@repo/application/ui/gallery-choropleth-explorer';
-import { BlockChoroplethExplorer } from '@repo/design-system/ui/web/block-choropleth-explorer';
+import { blockChoroplethExplorer } from '@repo/design-system/ui/web/block-choropleth-explorer';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const regions = loadSimulator('GalleryBlockChoroplethExplorer');
 const Failing = Html.component(regions.spec).make({
   ...regions.state,
   view: (h, model) =>
-    BlockChoroplethExplorer(h, {
+    blockChoroplethExplorer(h, {
       key: 'choropleth-explorer',
       ...choroplethOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockChoroplethExplorer<M>(h: Html.H<M>) {
     'block-choropleth-explorer': () =>
       blockStates(
         h,
-        BlockChoroplethExplorer(h, { key: 'choropleth-explorer', ...choroplethOptions() }),
-        BlockChoroplethExplorer(h, {
+        blockChoroplethExplorer(h, { key: 'choropleth-explorer', ...choroplethOptions() }),
+        blockChoroplethExplorer(h, {
           key: 'loading',
           ...choroplethOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('regions', 'error') }),
-        BlockChoroplethExplorer(h, { key: 'empty', ...choroplethOptions(false) }),
+        blockChoroplethExplorer(h, { key: 'empty', ...choroplethOptions(false) }),
       ),
   };
 }

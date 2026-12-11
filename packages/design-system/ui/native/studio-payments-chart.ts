@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   chartPath,
   chartSurface,
@@ -137,7 +137,7 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
                   .style(s.titleLeft.view)
                   .children(
                     h.text.style(s.title.text).children(title),
-                    Icon(h, { icon: CreditCard, size: 14, color: t.fgMuted }),
+                    icon(h, { icon: CreditCard, size: 14, color: t.fgMuted }),
                   ),
                 h.text.style(s.caption.text).children(range.caption),
               ),
@@ -276,7 +276,7 @@ const Control = Native.component({ ...paymentsSpec, reads: nativeThemeReads }).m
  * Press a bar to inspect it and keep it lit; the legend and the branch names
  * keep a method or a branch lit.
  */
-export function StudioPaymentsChart<M = never>(
+export function studioPaymentsChart<M = never>(
   h: ThemedH<M>,
   options: StudioPaymentsChartOptions<M>,
 ) {

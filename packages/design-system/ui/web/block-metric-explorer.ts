@@ -10,7 +10,7 @@ import {
   blockMetricExplorerView,
 } from '@repo/design-system/ui/block-metric-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { metricExplorerTrack } from '@repo/design-system/ui/web/internal/block-metric-explorer-mount';
 import { renderMetricExplorerAside } from '@repo/design-system/ui/web/internal/block-metric-explorer-parts';
@@ -82,7 +82,7 @@ function statusCard(
     .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
     .children(
       header,
-      StatusBody(h, {
+      statusBody(h, {
         status: p.status,
         errorMessage: p.errorMessage,
         retry: p.canRetry ? Message.Retried() : undefined,
@@ -358,7 +358,7 @@ const Control = Html.component(blockMetricExplorerSpec).make({
  * Weekly metrics on a line chart. Pin a week, then hover or arrow to any
  * other week to read how far the metric moved from it.
  */
-export function BlockMetricExplorer<M>(h: Html.H<M>, options: BlockMetricExplorerOptions<M>) {
+export function blockMetricExplorer<M>(h: Html.H<M>, options: BlockMetricExplorerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMetricExplorerProps(options),

@@ -1,38 +1,38 @@
 import type { GalleryName } from '@repo/application/ui/gallery';
 import { badgeVariants, galleryPalette, galleryIcons } from '@repo/application/ui/gallery';
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Badge } from '@repo/design-system/ui/native/badge';
+import { alert } from '@repo/design-system/ui/native/alert';
+import { badge } from '@repo/design-system/ui/native/badge';
 import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-  BreadcrumbEllipsis,
+  breadcrumb,
+  breadcrumbList,
+  breadcrumbItem,
+  breadcrumbLink,
+  breadcrumbPage,
+  breadcrumbSeparator,
+  breadcrumbEllipsis,
 } from '@repo/design-system/ui/native/breadcrumb';
-import { Button } from '@repo/design-system/ui/native/button';
-import { ButtonGroup, ButtonGroupItem } from '@repo/design-system/ui/native/button-group';
+import { button } from '@repo/design-system/ui/native/button';
+import { buttonGroup, buttonGroupItem } from '@repo/design-system/ui/native/button-group';
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
+  card,
+  cardHeader,
+  cardTitle,
+  cardDescription,
+  cardContent,
+  cardFooter,
 } from '@repo/design-system/ui/native/card';
-import { ColorSwatch, ColorPalette } from '@repo/design-system/ui/native/color-swatch';
-import { Empty } from '@repo/design-system/ui/native/empty';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { Kbd } from '@repo/design-system/ui/native/kbd';
-import { SectionHeader } from '@repo/design-system/ui/native/section-header';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
-import { Text } from '@repo/design-system/ui/native/text';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { colorSwatch, colorPalette } from '@repo/design-system/ui/native/color-swatch';
+import { empty } from '@repo/design-system/ui/native/empty';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { kbd } from '@repo/design-system/ui/native/kbd';
+import { sectionHeader } from '@repo/design-system/ui/native/section-header';
+import { spinner } from '@repo/design-system/ui/native/spinner';
+import { text } from '@repo/design-system/ui/native/text';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Toggle } from '@repo/design-system/ui/native/toggle';
-import { Typography } from '@repo/design-system/ui/native/typography';
+import { toggle } from '@repo/design-system/ui/native/toggle';
+import * as Typography from '@repo/design-system/ui/native/typography';
 
 import { galleryAvatar } from '@/src/gallery-avatar';
 import { galleryAvatarGroup } from '@/src/gallery-avatar-group';
@@ -111,12 +111,12 @@ export function gallerySamples<M>(
     ...galleryUiPorts(h),
     alert: () =>
       h.view.style({ gap: 16, width: '100%', maxWidth: 480 }).children(
-        Alert(h, {
+        alert(h, {
           icon: galleryIcons.alert,
           title: 'Heads up',
           description: 'You can add components to your app using the CLI.',
         }),
-        Alert(h, {
+        alert(h, {
           variant: 'destructive',
           icon: galleryIcons.error,
           title: 'Error',
@@ -125,47 +125,47 @@ export function gallerySamples<M>(
       ),
     'button-group': () =>
       h.view.style({ alignItems: 'flex-start', gap: 24 }).children(
-        ButtonGroup(h).children(
+        buttonGroup(h).children(
           ...['Years', 'Months', 'Days'].map((label) =>
-            Button(h, { variant: 'outline', label, onPress: press }).key(label),
+            button(h, { variant: 'outline', label, onPress: press }).key(label),
           ),
         ),
-        ButtonGroup(h, { orientation: 'vertical' })
+        buttonGroup(h, { orientation: 'vertical' })
           .style({ width: 160 })
           .children(
             ...['Top', 'Middle', 'Bottom'].map((label) =>
-              Button(h, { variant: 'outline', label, onPress: press }).key(label),
+              button(h, { variant: 'outline', label, onPress: press }).key(label),
             ),
           ),
-        ButtonGroup(h, { attached: false }).children(
-          ButtonGroupItem(h).children(
-            Button(h, { variant: 'secondary', label: 'Cancel', onPress: press }),
+        buttonGroup(h, { attached: false }).children(
+          buttonGroupItem(h).children(
+            button(h, { variant: 'secondary', label: 'Cancel', onPress: press }),
           ),
-          ButtonGroupItem(h).children(Button(h, { label: 'Save', onPress: press })),
+          buttonGroupItem(h).children(button(h, { label: 'Save', onPress: press })),
         ),
       ),
     breadcrumb: () =>
       h.view
         .style({ gap: 24 })
         .children(
-          Breadcrumb(h).children(
-            BreadcrumbList(h).children(
-              BreadcrumbItem(h).children(BreadcrumbLink(h, { href: '/' }).children('Home')),
-              BreadcrumbSeparator(h),
-              BreadcrumbItem(h).children(
-                BreadcrumbLink(h, { href: '/gallery' }).children('Components'),
+          breadcrumb(h).children(
+            breadcrumbList(h).children(
+              breadcrumbItem(h).children(breadcrumbLink(h, { href: '/' }).children('Home')),
+              breadcrumbSeparator(h),
+              breadcrumbItem(h).children(
+                breadcrumbLink(h, { href: '/gallery' }).children('Components'),
               ),
-              BreadcrumbSeparator(h),
-              BreadcrumbItem(h).children(BreadcrumbPage(h).children('Breadcrumb')),
+              breadcrumbSeparator(h),
+              breadcrumbItem(h).children(breadcrumbPage(h).children('Breadcrumb')),
             ),
           ),
-          Breadcrumb(h).children(
-            BreadcrumbList(h).children(
-              BreadcrumbItem(h).children(BreadcrumbLink(h, { href: '/gallery' }).children('Docs')),
-              BreadcrumbSeparator(h, { children: '/' }),
-              BreadcrumbItem(h).children(BreadcrumbEllipsis(h)),
-              BreadcrumbSeparator(h, { children: '/' }),
-              BreadcrumbItem(h).children(BreadcrumbPage(h).children('Install')),
+          breadcrumb(h).children(
+            breadcrumbList(h).children(
+              breadcrumbItem(h).children(breadcrumbLink(h, { href: '/gallery' }).children('Docs')),
+              breadcrumbSeparator(h, { children: '/' }),
+              breadcrumbItem(h).children(breadcrumbEllipsis(h)),
+              breadcrumbSeparator(h, { children: '/' }),
+              breadcrumbItem(h).children(breadcrumbPage(h).children('Install')),
             ),
           ),
         ),
@@ -173,30 +173,30 @@ export function gallerySamples<M>(
       h.view
         .style({ gap: 16 })
         .children(
-          Input(h)
+          input(h)
             .prop('keyboardType', 'email-address')
             .prop('accessibilityLabel', 'Email')
             .placeholder('Email'),
-          Input(h, { disabled: true })
+          input(h, { disabled: true })
             .prop('accessibilityLabel', 'Disabled')
             .placeholder('Disabled'),
-          Input(h, { size: 'sm' })
+          input(h, { size: 'sm' })
             .prop('accessibilityLabel', 'Small input')
             .placeholder('Small input'),
-          Input(h).prop('accessibilityLabel', 'Invalid value').value('Invalid value'),
+          input(h).prop('accessibilityLabel', 'Invalid value').value('Invalid value'),
         ),
     textarea: () =>
       h.view
         .style({ gap: 16 })
         .children(
-          Textarea(h)
+          textarea(h)
             .prop('accessibilityLabel', 'Message')
             .placeholder('Type your message here.')
             .prop('numberOfLines', 3),
-          Textarea(h, { disabled: true })
+          textarea(h, { disabled: true })
             .prop('accessibilityLabel', 'Disabled notes')
             .placeholder('Disabled notes'),
-          Textarea(h)
+          textarea(h)
             .prop('accessibilityLabel', 'Notes')
             .style({ minHeight: 112 })
             .value('Ship the port before Friday.'),
@@ -208,48 +208,48 @@ export function gallerySamples<M>(
           h.view
             .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
             .children(
-              badgeVariants.map((variant) => Badge(h, { variant }).key(variant).children(variant)),
+              badgeVariants.map((variant) => badge(h, { variant }).key(variant).children(variant)),
             ),
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
             .children(
               ...(['sm', 'default', 'lg'] as const).map((size, i) =>
-                Badge(h, { size, variant: 'primary' })
+                badge(h, { size, variant: 'primary' })
                   .key(size)
                   .children(['Small', 'Default', 'Large'][i]),
               ),
             ),
         ),
     card: () =>
-      Card(h).children(
-        CardHeader(h).children(
-          CardTitle(h).children('Project activity'),
-          CardDescription(h).children('Updates from your workspace.'),
+      card(h).children(
+        cardHeader(h).children(
+          cardTitle(h).children('Project activity'),
+          cardDescription(h).children('Updates from your workspace.'),
         ),
-        CardContent(h).children(Text(h).children('No recent updates.')),
-        CardFooter(h).children(Button(h, { label: 'Refresh', small: true, onPress: press })),
+        cardContent(h).children(text(h).children('No recent updates.')),
+        cardFooter(h).children(button(h, { label: 'Refresh', small: true, onPress: press })),
       ),
     'color-swatch': () =>
       h.view
         .style({ flexDirection: 'column', gap: 24 })
         .children(
-          ColorPalette(h, { colors: galleryPalette, showHex: true }),
+          colorPalette(h, { colors: galleryPalette, showHex: true }),
           h.view
             .style({ flexDirection: 'row', alignItems: 'flex-end', gap: 16 })
             .children(
-              ColorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
-              ColorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
-              ColorSwatch(h, { color: '#5e6ad2', size: 'lg', label: 'Large', showHex: true }),
-              ColorSwatch(h, { color: 'oklch(0.7 0.15 150)', size: 'lg', showHex: true }),
+              colorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
+              colorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
+              colorSwatch(h, { color: '#5e6ad2', size: 'lg', label: 'Large', showHex: true }),
+              colorSwatch(h, { color: 'oklch(0.7 0.15 150)', size: 'lg', showHex: true }),
             ),
         ),
     empty: () =>
       h.view.children(
-        Empty(h, {
+        empty(h, {
           title: 'No results',
-          icon: Icon(h, { icon: galleryIcons.empty, size: 24, color: h.reads.theme.fgMuted }),
+          icon: icon(h, { icon: galleryIcons.empty, size: 24, color: h.reads.theme.fgMuted }),
           description: 'Try adjusting your search or filters.',
-          action: Button(h, {
+          action: button(h, {
             label: 'Clear filters',
             variant: 'outline',
             small: true,
@@ -265,69 +265,69 @@ export function gallerySamples<M>(
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
             .children(
-              Kbd(h).children('⌘'),
-              Kbd(h).children('K'),
-              Text(h).children('Open the command menu'),
+              kbd(h).children('⌘'),
+              kbd(h).children('K'),
+              text(h).children('Open the command menu'),
             ),
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
             .children(
-              Kbd(h).children('Shift'),
-              Kbd(h).children('Enter'),
-              Kbd(h).style({ fontSize: 16 }).children('Esc'),
+              kbd(h).children('Shift'),
+              kbd(h).children('Enter'),
+              kbd(h).style({ fontSize: 16 }).children('Esc'),
             ),
         ),
     'section-header': () =>
       h.view.style({ flexDirection: 'column', gap: 32 }).children(
-        SectionHeader(h, {
+        sectionHeader(h, {
           title: 'Properties',
           size: 'lg',
           description: 'Manage the properties in your portfolio.',
-          action: Button(h, { label: 'Add property', small: true, onPress: press }),
+          action: button(h, { label: 'Add property', small: true, onPress: press }),
         }),
-        SectionHeader(h, {
+        sectionHeader(h, {
           title: 'Residents',
           size: 'md',
           description: 'Leases and move-in dates.',
         }),
-        SectionHeader(h, { title: 'Recent activity', size: 'sm' }),
+        sectionHeader(h, { title: 'Recent activity', size: 'sm' }),
       ),
     spinner: () =>
       h.view
         .style({ flexDirection: 'row', alignItems: 'center', gap: 24 })
         .children(
-          (['sm', 'md', 'lg', 'xl'] as const).map((size) => Spinner(h, { size }).key(size)),
+          (['sm', 'md', 'lg', 'xl'] as const).map((size) => spinner(h, { size }).key(size)),
         ),
     toggle: () =>
       h.view.style({ flexDirection: 'column', gap: 16 }).children(
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 })
           .children(
-            Toggle(h, {
+            toggle(h, {
               key: 'bold',
               attrs: { 'aria-label': 'Toggle bold' },
               children: ['Bold'],
             }),
-            Toggle(h, {
+            toggle(h, {
               key: 'italic',
               variant: 'outline',
               attrs: { 'aria-label': 'Toggle italic' },
               children: ['Italic'],
             }),
-            Toggle(h, {
+            toggle(h, {
               key: 'small',
               size: 'sm',
               defaultPressed: true,
               attrs: { 'aria-label': 'Toggle small' },
               children: ['Small'],
             }),
-            Toggle(h, {
+            toggle(h, {
               key: 'large',
               size: 'lg',
               attrs: { 'aria-label': 'Toggle large' },
               children: ['Large'],
             }),
-            Toggle(h, {
+            toggle(h, {
               key: 'disabled',
               disabled: true,
               attrs: { 'aria-label': 'Toggle disabled' },
@@ -337,7 +337,7 @@ export function gallerySamples<M>(
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12 })
           .children(
-            Toggle(h, {
+            toggle(h, {
               key: 'controlled',
               variant: 'outline',
               pressed,
@@ -351,26 +351,26 @@ export function gallerySamples<M>(
       h.view
         .style({ flexDirection: 'column' })
         .children(
-          Typography.H1(h).children('The Great Gatsby'),
-          Typography.H2(h).children('The People of the Valley'),
-          Typography.H3(h).children('Chapter One'),
-          Typography.H4(h).children('Who gets the best'),
-          Typography.P(h).children(
+          Typography.h1(h).children('The Great Gatsby'),
+          Typography.h2(h).children('The People of the Valley'),
+          Typography.h3(h).children('Chapter One'),
+          Typography.h4(h).children('Who gets the best'),
+          Typography.p(h).children(
             "The king's ransom was paid in full, and the road was quiet for a time.",
           ),
-          Typography.Blockquote(h).children(
+          Typography.blockquote(h).children(
             '"After all," said the old woman, "the road remembers everyone."',
           ),
-          Typography.Lead(h).children('A modal dialog that is open and waiting for a reply.'),
-          Typography.Large(h).children('Are you absolutely sure?'),
-          Typography.Small(h).children('Email address'),
-          Typography.Muted(h).children('Enter your email address.'),
-          Typography.P(h).children(
+          Typography.lead(h).children('A modal dialog that is open and waiting for a reply.'),
+          Typography.large(h).children('Are you absolutely sure?'),
+          Typography.small(h).children('Email address'),
+          Typography.muted(h).children('Enter your email address.'),
+          Typography.p(h).children(
             'Run ',
-            Typography.InlineCode(h).children('bun run dev'),
+            Typography.inlineCode(h).children('bun run dev'),
             ' to start the server.',
           ),
-          Typography.Code(h).children('const greeting = "hello"\nconsole.log(greeting)'),
+          Typography.code(h).children('const greeting = "hello"\nconsole.log(greeting)'),
         ),
   } satisfies globalThis.Record<
     Exclude<GalleryName, 'aspect-ratio' | 'button-link' | 'sidebar-group-label' | 'separator'>,

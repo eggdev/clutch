@@ -2,8 +2,8 @@
  * The state of a space the member has not joined, in its own file because its
  * primary action is "Join space", and one file holds one view's primary action.
  */
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
 
 import type { Content, ProposalH, Space } from '@/src/proposals/notes-list-parts';
 import { press } from '@/src/proposals/notes-list-parts';
@@ -15,13 +15,13 @@ import { title, titleRow } from '@/src/proposals/notes-list-states';
  * that way out, and "Join space" sits under the note.
  */
 export function notJoined(h: ProposalH, space: Space, titleAction?: Content) {
-  const joinSpace = Button(h, {
+  const joinSpace = button(h, {
     label: 'Join space',
     variant: 'primary',
     size: 'sm',
     onPress: press,
   });
-  const note = Alert(h, {
+  const note = alert(h, {
     size: 'sm',
     description: 'You are not in this space. Join it to see and add notes.',
   });

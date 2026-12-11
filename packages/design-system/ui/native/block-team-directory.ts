@@ -16,8 +16,8 @@ import {
   blockTeamDirectoryView,
 } from '@repo/design-system/ui/block-team-directory-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -53,9 +53,9 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
       .children(
         h.text.style(chrome.title.text).children(`Directory ${PEOPLE.length} people`),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-          Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+          icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
           h.view.style({ flex: 1 }).children(
-            Input(h, {})
+            input(h, {})
               .prop('accessibilityLabel', 'Search people')
               .prop('placeholder', 'Search name or role')
               .value(model.query)
@@ -291,7 +291,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
             .prop('accessibilityLabel', `Copy ${current.name}'s email`)
             .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5, padding: sp * 1.5 })
             .children(
-              Icon(h, { icon: model.copied ? Check : Copy, size: 16, color: theme.fg }),
+              icon(h, { icon: model.copied ? Check : Copy, size: 16, color: theme.fg }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
@@ -309,7 +309,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
 });
 
 /** Searchable team directory with group filter tabs, selectable people list, and profile detail pane. */
-export function BlockTeamDirectory<M>(h: ThemedH<M>, options: BlockTeamDirectoryOptions = {}) {
+export function blockTeamDirectory<M>(h: ThemedH<M>, options: BlockTeamDirectoryOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

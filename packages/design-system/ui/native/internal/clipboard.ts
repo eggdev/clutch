@@ -7,7 +7,7 @@ import {
   CopyModel,
   copySubscriptions,
 } from '@repo/design-system/ui/copy-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { copy } from '@repo/design-system/ui/native/styles/copy.stylex';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -71,7 +71,7 @@ export const NativeCopyControl = Native.component({
       .prop('accessibilityState', { disabled: h.props.disabled })
       .style(styles.button.view)
       .children(
-        Icon(h, { icon: model.copied ? Check : Copy, size: 14, color: h.reads.theme.fgMuted }),
+        icon(h, { icon: model.copied ? Check : Copy, size: 14, color: h.reads.theme.fgMuted }),
       );
     if (h.props.className !== undefined && h.props.mode === 'button') {
       trigger = trigger.prop('className', h.props.className);

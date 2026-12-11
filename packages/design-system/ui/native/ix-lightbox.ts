@@ -14,8 +14,8 @@ import {
   stepLightboxIndex,
   toggleLightboxScale,
 } from '@repo/design-system/ui/ix-lightbox-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixLightbox } from '@repo/design-system/ui/native/styles/ix-lightbox';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixLightbox as ixLightboxStyles } from '@repo/design-system/ui/native/styles/ix-lightbox';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect } from 'effect';
 import { constUndefined } from 'effect/Function';
@@ -107,10 +107,10 @@ const Control = Native.component(ixLightboxSpec).make({
   }),
 });
 
-export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): View.Child<M> {
+export function ixLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): View.Child<M> {
   const items = ixLightboxItems(options);
   const defaults = ixLightboxDefaults(options);
-  const styles = ixLightbox(h.reads.theme);
+  const styles = ixLightboxStyles(h.reads.theme);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
@@ -183,7 +183,7 @@ export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
                       .prop('accessibilityLabel', zoomed ? 'Zoom out' : 'Zoom in')
                       .style(styles.chromeButton.view)
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: zoomed ? ZoomOut : ZoomIn,
                           size: 15,
                           color: h.reads.theme.fg,
@@ -193,7 +193,7 @@ export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
                       .close(h.view)
                       .prop('accessibilityLabel', defaults.closeLabel)
                       .style(styles.chromeButton.view)
-                      .children(Icon(h, { icon: X, size: 15, color: h.reads.theme.fg })),
+                      .children(icon(h, { icon: X, size: 15, color: h.reads.theme.fg })),
                   ),
                 ),
                 multiple &&
@@ -205,7 +205,7 @@ export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
                         ...styles.chromeButton.view,
                         ...(canPrev ? {} : styles.chromeButtonDisabled.view),
                       })
-                      .children(Icon(h, { icon: ChevronLeft, size: 15, color: h.reads.theme.fg })),
+                      .children(icon(h, { icon: ChevronLeft, size: 15, color: h.reads.theme.fg })),
                     p
                       .next(h.view, !canNext)
                       .prop('accessibilityLabel', defaults.nextLabel)
@@ -213,7 +213,7 @@ export function IxLightbox<M>(h: ThemedH<M>, options: IxLightboxOptions<M>): Vie
                         ...styles.chromeButton.view,
                         ...(canNext ? {} : styles.chromeButtonDisabled.view),
                       })
-                      .children(Icon(h, { icon: ChevronRight, size: 15, color: h.reads.theme.fg })),
+                      .children(icon(h, { icon: ChevronRight, size: 15, color: h.reads.theme.fg })),
                   ),
               ),
           ),

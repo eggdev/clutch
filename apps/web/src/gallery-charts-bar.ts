@@ -12,8 +12,8 @@ import {
   barStackedOptions,
 } from '@repo/design-system/ui/advanced-bar-demos';
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { AdvancedBarChart, AdvancedBarLegend } from '@repo/design-system/ui/web/advanced-bar-chart';
-import { Button } from '@repo/design-system/ui/web/button';
+import { advancedBarChart, advancedBarLegend } from '@repo/design-system/ui/web/advanced-bar-chart';
+import { button } from '@repo/design-system/ui/web/button';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -59,7 +59,7 @@ const ChartsBarDemo = Html.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -67,8 +67,8 @@ const ChartsBarDemo = Html.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barBasicOptions(basicKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
+      advancedBarChart(h, barBasicOptions(basicKey(model.key), model.replay, model.hovered)),
+      advancedBarLegend(h, {
         items: barBasicLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),
@@ -86,15 +86,15 @@ const ChartsBarAnnotationsDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Change data',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barAnnotationsVerticalOptions(model.dataset)),
-      AdvancedBarChart(h, barAnnotationsHorizontalOptions(model.dataset)),
+      advancedBarChart(h, barAnnotationsVerticalOptions(model.dataset)),
+      advancedBarChart(h, barAnnotationsHorizontalOptions(model.dataset)),
     ),
 });
 
@@ -119,7 +119,7 @@ const ChartsBarDepthDemo = Html.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -127,7 +127,7 @@ const ChartsBarDepthDemo = Html.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(
+      advancedBarChart(
         h,
         barDepthOptions(model.key === 'stacked' ? 'stacked' : 'single', model.replay),
       ),
@@ -159,7 +159,7 @@ const ChartsBarHorizontalDemo = Html.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -167,8 +167,8 @@ const ChartsBarHorizontalDemo = Html.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barHorizontalOptions(dualKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
+      advancedBarChart(h, barHorizontalOptions(dualKey(model.key), model.replay, model.hovered)),
+      advancedBarLegend(h, {
         items: barBasicLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),
@@ -186,14 +186,14 @@ const ChartsBarLoadingDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: model.loaded ? 'Unload' : 'Load',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barLoadingOptions(model.loaded)),
+      advancedBarChart(h, barLoadingOptions(model.loaded)),
     ),
 });
 
@@ -207,14 +207,14 @@ const ChartsBarPulseDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: model.running ? 'Pause pulse' : 'Run pulse',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barPulseOptions(model.running)),
+      advancedBarChart(h, barPulseOptions(model.running)),
     ),
 });
 
@@ -239,7 +239,7 @@ const ChartsBarSquaresDemo = Html.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -247,7 +247,7 @@ const ChartsBarSquaresDemo = Html.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barSquaresOptions(dualKey(model.key), model.replay)),
+      advancedBarChart(h, barSquaresOptions(dualKey(model.key), model.replay)),
     ),
 });
 
@@ -276,7 +276,7 @@ const ChartsBarStackedDemo = Html.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -284,8 +284,8 @@ const ChartsBarStackedDemo = Html.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barStackedOptions(dualKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
+      advancedBarChart(h, barStackedOptions(dualKey(model.key), model.replay, model.hovered)),
+      advancedBarLegend(h, {
         items: barStackedLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),

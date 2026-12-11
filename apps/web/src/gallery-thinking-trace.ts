@@ -5,13 +5,13 @@ import {
   stepStatus,
 } from '@repo/design-system/ui/thinking-steps-state';
 import { color, space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import {
-  ThinkingStep,
-  ThinkingSteps,
-  ThinkingStepSources,
+  thinkingStep,
+  thinkingSteps,
+  thinkingStepSources,
 } from '@repo/design-system/ui/web/thinking-steps';
-import { ThinkingTrace, ThinkingTraceItem } from '@repo/design-system/ui/web/thinking-trace';
+import { thinkingTrace, thinkingTraceItem } from '@repo/design-system/ui/web/thinking-trace';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -30,20 +30,20 @@ const StepsDemo = Html.component(thinkingStepsDemoSpec).make({
   ...thinkingStepsDemoState,
   view: (h, { current }) =>
     h.div.class(stylex.props(layout.column).className).children(
-      ThinkingSteps(h).children(
-        ThinkingStep(h, {
+      thinkingSteps(h).children(
+        thinkingStep(h, {
           key: 'spec',
           status: stepStatus(0, current),
           title: 'Reading project spec',
           description: 'Found 12 files in 3 folders',
         }),
-        ThinkingStep(h, {
+        thinkingStep(h, {
           key: 'generate',
           status: stepStatus(1, current),
           title: 'Generating component',
           description: [
             'Drafting the layout from the spec',
-            ThinkingStepSources(h, {
+            thinkingStepSources(h, {
               children: [
                 h.span.children('spec.md'),
                 h.span.children('tokens.css'),
@@ -52,7 +52,7 @@ const StepsDemo = Html.component(thinkingStepsDemoSpec).make({
             }),
           ],
         }),
-        ThinkingStep(h, {
+        thinkingStep(h, {
           key: 'save',
           status: stepStatus(2, current),
           title: 'Saving result',
@@ -61,13 +61,13 @@ const StepsDemo = Html.component(thinkingStepsDemoSpec).make({
         }),
       ),
       h.div.class(stylex.props(layout.actions).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Advance',
           onPress: ThinkingStepsDemoMessage.Advanced(),
         }).key('advance'),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reset',
@@ -84,11 +84,11 @@ export function galleryThinkingTrace<M>(h: Html.H<M>) {
       h.div
         .class(stylex.props(layout.column).className)
         .children(
-          ThinkingTrace(h, { key: 'steps', variant: 'Steps' }),
-          ThinkingTrace(h, { key: 'reasoning', variant: 'Reasoning' }),
-          ThinkingTrace(h, { key: 'search', variant: 'Search' }),
-          ThinkingTrace(h, { key: 'coding', variant: 'Coding' }),
-          ThinkingTraceItem(h, { title: 'Checked the cone inventory', children: '3 SKUs' }).key(
+          thinkingTrace(h, { key: 'steps', variant: 'Steps' }),
+          thinkingTrace(h, { key: 'reasoning', variant: 'Reasoning' }),
+          thinkingTrace(h, { key: 'search', variant: 'Search' }),
+          thinkingTrace(h, { key: 'coding', variant: 'Coding' }),
+          thinkingTraceItem(h, { title: 'Checked the cone inventory', children: '3 SKUs' }).key(
             'item',
           ),
         ),

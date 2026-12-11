@@ -8,7 +8,7 @@ import type { View } from 'effect/ui';
  * A popup of the page's own content. On a touch screen a press on the trigger
  * opens it in a modal; a tap outside it, or the back request, closes it.
  */
-export function Popover<M, R = never>(
+export function popover<M, R = never>(
   h: ThemedH<M>,
   options: PopoverOptions<M, PopperParts<M>, View.Content<M, R>>,
 ) {

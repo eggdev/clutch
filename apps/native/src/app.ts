@@ -5,11 +5,11 @@ import { AuthScreen } from '@features/auth/native/pages';
 import { Home, notesPage } from '@features/notes/native/pages';
 import { AppRoute } from '@repo/application/ui/routes';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Heading } from '@repo/design-system/ui/native/heading';
-import { Screen } from '@repo/design-system/ui/native/screen';
-import { Text } from '@repo/design-system/ui/native/text';
-import { Header, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import { heading } from '@repo/design-system/ui/native/heading';
+import { screen } from '@repo/design-system/ui/native/screen';
+import { text } from '@repo/design-system/ui/native/text';
+import { header, NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AuthClientNoop } from '@repo/identity/ui/auth';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Schema } from 'effect';
@@ -42,9 +42,9 @@ const Navigation = Native.component({
       ClickedBack: ($) => $.run(GoBack.make()),
     },
     view: (h) =>
-      Header(h).children(
+      header(h).children(
         h.props.alert !== undefined &&
-          Text(h)
+          text(h)
             .prop('role', 'alert')
             .style({ paddingHorizontal: nativeMetrics.spacing * 4 })
             .children(h.props.alert),
@@ -58,14 +58,14 @@ const Navigation = Native.component({
           })
           .children(
             !h.props.canGoBack &&
-              Button(h, {
+              button(h, {
                 label: 'Gallery',
                 variant: 'ghost',
                 size: 'sm',
                 onPress: NavigationMessage.ClickedGallery(),
               }).prop('accessibilityRole', 'link'),
             h.props.canGoBack &&
-              Button(h, {
+              button(h, {
                 label: 'Back',
                 variant: 'ghost',
                 size: 'sm',
@@ -90,7 +90,7 @@ const NotFound = Native.component({
     ClickedHome: ($) => $.run(Router.push(AppRoute, AppRoute.Home()).pipe(Command.asNoop)),
   },
   view: (h) =>
-    Screen(h).children(
+    screen(h).children(
       h.view
         .style({
           padding: nativeMetrics.spacing * 8,
@@ -98,8 +98,8 @@ const NotFound = Native.component({
           alignItems: 'flex-start',
         })
         .children(
-          Heading(h).children('Page not found'),
-          Button(h, {
+          heading(h).children('Page not found'),
+          button(h, {
             label: 'Go home',
             variant: 'primary',
             onPress: NotFoundMessage.ClickedHome(),

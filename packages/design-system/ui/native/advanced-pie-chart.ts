@@ -1,12 +1,12 @@
 import type { AdvancedPieChartOptions } from '@repo/design-system/ui/chart-options';
-import { AdvancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
+import { advancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { chartTouchSurface } from '@repo/design-system/ui/native/internal/chart-touch';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { advancedPieScene, pieHit, translatePath } from '@repo/design-system/ui/pie-geometry';
 
 /** Public native renderer adapter for the shared pie and donut geometry. */
-export function AdvancedPieChart<M>(h: ThemedH<M>, props: AdvancedPieChartOptions<M>) {
+export function advancedPieChart<M>(h: ThemedH<M>, props: AdvancedPieChartOptions<M>) {
   const scene = advancedPieScene(props);
   const focused =
     props.hoveredIndex !== undefined && props.hoveredIndex !== null && props.hoveredIndex >= 0
@@ -76,6 +76,6 @@ export function AdvancedPieChart<M>(h: ThemedH<M>, props: AdvancedPieChartOption
           justifyContent: 'center',
         })
         .prop('pointerEvents', 'none')
-        .children(AdvancedPieCenter(h, { ...props.center, innerRadius: scene.innerRadius })),
+        .children(advancedPieCenter(h, { ...props.center, innerRadius: scene.innerRadius })),
   );
 }

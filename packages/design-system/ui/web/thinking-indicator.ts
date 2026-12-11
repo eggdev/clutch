@@ -1,4 +1,4 @@
-import { thinkingIndicator } from '@repo/design-system/ui/styles/thinking-indicator';
+import { thinkingIndicator as thinkingIndicatorStyles } from '@repo/design-system/ui/styles/thinking-indicator';
 import type { ThinkingIndicatorOptions } from '@repo/design-system/ui/thinking-indicator-options';
 import {
   defaultIntervalMs,
@@ -32,7 +32,7 @@ const Control = Html.component({
   subscriptions: ({ model, props }) => indicatorSubscriptions(model, props),
   view: (h, model) =>
     h.div
-      .class(stylex.props(thinkingIndicator.root).className, h.props.className)
+      .class(stylex.props(thinkingIndicatorStyles.root).className, h.props.className)
       .attrs({ role: 'status', 'aria-live': 'polite' })
       .children(
         h.svg
@@ -47,18 +47,18 @@ const Control = Html.component({
             'stroke-linecap': 'round',
             'stroke-linejoin': 'round',
           })
-          .class(stylex.props(thinkingIndicator.icon, motion.pulse).className)
+          .class(stylex.props(thinkingIndicatorStyles.icon, motion.pulse).className)
           .children(h.path.attr('d', indicatorCirclePath)),
         h.span.class(stylex.props(motion.wordTrack).className).children(
           h.span
             .attr('aria-hidden', 'true')
-            .class(stylex.props(thinkingIndicator.label, motion.wordSpacer).className)
+            .class(stylex.props(thinkingIndicatorStyles.label, motion.wordSpacer).className)
             .children(widestWord(h.props.words)),
           h.span
             .key(`word-${model.ticks}`)
             .class(
               stylex.props(
-                thinkingIndicator.label,
+                thinkingIndicatorStyles.label,
                 motion.wordSlot,
                 model.ticks > 0 && motion.wordEnter,
               ).className,
@@ -69,7 +69,7 @@ const Control = Html.component({
 });
 
 /** An animated status with a pulsing glyph and a label that rotates through `words`. */
-export const ThinkingIndicator = <M>(h: Html.H<M>, options: ThinkingIndicatorOptions = {}) =>
+export const thinkingIndicator = <M>(h: Html.H<M>, options: ThinkingIndicatorOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

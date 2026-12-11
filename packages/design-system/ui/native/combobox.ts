@@ -7,10 +7,10 @@ import {
   comboboxState,
   comboboxValue,
 } from '@repo/design-system/ui/combobox-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { combobox as command } from '@repo/design-system/ui/native/styles/combobox';
 import { field } from '@repo/design-system/ui/native/styles/field';
-import { selectInput as combobox } from '@repo/design-system/ui/native/styles/select-input';
+import { selectInput as comboboxStyles } from '@repo/design-system/ui/native/styles/select-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ComboboxOptions } from '@repo/design-system/ui/select-options';
@@ -23,7 +23,7 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
     const disabled = h.props.disabled === true;
     const f = field(h.reads.theme);
     const current = comboboxValue(h.props, model);
-    const s = combobox(h.reads.theme);
+    const s = comboboxStyles(h.reads.theme);
     const popup = command(h.reads.theme);
     const selected = options.find((o) => o.value === current)?.label;
     const filtered = options.filter((o) =>
@@ -62,7 +62,7 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
         ),
       error !== undefined &&
         h.view.style(f.errorRow.view).children(
-          Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
+          icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
           h.text
             .prop('accessibilityLiveRegion', 'polite')
             .style({ ...f.note.text, ...f.error.text })
@@ -119,6 +119,6 @@ const Control = Native.component({ ...comboboxSpec, reads: nativeThemeReads }).m
     );
   },
 });
-export function Combobox<M>(h: ThemedH<M>, options: ComboboxOptions<M>) {
+export function combobox<M>(h: ThemedH<M>, options: ComboboxOptions<M>) {
   return Control(h, comboboxBindings(options));
 }

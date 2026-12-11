@@ -5,10 +5,10 @@ import { BuilderMessage as Message } from '@repo/design-system/ui/block-agent-bu
 import type { BuilderModel } from '@repo/design-system/ui/block-agent-builder-state';
 import { blockAgentBuilder as styles } from '@repo/design-system/ui/styles/block-agent-builder';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  Spinner,
-  StopGlyph,
+  spinner,
+  stopGlyph,
   agentButton,
   css,
 } from '@repo/design-system/ui/web/internal/agent-kit';
@@ -24,15 +24,15 @@ export const field = (h: H, ...extra: ReadonlyArray<stylex.StyleXStyles>) =>
   h.input.class(stylex.props(textField.field, ...extra).className ?? '');
 
 const spark = (h: H) =>
-  Icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)', className: css(styles.replySpark) });
+  icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)', className: css(styles.replySpark) });
 
 const toolChip = (h: H, tool: string, done: boolean) =>
   h.span
     .class(css(styles.toolChip))
     .children(
       done
-        ? Icon(h, { icon: Check, size: 12, color: toneColors.green.solid })
-        : Spinner(h, 12, 'muted'),
+        ? icon(h, { icon: Check, size: 12, color: toneColors.green.solid })
+        : spinner(h, 12, 'muted'),
       done ? `Used ${tool}` : `Using ${tool}`,
     );
 
@@ -87,7 +87,7 @@ const empty = (h: H, name: string) =>
     .key('empty')
     .class(css(styles.empty))
     .children(
-      Icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
+      icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
       h.p
         .class(css(styles.emptyText))
         .children(`Ask ${name} what a patient would ask. It answers with the tools that are on.`),
@@ -146,14 +146,14 @@ export const chat = (
                 .attr('type', 'submit')
                 .attr('aria-label', 'Send')
                 .attr('disabled', model.draft.trim() === '' ? '' : undefined)
-                .children(Icon(h, { icon: ArrowUp, size: 16 }))
+                .children(icon(h, { icon: ArrowUp, size: 16 }))
             : agentButton(h, { variant: 'outline', height: 10, square: true })
                 .key('send')
                 .attr('aria-label', 'Stop the answer')
                 .attr('title', 'Stop (Escape)')
                 .on('click', Message.Stop())
                 .on('keydown', escape, { preventDefault: false })
-                .children(StopGlyph(h, 12)),
+                .children(stopGlyph(h, 12)),
         ),
     );
 };

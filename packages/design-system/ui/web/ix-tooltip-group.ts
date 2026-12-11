@@ -91,7 +91,7 @@ const GroupControl = Html.component(ixTooltipGroupSpec).make({
  * Tooltips that share warm-up timing: once one has shown, the next opens at
  * once as focus or pointer hover moves between triggers.
  */
-export function IxTooltipGroup<M, R = never>(
+export function ixTooltipGroup<M, R = never>(
   h: Html.H<M>,
   options: IxTooltipGroupOptions<M, View.Content<M, R>>,
 ) {
@@ -175,11 +175,11 @@ export function IxTooltipGroup<M, R = never>(
 /**
  * A standalone tooltip with hover/focus delay and Escape dismissal.
  */
-export function IxTooltip<M, R = never>(
+export function ixTooltip<M, R = never>(
   h: Html.H<M>,
   options: IxTooltipOptions<M, View.Content<M, R>>,
 ) {
-  return IxTooltipGroup<M, R>(h, {
+  return ixTooltipGroup<M, R>(h, {
     key: options.key ? `solo-${options.key}` : undefined,
     openDelay: options.openDelay,
     closeDelay: options.closeDelay,

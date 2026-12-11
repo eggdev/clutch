@@ -6,7 +6,7 @@ import {
   ixPresenceAvatarsSpec,
   presenceInitials,
 } from '@repo/design-system/ui/ix-presence-avatars-state';
-import { ixPresenceAvatars } from '@repo/design-system/ui/styles/ix-presence-avatars';
+import { ixPresenceAvatars as ixPresenceAvatarsStyles } from '@repo/design-system/ui/styles/ix-presence-avatars';
 import { ixLiveWeb } from '@repo/design-system/ui/web/internal/ix-live.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -46,7 +46,7 @@ const IxPresenceAvatarsControl = Html.component(ixPresenceAvatarsSpec).make({
   }),
 });
 
-export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOptions<M>) {
+export function ixPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOptions<M>) {
   const max = options.max ?? 5;
   const size = options.size ?? 28;
   const overlap = options.overlap ?? 9;
@@ -94,7 +94,7 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                 })
                 .class(
                   stylex.props(
-                    ixPresenceAvatars.chip,
+                    ixPresenceAvatarsStyles.chip,
                     ixLiveWeb.interactive,
                     ixLiveWeb.avatarChipInteractive,
                   ).className,
@@ -104,29 +104,29 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
             .children(
               h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(ixPresenceAvatars.chipText, ixLiveWeb.tabular).className)
+                .class(stylex.props(ixPresenceAvatarsStyles.chipText, ixLiveWeb.tabular).className)
                 .children(layout.overflowText),
             );
         }
         return h.span
           .key('overflow')
           .attr('aria-hidden', 'true')
-          .class(stylex.props(ixPresenceAvatars.chip).className)
+          .class(stylex.props(ixPresenceAvatarsStyles.chip).className)
           .style(chipStyle)
           .children(
             h.span
-              .class(stylex.props(ixPresenceAvatars.chipText, ixLiveWeb.tabular).className)
+              .class(stylex.props(ixPresenceAvatarsStyles.chipText, ixLiveWeb.tabular).className)
               .children(layout.overflowText),
           );
       };
 
       return h.div
         .attrs({ role: 'group', 'aria-label': label })
-        .class(stylex.props(ixPresenceAvatars.root).className, options.className)
+        .class(stylex.props(ixPresenceAvatarsStyles.root).className, options.className)
         .children(
           h.div
             .key('rail')
-            .class(stylex.props(ixPresenceAvatars.rail).className)
+            .class(stylex.props(ixPresenceAvatarsStyles.rail).className)
             .style({ width: `${layout.railWidth}px`, height: `${size}px` })
             .children(
               layout.visible.map((person, index) => {
@@ -135,7 +135,7 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                 return h.span
                   .key(person.id)
                   .attr('aria-hidden', 'true')
-                  .class(stylex.props(ixPresenceAvatars.tile).className)
+                  .class(stylex.props(ixPresenceAvatarsStyles.tile).className)
                   .style({
                     width: `${size}px`,
                     height: `${size}px`,
@@ -144,9 +144,9 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                     fontSize: `${Math.round(size * 0.34)}px`,
                   })
                   .children(
-                    h.span.class(stylex.props(ixPresenceAvatars.well).className).children(
+                    h.span.class(stylex.props(ixPresenceAvatarsStyles.well).className).children(
                       h.span
-                        .class(stylex.props(ixPresenceAvatars.initials).className)
+                        .class(stylex.props(ixPresenceAvatarsStyles.initials).className)
                         .children(presenceInitials(person.name)),
                       person.src &&
                         !failed &&
@@ -161,7 +161,7 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                               decoding: 'async',
                             })
                             .class(
-                              stylex.props(ixPresenceAvatars.image, ixLiveWeb.avatarImage)
+                              stylex.props(ixPresenceAvatarsStyles.image, ixLiveWeb.avatarImage)
                                 .className,
                             )
                             .style({ opacity: loaded ? '1' : '0' }),

@@ -9,8 +9,8 @@ import {
   blockAgentApprovalsView,
 } from '@repo/design-system/ui/block-agent-approvals-state';
 import { menuItem, menuLabel } from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   answeredList,
   footer,
@@ -22,7 +22,7 @@ import {
 } from '@repo/design-system/ui/native/internal/block-approvals-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
-  blockAgentApprovals,
+  blockAgentApprovals as blockAgentApprovalsStyles,
   blockAgentApprovalsNative,
 } from '@repo/design-system/ui/native/styles/block-agent-approvals';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -35,7 +35,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
   ...blockAgentApprovalsState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockAgentApprovals(theme);
+    const own = blockAgentApprovalsStyles(theme);
     const over = blockAgentApprovalsNative(theme);
     const s = {
       ...own,
@@ -78,7 +78,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                 borderColor: nativeColor(risk.ring),
               })
               .children(
-                Icon(h, { icon: risk.icon, size: 12, color: nativeColor(risk.ink) }),
+                icon(h, { icon: risk.icon, size: 12, color: nativeColor(risk.ink) }),
                 h.text
                   .style({ ...s.pillText.text, color: nativeColor(risk.ink) })
                   .children(risk.label),
@@ -88,7 +88,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
           h.view
             .style(s.tool.view)
             .children(
-              Icon(h, { icon: SquareTerminal, size: 14, color: theme.fgMuted }),
+              icon(h, { icon: SquareTerminal, size: 14, color: theme.fgMuted }),
               h.text
                 .prop('accessibilityLabel', `Tool: ${r.tool}`)
                 .style(s.toolText.text)
@@ -97,7 +97,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
           h.view
             .style(s.why.view)
             .children(
-              Icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
+              icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
               h.text
                 .prop('accessibilityLabel', `Why the agent asks: ${r.why}`)
                 .style(s.whyText.text)
@@ -153,7 +153,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                                 justifyContent: 'center',
                               })
                               .children(
-                                Icon(h, { icon: Pencil, size: 14, color: theme.fgMuted }),
+                                icon(h, { icon: Pencil, size: 14, color: theme.fgMuted }),
                                 h.text.style(s.smallButton.text).children('Edit'),
                               ),
                         ),
@@ -166,7 +166,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
               .style(deny.view)
               .children(h.text.style(deny.text).children('Deny')),
             h.view.style(s.group.view).children(
-              DropdownMenu(h, {
+              dropdownMenu(h, {
                 key: 'approvals-always',
                 trigger: { label: 'Always allow', variant: 'outline' },
                 nodes: [
@@ -185,7 +185,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
                 .key('approve')
                 .style(approve.view)
                 .children(
-                  Icon(h, { icon: Check, size: 16, color: theme.onAccent }),
+                  icon(h, { icon: Check, size: 16, color: theme.onAccent }),
                   h.text.style(approve.text).children('Approve'),
                 ),
             ),
@@ -197,7 +197,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
       .key('empty')
       .style(s.empty.view)
       .children(
-        Icon(h, { icon: CircleCheck, size: 24, color: theme.successFg }),
+        icon(h, { icon: CircleCheck, size: 24, color: theme.successFg }),
         h.text
           .prop('accessibilityRole', 'header')
           .style(s.emptyTitle.text)
@@ -241,7 +241,7 @@ const Control = Native.component({ ...blockAgentApprovalsSpec, reads: nativeThem
  * even while it is still being sent, and the request returns to its place in
  * the queue.
  */
-export function BlockAgentApprovals<M>(h: ThemedH<M>, options: BlockAgentApprovalsOptions = {}) {
+export function blockAgentApprovals<M>(h: ThemedH<M>, options: BlockAgentApprovalsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

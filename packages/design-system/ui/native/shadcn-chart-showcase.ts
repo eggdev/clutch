@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import type { MiniScene, MiniTooltip } from '@repo/design-system/ui/chart-chrome-options';
-import { LegendGlyph, MiniChart } from '@repo/design-system/ui/native/internal/mini-chart';
+import { legendGlyph, miniChart } from '@repo/design-system/ui/native/internal/mini-chart';
 import { chartsChrome } from '@repo/design-system/ui/native/styles/charts-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -102,7 +102,7 @@ function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
           .key(row.key)
           .style({ ...s.legendItem.view, ...(row.off ? { opacity: dim } : {}) })
           .children(
-            LegendGlyph(h, row.icon, row.color),
+            legendGlyph(h, row.icon, row.color),
             h.text
               .style({ ...s.legendLabel.text, ...(row.off ? s.legendOffText.text : {}) })
               .children(row.name),
@@ -124,7 +124,7 @@ function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
   const scene = cellScene(cell, model);
   const tip = cellTooltip(cell, model);
   const inspected = model.cell === cell.id ? model.index : -1;
-  const chart = MiniChart(h, {
+  const chart = miniChart(h, {
     scene,
     hovered: inspected,
     inspect: (index) => ShadcnShowcaseMessage.Inspected({ cell: cell.id, index }),
@@ -163,6 +163,6 @@ const Showcase = Native.component({ ...shadcnShowcaseSpec, reads: nativeThemeRea
  * The four shadcn chart pages as cards of mini charts: axis labels, the default legend, the default
  * tooltip, and a title with a description for assistive technology. A touch inspects a row.
  */
-export function ShadcnChartShowcase<M>(h: ThemedH<M>, options: ShadcnChartShowcaseOptions) {
+export function shadcnChartShowcase<M>(h: ThemedH<M>, options: ShadcnChartShowcaseOptions) {
   return Showcase(h, { key: options.name, props: { name: options.name } });
 }

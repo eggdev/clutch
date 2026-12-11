@@ -14,7 +14,7 @@ function isSelectOption(value: unknown): value is SelectOption {
   );
 }
 
-export function NativeSelect<M, R = never>(h: Html.H<M>, options: NativeSelectOptions<M, R>) {
+export function nativeSelect<M, R = never>(h: Html.H<M>, options: NativeSelectOptions<M, R>) {
   const select = h.select
     .class(
       stylex.props(

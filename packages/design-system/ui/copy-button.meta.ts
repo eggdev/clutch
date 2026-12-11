@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const copyButtonMeta = {
-  component: 'CopyButton',
+  component: 'copyButton',
   whenNotToUse: [],
   aliases: ['copy to clipboard'],
-  example: "CopyButton(h, { key: 'install', value: 'bun add clutch', label: 'Copy command' })",
+  example: "copyButton(h, { key: 'install', value: 'bun add clutch', label: 'Copy command' })",
 } satisfies ComponentMeta;

@@ -10,8 +10,8 @@ import {
   ixWizardStepsSpec,
   stepIxWizardTransition,
 } from '@repo/design-system/ui/ix-wizard-steps-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixWizardSteps } from '@repo/design-system/ui/native/styles/ix-wizard-steps';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixWizardSteps as ixWizardStepsStyles } from '@repo/design-system/ui/native/styles/ix-wizard-steps';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -118,7 +118,7 @@ const IxWizardStepsView = Native.component({
   },
 });
 
-export function IxWizardSteps<M, R = never>(
+export function ixWizardSteps<M, R = never>(
   h: ThemedH<M>,
   options: IxWizardStepsOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -131,7 +131,7 @@ export function IxWizardSteps<M, R = never>(
   const completeLabel = options.completeLabel ?? 'All set';
   const completeHint = options.completeHint ?? 'Step back to change anything';
   const label = options.label ?? 'Steps';
-  const styles = ixWizardSteps(h.reads.theme);
+  const styles = ixWizardStepsStyles(h.reads.theme);
 
   const renderContent = (content: Exclude<View.Content<M, R>, View.Text> | string) =>
     typeof content === 'string' ? h.text.style(styles.panelBody.text).children(content) : content;
@@ -177,7 +177,7 @@ export function IxWizardSteps<M, R = never>(
                 })
                 .children(
                   done
-                    ? Icon(h, { icon: Check, size: 12, color: h.reads.theme.onAccent })
+                    ? icon(h, { icon: Check, size: 12, color: h.reads.theme.onAccent })
                     : h.text
                         .style({
                           ...styles.tile.text,

@@ -7,7 +7,7 @@ import {
   loginPendingOf,
   loginSample as sample,
 } from '@repo/application/ui/gallery-block-login';
-import { BlockLogin } from '@repo/design-system/ui/native/block-login';
+import { blockLogin } from '@repo/design-system/ui/native/block-login';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const Live = Native.component({ ...sample.spec, reads: nativeThemeReads }).make(
   ...sample.state,
   view: (h, model) => {
     const { data } = model;
-    return BlockLogin(h, {
+    return blockLogin(h, {
       key: `login-${data.layout}`,
       layout: data.layout,
       ...loginBrand,

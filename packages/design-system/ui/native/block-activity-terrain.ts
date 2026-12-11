@@ -10,13 +10,13 @@ import {
   modeOf,
 } from '@repo/design-system/ui/block-activity-terrain-state';
 import { blockActivityTerrainView } from '@repo/design-system/ui/block-activity-terrain-view';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { blendHex, terrainSurface } from '@repo/design-system/ui/native/internal/block-terrain-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
-  blockActivityTerrain,
+  blockActivityTerrain as blockActivityTerrainStyles,
   blockActivityTerrainNative,
   terrainDelta,
   terrainScale,
@@ -30,7 +30,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
   ...blockActivityTerrainState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockActivityTerrain(theme);
+    const own = blockActivityTerrainStyles(theme);
     const over = blockActivityTerrainNative(theme);
     const s = {
       ...own,
@@ -62,7 +62,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
           ...chrome.roundedLg.view,
           ...s.square.view,
         })
-        .children(Icon(h, { icon, size: 16, color: theme.fg }));
+        .children(uiIcon(h, { icon, size: 16, color: theme.fg }));
 
     // Taking the touch turns the terrain; a touch that stays put is a tap on a column.
     const touch = Pan(h, {
@@ -114,7 +114,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
           h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
           p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
         ),
-      BlockRangePicker(h, {
+      blockRangePicker(h, {
         key: 'activity-terrain-view',
         label: words.view,
         options: v.modeOptions,
@@ -132,7 +132,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -151,7 +151,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
       .children(
         header,
         h.view.style(s.controls.view).children(
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'activity-terrain-figure',
             label: words.figure,
             options: v.figureOptions,
@@ -194,13 +194,13 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
             line().children(
               h.text
                 .style(s.big.text)
-                .children(RollingNumber(h, { key: 'terrain-total', text: total })),
+                .children(rollingNumber(h, { key: 'terrain-total', text: total })),
               h.view
                 .prop('accessible', true)
                 .prop('accessibilityLabel', `${up ? words.up : words.down} ${delta}`)
                 .style(s.delta.view)
                 .children(
-                  Icon(h, {
+                  uiIcon(h, {
                     icon: up ? ArrowUp : ArrowDown,
                     size: 12,
                     color: deltaColor,
@@ -219,7 +219,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
             line().children(
               h.text
                 .style(s.mid.text)
-                .children(RollingNumber(h, { key: 'terrain-peak', text: peak })),
+                .children(rollingNumber(h, { key: 'terrain-peak', text: peak })),
             ),
           ),
           stat('busiest', true).children(
@@ -239,7 +239,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
  * fly in to that hour, use the buttons to zoom, or flatten the terrain into a
  * heatmap.
  */
-export function BlockActivityTerrain<M>(h: ThemedH<M>, options: BlockActivityTerrainOptions<M>) {
+export function blockActivityTerrain<M>(h: ThemedH<M>, options: BlockActivityTerrainOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockActivityTerrainProps(options, h.reads.theme.reducedMotion === true),

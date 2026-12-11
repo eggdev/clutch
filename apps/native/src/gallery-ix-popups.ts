@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxDropdown } from '@repo/design-system/ui/native/ix-dropdown';
-import { IxPopover } from '@repo/design-system/ui/native/ix-popover';
-import { IxTooltip, IxTooltipGroup } from '@repo/design-system/ui/native/ix-tooltip-group';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixDropdown } from '@repo/design-system/ui/native/ix-dropdown';
+import { ixPopover } from '@repo/design-system/ui/native/ix-popover';
+import { ixTooltip, ixTooltipGroup } from '@repo/design-system/ui/native/ix-tooltip-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -40,7 +40,7 @@ const TooltipGroupDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 16 }).children(
-      IxTooltipGroup(h, {
+      ixTooltipGroup(h, {
         key: 'group',
         onWarmChange: (warm) => TooltipDemoMessage.WarmChanged({ warm }),
         children: (tip) =>
@@ -48,26 +48,26 @@ const TooltipGroupDemo = Native.component({
             tip({
               key: 'bold',
               label: 'Bold',
-              children: Button(h, { label: 'Bold', variant: 'outline' }),
+              children: button(h, { label: 'Bold', variant: 'outline' }),
             }),
             tip({
               key: 'italic',
               label: 'Italic text style',
-              children: Button(h, { label: 'Italic', variant: 'outline' }),
+              children: button(h, { label: 'Italic', variant: 'outline' }),
             }),
             tip({
               key: 'underline',
               label: 'Underline',
-              children: Button(h, { label: 'Underline', variant: 'outline' }),
+              children: button(h, { label: 'Underline', variant: 'outline' }),
             }),
           ),
       }),
       h.text.style({ color: h.reads.theme.fgMuted }).children(`warm ${model.warm}`),
-      IxTooltip(h, {
+      ixTooltip(h, {
         key: 'solo',
         label: 'Below the trigger',
         side: 'bottom',
-        children: Button(h, { label: 'Solo', variant: 'outline' }),
+        children: button(h, { label: 'Solo', variant: 'outline' }),
       }),
     ),
 });
@@ -91,26 +91,26 @@ const DropdownDemo = Native.component({
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 16 }).children(
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }).children(
-        IxDropdown(h, {
+        ixDropdown(h, {
           key: 'plan',
           label: 'Floor plan',
           items: plans,
           value: model.plan,
           onChange: (value) => DropdownDemoMessage.PlanChanged({ value }),
         }),
-        IxDropdown(h, {
+        ixDropdown(h, {
           key: 'parking',
           label: 'Parking',
           items: parking,
           defaultValue: 'covered',
           onChange: (value) => DropdownDemoMessage.ParkingChanged({ value }),
         }),
-        IxDropdown(h, { key: 'pets', label: 'Pets', items: parking, disabled: true }),
+        ixDropdown(h, { key: 'pets', label: 'Pets', items: parking, disabled: true }),
       ),
       h.text
         .style({ color: h.reads.theme.fgMuted })
         .children(`plan ${model.plan}, parking ${model.parking}`),
-      IxDropdown(h, {
+      ixDropdown(h, {
         key: 'amenities',
         label: 'Amenities',
         items: [],
@@ -124,7 +124,7 @@ export function galleryIxPopups<M>(h: ThemedH<M>) {
     'ix-popover': () =>
       h.view.style({ flexDirection: 'column', gap: 16 }).children(
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }).children(
-          IxPopover(h, {
+          ixPopover(h, {
             key: 'unit',
             label: 'Unit details',
             trigger: copy(h, 'Unit 204'),
@@ -136,10 +136,10 @@ export function galleryIxPopups<M>(h: ThemedH<M>) {
                 h.text
                   .style({ color: h.reads.theme.fgMuted })
                   .children('Two bedrooms, 940 sq ft, available August 1.'),
-                Button(h, { label: 'Save to shortlist', variant: 'outline', size: 'sm' }),
+                button(h, { label: 'Save to shortlist', variant: 'outline', size: 'sm' }),
               ),
           }),
-          IxPopover(h, {
+          ixPopover(h, {
             key: 'hours',
             label: 'Hours',
             side: 'left',

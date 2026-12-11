@@ -14,12 +14,12 @@ import {
 } from '@repo/design-system/ui/block-mrr-waterfall-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMrrWaterfallWeb as web } from '@repo/design-system/ui/web/internal/block-mrr-waterfall.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -63,7 +63,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
     const deltaNode = h.span
       .class(css(web.deltaRow, blockChromeWeb.tabular, deltaUp ? web.deltaGood : web.deltaBad))
       .children(
-        Icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12 }),
+        icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12 }),
         h.span.class(css(blockChromeWeb.srOnly)).children(deltaUp ? labels.up : labels.down),
         f.pct(Math.abs(endingDeltaPct)),
       );
@@ -82,7 +82,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
           h.span.class(css(web.statLabel)).children(label),
           h.span
             .class(css(web.statValue))
-            .children(RollingNumber(h, { key: `bridge-${id}`, text: value })),
+            .children(rollingNumber(h, { key: `bridge-${id}`, text: value })),
           extra,
         );
 
@@ -269,7 +269,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
         ),
       h.div.class(css(web.pickers)).children(
         props.periods.length > 1 &&
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'mrr-waterfall-period',
             label: labels.period,
             options: props.periods,
@@ -278,7 +278,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
           }),
         props.status === 'ready' &&
           p.start > 0 &&
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'mrr-waterfall-unit',
             label: labels.unit,
             options: [
@@ -297,7 +297,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
         .class(css(blockChrome.card), props.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
             retry: props.canRetry ? Message.Retried() : undefined,
@@ -377,7 +377,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
  * Revenue bridge: recurring revenue from the start of a period to its end, one
  * bar for each kind of move.
  */
-export function BlockMrrWaterfall<M>(h: Html.H<M>, options: BlockMrrWaterfallOptions<M>) {
+export function blockMrrWaterfall<M>(h: Html.H<M>, options: BlockMrrWaterfallOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMrrWaterfallProps(options),

@@ -17,19 +17,19 @@ import {
   blockApiKeysState,
   keyView,
 } from '@repo/design-system/ui/block-api-keys-state';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { IconButton, PillTabs, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { iconButton, pillTabs, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
-  CodeRow,
-  StatusPill,
+  codeRow,
+  statusPill,
   pillText,
 } from '@repo/design-system/ui/native/internal/block-api-keys-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
-  blockApiKeys,
+  blockApiKeys as blockApiKeysStyles,
   blockApiKeysNative,
 } from '@repo/design-system/ui/native/styles/block-api-keys';
 import {
@@ -45,7 +45,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
   ...blockApiKeysState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockApiKeys(theme);
+    const own = blockApiKeysStyles(theme);
     const over = blockApiKeysNative(theme);
     const fm = blockApiKeysForm(theme);
     const formOver = blockApiKeysFormNative(theme);
@@ -93,7 +93,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
         h.view.style(mergedForm('formTop')).children(
           h.view.style(mergedForm('nameCol')).children(
             h.text.style(fm.fieldLabel.text).children('Key name'),
-            Input(h)
+            input(h)
               .prop('accessibilityLabel', 'Key name')
               .prop('placeholder', 'Front desk tablet')
               .prop('autoFocus', true)
@@ -110,7 +110,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
           ),
           h.view.style(fm.envCol.view).children(
             h.text.style(fm.fieldLabel.text).children('Environment'),
-            PillTabs(h, {
+            pillTabs(h, {
               key: 'api-keys-env',
               label: 'Environment',
               value: model.env,
@@ -127,7 +127,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
           h.text.prop('accessibilityRole', 'header').style(fm.fieldLabel.text).children('Scopes'),
           h.view.style(fm.scopeGrid.view).children(
             SCOPES.map((scope) =>
-              Checkbox(h, {
+              checkbox(h, {
                 key: `api-keys-scope-${scope.id}`,
                 card: true,
                 label: scope.id,
@@ -144,12 +144,12 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
               .children('Pick at least one scope.'),
         ),
         h.view.style(fm.actions.view).children(
-          TextButton(h, {
+          textButton(h, {
             label: 'Cancel',
             variant: 'ghost',
             onPress: Message.ClosedForm(),
           }),
-          TextButton(h, {
+          textButton(h, {
             label: 'Create key from form',
             text: 'Create key',
             variant: 'primary',
@@ -167,7 +167,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
           h.view
             .style(fm.revealTitle.view)
             .children(
-              Icon(h, { icon: CircleCheck, size: 15, color: nativeColor(PILL.success.ink) }),
+              icon(h, { icon: CircleCheck, size: 15, color: nativeColor(PILL.success.ink) }),
               h.text
                 .prop('accessibilityRole', 'header')
                 .style(fm.revealTitle.text)
@@ -176,7 +176,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
           h.text
             .style(fm.revealText.text)
             .children('Copy the secret now. Fernhill shows it only once.'),
-          CodeRow(h, { key: 'api-keys-secret', text: secret.value, label: 'Copy secret' }),
+          codeRow(h, { key: 'api-keys-secret', text: secret.value, label: 'Copy secret' }),
           h.view
             .style(fm.revealEnd.view)
             .children(looksButton('secondary', 'I saved it', Message.SavedSecret())),
@@ -197,14 +197,14 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
             h.view.style(own.rowLead.view).children(
               h.view.style(own.nameLine.view).children(
                 h.text.style(own.keyName.text).children(k.name),
-                StatusPill(h, k.env === 'live' ? 'success' : 'info').children(
+                statusPill(h, k.env === 'live' ? 'success' : 'info').children(
                   pillText(h, k.env === 'live' ? 'success' : 'info').children(
                     k.env === 'live' ? 'Live' : 'Test',
                   ),
                 ),
                 stale &&
-                  StatusPill(h, 'warning').children(
-                    Icon(h, {
+                  statusPill(h, 'warning').children(
+                    icon(h, {
                       icon: TriangleAlert,
                       size: 12,
                       color: nativeColor(PILL.warning.ink),
@@ -235,7 +235,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                   .children(k.used === null ? 'Never used' : `Used ${dayWord(idle ?? 0)}`),
                 h.text.style(dateText).children(`Created ${formatDay(k.created)}`),
               ),
-              IconButton(h, {
+              iconButton(h, {
                 label: `${open ? 'Hide' : 'Show'} details for ${k.name}`,
                 onPress: Message.ToggledRow({ id: k.id }),
                 variant: 'ghost',
@@ -243,7 +243,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
               })
                 .prop('accessibilityState', { expanded: open })
                 .children(
-                  Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
+                  icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
                 ),
             ),
           ),
@@ -269,7 +269,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                 ),
               model.revoking === k.id
                 ? h.view.style(mergedForm('confirm')).children(
-                    TextButton(h, {
+                    textButton(h, {
                       label: `Keep ${k.name}`,
                       text: 'Keep key',
                       variant: 'ghost',
@@ -277,7 +277,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                     }),
                     looksButton('revoke', `Revoke ${k.name} now`, Message.Revoked({ id: k.id })),
                   )
-                : TextButton(h, {
+                : textButton(h, {
                     label: `Revoke ${k.name}`,
                     text: 'Revoke',
                     variant: 'outline',
@@ -306,7 +306,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
               h.view
                 .style(own.titleRow.view)
                 .children(
-                  Icon(h, { icon: KeyRound, size: 14, color: nativeColor(KEY_ICON) }),
+                  icon(h, { icon: KeyRound, size: 14, color: nativeColor(KEY_ICON) }),
                   h.text
                     .prop('accessibilityRole', 'header')
                     .style(own.titleRow.text)
@@ -328,11 +328,11 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
                 h.text
                   .style({ ...own.countNumber.text, ...own.count.text })
                   .children(
-                    RollingNumber(h, { key: 'api-keys-count', text: String(model.keys.length) }),
+                    rollingNumber(h, { key: 'api-keys-count', text: String(model.keys.length) }),
                   ),
                 h.text.style(own.count.text).children('active'),
               ),
-            TextButton(h, {
+            textButton(h, {
               label: 'Create key',
               variant: 'primary',
               icon: Plus,
@@ -361,7 +361,7 @@ const Control = Native.component({ ...blockApiKeysSpec, reads: nativeThemeReads 
  * API keys: create a scoped key, copy its secret once, and revoke keys nobody
  * uses. The secret shows until the reader says they saved it, then it is masked.
  */
-export function BlockApiKeys<M>(h: ThemedH<M>, options: BlockApiKeysOptions = {}) {
+export function blockApiKeys<M>(h: ThemedH<M>, options: BlockApiKeysOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

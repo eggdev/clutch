@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { globeOptions } from '@repo/application/ui/gallery-revenue-globe';
-import { BlockRevenueGlobe } from '@repo/design-system/ui/web/block-revenue-globe';
+import { blockRevenueGlobe } from '@repo/design-system/ui/web/block-revenue-globe';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const day = loadSimulator('GalleryBlockRevenueGlobe');
 const Failing = Html.component(day.spec).make({
   ...day.state,
   view: (h, model) =>
-    BlockRevenueGlobe(h, {
+    blockRevenueGlobe(h, {
       key: 'revenue-globe',
       ...globeOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockRevenueGlobe<M>(h: Html.H<M>) {
     'block-revenue-globe': () =>
       blockStates(
         h,
-        BlockRevenueGlobe(h, { key: 'revenue-globe', ...globeOptions() }),
-        BlockRevenueGlobe(h, {
+        blockRevenueGlobe(h, { key: 'revenue-globe', ...globeOptions() }),
+        blockRevenueGlobe(h, {
           key: 'loading',
           ...globeOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('payments', 'error') }),
-        BlockRevenueGlobe(h, { key: 'empty', ...globeOptions(false) }),
+        blockRevenueGlobe(h, { key: 'empty', ...globeOptions(false) }),
       ),
   };
 }

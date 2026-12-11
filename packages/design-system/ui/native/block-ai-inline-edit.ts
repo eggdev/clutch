@@ -14,8 +14,8 @@ import type {
   InlineEditView,
 } from '@repo/design-system/ui/block-ai-inline-edit-state';
 import { withAlpha } from '@repo/design-system/ui/block-colors';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Caret, IconButton, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { caret, iconButton, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
   bar,
   field,
@@ -23,7 +23,7 @@ import {
 } from '@repo/design-system/ui/native/internal/block-ai-inline-edit-panels';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiInlineEdit } from '@repo/design-system/ui/native/styles/block-ai-inline-edit';
+import { blockAiInlineEdit as blockAiInlineEditStyles } from '@repo/design-system/ui/native/styles/block-ai-inline-edit';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Redo2, Sparkles, Undo2, X } from 'lucide';
@@ -32,27 +32,27 @@ type H = ThemedH<typeof Message.Type>;
 
 /** Accept and reject for the rewrite of one sentence. */
 const decide = (h: H, i: number) => {
-  const s = blockAiInlineEdit(h.reads.theme);
+  const s = blockAiInlineEditStyles(h.reads.theme);
   return h.view
     .key(`d-${i}`)
     .style(s.decide.view)
     .children(
-      IconButton(h, {
+      iconButton(h, {
         variant: 'outline',
         px: 8,
         label: `Accept the change to sentence ${i + 1}`,
         onPress: Message.Accepted({ at: i }),
       })
         .key(`accept-${i}`)
-        .children(Icon(h, { icon: Check, size: 14, color: h.reads.theme.fg })),
-      IconButton(h, {
+        .children(uiIcon(h, { icon: Check, size: 14, color: h.reads.theme.fg })),
+      iconButton(h, {
         variant: 'outline',
         px: 8,
         label: `Reject the change to sentence ${i + 1}`,
         onPress: Message.Rejected({ at: i }),
       })
         .key(`reject-${i}`)
-        .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fg })),
+        .children(uiIcon(h, { icon: X, size: 14, color: h.reads.theme.fg })),
     );
 };
 
@@ -64,7 +64,7 @@ const marks = (selected: boolean, head: boolean) => ({
 
 /** The words of a rewrite as far as they have arrived, and its accept and reject once it is whole. */
 const added = (h: H, i: number, words: ReadonlyArray<string>, n: number, streaming: boolean) => {
-  const s = blockAiInlineEdit(h.reads.theme);
+  const s = blockAiInlineEditStyles(h.reads.theme);
   const complete = n === words.length;
   return [
     h.view
@@ -73,7 +73,7 @@ const added = (h: H, i: number, words: ReadonlyArray<string>, n: number, streami
       .children(
         h.text
           .style({ ...s.sentenceNew.text, color: nativeColor(MARK.addedInk) })
-          .children(words.slice(0, n).join(''), streaming && !complete ? Caret(h) : ''),
+          .children(words.slice(0, n).join(''), streaming && !complete ? caret(h) : ''),
       ),
     complete ? decide(h, i) : null,
   ];
@@ -85,7 +85,7 @@ const added = (h: H, i: number, words: ReadonlyArray<string>, n: number, streami
  * next to the selection widens the selection to take it in.
  */
 const sentence = (h: H, text: string, i: number, model: InlineEditModel, v: InlineEditView) => {
-  const s = blockAiInlineEdit(h.reads.theme);
+  const s = blockAiInlineEditStyles(h.reads.theme);
   const { review } = v;
   const k = review === null ? -1 : review.indices.indexOf(i);
   const selected = i >= v.lo && i <= v.hi;
@@ -124,12 +124,12 @@ const sentence = (h: H, text: string, i: number, model: InlineEditModel, v: Inli
 };
 
 const header = (h: H, model: InlineEditModel, v: InlineEditView) => {
-  const s = blockAiInlineEdit(h.reads.theme);
+  const s = blockAiInlineEditStyles(h.reads.theme);
   const { theme } = h.reads;
   const tool = (label: string, icon: typeof Undo2, on: boolean, message: typeof Message.Type) =>
-    IconButton(h, { variant: 'ghost', px: 8, label, disabled: !on, onPress: message })
+    iconButton(h, { variant: 'ghost', px: 8, label, disabled: !on, onPress: message })
       .key(label)
-      .children(Icon(h, { icon, size: 16, color: theme.fgMuted }));
+      .children(uiIcon(h, { icon, size: 16, color: theme.fgMuted }));
   return h.view.style(s.header.view).children(
     h.view.style(s.who.view).children(
       h.view
@@ -161,7 +161,7 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
   ...inlineEditState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
-    const s = blockAiInlineEdit(h.reads.theme);
+    const s = blockAiInlineEditStyles(h.reads.theme);
     const v = inlineEditView(model);
     let at = 0;
     const paragraphs = model.paras.flatMap((p, pi) => {
@@ -195,7 +195,7 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
               .on('submit', () => Message.Appended()),
           ),
           h.view.style(s.barButtons.view).children(
-            TextButton(h, {
+            textButton(h, {
               label: 'Rewrite',
               icon: Sparkles,
               variant: 'outline',
@@ -213,7 +213,7 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
  * next to the selection to widen it), then Rewrite, pick a style and accept or
  * reject each change as it is written. The rewrites are sample text.
  */
-export function BlockAiInlineEdit<M>(h: ThemedH<M>, options: BlockAiInlineEditOptions = {}) {
+export function blockAiInlineEdit<M>(h: ThemedH<M>, options: BlockAiInlineEditOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

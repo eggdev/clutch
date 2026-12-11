@@ -14,7 +14,7 @@ import {
 import type { PeriodId } from '@repo/design-system/fixtures/budget-variance';
 import type { BudgetTeam } from '@repo/design-system/ui/block-budget-variance-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockBudgetVariance } from '@repo/design-system/ui/native/block-budget-variance';
+import { blockBudgetVariance } from '@repo/design-system/ui/native/block-budget-variance';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -37,7 +37,7 @@ const Live = Native.component({ ...spend.spec, reads: nativeThemeReads }).make({
   ...spend.state,
   view: (h, model) => {
     const period = periodOf(model.data.view);
-    return BlockBudgetVariance(h, {
+    return blockBudgetVariance(h, {
       key: 'budget-variance',
       ...options(teamsFor(period), period),
       status: loadStatus(model.data.status),
@@ -56,9 +56,9 @@ export function galleryBlockBudgetVariance<M>(h: ThemedH<M>) {
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
           Live(h, { key: 'live', props: loadInitial('month') }),
-          BlockBudgetVariance(h, { key: 'loading', ...options([], 'month'), status: 'loading' }),
+          blockBudgetVariance(h, { key: 'loading', ...options([], 'month'), status: 'loading' }),
           Live(h, { key: 'error', props: loadInitial('month', 'error') }),
-          BlockBudgetVariance(h, { key: 'empty', ...options([], 'month') }),
+          blockBudgetVariance(h, { key: 'empty', ...options([], 'month') }),
         ),
   };
 }

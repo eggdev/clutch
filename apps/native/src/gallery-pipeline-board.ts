@@ -4,7 +4,7 @@ import {
   samplePipelineLongCards,
   samplePipelineStages,
 } from '@repo/design-system/fixtures/pipeline-board';
-import { PipelineBoard } from '@repo/design-system/ui/native/pipeline-board';
+import { pipelineBoard } from '@repo/design-system/ui/native/pipeline-board';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { applyPipelineMove } from '@repo/design-system/ui/pipeline-board-options';
@@ -59,7 +59,7 @@ const NativePipelineDemo = Native.component({
       > = {},
       cards: ReadonlyArray<(typeof model.cards)[number]> = model.cards,
     ) =>
-      PipelineBoard(h, {
+      pipelineBoard(h, {
         key,
         title: 'Sales pipeline',
         stages: samplePipelineStages,

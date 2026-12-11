@@ -5,10 +5,10 @@ import type { Task } from '@repo/design-system/ui/block-agent-tasks-data';
 import { TasksMessage as Message } from '@repo/design-system/ui/block-agent-tasks-state';
 import type { TasksModel } from '@repo/design-system/ui/block-agent-tasks-state';
 import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockAgentTasks } from '@repo/design-system/ui/native/styles/block-agent-tasks';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -36,7 +36,7 @@ const chip = (
     readonly onPick: Pick;
   },
 ) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: o.key,
     trigger: { label: o.current, variant: 'outline' },
     nodes: [
@@ -99,7 +99,7 @@ export const composer = (h: H, model: TasksModel, lists: Lists) => {
         }),
       ),
       h.view.style(s.startGroup.view).children(
-        TextButton(h, {
+        textButton(h, {
           label: 'Start',
           variant: 'primary',
           icon: Play,
@@ -123,7 +123,7 @@ const statusLine = (h: H, t: Task) => {
     return h.view
       .style(s.status.view)
       .children(
-        Spinner(h, { size: 'sm' }),
+        spinner(h, { size: 'sm' }),
         textOf(
           h,
           s.status.text,
@@ -143,14 +143,14 @@ const statusLine = (h: H, t: Task) => {
     return h.view
       .style(s.status.view)
       .children(
-        Icon(h, { icon: GitMerge, size: 14, color: DIFF.pr }),
+        icon(h, { icon: GitMerge, size: 14, color: DIFF.pr }),
         textOf(h, s.status.text, `Merged as pull request ${t.pr}`),
       );
   }
   const opened = t.state === 'pr';
   return h.view.style(s.ready.view).children(
     h.view.style(s.readyMark.view).children(
-      Icon(h, {
+      icon(h, {
         icon: opened ? GitPullRequest : CircleCheck,
         size: 14,
         color: theme.successFg,
@@ -173,7 +173,7 @@ const statusLine = (h: H, t: Task) => {
 const action = (h: H, t: Task) => {
   const { theme } = h.reads;
   if (t.state === 'running') {
-    return TextButton(h, {
+    return textButton(h, {
       label: `Cancel: ${t.title}`,
       text: 'Cancel',
       variant: 'outline',
@@ -181,7 +181,7 @@ const action = (h: H, t: Task) => {
     }).key(`cancel-${t.id}`);
   }
   if (t.state === 'ready') {
-    return TextButton(h, {
+    return textButton(h, {
       label: `Create pull request: ${t.title}`,
       text: 'Create pull request',
       variant: 'primary',
@@ -192,7 +192,7 @@ const action = (h: H, t: Task) => {
     }).key(`pr-${t.id}`);
   }
   if (t.state === 'pr') {
-    return TextButton(h, {
+    return textButton(h, {
       label: `Merge pull request ${t.pr}`,
       text: 'Merge',
       variant: 'outline',
@@ -215,9 +215,9 @@ const steps = (h: H, t: Task) => {
         const { done, current, todo } = stepStatus(t, i);
         let mark;
         if (done && t.state !== 'canceled') {
-          mark = Icon(h, { icon: Check, size: 14, color: theme.successFg });
+          mark = icon(h, { icon: Check, size: 14, color: theme.successFg });
         } else if (current) {
-          mark = Spinner(h, { size: 'sm' });
+          mark = spinner(h, { size: 'sm' });
         } else {
           mark = h.text.style({ ...s.stepDot.text, ...s.stepDot.view }).children('·');
         }
@@ -258,7 +258,7 @@ export const taskRow = (h: H, t: Task, expanded: boolean) => {
           .prop('accessibilityState', { expanded })
           .style(s.toggle.view)
           .children(
-            Icon(h, {
+            icon(h, {
               icon: expanded ? ChevronDown : ChevronRight,
               size: 16,
               color: theme.fgMuted,
@@ -275,7 +275,7 @@ export const taskRow = (h: H, t: Task, expanded: boolean) => {
                 h.view
                   .style(s.branch.view)
                   .children(
-                    Icon(h, { icon: GitBranch, size: 12, color: theme.fgMuted }),
+                    icon(h, { icon: GitBranch, size: 12, color: theme.fgMuted }),
                     textOf(h, s.meta.text, t.branch),
                   ),
                 textOf(h, s.meta.text, t.model),

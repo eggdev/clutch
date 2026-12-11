@@ -14,9 +14,9 @@ import {
   blockMediaPlayerState,
 } from '@repo/design-system/ui/block-media-player-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { mediaCoverNativeSvg } from '@repo/design-system/ui/native/internal/block-media-player-svg';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -76,7 +76,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
           h.text.prop('numberOfLines', 1).style(mutedText).children(track.album),
         ),
         h.view.style({ gap: 6 }).children(
-          Slider(h, {
+          slider(h, {
             key: 'media-player-seek',
             value: [second],
             min: 0,
@@ -121,7 +121,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                 alignItems: 'center',
                 justifyContent: 'center',
               })
-              .children(Icon(h, { icon: SkipBack, size: 18, color: theme.fg })),
+              .children(icon(h, { icon: SkipBack, size: 18, color: theme.fg })),
             Pressable(h, {
               onPress: Message.Toggled(),
               props: { pressedStyle: { opacity: 0.9 } },
@@ -138,7 +138,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                 justifyContent: 'center',
               })
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: model.playing ? Pause : Play,
                   size: 20,
                   color: theme.onAccent,
@@ -158,7 +158,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                 alignItems: 'center',
                 justifyContent: 'center',
               })
-              .children(Icon(h, { icon: SkipForward, size: 18, color: theme.fg })),
+              .children(icon(h, { icon: SkipForward, size: 18, color: theme.fg })),
           ),
       ),
       h.view
@@ -199,14 +199,14 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
                     justifyContent: 'center',
                   })
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: model.muted ? VolumeX : Volume2,
                       size: 16,
                       color: theme.fg,
                     }),
                   ),
                 h.view.style({ width: 96 }).children(
-                  Slider(h, {
+                  slider(h, {
                     key: 'media-player-volume',
                     value: [shown],
                     min: 0,
@@ -270,7 +270,7 @@ const Control = Native.component({ ...blockMediaPlayerSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockMediaPlayer<M>(h: ThemedH<M>, options: BlockMediaPlayerOptions = {}) {
+export function blockMediaPlayer<M>(h: ThemedH<M>, options: BlockMediaPlayerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { GooeyDropdown } from '@repo/design-system/ui/native/gooey-dropdown';
+import { gooeyDropdown } from '@repo/design-system/ui/native/gooey-dropdown';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { WheelPicker } from '@repo/design-system/ui/native/wheel-picker';
+import { wheelPicker } from '@repo/design-system/ui/native/wheel-picker';
 import { numberOptions } from '@repo/design-system/ui/wheel-picker-options';
 import { Effect, Layer, Predicate, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -55,12 +55,12 @@ const Reported = () => {
     },
     view: (h, model) =>
       h.view.children(
-        GooeyDropdown(h, {
+        gooeyDropdown(h, {
           key: 'reported-pass',
           label: 'Pass',
           onValueChange: (value) => ({ _tag: 'Pass' as const, value }),
         }),
-        WheelPicker(h, {
+        wheelPicker(h, {
           key: 'reported-wheel',
           label: 'Time',
           columns: [

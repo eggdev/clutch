@@ -8,7 +8,7 @@ import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-export function RadioGroup<M, R = never>(
+export function radioGroup<M, R = never>(
   h: ThemedH<M>,
   options: RadioGroupOptions<
     M,

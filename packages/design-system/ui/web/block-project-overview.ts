@@ -8,7 +8,7 @@ import type { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-export function BlockProjectOverview<M>(h: Html.H<M>, options: BlockProjectOverviewOptions = {}) {
+export function blockProjectOverview<M>(h: Html.H<M>, options: BlockProjectOverviewOptions = {}) {
   const counts = options.counts ?? defaultProjectCounts;
   const rootClass = [css(web.root), options.className].filter(Boolean).join(' ');
   const dl = options.key === undefined ? h.dl : h.dl.key(options.key);

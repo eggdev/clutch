@@ -17,8 +17,8 @@ import {
   blockMarketTerminalView,
 } from '@repo/design-system/ui/block-market-terminal-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   nativePillPicker,
   renderNativeOrderTicket,
@@ -28,9 +28,9 @@ import {
   MARKET_CHART_HEIGHT,
   marketCandlesSvg,
 } from '@repo/design-system/ui/native/internal/block-market-terminal-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ZoomIn, ZoomOut } from 'lucide';
@@ -125,7 +125,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
 
     if (p.status !== 'ready' || isEmpty) {
       return h.view.style(chrome.card.view).children(
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -158,7 +158,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
               .children(
                 h.text
                   .style({ ...bodyText, fontSize: 28, lineHeight: 34, fontWeight: '600' })
-                  .children(RollingNumber(h, { key: 'mt-price', text: f.money(price) })),
+                  .children(rollingNumber(h, { key: 'mt-price', text: f.money(price) })),
                 h.text
                   .style({ ...bodyText, color: toneHex, fontVariant: ['tabular-nums'] })
                   .children(fill(words.today, { change: f.change(change), pct: f.pct(pct) })),
@@ -204,7 +204,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
                 backgroundColor: p.live ? greenHex : theme.fgMuted,
               }),
               h.text.style(bodyText).children(words.live),
-              Switch(h, {
+              switchControl(h, {
                 key: 'market-live',
                 checked: p.live,
                 onCheckedChange: (on) => Message.Lived({ on }),
@@ -237,7 +237,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', words.zoomIn)
               .style({ padding: 6, opacity: win <= MARKET_MIN_WINDOW ? 0.4 : 1 })
-              .children(Icon(h, { icon: ZoomIn, size: 16, color: theme.fgMuted })),
+              .children(icon(h, { icon: ZoomIn, size: 16, color: theme.fgMuted })),
             Pressable(h, {
               onPress: win >= days ? undefined : Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }),
               props: { pressedStyle: { opacity: 0.7 } },
@@ -246,7 +246,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', words.zoomOut)
               .style({ padding: 6, opacity: win >= days ? 0.4 : 1 })
-              .children(Icon(h, { icon: ZoomOut, size: 16, color: theme.fgMuted })),
+              .children(icon(h, { icon: ZoomOut, size: 16, color: theme.fgMuted })),
           ),
         h.text.style({ ...smallMuted, fontVariant: ['tabular-nums'] }).children(
           fill(words.readout, {
@@ -315,7 +315,7 @@ const Control = Native.component({ ...blockMarketTerminalSpec, reads: nativeThem
   },
 });
 
-export function BlockMarketTerminal<M>(h: ThemedH<M>, options: BlockMarketTerminalOptions<M>) {
+export function blockMarketTerminal<M>(h: ThemedH<M>, options: BlockMarketTerminalOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMarketTerminalProps(options),

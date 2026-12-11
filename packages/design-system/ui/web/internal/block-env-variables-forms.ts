@@ -9,15 +9,15 @@ import {
 import type { EnvVariable } from '@repo/design-system/ui/block-env-variables-data';
 import { BlockEnvVariablesMessage as Message } from '@repo/design-system/ui/block-env-variables-state';
 import type { BlockEnvVariablesModel } from '@repo/design-system/ui/block-env-variables-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import { PillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
+import { button } from '@repo/design-system/ui/web/button';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import { pillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockEnvVariablesWeb as web } from '@repo/design-system/ui/web/internal/block-env-variables.stylex';
-import { TextArea } from '@repo/design-system/ui/web/text-area';
+import { textArea } from '@repo/design-system/ui/web/text-area';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, CircleCheck, TriangleAlert, Upload } from 'lucide';
@@ -40,7 +40,7 @@ export function renderEnvAddForm(h: Html.H<typeof Message.Type>, model: BlockEnv
       h.div.class(css(web.twoCol)).children(
         h.div.class(css(web.fieldCol)).children(
           h.label.attr('for', 'env-vars-add-key').class(css(web.fieldLabel)).children('Key'),
-          Input(h, { className: css(web.monoInput) })
+          input(h, { className: css(web.monoInput) })
             .attrs({
               id: 'env-vars-add-key',
               placeholder: 'CLINIC_TIMEZONE',
@@ -55,7 +55,7 @@ export function renderEnvAddForm(h: Html.H<typeof Message.Type>, model: BlockEnv
         ),
         h.div.class(css(web.fieldCol)).children(
           h.label.attr('for', 'env-vars-add-value').class(css(web.fieldLabel)).children('Value'),
-          Input(h, { className: css(web.monoInput) })
+          input(h, { className: css(web.monoInput) })
             .attrs({
               id: 'env-vars-add-value',
               placeholder: 'Europe/Dublin',
@@ -73,7 +73,7 @@ export function renderEnvAddForm(h: Html.H<typeof Message.Type>, model: BlockEnv
           .attr('for', 'env-vars-add-sensitive')
           .class(css(web.sensitiveLabel))
           .children(
-            Checkbox(h, {
+            checkbox(h, {
               key: 'env-vars-add-sensitive',
               id: 'env-vars-add-sensitive',
               checked: model.addSensitive,
@@ -89,7 +89,7 @@ export function renderEnvAddForm(h: Html.H<typeof Message.Type>, model: BlockEnv
             .attr('for', id)
             .class(css(web.envCheckLabel))
             .children(
-              Checkbox(h, {
+              checkbox(h, {
                 key: id,
                 id,
                 checked: on,
@@ -108,8 +108,8 @@ export function renderEnvAddForm(h: Html.H<typeof Message.Type>, model: BlockEnv
       h.div
         .class(css(web.formFooter))
         .children(
-          Button(h, { variant: 'ghost', onPress: Message.ClosedAdd() }).children('Cancel'),
-          Button(h, { onPress: Message.SubmittedAdd() }).children('Add variable'),
+          button(h, { variant: 'ghost', onPress: Message.ClosedAdd() }).children('Cancel'),
+          button(h, { onPress: Message.SubmittedAdd() }).children('Add variable'),
         ),
     );
 }
@@ -129,7 +129,7 @@ export function renderEnvImportForm(h: Html.H<typeof Message.Type>, model: Block
     .children(
       h.div.class(css(web.twoCol)).children(
         h.div.class(css(web.fieldCol)).children(
-          TextArea(h, {
+          textArea(h, {
             label: 'Paste a .env file, or choose or drop one',
             id: 'env-vars-import-text',
             placeholder: 'KEY=value',
@@ -140,7 +140,7 @@ export function renderEnvImportForm(h: Html.H<typeof Message.Type>, model: Block
           }),
           h.div.class(css(web.importTools)).children(
             h.label.class(css(web.fileLabel)).children(
-              Icon(h, { icon: Upload, size: 14 }),
+              icon(h, { icon: Upload, size: 14 }),
               'Choose a file',
               h.input
                 .attrs({
@@ -183,8 +183,8 @@ export function renderEnvImportForm(h: Html.H<typeof Message.Type>, model: Block
                   .class(css(web.parsedItem))
                   .children(
                     e.problem === null
-                      ? Icon(h, { icon: exists ? Check : CircleCheck, size: 14 })
-                      : Icon(h, { icon: TriangleAlert, size: 14 }),
+                      ? icon(h, { icon: exists ? Check : CircleCheck, size: 14 })
+                      : icon(h, { icon: TriangleAlert, size: 14 }),
                     h.span
                       .class(css(web.parsedText))
                       .children(
@@ -201,7 +201,7 @@ export function renderEnvImportForm(h: Html.H<typeof Message.Type>, model: Block
       h.div.class(css(web.importFooter)).children(
         h.div.class(css(web.importTarget)).children(
           h.span.class(css(web.subtitle)).children('Import into'),
-          PillTabs(h, {
+          pillTabs(h, {
             key: 'env-vars-import-env',
             label: 'Import into',
             value: model.importEnv,
@@ -210,8 +210,8 @@ export function renderEnvImportForm(h: Html.H<typeof Message.Type>, model: Block
           }),
         ),
         h.div.class(css(web.formFooter)).children(
-          Button(h, { variant: 'ghost', onPress: Message.ClosedImport() }).children('Cancel'),
-          Button(h, { disabled: ready.length === 0, onPress: Message.Imported() })
+          button(h, { variant: 'ghost', onPress: Message.ClosedImport() }).children('Cancel'),
+          button(h, { disabled: ready.length === 0, onPress: Message.Imported() })
             .attr(
               'aria-label',
               `Import ${ready.length} ${ready.length === 1 ? 'key' : 'keys'} into ${envLabel}`,
@@ -297,7 +297,7 @@ export function renderEnvCompare(
                 diff
                   ? h.span
                       .class(css(web.diffBadge))
-                      .children(Icon(h, { icon: TriangleAlert, size: 12 }), 'Differs')
+                      .children(icon(h, { icon: TriangleAlert, size: 12 }), 'Differs')
                   : '',
               ),
             ENVS.map((e) => {

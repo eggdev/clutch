@@ -1,4 +1,4 @@
-import { P } from '@repo/design-system/ui/web/typography';
+import { p } from '@repo/design-system/ui/web/typography';
 import type { Html } from 'effect/ui/html';
 
-export const Text = <M>(h: Html.H<M>) => P(h).style({ marginTop: '0' });
+export const text = <M>(h: Html.H<M>) => p(h).style({ marginTop: '0' });

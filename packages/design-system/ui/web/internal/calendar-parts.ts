@@ -11,7 +11,7 @@ import type {
 } from '@repo/design-system/ui/calendar-options';
 import type { CalendarMessage } from '@repo/design-system/ui/calendar-state';
 import { calendar as styles } from '@repo/design-system/ui/styles/calendar';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { focusDayButton } from '@repo/design-system/ui/web/internal/calendar-behavior';
 import * as stylex from '@stylexjs/stylex';
 import type { Component, Mount, View } from 'effect/ui';
@@ -217,7 +217,7 @@ const dayButtonClass = (modifiers: DayModifiers, replaced: ReadonlySet<string>) 
 /** shadcn's own `Chevron` and `DayButton`, which a `components` option replaces. */
 export const shadcnComponents: CalendarComponents = {
   Chevron: (h, { orientation }) =>
-    Icon(h, {
+    icon(h, {
       icon: orientation === 'left' ? ChevronLeft : ChevronRight,
       size: 16,
       className: stylex.props(styles.chevron).className,

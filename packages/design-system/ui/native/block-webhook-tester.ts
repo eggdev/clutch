@@ -12,20 +12,20 @@ import {
   blockWebhookTesterState,
   blockWebhookTesterView,
 } from '@repo/design-system/ui/block-webhook-tester-state';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import {
   renderTesterDeliveries,
   renderTesterResult,
 } from '@repo/design-system/ui/native/internal/block-webhook-tester-sections';
-import { Select } from '@repo/design-system/ui/native/select';
+import { select } from '@repo/design-system/ui/native/select';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import {
-  blockWebhookTester,
+  blockWebhookTester as blockWebhookTesterStyles,
   blockWebhookTesterNative,
 } from '@repo/design-system/ui/native/styles/block-webhook-tester';
-import { TextArea } from '@repo/design-system/ui/native/text-area';
+import { textArea } from '@repo/design-system/ui/native/text-area';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, Eye, EyeOff, LoaderCircle, PenLine, Send, TriangleAlert } from 'lucide';
@@ -34,7 +34,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
   ...blockWebhookTesterState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockWebhookTester(theme);
+    const own = blockWebhookTesterStyles(theme);
     const over = blockWebhookTesterNative(theme);
     const chrome = blockChrome(theme);
     const s = {
@@ -140,7 +140,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
                           ...(!step.done && isActive && s.stepBadgeActive.view),
                         })
                         .children(
-                          Icon(h, {
+                          icon(h, {
                             icon: isActive ? LoaderCircle : step.icon,
                             size: 12,
                             color: badgeColorFor(step.done, isActive),
@@ -162,7 +162,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
               h.view
                 .style(s.methodPill.view)
                 .children(h.text.style(s.methodPill.text).children('POST')),
-              Input(h)
+              input(h)
                 .prop('accessibilityLabel', 'Endpoint')
                 .prop('keyboardType', 'url')
                 .value(model.endpoint)
@@ -173,7 +173,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
           ),
           h.view.style({ ...s.field.view, ...s.eventField.view }).children(
             h.text.style(s.fieldLabel.text).children('Event'),
-            Select(h, {
+            select(h, {
               key: 'webhook-tester-event',
               id: 'webhook-tester-event',
               value: model.event,
@@ -205,9 +205,9 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
                 .prop('accessibilityState', { selected: model.secretShown })
                 .style({ ...chrome.button.view, ...s.iconBtn.view })
                 .children(
-                  Icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14, color: theme.fg }),
+                  icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14, color: theme.fg }),
                 ),
-              CopyButton(h, {
+              copyButton(h, {
                 key: 'webhook-tester-copy-secret',
                 value: TESTER_SECRET,
                 label: 'Copy signing secret',
@@ -216,7 +216,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
           ),
         ),
         h.view.style(s.editorSection.view).children(
-          TextArea(h, {
+          textArea(h, {
             label: 'Test payload, JSON',
             hideLabel: true,
             rows: 10,
@@ -225,7 +225,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
           }),
           h.view.style(s.statusBar.view).children(
             h.view.style(s.statusRow.view).children(
-              Icon(h, {
+              icon(h, {
                 icon: checked.ok && endpointValid ? CircleCheck : TriangleAlert,
                 size: 14,
                 color: checked.ok && endpointValid ? theme.trendUp : theme.errorFg,
@@ -264,7 +264,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
             .prop('accessibilityState', { disabled: !canSend, busy })
             .style(sendBtnLook.view)
             .children(
-              Icon(h, { icon: busy ? LoaderCircle : Send, size: 14, color: theme.onAccent }),
+              icon(h, { icon: busy ? LoaderCircle : Send, size: 14, color: theme.onAccent }),
               h.text.style(sendBtnLook.text).children(sendLabel),
             ),
         ),
@@ -278,7 +278,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
  * Webhook tester: edit a JSON test payload, sign it with HMAC-SHA-256, send it
  * to a simulated endpoint, inspect response body/headers/request and retry failures.
  */
-export function BlockWebhookTester<M>(h: ThemedH<M>, options: BlockWebhookTesterOptions = {}) {
+export function blockWebhookTester<M>(h: ThemedH<M>, options: BlockWebhookTesterOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

@@ -17,13 +17,13 @@ import {
 import type { ChipValidation } from '@repo/design-system/ui/block-team-members-state';
 import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockTeamMembersWeb as web } from '@repo/design-system/ui/web/internal/block-team-members.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, Search, Trash2, UserPlus, X } from 'lucide';
@@ -46,14 +46,14 @@ const Control = Html.component(blockTeamMembersSpec).make({
       label: string,
       onChange: (role: string) => typeof Message.Type,
     ) =>
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key,
         align: 'end',
         trigger: h.button
           .attr('type', 'button')
           .attr('aria-label', label)
           .class(css(web.roleTrigger, blockChromeWeb.interactive, blockChromeWeb.hoverFill))
-          .children(value, Icon(h, { icon: ChevronDown, size: 14 })),
+          .children(value, icon(h, { icon: ChevronDown, size: 14 })),
         nodes: [
           menuRadioGroup(
             { value, onValueChange: onChange },
@@ -79,7 +79,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
               .children(
                 h.span
                   .class(css(web.seatNum))
-                  .children(RollingNumber(h, { key: 'used', text: String(used) })),
+                  .children(rollingNumber(h, { key: 'used', text: String(used) })),
                 ` of ${SEATS} used`,
               ),
           ),
@@ -144,7 +144,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
             .attr('aria-label', `Remove ${c.text}`)
             .class(css(web.chipRemove, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
             .on('click', Message.RemovedChip({ index: i }))
-            .children(Icon(h, { icon: X, size: 12 })),
+            .children(icon(h, { icon: X, size: 12 })),
         );
 
     let inviteHint = h.p
@@ -173,7 +173,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
         h.h3.attr('id', 'team-invite-title').class(css(web.sectionTitle)).children('Invite people'),
         h.div.class(css(web.inviteRow)).children(
           h.div.class(css(web.flex1)).children(
-            Input(h, {})
+            input(h, {})
               .attr('type', 'email')
               .attr('aria-label', 'Email addresses')
               .attr('placeholder', 'name@harbourstreet.clinic')
@@ -193,11 +193,11 @@ const Control = Html.component(blockTeamMembersSpec).make({
             `Role for new invites: ${model.inviteRole}. Change role`,
             (role) => Message.SetInviteRole({ role }),
           ),
-          Button(h, {
+          button(h, {
             className: css(blockChrome.semibold),
             disabled: !canSend,
             onPress: Message.SentInvites(),
-          }).children(Icon(h, { icon: UserPlus, size: 16 }), 'Send invites'),
+          }).children(icon(h, { icon: UserPlus, size: 16 }), 'Send invites'),
         ),
         chipInfo.length === 0
           ? ''
@@ -242,7 +242,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
                   .class(css(web.hintText))
                   .attr('role', 'status')
                   .children('Removing in a moment'),
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   className: css(blockChrome.semibold),
@@ -277,7 +277,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
                     ),
                   )
                   .on('click', Message.Removed({ id: m.id }))
-                  .children(Icon(h, { icon: Trash2, size: 16 })),
+                  .children(icon(h, { icon: Trash2, size: 16 })),
               ),
         );
     };
@@ -292,8 +292,8 @@ const Control = Html.component(blockTeamMembersSpec).make({
             .class(css(web.sectionTitle))
             .children('Team ', h.span.class(css(web.mutedWeight)).children(String(memberCount))),
           h.div.class(css(web.searchWrap)).children(
-            Icon(h, { icon: Search, size: 16 }),
-            Input(h, { className: css(web.searchInput) })
+            icon(h, { icon: Search, size: 16 }),
+            input(h, { className: css(web.searchInput) })
               .attr('type', 'search')
               .attr('aria-label', 'Search members')
               .attr('placeholder', 'Search by name or email')
@@ -333,7 +333,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
               h.p.class(css(web.rowName, blockChromeWeb.truncate)).children(inv.email),
               h.p.class(css(web.rowSub)).children(`${inv.role}, sent ${inv.when}`),
             ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             className: css(blockChrome.semibold),
             onPress: Message.Resent({ id: inv.id }),
@@ -345,7 +345,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
             .attr('aria-label', `Revoke the invite to ${inv.email}`)
             .class(css(web.iconBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
             .on('click', Message.Revoked({ id: inv.id }))
-            .children(Icon(h, { icon: X, size: 16 })),
+            .children(icon(h, { icon: X, size: 16 })),
         );
 
     const pending =
@@ -373,7 +373,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
 });
 
 /** Workspace team member management: invite chips, seat meter, role menu, search and undoable removal. */
-export function BlockTeamMembers<M>(h: Html.H<M>, options: BlockTeamMembersOptions = {}) {
+export function blockTeamMembers<M>(h: Html.H<M>, options: BlockTeamMembersOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

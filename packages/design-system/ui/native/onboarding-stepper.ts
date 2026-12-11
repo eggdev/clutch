@@ -13,7 +13,7 @@ import {
   onboardingScene,
   OnboardingFlowMessage,
 } from '@repo/design-system/ui/ix-onboarding-state';
-import { Card, CardContent, CardFooter, CardHeader } from '@repo/design-system/ui/native/card';
+import { card, cardContent, cardFooter, cardHeader } from '@repo/design-system/ui/native/card';
 import { renderOnboardingMarkers } from '@repo/design-system/ui/native/internal/onboarding-markers';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -92,7 +92,7 @@ const Control = Native.component(onboardingSpec).make({
     skip: p.part('view', (view) => Pressable({ view }, { onPress: OnboardingFlowMessage.Skip() })),
   }),
 });
-export function OnboardingStepper<M, R = never>(
+export function onboardingStepper<M, R = never>(
   h: ThemedH<M>,
   options: OnboardingStepperOptions<M, Native.NoTextInput<M, R>>,
 ) {
@@ -141,7 +141,7 @@ export function OnboardingStepper<M, R = never>(
         index === steps.length - 1
           ? (options.finishLabel ?? 'Finish')
           : (options.nextLabel ?? 'Next step');
-      return Card(host)
+      return card(host)
         .style({ width: '100%', overflow: 'hidden', borderRadius: 16 })
         .children(
           complete
@@ -162,7 +162,7 @@ export function OnboardingStepper<M, R = never>(
             : host.view.children(
                 parts
                   .navigate(
-                    CardHeader(host)
+                    cardHeader(host)
                       .prop('accessibilityRole', 'adjustable')
                       .prop('accessible', true)
                       .prop('accessibilityLabel', options.progressLabel ?? 'Onboarding progress')
@@ -180,7 +180,7 @@ export function OnboardingStepper<M, R = never>(
                       decorate: parts.marker,
                     }),
                   ),
-                CardContent(host)
+                cardContent(host)
                   .style({ padding: 20 })
                   .children(
                     parts
@@ -207,7 +207,7 @@ export function OnboardingStepper<M, R = never>(
                           host.view.style({ marginTop: 20 }).children(shownStep.content),
                       ),
                   ),
-                CardFooter(host)
+                cardFooter(host)
                   .style({
                     flexDirection: 'row',
                     gap: 12,

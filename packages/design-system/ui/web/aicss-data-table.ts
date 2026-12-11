@@ -13,7 +13,7 @@ const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className ?? '';
 
 /** The model price grid: a header row, then a row per model, with figures aligned to the end. */
-export const AiCssDataTable = <M>(h: Html.H<M>, options: AiCssDataTableOptions = {}) => {
+export const aiCssDataTable = <M>(h: Html.H<M>, options: AiCssDataTableOptions = {}) => {
   const rows = options.rows ?? aicssDataTableRows;
   return h.div
     .attr('role', 'table')

@@ -12,12 +12,12 @@ import { BlockKnowledgeBaseMessage as Message } from '@repo/design-system/ui/blo
 import type { BlockKnowledgeBaseModel } from '@repo/design-system/ui/block-knowledge-base-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 import {
@@ -39,46 +39,46 @@ type KbH = ThemedH<typeof Message.Type>;
 function nativeSourceRight(h: KbH, theme: NativePalette, s: KbSource) {
   return Match.value(s.state).pipe(
     Match.when('ready', () =>
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         size: 'icon-sm',
         onPress: Message.Remove({ id: s.id }),
       })
         .key(`remove-${s.id}`)
         .prop('accessibilityLabel', `Remove ${s.name} from the knowledge base`)
-        .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
+        .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),
     ),
     Match.when('failed', () =>
-      Button(h, {
+      button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: Message.Retry({ id: s.id }),
       })
         .key(`retry-${s.id}`)
         .prop('accessibilityLabel', `Retry indexing ${s.name}`)
-        .children(Icon(h, { icon: RotateCw, size: 14, color: theme.fg }), 'Retry'),
+        .children(icon(h, { icon: RotateCw, size: 14, color: theme.fg }), 'Retry'),
     ),
     Match.when('paused', () =>
-      Button(h, {
+      button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: Message.Resume({ id: s.id }),
       })
         .key(`resume-${s.id}`)
         .prop('accessibilityLabel', `Resume indexing ${s.name}`)
-        .children(Icon(h, { icon: Play, size: 14, color: theme.fg }), `${s.progress}%`),
+        .children(icon(h, { icon: Play, size: 14, color: theme.fg }), `${s.progress}%`),
     ),
     Match.orElse(() =>
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'icon-sm',
           onPress: Message.Pause({ id: s.id }),
         })
           .key(`pause-${s.id}`)
           .prop('accessibilityLabel', `Pause indexing ${s.name}`)
-          .children(Icon(h, { icon: Pause, size: 14, color: theme.fgMuted })),
-        RollingNumber(h, {
+          .children(icon(h, { icon: Pause, size: 14, color: theme.fgMuted })),
+        rollingNumber(h, {
           key: `pct-${s.id}`,
           text: `${s.progress}%`,
         }).style({ fontSize: 13, color: theme.fgMuted }),
@@ -111,7 +111,7 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
           color: theme.fg,
         })
         .children('Web address'),
-      Input(h, {})
+      input(h, {})
         .prop('accessibilityLabel', 'Web address')
         .prop('placeholder', 'help.fernhill.app/rooms')
         .value(model.url)
@@ -123,10 +123,10 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
       h.view
         .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
         .children(
-          Button(h, { variant: 'ghost', size: 'sm', onPress: Message.AddWebClose() }).children(
+          button(h, { variant: 'ghost', size: 'sm', onPress: Message.AddWebClose() }).children(
             'Cancel',
           ),
-          Button(h, { size: 'sm', onPress: Message.AddWeb() }).children('Add page'),
+          button(h, { size: 'sm', onPress: Message.AddWeb() }).children('Add page'),
         ),
     );
 
@@ -152,7 +152,7 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
               .children(`Removed ${model.removed.source.name}.`),
-            Button(h, { variant: 'ghost', size: 'sm', onPress: Message.Undo() })
+            button(h, { variant: 'ghost', size: 'sm', onPress: Message.Undo() })
               .prop('accessibilityLabel', 'Undo')
               .children('Undo'),
           );
@@ -181,7 +181,7 @@ export function nativeKbSourcesTab(h: KbH, theme: NativePalette, model: BlockKno
             gap: sp * 3,
           })
           .children(
-            Icon(h, {
+            icon(h, {
               icon: sourceIcon,
               size: 16,
               color: s.state === 'ready' ? theme.successFg : theme.fgMuted,
@@ -275,7 +275,7 @@ export function nativeKbTestTab(
                 `${open ? 'Hide' : 'Show'} the passage from ${x.source.name}`,
               )
               .children(
-                Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
+                icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
               ),
           ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 }).children(
@@ -294,7 +294,7 @@ export function nativeKbTestTab(
                 backgroundColor: nativeColor(KB_TONE_COLORS[x.source.tone]),
               }),
             ),
-          RollingNumber(h, {
+          rollingNumber(h, {
             key: `score-${i}`,
             text: score.toFixed(2),
           }).style({ fontSize: 12, color: theme.fgMuted }),
@@ -314,7 +314,7 @@ export function nativeKbTestTab(
           .children('Ask what a patient or a colleague might ask. Try one of these:'),
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
           ...KB_SUGGESTIONS.map((q) =>
-            Button(h, { variant: 'outline', size: 'sm', onPress: Message.Ask({ value: q }) })
+            button(h, { variant: 'outline', size: 'sm', onPress: Message.Ask({ value: q }) })
               .key(`suggest-${q}`)
               .children(q),
           ),
@@ -347,7 +347,7 @@ export function nativeKbTestTab(
                 ? 'No passages match. Try other words, or wait for a source to finish indexing.'
                 : `${ordered.length} ${ordered.length === 1 ? 'passage' : 'passages'} found. Top match: ${ordered[0]?.source.name ?? ''}.`,
             ),
-          Switch(h, {
+          switchControl(h, {
             key: 'kb-rerank',
             label: 'Rerank results',
             checked: model.rerank,
@@ -363,20 +363,20 @@ export function nativeKbTestTab(
     .style({ paddingHorizontal: sp * 5, paddingBottom: sp * 5, gap: sp * 4 })
     .children(
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-        Input(h, {})
+        input(h, {})
           .prop('accessibilityLabel', 'Question to test')
           .prop('placeholder', 'Ask a question about the clinic')
           .value(model.query)
           .style({ flex: 1 })
           .on('input', ({ value }) => Message.Query({ value })),
         searching
-          ? Button(h, { variant: 'outline', size: 'sm', onPress: Message.Cancel() }).children(
+          ? button(h, { variant: 'outline', size: 'sm', onPress: Message.Cancel() }).children(
               'Cancel',
             )
-          : Button(h, {
+          : button(h, {
               size: 'sm',
               onPress: Message.Ask({ value: model.query }),
-            }).children(Icon(h, { icon: Search, size: 14, color: theme.onAccent }), 'Search'),
+            }).children(icon(h, { icon: Search, size: 14, color: theme.onAccent }), 'Search'),
       ),
       renderResults(),
     );

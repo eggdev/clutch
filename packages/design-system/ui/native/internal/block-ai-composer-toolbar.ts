@@ -17,11 +17,11 @@ import {
   menuRadioItem,
   menuSeparator,
 } from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { SendButton } from '@repo/design-system/ui/native/internal/block-reply-parts';
+import { sendButton } from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { blockAiComposer } from '@repo/design-system/ui/native/styles/block-ai-composer';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { IconOptions } from '@repo/design-system/ui/options';
@@ -50,7 +50,7 @@ const toggle = (
     .prop('accessibilityState', { selected: o.pressed })
     .style({ ...s.toggle.view, ...(o.pressed ? s.toggleOn.view : {}) })
     .children(
-      Icon(h, { icon: o.icon, size: 14, color: o.pressed ? nativeColor(o.tone) : theme.fgMuted }),
+      icon(h, { icon: o.icon, size: 14, color: o.pressed ? nativeColor(o.tone) : theme.fgMuted }),
       h.text.style({ ...s.toggle.text, ...(o.pressed ? s.toggleOn.text : {}) }).children(o.label),
     );
 };
@@ -103,14 +103,14 @@ export const chips = (h: H, model: ComposerModel) => {
               .children(
                 h.text.prop('numberOfLines', 1).style(s.chipName.text).children(f.name),
                 h.text.style(s.chipSize.text).children(formatBytes(f.size)),
-                IconButton(h, {
+                iconButton(h, {
                   variant: 'ghost',
                   px: 6,
                   label: `Remove ${f.name}`,
                   onPress: Message.Removed({ name: f.name }),
                 })
                   .key(`remove-${f.name}`)
-                  .children(Icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
+                  .children(icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
               ),
           ),
         );
@@ -145,7 +145,7 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
       }),
     ),
     h.view.style(s.right.view).children(
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'model',
         trigger: { label: `${current.name} ${effort.label}, model and effort`, variant: 'ghost' },
         nodes: [
@@ -173,7 +173,7 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         .prop('accessibilityState', { selected: model.listening })
         .style({ ...s.iconTarget.view, ...(model.listening ? s.iconTargetOn.view : {}) })
         .children(
-          Icon(h, {
+          icon(h, {
             icon: Mic,
             size: 16,
             color: model.listening ? nativeColor(SUCCESS) : theme.fgMuted,
@@ -183,7 +183,7 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
               .prop('accessibilityElementsHidden', true)
               .style({ ...s.listening.view, backgroundColor: nativeColor(SUCCESS) }),
         ),
-      SendButton(h, {
+      sendButton(h, {
         key: 'send',
         label: 'Send',
         busy,

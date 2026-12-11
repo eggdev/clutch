@@ -5,7 +5,7 @@ import {
   arenaSample as sample,
 } from '@repo/application/ui/gallery-block-model-arena';
 import { retryInitial, retrySample, retryState } from '@repo/application/ui/gallery-block-retry';
-import { BlockModelArena } from '@repo/design-system/ui/web/block-model-arena';
+import { blockModelArena } from '@repo/design-system/ui/web/block-model-arena';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -13,7 +13,7 @@ import { blockStates } from '@/src/gallery-block-states';
 const Live = Html.component(sample.spec).make({
   ...sample.state,
   view: (h, model) =>
-    BlockModelArena(h, {
+    blockModelArena(h, {
       key: 'model-arena',
       ...data,
       standings: model.data.standings,
@@ -33,7 +33,7 @@ const failing = retrySample('GalleryBlockModelArenaRetry');
 const Failing = Html.component(failing.spec).make({
   ...failing.state,
   view: (h, model) =>
-    BlockModelArena(h, {
+    blockModelArena(h, {
       ...data,
       ...retryState(
         failing,
@@ -49,9 +49,9 @@ export function galleryBlockModelArena<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'model-arena-live', props: arenaInitial }),
-        BlockModelArena(h, { key: 'model-arena-loading', ...data, status: 'loading' }),
+        blockModelArena(h, { key: 'model-arena-loading', ...data, status: 'loading' }),
         Failing(h, { key: 'model-arena-error', props: retryInitial }),
-        BlockModelArena(h, { key: 'model-arena-empty', ...data, standings: [] }),
+        blockModelArena(h, { key: 'model-arena-empty', ...data, standings: [] }),
       ),
   };
 }

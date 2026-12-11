@@ -18,12 +18,12 @@ import {
 } from '@repo/design-system/ui/block-team-members-state';
 import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -50,7 +50,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
       value: string,
       onChange: (role: string) => typeof Message.Type,
     ) =>
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key,
         trigger: { label: value, variant: 'outline' },
         nodes: [
@@ -98,7 +98,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
                     fontWeight: '600',
                     color: theme.fg,
                   })
-                  .children(RollingNumber(h, { key: 'used', text: String(used) })),
+                  .children(rollingNumber(h, { key: 'used', text: String(used) })),
                 h.text
                   .style({
                     fontFamily: nativeMetrics.fontFamily,
@@ -164,7 +164,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
           .children('Invite people'),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
           h.view.style({ flex: 1 }).children(
-            Input(h, {})
+            input(h, {})
               .prop('accessibilityLabel', 'Email addresses')
               .prop('placeholder', 'name@harbourstreet.clinic')
               .value(model.text)
@@ -172,7 +172,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
               .on('blur', Message.BlurredInvite()),
           ),
           roleMenu('invite-role', model.inviteRole, (role) => Message.SetInviteRole({ role })),
-          Button(h, {
+          button(h, {
             label: 'Send invites',
             disabled: !canSend,
             onPress: Message.SentInvites(),
@@ -205,7 +205,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
                     .prop('accessible', true)
                     .prop('accessibilityRole', 'button')
                     .prop('accessibilityLabel', `Remove ${c.text}`)
-                    .children(Icon(h, { icon: X, size: 12, color: theme.fgMuted })),
+                    .children(icon(h, { icon: X, size: 12, color: theme.fgMuted })),
                 ),
             ),
           ),
@@ -241,9 +241,9 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
             h.view
               .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2, flex: 1 })
               .children(
-                Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+                icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
                 h.view.style({ flex: 1 }).children(
-                  Input(h, {})
+                  input(h, {})
                     .prop('accessibilityLabel', 'Search members')
                     .prop('placeholder', 'Search by name or email')
                     .value(model.search)
@@ -306,7 +306,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
                           .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
                           .children(
                             h.text.style(mutedText).children('Removing in a moment'),
-                            Button(h, {
+                            button(h, {
                               variant: 'outline',
                               size: 'sm',
                               label: 'Undo',
@@ -329,7 +329,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
                               .prop('accessibilityRole', 'button')
                               .prop('accessibilityLabel', `Remove ${t.name}`)
                               .style({ padding: sp * 1.5, opacity: owner ? 0.4 : 1 })
-                              .children(Icon(h, { icon: Trash2, size: 16, color: theme.fgMuted })),
+                              .children(icon(h, { icon: Trash2, size: 16, color: theme.fgMuted })),
                           ),
                   );
               }),
@@ -363,7 +363,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
                         .children(inv.email),
                       h.text.style(subText).children(`${inv.role}, sent ${inv.when}`),
                     ),
-                    Button(h, {
+                    button(h, {
                       variant: 'ghost',
                       label: 'Resend',
                       onPress: Message.Resent({ id: inv.id }),
@@ -373,7 +373,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', `Revoke the invite to ${inv.email}`)
                       .style({ padding: sp * 1.5 })
-                      .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+                      .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
                   ),
               ),
             );
@@ -386,7 +386,7 @@ const Control = Native.component({ ...blockTeamMembersSpec, reads: nativeThemeRe
 });
 
 /** Workspace team member management: invite chips, seat meter, role menu, search and undoable removal. */
-export function BlockTeamMembers<M>(h: ThemedH<M>, options: BlockTeamMembersOptions = {}) {
+export function blockTeamMembers<M>(h: ThemedH<M>, options: BlockTeamMembersOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

@@ -13,8 +13,8 @@ import {
   modes,
   splitRows,
 } from '@repo/design-system/ui/file-diff-state';
-import { fileDiff } from '@repo/design-system/ui/styles/file-diff';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { fileDiff as fileDiffStyles } from '@repo/design-system/ui/styles/file-diff';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { fileDiffWeb } from '@repo/design-system/ui/web/internal/file-diff.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -42,12 +42,12 @@ const Control = Html.component(fileSpec).make({
       return h.div
         .class(
           cls(
-            fileDiff.half,
-            fileDiff.row,
+            fileDiffStyles.half,
+            fileDiffStyles.row,
             fileDiffWeb.halfRow,
-            side === 'cur' && fileDiff.halfAfter,
-            del && fileDiff.del,
-            add && fileDiff.add,
+            side === 'cur' && fileDiffStyles.halfAfter,
+            del && fileDiffStyles.del,
+            add && fileDiffStyles.add,
             del && fileDiffWeb.delBar,
             add && fileDiffWeb.addBar,
           ),
@@ -57,10 +57,10 @@ const Control = Html.component(fileSpec).make({
             h.span
               .class(
                 cls(
-                  fileDiff.number,
+                  fileDiffStyles.number,
                   fileDiffWeb.plain,
-                  del && fileDiff.delText,
-                  add && fileDiff.addText,
+                  del && fileDiffStyles.delText,
+                  add && fileDiffStyles.addText,
                 ),
               )
               .children(String(row[side] ?? '')),
@@ -68,66 +68,78 @@ const Control = Html.component(fileSpec).make({
             h.span
               .class(
                 cls(
-                  fileDiff.sign,
+                  fileDiffStyles.sign,
                   fileDiffWeb.plain,
-                  del && fileDiff.delText,
-                  add && fileDiff.addText,
+                  del && fileDiffStyles.delText,
+                  add && fileDiffStyles.addText,
                 ),
               )
               .children(diffSign(row.type)),
           row &&
             h.code
-              .class(cls(fileDiff.code, fileDiffWeb.code, (add || del) && fileDiff.changedCode))
+              .class(
+                cls(
+                  fileDiffStyles.code,
+                  fileDiffWeb.code,
+                  (add || del) && fileDiffStyles.changedCode,
+                ),
+              )
               .children(row.text),
         );
     };
 
-    return h.div.class(cls(fileDiff.root), options.className).children(
-      h.div.class(cls(fileDiff.header)).children(
-        h.span.class(cls(fileDiff.fileWrap)).children(
-          Icon(h, {
+    return h.div.class(cls(fileDiffStyles.root), options.className).children(
+      h.div.class(cls(fileDiffStyles.header)).children(
+        h.span.class(cls(fileDiffStyles.fileWrap)).children(
+          icon(h, {
             icon: fileDiffIcon,
             size: fileDiffIconSize,
             strokeWidth: fileDiffIconStroke,
-            className: cls(fileDiff.icon),
+            className: cls(fileDiffStyles.icon),
           }),
-          h.span.class(cls(fileDiff.file)).children(options.file),
+          h.span.class(cls(fileDiffStyles.file)).children(options.file),
         ),
-        h.div.class(cls(fileDiff.controls)).children(
+        h.div.class(cls(fileDiffStyles.controls)).children(
           modes.map((mode) =>
             h.button
               .key(mode)
               .attrs({ type: 'button', 'aria-pressed': model.mode === mode ? 'true' : 'false' })
               .class(
-                cls(fileDiff.button, fileDiffWeb.button, model.mode === mode && fileDiff.active),
+                cls(
+                  fileDiffStyles.button,
+                  fileDiffWeb.button,
+                  model.mode === mode && fileDiffStyles.active,
+                ),
               )
               .on('click', FileMessage.Select({ mode }))
               .children(h.props.labels[mode]),
           ),
         ),
         h.span
-          .class(cls(fileDiff.stats))
+          .class(cls(fileDiffStyles.stats))
           .children(
-            h.span.class(cls(fileDiff.addText)).children(`+${added}`),
-            h.span.class(cls(fileDiff.delText)).children(`-${removed}`),
+            h.span.class(cls(fileDiffStyles.addText)).children(`+${added}`),
+            h.span.class(cls(fileDiffStyles.delText)).children(`-${removed}`),
           ),
       ),
       model.mode === 'split'
         ? h.div
             .key('split')
             .attrs({ role: 'listbox', 'aria-label': h.props.labels.linesSplit })
-            .class(cls(fileDiff.body))
+            .class(cls(fileDiffStyles.body))
             .children(
               h.div
                 .key('split-header')
                 .attr('role', 'presentation')
-                .class(cls(fileDiff.splitHeader))
+                .class(cls(fileDiffStyles.splitHeader))
                 .children(
                   h.span
-                    .class(cls(fileDiff.half, fileDiff.splitLabel))
+                    .class(cls(fileDiffStyles.half, fileDiffStyles.splitLabel))
                     .children(h.props.labels.before),
                   h.span
-                    .class(cls(fileDiff.half, fileDiff.halfAfter, fileDiff.splitLabel))
+                    .class(
+                      cls(fileDiffStyles.half, fileDiffStyles.halfAfter, fileDiffStyles.splitLabel),
+                    )
                     .children(h.props.labels.after),
                 ),
               ...splitRows(rows).map(({ before, after }, index) => {
@@ -141,7 +153,11 @@ const Control = Html.component(fileSpec).make({
                     'data-selected': String(selected),
                   })
                   .class(
-                    cls(fileDiff.halves, fileDiffWeb.selectable, selected && fileDiff.selectedRow),
+                    cls(
+                      fileDiffStyles.halves,
+                      fileDiffWeb.selectable,
+                      selected && fileDiffStyles.selectedRow,
+                    ),
                   )
                   .on('click', FileMessage.SelectRow({ index }))
                   .on('keydown', activate(FileMessage.SelectRow({ index })), {
@@ -153,7 +169,7 @@ const Control = Html.component(fileSpec).make({
         : h.div
             .key('unified')
             .attrs({ role: 'listbox', 'aria-label': h.props.labels.lines })
-            .class(cls(fileDiff.body, fileDiffWeb.body))
+            .class(cls(fileDiffStyles.body, fileDiffWeb.body))
             .children(
               h.div.key('gutter').class(cls(fileDiffWeb.gutter)).attr('aria-hidden', 'true'),
               ...rows.map((row, index) => {
@@ -172,11 +188,11 @@ const Control = Html.component(fileSpec).make({
                     cls(
                       fileDiffWeb.row,
                       fileDiffWeb.selectable,
-                      add && fileDiff.add,
-                      del && fileDiff.del,
+                      add && fileDiffStyles.add,
+                      del && fileDiffStyles.del,
                       add && fileDiffWeb.addBar,
                       del && fileDiffWeb.delBar,
-                      selected && fileDiff.selectedRow,
+                      selected && fileDiffStyles.selectedRow,
                     ),
                   )
                   .on('click', FileMessage.SelectRow({ index }))
@@ -185,24 +201,40 @@ const Control = Html.component(fileSpec).make({
                   })
                   .children(
                     h.span
-                      .class(cls(fileDiff.number, fileDiffWeb.plain, del && fileDiff.delText))
+                      .class(
+                        cls(
+                          fileDiffStyles.number,
+                          fileDiffWeb.plain,
+                          del && fileDiffStyles.delText,
+                        ),
+                      )
                       .children(row.old === null ? '' : String(row.old)),
                     h.span
-                      .class(cls(fileDiff.number, fileDiffWeb.plain, add && fileDiff.addText))
+                      .class(
+                        cls(
+                          fileDiffStyles.number,
+                          fileDiffWeb.plain,
+                          add && fileDiffStyles.addText,
+                        ),
+                      )
                       .children(row.cur === null ? '' : String(row.cur)),
                     h.span
                       .class(
                         cls(
-                          fileDiff.sign,
+                          fileDiffStyles.sign,
                           fileDiffWeb.plain,
-                          add && fileDiff.addText,
-                          del && fileDiff.delText,
+                          add && fileDiffStyles.addText,
+                          del && fileDiffStyles.delText,
                         ),
                       )
                       .children(diffSign(row.type)),
                     h.code
                       .class(
-                        cls(fileDiff.code, fileDiffWeb.code, (add || del) && fileDiff.changedCode),
+                        cls(
+                          fileDiffStyles.code,
+                          fileDiffWeb.code,
+                          (add || del) && fileDiffStyles.changedCode,
+                        ),
                       )
                       .children(row.text),
                   );
@@ -212,7 +244,7 @@ const Control = Html.component(fileSpec).make({
   },
 });
 
-export function FileDiff<M>(h: Html.H<M>, options: FileDiffOptions<M>) {
+export function fileDiff<M>(h: Html.H<M>, options: FileDiffOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: fileProps(options),

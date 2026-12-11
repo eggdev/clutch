@@ -10,7 +10,7 @@ import {
   kpiSubtitleFor,
 } from '@repo/design-system/fixtures/kpi-drilldown';
 import type { KpiMetric } from '@repo/design-system/ui/block-kpi-drilldown-options';
-import { BlockKpiDrilldown } from '@repo/design-system/ui/web/block-kpi-drilldown';
+import { blockKpiDrilldown } from '@repo/design-system/ui/web/block-kpi-drilldown';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -35,7 +35,7 @@ const options = (metrics: ReadonlyArray<KpiMetric>, range: string) => ({
 const Live = Html.component(activity.spec).make({
   ...activity.state,
   view: (h, model) =>
-    BlockKpiDrilldown(h, {
+    blockKpiDrilldown(h, {
       key: 'kpi-drilldown',
       ...options(kpiMetricsFor(daysOf(model.data.view)), model.data.view),
       status: loadStatus(model.data.status),
@@ -52,13 +52,13 @@ export function galleryBlockKpiDrilldown<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: loadInitial('30') }),
-        BlockKpiDrilldown(h, {
+        blockKpiDrilldown(h, {
           key: 'loading',
           ...options([], '30'),
           status: 'loading',
         }),
         Live(h, { key: 'error', props: loadInitial('30', 'error') }),
-        BlockKpiDrilldown(h, { key: 'empty', ...options([], '30') }),
+        blockKpiDrilldown(h, { key: 'empty', ...options([], '30') }),
       ),
   };
 }

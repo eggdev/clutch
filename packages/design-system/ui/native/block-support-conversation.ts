@@ -11,10 +11,10 @@ import {
   blockSupportConversationView,
 } from '@repo/design-system/ui/block-support-conversation-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CheckCheck, ChevronRight, CircleCheck, Send } from 'lucide';
@@ -127,14 +127,14 @@ const Control = Native.component({ ...blockSupportConversationSpec, reads: nativ
                       h.text
                         .style({ ...chrome.outline.text, fontWeight: '600' })
                         .children(m.action),
-                      Icon(h, { icon: ChevronRight, size: 14, color: theme.fg }),
+                      icon(h, { icon: ChevronRight, size: 14, color: theme.fg }),
                     ),
                 mine &&
                   lastMine?.id === m.id &&
                   model.seen &&
                   !model.resolved &&
                   h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
-                    Icon(h, { icon: CheckCheck, size: 14, color: theme.accentText }),
+                    icon(h, { icon: CheckCheck, size: 14, color: theme.accentText }),
                     h.text
                       .style({
                         fontFamily: nativeMetrics.fontFamily,
@@ -193,7 +193,7 @@ const Control = Native.component({ ...blockSupportConversationSpec, reads: nativ
                   .prop('accessibilityLabel', 'Resolve')
                   .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.primary.view })
                   .children(
-                    Icon(h, { icon: CircleCheck, size: 16, color: theme.onAccent }),
+                    icon(h, { icon: CircleCheck, size: 16, color: theme.onAccent }),
                     h.text.style({ ...chrome.primary.text, fontWeight: '600' }).children('Resolve'),
                   ),
           ),
@@ -286,7 +286,7 @@ const Control = Native.component({ ...blockSupportConversationSpec, reads: nativ
             })
             .children(
               h.view.style({ flexDirection: 'row', alignItems: 'flex-end', gap: sp * 2 }).children(
-                Textarea(h, { disabled: model.resolved })
+                textarea(h, { disabled: model.resolved })
                   .prop('accessibilityLabel', 'Reply to Fernhill support')
                   .prop(
                     'placeholder',
@@ -306,7 +306,7 @@ const Control = Native.component({ ...blockSupportConversationSpec, reads: nativ
                     ...chrome.primary.view,
                     ...(!canSend && chrome.disabled.view),
                   })
-                  .children(Icon(h, { icon: Send, size: 16, color: theme.onAccent })),
+                  .children(icon(h, { icon: Send, size: 16, color: theme.onAccent })),
               ),
               model.resolved &&
                 h.text
@@ -326,7 +326,7 @@ const Control = Native.component({ ...blockSupportConversationSpec, reads: nativ
  * Support conversation: reply to a support agent, attach a picture, and
  * resolve the thread once it is fixed.
  */
-export function BlockSupportConversation<M>(
+export function blockSupportConversation<M>(
   h: ThemedH<M>,
   options: BlockSupportConversationOptions = {},
 ) {

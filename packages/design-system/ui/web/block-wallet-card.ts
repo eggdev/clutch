@@ -19,12 +19,12 @@ import {
 } from '@repo/design-system/ui/block-wallet-card-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWalletCard as s } from '@repo/design-system/ui/styles/block-wallet-card';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockWalletCardWeb as web } from '@repo/design-system/ui/web/internal/block-wallet-card.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowUp, Bell, ChevronDown, Eye, EyeOff, Search, TrendingDown } from 'lucide';
@@ -120,7 +120,7 @@ const Control = Html.component(blockWalletCardSpec).make({
             .attr('aria-hidden', 'true')
             .class(css(s.activityIcon))
             .style(tint === null ? {} : { backgroundColor: tint.bg, color: tint.fg })
-            .children(Icon(h, { icon: iconFor(item.kind), size: 16 })),
+            .children(icon(h, { icon: iconFor(item.kind), size: 16 })),
           h.div
             .class(css(s.activityMeta))
             .children(
@@ -130,7 +130,7 @@ const Control = Html.component(blockWalletCardSpec).make({
           h.span
             .class(css(s.activityAmount, positive && s.activityPositive, blockChromeWeb.tabular))
             .children(
-              RollingNumber(h, { key: `activity-amount-${item.id}`, text: signed(item.amount) }),
+              rollingNumber(h, { key: `activity-amount-${item.id}`, text: signed(item.amount) }),
             ),
         );
     };
@@ -150,7 +150,7 @@ const Control = Html.component(blockWalletCardSpec).make({
           h.label.attr('for', 'wallet-card-amount').class(css(s.formTitle)).children(action.title),
           h.div.class(css(s.formRow)).children(
             h.span.class(css(s.dollarSign)).attr('aria-hidden', 'true').children('$'),
-            Input(h, { className: css(s.amountInput, blockChromeWeb.tabular) })
+            input(h, { className: css(s.amountInput, blockChromeWeb.tabular) })
               .attr('id', 'wallet-card-amount')
               .attr('inputmode', 'decimal')
               .attr('autocomplete', 'off')
@@ -196,20 +196,20 @@ const Control = Html.component(blockWalletCardSpec).make({
             .class(css(s.accountRow))
             .children(
               h.h2.class(css(s.accountName)).children('Harbour Street'),
-              Icon(h, { icon: ChevronDown, size: 14 }),
+              icon(h, { icon: ChevronDown, size: 14 }),
             ),
           h.div.class(css(s.topIcons)).children(
             h.button
               .attr('type', 'button')
               .attr('aria-label', 'Search')
               .class(button(s.iconBtn, blockChromeWeb.hoverFill))
-              .children(Icon(h, { icon: Search, size: 16 })),
+              .children(icon(h, { icon: Search, size: 16 })),
             h.button
               .attr('type', 'button')
               .attr('aria-label', 'Notifications, 1 unread')
               .class(button(s.iconBtn, blockChromeWeb.hoverFill))
               .children(
-                Icon(h, { icon: Bell, size: 16 }),
+                icon(h, { icon: Bell, size: 16 }),
                 h.span.attr('aria-hidden', 'true').class(css(s.unreadDot)),
               ),
           ),
@@ -227,14 +227,14 @@ const Control = Html.component(blockWalletCardSpec).make({
                     .children(
                       model.hidden
                         ? '$•••••••'
-                        : RollingNumber(h, { key: 'wallet-balance', text: usd(model.balance) }),
+                        : rollingNumber(h, { key: 'wallet-balance', text: usd(model.balance) }),
                     ),
                   h.span.class(css(s.currency)).children('USD'),
                 ),
               h.p
                 .class(css(s.trendRow))
                 .children(
-                  Icon(h, { icon: range.change >= 0 ? ArrowUp : TrendingDown, size: 12 }),
+                  icon(h, { icon: range.change >= 0 ? ArrowUp : TrendingDown, size: 12 }),
                   h.span.class(css(s.trendValue)).children(`${range.change}%`),
                   h.span.class(css(s.trendPeriod)).children(range.period),
                 ),
@@ -245,10 +245,10 @@ const Control = Html.component(blockWalletCardSpec).make({
               .attr('aria-pressed', model.hidden ? 'true' : 'false')
               .class(button(s.iconBtn, blockChromeWeb.hoverFill))
               .on('click', Message.ToggledHidden())
-              .children(Icon(h, { icon: model.hidden ? EyeOff : Eye, size: 16 })),
+              .children(icon(h, { icon: model.hidden ? EyeOff : Eye, size: 16 })),
           ),
           h.div.class(css(s.rangeWrap)).children(
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'wallet-card-range',
               label: 'Chart range',
               options: RANGE_OPTIONS,
@@ -269,7 +269,7 @@ const Control = Html.component(blockWalletCardSpec).make({
                   button(s.actionTile, open && s.actionTileOpen, !open && blockChromeWeb.hoverFill),
                 )
                 .on('click', Message.OpenedAction({ id: a.id }))
-                .children(Icon(h, { icon: a.icon, size: 16 }), a.label);
+                .children(icon(h, { icon: a.icon, size: 16 }), a.label);
             }),
           ),
           actionPanel,
@@ -292,7 +292,7 @@ const Control = Html.component(blockWalletCardSpec).make({
  * Clinic wallet card: balance over a week, month or year, money actions
  * (send, deposit, move, pay bill) and recent payments.
  */
-export function BlockWalletCard<M>(h: Html.H<M>, options: BlockWalletCardOptions = {}) {
+export function blockWalletCard<M>(h: Html.H<M>, options: BlockWalletCardOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

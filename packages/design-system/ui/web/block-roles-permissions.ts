@@ -11,12 +11,12 @@ import {
 import type { PermissionRole } from '@repo/design-system/ui/block-roles-permissions-state';
 import { menuItem } from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockRolesPermissionsWeb as web } from '@repo/design-system/ui/web/internal/block-roles-permissions.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -139,9 +139,9 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
     const box = (state: 'on' | 'mixed' | 'off', locked: boolean) => {
       let icon: View.Content<typeof Message.Type> | '' = '';
       if (state === 'on') {
-        icon = Icon(h, { icon: Check, size: 12 });
+        icon = uiIcon(h, { icon: Check, size: 12 });
       } else if (state === 'mixed') {
-        icon = Icon(h, { icon: Minus, size: 12 });
+        icon = uiIcon(h, { icon: Minus, size: 12 });
       }
       return h.span
         .attr('aria-hidden', 'true')
@@ -188,8 +188,8 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
             r.id === OWNER_ROLE_ID
               ? h.span
                   .class(css(web.ownerBadge))
-                  .children(Icon(h, { icon: Lock, size: 12 }), r.name)
-              : DropdownMenu(h, {
+                  .children(uiIcon(h, { icon: Lock, size: 12 }), r.name)
+              : dropdownMenu(h, {
                   key: `menu-${r.id}`,
                   align: 'center',
                   trigger: h.button
@@ -198,7 +198,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
                     .class(css(web.roleTrigger))
                     .children(
                       h.span.class(css(blockChromeWeb.truncate)).children(r.name),
-                      Icon(h, { icon: ChevronDown, size: 14 }),
+                      uiIcon(h, { icon: ChevronDown, size: 14 }),
                     ),
                   nodes: [
                     menuItem(
@@ -239,7 +239,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
                 .class(css(web.groupBtn))
                 .on('click', Message.Folded({ group: g.id }))
                 .children(
-                  Icon(h, {
+                  uiIcon(h, {
                     icon: ChevronDown,
                     size: 14,
                     className: css(web.chevron, !open && web.chevronFolded),
@@ -361,16 +361,16 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
                   .children(
                     h.span
                       .class(css(web.barCount))
-                      .children(RollingNumber(h, { key: 'changes', text: String(changedRoles) })),
+                      .children(rollingNumber(h, { key: 'changes', text: String(changedRoles) })),
                     changedRoles === 1 ? ' unsaved change' : ' unsaved changes',
                   ),
                 h.div.class(css(web.barActions)).children(
-                  Button(h, {
+                  button(h, {
                     variant: 'outline',
                     className: css(web.bold),
                     onPress: Message.Discarded(),
                   }).children('Discard'),
-                  Button(h, { className: css(web.bold), onPress: Message.Saved() }).children(
+                  button(h, { className: css(web.bold), onPress: Message.Saved() }).children(
                     'Save changes',
                   ),
                 ),
@@ -381,7 +381,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
           .class(css(model.notice !== '' && !unsaved ? web.noticeBar : blockChromeWeb.srOnly))
           .children(
             model.notice !== '' && !unsaved && model.notice === 'Permissions saved.'
-              ? Icon(h, { icon: CircleCheck, size: 16, color: 'var(--success-fg)' })
+              ? uiIcon(h, { icon: CircleCheck, size: 16, color: 'var(--success-fg)' })
               : '',
             model.notice,
           ),
@@ -389,7 +389,7 @@ const Control = Html.component(blockRolesPermissionsSpec).make({
   },
 });
 
-export function BlockRolesPermissions<M>(h: Html.H<M>, options: BlockRolesPermissionsOptions = {}) {
+export function blockRolesPermissions<M>(h: Html.H<M>, options: BlockRolesPermissionsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

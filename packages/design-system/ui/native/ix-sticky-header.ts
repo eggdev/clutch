@@ -7,7 +7,7 @@ import {
   stickyHeaderFrame,
   stickyHeaderMetrics,
 } from '@repo/design-system/ui/ix-sticky-header-state';
-import { ixStickyHeader } from '@repo/design-system/ui/native/styles/ix-sticky-header';
+import { ixStickyHeader as ixStickyHeaderStyles } from '@repo/design-system/ui/native/styles/ix-sticky-header';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
@@ -38,11 +38,11 @@ const IxStickyHeaderControl = Native.component(ixStickyHeaderSpec).make({
   }),
 });
 
-export function IxStickyHeader<M, R = never>(
+export function ixStickyHeader<M, R = never>(
   h: ThemedH<M>,
   options: IxStickyHeaderOptions<Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = ixStickyHeader(h.reads.theme);
+  const styles = ixStickyHeaderStyles(h.reads.theme);
   const { tall, travel, range } = stickyHeaderMetrics(
     options.expandedHeight ?? 68,
     options.compactHeight ?? 48,

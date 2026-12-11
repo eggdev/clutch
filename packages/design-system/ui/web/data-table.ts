@@ -10,12 +10,12 @@ import {
   dataTableState,
 } from '@repo/design-system/ui/data-table-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { dataTable } from '@repo/design-system/ui/styles/data-table';
+import { dataTable as dataTableStyles } from '@repo/design-system/ui/styles/data-table';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Search, X } from 'lucide';
@@ -50,7 +50,7 @@ const styles = (...values: ReadonlyArray<Style>) => stylex.props(...values).clas
  * field, a checkbox column and a pager; without them the table is the sorted
  * rows alone.
  */
-export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>(
+export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>(
   h: Html.H<M>,
   options: DataTableOptions<M, T>,
 ) {
@@ -58,7 +58,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
   const labels = { ...dataTableLabels, ...options.labels };
   const width = columns.length + (selectable === true ? 1 : 0);
   if (options.status === 'error') {
-    return h.div.class(styles(dataTable.root), options.className).children(
+    return h.div.class(styles(dataTableStyles.root), options.className).children(
       dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
@@ -71,7 +71,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
     table: Parameters<Parameters<typeof Control>[1]['view']>[0],
     rows: ReturnType<typeof dataTableRows>,
   ) =>
-    h.div.class(styles(dataTable.footer)).children(
+    h.div.class(styles(dataTableStyles.footer)).children(
       h.span.children(
         fillLabel(labels.range, {
           start: rows.rangeStart,
@@ -79,13 +79,18 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
           total: rows.total,
         }),
       ),
-      h.div.class(styles(dataTable.pager)).children(
+      h.div.class(styles(dataTableStyles.pager)).children(
         table
           .goTo(h.button, Math.max(0, rows.page - 1))
           .attr('type', 'button')
           .attr('aria-label', labels.previousPage)
           .attr('disabled', rows.page === 0 ? 'disabled' : undefined)
-          .class(styles(dataTable.pageButton, rows.page === 0 && dataTable.pageButtonDisabled))
+          .class(
+            styles(
+              dataTableStyles.pageButton,
+              rows.page === 0 && dataTableStyles.pageButtonDisabled,
+            ),
+          )
           .children(labels.previous),
         table
           .goTo(h.button, Math.min(rows.pages - 1, rows.page + 1))
@@ -94,8 +99,8 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
           .attr('disabled', rows.page >= rows.pages - 1 ? 'disabled' : undefined)
           .class(
             styles(
-              dataTable.pageButton,
-              rows.page >= rows.pages - 1 && dataTable.pageButtonDisabled,
+              dataTableStyles.pageButton,
+              rows.page >= rows.pages - 1 && dataTableStyles.pageButtonDisabled,
             ),
           )
           .children(labels.next),
@@ -123,23 +128,23 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
         h.tr.key(`skeleton-${index}`).children(
           h.td
             .attr('colspan', String(width))
-            .class(styles(dataTable.cell))
+            .class(styles(dataTableStyles.cell))
             .children(
-              Skeleton(h, { className: styles(dataTable.skeletonRow) }),
+              skeleton(h, { className: styles(dataTableStyles.skeletonRow) }),
               index === 0 && h.span.class(styles(a11y.hidden)).children(labels.loading),
             ),
         ),
       );
-      return h.div.class(styles(dataTable.root), options.className).children(
+      return h.div.class(styles(dataTableStyles.root), options.className).children(
         toolbar &&
-          h.div.class(styles(dataTable.toolbar)).children(
+          h.div.class(styles(dataTableStyles.toolbar)).children(
             options.searchable === true &&
-              h.div.class(styles(dataTable.search)).children(
+              h.div.class(styles(dataTableStyles.search)).children(
                 h.div.class(styles(specialty.relative)).children(
                   h.span
                     .attr('aria-hidden', 'true')
                     .class(styles(specialty.adorn, specialty.left))
-                    .children(Icon(h, { icon: Search, size: 16 })),
+                    .children(icon(h, { icon: Search, size: 16 })),
                   table
                     .search(h.input)
                     .attr('aria-label', labels.search)
@@ -158,28 +163,28 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                       .attr('type', 'button')
                       .attr('aria-label', labels.clearSearch)
                       .class(styles(specialty.adorn, specialty.right))
-                      .children(Icon(h, { icon: X, size: 16 })),
+                      .children(icon(h, { icon: X, size: 16 })),
                 ),
               ),
             selectable === true &&
               h.span
                 .attr('aria-live', 'polite')
-                .class(styles(dataTable.selection))
+                .class(styles(dataTableStyles.selection))
                 .children(fillLabel(labels.selected, { count: table.selected.length })),
           ),
-        h.div.class(styles(dataTable.scroll)).children(
+        h.div.class(styles(dataTableStyles.scroll)).children(
           h.table
-            .class(styles(dataTable.table))
+            .class(styles(dataTableStyles.table))
             .attr('aria-label', options.label)
             .attr('aria-busy', loading ? 'true' : undefined)
             .children(
               h.thead.children(
-                h.tr.class(styles(dataTable.headRow)).children(
+                h.tr.class(styles(dataTableStyles.headRow)).children(
                   ...(selectable === true
                     ? [
                         h.th
                           .attr('scope', 'col')
-                          .class(styles(dataTable.head))
+                          .class(styles(dataTableStyles.head))
                           .children(labels.select),
                       ]
                     : []),
@@ -192,7 +197,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                         dataTableAriaSort(table.sortKey === col.key, table.sortDir),
                       )
                       .class(
-                        styles(dataTable.head, col.align === 'end' && dataTable.end),
+                        styles(dataTableStyles.head, col.align === 'end' && dataTableStyles.end),
                         col.className,
                       )
                       .children(
@@ -201,12 +206,12 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                               .sort(h.button, col.key)
                               .attr('type', 'button')
                               .attr('aria-label', col.header)
-                              .class(styles(dataTable.sort))
+                              .class(styles(dataTableStyles.sort))
                               .children(
                                 col.header,
                                 h.span
-                                  .class(styles(dataTable.sortIcon))
-                                  .children(Icon(h, { icon: glyph(col.key), size: 14 })),
+                                  .class(styles(dataTableStyles.sortIcon))
+                                  .children(icon(h, { icon: glyph(col.key), size: 14 })),
                               )
                           : col.header,
                       ),
@@ -224,14 +229,14 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                       .key(id)
                       .class(
                         styles(
-                          dataTable.row,
-                          checked && dataTable.selected,
-                          index === rows.shown.length - 1 && dataTable.lastRow,
+                          dataTableStyles.row,
+                          checked && dataTableStyles.selected,
+                          index === rows.shown.length - 1 && dataTableStyles.lastRow,
                         ),
                       )
                       .children(
                         selectable === true &&
-                          h.td.class(styles(dataTable.checkboxCell)).children(
+                          h.td.class(styles(dataTableStyles.checkboxCell)).children(
                             table
                               .select(h.input, id)
                               .attr('type', 'checkbox')
@@ -243,9 +248,9 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                             .key(col.key)
                             .class(
                               styles(
-                                dataTable.cell,
-                                col.align === 'end' && dataTable.end,
-                                col.emphasis && dataTable.medium,
+                                dataTableStyles.cell,
+                                col.align === 'end' && dataTableStyles.end,
+                                col.emphasis && dataTableStyles.medium,
                               ),
                               col.className,
                             )
@@ -262,7 +267,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                   h.tr.children(
                     h.td
                       .attr('colspan', String(width))
-                      .class(styles(dataTable.empty))
+                      .class(styles(dataTableStyles.empty))
                       .children(
                         rows.query
                           ? [
@@ -270,7 +275,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                               table
                                 .clear(h.button)
                                 .attr('type', 'button')
-                                .class(styles(dataTable.pageButton))
+                                .class(styles(dataTableStyles.pageButton))
                                 .children(labels.clearSearch),
                             ]
                           : labels.empty,

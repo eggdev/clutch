@@ -11,9 +11,9 @@ import {
   blockExplodedViewView,
 } from '@repo/design-system/ui/block-exploded-view-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -208,7 +208,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
           paddingVertical: sp * 2,
         })
         .children(
-          Icon(h, { icon: Check, size: 14, color: theme.surface }),
+          icon(h, { icon: Check, size: 14, color: theme.surface }),
           h.text
             .style({
               flex: 1,
@@ -233,7 +233,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -340,7 +340,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
               .children(`${current.label}. ${current.text}`),
             h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp }).children(
               ...p.steps.map((s, i) =>
-                Button(h, {
+                button(h, {
                   variant: i === model.step ? 'secondary' : 'ghost',
                   size: 'sm',
                   label: s.label,
@@ -359,7 +359,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
  * A screen taken apart layer by layer as the frame is dragged, with a caption
  * per step and a step bar that jumps through the story.
  */
-export function BlockExplodedView<M>(h: ThemedH<M>, options: BlockExplodedViewOptions<M>) {
+export function blockExplodedView<M>(h: ThemedH<M>, options: BlockExplodedViewOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockExplodedViewProps(options),

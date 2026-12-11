@@ -11,13 +11,13 @@ import { withLabels } from '@repo/design-system/ui/block-labels';
 import type { Priority } from '@repo/design-system/ui/block-priority-badges-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Avatar } from '@repo/design-system/ui/native/avatar';
-import { Button } from '@repo/design-system/ui/native/button';
-import { EmptyState } from '@repo/design-system/ui/native/empty-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { avatar } from '@repo/design-system/ui/native/avatar';
+import { button } from '@repo/design-system/ui/native/button';
+import { emptyState } from '@repo/design-system/ui/native/empty-state';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { blockOpenRow } from '@repo/design-system/ui/native/internal/block-open';
 import { blockEmptyState } from '@repo/design-system/ui/native/internal/block-states';
-import { Skeleton } from '@repo/design-system/ui/native/skeleton';
+import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const SKELETON_ROWS = 4;
@@ -26,7 +26,7 @@ const SKELETON_ROWS = 4;
  * A cycle's issues: priority, key, title, status and assignee, one row each.
  * The caller owns the list; `onOpen` makes each row open its issue.
  */
-export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOptions<M>) {
+export function blockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOptions<M>) {
   const { theme } = h.reads;
   const sp = nativeMetrics.spacing;
   const l = withLabels(blockIssueTrackerLabels, options.labels);
@@ -55,13 +55,13 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
 
   if (status === 'error') {
     return keyed.children(
-      EmptyState(h, {
+      emptyState(h, {
         title: issueErrorTitle(options, l),
         tone: 'error',
         action:
           options.onRetry === undefined
             ? undefined
-            : Button(h, { variant: 'outline', label: l.retry, onPress: options.onRetry }),
+            : button(h, { variant: 'outline', label: l.retry, onPress: options.onRetry }),
       }),
     );
   }
@@ -76,9 +76,9 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
             .key(`skeleton-${i}`)
             .style(rowStyle)
             .children(
-              Skeleton(h, { width: 12, height: 3 }),
-              h.view.style({ flex: 1 }).children(Skeleton(h, { height: 3 })),
-              Skeleton(h, { width: 6, height: 6, round: true }),
+              skeleton(h, { width: 12, height: 3 }),
+              h.view.style({ flex: 1 }).children(skeleton(h, { height: 3 })),
+              skeleton(h, { width: 6, height: 6, round: true }),
             ),
         ),
       );
@@ -105,7 +105,7 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
           gap: sp * 2,
         })
         .children(
-          Icon(h, {
+          icon(h, {
             icon: ISSUE_PRIORITY_ICON[issue.priority],
             size: 14,
             color: dotColor[issue.priority],
@@ -129,7 +129,7 @@ export function BlockIssueTracker<M>(h: ThemedH<M>, options: BlockIssueTrackerOp
         .children(issue.status),
       issue.assignee === undefined
         ? h.view.style({ width: sp * 6 })
-        : Avatar(h, {
+        : avatar(h, {
             key: `${options.key ?? 'issue'}-avatar-${issue.id}`,
             view: (a) =>
               a

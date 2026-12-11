@@ -15,8 +15,8 @@ import {
   visibleLines,
   writeCode,
 } from '@repo/design-system/ui/streaming-code-state';
-import { streamingCode } from '@repo/design-system/ui/styles/streaming-code';
-import { Button } from '@repo/design-system/ui/web/button';
+import { streamingCode as streamingCodeStyles } from '@repo/design-system/ui/styles/streaming-code';
+import { button } from '@repo/design-system/ui/web/button';
 import { streamingMotion } from '@repo/design-system/ui/web/internal/streaming.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -57,31 +57,31 @@ const Control = Html.component({
     const shown = visibleLines(model, h.props);
     const streaming = shown < lines.length;
     const control = (label: string, onPress: typeof StreamingCodeMessage.Type) =>
-      Button(h, { label, variant: 'ghost', size: 'sm', onPress });
+      button(h, { label, variant: 'ghost', size: 'sm', onPress });
     return h.div
       .attr('role', 'group')
       .attr('aria-label', h.props.filename)
-      .class(stylex.props(streamingCode.root).className, h.props.className)
+      .class(stylex.props(streamingCodeStyles.root).className, h.props.className)
       .children(
         h.div
-          .class(stylex.props(streamingCode.header).className)
+          .class(stylex.props(streamingCodeStyles.header).className)
           .children(
             h.div
-              .class(stylex.props(streamingCode.title).className)
+              .class(stylex.props(streamingCodeStyles.title).className)
               .children(
                 h.span
-                  .class(stylex.props(streamingCode.filename).className)
+                  .class(stylex.props(streamingCodeStyles.filename).className)
                   .children(h.props.filename),
                 h.span
-                  .class(stylex.props(streamingCode.language).className)
+                  .class(stylex.props(streamingCodeStyles.language).className)
                   .children(h.props.language),
                 h.span
                   .attr('role', 'status')
-                  .class(stylex.props(streamingCode.status).className)
+                  .class(stylex.props(streamingCodeStyles.status).className)
                   .children(codeStatus(model, h.props)),
               ),
             h.div
-              .class(stylex.props(streamingCode.controls).className)
+              .class(stylex.props(streamingCodeStyles.controls).className)
               .children(
                 !reducedMotion && control('Replay', StreamingCodeMessage.Replayed()),
                 !reducedMotion &&
@@ -90,25 +90,25 @@ const Control = Html.component({
                 control(model.copied ? 'Copied' : 'Copy code', StreamingCodeMessage.CopyPressed()),
               ),
           ),
-        h.div.class(stylex.props(streamingCode.body).className).children(
+        h.div.class(stylex.props(streamingCodeStyles.body).className).children(
           lines.slice(0, shown).map((line, index) =>
             h.div
               .key(`line-${index}`)
               .attr('data-line', String(index + 1))
               .class(
-                stylex.props(streamingCode.line, !reducedMotion && streamingMotion.reveal)
+                stylex.props(streamingCodeStyles.line, !reducedMotion && streamingMotion.reveal)
                   .className,
               )
               .children(
                 h.span
                   .attr('aria-hidden', 'true')
-                  .class(stylex.props(streamingCode.lineNumber).className)
+                  .class(stylex.props(streamingCodeStyles.lineNumber).className)
                   .children(String(index + 1)),
-                h.span.class(stylex.props(streamingCode.lineText).className).children(
+                h.span.class(stylex.props(streamingCodeStyles.lineText).className).children(
                   line.map((token, at) =>
                     h.span
                       .key(`token-${at}`)
-                      .class(stylex.props(streamingCode[toneOf(token.c)]).className)
+                      .class(stylex.props(streamingCodeStyles[toneOf(token.c)]).className)
                       .children(token.t),
                   ),
                   index === shown - 1 &&
@@ -118,7 +118,7 @@ const Control = Html.component({
                       .attr('data-cursor', 'true')
                       .class(
                         stylex.props(
-                          streamingCode.cursor,
+                          streamingCodeStyles.cursor,
                           streamingMotion.cursor,
                           streamingMotion.inline,
                         ).className,
@@ -131,7 +131,7 @@ const Control = Html.component({
   },
 });
 
-export const StreamingCode = <M>(h: Html.H<M>, options: StreamingCodeOptions<M> = {}) => {
+export const streamingCode = <M>(h: Html.H<M>, options: StreamingCodeOptions<M> = {}) => {
   const lines = options.lines ?? DEFAULT_CODE_LINES;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

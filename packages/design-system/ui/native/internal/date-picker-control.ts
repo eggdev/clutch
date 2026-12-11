@@ -1,8 +1,8 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { formatLongDate } from '@repo/design-system/ui/date-picker-state';
-import { Calendar } from '@repo/design-system/ui/native/calendar';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { calendar } from '@repo/design-system/ui/native/calendar';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { datePicker } from '@repo/design-system/ui/native/styles/date-picker';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -68,7 +68,7 @@ export const DatePickerControl = Native.component({
         .children(
           h.view
             .style(s.icon.view)
-            .children(Icon(h, { icon: CalendarIcon, size: 16, color: theme.fgMuted })),
+            .children(icon(h, { icon: CalendarIcon, size: 16, color: theme.fgMuted })),
           h.text
             .style({
               ...b.base.text,
@@ -97,7 +97,7 @@ export const DatePickerControl = Native.component({
                   .prop('accessibilityViewIsModal', true)
                   .style(s.sheet.view)
                   .children(
-                    Calendar(h, {
+                    calendar(h, {
                       key: `${id}-calendar`,
                       mode: 'single',
                       today,

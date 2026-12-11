@@ -10,7 +10,7 @@ import {
 } from '@repo/design-system/ui/block-ai-answer-state';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAiAnswer as styles } from '@repo/design-system/ui/styles/block-ai-answer';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiAnswerWeb as web } from '@repo/design-system/ui/web/internal/block-ai-answer.stylex';
 import { renderAnswerBlocks } from '@repo/design-system/ui/web/internal/block-answer-blocks';
@@ -23,10 +23,10 @@ import {
   strip,
 } from '@repo/design-system/ui/web/internal/block-answer-parts';
 import {
-  CopyAction,
-  IconAction,
-  SendButton,
-  Thought,
+  copyAction,
+  iconAction,
+  sendButton,
+  thought,
 } from '@repo/design-system/ui/web/internal/block-reply-parts';
 import { Html } from 'effect/ui/html';
 import { Sparkles, ThumbsDown, ThumbsUp } from 'lucide';
@@ -41,7 +41,7 @@ const Control = Html.component(answerSpec).make({
 
     const article = h.article.class(css(styles.article)).children(
       h.h2.class(css(styles.question, web.tight)).children(answer.question),
-      Thought(h, {
+      thought(h, {
         key: 'ai-answer-thought',
         label: v.thinking ? 'Thinking' : `Thought for ${answer.seconds} s`,
         open: model.thought,
@@ -53,7 +53,7 @@ const Control = Html.component(answerSpec).make({
       v.thinking
         ? ''
         : h.div.class(css(styles.answer)).children(
-            Icon(h, {
+            icon(h, {
               icon: Sparkles,
               size: 16,
               color: 'var(--success-fg)',
@@ -87,20 +87,20 @@ const Control = Html.component(answerSpec).make({
           ),
       finished
         ? h.div.class(css(styles.toolbar)).children(
-            CopyAction(h, {
+            copyAction(h, {
               key: 'ai-answer-copy',
               label: 'Copy answer',
               copied: model.copied === 'answer',
               onPress: Message.Copy({ id: 'answer', value: answerText(blocks) }),
             }),
-            IconAction(h, {
+            iconAction(h, {
               key: 'up',
               label: 'Good answer',
               icon: ThumbsUp,
               pressed: model.rating === 'up',
               onPress: Message.Rated({ rating: 'up' }),
             }),
-            IconAction(h, {
+            iconAction(h, {
               key: 'down',
               label: 'Poor answer',
               icon: ThumbsDown,
@@ -119,7 +119,7 @@ const Control = Html.component(answerSpec).make({
       .on('submit', Message.Submitted(), { preventDefault: true })
       .children(
         field(h, v.has ? 'Ask a follow-up' : 'Ask a question', model.draft, model.live),
-        SendButton(h, {
+        sendButton(h, {
           key: 'ai-answer-send',
           label: 'Send follow-up',
           busy: model.live,
@@ -146,7 +146,7 @@ const Control = Html.component(answerSpec).make({
  * sample text, shown a word at a time on Effect sleeps. Stop and Escape end
  * the stream and keep the words that have arrived.
  */
-export function BlockAiAnswer<M>(h: Html.H<M>, options: BlockAiAnswerOptions = {}) {
+export function blockAiAnswer<M>(h: Html.H<M>, options: BlockAiAnswerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

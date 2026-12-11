@@ -1,5 +1,5 @@
-import { CodeBlock } from '@repo/design-system/ui/web/code-block';
-import { CodeTabs } from '@repo/design-system/ui/web/code-tabs';
+import { codeBlock } from '@repo/design-system/ui/web/code-block';
+import { codeTabs } from '@repo/design-system/ui/web/code-tabs';
 import type { Html } from 'effect/ui/html';
 
 const program = `import { Effect } from 'effect'
@@ -43,8 +43,8 @@ export const galleryCode = <M>(h: Html.H<M>) => ({
     h.div
       .attr('style', 'display:flex;flex-direction:column;gap:24px;width:560px;max-width:100%')
       .children(
-        CodeBlock(h, { key: 'install', code: 'bun add effect' }),
-        CodeBlock(h, {
+        codeBlock(h, { key: 'install', code: 'bun add effect' }),
+        codeBlock(h, {
           key: 'program',
           code: program,
           filename: 'program.ts',
@@ -52,5 +52,5 @@ export const galleryCode = <M>(h: Html.H<M>) => ({
           showLineNumbers: true,
         }),
       ),
-  'code-tabs': () => CodeTabs(h, { key: 'demo', tabs }),
+  'code-tabs': () => codeTabs(h, { key: 'demo', tabs }),
 });

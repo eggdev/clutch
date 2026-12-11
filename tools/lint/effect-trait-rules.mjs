@@ -104,6 +104,30 @@ const isLengthOfArray = (expr) =>
   memberName(expr) === 'length' &&
   isKnownArrayExpression(expr.object);
 
+const isDsPlatformFile = (filename) =>
+  /\/packages\/design-system\/ui\/(?:web|native)\//u.test(filename);
+
+const isViewHelperFn = (fn, sourceCode, inDsPlatform) => {
+  if (inDsPlatform) {
+    return true;
+  }
+  const first = fn.params?.[0];
+  if (!first) {
+    return false;
+  }
+  const target = first.type === 'AssignmentPattern' ? first.left : first;
+  if (target.type === 'Identifier' && (target.name === 'h' || target.name === '_h')) {
+    return true;
+  }
+  if (target.typeAnnotation) {
+    const typeText = sourceCode.getText(target.typeAnnotation);
+    if (/\b(?:Html\.H|Native\.H|ThemedH)\b/u.test(typeText)) {
+      return true;
+    }
+  }
+  return false;
+};
+
 export const effectTraitRules = {
   'no-switch': {
     meta: {
@@ -366,6 +390,49 @@ export const effectTraitRules = {
               isLengthOfArray(node.right))
           ) {
             context.report({ node, messageId: 'emptiness' });
+          }
+        },
+      };
+    },
+  },
+
+  'pascal-case-components-only': {
+    meta: {
+      type: 'problem',
+      schema: [],
+      messages: {
+        pascalHelper:
+          'Name stateless view helper `{{name}}` in lowerCamelCase; reserve PascalCase for `Component.make` / `Component.define` components. See .agents/traits/reserve-pascal-case-for-components.md.',
+      },
+    },
+    create(context) {
+      const filename = filenameOf(context);
+      if (!isProductFile(filename)) {
+        return {};
+      }
+      const inDsPlatform = isDsPlatformFile(filename);
+      const { sourceCode } = context;
+      return {
+        FunctionDeclaration(node) {
+          const name = node.id?.name;
+          if (name && /^[A-Z]/u.test(name) && isViewHelperFn(node, sourceCode, inDsPlatform)) {
+            context.report({ node: node.id, messageId: 'pascalHelper', data: { name } });
+          }
+        },
+        VariableDeclarator(node) {
+          if (
+            node.id.type === 'Identifier' &&
+            /^[A-Z]/u.test(node.id.name) &&
+            !/^[A-Z0-9_]+$/u.test(node.id.name) &&
+            (node.init?.type === 'ArrowFunctionExpression' ||
+              node.init?.type === 'FunctionExpression') &&
+            isViewHelperFn(node.init, sourceCode, inDsPlatform)
+          ) {
+            context.report({
+              node: node.id,
+              messageId: 'pascalHelper',
+              data: { name: node.id.name },
+            });
           }
         },
       };

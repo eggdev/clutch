@@ -6,8 +6,8 @@ import {
   fileSize,
   maxSizeLabel,
 } from '@repo/design-system/ui/file-input-state';
-import { fileInput } from '@repo/design-system/ui/styles/file-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { fileInput as fileInputStyles } from '@repo/design-system/ui/styles/file-input';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { FileZone } from '@repo/design-system/ui/web/internal/file-input-zone';
 import { fileInputWeb } from '@repo/design-system/ui/web/internal/file-input.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -19,16 +19,16 @@ const Control = Html.component(fileInputSpec).make({
   view: (h, model) => {
     const { accept, multiple, disabled, maxSize, className, attrs } = h.props;
     return h.div
-      .class(stylex.props(fileInput.root).className, className)
+      .class(stylex.props(fileInputStyles.root).className, className)
       .attrs({ role: 'group', ...attrs })
       .children(
         h.div
           .class(
             stylex.props(
-              fileInput.zone,
+              fileInputStyles.zone,
               fileInputWeb.zone,
               model.isDragging && fileInputWeb.dragging,
-              disabled && fileInput.disabled,
+              disabled && fileInputStyles.disabled,
             ).className,
           )
           .attrs({
@@ -39,26 +39,32 @@ const Control = Html.component(fileInputSpec).make({
           .onMount(FileZone({ disabled }))
           .children(
             h.div
-              .class(stylex.props(fileInput.badge, disabled && fileInput.disabledText).className)
-              .children(Icon(h, { icon: Upload, size: 20 })),
+              .class(
+                stylex.props(fileInputStyles.badge, disabled && fileInputStyles.disabledText)
+                  .className,
+              )
+              .children(icon(h, { icon: Upload, size: 20 })),
             h.div
-              .class(stylex.props(fileInput.copy).className)
+              .class(stylex.props(fileInputStyles.copy).className)
               .children(
                 h.p
                   .class(
-                    stylex.props(fileInput.title, disabled && fileInput.disabledText).className,
+                    stylex.props(fileInputStyles.title, disabled && fileInputStyles.disabledText)
+                      .className,
                   )
                   .children(h.props.prompt),
                 accept &&
                   h.p
                     .class(
-                      stylex.props(fileInput.hint, disabled && fileInput.disabledText).className,
+                      stylex.props(fileInputStyles.hint, disabled && fileInputStyles.disabledText)
+                        .className,
                     )
                     .children(accept),
                 maxSize !== undefined &&
                   h.p
                     .class(
-                      stylex.props(fileInput.hint, disabled && fileInput.disabledText).className,
+                      stylex.props(fileInputStyles.hint, disabled && fileInputStyles.disabledText)
+                        .className,
                     )
                     .children(maxSizeLabel(maxSize)),
               ),
@@ -74,30 +80,30 @@ const Control = Html.component(fileInputSpec).make({
               .disabled(disabled),
           ),
         model.files.length > 0 &&
-          h.div.class(stylex.props(fileInput.list).className).children(
+          h.div.class(stylex.props(fileInputStyles.list).className).children(
             model.files.map((file, index) =>
               h.div
                 .key(String(index))
-                .class(stylex.props(fileInput.row).className)
+                .class(stylex.props(fileInputStyles.row).className)
                 .children(
                   h.span
-                    .class(stylex.props(fileInput.rowIcon).className)
-                    .children(Icon(h, { icon: FileText, size: 16 })),
+                    .class(stylex.props(fileInputStyles.rowIcon).className)
+                    .children(icon(h, { icon: FileText, size: 16 })),
                   h.div
-                    .class(stylex.props(fileInput.rowText).className)
+                    .class(stylex.props(fileInputStyles.rowText).className)
                     .children(
                       h.p
-                        .class(stylex.props(fileInput.name, fileInputWeb.name).className)
+                        .class(stylex.props(fileInputStyles.name, fileInputWeb.name).className)
                         .children(file.name),
                       h.p
-                        .class(stylex.props(fileInput.size).className)
+                        .class(stylex.props(fileInputStyles.size).className)
                         .children(fileSize(file.size)),
                     ),
                   h.button
                     .attrs({ type: 'button', 'aria-label': `Remove ${file.name}` })
-                    .class(stylex.props(fileInput.remove).className)
+                    .class(stylex.props(fileInputStyles.remove).className)
                     .on('click', FileMessage.Removed({ index }))
-                    .children(Icon(h, { icon: X, size: 16 })),
+                    .children(icon(h, { icon: X, size: 16 })),
                 ),
             ),
           ),
@@ -114,7 +120,7 @@ const Control = Html.component(fileInputSpec).make({
  * FileInput(h, { key: 'docs', multiple: true, accept: '.pdf', maxSize: 5 * 1024 * 1024 })
  * ```
  */
-export function FileInput<M>(h: Html.H<M>, options: FileInputOptions<M, File> = {}) {
+export function fileInput<M>(h: Html.H<M>, options: FileInputOptions<M, File> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

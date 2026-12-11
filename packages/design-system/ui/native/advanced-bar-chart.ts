@@ -27,7 +27,7 @@ import {
   chartTouchSurface,
   locateChartTouch,
 } from '@repo/design-system/ui/native/internal/chart-touch';
-import { advancedBarChart } from '@repo/design-system/ui/native/styles/advanced-bar-chart';
+import { advancedBarChart as advancedBarChartStyles } from '@repo/design-system/ui/native/styles/advanced-bar-chart';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -66,7 +66,7 @@ function surface(scene: AdvancedBarScene, key: string) {
 }
 
 function axisViews<M>(h: ThemedH<M>, scene: AdvancedBarScene) {
-  const s = advancedBarChart(h.reads.theme);
+  const s = advancedBarChartStyles(h.reads.theme);
   const xTicks = scene.isVertical ? scene.categoryTicks : scene.valueTicks;
   const yTicks = scene.isVertical ? scene.valueTicks : scene.categoryTicks;
   return [
@@ -114,7 +114,7 @@ function axisViews<M>(h: ThemedH<M>, scene: AdvancedBarScene) {
 }
 
 function tooltipView<M>(h: ThemedH<M>, hover: AdvancedBarHover) {
-  const s = advancedBarChart(h.reads.theme);
+  const s = advancedBarChartStyles(h.reads.theme);
   const { left, right, top, flipped } = hover.box;
   const side = left === undefined ? { right } : { left };
   return h.view
@@ -197,7 +197,7 @@ const Chart = Native.component({
           ]
         : [];
     return h.view
-      .style({ ...advancedBarChart(t).plot.view, aspectRatio: ratio })
+      .style({ ...advancedBarChartStyles(t).plot.view, aspectRatio: ratio })
       .on('layout', ({ layout }) => Message.Resized({ width: layout.width, height: layout.height }))
       .children(
         ...plot,
@@ -228,12 +228,12 @@ const Chart = Native.component({
   },
 });
 
-export function AdvancedBarChart<M>(h: ThemedH<M>, options: AdvancedBarChartOptions) {
+export function advancedBarChart<M>(h: ThemedH<M>, options: AdvancedBarChartOptions) {
   return Chart(h, { key: options.key ?? options.title, props: advancedBarProps(options) });
 }
 
-export function AdvancedBarLegend<M>(h: ThemedH<M>, options: AdvancedBarLegendOptions<M>) {
-  const s = advancedBarChart(h.reads.theme);
+export function advancedBarLegend<M>(h: ThemedH<M>, options: AdvancedBarLegendOptions<M>) {
+  const s = advancedBarChartStyles(h.reads.theme);
   const hovered = options.hoveredIndex ?? null;
   return h.view.style(s.legend.view).children(
     options.items.map((item, index) =>

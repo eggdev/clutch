@@ -9,7 +9,7 @@ import {
   composerView,
 } from '@repo/design-system/ui/block-ai-composer-state';
 import { SUCCESS } from '@repo/design-system/ui/block-reply-data';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { replyPanel } from '@repo/design-system/ui/native/internal/block-ai-composer-reply';
 import {
   chips,
@@ -18,8 +18,8 @@ import {
 } from '@repo/design-system/ui/native/internal/block-ai-composer-toolbar';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiComposer } from '@repo/design-system/ui/native/styles/block-ai-composer';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { blockAiComposer as blockAiComposerStyles } from '@repo/design-system/ui/native/styles/block-ai-composer';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Sparkles } from 'lucide';
@@ -28,7 +28,7 @@ const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).m
   ...composerState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
-    const s = blockAiComposer(h.reads.theme);
+    const s = blockAiComposerStyles(h.reads.theme);
     const v = composerView(model);
     const { busy, menuOpen } = v;
     return h.view
@@ -38,14 +38,14 @@ const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).m
         h.view
           .style(s.title.view)
           .children(
-            Icon(h, { icon: Sparkles, size: 20, color: nativeColor(SUCCESS) }),
+            icon(h, { icon: Sparkles, size: 20, color: nativeColor(SUCCESS) }),
             h.text
               .prop('accessibilityRole', 'header')
               .style(s.title.text)
               .children('What should Fern help with today?'),
           ),
         h.view.style(s.form.view).children(
-          Textarea(h)
+          textarea(h)
             .style({ ...s.field.view, ...s.field.text })
             .prop('accessibilityLabel', 'Message Fern')
             .prop('placeholder', 'Ask anything. Type / for commands or @ to mention someone')
@@ -94,7 +94,7 @@ const Control = Native.component({ ...composerSpec, reads: nativeThemeReads }).m
  * canned reply that streams word by word, and Stop ends it. A phone has no file
  * chooser here, so there is no Attach button.
  */
-export function BlockAiComposer<M>(h: ThemedH<M>, options: BlockAiComposerOptions = {}) {
+export function blockAiComposer<M>(h: ThemedH<M>, options: BlockAiComposerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

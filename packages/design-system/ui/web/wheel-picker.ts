@@ -1,5 +1,5 @@
 import { advancedPickers as styles } from '@repo/design-system/ui/styles/advanced-pickers';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { advancedPickersWeb as web } from '@repo/design-system/ui/web/internal/advanced-pickers.stylex';
 import type { WheelPickerOptions } from '@repo/design-system/ui/wheel-picker-options';
 import {
@@ -88,7 +88,7 @@ const Control = Html.component(wheelSpec).make({
               .attrs({ type: 'button', 'aria-label': `${name} ${column.label}`, tabindex: '-1' })
               .class(css(styles.wpStep, web.control, web.controlHover))
               .on('click', wheelMessage.Step({ column: column.id, delta }))
-              .children(h.span.attr('aria-hidden', 'true').children(Icon(h, { icon, size: 14 })));
+              .children(h.span.attr('aria-hidden', 'true').children(uiIcon(h, { icon, size: 14 })));
           return h.div
             .key(column.id)
             .class(css(styles.wpColumn))
@@ -158,7 +158,7 @@ const Control = Html.component(wheelSpec).make({
  * go to the ends and a typed letter jumps to a match. A column can loop
  * (hours) or stop at its ends (AM and PM).
  */
-export function WheelPicker<M>(h: Html.H<M>, options: WheelPickerOptions<M>) {
+export function wheelPicker<M>(h: Html.H<M>, options: WheelPickerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

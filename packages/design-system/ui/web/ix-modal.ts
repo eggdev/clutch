@@ -6,8 +6,8 @@ import {
   ixModalSpec,
   shouldDismissIxModal,
 } from '@repo/design-system/ui/ix-modal-state';
-import { ixModal } from '@repo/design-system/ui/styles/ix-modal';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixModal as ixModalStyles } from '@repo/design-system/ui/styles/ix-modal';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixOverlaysWeb } from '@repo/design-system/ui/web/internal/ix-overlays.stylex';
 import { overlayFocus } from '@repo/design-system/ui/web/internal/overlay-focus';
 import * as stylex from '@stylexjs/stylex';
@@ -63,7 +63,7 @@ const Control = Html.component(ixModalSpec).make({
     }),
 });
 
-export function IxModal<M, R = never>(
+export function ixModal<M, R = never>(
   h: Html.H<M>,
   options: IxModalOptions<M, View.Content<M, R>>,
 ): View.Content<M, R> {
@@ -90,7 +90,7 @@ export function IxModal<M, R = never>(
       const popup = kit
         .popup(
           h.div.class(
-            stylex.props(ixModal.panel, ixOverlaysWeb.panelWeb, ixOverlaysWeb.pointerAuto)
+            stylex.props(ixModalStyles.panel, ixOverlaysWeb.panelWeb, ixOverlaysWeb.pointerAuto)
               .className,
             options.className,
           ),
@@ -108,44 +108,46 @@ export function IxModal<M, R = never>(
             : overlayFocus({ open: kit.open }),
         )
         .children(
-          h.div.class(stylex.props(ixModal.header).className).children(
+          h.div.class(stylex.props(ixModalStyles.header).className).children(
             h.div
-              .class(stylex.props(ixModal.headerText).className)
+              .class(stylex.props(ixModalStyles.headerText).className)
               .children(
                 kit
-                  .title(h.h2.class(stylex.props(ixModal.title).className))
+                  .title(h.h2.class(stylex.props(ixModalStyles.title).className))
                   .children(options.title),
                 options.description !== undefined &&
                   kit
-                    .description(h.p.class(stylex.props(ixModal.description).className))
+                    .description(h.p.class(stylex.props(ixModalStyles.description).className))
                     .children(options.description),
               ),
             defaults.showClose &&
               kit
                 .close(h.button)
                 .attrs({ type: 'button', 'aria-label': defaults.closeLabel })
-                .class(stylex.props(ixModal.closeButton, ixOverlaysWeb.iconButtonWeb).className)
-                .children(Icon(h, { icon: X, size: 14 })),
+                .class(
+                  stylex.props(ixModalStyles.closeButton, ixOverlaysWeb.iconButtonWeb).className,
+                )
+                .children(icon(h, { icon: X, size: 14 })),
           ),
           options.children !== undefined &&
             h.div
-              .class(stylex.props(ixModal.body, ixOverlaysWeb.scrollBody).className)
+              .class(stylex.props(ixModalStyles.body, ixOverlaysWeb.scrollBody).className)
               .children(options.children),
           options.footer !== undefined &&
-            h.div.class(stylex.props(ixModal.footer).className).children(options.footer),
+            h.div.class(stylex.props(ixModalStyles.footer).className).children(options.footer),
         );
       return h.div.children(
         portal.children(
           kit.backdrop(
             h.div
               .attr('aria-hidden', 'true')
-              .class(stylex.props(ixModal.backdrop, ixOverlaysWeb.backdropWeb).className),
+              .class(stylex.props(ixModalStyles.backdrop, ixOverlaysWeb.backdropWeb).className),
           ),
           kit
             .viewport(
               h.div.class(
                 stylex.props(
-                  ixModal.viewport,
+                  ixModalStyles.viewport,
                   ixOverlaysWeb.fixedViewport,
                   ixOverlaysWeb.pointerNone,
                 ).className,

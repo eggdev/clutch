@@ -6,12 +6,12 @@ import {
   blockCheckoutSummaryState,
   blockCheckoutSummaryView,
 } from '@repo/design-system/ui/block-checkout-summary-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockCheckoutSummaryWeb as web } from '@repo/design-system/ui/web/internal/block-checkout-summary.stylex';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
-import { Separator } from '@repo/design-system/ui/web/separator';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
+import { separator } from '@repo/design-system/ui/web/separator';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Calendar, Check, CircleCheck, CreditCard, Lock, ShieldCheck } from 'lucide';
@@ -38,7 +38,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
       h.div
         .class(css(web.planIcon))
         .attr('aria-hidden', 'true')
-        .children(Icon(h, { icon: Calendar, size: 20 })),
+        .children(icon(h, { icon: Calendar, size: 20 })),
       h.div
         .class(css(web.planMeta))
         .children(
@@ -57,7 +57,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
             h.div
               .class(css(web.receiptBadge))
               .attr('aria-hidden', 'true')
-              .children(Icon(h, { icon: CircleCheck, size: 24 })),
+              .children(icon(h, { icon: CircleCheck, size: 24 })),
             h.h2.class(css(web.receiptTitle)).children('Payment received'),
             h.p
               .class(css(web.receiptSub))
@@ -66,7 +66,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
               ),
           ),
         planLine,
-        Separator(h),
+        separator(h),
         h.div
           .class(css(web.rowsListCompact))
           .children(
@@ -74,7 +74,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
             amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`),
             row('Sales tax, 8.875%', usd(amounts.tax)),
           ),
-        Separator(h),
+        separator(h),
         h.div
           .class(css(web.totalRow))
           .children(
@@ -93,10 +93,10 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
             h.span
               .class(css(web.promoStatusText))
               .children(
-                Icon(h, { icon: Check, size: 14 }),
+                icon(h, { icon: Check, size: 14 }),
                 `${model.applied} applied, ${appliedPromo.label}.`,
               ),
-            Button(h, { variant: 'link', className: css(web.promoRemove) })
+            button(h, { variant: 'link', className: css(web.promoRemove) })
               .attr('type', 'button')
               .on('click', Message.RemovedCode())
               .children('Remove'),
@@ -114,7 +114,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
         .class(css(web.promoForm))
         .on('submit', Message.AppliedCode(), { preventDefault: true })
         .children(
-          Input(h, { className: css(web.promoInput) })
+          input(h, { className: css(web.promoInput) })
             .attr('type', 'text')
             .attr('placeholder', 'Promo code')
             .attr('aria-label', 'Promo code')
@@ -122,7 +122,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
             .attr('aria-invalid', model.error === null ? undefined : 'true')
             .value(model.draft)
             .on('input', ({ value }) => Message.EditedCode({ value })),
-          Button(h, { variant: 'secondary', className: css(web.promoApply) })
+          button(h, { variant: 'secondary', className: css(web.promoApply) })
             .attr('type', 'submit')
             .children('Apply'),
         ),
@@ -133,7 +133,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
       h.h2.class(css(web.title)).children('Order summary'),
       planLine,
       promo,
-      Separator(h),
+      separator(h),
       h.div
         .class(css(web.rowsList))
         .children(
@@ -141,7 +141,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
           amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`, true),
           row('Sales tax, 8.875%', usd(amounts.tax)),
         ),
-      Separator(h),
+      separator(h),
       h.div
         .class(css(web.totalRow))
         .children(
@@ -153,7 +153,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
         ),
       h.div.class(css(web.payWithWrap)).children(
         h.p.class(css(web.payWithLabel)).attr('id', titleId).children('Pay with'),
-        RadioGroup(h, {
+        radioGroup(h, {
           key: 'checkout-summary-card',
           value: model.card,
           onValueChange: (next) => Message.PickedCard({ card: next }),
@@ -175,7 +175,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
                   .attr('for', inputId)
                   .class(rowCls)
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: CreditCard,
                       size: 18,
                       className: css(c.expired ? web.cardIconMuted : web.cardIcon) ?? '',
@@ -199,14 +199,14 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
         }),
       ),
       h.div.class(css(web.payActions)).children(
-        Button(h, { size: 'lg', className: css(web.payButton) })
+        button(h, { size: 'lg', className: css(web.payButton) })
           .attr('type', 'button')
           .on('click', Message.Paid())
-          .children(Icon(h, { icon: Lock, size: 14 }), `Pay ${usd(amounts.total)}`),
+          .children(icon(h, { icon: Lock, size: 14 }), `Pay ${usd(amounts.total)}`),
         h.p
           .class(css(web.encryptNote))
           .children(
-            Icon(h, { icon: ShieldCheck, size: 14 }),
+            icon(h, { icon: ShieldCheck, size: 14 }),
             'Payments are encrypted. Fernhill never stores card numbers.',
           ),
       ),
@@ -215,7 +215,7 @@ const Control = Html.component(blockCheckoutSummarySpec).make({
 });
 
 /** Order summary with promo code, tax breakdown, saved card picker, and receipt state. */
-export function BlockCheckoutSummary<M>(h: Html.H<M>, options: BlockCheckoutSummaryOptions = {}) {
+export function blockCheckoutSummary<M>(h: Html.H<M>, options: BlockCheckoutSummaryOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

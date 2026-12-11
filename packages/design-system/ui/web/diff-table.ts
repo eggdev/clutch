@@ -134,7 +134,7 @@ const Control = Html.component(diffTableSpec).make({
  * spoken "Added" or "Removed" so color is not the only signal. A toggle shows
  * only the changed rows; a row selects with a click, Enter or Space.
  */
-export function DiffTable<M>(h: Html.H<M>, options: DiffTableOptions<M>) {
+export function diffTable<M>(h: Html.H<M>, options: DiffTableOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: diffTableProps(options),

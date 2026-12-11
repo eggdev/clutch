@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import type { DayModifiers } from '@repo/design-system/ui/calendar-options';
 import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
-import { Calendar } from '@repo/design-system/ui/native/calendar';
+import { calendar } from '@repo/design-system/ui/native/calendar';
 import type { NativeCalendarComponents } from '@repo/design-system/ui/native/internal/calendar-parts';
 import { renderText, renderView } from '@repo/design-system/ui/native/internal/calendar-parts';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -107,7 +107,7 @@ export const CalendarPropsDemo = Native.component({
       h.view.style({ gap: 24, padding: 16 }).children(
         h.view.style({ gap: 8 }).children(
           title('timeZone Pacific/Auckland (today is the 16th there)'),
-          Calendar(h, {
+          calendar(h, {
             key: 'tz-auckland',
             mode: 'single',
             today,
@@ -120,7 +120,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('timeZone America/Los_Angeles, week numbers, ISO weeks'),
-          Calendar(h, {
+          calendar(h, {
             key: 'tz-la',
             mode: 'single',
             today,
@@ -135,7 +135,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('numerals arab, week numbers'),
-          Calendar(h, {
+          calendar(h, {
             key: 'numerals',
             mode: 'single',
             today,
@@ -149,7 +149,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('broadcastCalendar, week numbers'),
-          Calendar(h, {
+          calendar(h, {
             key: 'broadcast',
             mode: 'single',
             today,
@@ -160,7 +160,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('broadcastCalendar, no outside days, February'),
-          Calendar(h, {
+          calendar(h, {
             key: 'broadcast-feb',
             mode: 'single',
             today,
@@ -172,7 +172,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('components: Chevron, CaptionLabel, Day, DayButton, Footer, Weekday'),
-          Calendar(h, {
+          calendar(h, {
             key: 'components',
             mode: 'single',
             today,
@@ -183,7 +183,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('formatters and labels'),
-          Calendar(h, {
+          calendar(h, {
             key: 'formatters',
             mode: 'single',
             today,
@@ -216,7 +216,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('modifiers, modifiersStyles, styles'),
-          Calendar(h, {
+          calendar(h, {
             key: 'modifiers',
             mode: 'single',
             today,
@@ -250,7 +250,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('onDayClick, onPrevClick, onNextClick, onMonthChange'),
-          Calendar(h, {
+          calendar(h, {
             key: 'events',
             mode: 'single',
             today,

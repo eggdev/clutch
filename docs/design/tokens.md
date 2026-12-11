@@ -12,7 +12,7 @@ Product code reads semantic roles only. Never a primitive, never a raw value.
 | ------------- | ----------------------------------------------------------------------- | --------------------------------- |
 | Primitive     | `:root` in `theme.css`, such as `--surface: #0f1011` or `--data-head`   | `theme.css` and the design system |
 | Semantic role | Tailwind class `bg-surface`, or `color.surface` from `tokens.stylex.ts` | Product code and components       |
-| Component     | `Button`, `Card`, `Alert`                                               | Product code                      |
+| Component     | `button`, `card`, `alert`                                               | Product code                      |
 
 - In `apps/` and `features/`, style with role classes in `.class(...)`, such as `bg-surface`, `text-fg-muted` or `border-line`.
 - Never call `stylex.create` in a product screen. StyleX belongs to `packages/design-system` and the gallery's demo files, which are not patterns for product code.
@@ -84,7 +84,7 @@ Otherwise: a heading, body copy or a control label -> text-fg
 
 - Never use `text-accent` for text. Use `text-accent-text`. Because: `accent` fails WCAG AA contrast for small text on dark surfaces.
 - Never set `text-group-label` on a hovered row. Because: it drops under WCAG AA on `hover`.
-- `text-card-fg` and `text-secondary-fg` belong to `Card` and the insight blocks. Product code uses `text-fg` and `text-fg-muted`.
+- `text-card-fg` and `text-secondary-fg` belong to `card` and the insight blocks. Product code uses `text-fg` and `text-fg-muted`.
 
 ## Border
 
@@ -107,18 +107,18 @@ Otherwise -> no border. Use space instead.
 ## Status and data colors
 
 - Status text and icons use `text-success-fg`, `text-warning-fg` and `text-error-fg`. Never a raw hex: the blocks' `#4ade80`, `#fbbf24` and `#f87171` become these three.
-- Presence dots render `StatusIndicator`. Never write `bg-status-*` in product code, because the owner decided those raw status colors become the `*-fg` roles.
+- Presence dots render `statusIndicator`. Never write `bg-status-*` in product code, because the owner decided those raw status colors become the `*-fg` roles.
 - A series, a kind or a person's tint takes a categorical slot. `data-1-fill` to `data-9-fill` paint the mark, and the matching `data-N-ink` paints a line, a legend glyph, or text on its own tint. Give each entity a fixed slot in slot order, never one by rank, and fold a tenth series into "Other".
 - One measure, low to high, takes `data-scale-1` to `data-scale-5`: a heatmap cell, a choropleth region or a funnel step.
 - An icon on a data fill takes `on-data`. Never small text on a data fill, because it drops under WCAG AA on four slots.
 - Product code passes a chart its data, never a color. The chart picks the slots.
 - Trends in metrics: `text-trend-up` with `bg-trend-up-tint`, and `text-error-fg` with `bg-trend-down-tint`.
-- Solid status fills, `bg-success-fill` and `bg-warning-fill`, carry white text only. Render `Badge` with `variant: 'success'` or `'warning'`.
-- `rating-star`, `drawer-handle` and `panel-tint` belong to `Rating`, `Drawer` and the insight cards.
+- Solid status fills, `bg-success-fill` and `bg-warning-fill`, carry white text only. Render `badge` with `variant: 'success'` or `'warning'`.
+- `rating-star`, `drawer-handle` and `panel-tint` belong to `rating`, `drawer` and the insight cards.
 
 ## Elevation
 
-- A card or a panel: `shadow-card`. `Card` sets it.
+- A card or a panel: `shadow-card`. `card` sets it.
 - A popover, a menu or a dialog: `shadow-raised` on `bg-surface-raised` with `border-line`.
 - A focus ring: `shadow-focus`, or `shadow-ring-offset` for a `2px` ring with a `2px` offset.
 - Never write `outline-none` without a replacement ring. Because: a keyboard user loses their place.

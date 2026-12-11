@@ -19,13 +19,13 @@ import {
   blockSpendAlertView,
 } from '@repo/design-system/ui/block-spend-alert-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Badge } from '@repo/design-system/ui/native/badge';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { badge } from '@repo/design-system/ui/native/badge';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Minus, Plus } from 'lucide';
@@ -55,7 +55,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
             fontVariant: ['tabular-nums'],
             color: color ?? theme.fg,
           })
-          .children(RollingNumber(h, { key: `stat-${label}`, text: value })),
+          .children(rollingNumber(h, { key: `stat-${label}`, text: value })),
       );
 
     const stepButton = (key: string, label: string, delta: number, icon: typeof Plus) =>
@@ -68,7 +68,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label)
         .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
-        .children(Icon(h, { icon, size: 14, color: theme.fg }));
+        .children(uiIcon(h, { icon, size: 14, color: theme.fg }));
 
     return h.view
       .key('spend-alert')
@@ -89,7 +89,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                   .style(chrome.subtitle.text)
                   .children('Harbour Street clinic, every practitioner'),
               ),
-            Badge(h, { variant: status.variant, size: 'lg', label: status.label }),
+            badge(h, { variant: status.variant, size: 'lg', label: status.label }),
           ),
         h.view.style({ padding: sp * 5, gap: sp * 5 }).children(
           h.view
@@ -118,7 +118,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                       color: theme.fgMuted,
                     })
                     .children('$'),
-                  Input(h, {})
+                  input(h, {})
                     .prop('accessibilityLabel', 'Monthly budget')
                     .prop('keyboardType', 'numeric')
                     .prop('value', model.budget)
@@ -251,7 +251,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                   borderColor: theme.line,
                 })
                 .children(
-                  Icon(h, { icon: r.icon, size: 14, color: theme.fg }),
+                  uiIcon(h, { icon: r.icon, size: 14, color: theme.fg }),
                   h.view.style({ flex: 1, minWidth: 0 }).children(
                     h.text
                       .style({
@@ -269,7 +269,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
                       })
                       .children(r.detail),
                   ),
-                  Switch(h, {
+                  switchControl(h, {
                     key: `spend-alert-${r.id}`,
                     attrs: { 'aria-label': r.title },
                     checked: model.on.includes(r.id),
@@ -323,7 +323,7 @@ const Control = Native.component({ ...blockSpendAlertSpec, reads: nativeThemeRea
  * Budget alert: set a monthly budget, drag the alert line on the spend bar,
  * and choose who hears about it.
  */
-export function BlockSpendAlert<M>(h: ThemedH<M>, options: BlockSpendAlertOptions = {}) {
+export function blockSpendAlert<M>(h: ThemedH<M>, options: BlockSpendAlertOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

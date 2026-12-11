@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AgentOrchestrator } from '@repo/design-system/ui/native/block-agent-orchestrator';
+import { agentOrchestrator } from '@repo/design-system/ui/native/block-agent-orchestrator';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -14,7 +14,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentOrchestrator(h, { key: 'orchestrator', beatMs: 0 }),
+  view: (h) => agentOrchestrator(h, { key: 'orchestrator', beatMs: 0 }),
 });
 const Root = Native.component({
   name: 'NativeOrchestratorTest',

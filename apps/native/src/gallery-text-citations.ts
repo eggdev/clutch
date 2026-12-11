@@ -1,5 +1,5 @@
-import { InlineCitations } from '@repo/design-system/ui/native/inline-citations';
-import { TextResponse } from '@repo/design-system/ui/native/text-response';
+import { inlineCitations } from '@repo/design-system/ui/native/inline-citations';
+import { textResponse } from '@repo/design-system/ui/native/text-response';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The demo has no store, so a rating or retry goes nowhere. */
@@ -15,24 +15,24 @@ export function galleryTextCitations<M>(h: ThemedH<M>) {
   return {
     'text-response': () =>
       column().children(
-        TextResponse(h, { key: 'complete', text: answer, onFeedback: ignore }),
-        TextResponse(h, {
+        textResponse(h, { key: 'complete', text: answer, onFeedback: ignore }),
+        textResponse(h, {
           key: 'streaming',
           status: 'streaming',
           text: 'Reading the schema and checking each foreign key',
         }),
-        TextResponse(h, {
+        textResponse(h, {
           key: 'stopped',
           status: 'stopped',
           text: 'The index on the orders table is missing, so',
         }),
-        TextResponse(h, {
+        textResponse(h, {
           key: 'failed',
           status: 'failed',
           text: 'Comparing the two query plans',
           onRetry: ignore,
         }),
-        TextResponse(h, {
+        textResponse(h, {
           key: 'refused',
           status: 'refused',
           refusal: {
@@ -43,7 +43,7 @@ export function galleryTextCitations<M>(h: ThemedH<M>) {
       ),
     'inline-citations': () =>
       column().children(
-        InlineCitations(h, {
+        inlineCitations(h, {
           key: 'citations',
           text: 'Transformers scale well with data and compute[1], though attention is quadratic in sequence length[2].',
           refs: [

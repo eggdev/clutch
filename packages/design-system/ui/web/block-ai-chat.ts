@@ -12,13 +12,13 @@ import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui
 import { agentKit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAiChat as styles } from '@repo/design-system/ui/styles/block-ai-chat';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { chatMount } from '@repo/design-system/ui/web/internal/block-ai-chat-mount';
 import { turnView } from '@repo/design-system/ui/web/internal/block-ai-chat-turn';
 import { blockAiChatWeb as web } from '@repo/design-system/ui/web/internal/block-ai-chat.stylex';
-import { SendButton } from '@repo/design-system/ui/web/internal/block-reply-parts';
+import { sendButton } from '@repo/design-system/ui/web/internal/block-reply-parts';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, MessageSquare, Plus, Sparkles } from 'lucide';
@@ -44,7 +44,7 @@ const Control = Html.component(chatSpec).make({
     const { chat, busy } = v;
     const current = modelOf(model.modelId);
     const header = h.header.class(css(styles.header)).children(
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'chats',
         align: 'start',
         className: css(styles.menuChats),
@@ -52,10 +52,10 @@ const Control = Html.component(chatSpec).make({
           .attr('type', 'button')
           .class(css(styles.chatButton, web.picker))
           .children(
-            Icon(h, { icon: MessageSquare, size: 16, color: 'var(--fg-muted)' }),
+            icon(h, { icon: MessageSquare, size: 16, color: 'var(--fg-muted)' }),
             chat.title,
             h.span.class(srOnly).children(', switch chat'),
-            Icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
+            icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
           ),
         nodes: [
           menuLabel({}, 'Your chats'),
@@ -66,7 +66,7 @@ const Control = Html.component(chatSpec).make({
         ],
       }),
       h.div.class(css(styles.pickers)).children(
-        DropdownMenu(h, {
+        dropdownMenu(h, {
           key: 'models',
           align: 'end',
           className: css(styles.menuModels),
@@ -80,7 +80,7 @@ const Control = Html.component(chatSpec).make({
                 .class(css(styles.dot))
                 .style({ backgroundColor: current.dot }),
               h.span.class(css(styles.modelName)).children(current.name),
-              Icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
+              icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
             ),
           nodes: [
             menuLabel({}, 'Model'),
@@ -93,7 +93,7 @@ const Control = Html.component(chatSpec).make({
         agentButton(h, { variant: 'ghost', height: 9, square: true, extra: [web.square9] })
           .attr('aria-label', 'New chat')
           .on('click', Message.NewChat())
-          .children(Icon(h, { icon: Plus, size: 16 })),
+          .children(icon(h, { icon: Plus, size: 16 })),
       ),
     );
     const empty = h.div.class(css(styles.empty)).children(
@@ -101,7 +101,7 @@ const Control = Html.component(chatSpec).make({
         .attr('aria-hidden', 'true')
         .class(css(styles.emptyDisc))
         .style({ backgroundColor: withAlpha(SUCCESS, 0.15) })
-        .children(Icon(h, { icon: Sparkles, size: 16, color: SUCCESS })),
+        .children(icon(h, { icon: Sparkles, size: 16, color: SUCCESS })),
       h.p.class(css(styles.emptyTitle)).children('Ask Fern about bookings, rooms or patients'),
       h.p.class(css(styles.emptyText)).children('Replies are sample text, written for this demo.'),
     );
@@ -153,7 +153,7 @@ const Control = Html.component(chatSpec).make({
               .value(model.draft)
               .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
               .on('keydown', (e: KeyInfo) => formKey(e, model, busy), { preventDefault: true }),
-            SendButton(h, {
+            sendButton(h, {
               key: 'send',
               label: 'Send',
               busy,
@@ -174,7 +174,7 @@ const Control = Html.component(chatSpec).make({
  * a model picker. Escape or Stop ends a reply early. The replies are canned
  * sample text, so nothing is sent anywhere.
  */
-export function BlockAiChat<M>(h: Html.H<M>, options: BlockAiChatOptions = {}) {
+export function blockAiChat<M>(h: Html.H<M>, options: BlockAiChatOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

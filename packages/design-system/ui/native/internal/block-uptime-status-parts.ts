@@ -6,7 +6,7 @@ import { clockAdd } from '@repo/design-system/ui/block-uptime-status-format';
 import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-format';
 import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowLeft, CircleCheck, CircleX, TriangleAlert } from 'lucide';
@@ -16,7 +16,7 @@ const STATUS_ICONS = { good: CircleCheck, watch: TriangleAlert, risk: CircleX } 
 export function nativeStatusMark<M>(h: ThemedH<M>, status: Status, size: number) {
   const t = h.reads.theme;
   const ink = { good: t.successFg, watch: t.warningFg, risk: t.errorFg };
-  return Icon(h, { icon: STATUS_ICONS[status], size, color: ink[status] });
+  return icon(h, { icon: STATUS_ICONS[status], size, color: ink[status] });
 }
 
 type H = ThemedH<typeof Message.Type>;
@@ -136,7 +136,7 @@ export function renderNativeIncidentsPane(
                   alignSelf: 'flex-start',
                 })
                 .children(
-                  Icon(h, { icon: ArrowLeft, size: 16, color: theme.fg }),
+                  icon(h, { icon: ArrowLeft, size: 16, color: theme.fg }),
                   h.text
                     .style({ ...chrome.button.text, ...chrome.outline.text })
                     .children(d.labels.allIncidents),

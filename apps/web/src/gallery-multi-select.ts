@@ -1,5 +1,5 @@
 import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
-import { MultiSelect } from '@repo/design-system/ui/web/multi-select';
+import { multiSelect } from '@repo/design-system/ui/web/multi-select';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -23,7 +23,7 @@ const Demo = Html.component({
   update: { Changed: ($, { field, value }) => $.evolve({ [field]: value }) },
   view: (h, m) =>
     h.div.class(stylex.props(s.col, s.compact).className).children(
-      MultiSelect(h, {
+      multiSelect(h, {
         key: 'flavors',
         options,
         value: m.flavors,
@@ -33,14 +33,14 @@ const Demo = Html.component({
         .class(stylex.props(s.muted).className)
         .style({ fontSize: '14px', lineHeight: '20px' })
         .children(`Selected: ${m.flavors.join(', ') || 'none'}`),
-      MultiSelect(h, {
+      multiSelect(h, {
         key: 'many',
         options,
         value: m.many,
         placeholder: 'Pick flavors',
         onChange: (value) => Message.Changed({ field: 'many', value }),
       }),
-      MultiSelect(h, { key: 'locked', options, value: ['chocolate'], disabled: true }),
+      multiSelect(h, { key: 'locked', options, value: ['chocolate'], disabled: true }),
     ),
 });
 export function galleryMultiSelect<M>(h: Html.H<M>) {

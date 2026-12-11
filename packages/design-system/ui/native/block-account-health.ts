@@ -14,17 +14,17 @@ import {
   blockAccountHealthView,
 } from '@repo/design-system/ui/block-account-health-state';
 import type { Status } from '@repo/design-system/ui/block-colors';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath as path,
   chartSurface as surface,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
   accountStatusDot,
-  blockAccountHealth,
+  blockAccountHealth as blockAccountHealthStyles,
   blockAccountHealthNative,
 } from '@repo/design-system/ui/native/styles/block-account-health';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -36,7 +36,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
   ...blockAccountHealthState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockAccountHealth(theme);
+    const own = blockAccountHealthStyles(theme);
     const over = blockAccountHealthNative(theme);
     const chrome = blockChrome(theme);
     const s = {
@@ -83,7 +83,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
         .style(s.signal.view)
         .children(
           h.view.style(s.signalTop.view).children(
-            Icon(h, { icon: signal.icon, size: 16, color: theme.fgMuted }),
+            icon(h, { icon: signal.icon, size: 16, color: theme.fgMuted }),
             h.text
               .prop('numberOfLines', 1)
               .style({ ...s.signalName.text, flexGrow: 1 })
@@ -105,11 +105,11 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
               h.view
                 .style(s.delta.view)
                 .children(
-                  Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
+                  icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
                   h.text
                     .style(s.deltaText.text)
                     .children(
-                      RollingNumber(h, { key: `delta-${signal.id}`, text: v.changeText(delta) }),
+                      rollingNumber(h, { key: `delta-${signal.id}`, text: v.changeText(delta) }),
                     ),
                 ),
             ),
@@ -139,7 +139,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
           h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
           p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
         ),
-      BlockRangePicker(h, {
+      blockRangePicker(h, {
         key: 'account-health-period',
         label: words.period,
         options: p.periods,
@@ -154,7 +154,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -213,7 +213,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
         h.view.style(s.notes.view).children(
           h.view.style({ ...s.cell.view, ...s.cellRule.view }).children(
             h.view.style(s.summaryRow.view).children(
-              Icon(h, { icon: Sparkles, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: Sparkles, size: 16, color: theme.fgMuted }),
               h.text
                 .prop('accessibilityLiveRegion', 'polite')
                 .style({ ...s.summary.text, ...(writing && s.summaryDim.view) })
@@ -234,7 +234,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                   .prop('accessibilityState', { disabled: writing, busy: writing })
                   .style(writeLook.view)
                   .children(
-                    Icon(h, { icon: RotateCw, size: 16, color: iconColor(writeLook) }),
+                    icon(h, { icon: RotateCw, size: 16, color: iconColor(writeLook) }),
                     h.text
                       .style(writeLook.text)
                       .children(writing ? words.writing : words.writeAgain),
@@ -254,7 +254,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                       .prop('accessibilityState', { disabled: true })
                       .style(addedLook.view)
                       .children(
-                        Icon(h, { icon: Check, size: 16, color: iconColor(addedLook) }),
+                        icon(h, { icon: Check, size: 16, color: iconColor(addedLook) }),
                         h.text.style(addedLook.text).children(words.taskAdded),
                       )
                   : Pressable(h, {
@@ -268,7 +268,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                       .prop('accessibilityState', { disabled: p.addingTask, busy: p.addingTask })
                       .style(addLook.view)
                       .children(
-                        Icon(h, { icon: Plus, size: 16, color: iconColor(addLook) }),
+                        icon(h, { icon: Plus, size: 16, color: iconColor(addLook) }),
                         h.text
                           .style(addLook.text)
                           .children(p.addingTask ? words.addingTask : words.addTask),
@@ -281,7 +281,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
                 .prop('accessibilityLiveRegion', 'assertive')
                 .style(s.taskError.view)
                 .children(
-                  Icon(h, { icon: CircleAlert, size: 16, color: theme.errorFg }),
+                  icon(h, { icon: CircleAlert, size: 16, color: theme.errorFg }),
                   h.text.style({ ...s.taskError.text, flexShrink: 1 }).children(p.taskError),
                 ),
           ),
@@ -294,7 +294,7 @@ const Control = Native.component({ ...blockAccountHealthSpec, reads: nativeTheme
  * One account's health: a score, the renewal date and its signals with a
  * trend each over the period picked, a written summary and a next step.
  */
-export function BlockAccountHealth<M>(h: ThemedH<M>, options: BlockAccountHealthOptions<M>) {
+export function blockAccountHealth<M>(h: ThemedH<M>, options: BlockAccountHealthOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockAccountHealthProps(options),

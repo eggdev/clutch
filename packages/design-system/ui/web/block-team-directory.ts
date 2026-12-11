@@ -14,9 +14,9 @@ import {
   blockTeamDirectoryView,
 } from '@repo/design-system/ui/block-team-directory-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockTeamDirectoryWeb as web } from '@repo/design-system/ui/web/internal/block-team-directory.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -125,8 +125,8 @@ const Control = Html.component(blockTeamDirectorySpec).make({
           ),
         h.label.class(css(web.searchWrap)).children(
           h.span.class(css(blockChromeWeb.srOnly)).children('Search people'),
-          Icon(h, { icon: Search, size: 16 }),
-          Input(h, {})
+          icon(h, { icon: Search, size: 16 }),
+          input(h, {})
             .attr('type', 'search')
             .attr('autocomplete', 'off')
             .attr('placeholder', 'Search name or role')
@@ -231,14 +231,14 @@ const Control = Html.component(blockTeamDirectorySpec).make({
           h.dt.class(css(web.factLabel)).children('Email'),
           h.dd.class(css(web.emailRow)).children(
             h.span.class(css(blockChromeWeb.truncate)).children(emailOf(current)),
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               className: css(blockChrome.semibold),
               onPress: Message.Copy(),
             })
               .attr('aria-label', `Copy ${current.name}'s email`)
               .children(
-                Icon(h, { icon: model.copied ? Check : Copy, size: 16 }),
+                icon(h, { icon: model.copied ? Check : Copy, size: 16 }),
                 model.copied ? 'Copied' : 'Copy',
               ),
           ),
@@ -258,7 +258,7 @@ const Control = Html.component(blockTeamDirectorySpec).make({
 });
 
 /** Searchable team directory with group filter tabs, keyboard-navigable listbox, and profile detail pane. */
-export function BlockTeamDirectory<M>(h: Html.H<M>, options: BlockTeamDirectoryOptions = {}) {
+export function blockTeamDirectory<M>(h: Html.H<M>, options: BlockTeamDirectoryOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

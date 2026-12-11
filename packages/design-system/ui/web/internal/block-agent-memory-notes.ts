@@ -9,8 +9,8 @@ import type { MemoryModel } from '@repo/design-system/ui/block-agent-memory-stat
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentMemory as styles } from '@repo/design-system/ui/styles/block-agent-memory';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Caret, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { caret, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { noteRowMarker } from '@repo/design-system/ui/web/internal/block-agent-memory-marker.stylex';
 import { blockAgentMemoryWeb as web } from '@repo/design-system/ui/web/internal/block-agent-memory.stylex';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
@@ -43,7 +43,7 @@ const iconButton = (
     .attr('title', title)
     .class(css(styles.iconButton, web.iconButton))
     .on('click', on)
-    .children(Icon(h, { icon: glyph, size: 14 }));
+    .children(icon(h, { icon: glyph, size: 14 }));
 
 const editRow = (h: H, model: MemoryModel, n: Note) => {
   const c = categoryOf(n.cat);
@@ -111,7 +111,7 @@ const writingRow = (h: H, model: MemoryModel, tone: (typeof CATEGORIES)[number][
       dot(h, tone, true),
       h.p
         .class(css(styles.note, styles.noteWriting))
-        .children(revealed(suggestionWords, model.tick - LEAD), Caret(h)),
+        .children(revealed(suggestionWords, model.tick - LEAD), caret(h)),
     );
 
 /** One section per category: its title, its notes and, while it is written, the new note. */

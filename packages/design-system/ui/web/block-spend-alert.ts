@@ -19,14 +19,14 @@ import {
   blockSpendAlertView,
 } from '@repo/design-system/ui/block-spend-alert-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { alertDrag } from '@repo/design-system/ui/web/internal/block-spend-alert-mount';
 import { blockSpendAlertWeb as web } from '@repo/design-system/ui/web/internal/block-spend-alert.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Match, Option } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -59,7 +59,7 @@ const Control = Html.component(blockSpendAlertSpec).make({
         h.span
           .class(css(web.statValue, blockChromeWeb.tabular))
           .style(color ? { color } : {})
-          .children(RollingNumber(h, { key: `stat-${label}`, text: value })),
+          .children(rollingNumber(h, { key: `stat-${label}`, text: value })),
       );
 
     return h.section
@@ -77,7 +77,7 @@ const Control = Html.component(blockSpendAlertSpec).make({
                   .class(css(blockChrome.subtitle))
                   .children('Harbour Street clinic, every practitioner'),
               ),
-            Badge(h, { variant: status.variant, size: 'lg', label: status.label }).attr(
+            badge(h, { variant: status.variant, size: 'lg', label: status.label }).attr(
               'role',
               'status',
             ),
@@ -91,7 +91,7 @@ const Control = Html.component(blockSpendAlertSpec).make({
                 .children('Monthly budget'),
               h.div.class(css(web.budgetRow)).children(
                 h.span.attr('aria-hidden', 'true').class(css(web.dollar)).children('$'),
-                Input(h, {})
+                input(h, {})
                   .attrs({
                     id: 'spend-alert-budget',
                     inputmode: 'numeric',
@@ -198,7 +198,7 @@ const Control = Html.component(blockSpendAlertSpec).make({
                 .key(r.id)
                 .class(css(web.row, i < ROWS.length - 1 && web.rowRule))
                 .children(
-                  Icon(h, { icon: r.icon, size: 14, className: css(web.rowIcon) }),
+                  icon(h, { icon: r.icon, size: 14, className: css(web.rowIcon) }),
                   h.div
                     .class(css(web.rowLead))
                     .children(
@@ -208,7 +208,7 @@ const Control = Html.component(blockSpendAlertSpec).make({
                         .children(r.title),
                       h.span.class(css(web.rowDetail)).children(r.detail),
                     ),
-                  Switch(h, {
+                  switchControl(h, {
                     key: `spend-alert-${r.id}`,
                     checked: model.on.includes(r.id),
                     onCheckedChange: (on) => Message.ToggledRow({ id: r.id, on }),
@@ -240,7 +240,7 @@ const Control = Html.component(blockSpendAlertSpec).make({
  * Budget alert: set a monthly budget, drag the alert line on the spend bar,
  * and choose who hears about it.
  */
-export function BlockSpendAlert<M>(h: Html.H<M>, options: BlockSpendAlertOptions = {}) {
+export function blockSpendAlert<M>(h: Html.H<M>, options: BlockSpendAlertOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

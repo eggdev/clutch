@@ -1,5 +1,5 @@
-import { StreamingCode } from '@repo/design-system/ui/web/streaming-code';
-import { StreamingText } from '@repo/design-system/ui/web/streaming-text';
+import { streamingCode } from '@repo/design-system/ui/web/streaming-code';
+import { streamingText } from '@repo/design-system/ui/web/streaming-text';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -11,10 +11,10 @@ const styles = stylex.create({
 export function galleryStreaming<M>(h: Html.H<M>) {
   return {
     'streaming-code': () =>
-      h.div.class(stylex.props(styles.stage).className).children(StreamingCode(h, { key: 'code' })),
+      h.div.class(stylex.props(styles.stage).className).children(streamingCode(h, { key: 'code' })),
     'streaming-text': () =>
       h.div
         .class(stylex.props(styles.stage).className)
-        .children(StreamingText(h, { key: 'answer' })),
+        .children(streamingText(h, { key: 'answer' })),
   };
 }

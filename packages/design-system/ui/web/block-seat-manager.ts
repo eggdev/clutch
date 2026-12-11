@@ -15,14 +15,14 @@ import {
 } from '@repo/design-system/ui/block-seat-manager-state';
 import type { SeatInvite } from '@repo/design-system/ui/block-seat-manager-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Avatar } from '@repo/design-system/ui/web/avatar';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { avatar } from '@repo/design-system/ui/web/avatar';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSeatManagerWeb as web } from '@repo/design-system/ui/web/internal/block-seat-manager.stylex';
-import { NumberInput } from '@repo/design-system/ui/web/number-input';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Separator } from '@repo/design-system/ui/web/separator';
+import { numberInput } from '@repo/design-system/ui/web/number-input';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { separator } from '@repo/design-system/ui/web/separator';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Mail } from 'lucide';
@@ -67,7 +67,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
       h.p
         .class(css(web.amountP, blockChromeWeb.tabular))
         .attr('aria-live', 'polite')
-        .children(RollingNumber(h, { key: 'due-today', text: usd(charge.dueToday) })),
+        .children(rollingNumber(h, { key: 'due-today', text: usd(charge.dueToday) })),
     );
 
     const fromRow = h.div
@@ -79,7 +79,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
           .children(
             h.span
               .class(css(web.amountP))
-              .children(RollingNumber(h, { key: 'monthly', text: usd(charge.monthly) })),
+              .children(rollingNumber(h, { key: 'monthly', text: usd(charge.monthly) })),
             h.span.class(css(web.mutedP)).children(' a month'),
           ),
       );
@@ -100,10 +100,10 @@ const Control = Html.component(blockSeatManagerSpec).make({
             h.div
               .class(css(web.endRow))
               .children(
-                Button(h, { variant: 'ghost', size: 'sm', onPress: Message.Cancelled() }).children(
+                button(h, { variant: 'ghost', size: 'sm', onPress: Message.Cancelled() }).children(
                   'Back',
                 ),
-                Button(h, { size: 'sm', onPress: Message.Confirmed() }).children('Confirm change'),
+                button(h, { size: 'sm', onPress: Message.Confirmed() }).children('Confirm change'),
               ),
           )
       : '';
@@ -114,14 +114,14 @@ const Control = Html.component(blockSeatManagerSpec).make({
         .key(inv.id)
         .class(css(web.inviteRow))
         .children(
-          h.span.class(css(web.inviteBadge)).children(Icon(h, { icon: Mail, size: 14 })),
+          h.span.class(css(web.inviteBadge)).children(icon(h, { icon: Mail, size: 14 })),
           h.div
             .class(css(web.inviteCopy))
             .children(
               h.p.class(css(web.inviteEmail, blockChromeWeb.truncate)).children(inv.email),
               h.p.class(css(web.seatHint)).children(`Invited by ${inv.by}, ${inv.when}`),
             ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             disabled: sent,
             className: css(web.ghostFg),
@@ -129,7 +129,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
           })
             .attr('aria-label', `Resend invite to ${inv.email}`)
             .children(sent ? 'Sent' : 'Resend'),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             className: css(web.ghostFg),
             onPress: Message.Revoked({ id: inv.id }),
@@ -165,7 +165,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
                       .class(css(web.avatarWrap, i > 0 && web.avatarOverlap))
                       .attr('role', 'listitem')
                       .children(
-                        Avatar(h, {
+                        avatar(h, {
                           key: `seat-person-${p}`,
                           view: (a) =>
                             a.root({ className: css(web.avatarRoot) }).children(
@@ -203,7 +203,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
               legend(web.chipOpen, `${open} open`),
             ),
         ),
-        Separator(h),
+        separator(h),
         h.div.class(css(web.col4)).children(
           h.div.class(css(web.between)).children(
             h.div.children(
@@ -213,7 +213,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
                 .children('Seats on the plan'),
               h.p.class(css(web.seatHint)).children(`${model.paid} seats paid for now`),
             ),
-            NumberInput(h, {
+            numberInput(h, {
               value: model.target,
               min: used,
               max: MAX_SEATS,
@@ -232,16 +232,16 @@ const Control = Html.component(blockSeatManagerSpec).make({
             ? ''
             : h.p.class(css(web.noticeText)).attr('role', 'status').children(model.notice),
           h.div.class(css(web.endRow)).children(
-            Button(h, { variant: 'ghost', disabled: !changed, onPress: Message.Reset() }).children(
+            button(h, { variant: 'ghost', disabled: !changed, onPress: Message.Reset() }).children(
               'Reset',
             ),
-            Button(h, {
+            button(h, {
               disabled: !changed || model.reviewing,
               onPress: Message.Reviewed(),
             }).children('Review change'),
           ),
         ),
-        Separator(h),
+        separator(h),
         h.div
           .class(css(web.col3))
           .children(
@@ -259,7 +259,7 @@ const Control = Html.component(blockSeatManagerSpec).make({
   },
 });
 
-export function BlockSeatManager<M>(h: Html.H<M>, options: BlockSeatManagerOptions = {}) {
+export function blockSeatManager<M>(h: Html.H<M>, options: BlockSeatManagerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

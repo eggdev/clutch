@@ -8,7 +8,7 @@ import { aicssDataTable } from '@repo/design-system/ui/native/styles/aicss-data-
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The model price grid: a header row, then a row per model, with figures aligned to the end. */
-export const AiCssDataTable = <M>(h: ThemedH<M>, options: AiCssDataTableOptions = {}) => {
+export const aiCssDataTable = <M>(h: ThemedH<M>, options: AiCssDataTableOptions = {}) => {
   const s = aicssDataTable(h.reads.theme);
   const rows = options.rows ?? aicssDataTableRows;
   const root = h.view.style(s.root.view);

@@ -9,15 +9,15 @@ import { BlockProfilePageMessage as Message } from '@repo/design-system/ui/block
 import type { BlockProfilePageModel } from '@repo/design-system/ui/block-profile-page-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { Label } from '@repo/design-system/ui/native/label';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Sheet, SheetFooter, SheetHeader } from '@repo/design-system/ui/native/sheet';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { label as uiLabel } from '@repo/design-system/ui/native/label';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { sheet, sheetFooter, sheetHeader } from '@repo/design-system/ui/native/sheet';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Pencil, Star } from 'lucide';
 
@@ -149,8 +149,8 @@ export function nativeProjectsList(
                   borderRadius: 6,
                 })
                 .children(
-                  Icon(h, { icon: Star, size: 16, color: on ? theme.accent : theme.fg }),
-                  RollingNumber(h, { key: `star-${p.id}`, text: String(count) }),
+                  icon(h, { icon: Star, size: 16, color: on ? theme.accent : theme.fg }),
+                  rollingNumber(h, { key: `star-${p.id}`, text: String(count) }),
                 ),
             ),
           h.text
@@ -178,13 +178,13 @@ export function nativeEditProfileSheet(
       .key(id)
       .style({ flexDirection: 'column', gap: 6 })
       .children(
-        Label(h, {}).children(label),
+        uiLabel(h, {}).children(label),
         id === 'bio'
-          ? Textarea(h, {})
+          ? textarea(h, {})
               .prop('accessibilityLabel', label)
               .value(value)
               .on('input', ({ value: next }) => Message.Edited({ field: id, value: next }))
-          : Input(h, {})
+          : input(h, {})
               .prop('accessibilityLabel', label)
               .value(value)
               .on('input', ({ value: next }) => Message.Edited({ field: id, value: next })),
@@ -199,7 +199,7 @@ export function nativeEditProfileSheet(
       );
   };
 
-  return Sheet(h, {
+  return sheet(h, {
     key: 'profile-sheet',
     open: model.open,
     onOpenChange: (open) => Message.SetOpen({ open }),
@@ -218,7 +218,7 @@ export function nativeEditProfileSheet(
             paddingVertical: sp * 2,
           })
           .children(
-            Icon(h, { icon: Pencil, size: 14, color: theme.onAccent }),
+            icon(h, { icon: Pencil, size: 14, color: theme.onAccent }),
             h.text
               .style({
                 fontFamily: nativeMetrics.fontFamily,
@@ -229,14 +229,14 @@ export function nativeEditProfileSheet(
               .children('Edit profile'),
           ),
         s.content()?.children(
-          SheetHeader(h, {}).children(
+          sheetHeader(h, {}).children(
             s.title().children('Edit profile'),
             s.description().children('Colleagues at every Fernhill clinic see this profile.'),
           ),
           h.view
             .style({ flexDirection: 'column', gap: sp * 4, padding: sp * 5 })
             .children(PROFILE_FIELDS.map((f) => field(f.id, f.label))),
-          SheetFooter(h, {}).children(
+          sheetFooter(h, {}).children(
             s
               .close()
               .prop('accessibilityLabel', 'Cancel')
@@ -258,7 +258,7 @@ export function nativeEditProfileSheet(
                   })
                   .children('Cancel'),
               ),
-            Button(h, { onPress: Message.SavedProfile() })
+            button(h, { onPress: Message.SavedProfile() })
               .prop('accessibilityLabel', 'Save profile')
               .children('Save profile'),
           ),

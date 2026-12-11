@@ -9,8 +9,8 @@ import {
   profileInitials,
 } from '@repo/design-system/ui/block-profile-page-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   nativeActivityList,
@@ -18,9 +18,9 @@ import {
   nativeProfileBanner,
   nativeProjectsList,
 } from '@repo/design-system/ui/native/internal/block-profile-page-views';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs as uiTabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CalendarDays, Globe, MapPin, Share2 } from 'lucide';
@@ -64,14 +64,14 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
               color: theme.fg,
             })
             .children(
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: `stat-${s.id}`,
                 text: model.statsReady ? s.text : s.text.replaceAll(/\d/gu, '0'),
               }),
             ),
         );
 
-    const tabs = Tabs(h, {
+    const tabs = uiTabs(h, {
       key: 'profile-tabs',
       value: model.tab,
       variant: 'underline',
@@ -140,9 +140,9 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
                       .children(initials),
                   ),
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-                  Button(h, { variant: 'outline', onPress: Message.Shared() })
+                  button(h, { variant: 'outline', onPress: Message.Shared() })
                     .prop('accessibilityLabel', 'Share')
-                    .children(Icon(h, { icon: Share2, size: 14, color: theme.fg }), 'Share'),
+                    .children(icon(h, { icon: Share2, size: 14, color: theme.fg }), 'Share'),
                   nativeEditProfileSheet(h, theme, model),
                 ),
               ),
@@ -176,7 +176,7 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
               .style({ flexDirection: 'row', flexWrap: 'wrap', columnGap: sp * 4, rowGap: 6 })
               .children(
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                  Icon(h, { icon: MapPin, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: MapPin, size: 14, color: theme.fgMuted }),
                   h.text
                     .style({
                       fontFamily: nativeMetrics.fontFamily,
@@ -186,7 +186,7 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
                     .children(profile['place'] ?? ''),
                 ),
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                  Icon(h, { icon: Globe, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: Globe, size: 14, color: theme.fgMuted }),
                   h.text
                     .style({
                       fontFamily: nativeMetrics.fontFamily,
@@ -197,7 +197,7 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
                     .children(site),
                 ),
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                  Icon(h, { icon: CalendarDays, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: CalendarDays, size: 14, color: theme.fgMuted }),
                   h.text
                     .style({
                       fontFamily: nativeMetrics.fontFamily,
@@ -223,7 +223,7 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockProfilePage<M>(h: ThemedH<M>, options: BlockProfilePageOptions = {}) {
+export function blockProfilePage<M>(h: ThemedH<M>, options: BlockProfilePageOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

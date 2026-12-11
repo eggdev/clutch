@@ -11,7 +11,7 @@ import {
   sheetEntries,
 } from '@repo/design-system/ui/menu-sheet-state';
 import type { SheetEntry } from '@repo/design-system/ui/menu-sheet-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { menuParts } from '@repo/design-system/ui/native/styles/menu-parts';
 import { menuSheet } from '@repo/design-system/ui/native/styles/menu-sheet';
@@ -41,7 +41,7 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
     const page = pageOf(model.path);
     const heading = entries.find((row) => row.kind === 'sub' && row.value === page)?.label;
     const glyph = (icon: typeof marks.check, size: number) =>
-      Icon(h, { icon, size, strokeWidth: marks.strokeWidth, color: colors.fg });
+      uiIcon(h, { icon, size, strokeWidth: marks.strokeWidth, color: colors.fg });
 
     const row = (entry: SheetEntry) => {
       const marked = entry.kind === 'checkbox' || entry.kind === 'radio' || entry.inset;

@@ -12,17 +12,17 @@ import {
 } from '@repo/design-system/ui/block-webhook-tester-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhookTester as s } from '@repo/design-system/ui/styles/block-webhook-tester';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   renderTesterDeliveries,
   renderTesterResult,
 } from '@repo/design-system/ui/web/internal/block-webhook-tester-sections';
 import { blockWebhookTesterWeb as web } from '@repo/design-system/ui/web/internal/block-webhook-tester.stylex';
-import { Kbd } from '@repo/design-system/ui/web/kbd';
-import { Select } from '@repo/design-system/ui/web/select';
+import { kbd } from '@repo/design-system/ui/web/kbd';
+import { select } from '@repo/design-system/ui/web/select';
 import * as stylex from '@stylexjs/stylex';
 import { Html, HtmlKeyboard } from 'effect/ui/html';
 import { CircleCheck, Eye, EyeOff, LoaderCircle, PenLine, Send, TriangleAlert } from 'lucide';
@@ -92,7 +92,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                     ),
                   )
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: isActive ? LoaderCircle : step.icon,
                       size: 12,
                       className: css(isActive && web.spin),
@@ -143,7 +143,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
               .children('Endpoint'),
             h.div.class(css(s.endpointRow)).children(
               h.span.class(css(s.methodPill)).children('POST'),
-              Input(h, { className: css(s.endpointInput) })
+              input(h, { className: css(s.endpointInput) })
                 .attr('id', 'webhook-tester-endpoint')
                 .attr('autocomplete', 'off')
                 .attr('spellcheck', 'false')
@@ -157,7 +157,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
           ),
           h.div.class(css(s.field, s.eventField)).children(
             h.label.attr('for', 'webhook-tester-event').class(css(s.fieldLabel)).children('Event'),
-            Select(h, {
+            select(h, {
               key: 'webhook-tester-event',
               id: 'webhook-tester-event',
               value: model.event,
@@ -194,8 +194,8 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                 .attr('aria-pressed', model.secretShown ? 'true' : 'false')
                 .class(button(s.iconBtn, blockChromeWeb.hoverFill))
                 .on('click', Message.ToggledSecret())
-                .children(Icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14 })),
-              CopyButton(h, {
+                .children(icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14 })),
+              copyButton(h, {
                 key: 'webhook-tester-copy-secret',
                 value: TESTER_SECRET,
                 label: 'Copy signing secret',
@@ -232,7 +232,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
               .attr('role', 'status')
               .class(css(s.statusRow, checked.ok && endpointValid ? s.statusOk : s.statusErr))
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: checked.ok && endpointValid ? CircleCheck : TriangleAlert,
                   size: 14,
                 }),
@@ -259,8 +259,8 @@ const Control = Html.component(blockWebhookTesterSpec).make({
           h.p
             .class(css(s.shortcutHint))
             .children(
-              Kbd(h).children('Ctrl'),
-              Kbd(h).children('Enter'),
+              kbd(h).children('Ctrl'),
+              kbd(h).children('Enter'),
               'to send, or Cmd on a Mac',
             ),
           h.button
@@ -278,7 +278,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
             )
             .on('click', Message.SendPressed())
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: busy ? LoaderCircle : Send,
                 size: 14,
                 className: css(busy && web.spin),
@@ -297,7 +297,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
  * Webhook tester: edit a JSON test payload, sign it with HMAC-SHA-256, send it
  * to a simulated endpoint, inspect response body/headers/request and retry failures.
  */
-export function BlockWebhookTester<M>(h: Html.H<M>, options: BlockWebhookTesterOptions = {}) {
+export function blockWebhookTester<M>(h: Html.H<M>, options: BlockWebhookTesterOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

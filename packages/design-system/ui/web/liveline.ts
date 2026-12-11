@@ -10,8 +10,8 @@ import {
   toggleHiddenSeries,
 } from '@repo/design-system/ui/liveline-state';
 import type { LivelineSharedPropsType } from '@repo/design-system/ui/liveline-state';
-import { liveline } from '@repo/design-system/ui/styles/liveline';
-import { Button } from '@repo/design-system/ui/web/button';
+import { liveline as livelineStyles } from '@repo/design-system/ui/styles/liveline';
+import { button } from '@repo/design-system/ui/web/button';
 import { livelineWeb } from '@repo/design-system/ui/web/internal/liveline.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -33,9 +33,9 @@ function valueToneStyle(enabled: boolean, scene: LivelineScene) {
     return false;
   }
   if (scene.momentum === 'up') {
-    return liveline.valueUp;
+    return livelineStyles.valueUp;
   }
-  return scene.momentum === 'down' ? liveline.valueDown : false;
+  return scene.momentum === 'down' ? livelineStyles.valueDown : false;
 }
 
 function timeAnchor(index: number, total: number): string {
@@ -286,33 +286,33 @@ const Control = Html.component({
         ? null
         : h.div
             .attrs({ role: 'status', 'aria-live': 'polite' })
-            .class(stylex.props(liveline.statusOverlay, livelineWeb.statusOverlay).className)
+            .class(stylex.props(livelineStyles.statusOverlay, livelineWeb.statusOverlay).className)
             .children(
               h.span
-                .class(stylex.props(liveline.statusText).className)
+                .class(stylex.props(livelineStyles.statusText).className)
                 .children(scene.status === 'loading' ? 'Loading…' : scene.emptyText),
             );
 
     return h.div
-      .class(stylex.props(liveline.root).className, p.className)
+      .class(stylex.props(livelineStyles.root).className, p.className)
       .attrs({ 'data-liveline-state': scene.status })
       .children(
         (p.showValue || showToggles) &&
-          h.div.class(stylex.props(liveline.header).className).children(
+          h.div.class(stylex.props(livelineStyles.header).className).children(
             p.showValue &&
               h.span
                 .attr('data-liveline-value', 'true')
                 .class(
-                  stylex.props(liveline.value, valueToneStyle(p.valueMomentumColor, scene))
+                  stylex.props(livelineStyles.value, valueToneStyle(p.valueMomentumColor, scene))
                     .className,
                 )
                 .children(scene.formattedValue),
             showToggles &&
               p.series &&
-              h.div.class(stylex.props(liveline.toggles).className).children(
+              h.div.class(stylex.props(livelineStyles.toggles).className).children(
                 p.series.map((s) => {
                   const visible = !model.hidden.includes(s.id);
-                  return Button(h, {
+                  return button(h, {
                     label: s.label ?? s.id,
                     variant: visible ? 'secondary' : 'ghost',
                     size: 'sm',
@@ -324,21 +324,25 @@ const Control = Html.component({
               ),
           ),
         h.div
-          .class(stylex.props(liveline.plotBox).className)
+          .class(stylex.props(livelineStyles.plotBox).className)
           .children(renderSvgPlot(h, p, scene, model.hoverIndex), statusOverlay),
         scene.hover &&
           h.div
-            .class(stylex.props(liveline.hoverBar).className)
+            .class(stylex.props(livelineStyles.hoverBar).className)
             .children(
-              h.span.class(stylex.props(liveline.hoverText).className).children(scene.hover.label),
-              h.span.class(stylex.props(liveline.hoverMuted).className).children(scene.hover.time),
+              h.span
+                .class(stylex.props(livelineStyles.hoverText).className)
+                .children(scene.hover.label),
+              h.span
+                .class(stylex.props(livelineStyles.hoverMuted).className)
+                .children(scene.hover.time),
             ),
       );
   },
 });
 
 /** Live line chart supporting loading, empty, reference line, momentum value and multi-series states. */
-export const Liveline = <M = never>(h: Html.H<M>, options: LivelineOptions<M> = {}) =>
+export const liveline = <M = never>(h: Html.H<M>, options: LivelineOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: normalizeLivelineProps(options, '#5e6ad2'),

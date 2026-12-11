@@ -1,8 +1,8 @@
 import { color, font, radius, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxHideOnScroll } from '@repo/design-system/ui/web/ix-hide-on-scroll';
-import { IxScrollSpy } from '@repo/design-system/ui/web/ix-scroll-spy';
-import { IxStickyHeader } from '@repo/design-system/ui/web/ix-sticky-header';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixHideOnScroll } from '@repo/design-system/ui/web/ix-hide-on-scroll';
+import { ixScrollSpy } from '@repo/design-system/ui/web/ix-scroll-spy';
+import { ixStickyHeader } from '@repo/design-system/ui/web/ix-sticky-header';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -120,7 +120,7 @@ const ScrollSpyDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.spyColumn).className).children(
-      IxScrollSpy(h, {
+      ixScrollSpy(h, {
         key: 'spy',
         sections: spySections,
         rootId: 'spy-root',
@@ -148,7 +148,7 @@ const ScrollSpyDemo = Html.component({
 
 function stickyHeaderDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.cardColumn).className).children(
-    IxStickyHeader(h, {
+    ixStickyHeader(h, {
       key: 'notes',
       title: 'Inspection notes',
       subtitle: 'Building A, level 3',
@@ -169,7 +169,7 @@ function stickyHeaderDemo<M>(h: Html.H<M>) {
 
 function hideOnScrollDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.cardColumn).className).children(
-    IxHideOnScroll(h, {
+    ixHideOnScroll(h, {
       key: 'notes',
       maxHeight: 240,
       label: 'Inspection notes',
@@ -178,7 +178,7 @@ function hideOnScrollDemo<M>(h: Html.H<M>) {
         h.div
           .key('filter')
           .class(stylex.props(layout.barAction).className)
-          .children(Button(h, { variant: 'outline', size: 'sm', label: 'Filter' })),
+          .children(button(h, { variant: 'outline', size: 'sm', label: 'Filter' })),
       ),
       children: h.ul
         .class(stylex.props(layout.hideList).className)

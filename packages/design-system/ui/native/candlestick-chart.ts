@@ -274,7 +274,7 @@ const InnerCandlestick = Native.component({
 });
 
 /** Native Fabric-safe OHLC candlestick chart with touch inspection and VoiceOver stepping. */
-export function CandlestickChart<M>(h: ThemedH<M>, options: CandlestickChartOptions) {
+export function candlestickChart<M>(h: ThemedH<M>, options: CandlestickChartOptions) {
   return InnerCandlestick(h, {
     key: `candlestick-${options.title}-${options.revealSignature ?? '0'}`,
     props: {

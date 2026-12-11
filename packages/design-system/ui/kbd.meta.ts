@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const kbdMeta = {
-  component: 'Kbd',
+  component: 'kbd',
   whenNotToUse: [],
   aliases: ['keyboard key', 'shortcut hint'],
-  example: "Kbd(h).children('Shift')",
+  example: "kbd(h).children('Shift')",
 } satisfies ComponentMeta;

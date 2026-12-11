@@ -10,10 +10,10 @@ import {
   blockSelectionToolbarView,
 } from '@repo/design-system/ui/block-selection-toolbar-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -53,7 +53,7 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
           backgroundColor: on ? theme.press : 'transparent',
         })
         .children(
-          Checkbox(h, {
+          checkbox(h, {
             key: id,
             id,
             checked: on,
@@ -124,7 +124,7 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
           borderRadius: nativeMetrics.radiusPill,
         })
         .children(
-          Icon(h, { icon, size: 16, color: theme.fg }),
+          uiIcon(h, { icon, size: 16, color: theme.fg }),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -208,7 +208,7 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
             borderBottomColor: theme.line,
           })
           .children(
-            Checkbox(h, {
+            checkbox(h, {
               key: 'waiting-all',
               id: 'waiting-all',
               checked: allState,
@@ -274,7 +274,7 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
               h.view
                 .style({ flexDirection: 'row', alignItems: 'center', marginRight: sp * 2 })
                 .children(
-                  RollingNumber(h, { key: 'selected-count', text: String(count) }),
+                  rollingNumber(h, { key: 'selected-count', text: String(count) }),
                   h.text
                     .style({
                       fontFamily: nativeMetrics.fontFamily,
@@ -301,13 +301,13 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
                   justifyContent: 'center',
                   borderRadius: nativeMetrics.radiusPill,
                 })
-                .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+                .children(uiIcon(h, { icon: X, size: 16, color: theme.fgMuted })),
             ),
       );
   },
 });
 
-export function BlockSelectionToolbar<M>(
+export function blockSelectionToolbar<M>(
   h: ThemedH<M>,
   options: BlockSelectionToolbarOptions = {},
 ) {

@@ -10,11 +10,11 @@ import {
 import { landingPage } from '@features/notes/model/landing-page';
 import { NotesScreen } from '@features/notes/native/notes-screen';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Heading } from '@repo/design-system/ui/native/heading';
-import { Screen } from '@repo/design-system/ui/native/screen';
+import { button } from '@repo/design-system/ui/native/button';
+import { heading } from '@repo/design-system/ui/native/heading';
+import { screen } from '@repo/design-system/ui/native/screen';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Lead } from '@repo/design-system/ui/native/typography';
+import { lead } from '@repo/design-system/ui/native/typography';
 import { Component } from 'effect/ui';
 
 const landing = landingPage();
@@ -23,7 +23,7 @@ export const Home = Native.component({ ...notesHomeDefinition, reads: nativeThem
   .make({
     ...notesHomeLogic,
     view: (h) =>
-      Screen(h).children(
+      screen(h).children(
         h.view
           .style({
             padding: nativeMetrics.spacing * 8,
@@ -31,9 +31,9 @@ export const Home = Native.component({ ...notesHomeDefinition, reads: nativeThem
             alignItems: 'flex-start',
           })
           .children(
-            Heading(h).children(landing.title),
-            Lead(h).children(notesHomeTagline),
-            Button(h, {
+            heading(h).children(landing.title),
+            lead(h).children(notesHomeTagline),
+            button(h, {
               label: landing.action,
               variant: 'primary',
               onPress: HomeMessage.ClickedOpenNotes(),

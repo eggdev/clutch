@@ -14,10 +14,10 @@ import {
   dataGridWindow,
 } from '@repo/design-system/ui/data-grid-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { Select } from '@repo/design-system/ui/native/select';
-import { dataGrid } from '@repo/design-system/ui/native/styles/data-grid';
+import { select } from '@repo/design-system/ui/native/select';
+import { dataGrid as dataGridStyles } from '@repo/design-system/ui/native/styles/data-grid';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight } from 'lucide';
@@ -31,7 +31,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
     const { columns, pageSizes, label, labels, status } = h.props;
     const format = { locale: h.props.locale, currency: h.props.currency };
     const { theme } = h.reads;
-    const s = dataGrid(theme);
+    const s = dataGridStyles(theme);
     const { visible, pages, page, range } = dataGridPage(h.props, model);
     const id = h.id('data-grid');
     const width = columns.reduce((sum, c) => sum + (c.width > 0 ? c.width : flexibleWidth), 0);
@@ -60,7 +60,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
         })
         .children(
           icon
-            ? Icon(h, { icon, size: 16, color: theme.fg })
+            ? uiIcon(h, { icon, size: 16, color: theme.fg })
             : h.text
                 .style({ ...s.label.text, color: current ? theme.fg : theme.fgMuted })
                 .children(String(target + 1)),
@@ -112,7 +112,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
                                   color: theme.fgMuted,
                                 })
                                 .children(c.label),
-                              Icon(h, {
+                              uiIcon(h, {
                                 icon: dataGridSortIcon[direction],
                                 size: 13,
                                 color: theme.fgMuted,
@@ -226,7 +226,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
             ),
           h.view.style({ ...s.footerRows.view, justifyContent: 'center' }).children(
             h.text.style(s.label.text).children(labels.rowsPerPage),
-            Select(h, {
+            select(h, {
               key: `${id}-size`,
               value: String(model.size),
               onValueChange: (value) => dataGridMessage.ResizedPage({ size: Number(value) }),
@@ -247,7 +247,7 @@ const Control = Native.component({ ...dataGridSpec, reads: nativeThemeReads }).m
  * ascending, descending, off; the footer picks rows per page and walks the pages.
  * The table scrolls sideways when the screen is narrower than its columns.
  */
-export function DataGrid<M>(h: ThemedH<M>, options: DataGridOptions<M>) {
+export function dataGrid<M>(h: ThemedH<M>, options: DataGridOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: dataGridProps(options),

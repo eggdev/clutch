@@ -16,13 +16,13 @@ import {
   blockFeatureVotingView,
 } from '@repo/design-system/ui/block-feature-voting-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs as uiTabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronUp, MessageSquare, Plus } from 'lucide';
@@ -109,12 +109,12 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
           backgroundColor: idea.voted ? theme.accent : 'transparent',
         })
         .children(
-          Icon(h, {
+          icon(h, {
             icon: ChevronUp,
             size: 16,
             color: idea.voted ? theme.onAccent : theme.fg,
           }),
-          RollingNumber(h, {
+          rollingNumber(h, {
             key: `votes-${compact ? 's-' : ''}${idea.id}`,
             text: String(idea.votes),
           }),
@@ -168,8 +168,8 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                 h.view
                   .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
                   .children(
-                    Icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
-                    RollingNumber(h, { key: `comments-${idea.id}`, text: String(idea.comments) }),
+                    icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
+                    rollingNumber(h, { key: `comments-${idea.id}`, text: String(idea.comments) }),
                   ),
               ),
           ),
@@ -199,7 +199,7 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                   color: theme.fg,
                 })
                 .children('Your idea'),
-              Input(h, {})
+              input(h, {})
                 .prop('accessibilityLabel', 'Your idea')
                 .prop('placeholder', "For example, reminders in the patient's own language")
                 .prop('value', model.idea)
@@ -293,12 +293,12 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
             h.view
               .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
               .children(
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   label: 'Cancel',
                   onPress: Message.Cancelled(),
                 }).children('Cancel'),
-                Button(h, {
+                button(h, {
                   label: similar.length > 0 ? 'Post anyway' : 'Post idea',
                   disabled: !typedEnough,
                   onPress: Message.Posted(),
@@ -323,10 +323,10 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                   .style(chrome.subtitle.text)
                   .children('Vote on what we build next. The team reads every idea.'),
               ),
-            Button(h, {
+            button(h, {
               label: 'Suggest an idea',
               onPress: Message.FormToggled(),
-            }).children(Icon(h, { icon: Plus, size: 16 }), 'Suggest an idea'),
+            }).children(icon(h, { icon: Plus, size: 16 }), 'Suggest an idea'),
           ),
         form,
         h.view
@@ -341,7 +341,7 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
             paddingBottom: sp,
           })
           .children(
-            Tabs(h, {
+            uiTabs(h, {
               key: 'feature-voting-sort',
               value: model.sort,
               onValueChange: (value) => Message.Sorted({ value }),
@@ -356,7 +356,7 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                   ),
             }),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'feature-voting-total',
                 text: total.toLocaleString('en-US'),
               }),
@@ -390,6 +390,6 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
   },
 });
 
-export function BlockFeatureVoting<M>(h: ThemedH<M>, options: BlockFeatureVotingOptions = {}) {
+export function blockFeatureVoting<M>(h: ThemedH<M>, options: BlockFeatureVotingOptions = {}) {
   return Control(h, { key: options.key });
 }

@@ -14,7 +14,7 @@ import {
 import type { PanelModel } from '@repo/design-system/ui/block-ai-side-panel-state';
 import { blockAiSidePanel as styles } from '@repo/design-system/ui/styles/block-ai-side-panel';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import {
   selectionWatcher,
@@ -50,13 +50,13 @@ const page = (h: H, model: PanelModel) =>
             : 'Ask about the selected passage',
         )
         .on('click', Message.AskSelection())
-        .children(Icon(h, { icon: MessageSquare, size: 14 }), 'Ask about selection'),
+        .children(icon(h, { icon: MessageSquare, size: 14 }), 'Ask about selection'),
       model.open
         ? ''
         : agentButton(h, { variant: 'ghost', height: 8, pad: 3, ink: true })
             .key('open-panel')
             .on('click', Message.PanelToggled({ open: true }))
-            .children(Icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)' }), 'Ask Fern'),
+            .children(icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)' }), 'Ask Fern'),
     ),
     h.article
       .attr('tabindex', '0')
@@ -88,7 +88,7 @@ const panel = (h: H, model: PanelModel, v: View) =>
         h.h3
           .class(css(styles.panelTitle))
           .children(
-            Icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
+            icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
             'Ask about this page',
           ),
         h.button
@@ -96,7 +96,7 @@ const panel = (h: H, model: PanelModel, v: View) =>
           .attr('aria-label', 'Close the assistant')
           .class(css(styles.close, web.close))
           .on('click', Message.PanelToggled({ open: false }))
-          .children(Icon(h, { icon: X, size: 14 })),
+          .children(icon(h, { icon: X, size: 14 })),
       ),
       h.div
         .attr('role', 'log')
@@ -132,7 +132,7 @@ const Control = Html.component(panelSpec).make({
  * Escape end it at once. Selecting text on the page, by mouse or with Shift
  * and the arrow keys, turns on Ask about selection.
  */
-export function BlockAiSidePanel<M>(h: Html.H<M>, options: BlockAiSidePanelOptions = {}) {
+export function blockAiSidePanel<M>(h: Html.H<M>, options: BlockAiSidePanelOptions = {}) {
   const reducedMotion =
     options.reducedMotion ??
     (typeof window !== 'undefined' &&

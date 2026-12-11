@@ -2,21 +2,21 @@ import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-cha
 import { dataRole } from '@repo/design-system/ui/cartesian-state';
 import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  card,
+  cardContent,
+  cardDescription,
+  cardFooter,
+  cardHeader,
+  cardTitle,
 } from '@repo/design-system/ui/web/card';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { chartFrameStyles as styles } from '@repo/design-system/ui/web/internal/chart-frame.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Match } from 'effect';
 import type { View } from 'effect/ui';
@@ -55,7 +55,7 @@ function body<M, R>(
                 .key(String(i))
                 .class(css(styles.bone))
                 .style({ height: `${part * 100}%` })
-                .children(Skeleton(h, { className: css(styles.bone) })),
+                .children(skeleton(h, { className: css(styles.bone) })),
             ),
           ),
         ),
@@ -64,9 +64,9 @@ function body<M, R>(
       plotBox(h, options.height)
         .class(css(styles.state))
         .children(
-          Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
+          alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
           options.onRetry !== undefined &&
-            Button(h, {
+            button(h, {
               label: frame.labels.retry,
               variant: 'secondary',
               onPress: options.onRetry,
@@ -77,11 +77,11 @@ function body<M, R>(
       plotBox(h, options.height)
         .class(css(styles.state))
         .children(
-          EmptyState(h, {
+          emptyState(h, {
             title: options.emptyMessage,
             action:
               options.emptyAction &&
-              Button(h, {
+              button(h, {
                 label: options.emptyAction.label,
                 variant: 'secondary',
                 onPress: options.emptyAction.onPress,
@@ -190,28 +190,28 @@ export function chartCard<M, R>(
     return h.div.class(css(styles.bare)).children(picker(h, frame), body(h, options, frame, plot));
   }
   const { footer } = options;
-  return Card(h, { className: css(styles.card) }).children(
-    CardHeader(h).children(
+  return card(h, { className: css(styles.card) }).children(
+    cardHeader(h).children(
       h.div
         .class(css(styles.header))
         .children(
           h.div.children(
-            CardTitle(h).children(options.title),
-            options.description !== undefined && CardDescription(h).children(options.description),
+            cardTitle(h).children(options.title),
+            options.description !== undefined && cardDescription(h).children(options.description),
           ),
           picker(h, frame),
         ),
     ),
-    CardContent(h).children(body(h, options, frame, plot)),
+    cardContent(h).children(body(h, options, frame, plot)),
     footer !== undefined &&
       frame.state === 'ready' &&
-      CardFooter(h).children(
+      cardFooter(h).children(
         h.div.class(css(styles.footer)).children(
           footer.trend !== undefined &&
             h.div.class(css(styles.trend)).children(
               footer.trend,
               footer.trendDirection !== undefined &&
-                Icon(h, {
+                icon(h, {
                   icon: footer.trendDirection === 'down' ? TrendingDown : TrendingUp,
                   size: 16,
                 }),

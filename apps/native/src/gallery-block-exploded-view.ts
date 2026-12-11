@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { explodedOptions } from '@repo/application/ui/gallery-exploded-view';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockExplodedView } from '@repo/design-system/ui/native/block-exploded-view';
+import { blockExplodedView } from '@repo/design-system/ui/native/block-exploded-view';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const takings = loadSimulator('NativeGalleryBlockExplodedView');
 const Failing = Native.component({ ...takings.spec, reads: nativeThemeReads }).make({
   ...takings.state,
   view: (h, model) =>
-    BlockExplodedView(h, {
+    blockExplodedView(h, {
       key: 'exploded-view',
       ...explodedOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockExplodedView<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockExplodedView(h, { key: 'exploded-view', ...explodedOptions() }),
-          BlockExplodedView(h, { key: 'loading', ...explodedOptions(false), status: 'loading' }),
+          blockExplodedView(h, { key: 'exploded-view', ...explodedOptions() }),
+          blockExplodedView(h, { key: 'loading', ...explodedOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('takings', 'error') }),
-          BlockExplodedView(h, { key: 'empty', ...explodedOptions(false) }),
+          blockExplodedView(h, { key: 'empty', ...explodedOptions(false) }),
         ),
   };
 }

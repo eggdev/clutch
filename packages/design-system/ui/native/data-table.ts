@@ -11,9 +11,9 @@ import {
   dataTableState,
 } from '@repo/design-system/ui/data-table-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { dataTable } from '@repo/design-system/ui/native/styles/data-table';
+import { dataTable as dataTableStyles } from '@repo/design-system/ui/native/styles/data-table';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Search, X } from 'lucide';
@@ -49,7 +49,7 @@ const TableState = Native.component(dataTableSpec).make({
   }),
 });
 
-export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>(
+export function dataTable<M, T extends globalThis.Record<string, DataTableCell>>(
   h: ThemedH<M>,
   options: DataTableOptions<M, T, Native.NoTextInput<M, never>>,
 ) {
@@ -74,7 +74,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
     },
     view: (table) => {
       const { theme } = h.reads;
-      const s = dataTable(theme);
+      const s = dataTableStyles(theme);
       const searchStyle = specialty(theme);
       const { model } = table;
       const { query, shown, page, pages, rangeStart, rangeEnd, total } = dataTableRows(
@@ -111,7 +111,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                   .prop('pointerEvents', 'none')
                   .prop('accessibilityElementsHidden', true)
                   .style({ ...searchStyle.adorn.view, ...searchStyle.left.view })
-                  .children(Icon(h, { icon: Search, size: 16, color: theme.fgMuted })),
+                  .children(icon(h, { icon: Search, size: 16, color: theme.fgMuted })),
                 showClear &&
                   table
                     .clearSearch(h.view)
@@ -119,7 +119,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                     .prop('accessibilityRole', 'button')
                     .prop('accessibilityLabel', labels.clearSearch)
                     .style({ ...searchStyle.adorn.view, ...searchStyle.right.view })
-                    .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+                    .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
               ),
             options.selectable &&
               h.text
@@ -162,7 +162,7 @@ export function DataTable<M, T extends globalThis.Record<string, DataTableCell>>
                         })
                         .children(
                           h.text.style(s.head.text).children(column.header),
-                          Icon(h, {
+                          icon(h, {
                             icon: dataTableSortIcon(active, model.sortDir),
                             size: 14,
                             color: theme.fgMuted,

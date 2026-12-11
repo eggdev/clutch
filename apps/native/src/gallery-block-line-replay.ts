@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { replayOptions } from '@repo/application/ui/gallery-line-replay';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockLineReplay } from '@repo/design-system/ui/native/block-line-replay';
+import { blockLineReplay } from '@repo/design-system/ui/native/block-line-replay';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const visits = loadSimulator('NativeGalleryBlockLineReplay');
 const Failing = Native.component({ ...visits.spec, reads: nativeThemeReads }).make({
   ...visits.state,
   view: (h, model) =>
-    BlockLineReplay(h, {
+    blockLineReplay(h, {
       key: 'line-replay',
       ...replayOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockLineReplay<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockLineReplay(h, { key: 'line-replay', ...replayOptions() }),
-          BlockLineReplay(h, { key: 'loading', ...replayOptions(false), status: 'loading' }),
+          blockLineReplay(h, { key: 'line-replay', ...replayOptions() }),
+          blockLineReplay(h, { key: 'loading', ...replayOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('visits', 'error') }),
-          BlockLineReplay(h, { key: 'empty', ...replayOptions(false) }),
+          blockLineReplay(h, { key: 'empty', ...replayOptions(false) }),
         ),
   };
 }

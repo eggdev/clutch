@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { BlockAiComposer } from '@repo/design-system/ui/web/block-ai-composer';
+import { blockAiComposer } from '@repo/design-system/ui/web/block-ai-composer';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -19,7 +19,7 @@ const Demo = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockAiComposer(h, {
+    blockAiComposer(h, {
       key: 'composer',
       writeText: (value) => {
         copied.push(value);

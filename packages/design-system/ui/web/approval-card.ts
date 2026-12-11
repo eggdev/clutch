@@ -7,7 +7,7 @@ import {
   hasAnswer,
   toNumberedAnswers,
 } from '@repo/design-system/ui/approval-card-state';
-import { approvalCard } from '@repo/design-system/ui/styles/approval-card';
+import { approvalCard as approvalCardStyles } from '@repo/design-system/ui/styles/approval-card';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -23,7 +23,7 @@ const Control = Html.component(approvalCardSpec).make({
     const last = qi === questions.length - 1;
     const selected = answers[String(qi)] ?? [];
     const answered = hasAnswer(model, qi);
-    const s = approvalCard;
+    const s = approvalCardStyles;
     const body =
       question === undefined
         ? null
@@ -145,7 +145,7 @@ const Control = Html.component(approvalCardSpec).make({
  * dot pager shows progress, a radio pick advances after a short pause, and the
  * arrow sends the answers on the last question.
  */
-export function ApprovalCard<M>(h: Html.H<M>, options: ApprovalCardOptions<M> = {}) {
+export function approvalCard<M>(h: Html.H<M>, options: ApprovalCardOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

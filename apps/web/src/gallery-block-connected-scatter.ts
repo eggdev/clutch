@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { scatterOptions } from '@repo/application/ui/gallery-connected-scatter';
-import { BlockConnectedScatter } from '@repo/design-system/ui/web/block-connected-scatter';
+import { blockConnectedScatter } from '@repo/design-system/ui/web/block-connected-scatter';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const clinics = loadSimulator('GalleryBlockConnectedScatter');
 const Failing = Html.component(clinics.spec).make({
   ...clinics.state,
   view: (h, model) =>
-    BlockConnectedScatter(h, {
+    blockConnectedScatter(h, {
       key: 'connected-scatter',
       ...scatterOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,10 +31,10 @@ export function galleryBlockConnectedScatter<M>(h: Html.H<M>) {
     'block-connected-scatter': () =>
       blockStates(
         h,
-        BlockConnectedScatter(h, { key: 'connected-scatter', ...scatterOptions() }),
-        BlockConnectedScatter(h, { key: 'loading', ...scatterOptions(false), status: 'loading' }),
+        blockConnectedScatter(h, { key: 'connected-scatter', ...scatterOptions() }),
+        blockConnectedScatter(h, { key: 'loading', ...scatterOptions(false), status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('clinics', 'error') }),
-        BlockConnectedScatter(h, { key: 'empty', ...scatterOptions(false) }),
+        blockConnectedScatter(h, { key: 'empty', ...scatterOptions(false) }),
       ),
   };
 }

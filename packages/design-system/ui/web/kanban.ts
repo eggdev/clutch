@@ -11,14 +11,14 @@ import {
   kanbanState,
 } from '@repo/design-system/ui/kanban-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { kanban } from '@repo/design-system/ui/styles/kanban';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { kanban as kanbanStyles } from '@repo/design-system/ui/styles/kanban';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { kanbanDnd } from '@repo/design-system/ui/web/internal/kanban-dnd';
 import { kanbanWeb as web } from '@repo/design-system/ui/web/internal/kanban.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import { spinner } from '@repo/design-system/ui/web/spinner';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -48,16 +48,16 @@ const KanbanControl = Html.component(kanbanSpec).make({
 const skeletonColumns = <M>(h: Html.H<M>, label: string) =>
   h.div
     .attrs({ role: 'status', 'aria-busy': 'true', 'aria-label': label })
-    .class(css(kanban.board, web.boardGrid))
+    .class(css(kanbanStyles.board, web.boardGrid))
     .children(
       [3, 2, 1].map((cards, column) =>
         h.div
           .key(`skeleton-${column}`)
-          .class(css(kanban.column))
+          .class(css(kanbanStyles.column))
           .children(
-            Skeleton(h, { className: css(kanban.skeletonTitle) }),
+            skeleton(h, { className: css(kanbanStyles.skeletonTitle) }),
             globalThis.Array.from({ length: cards }, (_, card) =>
-              Skeleton(h, { className: css(kanban.skeletonCard) }).key(`card-${card}`),
+              skeleton(h, { className: css(kanbanStyles.skeletonCard) }).key(`card-${card}`),
             ),
           ),
       ),
@@ -73,14 +73,14 @@ type CardFlags = {
 
 const cardClass = (f: CardFlags) =>
   css(
-    kanban.card,
+    kanbanStyles.card,
     web.card,
     f.locked && !f.readOnly && web.cardLocked,
     f.readOnly && web.cardStatic,
-    f.busy && kanban.cardPending,
+    f.busy && kanbanStyles.cardPending,
     (f.grabbed || f.dragging) && web.cardGrabbing,
-    f.grabbed && kanban.cardActive,
-    f.dragging && kanban.cardDragging,
+    f.grabbed && kanbanStyles.cardActive,
+    f.dragging && kanbanStyles.cardDragging,
   );
 
 /** A card's attributes: a sortable group the drag helper finds by `data-value`, or a plain group when read-only. */
@@ -115,7 +115,7 @@ const cardAttrs = (
  * Each card also has buttons that move it to the column before or after.
  * The caller owns the columns: each move arrives as `onMove`.
  */
-export function Kanban<M, T, R = never>(
+export function kanban<M, T, R = never>(
   h: Html.H<M>,
   options: KanbanOptions<M, T, View.Content<M, R>>,
 ) {
@@ -137,7 +137,7 @@ export function Kanban<M, T, R = never>(
     applyKanbanLayout(options.columns, shown(draft), options.getItemId);
   const frame = h.div
     .attrs({ role: 'region', 'aria-label': options.label, 'data-slot': 'kanban' })
-    .class(css(kanban.root), options.className);
+    .class(css(kanbanStyles.root), options.className);
 
   if (options.status === 'loading') {
     return frame.children(skeletonColumns(h, labels.loading));
@@ -163,7 +163,7 @@ export function Kanban<M, T, R = never>(
       parts.root(frame).children(
         h.div
           .attr('data-slot', 'kanban-board')
-          .class(css(kanban.board, web.boardGrid))
+          .class(css(kanbanStyles.board, web.boardGrid))
           .children(
             columnsOf(parts.draft).map((column) => {
               const columnDisabled = options.disabled === true || column.disabled === true;
@@ -190,16 +190,16 @@ export function Kanban<M, T, R = never>(
                       })
                       .class(
                         css(
-                          kanban.moveButton,
+                          kanbanStyles.moveButton,
                           web.moveButton,
-                          locked && kanban.moveButtonDisabled,
+                          locked && kanbanStyles.moveButtonDisabled,
                           locked && web.moveButtonDisabled,
                         ),
                       ),
                     itemId,
                     to.id,
                   )
-                  .children(Icon(h, { icon, size: 14 }));
+                  .children(uiIcon(h, { icon, size: 14 }));
 
               return h.section
                 .key(column.id)
@@ -211,27 +211,27 @@ export function Kanban<M, T, R = never>(
                 })
                 .class(
                   css(
-                    kanban.column,
+                    kanbanStyles.column,
                     web.column,
-                    parts.overColumnId === column.id && kanban.columnOver,
-                    columnDisabled && kanban.columnDisabled,
+                    parts.overColumnId === column.id && kanbanStyles.columnOver,
+                    columnDisabled && kanbanStyles.columnDisabled,
                   ),
                 )
                 .children(
                   h.div
-                    .class(css(kanban.columnHeader))
+                    .class(css(kanbanStyles.columnHeader))
                     .children(
-                      h.span.class(css(kanban.columnTitle, web.wrap)).children(column.title),
+                      h.span.class(css(kanbanStyles.columnTitle, web.wrap)).children(column.title),
                       h.span
-                        .class(css(kanban.columnCount, web.tabular))
+                        .class(css(kanbanStyles.columnCount, web.tabular))
                         .children(String(column.items.length)),
                     ),
                   h.div
                     .attr('data-slot', 'kanban-column-content')
-                    .class(css(kanban.columnContent))
+                    .class(css(kanbanStyles.columnContent))
                     .children(
                       column.items.length === 0
-                        ? h.div.class(css(kanban.emptyHint)).children(labels.empty)
+                        ? h.div.class(css(kanbanStyles.emptyHint)).children(labels.empty)
                         : column.items.map((item) => {
                             const itemId = options.getItemId(item);
                             const itemLabel = options.getItemLabel(item);
@@ -257,22 +257,22 @@ export function Kanban<M, T, R = never>(
                               )
                               .class(cardClass(flags))
                               .children(
-                                h.div.class(css(kanban.cardRow)).children(
+                                h.div.class(css(kanbanStyles.cardRow)).children(
                                   !readOnly &&
                                     h.span
                                       .attr('aria-hidden', 'true')
-                                      .class(css(kanban.grip))
-                                      .children(Icon(h, { icon: GripVertical, size: 14 })),
+                                      .class(css(kanbanStyles.grip))
+                                      .children(uiIcon(h, { icon: GripVertical, size: 14 })),
                                   h.div
-                                    .class(css(kanban.cardBody))
+                                    .class(css(kanbanStyles.cardBody))
                                     .children(options.renderItem(item)),
                                 ),
                                 !(readOnly || (before === null && after === null && !busy)) &&
                                   h.div
-                                    .class(css(kanban.cardActions))
+                                    .class(css(kanbanStyles.cardActions))
                                     .children(
                                       flags.busy &&
-                                        Spinner(h, { size: 'sm', label: labels.saving }),
+                                        spinner(h, { size: 'sm', label: labels.saving }),
                                       before !== null &&
                                         moveButton(itemId, itemLabel, before, locked, ArrowLeft),
                                       after !== null &&

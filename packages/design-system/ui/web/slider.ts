@@ -152,7 +152,7 @@ const Control = Html.component(rangeSpec).make({
     ),
   }),
 });
-export function Slider<M>(
+export function slider<M>(
   h: Html.H<M>,
   options: SliderOptions<M>,
   detent?: SliderDetentsOptions<M>,

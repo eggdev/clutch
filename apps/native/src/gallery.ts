@@ -1,13 +1,13 @@
 import * as Native from '@effect/ui-native/Native';
 import { galleryNames, hasGallerySample } from '@repo/application/ui/gallery';
 import { AppRoute } from '@repo/application/ui/routes';
-import { AspectRatio } from '@repo/design-system/ui/native/aspect-ratio';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Heading } from '@repo/design-system/ui/native/heading';
-import { Screen } from '@repo/design-system/ui/native/screen';
-import { Separator } from '@repo/design-system/ui/native/separator';
-import { SidebarGroupLabel } from '@repo/design-system/ui/native/sidebar';
-import { Text } from '@repo/design-system/ui/native/text';
+import { aspectRatio } from '@repo/design-system/ui/native/aspect-ratio';
+import { button } from '@repo/design-system/ui/native/button';
+import { heading } from '@repo/design-system/ui/native/heading';
+import { screen } from '@repo/design-system/ui/native/screen';
+import { separator } from '@repo/design-system/ui/native/separator';
+import { sidebarGroupLabel } from '@repo/design-system/ui/native/sidebar';
+import { text } from '@repo/design-system/ui/native/text';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Match, Schema } from 'effect';
 import { Command, Component, Router, UiSchema } from 'effect/ui';
@@ -55,13 +55,13 @@ export const Gallery = Native.component({
         Message.Changed({ value }),
       );
       const frame = (ratio: number, label: string) =>
-        AspectRatio(h, { ratio })
+        aspectRatio(h, { ratio })
           .style({
             backgroundColor: h.reads.theme.press,
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Text(h).children(label));
+          .children(text(h).children(label));
       const sample = () =>
         Match.value(h.props.name).pipe(
           Match.when('aspect-ratio', () =>
@@ -69,47 +69,47 @@ export const Gallery = Native.component({
           ),
           Match.when('button-link', () =>
             h.view.children(
-              Button(h, {
+              button(h, {
                 label: 'link sm',
                 small: true,
                 variant: 'link',
                 onPress: Message.Pressed(),
               }),
-              count > 0 && Text(h).children(String(count)),
+              count > 0 && text(h).children(String(count)),
             ),
           ),
-          Match.when('sidebar-group-label', () => SidebarGroupLabel(h).children('Workspace')),
+          Match.when('sidebar-group-label', () => sidebarGroupLabel(h).children('Workspace')),
           Match.when('separator', () =>
             h.view
               .style({ gap: 16 })
               .children(
-                Text(h).children('Effect UI'),
-                Separator(h),
+                text(h).children('Effect UI'),
+                separator(h),
                 h.view
                   .style({ flexDirection: 'row', height: 20, alignItems: 'center', gap: 16 })
                   .children(
-                    Text(h).children('Blog'),
-                    Separator(h, { orientation: 'vertical' }).key('v1'),
-                    Text(h).children('Docs'),
-                    Separator(h, { orientation: 'vertical' }).key('v2'),
-                    Text(h).children('Source'),
+                    text(h).children('Blog'),
+                    separator(h, { orientation: 'vertical' }).key('v1'),
+                    text(h).children('Docs'),
+                    separator(h, { orientation: 'vertical' }).key('v2'),
+                    text(h).children('Source'),
                   ),
-                Separator(h, { decorative: false }),
+                separator(h, { decorative: false }),
               ),
           ),
           Match.when(undefined, () =>
             h.view.children(
-              Heading(h).children('Design system gallery'),
+              heading(h).children('Design system gallery'),
               ...galleryNames.map((name) =>
-                Button(h, { label: name, onPress: Message.Open({ name }) }).key(name),
+                button(h, { label: name, onPress: Message.Open({ name }) }).key(name),
               ),
             ),
           ),
           Match.orElse((name) =>
-            hasGallerySample(samples, name) ? samples[name]() : Text(h).children('Demo not found'),
+            hasGallerySample(samples, name) ? samples[name]() : text(h).children('Demo not found'),
           ),
         );
-      return Screen(h).children(h.scroll.children(sample()));
+      return screen(h).children(h.scroll.children(sample()));
     },
   })
   .pipe(Component.provide(OpenGallery.layer));

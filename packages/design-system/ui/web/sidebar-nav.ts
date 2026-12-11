@@ -9,7 +9,7 @@ import {
   sidebarNavState,
 } from '@repo/design-system/ui/sidebar-nav-state';
 import { sidebarNav as s } from '@repo/design-system/ui/styles/sidebar-nav';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { isPlainClick } from '@repo/design-system/ui/web/internal/plain-click';
 import {
   sidebarNavAdd,
@@ -35,7 +35,7 @@ const Control = Html.component(sidebarNavSpec).make({
     const { hovered } = model;
     const { active, query } = sidebarNavCurrent(h.props, model);
     const glyph = (icon: ReadonlyArray<IconShape>, size: number, strokeWidth: number) =>
-      Icon(h, { icon, size, strokeWidth });
+      uiIcon(h, { icon, size, strokeWidth });
     return h.nav
       .attr('aria-label', navLabel)
       .class(stylex.props(s.root).className, className)
@@ -201,6 +201,6 @@ const Control = Html.component(sidebarNavSpec).make({
  * });
  * ```
  */
-export function SidebarNav<M>(h: Html.H<M>, options: SidebarNavOptions<M>) {
+export function sidebarNav<M>(h: Html.H<M>, options: SidebarNavOptions<M>) {
   return Control(h, sidebarNavBindings(options));
 }

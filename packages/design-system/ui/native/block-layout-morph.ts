@@ -14,7 +14,7 @@ import {
   blockLayoutMorphState,
 } from '@repo/design-system/ui/block-layout-morph-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   morphNativeCardFace,
@@ -178,7 +178,7 @@ const Control = Native.component({ ...blockLayoutMorphSpec, reads: nativeThemeRe
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', 'Close')
                       .style({ ...chrome.button.view, ...chrome.ghost.view, width: 36, height: 36 })
-                      .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
+                      .children(icon(h, { icon: X, size: 16, color: theme.fg })),
                   ),
                 h.text
                   .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
@@ -218,7 +218,7 @@ const Control = Native.component({ ...blockLayoutMorphSpec, reads: nativeThemeRe
                     marginTop: 4,
                   })
                   .children(
-                    requested && Icon(h, { icon: Check, size: 16, color: theme.secondaryFg }),
+                    requested && icon(h, { icon: Check, size: 16, color: theme.secondaryFg }),
                     h.text
                       .style({
                         ...chrome.button.text,
@@ -271,7 +271,7 @@ const Control = Native.component({ ...blockLayoutMorphSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockLayoutMorph<M>(h: ThemedH<M>, options: BlockLayoutMorphOptions = {}) {
+export function blockLayoutMorph<M>(h: ThemedH<M>, options: BlockLayoutMorphOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

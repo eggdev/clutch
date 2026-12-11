@@ -1,14 +1,14 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { steps } from '@repo/design-system/ui/native/styles/steps';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { steps as stepsStyles } from '@repo/design-system/ui/native/styles/steps';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { stepState, stepStateLabel, stepsLabels } from '@repo/design-system/ui/steps-options';
 import type { Step, StepsOptions } from '@repo/design-system/ui/steps-options';
 import { Check } from 'lucide';
 
-export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
+export function steps<M>(h: ThemedH<M>, options: StepsOptions) {
   const labels = { ...stepsLabels, ...options.labels };
   const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
-  const s = steps(h.reads.theme);
+  const s = stepsStyles(h.reads.theme);
   return h.view
     .style({ ...s.root.view, ...(horizontal ? {} : s.verticalRoot.view) })
     .prop('accessibilityRole', 'list')
@@ -42,7 +42,7 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
                   .prop('accessibilityElementsHidden', true)
                   .children(
                     completed
-                      ? Icon(h, { icon: Check, size: 16, color: h.reads.theme.onAccent })
+                      ? icon(h, { icon: Check, size: 16, color: h.reads.theme.onAccent })
                       : h.text
                           .style({
                             color: current ? h.reads.theme.accent : h.reads.theme.fgMuted,

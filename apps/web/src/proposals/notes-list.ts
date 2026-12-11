@@ -1,12 +1,12 @@
-import { Badge } from '@repo/design-system/ui/web/badge';
+import { badge } from '@repo/design-system/ui/web/badge';
 /**
  * The choosing view of the notes-list design proposal: today next to three
  * directions, each at phone and desktop width, with its states, a
  * recommendation and one question. Development only, at
  * /gallery/proposal-notes-list. The record is docs/design/proposals/notes-list.md.
  */
-import { Text } from '@repo/design-system/ui/web/text';
-import { H1, H2, Muted } from '@repo/design-system/ui/web/typography';
+import { text as uiText } from '@repo/design-system/ui/web/text';
+import { h1, h2, muted } from '@repo/design-system/ui/web/typography';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 
@@ -182,7 +182,7 @@ const Frame = Html.component({
     const { direction, width, frame } = h.props;
     const found = directions.find((candidate) => candidate.id === direction);
     if (!found) {
-      return Text(h).children(`Unknown direction ${direction}`);
+      return uiText(h).children(`Unknown direction ${direction}`);
     }
     return h.div.children(found.render(h, width, frame));
   },
@@ -219,8 +219,8 @@ function section(h: ProposalH, direction: Direction) {
           h.div
             .class('flex items-center gap-3')
             .children(
-              H2(h).id(`proposal-${direction.id}`).children(direction.heading),
-              isPick && Badge(h, { label: 'Recommended', variant: 'secondary', size: 'sm' }),
+              h2(h).id(`proposal-${direction.id}`).children(direction.heading),
+              isPick && badge(h, { label: 'Recommended', variant: 'secondary', size: 'sm' }),
             ),
           h.dl
             .class('flex flex-col gap-1 text-label')
@@ -235,7 +235,7 @@ function section(h: ProposalH, direction: Direction) {
                   ),
               ),
             ),
-          isPick && Text(h).children(`Why A: ${reason}`),
+          isPick && uiText(h).children(`Why A: ${reason}`),
         ),
       direction.rows.map((row, index) =>
         h.div
@@ -258,8 +258,8 @@ export const NotesListProposal = Html.component({
       h.header
         .class('flex max-w-xl flex-col gap-2')
         .children(
-          H1(h).children('Notes screen: choose a direction'),
-          Muted(h).children(
+          h1(h).children('Notes screen: choose a direction'),
+          muted(h).children(
             'The job: capture a note in a space in one step, and find it again. Today first, then three directions.',
           ),
         ),
@@ -268,8 +268,8 @@ export const NotesListProposal = Html.component({
         .attr('aria-labelledby', 'proposal-question')
         .class('flex max-w-xl flex-col gap-2 border-t border-line pt-6')
         .children(
-          H2(h).id('proposal-question').children('Which direction: A, B or C?'),
-          Muted(h).children('“B, but …” works too.'),
+          h2(h).id('proposal-question').children('Which direction: A, B or C?'),
+          muted(h).children('“B, but …” works too.'),
         ),
     ),
 });

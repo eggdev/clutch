@@ -1,8 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { taskRows } from '@repo/design-system/ui/native/styles/task-rows';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { taskRows as taskRowsStyles } from '@repo/design-system/ui/native/styles/task-rows';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
@@ -23,10 +23,10 @@ import {
 } from '@repo/design-system/ui/task-rows-state';
 import { Check, ChevronDown, ChevronUp, RotateCw, X } from 'lucide';
 
-type Styles = ReturnType<typeof taskRows>;
+type Styles = ReturnType<typeof taskRowsStyles>;
 
 /** The leading mark of a row: a numbered ring, a check or a cross. */
-function Mark<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, index: number | undefined) {
+function mark<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, index: number | undefined) {
   const { theme } = h.reads;
   if (status === 'completed' || status === 'failed') {
     const ok = status === 'completed';
@@ -35,7 +35,7 @@ function Mark<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, index: number 
       .prop('accessible', true)
       .prop('accessibilityLabel', statusText[status])
       .children(
-        Icon(h, {
+        icon(h, {
           icon: ok ? Check : X,
           size: 14,
           strokeWidth: 3,
@@ -50,7 +50,7 @@ function Mark<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, index: number 
     .children(index !== undefined && h.text.style(s.index.text).children(String(index)));
 }
 
-function Pill<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, spin: boolean) {
+function pill<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, spin: boolean) {
   if (status !== 'completed' && status !== 'failed') {
     return null;
   }
@@ -62,7 +62,7 @@ function Pill<M>(h: ThemedH<M>, s: Styles, status: TaskRowStatus, spin: boolean)
       h.text
         .style({ ...s.pillText.text, ...(ok ? s.pillTextOk.text : s.pillTextFail.text) })
         .children(statusText[status]),
-      !ok && spin && Icon(h, { icon: RotateCw, size: 12, color: theme.errorFg }),
+      !ok && spin && icon(h, { icon: RotateCw, size: 12, color: theme.errorFg }),
     );
 }
 
@@ -82,7 +82,7 @@ const Control = Native.component({
   },
   subscriptions: ({ model, props }) => taskRowsSubscriptions(model, props),
   view: (h, model) => {
-    const s = taskRows(h.reads.theme);
+    const s = taskRowsStyles(h.reads.theme);
     const list = h.props.variant === 'List';
     const rows = visibleRows(model);
     const root = h.view.style(s.root.view);
@@ -90,7 +90,7 @@ const Control = Native.component({
       h.props.className === undefined ? root : root.prop('className', h.props.className)
     ).children(
       h.view.style(s.toolbar.view).children(
-        Button(h, {
+        button(h, {
           label: model.hideCompleted ? 'Show completed tasks' : 'Hide completed tasks',
           variant: 'secondary',
           size: 'sm',
@@ -120,15 +120,15 @@ const Control = Native.component({
                 )
                 .prop('accessibilityState', { expanded: open })
                 .children(
-                  h.view.style(s.slot.view).children(Mark(h, s, row.status, row.index)),
+                  h.view.style(s.slot.view).children(mark(h, s, row.status, row.index)),
                   h.text
                     .style({ ...s.title.view, ...s.title.text })
                     .prop('numberOfLines', 1)
                     .children(row.label),
                   h.text.style(s.meta.text).children(row.amount),
-                  Pill(h, s, row.status, true),
+                  pill(h, s, row.status, true),
                   h.view.style(s.chevron.view).children(
-                    Icon(h, {
+                    icon(h, {
                       icon: open ? ChevronUp : ChevronDown,
                       size: 15,
                       color: h.reads.theme.fgMuted,
@@ -141,7 +141,7 @@ const Control = Native.component({
                   h.view.style(s.detailList.view).children(
                     row.status === 'failed' &&
                       h.view.style(s.retryWrap.view).children(
-                        Button(h, {
+                        button(h, {
                           label: 'Retry task',
                           variant: 'secondary',
                           size: 'sm',
@@ -169,39 +169,39 @@ const Control = Native.component({
 });
 
 /** Live agent task status: one row fails once and then resolves, and each expands to its steps. */
-export const TaskRows = <M>(h: ThemedH<M>, options: TaskRowsOptions = {}) =>
+export const taskRows = <M>(h: ThemedH<M>, options: TaskRowsOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: taskRowsPropValues(options),
   });
 
 /** One standalone task row with an optional list of sub rows. */
-export function TaskRow<M, R = never>(
+export function taskRow<M, R = never>(
   h: ThemedH<M>,
   options: TaskRowOptions<Native.NoTextInput<M, R>>,
 ) {
-  const s = taskRows(h.reads.theme);
+  const s = taskRowsStyles(h.reads.theme);
   const status = options.status ?? 'pending';
   const root = h.view.style(s.standalone.view);
   return (
     options.className === undefined ? root : root.prop('className', options.className)
   ).children(
     h.view.style(s.standaloneHead.view).children(
-      Mark(h, s, status, options.index),
+      mark(h, s, status, options.index),
       h.text
         .style({ ...s.title.view, ...s.title.text })
         .prop('numberOfLines', 1)
         .children(options.title),
       options.meta !== undefined && h.text.style(s.meta.text).children(options.meta),
-      Pill(h, s, status, false),
+      pill(h, s, status, false),
     ),
     options.children !== undefined && h.view.style(s.subRows.view).children(options.children),
   );
 }
 
 /** A small line under a task row: a title and a note. */
-export function TaskSubRow<M>(h: ThemedH<M>, options: TaskSubRowOptions) {
-  const s = taskRows(h.reads.theme);
+export function taskSubRow<M>(h: ThemedH<M>, options: TaskSubRowOptions) {
+  const s = taskRowsStyles(h.reads.theme);
   const root = h.view.style(s.detail.view);
   return (
     options.className === undefined ? root : root.prop('className', options.className)

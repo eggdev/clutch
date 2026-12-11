@@ -7,11 +7,11 @@ import {
   ratingSamples,
   detentSamples,
 } from '@repo/application/ui/gallery-ranges';
-import { Button } from '@repo/design-system/ui/native/button';
-import { SliderDetents } from '@repo/design-system/ui/native/ix-slider-detents';
-import { Progress } from '@repo/design-system/ui/native/progress';
-import { Rating } from '@repo/design-system/ui/native/rating';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { button } from '@repo/design-system/ui/native/button';
+import { sliderDetents } from '@repo/design-system/ui/native/ix-slider-detents';
+import { progress } from '@repo/design-system/ui/native/progress';
+import { rating } from '@repo/design-system/ui/native/rating';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { range } from '@repo/design-system/ui/native/styles/range';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -38,20 +38,20 @@ const Demo = Native.component({ ...rangeGallerySpec, reads: nativeThemeReads }).
     const form = h.view;
     const summary = (text: string) => h.text.style(styles.summary.text).children(text);
     const views = {
-      rating: () => root.children(ratingSamples(m).map((o) => Rating(h, o))),
-      'ix-slider-detents': () => root.children(detentSamples(m).map((o) => SliderDetents(h, o))),
+      rating: () => root.children(ratingSamples(m).map((o) => rating(h, o))),
+      'ix-slider-detents': () => root.children(detentSamples(m).map((o) => sliderDetents(h, o))),
       progress: () =>
         root.children(
-          Progress(h, { value: m.progress, label: 'Progress' }),
-          Progress(h, { label: 'Indeterminate progress' }),
+          progress(h, { value: m.progress, label: 'Progress' }),
+          progress(h, { label: 'Indeterminate progress' }),
           row.children(
-            Button(h, {
+            button(h, {
               label: 'Advance',
               size: 'sm',
               variant: 'outline',
               onPress: RangeDemoMessage.Advance(),
             }),
-            Button(h, {
+            button(h, {
               label: 'Reset',
               size: 'sm',
               variant: 'ghost',
@@ -62,15 +62,15 @@ const Demo = Native.component({ ...rangeGallerySpec, reads: nativeThemeReads }).
       slider: () => {
         const samples = rangeSamples(m);
         return root.children(
-          ...samples.before.map((o) => Slider(h, o)),
-          column.children(Slider(h, samples.controlled), summary(`Value: ${m.values[0]}`)),
+          ...samples.before.map((o) => slider(h, o)),
+          column.children(slider(h, samples.controlled), summary(`Value: ${m.values[0]}`)),
           column.children(
-            Slider(h, { ...samples.multiple, thumbs: samples.multiple.value.length }),
+            slider(h, { ...samples.multiple, thumbs: samples.multiple.value.length }),
             summary(`Range: ${m.range.join(', ')} (committed ${m.committed})`),
           ),
-          ...samples.after.map((o) => Slider(h, allThumbs(o))),
-          vertical.children(samples.vertical.map((o) => Slider(h, o))),
-          form.children(Slider(h, allThumbs(samples.form))),
+          ...samples.after.map((o) => slider(h, allThumbs(o))),
+          vertical.children(samples.vertical.map((o) => slider(h, o))),
+          form.children(slider(h, allThumbs(samples.form))),
         );
       },
     };

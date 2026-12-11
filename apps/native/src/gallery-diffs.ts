@@ -1,5 +1,5 @@
-import { DiffTable } from '@repo/design-system/ui/native/diff-table';
-import { FileDiff } from '@repo/design-system/ui/native/file-diff';
+import { diffTable } from '@repo/design-system/ui/native/diff-table';
+import { fileDiff } from '@repo/design-system/ui/native/file-diff';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const diffColumns = [
@@ -45,7 +45,7 @@ const fileRows = [
 export function galleryDiffs<M>(h: ThemedH<M>) {
   return {
     'diff-table': () =>
-      DiffTable(h, { title: 'Proposed menu cleanup', columns: diffColumns, rows: diffRows }),
-    'file-diff': () => FileDiff(h, { file: 'src/auth.ts', rows: fileRows }),
+      diffTable(h, { title: 'Proposed menu cleanup', columns: diffColumns, rows: diffRows }),
+    'file-diff': () => fileDiff(h, { file: 'src/auth.ts', rows: fileRows }),
   };
 }

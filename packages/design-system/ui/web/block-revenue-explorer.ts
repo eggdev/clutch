@@ -14,7 +14,7 @@ import {
   blockRevenueExplorerView,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   BrushDrag,
@@ -25,7 +25,7 @@ import {
   statCell,
 } from '@repo/design-system/ui/web/internal/block-revenue-explorer-parts';
 import { blockRevenueExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-explorer.stylex';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -91,7 +91,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
         .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -171,7 +171,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
               ),
             h.label.class(css(web.earlierLabel)).children(
               words.earlier,
-              Switch(h, {
+              switchControl(h, {
                 key: 'revenue-explorer-earlier',
                 checked: model.earlier,
                 onCheckedChange: (on) => Message.ToggledEarlier({ on }),
@@ -371,7 +371,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
  * Recurring revenue month by month as new, upgrade and lost flows, with
  * figures for the months picked and a brush over the whole history.
  */
-export function BlockRevenueExplorer<M>(h: Html.H<M>, options: BlockRevenueExplorerOptions<M>) {
+export function blockRevenueExplorer<M>(h: Html.H<M>, options: BlockRevenueExplorerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockRevenueExplorerProps(options),

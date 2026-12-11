@@ -153,6 +153,6 @@ export const CheckControl = Html.component(checkSpec).make({
   },
 });
 
-export function Checkbox<M>(h: Html.H<M>, options: CheckboxOptions<M>) {
+export function checkbox<M>(h: Html.H<M>, options: CheckboxOptions<M>) {
   return CheckControl(h, checkOptions('checkbox', options));
 }

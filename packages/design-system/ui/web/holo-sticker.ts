@@ -10,7 +10,7 @@ import {
   holoStickerMessage,
   holoStickerSpec,
 } from '@repo/design-system/ui/holo-sticker-state';
-import { holoSticker } from '@repo/design-system/ui/styles/micro-craft';
+import { holoSticker as holoStickerStyles } from '@repo/design-system/ui/styles/micro-craft';
 import { microCraftWeb } from '@repo/design-system/ui/web/internal/micro-craft.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -94,7 +94,7 @@ function dots<M>(h: Html.H<M>) {
   );
 }
 
-export function HoloSticker<M>(h: Html.H<M>, options: HoloStickerOptions) {
+export function holoSticker<M>(h: Html.H<M>, options: HoloStickerOptions) {
   const label = options.label ?? 'Holographic foil sticker';
   const side = `calc(var(--spacing) * ${options.size ?? 32})`;
   return HoloStickerControl(h, {
@@ -105,7 +105,7 @@ export function HoloSticker<M>(h: Html.H<M>, options: HoloStickerOptions) {
         .stage(h.div)
         .attrs({ role: 'img', 'aria-label': label, 'data-slot': 'holo-sticker' })
         .class(
-          stylex.props(holoSticker.stage, microCraftWeb.holoStage).className,
+          stylex.props(holoStickerStyles.stage, microCraftWeb.holoStage).className,
           options.className,
         )
         .children(
@@ -118,7 +118,7 @@ export function HoloSticker<M>(h: Html.H<M>, options: HoloStickerOptions) {
                 .key('sticker')
                 .attr('aria-hidden', 'true')
                 .attr('data-engaged', parts.engaged ? 'true' : 'false')
-                .class(stylex.props(holoSticker.sticker, microCraftWeb.holoTilt).className)
+                .class(stylex.props(holoStickerStyles.sticker, microCraftWeb.holoTilt).className)
                 .style({
                   width: '100%',
                   height: '100%',
@@ -130,22 +130,30 @@ export function HoloSticker<M>(h: Html.H<M>, options: HoloStickerOptions) {
                 .children(
                   h.div
                     .key('body')
-                    .class(stylex.props(holoSticker.body, microCraftWeb.holoBody).className)
+                    .class(stylex.props(holoStickerStyles.body, microCraftWeb.holoBody).className)
                     .children(
                       h.div
                         .key('face')
-                        .class(stylex.props(holoSticker.face, microCraftWeb.holoFace).className),
+                        .class(
+                          stylex.props(holoStickerStyles.face, microCraftWeb.holoFace).className,
+                        ),
                       h.div
                         .key('sheen')
-                        .class(stylex.props(holoSticker.layer, microCraftWeb.holoSheen).className),
+                        .class(
+                          stylex.props(holoStickerStyles.layer, microCraftWeb.holoSheen).className,
+                        ),
                       h.svg
                         .key('dots')
                         .attrs({ viewBox: '0 0 100 100', width: '100%', height: '100%' })
-                        .class(stylex.props(holoSticker.layer, microCraftWeb.holoDots).className)
+                        .class(
+                          stylex.props(holoStickerStyles.layer, microCraftWeb.holoDots).className,
+                        )
                         .children(dots(h)),
                       h.div
                         .key('glare')
-                        .class(stylex.props(holoSticker.layer, microCraftWeb.holoGlare).className),
+                        .class(
+                          stylex.props(holoStickerStyles.layer, microCraftWeb.holoGlare).className,
+                        ),
                     ),
                   h.div.key('flap').class(stylex.props(microCraftWeb.holoFlap).className),
                 ),

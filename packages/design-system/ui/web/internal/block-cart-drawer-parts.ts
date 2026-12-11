@@ -16,13 +16,13 @@ import {
   blockCartDrawerView,
 } from '@repo/design-system/ui/block-cart-drawer-state';
 import { blockCartDrawer as styles } from '@repo/design-system/ui/styles/block-cart-drawer';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { cartButton } from '@repo/design-system/ui/web/internal/block-cart-drawer-buttons';
 import { blockCartDrawerWeb as web } from '@repo/design-system/ui/web/internal/block-cart-drawer.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import type { Html } from 'effect/ui/html';
 import { CircleCheck, Minus, Plus, Tag, Trash2, Truck, X } from 'lucide';
 
@@ -65,12 +65,12 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
       .attr('role', 'status')
       .class(css(styles.receipt))
       .children(
-        Icon(h, { icon: CircleCheck, size: 40, color: GREEN_COLOR }),
+        icon(h, { icon: CircleCheck, size: 40, color: GREEN_COLOR }),
         h.p.class(css(styles.receiptTitle)).children(`Order ${ORDER_ID} placed`),
         h.p
           .class(css(styles.receiptSub))
           .children('It ships tomorrow to Harbour Street Clinic. A receipt is on its way.'),
-        Button(h, { variant: 'outline' })
+        button(h, { variant: 'outline' })
           .style(cartButton.keep)
           .attr('type', 'button')
           .on('click', Message.KeptShopping())
@@ -91,7 +91,7 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
         h.div.class(css(styles.lineBody)).children(
           h.div.class(css(styles.lineHead)).children(
             h.span.class(css(styles.lineName)).children(s.name),
-            RollingNumber(h, {
+            rollingNumber(h, {
               key: `line-${s.id}-price`,
               text: usd(s.price * line.qty),
               className: css(styles.linePrice),
@@ -99,14 +99,14 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
           ),
           h.div.class(css(styles.lineControls)).children(
             h.div.class(css(styles.qtyGroup)).children(
-              Button(h, { variant: 'ghost', size: 'icon-sm' })
+              button(h, { variant: 'ghost', size: 'icon-sm' })
                 .style(cartButton.qty)
                 .key('less')
                 .attr('type', 'button')
                 .attr('aria-label', `Remove one from quantity of ${s.name.toLowerCase()}`)
                 .disabled(line.qty <= 1)
                 .on('click', Message.ChangedQuantity({ id: s.id, qty: line.qty - 1 }))
-                .children(Icon(h, { icon: Minus, size: 16 })),
+                .children(icon(h, { icon: Minus, size: 16 })),
               h.div
                 .key('qty')
                 .attr('role', 'spinbutton')
@@ -129,22 +129,22 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
                   }
                   return msg;
                 })
-                .children(RollingNumber(h, { key: `line-${s.id}-qty`, text: String(line.qty) })),
-              Button(h, { variant: 'ghost', size: 'icon-sm' })
+                .children(rollingNumber(h, { key: `line-${s.id}-qty`, text: String(line.qty) })),
+              button(h, { variant: 'ghost', size: 'icon-sm' })
                 .style(cartButton.qty)
                 .key('more')
                 .attr('type', 'button')
                 .attr('aria-label', `Add one to quantity of ${s.name.toLowerCase()}`)
                 .disabled(line.qty >= MAX_QTY)
                 .on('click', Message.ChangedQuantity({ id: s.id, qty: line.qty + 1 }))
-                .children(Icon(h, { icon: Plus, size: 16 })),
+                .children(icon(h, { icon: Plus, size: 16 })),
             ),
-            Button(h, { variant: 'ghost', size: 'sm' })
+            button(h, { variant: 'ghost', size: 'sm' })
               .style(cartButton.add)
               .attr('type', 'button')
               .attr('aria-label', `Remove ${s.name}`)
               .on('click', Message.RemovedItem({ id: s.id }))
-              .children(Icon(h, { icon: Trash2, size: 16 }), 'Remove'),
+              .children(icon(h, { icon: Trash2, size: 16 }), 'Remove'),
           ),
         ),
       );
@@ -160,7 +160,7 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
           .on('submit', Message.AppliedCode(), { preventDefault: true })
           .children(
             h.div.class(css(styles.promoRow)).children(
-              Input(h, { className: css(web.promoInput) })
+              input(h, { className: css(web.promoInput) })
                 .style(cartButton.input)
                 .attr('type', 'text')
                 .attr('placeholder', 'Promo code')
@@ -170,7 +170,7 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
                 .attr('aria-describedby', promoNoteId)
                 .value(model.draft)
                 .on('input', ({ value }) => Message.EditedCode({ value })),
-              Button(h, { variant: 'outline' })
+              button(h, { variant: 'outline' })
                 .style(cartButton.apply)
                 .attr('type', 'submit')
                 .children('Apply'),
@@ -189,14 +189,14 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
               .class(css(styles.promoChip))
               .style({ backgroundColor: GREEN_SOFT, color: GREEN_COLOR })
               .children(
-                Icon(h, { icon: Tag, size: 14 }),
+                icon(h, { icon: Tag, size: 14 }),
                 model.code,
                 h.button
                   .attr('type', 'button')
                   .attr('aria-label', `Remove code ${model.code}`)
                   .class(css(web.promoChipRemove))
                   .on('click', Message.RemovedCode())
-                  .children(Icon(h, { icon: X, size: 12 })),
+                  .children(icon(h, { icon: X, size: 12 })),
               ),
           );
 
@@ -209,7 +209,7 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
         h.dd
           .class(css(styles.totalDesc))
           .style(green ? { color: GREEN_COLOR } : {})
-          .children(RollingNumber(h, { key: `row-${key}`, text: value })),
+          .children(rollingNumber(h, { key: `row-${key}`, text: value })),
       );
 
   return h.div
@@ -221,7 +221,7 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
           h.p
             .class(css(styles.deliveryText))
             .children(
-              Icon(h, { icon: Truck, size: 16, color: GREEN_COLOR }),
+              icon(h, { icon: Truck, size: 16, color: GREEN_COLOR }),
               free
                 ? 'Delivery is free on this order.'
                 : `Add ${usd(toFree)} more for free delivery.`,
@@ -265,7 +265,7 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
             .children(
               h.dt.class(css(styles.totalTermBold)).children('Total'),
               h.dd.class(css(styles.totalDesc)).children(
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'row-total',
                   text: usd(totals.total),
                   className: css(styles.totalAmount),
@@ -273,7 +273,7 @@ export function cartDrawerBody(h: Html.H<typeof Message.Type>, model: BlockCartD
               ),
             ),
         ),
-        Button(h, { className: css(model.lines.length === 0 && web.checkoutDisabled) })
+        button(h, { className: css(model.lines.length === 0 && web.checkoutDisabled) })
           .style(cartButton.checkout)
           .attr('type', 'button')
           .attr('aria-disabled', model.lines.length === 0 ? 'true' : 'false')

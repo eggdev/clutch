@@ -1,8 +1,8 @@
 import type { DataGridColumn, DataGridRow } from '@repo/design-system/ui/data-grid-options';
 import { sampleFilterFields } from '@repo/design-system/ui/filter-builder-options';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
-import { DataGrid } from '@repo/design-system/ui/web/data-grid';
-import { FilterBuilder } from '@repo/design-system/ui/web/filter-builder';
+import { dataGrid } from '@repo/design-system/ui/web/data-grid';
+import { filterBuilder } from '@repo/design-system/ui/web/filter-builder';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -56,7 +56,7 @@ export function galleryWorkspaceViews<M>(h: Html.H<M>) {
   return {
     'data-grid': () =>
       frame().children(
-        DataGrid(h, {
+        dataGrid(h, {
           key: 'workspace-data-grid',
           columns,
           rows,
@@ -67,7 +67,7 @@ export function galleryWorkspaceViews<M>(h: Html.H<M>) {
       ),
     'filter-builder': () =>
       frame(true).children(
-        FilterBuilder(h, {
+        filterBuilder(h, {
           key: 'workspace-filter-builder',
           fields: sampleFilterFields,
           defaultRules: [

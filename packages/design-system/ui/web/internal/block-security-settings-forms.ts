@@ -8,19 +8,19 @@ import {
   STRENGTH_LABELS,
   strengthOf,
 } from '@repo/design-system/ui/block-security-settings-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSecuritySettingsWeb as web } from '@repo/design-system/ui/web/internal/block-security-settings.stylex';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { Check, KeyRound, MessageSquareText } from 'lucide';
 
 type M = typeof Message.Type;
-type IconData = Parameters<typeof Icon>[1]['icon'];
+type IconData = Parameters<typeof uiIcon>[1]['icon'];
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
@@ -52,7 +52,7 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
           ? h.span
               .class(css(web.stepCircle, web.stepCircleDone))
               .children(
-                Icon(h, { icon: Check, size: 12 }),
+                uiIcon(h, { icon: Check, size: 12 }),
                 h.span.class(css(blockChromeWeb.srOnly)).children(', done'),
               )
           : h.span
@@ -79,7 +79,7 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
       .attr('for', `sec-method-${value}`)
       .class(css(web.methodCard, model.method === value && web.methodCardOn))
       .children(
-        Icon(h, { icon, size: 16 }),
+        uiIcon(h, { icon, size: 16 }),
         h.span
           .class(css(web.methodText))
           .children(
@@ -96,7 +96,7 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
         .class(css(web.stepBody))
         .children(
           h.p.class(css(web.stepPrompt)).children('How should codes reach you?'),
-          RadioGroup(h, {
+          radioGroup(h, {
             key: 'sec-method',
             value: model.method,
             onValueChange: (method) => Message.PickedMethod({ method }),
@@ -123,10 +123,10 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
                 ),
           }),
           h.div.class(css(web.between)).children(
-            Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+            button(h, { variant: 'ghost', className: css(web.ghostFg) })
               .on('click', Message.ClosedSetup())
               .children('Cancel'),
-            Button(h).on('click', Message.Continued()).children('Continue'),
+            button(h).on('click', Message.Continued()).children('Continue'),
           ),
         );
     }
@@ -166,7 +166,7 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
                       .children('We sent a 6-digit code to +44 7700 900 412.'),
                 h.label.attr('for', 'sec-code').class(css(web.fieldLabel)).children('6-digit code'),
                 h.div.class(css(web.rowGap3)).children(
-                  Input(h, { className: css(web.codeInput) })
+                  input(h, { className: css(web.codeInput) })
                     .attr('id', 'sec-code')
                     .attr('inputmode', 'numeric')
                     .attr('autocomplete', 'one-time-code')
@@ -180,7 +180,7 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
                     .on('input', ({ value }: { readonly value: string }) =>
                       Message.TypedCode({ value }),
                     ),
-                  Button(h, { onPress: Message.ConfirmedCode() })
+                  button(h, { onPress: Message.ConfirmedCode() })
                     .attr('type', 'submit')
                     .children('Confirm'),
                 ),
@@ -194,7 +194,7 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
               ),
           ),
           h.div.children(
-            Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+            button(h, { variant: 'ghost', className: css(web.ghostFg) })
               .on('click', Message.WentBack())
               .children('Back'),
           ),
@@ -212,14 +212,14 @@ export function renderWebSecuritySetup(h: Html.H<M>, model: SecurityModel) {
           .attr('aria-label', 'Backup codes')
           .children(BACKUP_CODES.map((c) => h.li.key(c).class(css(web.backupItem)).children(c))),
         h.div.class(css(web.between)).children(
-          Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+          button(h, { variant: 'ghost', className: css(web.ghostFg) })
             .on('click', Message.WentBack())
             .children('Back'),
           h.div.class(css(web.rowGap2)).children(
-            Button(h, { variant: 'outline', className: css(web.bold) })
+            button(h, { variant: 'outline', className: css(web.bold) })
               .on('click', Message.CopiedCodes())
               .children(model.copied ? 'Copied' : 'Copy codes'),
-            Button(h).on('click', Message.TurnedOn()).children('Turn on'),
+            button(h).on('click', Message.TurnedOn()).children('Turn on'),
           ),
         ),
       );
@@ -249,7 +249,7 @@ export function renderWebPasswordForm(h: Html.H<M>, model: SecurityModel) {
             .attr('for', 'sec-current')
             .class(css(web.fieldLabel))
             .children('Current password'),
-          Input(h)
+          input(h)
             .attr('id', 'sec-current')
             .attr('type', 'password')
             .attr('autocomplete', 'current-password')
@@ -260,7 +260,7 @@ export function renderWebPasswordForm(h: Html.H<M>, model: SecurityModel) {
         ),
         h.div.class(css(web.fieldCol)).children(
           h.label.attr('for', 'sec-new').class(css(web.fieldLabel)).children('New password'),
-          Input(h)
+          input(h)
             .attr('id', 'sec-new')
             .attr('type', 'password')
             .attr('autocomplete', 'new-password')
@@ -292,10 +292,10 @@ export function renderWebPasswordForm(h: Html.H<M>, model: SecurityModel) {
         ? ''
         : h.p.attr('role', 'alert').class(css(web.errorText)).children(model.passwordError),
       h.div.class(css(web.endRow)).children(
-        Button(h, { variant: 'ghost', className: css(web.ghostFg) })
+        button(h, { variant: 'ghost', className: css(web.ghostFg) })
           .on('click', Message.TogglePassword())
           .children('Cancel'),
-        Button(h, { onPress: Message.SavedPassword() })
+        button(h, { onPress: Message.SavedPassword() })
           .attr('type', 'submit')
           .children('Save password'),
       ),

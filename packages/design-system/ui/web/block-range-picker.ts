@@ -13,7 +13,7 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false>) =>
   stylex.props(...styles).className;
 
 /** Pill buttons in one radio group: the chosen pill slides between options. */
-export function BlockRangePicker<M>(h: Html.H<M>, options: BlockRangePickerOptions<M>) {
+export function blockRangePicker<M>(h: Html.H<M>, options: BlockRangePickerOptions<M>) {
   return ChoiceControl(h, {
     key: options.key,
     props: toggleProps({ type: 'single', value: options.value }),

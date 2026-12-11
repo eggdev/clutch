@@ -36,7 +36,7 @@ const Control = Html.component({
  * })
  * ```
  */
-export function Calendar<M>(
+export function calendar<M>(
   h: Html.H<M>,
   options: CalendarOptions<M, CalendarComponents, (h: CalendarH) => CalendarChild>,
 ) {

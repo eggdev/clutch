@@ -1,10 +1,10 @@
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Accordion } from '@repo/design-system/ui/native/accordion';
-import { Collapsible } from '@repo/design-system/ui/native/collapsible';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { accordion } from '@repo/design-system/ui/native/accordion';
+import { collapsible } from '@repo/design-system/ui/native/collapsible';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { disclosure } from '@repo/design-system/ui/native/styles/disclosure';
-import { Text } from '@repo/design-system/ui/native/text';
+import { text } from '@repo/design-system/ui/native/text';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronsUpDown } from 'lucide';
 
@@ -98,7 +98,7 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
     accordion: () =>
       h.view.style({ width: '100%', maxWidth: 480, gap: 40 }).children(
         accordions.map((group) =>
-          Accordion(h, {
+          accordion(h, {
             ...group,
             view: (a) =>
               a.root().children(
@@ -119,7 +119,7 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
               ),
           }),
         ),
-        Accordion(h, {
+        accordion(h, {
           key: 'files',
           type: 'multiple',
           headingLevel: 2,
@@ -133,8 +133,8 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
                       i
                         .trigger({ meta })
                         .prop('accessibilityLabel', title)
-                        .children(Text(h).children(title)),
-                      i.content().children(Text(h).children(body)),
+                        .children(text(h).children(title)),
+                      i.content().children(text(h).children(body)),
                     ),
                 }),
               ),
@@ -146,7 +146,7 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
         .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 48 })
         .children(
           sections.map((section) =>
-            Collapsible(h, {
+            collapsible(h, {
               key: section.key,
               defaultOpen: section.key === 'open',
               disabled: section.key === 'disabled',
@@ -185,7 +185,7 @@ export function galleryDisclosures<M>(h: ThemedH<M>) {
                             width: 36,
                             paddingHorizontal: 0,
                           })
-                          .children(Icon(h, { icon: ChevronsUpDown, size: 16 })),
+                          .children(icon(h, { icon: ChevronsUpDown, size: 16 })),
                       ),
                     'visible' in section && repo(section.visible),
                     c.content().style({ gap: 8 }).children(section.items.map(repo)),

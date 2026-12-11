@@ -17,8 +17,8 @@ import {
   gallerySpec,
 } from '@repo/design-system/ui/block-agent-gallery-state';
 import type { GalleryModel } from '@repo/design-system/ui/block-agent-gallery-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { AppTile, PillTabs, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { appTile, pillTabs, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
   allowPanel,
   previewPanel,
@@ -51,20 +51,20 @@ const actions = (h: H, model: Model, a: Agent) => {
   const s = blockAgentGallery(h.reads.theme);
   const where = model.installed[String(a.id)];
   return h.view.style(s.actions.view).children(
-    TextButton(h, {
+    textButton(h, {
       variant: 'ghost',
       onPress: Message.Preview({ id: a.id }),
       label: `Preview ${a.name}`,
       text: 'Preview',
     }).key(`preview-${a.id}`),
     where === undefined
-      ? TextButton(h, {
+      ? textButton(h, {
           variant: 'outline',
           onPress: Message.Install({ id: a.id }),
           label: `Install ${a.name}`,
           text: 'Install',
         }).key(`install-${a.id}`)
-      : TextButton(h, {
+      : textButton(h, {
           variant: 'outline',
           onPress: Message.Remove({ id: a.id }),
           label: `Installed in ${whereName(where)}. Remove ${a.name}`,
@@ -81,7 +81,7 @@ const stat = (h: H, label: string, glyph: typeof Star, color: string, text: stri
     .prop('accessible', true)
     .prop('accessibilityLabel', label)
     .style(s.stat.view)
-    .children(Icon(h, { icon: glyph, size: 14, color }), h.text.style(s.stats.text).children(text));
+    .children(icon(h, { icon: glyph, size: 14, color }), h.text.style(s.stats.text).children(text));
 };
 
 const card = (h: H, model: Model, a: Agent) => {
@@ -97,7 +97,7 @@ const card = (h: H, model: Model, a: Agent) => {
         .children(
           h.view
             .style(s.tiles.view)
-            .children(a.apps.map((id) => AppTile(h, app(id), 5).key(`tile-${a.id}-${id}`))),
+            .children(a.apps.map((id) => appTile(h, app(id), 5).key(`tile-${a.id}-${id}`))),
           h.text.style(s.model.text).children(a.model),
         ),
       h.text
@@ -169,7 +169,7 @@ const top = (h: H, model: Model, searched: ReadonlyArray<Agent>) => {
         search(h, model),
       ),
     h.view.style(s.tabsWrap.view).children(
-      PillTabs(h, {
+      pillTabs(h, {
         key: 'gallery-teams',
         label: 'Team',
         value: model.tab,
@@ -194,7 +194,7 @@ const empty = (h: H, model: Model) => {
           ? 'No agent in this team yet.'
           : `No agent matches "${model.query.trim()}".`,
       ),
-    TextButton(h, {
+    textButton(h, {
       variant: 'outline',
       onPress: Message.ClearFilters(),
       label: 'Clear search and team',
@@ -236,7 +236,7 @@ const Control = Native.component({ ...gallerySpec, reads: nativeThemeReads }).ma
  * sample run, an Allow and an install each take a few Effect sleeps, and Back or
  * Cancel ends the open panel at once.
  */
-export function AgentGallery<M>(h: ThemedH<M>, options: AgentGalleryOptions = {}) {
+export function agentGallery<M>(h: ThemedH<M>, options: AgentGalleryOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

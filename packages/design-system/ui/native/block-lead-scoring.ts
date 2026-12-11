@@ -11,11 +11,11 @@ import {
   blockLeadScoringView,
 } from '@repo/design-system/ui/block-lead-scoring-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -113,7 +113,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
             ),
           h.text
             .style({ ...caption, fontWeight: '600', color: theme.fg })
-            .children(RollingNumber(h, { key: `score-${id}`, text: String(score) })),
+            .children(rollingNumber(h, { key: `score-${id}`, text: String(score) })),
         );
 
     const detail = (lead: (typeof props.leads)[number], r: ReturnType<typeof v.lead>) =>
@@ -179,7 +179,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
           h.view
             .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: sp * 3 })
             .children(
-              Button(h, {
+              button(h, {
                 variant: 'secondary',
                 icon: r.sent ? Check : Share2,
                 label: r.send,
@@ -248,7 +248,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                   h.text.style(caption).children(r.age),
                 ),
               ring(lead.id, r.score, r.band, lead.scoring),
-              Icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
             ),
           isOpen && detail(lead, r),
         );
@@ -287,7 +287,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                   .prop('accessibilityLabel', l.sort)
                   .style({ flexDirection: 'row', gap: sp })
                   .children(sortTab('score', l.byScore), sortTab('newest', l.byNewest)),
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   icon: props.rescoring ? Square : RotateCw,
                   label: props.rescoring ? l.stop : l.rescore,
@@ -297,7 +297,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
                 }).key('rescore'),
               ),
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: props.status,
           errorMessage: props.errorMessage,
           retry: props.canRetry ? Message.Retried() : undefined,
@@ -315,7 +315,7 @@ const Control = Native.component({ ...blockLeadScoringSpec, reads: nativeThemeRe
  * Inbound leads ranked by a score, each with the factors behind it and a send
  * to the sales tool. The caller scores the leads and answers rescore and send.
  */
-export function BlockLeadScoring<M>(h: ThemedH<M>, options: BlockLeadScoringOptions<M>) {
+export function blockLeadScoring<M>(h: ThemedH<M>, options: BlockLeadScoringOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockLeadScoringProps(options),

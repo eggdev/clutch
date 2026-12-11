@@ -59,7 +59,7 @@ const Control = Html.component({
 });
 
 /** A fixed phrase followed by a word that flips through a list. */
-export const TextFlip = <M>(h: Html.H<M>, options: TextFlipOptions) =>
+export const textFlip = <M>(h: Html.H<M>, options: TextFlipOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

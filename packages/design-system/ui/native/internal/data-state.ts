@@ -1,5 +1,5 @@
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
+import { alert } from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
 import { dataState } from '@repo/design-system/ui/native/styles/data-state';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert, RotateCw } from 'lucide';
@@ -14,9 +14,9 @@ export function dataError<M>(
   },
 ) {
   return h.view.style(dataState(h.reads.theme).error.view).children(
-    Alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
+    alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
     options.onRetry !== undefined &&
-      Button(h, {
+      button(h, {
         label: options.retryLabel,
         variant: 'secondary',
         size: 'sm',

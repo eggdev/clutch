@@ -10,8 +10,8 @@ import {
   nextIxSort,
   orderIxSortableRows,
 } from '@repo/design-system/ui/ix-sortable-table-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixSortableTable } from '@repo/design-system/ui/native/styles/ix-sortable-table';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixSortableTable as ixSortableTableStyles } from '@repo/design-system/ui/native/styles/ix-sortable-table';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -80,13 +80,13 @@ function formatCellFallback(raw: string | number | null | undefined): string {
   return raw === null || raw === undefined || raw === '' ? '—' : String(raw);
 }
 
-export function IxSortableTable<M, T, R = never>(
+export function ixSortableTable<M, T, R = never>(
   h: ThemedH<M>,
   options: IxSortableTableOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
   const rowHeight = options.rowHeight ?? 44;
   const markable = options.markable ?? false;
-  const styles = ixSortableTable(h.reads.theme);
+  const styles = ixSortableTableStyles(h.reads.theme);
 
   return IxSortableTableControl(h, {
     key: options.key,
@@ -148,7 +148,7 @@ export function IxSortableTable<M, T, R = never>(
                                 transform: [{ rotate: state === 'descending' ? '180deg' : '0deg' }],
                               })
                               .children(
-                                Icon(h, {
+                                icon(h, {
                                   icon: ArrowUp,
                                   size: 11,
                                   strokeWidth: 2,
@@ -194,7 +194,7 @@ export function IxSortableTable<M, T, R = never>(
                             })
                             .children(
                               isMarked &&
-                                Icon(h, {
+                                icon(h, {
                                   icon: Check,
                                   size: 11,
                                   strokeWidth: 2.2,

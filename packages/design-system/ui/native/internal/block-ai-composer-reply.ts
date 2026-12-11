@@ -2,11 +2,11 @@ import { ComposerMessage as Message } from '@repo/design-system/ui/block-ai-comp
 import type { ComposerModel, composerView } from '@repo/design-system/ui/block-ai-composer-state';
 import { withAlpha } from '@repo/design-system/ui/block-colors';
 import { SUCCESS, plainText } from '@repo/design-system/ui/block-reply-data';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { renderBlocks } from '@repo/design-system/ui/native/internal/block-reply-blocks';
-import { CopyAction } from '@repo/design-system/ui/native/internal/block-reply-parts';
+import { copyAction } from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { blockAiComposer } from '@repo/design-system/ui/native/styles/block-ai-composer';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Lightbulb, Sparkles } from 'lucide';
@@ -28,14 +28,14 @@ export const replyPanel = (h: H, model: ComposerModel, v: ReturnType<typeof comp
         h.view
           .prop('accessibilityElementsHidden', true)
           .style({ ...s.disc.view, backgroundColor: nativeColor(withAlpha(SUCCESS, 0.15)) })
-          .children(Icon(h, { icon: Sparkles, size: 12, color: nativeColor(SUCCESS) })),
+          .children(icon(h, { icon: Sparkles, size: 12, color: nativeColor(SUCCESS) })),
         h.view.style(s.body.view).children(
           v.thinking
             ? h.view
                 .prop('accessibilityLabel', model.thinking ? 'Thinking it through' : 'Thinking')
                 .style(s.thinking.view)
                 .children(
-                  Icon(h, { icon: Lightbulb, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: Lightbulb, size: 14, color: theme.fgMuted }),
                   h.text
                     .style(s.thinking.text)
                     .children(model.thinking ? 'Thinking it through' : 'Thinking'),
@@ -53,13 +53,13 @@ export const replyPanel = (h: H, model: ComposerModel, v: ReturnType<typeof comp
       ),
       (model.phase === 'done' || model.phase === 'stopped') &&
         h.view.style(s.actions.view).children(
-          CopyAction(h, {
+          copyAction(h, {
             key: 'copy',
             label: 'Copy reply',
             copied: model.copied === 'copy',
             onPress: Message.Copy({ id: 'copy', value: plainText(v.blocks) }),
           }),
-          TextButton(h, { label: 'New request', variant: 'ghost', onPress: Message.Reset() }).key(
+          textButton(h, { label: 'New request', variant: 'ghost', onPress: Message.Reset() }).key(
             'reset',
           ),
         ),

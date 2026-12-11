@@ -2,9 +2,9 @@ import { Pressable } from '@effect/ui-native/kit';
 import { RISK, answerWord, requestById } from '@repo/design-system/ui/block-agent-approvals-data';
 import type { Answer, Request } from '@repo/design-system/ui/block-agent-approvals-data';
 import { BlockAgentApprovalsMessage as Message } from '@repo/design-system/ui/block-agent-approvals-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockAgentApprovals } from '@repo/design-system/ui/native/styles/block-agent-approvals';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -45,7 +45,7 @@ export const rulesToggle = (h: H, count: number, open: boolean) => {
         .style({ ...chrome.button.text, ...chrome.outline.text, ...chrome.semibold.text })
         .children('Allow rules'),
       h.text.style({ ...chrome.button.text, color: theme.fgMuted }).children(String(count)),
-      Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
+      icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
     );
 };
 
@@ -69,7 +69,7 @@ export const rulesList = (h: H, rules: ReadonlyArray<Rule>) => {
               .key(`rule-${r.id}`)
               .style({ ...s.rule.view, ...(index === rules.length - 1 && s.rule.last) })
               .children(
-                Icon(h, { icon: ShieldCheck, size: 16, color: theme.successFg }),
+                icon(h, { icon: ShieldCheck, size: 16, color: theme.successFg }),
                 h.text
                   .style(s.ruleText.text)
                   .children(
@@ -78,7 +78,7 @@ export const rulesList = (h: H, rules: ReadonlyArray<Rule>) => {
                   ),
                 touch(h, Message.RemoveRule({ id: r.id }), `Remove the rule for ${r.tool}`)
                   .style(s.iconButton.view)
-                  .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
+                  .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),
               ),
           ),
     );
@@ -137,8 +137,8 @@ export const answeredList = (h: H, answered: ReadonlyArray<Answer>) => {
           .style(s.answer.view)
           .children(
             pending
-              ? Spinner(h, { size: 'sm', label: answerWord(a) })
-              : Icon(h, { icon: ok ? CircleCheck : CircleX, size: 16, color: ink }),
+              ? spinner(h, { size: 'sm', label: answerWord(a) })
+              : icon(h, { icon: ok ? CircleCheck : CircleX, size: 16, color: ink }),
             h.text.prop('numberOfLines', 1).style(s.answerTitle.text).children(r.title),
             h.text
               .style({ ...s.answerWord.text, color: pending ? theme.fgMuted : ink })

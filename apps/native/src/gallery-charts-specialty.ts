@@ -4,13 +4,13 @@ import {
   advancedRadarShuffleData,
 } from '@repo/design-system/ui/advanced-radar-chart-options';
 import { choroplethDataset } from '@repo/design-system/ui/choropleth-chart-options';
-import { AdvancedPieLegend } from '@repo/design-system/ui/native/advanced-pie-legend';
-import { AdvancedRadarChart } from '@repo/design-system/ui/native/advanced-radar-chart';
-import { Button } from '@repo/design-system/ui/native/button';
-import { ChoroplethChart } from '@repo/design-system/ui/native/choropleth-chart';
-import { RingChart } from '@repo/design-system/ui/native/ring-chart';
-import { SankeyChart } from '@repo/design-system/ui/native/sankey-chart';
-import { SunburstChart } from '@repo/design-system/ui/native/sunburst-chart';
+import { advancedPieLegend } from '@repo/design-system/ui/native/advanced-pie-legend';
+import { advancedRadarChart } from '@repo/design-system/ui/native/advanced-radar-chart';
+import { button } from '@repo/design-system/ui/native/button';
+import { choroplethChart } from '@repo/design-system/ui/native/choropleth-chart';
+import { ringChart } from '@repo/design-system/ui/native/ring-chart';
+import { sankeyChart } from '@repo/design-system/ui/native/sankey-chart';
+import { sunburstChart } from '@repo/design-system/ui/native/sunburst-chart';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ringData, ringShuffleData } from '@repo/design-system/ui/ring-chart-options';
@@ -29,7 +29,7 @@ const actions = <M>(h: ThemedH<M>, items: ReadonlyArray<{ label: string; onPress
     .style({ flexDirection: 'row', gap: 8 })
     .children(
       items.map((item) =>
-        Button(h, { label: item.label, variant: 'outline', size: 'sm', onPress: item.onPress }).key(
+        button(h, { label: item.label, variant: 'outline', size: 'sm', onPress: item.onPress }).key(
           item.label,
         ),
       ),
@@ -63,14 +63,14 @@ const Radar = Native.component({
     return h.view.style(column).children(
       datasetActions(h, (key) => RadarMessage.Selected({ key })),
       h.view.style(wrap).children(
-        AdvancedRadarChart(h, {
+        advancedRadarChart(h, {
           data,
           size: 300,
           hoveredIndex: model.hovered,
           onHoverChange: hoverRadar,
           ariaLabel: 'Vehicle comparison',
         }),
-        AdvancedRadarChart(h, {
+        advancedRadarChart(h, {
           data,
           size: 200,
           levels: 3,
@@ -80,7 +80,7 @@ const Radar = Native.component({
           onHoverChange: hoverRadar,
           ariaLabel: 'Mini vehicle radar',
         }),
-        AdvancedPieLegend(h, {
+        advancedPieLegend(h, {
           items: data.map((item) => ({
             label: item.label,
             value: Math.round(
@@ -121,7 +121,7 @@ const Ring = Native.component({
     return h.view.style(column).children(
       datasetActions(h, (key) => RingMessage.Selected({ key })),
       h.view.style(wrap).children(
-        RingChart(h, {
+        ringChart(h, {
           ...shared,
           size: 260,
           baseInnerRadius: 60,
@@ -133,7 +133,7 @@ const Ring = Native.component({
             strong: active !== undefined,
           },
         }),
-        RingChart(h, {
+        ringChart(h, {
           ...shared,
           size: 160,
           baseInnerRadius: 30,
@@ -142,7 +142,7 @@ const Ring = Native.component({
           lineCap: 'butt',
           ariaLabel: 'Flat-cap activity rings',
         }),
-        RingChart(h, {
+        ringChart(h, {
           ...shared,
           size: 120,
           baseInnerRadius: 24,
@@ -150,7 +150,7 @@ const Ring = Native.component({
           strokeWidth: 8,
           ariaLabel: 'Mini activity rings',
         }),
-        AdvancedPieLegend(h, {
+        advancedPieLegend(h, {
           items: data.map((item) => ({
             label: item.label,
             value: item.value,
@@ -186,7 +186,7 @@ const Sankey = Native.component({
   view: (h, model) =>
     h.view.style(column).children(
       datasetActions(h, (key) => SankeyMessage.Selected({ key })),
-      SankeyChart(h, {
+      sankeyChart(h, {
         data: model.key === 'base' ? sankeyData : sankeyShuffleData,
         width: 340,
         height: 420,
@@ -225,8 +225,8 @@ const Sunburst = Native.component({
     return h.view.style(column).children(
       datasetActions(h, (key) => SunburstMessage.Selected({ key })),
       h.view.style(wrap).children(
-        SunburstChart(h, { ...shared, size: 340, ariaLabel: 'Revenue breakdown' }),
-        SunburstChart(h, {
+        sunburstChart(h, { ...shared, size: 340, ariaLabel: 'Revenue breakdown' }),
+        sunburstChart(h, {
           ...shared,
           size: 220,
           showLabels: false,
@@ -269,7 +269,7 @@ const Choropleth = Native.component({
         { label: 'Next data', onPress: ChoroplethMessage.Next() },
         { label: 'Reset zoom', onPress: ChoroplethMessage.Reset() },
       ]),
-      ChoroplethChart(h, {
+      choroplethChart(h, {
         data: choroplethDataset(model.set),
         width: 340,
         height: 220,

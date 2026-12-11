@@ -285,7 +285,7 @@ const InnerLiveLine = Html.component({
 });
 
 /** Live-streaming time-series line chart with pause state, rolling window, and reduced-motion-safe pulse. */
-export function LiveLineChart<M>(h: Html.H<M>, options: LiveLineChartOptions) {
+export function liveLineChart<M>(h: Html.H<M>, options: LiveLineChartOptions) {
   return InnerLiveLine(h, {
     key: `live-line-${options.title}`,
     props: {

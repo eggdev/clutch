@@ -5,12 +5,12 @@ import { menuItem } from '@repo/design-system/ui/menu-nodes';
 import { blockAiAnswer as styles } from '@repo/design-system/ui/styles/block-ai-answer';
 import { blockAiAnswerParts as partsStyles } from '@repo/design-system/ui/styles/block-ai-answer-parts';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiAnswerWeb as web } from '@repo/design-system/ui/web/internal/block-ai-answer.stylex';
-import { CopyPill } from '@repo/design-system/ui/web/internal/block-answer-blocks';
-import { Popover } from '@repo/design-system/ui/web/popover';
+import { copyPill } from '@repo/design-system/ui/web/internal/block-answer-blocks';
+import { popover } from '@repo/design-system/ui/web/popover';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ChevronDown, Plus, RotateCw, Share2, Sparkles } from 'lucide';
@@ -81,7 +81,7 @@ export const strip = (
           h.span
             .class(css(partsStyles.stripLabel))
             .children(o.pending ? 'Reading sources' : `${SOURCES.length} sources`),
-          Icon(h, {
+          icon(h, {
             icon: ChevronDown,
             size: 14,
             color: 'var(--fg-muted)',
@@ -109,8 +109,8 @@ export const header = (h: H, copied: string) =>
       extra: [styles.square, styles.newThread],
     })
       .on('click', Message.NewThread())
-      .children(Icon(h, { icon: Plus, size: 16, color: 'var(--fg-muted)' }), 'New thread'),
-    Popover(h, {
+      .children(icon(h, { icon: Plus, size: 16, color: 'var(--fg-muted)' }), 'New thread'),
+    popover(h, {
       key: 'ai-answer-share',
       align: 'end',
       view: (p) =>
@@ -125,7 +125,7 @@ export const header = (h: H, copied: string) =>
                 extra: [styles.square],
               }),
             )
-            .children(Icon(h, { icon: Share2, size: 14 }), 'Share'),
+            .children(icon(h, { icon: Share2, size: 14 }), 'Share'),
           p.content({ width: 360 })?.children(
             h.p.class(css(partsStyles.shareTitle)).children('Share this answer'),
             h.p
@@ -137,7 +137,7 @@ export const header = (h: H, copied: string) =>
                 .attr('aria-label', 'Link to this answer')
                 .attr('value', LINK)
                 .class(css(partsStyles.link, web.linkField)),
-              CopyPill(h, {
+              copyPill(h, {
                 key: 'ai-answer-copy-link',
                 label: 'Copy link',
                 copied: copied === 'link',
@@ -152,7 +152,7 @@ export const header = (h: H, copied: string) =>
 
 /** The Regenerate menu. */
 export const regenerate = (h: H) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: 'ai-answer-regenerate',
     align: 'start',
     className: css(web.menu),
@@ -163,9 +163,9 @@ export const regenerate = (h: H) =>
       ink: true,
       extra: [styles.square, styles.regenerate],
     }).children(
-      Icon(h, { icon: RotateCw, size: 14 }),
+      icon(h, { icon: RotateCw, size: 14 }),
       'Regenerate',
-      Icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
+      icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
     ),
     nodes: [
       menuItem(
@@ -186,7 +186,7 @@ export const regenerate = (h: H) =>
 /** What shows before the first question: a prompt and three questions to start from. */
 export const empty = (h: H) =>
   h.div.class(css(styles.empty)).children(
-    Icon(h, { icon: Sparkles, size: 24, color: 'var(--success-fg)' }),
+    icon(h, { icon: Sparkles, size: 24, color: 'var(--success-fg)' }),
     h.h2.class(css(styles.emptyTitle, web.tight)).children('Ask a question'),
     h.p
       .class(css(styles.emptySub))
@@ -219,7 +219,7 @@ export const related = (h: H) =>
               .attr('type', 'button')
               .class(css(styles.relatedItem, web.related))
               .on('click', Message.Asked({ topic: i + 1, question: r.question }))
-              .children(r.question, Icon(h, { icon: Plus, size: 14, color: 'var(--fg-muted)' })),
+              .children(r.question, icon(h, { icon: Plus, size: 14, color: 'var(--fg-muted)' })),
           ),
         ),
       ),

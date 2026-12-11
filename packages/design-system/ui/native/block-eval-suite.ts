@@ -20,15 +20,15 @@ import {
 } from '@repo/design-system/ui/block-eval-suite-state';
 import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { PillTabs, StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { pillTabs, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
-  EvalSparkSvg,
+  evalSparkSvg,
   evalChangeRow,
 } from '@repo/design-system/ui/native/internal/block-eval-suite-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -117,7 +117,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
               justifyContent: 'center',
             })
             .children(h.text.style(bodyText).children(value))
-        : DropdownMenu(h, {
+        : dropdownMenu(h, {
             key,
             trigger: { label: value, variant: 'outline' },
             nodes: [
@@ -130,21 +130,21 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
           });
 
     const action = running
-      ? Button(h, {
+      ? button(h, {
           variant: 'outline',
           onPress: Message.Stop(),
         })
           .key('action')
           .prop('accessibilityLabel', 'Stop')
-          .children(StopGlyph(h, theme.fg, 10), 'Stop')
-      : Button(h, {
+          .children(stopGlyph(h, theme.fg, 10), 'Stop')
+      : button(h, {
           variant: 'primary',
           onPress: Message.Start(),
         })
           .key('action')
           .prop('accessibilityLabel', phase === 'idle' ? 'Run suite' : 'Run again')
           .children(
-            Icon(h, { icon: Play, size: 14, color: theme.onAccent }),
+            icon(h, { icon: Play, size: 14, color: theme.onAccent }),
             phase === 'idle' ? 'Run suite' : 'Run again',
           );
 
@@ -208,7 +208,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
         h.view.style({ gap: 4 }).children(
           h.text.style(smallMuted).children('Score'),
           started && seen.length > 0
-            ? RollingNumber(h, {
+            ? rollingNumber(h, {
                 key: 'score',
                 text: `${score.toFixed(1)}%`,
               })
@@ -233,7 +233,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
           .style({ gap: 8 })
           .children(
             h.text.style(smallMuted).children('Last 6 runs'),
-            EvalSparkSvg(h, sparkValues),
+            evalSparkSvg(h, sparkValues),
             h.view
               .style({ flexDirection: 'row', justifyContent: 'space-between' })
               .children(
@@ -245,7 +245,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
           h.view.style({ gap: 2 }).children(
             h.text.style(smallMuted).children('Cost'),
             started
-              ? RollingNumber(h, {
+              ? rollingNumber(h, {
                   key: 'cost',
                   text: `$${((EVAL_COST * model.n) / EVAL_TOTAL).toFixed(2)}`,
                 })
@@ -273,7 +273,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
           h.view
             .style({ flexDirection: 'row', alignItems: 'center' })
             .children(
-              RollingNumber(h, { key: 'seen', text: String(seen.length) }),
+              rollingNumber(h, { key: 'seen', text: String(seen.length) }),
               h.text.style(smallMuted).children(` of ${EVAL_TOTAL} cases`),
             ),
           h.text.style(smallMuted).children('Passed / Failed'),
@@ -318,7 +318,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
                     alignItems: 'center',
                     justifyContent: 'center',
                   })
-                  .children(f && !x.cand && Icon(h, { icon: X, size: 7, color: '#fdba74' }));
+                  .children(f && !x.cand && icon(h, { icon: X, size: 7, color: '#fdba74' }));
               }),
             ),
             h.text
@@ -339,7 +339,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
       })
       .children(
         h.text.style({ ...bodyText, fontWeight: '500' }).children(`Changes against ${model.base}`),
-        PillTabs(h, {
+        pillTabs(h, {
           key: 'eval-changes-tabs',
           label: 'Changes to show',
           value: model.tab,
@@ -357,7 +357,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
                 evalChangeRow(h, x, i, model.open.includes(x.c.id), model.cand, model.base),
               ),
               shown.length > 4 &&
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   label: model.more ? 'Show fewer' : `Show ${shown.length - 4} more`,
                   onPress: Message.More(),
@@ -373,7 +373,7 @@ const Control = Native.component({ ...blockEvalSuiteSpec, reads: nativeThemeRead
   },
 });
 
-export function BlockEvalSuite<M>(h: ThemedH<M>, options: BlockEvalSuiteOptions = {}) {
+export function blockEvalSuite<M>(h: ThemedH<M>, options: BlockEvalSuiteOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

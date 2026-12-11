@@ -3,7 +3,7 @@ import type { Phase } from '@repo/design-system/ui/block-agent-run-data';
 import { RunMessage as Message } from '@repo/design-system/ui/block-agent-run-state';
 import type { RunModel } from '@repo/design-system/ui/block-agent-run-state';
 import { blockAgentRun as styles } from '@repo/design-system/ui/styles/block-agent-run';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import { blockAgentRunWeb as web } from '@repo/design-system/ui/web/internal/block-agent-run.stylex';
@@ -119,7 +119,7 @@ export const summary = (h: H, model: RunModel) => {
       ? agentButton(h, { variant: 'primary', height: 9, pad: 3, extra: [styles.square] })
           .key('open-pr')
           .on('click', Message.OpenPr())
-          .children(Icon(h, { icon: GitPullRequest, size: 16 }), 'Open pull request')
+          .children(icon(h, { icon: GitPullRequest, size: 16 }), 'Open pull request')
       : null;
   const opening =
     pr >= 0 && pr < 8
@@ -132,7 +132,7 @@ export const summary = (h: H, model: RunModel) => {
         })
           .key('open-pr')
           .attr('disabled', '')
-          .children(Icon(h, { icon: RotateCw, size: 16, className: css(kitWeb.spin) }), 'Opening')
+          .children(icon(h, { icon: RotateCw, size: 16, className: css(kitWeb.spin) }), 'Opening')
       : null;
   const open =
     pr >= 8
@@ -140,7 +140,7 @@ export const summary = (h: H, model: RunModel) => {
           .key('open-pr')
           .class(css(styles.prOpen))
           .children(
-            Icon(h, { icon: GitPullRequest, size: 16, color: DIFF.pr }),
+            icon(h, { icon: GitPullRequest, size: 16, color: DIFF.pr }),
             'Pull request 612 is open',
           )
       : null;
@@ -160,7 +160,7 @@ export const summary = (h: H, model: RunModel) => {
             ' ',
             h.span.style({ color: DIFF.delInk }).children('-4'),
           ),
-          fact(h, 'Checks', Icon(h, { icon: Check, size: 16, color: DIFF.addInk }), '18 of 18'),
+          fact(h, 'Checks', icon(h, { icon: Check, size: 16, color: DIFF.addInk }), '18 of 18'),
         ),
       h.div
         .class(css(styles.foot))

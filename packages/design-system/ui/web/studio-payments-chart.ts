@@ -9,8 +9,8 @@ import type { StudioPaymentsChartOptions } from '@repo/design-system/ui/studio-c
 import { paymentsScene, paymentsState } from '@repo/design-system/ui/studio-charts-scene';
 import type { PaymentsScene } from '@repo/design-system/ui/studio-charts-scene';
 import { studioKit } from '@repo/design-system/ui/styles/studio-kit';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { studioKitWeb } from '@repo/design-system/ui/web/internal/studio-kit.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -118,7 +118,7 @@ const Control = Html.component(paymentsSpec).make({
                 .class(stylex.props(studioKit.titleLeft).className)
                 .children(
                   h.span.class(stylex.props(studioKit.title).className).children(title),
-                  Icon(h, { icon: CreditCard, size: 14, color: muted }),
+                  icon(h, { icon: CreditCard, size: 14, color: muted }),
                 ),
               h.span.class(stylex.props(studioKit.caption).className).children(range.caption),
             ),
@@ -247,7 +247,7 @@ const Control = Html.component(paymentsSpec).make({
         .class(stylex.props(studioKit.rangeGroup).className)
         .children(
           ranges.map((item) =>
-            Button(h, {
+            button(h, {
               label: item.label,
               size: 'sm',
               variant: item.value === model.range ? 'secondary' : 'ghost',
@@ -271,7 +271,7 @@ const Control = Html.component(paymentsSpec).make({
  * StudioPaymentsChart(h, { title: 'Payments', methods, ranges })
  * ```
  */
-export function StudioPaymentsChart<M = never>(
+export function studioPaymentsChart<M = never>(
   h: Html.H<M>,
   options: StudioPaymentsChartOptions<M>,
 ) {

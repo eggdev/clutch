@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { sampleIssues } from '@repo/design-system/fixtures/issue-tracker';
-import { BlockIssueTracker } from '@repo/design-system/ui/native/block-issue-tracker';
+import { blockIssueTracker } from '@repo/design-system/ui/native/block-issue-tracker';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -107,7 +107,7 @@ const FailedInner = Native.component({
   update: { Retried: ($) => $.evolve({ retries: $.model.retries + 1 }) },
   view: (h, model) =>
     h.view.children(
-      BlockIssueTracker(h, {
+      blockIssueTracker(h, {
         label: 'Cycle 24 issues',
         issues: sampleIssues,
         emptyMessage: 'No issues in this cycle yet.',
@@ -147,7 +147,7 @@ const OfflineInner = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockIssueTracker(h, {
+    blockIssueTracker(h, {
       label: 'Cycle 24 issues',
       issues: sampleIssues,
       emptyMessage: 'No issues in this cycle yet.',

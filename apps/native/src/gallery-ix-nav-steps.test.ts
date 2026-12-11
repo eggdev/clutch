@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { IxPagination } from '@repo/design-system/ui/native/ix-pagination';
+import { ixPagination } from '@repo/design-system/ui/native/ix-pagination';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -59,7 +59,7 @@ const SinglePaginationInner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => IxPagination(h, { key: 'single', label: 'Pages', count: 3, defaultPage: 1 }),
+  view: (h) => ixPagination(h, { key: 'single', label: 'Pages', count: 3, defaultPage: 1 }),
 });
 
 const SinglePaginationRoot = Native.component({

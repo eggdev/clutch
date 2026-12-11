@@ -1,5 +1,5 @@
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -30,7 +30,7 @@ const CheckboxCardsGallery = Html.component({
   view: (h) =>
     h.div.class(stylex.props(layout.panel).className).children(
       h.div.class(stylex.props(layout.column).className).children(
-        Checkbox(h, {
+        checkbox(h, {
           key: 'cc-push',
           id: 'cc-push',
           card: true,
@@ -38,7 +38,7 @@ const CheckboxCardsGallery = Html.component({
           description: 'Alerts & updates',
           defaultChecked: true,
         }),
-        Checkbox(h, {
+        checkbox(h, {
           key: 'cc-email',
           id: 'cc-email',
           card: true,
@@ -61,7 +61,7 @@ const RadioCardsGallery = Html.component({
   update: {},
   view: (h) =>
     h.div.class(stylex.props(layout.panel).className).children(
-      RadioGroup(h, {
+      radioGroup(h, {
         key: 'payment',
         defaultValue: 'card',
         variant: 'card',

@@ -11,12 +11,12 @@ import type { EnvVariable } from '@repo/design-system/ui/block-env-variables-dat
 import { BlockEnvVariablesMessage as Message } from '@repo/design-system/ui/block-env-variables-state';
 import type { BlockEnvVariablesModel } from '@repo/design-system/ui/block-env-variables-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { PillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
-import { TextArea } from '@repo/design-system/ui/native/text-area';
+import { button } from '@repo/design-system/ui/native/button';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { pillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
+import { textArea } from '@repo/design-system/ui/native/text-area';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleCheck, TriangleAlert } from 'lucide';
 
@@ -55,21 +55,21 @@ export function renderNativeEnvAddForm(
     })
     .children(
       h.text.style({ ...bodyText, fontWeight: '500' }).children('Key'),
-      Input(h, {})
+      input(h, {})
         .prop('accessibilityLabel', 'Key')
         .prop('placeholder', 'CLINIC_TIMEZONE')
         .prop('autoCapitalize', 'characters')
         .prop('value', model.addKey)
         .on('input', ({ value }: { readonly value: string }) => Message.TypedAddKey({ value })),
       h.text.style({ ...bodyText, fontWeight: '500' }).children('Value'),
-      Input(h, {})
+      input(h, {})
         .prop('accessibilityLabel', 'Value')
         .prop('placeholder', 'Europe/Dublin')
         .prop('secureTextEntry', model.addSensitive)
         .prop('value', model.addValue)
         .on('input', ({ value }: { readonly value: string }) => Message.TypedAddValue({ value })),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-        Checkbox(h, {
+        checkbox(h, {
           key: 'env-vars-add-sensitive',
           checked: model.addSensitive,
           attrs: { 'aria-label': 'Sensitive, write-only after saving' },
@@ -84,7 +84,7 @@ export function renderNativeEnvAddForm(
             .key(`add-${e.id}`)
             .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
             .children(
-              Checkbox(h, {
+              checkbox(h, {
                 key: `env-vars-add-${e.id}`,
                 checked: on,
                 attrs: { 'aria-label': `Include in ${e.label}` },
@@ -104,8 +104,8 @@ export function renderNativeEnvAddForm(
       h.view
         .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 })
         .children(
-          Button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedAdd() }),
-          Button(h, { label: 'Add variable', onPress: Message.SubmittedAdd() }),
+          button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedAdd() }),
+          button(h, { label: 'Add variable', onPress: Message.SubmittedAdd() }),
         ),
     );
 }
@@ -135,7 +135,7 @@ export function renderNativeEnvImportForm(
       gap: 12,
     })
     .children(
-      TextArea(h, {
+      textArea(h, {
         label: 'Paste a .env file',
         placeholder: 'KEY=value',
         rows: 6,
@@ -143,7 +143,7 @@ export function renderNativeEnvImportForm(
         onUpdate: (value) => Message.TypedImport({ value }),
       }),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Use an example',
@@ -168,7 +168,7 @@ export function renderNativeEnvImportForm(
           .key(`${e.line}-${e.key}`)
           .style({ flexDirection: 'row', alignItems: 'flex-start', gap: 8 })
           .children(
-            Icon(h, {
+            icon(h, {
               icon: entryIcon,
               size: 14,
               color: e.problem === null ? '#4ade80' : '#fbbf24',
@@ -186,7 +186,7 @@ export function renderNativeEnvImportForm(
             ),
           );
       }),
-      PillTabs(h, {
+      pillTabs(h, {
         key: 'env-vars-import-env',
         label: 'Import into',
         value: model.importEnv,
@@ -194,8 +194,8 @@ export function renderNativeEnvImportForm(
         onChange: (value) => Message.PickedImportEnv({ value }),
       }),
       h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
-        Button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedImport() }),
-        Button(h, {
+        button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedImport() }),
+        button(h, {
           disabled: ready.length === 0,
           label: `Import ${ready.length} ${ready.length === 1 ? 'key' : 'keys'}`,
           accessibleName: `Import ${ready.length} ${ready.length === 1 ? 'key' : 'keys'} into ${envLabel}`,
@@ -238,7 +238,7 @@ export function renderNativeEnvCompare(
               h.view
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
                 .children(
-                  Icon(h, { icon: TriangleAlert, size: 12, color: '#fbbf24' }),
+                  icon(h, { icon: TriangleAlert, size: 12, color: '#fbbf24' }),
                   h.text.style({ ...smallMuted, color: '#fbbf24' }).children('Differs'),
                 ),
           ),

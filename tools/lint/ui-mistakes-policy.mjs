@@ -102,12 +102,32 @@ function chainOf(node) {
   return { calls, outer: current };
 }
 
+/** Whether a call looks like a component call: passes `h` first or has a PascalCase callee. */
+const isComponentCall = (call) => {
+  if (call?.type !== 'CallExpression') {
+    return false;
+  }
+  if (call.arguments[0]?.type === 'Identifier' && call.arguments[0].name === 'h') {
+    return true;
+  }
+  return /^[A-Z]/u.test(componentOf(call) ?? '');
+};
+
 /** The calls of a chain, inward from its outer end: each callee object that is a call. */
 function innerCalls(node) {
   const calls = [];
   let current = node;
-  // A namespaced component call, `ui.Input(h, ...)`, is the root of its chain.
-  while (methodOf(current) !== null && !/^[A-Z]/u.test(methodOf(current))) {
+  // A namespaced component call, `ui.input(h, ...)` or `ui.Input(h, ...)`, is the root of its chain.
+  while (
+    methodOf(current) !== null &&
+    !/^[A-Z]/u.test(methodOf(current)) &&
+    !(
+      current.callee.object.type === 'Identifier' &&
+      current.callee.object.name !== 'h' &&
+      current.arguments[0]?.type === 'Identifier' &&
+      current.arguments[0].name === 'h'
+    )
+  ) {
     calls.push(current);
     current = current.callee.object;
   }
@@ -184,14 +204,18 @@ function insideLabel(node) {
   for (let current = node.parent; current; current = current.parent) {
     if (current.type === 'Property' && keyOf(current) === 'children') {
       const call = current.parent?.parent;
-      if (call?.type === 'CallExpression' && componentOf(call) === 'Field') {
+      if (
+        call?.type === 'CallExpression' &&
+        (componentOf(call) === 'field' || componentOf(call) === 'Field')
+      ) {
         return true;
       }
     }
     if (current.type === 'CallExpression' && methodOf(current) === 'children') {
       const { root } = innerCalls(current.callee.object);
       const element = root?.type === 'MemberExpression' ? root.property.name : null;
-      if (element === 'label' || componentOf(root) === 'Label') {
+      const component = componentOf(root);
+      if (element === 'label' || component === 'label' || component === 'Label') {
         return true;
       }
     }
@@ -363,10 +387,7 @@ const placeholderLabel = productRule(
           staticText(node.arguments[0]) === 'placeholder'
         ) {
           checkChain(node);
-        } else if (
-          /^[A-Z]/u.test(componentOf(node) ?? '') &&
-          optionsOf(node)?.type === 'ObjectExpression'
-        ) {
+        } else if (isComponentCall(node) && optionsOf(node)?.type === 'ObjectExpression') {
           checkOptions(node, optionsOf(node));
         }
       },
@@ -377,11 +398,12 @@ const placeholderLabel = productRule(
 const iconButtonName = productRule(
   'icon-button-name',
   {
-    name: '`IconButton` has no accessible name of its own. Pass `ariaLabel`, because a tooltip only repeats the name, and a touch screen or a screen reader never shows it. See DESIGN.md#common-ui-mistakes.',
+    name: '`iconButton` has no accessible name of its own. Pass `ariaLabel`, because a tooltip only repeats the name, and a touch screen or a screen reader never shows it. See DESIGN.md#common-ui-mistakes.',
   },
   (context) => ({
     CallExpression(node) {
-      if (componentOf(node) !== 'IconButton') {
+      const component = componentOf(node);
+      if (component !== 'iconButton' && component !== 'IconButton') {
         return;
       }
       const { calls } = chainOf(node);
@@ -442,7 +464,12 @@ const controlLabel = productRule(
   (context) => ({
     CallExpression(node) {
       const component = componentOf(node);
-      if (component !== 'Switch' && component !== 'Checkbox') {
+      if (
+        component !== 'switchControl' &&
+        component !== 'Switch' &&
+        component !== 'checkbox' &&
+        component !== 'Checkbox'
+      ) {
         return;
       }
       const options = optionsOf(node);
@@ -475,7 +502,13 @@ const vagueActionLabel = productRule(
   (context) => ({
     CallExpression(node) {
       const component = componentOf(node);
-      if (!component?.endsWith('Button') || component === 'IconButton') {
+      const isButton =
+        component === 'button' ||
+        component === 'Button' ||
+        (Boolean(component?.endsWith('Button')) &&
+          component !== 'iconButton' &&
+          component !== 'IconButton');
+      if (!isButton) {
         return;
       }
       const value = propertyValue(optionsOf(node), 'label');

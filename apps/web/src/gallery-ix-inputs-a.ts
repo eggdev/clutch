@@ -1,7 +1,7 @@
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { IxExpandingSearch } from '@repo/design-system/ui/web/ix-expanding-search';
-import { IxFloatingLabel } from '@repo/design-system/ui/web/ix-floating-label';
-import { IxInlineValidation } from '@repo/design-system/ui/web/ix-inline-validation';
+import { ixExpandingSearch } from '@repo/design-system/ui/web/ix-expanding-search';
+import { ixFloatingLabel } from '@repo/design-system/ui/web/ix-floating-label';
+import { ixInlineValidation } from '@repo/design-system/ui/web/ix-inline-validation';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -59,7 +59,7 @@ const InlineValidationDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.validationStack).className).children(
-      IxInlineValidation(h, {
+      ixInlineValidation(h, {
         key: 'email',
         label: 'Email',
         value: model.email,
@@ -70,7 +70,7 @@ const InlineValidationDemo = Html.component({
         placeholder: 'you@example.com',
         autoComplete: 'email',
       }),
-      IxInlineValidation(h, {
+      ixInlineValidation(h, {
         key: 'username',
         label: 'Username',
         value: model.username,
@@ -85,13 +85,13 @@ const InlineValidationDemo = Html.component({
 
 function floatingLabelDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.floatingStack).className).children(
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'email',
       label: 'Email',
       type: 'email',
       hint: 'We never share it',
     }),
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'name',
       label: 'Display name',
       defaultValue: 'Ada',
@@ -99,13 +99,13 @@ function floatingLabelDemo<M>(h: Html.H<M>) {
       hint: 'Shown on your profile',
       required: true,
     }),
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'code',
       label: 'Invite code',
       invalid: true,
       hint: 'That code has expired',
     }),
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'locked',
       label: 'Workspace',
       defaultValue: 'Acme',
@@ -117,14 +117,14 @@ function floatingLabelDemo<M>(h: Html.H<M>) {
 function expandingSearchDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.searchStack).className).children(
     h.div.class(stylex.props(layout.searchSlot).className).children(
-      IxExpandingSearch(h, {
+      ixExpandingSearch(h, {
         key: 'right',
         label: 'Search projects',
         placeholder: 'Search projects',
       }),
     ),
     h.div.class(stylex.props(layout.searchSlot).className).children(
-      IxExpandingSearch(h, {
+      ixExpandingSearch(h, {
         key: 'left',
         align: 'left',
         label: 'Search people',

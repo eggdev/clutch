@@ -20,7 +20,7 @@ import {
   redoSignaturePad,
   undoSignaturePad,
 } from '@repo/design-system/ui/ix-signature-pad-state';
-import { ixSignaturePad } from '@repo/design-system/ui/styles/ix-signature-pad';
+import { ixSignaturePad as ixSignaturePadStyles } from '@repo/design-system/ui/styles/ix-signature-pad';
 import { ixActionsWeb } from '@repo/design-system/ui/web/internal/ix-actions.stylex';
 import {
   renderSignaturePadPreview,
@@ -171,9 +171,9 @@ type SignaturePadParts = Parameters<Parameters<typeof IxSignaturePadControl>[1][
 function actionBtn<M>(h: Html.H<M>, ariaLabel: string, disabled: boolean) {
   return signatureActionButton(h, ariaLabel, disabled).class(
     stylex.props(
-      ixSignaturePad.actionButton,
+      ixSignaturePadStyles.actionButton,
       ixActionsWeb.interactive,
-      disabled && ixSignaturePad.actionButtonDisabled,
+      disabled && ixSignaturePadStyles.actionButtonDisabled,
       disabled && ixActionsWeb.disabled,
     ).className,
   );
@@ -186,10 +186,10 @@ function renderToolbar<M>(
   widths: ReadonlyArray<SignaturePadWidthPreset>,
   onSave?: (strokes: ReadonlyArray<SignaturePadStroke>) => M | undefined,
 ) {
-  return h.div.class(stylex.props(ixSignaturePad.toolbar).className).children(
+  return h.div.class(stylex.props(ixSignaturePadStyles.toolbar).className).children(
     h.div
       .attrs({ role: 'group', 'aria-label': 'Ink color' })
-      .class(stylex.props(ixSignaturePad.controlGroup).className)
+      .class(stylex.props(ixSignaturePadStyles.controlGroup).className)
       .children(
         colors.map((preset) => {
           const active = parts.selectedColor === preset.value;
@@ -203,10 +203,10 @@ function renderToolbar<M>(
             })
             .class(
               stylex.props(
-                ixSignaturePad.swatchButton,
+                ixSignaturePadStyles.swatchButton,
                 ixActionsWeb.interactive,
-                active && ixSignaturePad.swatchButtonActive,
-                !parts.interactive && ixSignaturePad.actionButtonDisabled,
+                active && ixSignaturePadStyles.swatchButtonActive,
+                !parts.interactive && ixSignaturePadStyles.actionButtonDisabled,
                 !parts.interactive && ixActionsWeb.disabled,
               ).className,
             );
@@ -215,14 +215,14 @@ function renderToolbar<M>(
             .children(
               h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(ixSignaturePad.swatchDot).className)
+                .class(stylex.props(ixSignaturePadStyles.swatchDot).className)
                 .style({ backgroundColor: preset.value }),
             );
         }),
       ),
     h.div
       .attrs({ role: 'group', 'aria-label': 'Stroke width' })
-      .class(stylex.props(ixSignaturePad.controlGroup).className)
+      .class(stylex.props(ixSignaturePadStyles.controlGroup).className)
       .children(
         widths.map((preset, index) => {
           const active = parts.selectedWidthIndex === index;
@@ -238,10 +238,10 @@ function renderToolbar<M>(
                 })
                 .class(
                   stylex.props(
-                    ixSignaturePad.widthButton,
+                    ixSignaturePadStyles.widthButton,
                     ixActionsWeb.interactive,
-                    active && ixSignaturePad.widthButtonActive,
-                    !parts.interactive && ixSignaturePad.actionButtonDisabled,
+                    active && ixSignaturePadStyles.widthButtonActive,
+                    !parts.interactive && ixSignaturePadStyles.actionButtonDisabled,
                     !parts.interactive && ixActionsWeb.disabled,
                   ).className,
                 ),
@@ -252,7 +252,7 @@ function renderToolbar<M>(
       ),
     h.div
       .attrs({ role: 'group', 'aria-label': 'Signature actions' })
-      .class(stylex.props(ixSignaturePad.controlGroup).className)
+      .class(stylex.props(ixSignaturePadStyles.controlGroup).className)
       .children(
         parts.undo(actionBtn(h, 'Undo', !parts.canUndo || !parts.interactive)).children('Undo'),
         parts.redo(actionBtn(h, 'Redo', !parts.canRedo || !parts.interactive)).children('Redo'),
@@ -291,9 +291,9 @@ function renderArea<M>(
         })
         .class(
           stylex.props(
-            ixSignaturePad.area,
+            ixSignaturePadStyles.area,
             ixActionsWeb.signatureArea,
-            parts.disabled && ixSignaturePad.areaDisabled,
+            parts.disabled && ixSignaturePadStyles.areaDisabled,
             parts.disabled && ixActionsWeb.disabled,
             parts.readOnly && ixActionsWeb.signatureAreaReadOnly,
           ).className,
@@ -304,16 +304,18 @@ function renderArea<M>(
       config.showGuide &&
         h.div
           .attr('aria-hidden', 'true')
-          .class(stylex.props(ixSignaturePad.guide, ixActionsWeb.signatureOverlay).className)
+          .class(stylex.props(ixSignaturePadStyles.guide, ixActionsWeb.signatureOverlay).className)
           .children('×'),
       parts.isEmpty &&
         !parts.isDrawing &&
         h.div
           .attr('aria-hidden', 'true')
-          .class(stylex.props(ixSignaturePad.placeholder, ixActionsWeb.signatureOverlay).className)
+          .class(
+            stylex.props(ixSignaturePadStyles.placeholder, ixActionsWeb.signatureOverlay).className,
+          )
           .children(
             h.span
-              .class(stylex.props(ixSignaturePad.placeholderText).className)
+              .class(stylex.props(ixSignaturePadStyles.placeholderText).className)
               .children(config.placeholder),
           ),
       h.svg
@@ -335,7 +337,7 @@ function renderArea<M>(
     );
 }
 
-export function IxSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M>) {
+export function ixSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M>) {
   const colors = options.colors ?? SIGNATURE_PAD_COLORS;
   const widths = options.widths ?? SIGNATURE_PAD_WIDTHS;
   const showControls = options.showControls ?? true;
@@ -374,7 +376,7 @@ export function IxSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M
           'data-disabled': parts.disabled ? 'true' : undefined,
           'data-readonly': parts.readOnly ? 'true' : undefined,
         })
-        .class(stylex.props(ixSignaturePad.root).className, options.className)
+        .class(stylex.props(ixSignaturePadStyles.root).className, options.className)
         .children(
           showControls && renderToolbar(h, parts, colors, widths, options.onSave),
           renderArea(h, parts, areaConfig),
@@ -388,6 +390,6 @@ export function IxSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M
   });
 }
 
-export function IxSignaturePadPreview<M>(h: Html.H<M>, options: IxSignaturePadPreviewOptions) {
+export function ixSignaturePadPreview<M>(h: Html.H<M>, options: IxSignaturePadPreviewOptions) {
   return renderSignaturePadPreview(h, options);
 }

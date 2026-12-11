@@ -6,7 +6,7 @@ import type {
   NavigationMenuSubOptions,
 } from '@repo/design-system/ui/navigation-menu-options';
 import { navigationMenuProps } from '@repo/design-system/ui/navigation-menu-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
   effective,
   navigationSpec,
@@ -190,7 +190,7 @@ export function renderNavigationMenu<M, R>(
           .children(
             item.label,
             ' ',
-            Icon(h, {
+            icon(h, {
               icon: ChevronDown,
               size: 12,
               className: cls(navigationMenu.chevron, isOpen && navigationMenu.chevronOpen),

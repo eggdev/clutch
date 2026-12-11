@@ -9,7 +9,7 @@ import {
   formSpec,
   formState,
 } from '@repo/design-system/ui/form-state';
-import { Label } from '@repo/design-system/ui/native/label';
+import { label } from '@repo/design-system/ui/native/label';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Schema, Stream } from 'effect';
@@ -93,7 +93,7 @@ function context<M>(h: ThemedH<M>, p: Parts) {
         error,
         ...ids,
         item: () => h.view.style(style.item.view),
-        label: () => Label(h, { htmlFor: ids.formItemId }).style(error ? style.error.text : {}),
+        label: () => label(h, { htmlFor: ids.formItemId }).style(error ? style.error.text : {}),
         slot: <B extends { prop: (name: string, value: string | undefined) => B }>(el: B) =>
           el
             .prop('nativeID', ids.formItemId)
@@ -123,7 +123,7 @@ function context<M>(h: ThemedH<M>, p: Parts) {
     },
   };
 }
-export function Form<M, V extends FormValues, R = never>(
+export function form<M, V extends FormValues, R = never>(
   h: ThemedH<M>,
   options: FormOptions<M, V, ReturnType<typeof context<M>>, View.Content<M, R>>,
 ) {

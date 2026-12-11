@@ -13,7 +13,7 @@ import {
   insightCardsView,
 } from '@repo/design-system/ui/insight-cards-state';
 import { insightCards as s } from '@repo/design-system/ui/styles/insight-cards';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { insightCardsWeb as w } from '@repo/design-system/ui/web/internal/insight-cards.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -140,7 +140,7 @@ function renderCard(h: Html.H<Msg>, card: InsightCard) {
             .children(
               h.span
                 .class(css(s.toneError))
-                .children(Icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5 })),
+                .children(icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5 })),
               h.span.class(css(s.anomalyLabel)).children(card.title),
             ),
           h.span.class(css(s.snapshotTag)).children('Snapshot'),
@@ -245,13 +245,13 @@ const Control = Html.component(insightCardsSpec).make({
             .attr('aria-label', 'Previous insight')
             .class(css(s.navButton, w.interactive))
             .on('click', InsightCardsMessage.Moved({ direction: -1 }))
-            .children(Icon(h, { icon: ChevronLeft, size: 13, strokeWidth: 2.2 })),
+            .children(icon(h, { icon: ChevronLeft, size: 13, strokeWidth: 2.2 })),
           h.button
             .attr('type', 'button')
             .attr('aria-label', 'Next insight')
             .class(css(s.navButton, w.interactive))
             .on('click', InsightCardsMessage.Moved({ direction: 1 }))
-            .children(Icon(h, { icon: ChevronRight, size: 13, strokeWidth: 2.2 })),
+            .children(icon(h, { icon: ChevronRight, size: 13, strokeWidth: 2.2 })),
         ),
       ),
       h.div
@@ -271,7 +271,7 @@ const Control = Html.component(insightCardsSpec).make({
 });
 
 /** Embedded mini-visualizations in an interactive Insights carousel. */
-export function InsightCards<M>(h: Html.H<M>, options: InsightCardsOptions<M> = {}) {
+export function insightCards<M>(h: Html.H<M>, options: InsightCardsOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: insightCardsProps(options),

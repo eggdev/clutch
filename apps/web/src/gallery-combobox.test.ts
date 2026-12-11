@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { Combobox } from '@repo/design-system/ui/web/combobox';
+import { combobox } from '@repo/design-system/ui/web/combobox';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -19,8 +19,8 @@ const Root = Html.component({
   update: {},
   view: (h) =>
     h.div.children(
-      Combobox(h, { key: 'starter', label: 'Starter', error: 'Choose a starter.', options }),
-      Combobox(h, { key: 'team', label: 'Team', defaultValue: 'next', disabled: true, options }),
+      combobox(h, { key: 'starter', label: 'Starter', error: 'Choose a starter.', options }),
+      combobox(h, { key: 'team', label: 'Team', defaultValue: 'next', disabled: true, options }),
     ),
 });
 

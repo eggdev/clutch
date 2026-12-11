@@ -1,5 +1,5 @@
 import * as Native from '@effect/ui-native/Native';
-import { scrollFadeList } from '@repo/design-system/ui/native/styles/micro-craft';
+import { scrollFadeList as scrollFadeListStyles } from '@repo/design-system/ui/native/styles/micro-craft';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ScrollFadeListOptions } from '@repo/design-system/ui/scroll-fade-list-options';
 import {
@@ -39,8 +39,8 @@ const ScrollFadeListControl = Native.component(scrollFadeListSpec).make({
   }),
 });
 
-export function ScrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions) {
-  const styles = scrollFadeList(h.reads.theme);
+export function scrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions) {
+  const styles = scrollFadeListStyles(h.reads.theme);
   const last = options.items.length - 1;
   const bands = (edge: 'top' | 'bottom') =>
     (edge === 'top' ? BAND_OPACITY : BAND_OPACITY.toReversed()).map((opacity, index) =>

@@ -10,8 +10,8 @@ import {
   ixSnapCarouselSpec,
   resolveIxSnapRelease,
 } from '@repo/design-system/ui/ix-snap-carousel-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixSnapCarousel } from '@repo/design-system/ui/native/styles/ix-snap-carousel';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixSnapCarousel as ixSnapCarouselStyles } from '@repo/design-system/ui/native/styles/ix-snap-carousel';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight } from 'lucide';
@@ -109,11 +109,11 @@ const IxSnapCarouselControl = Native.component({
 });
 
 /** `<IxSnapCarousel>`: a snap-aligned slide track with prev/next buttons, indicator dots and pan gestures. */
-export function IxSnapCarousel<M>(
+export function ixSnapCarousel<M>(
   h: ThemedH<M>,
   options: IxSnapCarouselOptions<M, Native.NoTextInput<M>>,
 ) {
-  const styles = ixSnapCarousel(h.reads.theme);
+  const styles = ixSnapCarouselStyles(h.reads.theme);
   const gap = options.gap ?? 12;
   const peek = options.peek ?? 0;
   const prevLabel = options.prevLabel ?? 'Previous slide';
@@ -188,13 +188,13 @@ export function IxSnapCarousel<M>(
                   ...styles.navButton.view,
                   ...(!scene.canPrev && styles.navButtonDisabled.view),
                 })
-                .children(Icon(h, { icon: ChevronLeft, size: 14, color: h.reads.theme.fg })),
+                .children(icon(h, { icon: ChevronLeft, size: 14, color: h.reads.theme.fg })),
               nav(h.view.key('next'), 1, scene.canNext, nextLabel)
                 .style({
                   ...styles.navButton.view,
                   ...(!scene.canNext && styles.navButtonDisabled.view),
                 })
-                .children(Icon(h, { icon: ChevronRight, size: 14, color: h.reads.theme.fg })),
+                .children(icon(h, { icon: ChevronRight, size: 14, color: h.reads.theme.fg })),
             ),
           ),
         );

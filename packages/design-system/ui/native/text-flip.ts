@@ -81,7 +81,7 @@ const Control = Native.component({
 });
 
 /** A fixed phrase followed by a word that flips through a list. */
-export const TextFlip = <M>(h: ThemedH<M>, options: TextFlipOptions) =>
+export const textFlip = <M>(h: ThemedH<M>, options: TextFlipOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

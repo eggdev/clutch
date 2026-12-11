@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { recommendationCard } from '@repo/design-system/ui/native/styles/recommendation-card';
+import { recommendationCard as recommendationCardStyles } from '@repo/design-system/ui/native/styles/recommendation-card';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
@@ -25,7 +25,7 @@ const Control = Native.component({ ...recommendationCardSpec, reads: nativeTheme
     if (active === undefined) {
       return h.view;
     }
-    const s = recommendationCard(h.reads.theme);
+    const s = recommendationCardStyles(h.reads.theme);
     const tones = { high: s.barHigh.view, mid: s.barMid.view, none: s.barNone.view } as const;
     const others = options.flatMap((option, index) =>
       index === selected ? [] : [{ option, index }],
@@ -133,7 +133,7 @@ const Control = Native.component({ ...recommendationCardSpec, reads: nativeTheme
  * options and picking one promotes it; the primary action accepts and
  * "Dismiss" turns the suggestion down.
  */
-export function RecommendationCard<M>(h: ThemedH<M>, options: RecommendationCardOptions<M> = {}) {
+export function recommendationCard<M>(h: ThemedH<M>, options: RecommendationCardOptions<M> = {}) {
   const list = options.options ?? defaultRecommendationOptions;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

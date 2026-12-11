@@ -13,8 +13,8 @@ import {
 } from '@repo/design-system/ui/block-semantic-zoom-state';
 import { ASPECT, WORLD_H, WORLD_W } from '@repo/design-system/ui/block-semantic-zoom-world';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath as path,
   chartSurface as surface,
@@ -128,7 +128,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           h.view.style(chrome.header.view).children(lead),
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -157,7 +157,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
             .prop('accessibilityLabel', model.touring ? words.stopTour : words.tour)
             .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
             .children(
-              Icon(h, { icon: model.touring ? Square : Play, size: 14, color: theme.fg }),
+              icon(h, { icon: model.touring ? Square : Play, size: 14, color: theme.fg }),
               h.text
                 .style({
                   ...chrome.button.text,
@@ -182,7 +182,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
               return [
                 ...(i > 0
                   ? [
-                      Icon(h, { icon: ChevronRight, size: 14, color: theme.fgMuted }).key(
+                      icon(h, { icon: ChevronRight, size: 14, color: theme.fgMuted }).key(
                         `sep-${n.id}`,
                       ),
                     ]
@@ -264,7 +264,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                       alignItems: 'center',
                       justifyContent: 'center',
                     })
-                    .children(Icon(h, { icon: Minus, size: 16, color: theme.fg })),
+                    .children(icon(h, { icon: Minus, size: 16, color: theme.fg })),
                   h.text
                     .style({
                       minWidth: sp * 10,
@@ -288,7 +288,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                       alignItems: 'center',
                       justifyContent: 'center',
                     })
-                    .children(Icon(h, { icon: Plus, size: 16, color: theme.fg })),
+                    .children(icon(h, { icon: Plus, size: 16, color: theme.fg })),
                 ),
             ),
           children.length > 0 &&
@@ -377,7 +377,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
  * A company's work as a map that shows more as you zoom: teams, then
  * projects, then tasks. Tap an item to zoom into it.
  */
-export function BlockSemanticZoom<M>(h: ThemedH<M>, options: BlockSemanticZoomOptions<M>) {
+export function blockSemanticZoom<M>(h: ThemedH<M>, options: BlockSemanticZoomOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockSemanticZoomProps(options),

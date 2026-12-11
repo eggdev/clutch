@@ -8,8 +8,8 @@ import {
   ixModalSpec,
   shouldDismissIxModal,
 } from '@repo/design-system/ui/ix-modal-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixModal } from '@repo/design-system/ui/native/styles/ix-modal';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixModal as ixModalStyles } from '@repo/design-system/ui/native/styles/ix-modal';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect } from 'effect';
 import { constUndefined } from 'effect/Function';
@@ -55,12 +55,12 @@ const Control = Native.component(ixModalSpec).make({
   }),
 });
 
-export function IxModal<M, R = never>(
+export function ixModal<M, R = never>(
   h: ThemedH<M>,
   options: IxModalOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ): View.Child<M, R> {
   const defaults = ixModalDefaults(options);
-  const styles = ixModal(h.reads.theme);
+  const styles = ixModalStyles(h.reads.theme);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
@@ -123,7 +123,7 @@ export function IxModal<M, R = never>(
                             .close(h.view)
                             .prop('accessibilityLabel', defaults.closeLabel)
                             .style(styles.closeButton.view)
-                            .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
+                            .children(icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
                       ),
                       options.children !== undefined &&
                         h.view

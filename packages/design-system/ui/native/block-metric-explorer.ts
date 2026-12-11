@@ -12,12 +12,12 @@ import {
   blockMetricExplorerView,
 } from '@repo/design-system/ui/block-metric-explorer-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   METRIC_CHART_HEIGHT,
   metricExplorerChartSvg,
 } from '@repo/design-system/ui/native/internal/block-metric-explorer-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -35,7 +35,7 @@ function statusCard(
     .style(blockChrome(h.reads.theme).card.view)
     .children(
       header,
-      StatusBody(h, {
+      statusBody(h, {
         status: p.status,
         errorMessage: p.errorMessage,
         retry: p.canRetry ? Message.Retried() : undefined,
@@ -247,7 +247,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                     .key('val')
                     .style({ ...bodyText, fontSize: 16, fontWeight: '600' })
                     .children(
-                      RollingNumber(h, {
+                      rollingNumber(h, {
                         key: 'metric-explorer-pinned',
                         text: v.format(pinValue),
                       }),
@@ -283,7 +283,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                   .children(hasHover && shown !== last ? words.hoveredWeek : words.thisWeek),
               ),
               h.text.style({ ...bodyText, fontSize: 16, fontWeight: '600' }).children(
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'metric-explorer-shown',
                   text: v.format(shownValue),
                 }),
@@ -306,7 +306,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                           color: diffHex,
                         })
                         .children(
-                          RollingNumber(h, {
+                          rollingNumber(h, {
                             key: 'metric-explorer-diff',
                             text: v.diffText(diff),
                           }),
@@ -331,7 +331,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
  * Weekly metrics on a line chart. Pin a week, then tap any other week to read
  * how far the metric moved from it.
  */
-export function BlockMetricExplorer<M>(h: ThemedH<M>, options: BlockMetricExplorerOptions<M>) {
+export function blockMetricExplorer<M>(h: ThemedH<M>, options: BlockMetricExplorerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMetricExplorerProps(options),

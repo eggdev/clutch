@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { TimePickerOptions } from '@repo/design-system/ui/calendar-options';
-import { timePicker } from '@repo/design-system/ui/native/styles/time-picker';
+import { timePicker as timePickerStyles } from '@repo/design-system/ui/native/styles/time-picker';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import {
@@ -19,7 +19,7 @@ const Control = Native.component({ ...timePickerSpec, reads: nativeThemeReads })
     const { disabled, labels } = h.props;
     const time = shownTime(h.props, model);
     const period = time.period === 'AM' ? labels.am : labels.pm;
-    const s = timePicker(h.reads.theme);
+    const s = timePickerStyles(h.reads.theme);
     const field = (label: string, value: number) =>
       h.input
         .prop('accessibilityLabel', label)
@@ -55,7 +55,7 @@ const Control = Native.component({ ...timePickerSpec, reads: nativeThemeReads })
  * An `HH:MM` field with an AM/PM toggle. A caller that passes `value` and
  * `onChange` owns the time; with `value` alone it seeds the picker's own.
  */
-export function TimePicker<M>(h: ThemedH<M>, options: TimePickerOptions<M>) {
+export function timePicker<M>(h: ThemedH<M>, options: TimePickerOptions<M>) {
   return Control(h, {
     key: options.key,
     props: timePickerProps(options),

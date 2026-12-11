@@ -8,9 +8,9 @@ import type {
 } from '@repo/design-system/ui/block-market-terminal-options';
 import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Input } from '@repo/design-system/ui/native/input';
+import { input } from '@repo/design-system/ui/native/input';
 import { marketSparklineSvg } from '@repo/design-system/ui/native/internal/block-market-terminal-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -124,7 +124,7 @@ export function renderNativeWatchlistRow(
         .children(
           h.text
             .style({ ...bodyText, fontWeight: '500' })
-            .children(RollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
+            .children(rollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
           h.text
             .style({ ...smallMuted, color: col, fontVariant: ['tabular-nums'] })
             .children(f.pct(ch)),
@@ -206,7 +206,7 @@ export function renderNativeOrderTicket(
         h.view.style({ flexDirection: 'row', gap: 12 }).children(
           h.view.style({ flex: 1, gap: 6 }).children(
             h.text.style(smallMuted).children(words.shares),
-            Input(h, {})
+            input(h, {})
               .prop('keyboardType', 'numeric')
               .prop('accessibilityLabel', words.shares)
               .prop('value', args.shares)
@@ -217,14 +217,14 @@ export function renderNativeOrderTicket(
               .style(smallMuted)
               .children(args.kind === 'limit' ? words.limitPrice : words.marketPrice),
             args.kind === 'limit'
-              ? Input(h, {})
+              ? input(h, {})
                   .prop('keyboardType', 'decimal-pad')
                   .prop('accessibilityLabel', words.limitPrice)
                   .prop('value', args.limit)
                   .on('input', ({ value }) => Message.TypedLimit({ value }))
               : h.view.style({ height: 40, justifyContent: 'center' }).children(
                   h.text.style({ ...bodyText, fontWeight: '500' }).children(
-                    RollingNumber(h, {
+                    rollingNumber(h, {
                       key: 'mt-market-price',
                       text: args.f.money(args.price),
                     }),
@@ -240,7 +240,7 @@ export function renderNativeOrderTicket(
             h.text.style({ ...bodyText, color: theme.fgMuted }).children(words.estimatedTotal),
             h.text
               .style({ ...bodyText, fontWeight: '500' })
-              .children(RollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
+              .children(rollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
           ),
         Pressable(h, {
           onPress: ready ? Message.Placed() : undefined,

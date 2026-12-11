@@ -3,7 +3,7 @@ import type { Answer, Request } from '@repo/design-system/ui/block-agent-approva
 import { BlockAgentApprovalsMessage as Message } from '@repo/design-system/ui/block-agent-approvals-state';
 import { blockAgentApprovals as styles } from '@repo/design-system/ui/styles/block-agent-approvals';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockAgentApprovalsWeb as web } from '@repo/design-system/ui/web/internal/block-agent-approvals.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -50,7 +50,7 @@ export const rulesToggle = (h: H, count: number, open: boolean) =>
     .children(
       'Allow rules',
       h.span.class(css(styles.count, web.tabular)).children(String(count)),
-      Icon(h, {
+      icon(h, {
         icon: open ? ChevronUp : ChevronDown,
         size: 14,
         className: css(styles.count),
@@ -73,7 +73,7 @@ export const rulesList = (h: H, rules: ReadonlyArray<Rule>) =>
               .key(`rule-${r.id}`)
               .class(css(styles.rule))
               .children(
-                Icon(h, { icon: ShieldCheck, size: 16, className: css(styles.shield) }),
+                icon(h, { icon: ShieldCheck, size: 16, className: css(styles.shield) }),
                 h.span
                   .class(css(styles.ruleText))
                   .children(
@@ -85,7 +85,7 @@ export const rulesList = (h: H, rules: ReadonlyArray<Rule>) =>
                   .attr('aria-label', `Remove the rule for ${r.tool}`)
                   .class(css(web.press, styles.iconButton))
                   .on('click', Message.RemoveRule({ id: r.id }))
-                  .children(Icon(h, { icon: X, size: 14 })),
+                  .children(icon(h, { icon: X, size: 14 })),
               ),
           ),
     );
@@ -140,12 +140,12 @@ export const answeredList = (h: H, answered: ReadonlyArray<Answer>) =>
             .class(css(styles.answer))
             .children(
               pending
-                ? Icon(h, {
+                ? icon(h, {
                     icon: LoaderCircle,
                     size: 16,
                     className: css(styles.spinner, web.spin),
                   })
-                : Icon(h, {
+                : icon(h, {
                     icon: ok ? CircleCheck : CircleX,
                     size: 16,
                     ...(ok ? { className: css(styles.shield) } : { color: RISK.high.ink }),

@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { RadialChart } from '@repo/design-system/ui/native/radial-chart';
+import { radialChart } from '@repo/design-system/ui/native/radial-chart';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -18,8 +18,8 @@ const Interactive = Native.component({
     NativeThemeProvider(h, {
       view: () =>
         h.view.children(
-          RadialChart(h, { name: 'chart-radial-grid' }),
-          RadialChart(h, { name: 'chart-radial-shape' }),
+          radialChart(h, { name: 'chart-radial-grid' }),
+          radialChart(h, { name: 'chart-radial-shape' }),
         ),
     }),
 });

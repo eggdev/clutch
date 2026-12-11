@@ -19,9 +19,9 @@ import {
   blockHorizonChartView,
 } from '@repo/design-system/ui/block-horizon-chart-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -60,7 +60,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
           .children(
-            Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
+            icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
             h.text.style(smallMuted).children(label),
           ),
         ...globalThis.Array.from({ length: count }, (_, i) =>
@@ -141,7 +141,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }).children(
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
             h.text.style(smallMuted).children(labels.sort),
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'horizon-sort',
               label: labels.sortBy,
               options: v.sorts,
@@ -151,7 +151,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
           ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
             h.text.style(smallMuted).children(labels.bands),
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'horizon-bands',
               label: labels.bandsLabel,
               options: v.bandOptions,
@@ -168,7 +168,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
             retry: props.canRetry ? Message.Retried() : undefined,
@@ -264,7 +264,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
                   gap: 2,
                 })
                 .children(
-                  Icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
+                  icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12, color: theme.fgMuted }),
                   h.text.style(smallMuted).children(v.signed(g)),
                 );
             }),
@@ -299,7 +299,7 @@ const Control = Native.component({ ...blockHorizonChartSpec, reads: nativeThemeR
  * Horizon chart: the caller's daily series folded into bands above
  * and below their average, with sorting, band count and touch scrubbing.
  */
-export function BlockHorizonChart<M>(h: ThemedH<M>, options: BlockHorizonChartOptions<M>) {
+export function blockHorizonChart<M>(h: ThemedH<M>, options: BlockHorizonChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockHorizonChartProps(options),

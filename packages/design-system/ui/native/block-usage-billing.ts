@@ -31,7 +31,7 @@ import {
   chartSurface,
   chartText,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -83,7 +83,7 @@ const Control = Native.component({ ...blockUsageBillingSpec, reads: nativeThemeR
               fontWeight: '600',
               color: theme.fg,
             })
-            .children(RollingNumber(h, { key: `stat-${label}`, text: value })),
+            .children(rollingNumber(h, { key: `stat-${label}`, text: value })),
           h.text.style({ ...smallMuted, ...(warn ? { color: orange } : {}) }).children(caption),
         );
 
@@ -228,7 +228,7 @@ const Control = Native.component({ ...blockUsageBillingSpec, reads: nativeThemeR
                     h.text
                       .style({ ...bodyText, fontWeight: '600' })
                       .children(
-                        RollingNumber(h, { key: 'plan-price', text: fmtUsd0(plan.price) }),
+                        rollingNumber(h, { key: 'plan-price', text: fmtUsd0(plan.price) }),
                         h.text.style(mutedText).children(' a month'),
                       ),
                   ),
@@ -292,7 +292,7 @@ const Control = Native.component({ ...blockUsageBillingSpec, reads: nativeThemeR
  * Usage and spend: cumulative spend vs. budget with projection line, editable
  * spend alerts, plan upgrade card with usage meters, and past invoices.
  */
-export function BlockUsageBilling<M>(h: ThemedH<M>, options: BlockUsageBillingOptions = {}) {
+export function blockUsageBilling<M>(h: ThemedH<M>, options: BlockUsageBillingOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

@@ -8,13 +8,13 @@ import {
 import type { McpServer } from '@repo/design-system/ui/block-mcp-servers-data';
 import { BlockMcpServersMessage as Message } from '@repo/design-system/ui/block-mcp-servers-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMcpServersWeb as web } from '@repo/design-system/ui/web/internal/block-mcp-servers.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import {
@@ -38,7 +38,7 @@ function statusLine(h: H, s: McpServer) {
     return h.p
       .class(css(web.statusLine))
       .children(
-        Icon(h, { icon: CircleCheck, size: 14, className: css(web.okInk) }),
+        icon(h, { icon: CircleCheck, size: 14, className: css(web.okInk) }),
         h.span.class(css(web.okInk)).children('Connected'),
         host,
       );
@@ -47,7 +47,7 @@ function statusLine(h: H, s: McpServer) {
     return h.p
       .class(css(web.statusLine))
       .children(
-        Icon(h, { icon: TriangleAlert, size: 14, className: css(web.warnInk) }),
+        icon(h, { icon: TriangleAlert, size: 14, className: css(web.warnInk) }),
         h.span.class(css(web.warnInk)).children('Needs sign in'),
         host,
       );
@@ -56,7 +56,7 @@ function statusLine(h: H, s: McpServer) {
     return h.p
       .class(css(web.statusLine))
       .children(
-        Icon(h, { icon: CircleX, size: 14, className: css(web.errInk) }),
+        icon(h, { icon: CircleX, size: 14, className: css(web.errInk) }),
         h.span.class(css(web.errInk)).children('Could not connect'),
         host,
       );
@@ -65,7 +65,7 @@ function statusLine(h: H, s: McpServer) {
     return h.p
       .class(css(web.statusLine))
       .children(
-        Icon(h, { icon: RotateCw, size: 14, className: css(web.mutedInk) }),
+        icon(h, { icon: RotateCw, size: 14, className: css(web.mutedInk) }),
         h.span.class(css(web.mutedInk)).children('Connecting'),
         host,
       );
@@ -113,7 +113,7 @@ export function renderMcpServerRow(
             .class(css(web.appTile))
             .style({ background: toneTint, color: toneHex })
             .attr('aria-hidden', 'true')
-            .children(Icon(h, { icon: mcpAppIcon(s.appId), size: 15 })),
+            .children(icon(h, { icon: mcpAppIcon(s.appId), size: 15 })),
           h.span
             .class(css(web.rowLead))
             .children(h.span.class(css(web.rowName)).children(s.name), statusLine(h, s)),
@@ -125,12 +125,12 @@ export function renderMcpServerRow(
                   h.span
                     .class(css(web.rowTokens))
                     .children(
-                      RollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
+                      rollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
                       ' tokens',
                     ),
                 )
             : '',
-          Icon(h, {
+          icon(h, {
             icon: open ? ChevronUp : ChevronDown,
             size: 16,
             className: css(web.mutedInk),
@@ -138,7 +138,7 @@ export function renderMcpServerRow(
         ),
       (() => {
         if (!isOn) {
-          return Button(h, {
+          return button(h, {
             variant: 'outline',
             onPress:
               s.status === 'connecting' ? Message.Cancel({ id: s.id }) : Message.Act({ id: s.id }),
@@ -148,7 +148,7 @@ export function renderMcpServerRow(
             .attr('aria-label', `${label}: ${s.name}`)
             .on('keydown', onEscape, { preventDefault: false })
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: s.status === 'connecting' || s.status === 'failed' ? RotateCw : Plug,
                 size: 16,
               }),
@@ -158,7 +158,7 @@ export function renderMcpServerRow(
         if (!open) {
           return '';
         }
-        return Button(h, {
+        return button(h, {
           variant: 'ghost',
           onPress: Message.Disconnect({ id: s.id }),
           className: css(web.compactBtn, blockChrome.h8),
@@ -194,7 +194,7 @@ export function renderMcpServerRow(
                             ),
                           h.div.class(css(web.toolRight)).children(
                             h.span.class(css(web.toolTokens)).children(String(t.tokens)),
-                            Switch(h, {
+                            switchControl(h, {
                               key: `tool-switch-${s.id}-${i}`,
                               checked: t.on,
                               disabled: blocked,
@@ -235,7 +235,7 @@ export function renderMcpAddForm(
     .children(
       h.div.class(css(web.fieldCol)).children(
         h.label.attr('for', 'mcp-new-name').class(css(web.fieldLabel)).children('Server name'),
-        Input(h, { className: css(web.nameInput) })
+        input(h, { className: css(web.nameInput) })
           .attr('id', 'mcp-new-name')
           .attr('autocomplete', 'off')
           .attr('placeholder', 'Lab results')
@@ -281,12 +281,12 @@ export function renderMcpAddForm(
           ),
       ),
       h.div.class(css(web.formActions)).children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           onPress: Message.AddClose(),
           className: css(blockChrome.h9),
         }).children('Cancel'),
-        Button(h, {
+        button(h, {
           onPress: Message.AddSubmit(),
           className: css(blockChrome.h9),
         })

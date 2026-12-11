@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { revenueOptions } from '@repo/application/ui/gallery-revenue-explorer';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRevenueExplorer } from '@repo/design-system/ui/native/block-revenue-explorer';
+import { blockRevenueExplorer } from '@repo/design-system/ui/native/block-revenue-explorer';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const billing = loadSimulator('NativeGalleryBlockRevenueExplorer');
 const Failing = Native.component({ ...billing.spec, reads: nativeThemeReads }).make({
   ...billing.state,
   view: (h, model) =>
-    BlockRevenueExplorer(h, {
+    blockRevenueExplorer(h, {
       key: 'revenue-explorer',
       ...revenueOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockRevenueExplorer<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockRevenueExplorer(h, { key: 'revenue-explorer', ...revenueOptions() }),
-          BlockRevenueExplorer(h, { key: 'loading', ...revenueOptions(false), status: 'loading' }),
+          blockRevenueExplorer(h, { key: 'revenue-explorer', ...revenueOptions() }),
+          blockRevenueExplorer(h, { key: 'loading', ...revenueOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('revenue', 'error') }),
-          BlockRevenueExplorer(h, { key: 'empty', ...revenueOptions(false) }),
+          blockRevenueExplorer(h, { key: 'empty', ...revenueOptions(false) }),
         ),
   };
 }

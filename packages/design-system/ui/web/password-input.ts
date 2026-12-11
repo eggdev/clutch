@@ -5,7 +5,7 @@ import {
   passwordState,
 } from '@repo/design-system/ui/specialty-input';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Eye, EyeOff } from 'lucide';
@@ -26,10 +26,10 @@ const Control = Html.component(passwordSpec).make({
         })
         .class(stylex.props(specialty.adorn, specialty.right).className)
         .on('click', passwordMessage.Toggled())
-        .children(Icon(h, { icon: show ? EyeOff : Eye, size: 16 })),
+        .children(icon(h, { icon: show ? EyeOff : Eye, size: 16 })),
     ),
 });
-export function PasswordInput<M>(h: Html.H<M>, options: PasswordInputOptions = {}) {
+export function passwordInput<M>(h: Html.H<M>, options: PasswordInputOptions = {}) {
   return Control(h, {
     key: options.key,
     props: { className: options.className, attrs: options.attrs ?? {} },

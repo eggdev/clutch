@@ -1,6 +1,6 @@
-import { AiCssCodeBlock } from '@repo/design-system/ui/web/aicss-code-block';
-import { AiCssDataTable } from '@repo/design-system/ui/web/aicss-data-table';
-import { AiCssStreamingText } from '@repo/design-system/ui/web/aicss-streaming-text';
+import { aiCssCodeBlock } from '@repo/design-system/ui/web/aicss-code-block';
+import { aiCssDataTable } from '@repo/design-system/ui/web/aicss-data-table';
+import { aiCssStreamingText } from '@repo/design-system/ui/web/aicss-streaming-text';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -24,7 +24,7 @@ export function galleryAicss<M>(h: Html.H<M>) {
   return {
     'aicss-code-block': () =>
       h.div.class(stylex.props(styles.code).className).children(
-        AiCssCodeBlock(h, {
+        aiCssCodeBlock(h, {
           key: 'code',
           lang: 'typescript',
           code: aicssSampleCode,
@@ -32,10 +32,10 @@ export function galleryAicss<M>(h: Html.H<M>) {
         }),
       ),
     'aicss-data-table': () =>
-      h.div.class(stylex.props(styles.table).className).children(AiCssDataTable(h)),
+      h.div.class(stylex.props(styles.table).className).children(aiCssDataTable(h)),
     'aicss-streaming-text': () =>
       h.div
         .class(stylex.props(styles.stream).className)
-        .children(AiCssStreamingText(h, { key: 'stream', text: aicssSampleText })),
+        .children(aiCssStreamingText(h, { key: 'stream', text: aicssSampleText })),
   };
 }

@@ -19,15 +19,15 @@ import {
   blockCreditTopupView,
 } from '@repo/design-system/ui/block-credit-topup-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Badge } from '@repo/design-system/ui/native/badge';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { badge } from '@repo/design-system/ui/native/badge';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Separator } from '@repo/design-system/ui/native/separator';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { separator } from '@repo/design-system/ui/native/separator';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CreditCard, TriangleAlert } from 'lucide';
@@ -142,15 +142,15 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
                     fontVariant: ['tabular-nums'],
                     color: theme.fg,
                   })
-                  .children(RollingNumber(h, { key: 'balance', text: int(model.balance) })),
+                  .children(rollingNumber(h, { key: 'balance', text: int(model.balance) })),
                 h.text.style(muted14).children('credits'),
               ),
               low
-                ? Badge(h, { variant: 'warning-light', size: 'lg' }).children(
-                    Icon(h, { icon: TriangleAlert, size: 14, color: theme.warningFg }),
+                ? badge(h, { variant: 'warning-light', size: 'lg' }).children(
+                    icon(h, { icon: TriangleAlert, size: 14, color: theme.warningFg }),
                     ' Running low',
                   )
-                : Badge(h, { variant: 'success-light', size: 'lg', label: 'Well stocked' }),
+                : badge(h, { variant: 'success-light', size: 'lg', label: 'Well stocked' }),
             ),
         ),
         h.text
@@ -201,7 +201,7 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
                     })
                     .children(`${int(pack.credits)} credits`),
                   pack.bonus > 0 &&
-                    Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` }),
+                    badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` }),
                   h.text.style(muted14).children(usd(pack.price).replace('.00', '')),
                 );
               }),
@@ -216,7 +216,7 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
                 .style({ ...muted14, fontVariant: ['tabular-nums'] })
                 .children(`${int(model.custom)} credits`),
             ),
-          Slider(h, {
+          slider(h, {
             key: 'topup-amount',
             value: [model.custom],
             min: SLIDER_MIN,
@@ -247,7 +247,7 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
                 h.text.style(sectionHeading).children('Top up on its own'),
                 h.text.style(muted12).children('Buy this amount again when the balance runs low.'),
               ),
-            Switch(h, {
+            switchControl(h, {
               key: 'topup-auto',
               attrs: { 'aria-label': 'Top up on its own' },
               checked: model.auto,
@@ -267,16 +267,16 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
             paddingVertical: 10,
           })
           .children(
-            Icon(h, { icon: CreditCard, size: 18, color: blue }),
+            icon(h, { icon: CreditCard, size: 18, color: blue }),
             h.text.style({ ...sectionHeading, flex: 1 }).children(cardLabel),
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               onPress: Message.ChangedCard(),
               label: 'Change',
             }),
           ),
-        Separator(h),
+        separator(h),
         h.view
           .style({
             flexDirection: 'row',
@@ -306,9 +306,9 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
                 fontVariant: ['tabular-nums'],
                 color: theme.fg,
               })
-              .children(RollingNumber(h, { key: 'quote-total', text: usd(currentQuote.total) })),
+              .children(rollingNumber(h, { key: 'quote-total', text: usd(currentQuote.total) })),
           ),
-        Button(h, {
+        button(h, {
           size: 'lg',
           onPress: Message.Bought(),
           label: `Buy ${int(currentQuote.credits + currentQuote.bonus)} credits`,
@@ -333,7 +333,7 @@ const Control = Native.component({ ...blockCreditTopupSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockCreditTopup<M>(h: ThemedH<M>, options: BlockCreditTopupOptions = {}) {
+export function blockCreditTopup<M>(h: ThemedH<M>, options: BlockCreditTopupOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

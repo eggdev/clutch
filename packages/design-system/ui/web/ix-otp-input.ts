@@ -8,7 +8,7 @@ import {
   ixOtpState,
   ixOtpStatusMessage,
 } from '@repo/design-system/ui/ix-otp-input-state';
-import { ixOtpInput } from '@repo/design-system/ui/styles/ix-otp-input';
+import { ixOtpInput as ixOtpInputStyles } from '@repo/design-system/ui/styles/ix-otp-input';
 import { ixInputsBWeb } from '@repo/design-system/ui/web/internal/ix-inputs-b.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -95,15 +95,18 @@ const Control = Html.component(ixOtpSpec).make({
     const statusId = h.id('ix-otp-status');
 
     return h.div
-      .class(stylex.props(ixOtpInput.root, fill && ixOtpInput.rootFill).className, className)
+      .class(
+        stylex.props(ixOtpInputStyles.root, fill && ixOtpInputStyles.rootFill).className,
+        className,
+      )
       .children(
         h.div
           .key('group')
           .attrs({ role: 'group', 'aria-label': label })
           .class(
             stylex.props(
-              ixOtpInput.group,
-              fill && ixOtpInput.groupFill,
+              ixOtpInputStyles.group,
+              fill && ixOtpInputStyles.groupFill,
               error && ixInputsBWeb.otpGroupShake,
             ).className,
           )
@@ -130,14 +133,14 @@ const Control = Html.component(ixOtpSpec).make({
                 .key(`cell-${index}`)
                 .class(
                   stylex.props(
-                    ixOtpInput.cell,
-                    fill && ixOtpInput.cellFill,
-                    hasGap && ixOtpInput.cellGap,
-                    char.length > 0 && ixOtpInput.cellFilled,
-                    active && ixOtpInput.cellActive,
-                    error && ixOtpInput.cellError,
-                    success && ixOtpInput.cellSuccess,
-                    disabled && ixOtpInput.cellDisabled,
+                    ixOtpInputStyles.cell,
+                    fill && ixOtpInputStyles.cellFill,
+                    hasGap && ixOtpInputStyles.cellGap,
+                    char.length > 0 && ixOtpInputStyles.cellFilled,
+                    active && ixOtpInputStyles.cellActive,
+                    error && ixOtpInputStyles.cellError,
+                    success && ixOtpInputStyles.cellSuccess,
+                    disabled && ixOtpInputStyles.cellDisabled,
                     ixInputsBWeb.otpCell,
                   ).className,
                 )
@@ -178,11 +181,13 @@ const Control = Html.component(ixOtpSpec).make({
                     .children(
                       char &&
                         h.span
-                          .class(stylex.props(ixOtpInput.glyph, ixInputsBWeb.tabular).className)
+                          .class(
+                            stylex.props(ixOtpInputStyles.glyph, ixInputsBWeb.tabular).className,
+                          )
                           .children(char),
                       showCaret &&
                         h.span.class(
-                          stylex.props(ixOtpInput.caret, ixInputsBWeb.otpCaret).className,
+                          stylex.props(ixOtpInputStyles.caret, ixInputsBWeb.otpCaret).className,
                         ),
                     ),
                 );
@@ -195,9 +200,9 @@ const Control = Html.component(ixOtpSpec).make({
             .attrs({ role: 'status', 'aria-live': 'polite' })
             .class(
               stylex.props(
-                ixOtpInput.status,
-                error && ixOtpInput.statusError,
-                success && ixOtpInput.statusSuccess,
+                ixOtpInputStyles.status,
+                error && ixOtpInputStyles.statusError,
+                success && ixOtpInputStyles.statusSuccess,
               ).className,
             )
             .children(statusText),
@@ -205,6 +210,6 @@ const Control = Html.component(ixOtpSpec).make({
   },
 });
 
-export function IxOtpInput<M>(h: Html.H<M>, options: IxOtpInputOptions<M> = {}) {
+export function ixOtpInput<M>(h: Html.H<M>, options: IxOtpInputOptions<M> = {}) {
   return Control(h, ixOtpBindings(options));
 }

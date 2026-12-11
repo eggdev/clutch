@@ -10,7 +10,7 @@ import {
   magneticDropZoneState,
   pickDeviceFiles,
 } from '@repo/design-system/ui/magnetic-drop-zone-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { studioKit } from '@repo/design-system/ui/native/styles/studio-kit';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -49,7 +49,7 @@ const Control = Native.component({ ...magneticDropZoneSpec, reads: nativeThemeRe
           .children(
             h.view
               .style(s.dropBadge.view)
-              .children(Icon(h, { icon: count > 0 ? Check : Upload, size: 20, color: t.fgMuted })),
+              .children(icon(h, { icon: count > 0 ? Check : Upload, size: 20, color: t.fgMuted })),
             h.view
               .style(s.dropCopy.view)
               .children(
@@ -81,7 +81,7 @@ const Control = Native.component({ ...magneticDropZoneSpec, reads: nativeThemeRe
                     .prop('accessibilityRole', 'button')
                     .prop('accessibilityLabel', `Remove ${file.name}`)
                     .style(s.fileRemove.view)
-                    .children(Icon(h, { icon: X, size: 16, color: t.fgMuted })),
+                    .children(icon(h, { icon: X, size: 16, color: t.fgMuted })),
                 ),
             ),
           ),
@@ -95,7 +95,7 @@ const Control = Native.component({ ...magneticDropZoneSpec, reads: nativeThemeRe
  * and the chosen files are checked against `accept` and `maxSize` before they
  * join the list (`multiple`) or replace it.
  */
-export function MagneticDropZone<M = never>(
+export function magneticDropZone<M = never>(
   h: ThemedH<M>,
   options: MagneticDropZoneOptions<M> = {},
 ) {

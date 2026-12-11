@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NavigationMenu } from '@repo/design-system/ui/native/navigation-menu';
+import { navigationMenu } from '@repo/design-system/ui/native/navigation-menu';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { navigationPanel } from '@repo/design-system/ui/navigation-menu-nodes';
 import { Effect, Layer, Schema } from 'effect';
@@ -51,7 +51,7 @@ const LinkSample = Native.component({
     h.view.children(
       h.text.children(`pressed: ${model.pressed}`),
       h.text.children(`changes: ${model.changes.join(' ')}`),
-      NavigationMenu<typeof Recorded.Type, never>(h, {
+      navigationMenu<typeof Recorded.Type, never>(h, {
         key: 'fixture',
         onValueChange: (value) => Recorded.Changed({ value }),
         items: [

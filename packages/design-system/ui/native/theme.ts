@@ -37,5 +37,5 @@ export type ThemedH<M> = Native.H<M> & {
 };
 
 /** The app header: it insets past the status bar and fills that inset with the page background. */
-export const Header = <M>(h: ThemedH<M>) =>
+export const header = <M>(h: ThemedH<M>) =>
   SafeArea(h).style({ backgroundColor: h.reads.theme.bg });

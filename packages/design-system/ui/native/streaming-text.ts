@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { streamingText } from '@repo/design-system/ui/native/styles/streaming-text';
+import { button } from '@repo/design-system/ui/native/button';
+import { streamingText as streamingTextStyles } from '@repo/design-system/ui/native/styles/streaming-text';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { StreamingTextOptions } from '@repo/design-system/ui/streaming-text-options';
@@ -55,13 +55,13 @@ const Control = Native.component({
   },
   subscriptions: ({ model, props }) => textSubscriptions(model, props),
   view: (h, model) => {
-    const s = streamingText(h.reads.theme);
+    const s = streamingTextStyles(h.reads.theme);
     const { reducedMotion, citeAfterWord, sources, followUps } = h.props;
     const words = wordsOf(h.props);
     const shown = visibleWords(model, h.props);
     const done = textDone(model, h.props);
     const control = (label: string, onPress: typeof StreamingTextMessage.Type) =>
-      Button(h, { label, variant: 'ghost', size: 'sm', onPress });
+      button(h, { label, variant: 'ghost', size: 'sm', onPress });
     const root = h.view.prop('accessibilityLabel', 'Streaming answer').style(s.root.view);
     return (
       h.props.className === undefined ? root : root.prop('className', h.props.className)
@@ -153,7 +153,7 @@ const Control = Native.component({
   },
 });
 
-export const StreamingText = <M>(h: ThemedH<M>, options: StreamingTextOptions<M> = {}) =>
+export const streamingText = <M>(h: ThemedH<M>, options: StreamingTextOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -5,8 +5,8 @@ import type { Guest, Parsed, Suggestion } from '@repo/design-system/ui/block-sma
 import { BlockSmartSchedulerMessage as Message } from '@repo/design-system/ui/block-smart-scheduler-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -69,7 +69,7 @@ export function nativeInviteCard(
         h.text
           .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
           .children('Title'),
-        Input(h, { disabled: opts.sent })
+        input(h, { disabled: opts.sent })
           .prop('accessibilityLabel', 'Title')
           .prop('value', opts.title)
           .style({ backgroundColor: theme.bg })
@@ -87,7 +87,7 @@ export function nativeInviteCard(
             .children(`${opts.p.guests.length} guests`),
         ),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-        Icon(h, { icon: Video, size: 16, color: theme.fgMuted }),
+        icon(h, { icon: Video, size: 16, color: theme.fgMuted }),
         h.text
           .prop('numberOfLines', 1)
           .style({ flex: 1, fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
@@ -98,7 +98,7 @@ export function nativeInviteCard(
           .prop('accessibilityLabel', opts.copied ? 'Copied' : 'Copy link')
           .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.ghostOnFg.view })
           .children(
-            Icon(h, { icon: opts.copied ? CircleCheck : Copy, size: 16, color: theme.fg }),
+            icon(h, { icon: opts.copied ? CircleCheck : Copy, size: 16, color: theme.fg }),
             h.text.style(chrome.ghostOnFg.text).children(opts.copied ? 'Copied' : 'Copy link'),
           ),
       ),
@@ -116,7 +116,7 @@ export function nativeInviteCard(
             ? h.view
                 .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
                 .children(
-                  Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
+                  icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
                   h.text
                     .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
                     .children(`Invite sent to ${opts.p.guests.length} people`),

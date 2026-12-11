@@ -1,7 +1,7 @@
 import { EVAL_CATEGORIES, EVAL_HISTORY } from '@repo/design-system/ui/block-eval-suite-data';
 import type { EvalCase } from '@repo/design-system/ui/block-eval-suite-data';
 import { BlockEvalSuiteMessage as Message } from '@repo/design-system/ui/block-eval-suite-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockEvalSuiteWeb as web } from '@repo/design-system/ui/web/internal/block-eval-suite.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -82,7 +82,7 @@ export function evalChangeRowWeb(
             .class(css(web.changeKind))
             .style({ color: worseOne ? '#fdba74' : '#4ade80' })
             .children(
-              Icon(h, { icon: worseOne ? ArrowDown : ArrowUp, size: 14 }),
+              icon(h, { icon: worseOne ? ArrowDown : ArrowUp, size: 14 }),
               worseOne ? 'Got worse' : 'Fixed',
             ),
           h.span
@@ -91,7 +91,7 @@ export function evalChangeRowWeb(
               h.span.class(css(web.changeText, blockChromeWeb.truncate)).children(x.c.text),
               h.span.class(css(web.changeCat)).children(catName),
             ),
-          Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16 }),
+          icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16 }),
         ),
       open
         ? h.div

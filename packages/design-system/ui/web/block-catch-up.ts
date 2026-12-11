@@ -15,8 +15,8 @@ import {
   blockCatchUpState,
   blockCatchUpView,
 } from '@repo/design-system/ui/block-catch-up-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockCatchUpWeb as web } from '@repo/design-system/ui/web/internal/block-catch-up.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -102,11 +102,11 @@ const Control = Html.component(blockCatchUpSpec).make({
           .children(TOOLS.map(toolCard)),
         h.div.class(css(web.goWrap)).children(
           idle &&
-            Button(h, { variant: 'primary', className: css(web.goBtn) })
+            button(h, { variant: 'primary', className: css(web.goBtn) })
               .key('go')
               .attr('type', 'button')
               .on('click', Message.Started())
-              .children(Icon(h, { icon: Sparkles, size: 16 }), 'Catch me up'),
+              .children(icon(h, { icon: Sparkles, size: 16 }), 'Catch me up'),
         ),
       );
 
@@ -150,26 +150,26 @@ const Control = Html.component(blockCatchUpSpec).make({
             ),
           ),
           h.div.class(css(web.rowActions, !finished && web.rowActionsHidden)).children(
-            Button(h, { variant: 'ghost', size: 'icon-sm' })
+            button(h, { variant: 'ghost', size: 'icon-sm' })
               .attr('type', 'button')
               .attr('aria-label', `Open ${u.meta}`)
               .attr('tabindex', finished ? undefined : '-1')
               .on('click', Message.Opened({ id: u.id }))
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: ArrowUpRight,
                   size: 14,
                   className: css(web.iconOpen) ?? '',
                 }),
               ),
-            Button(h, { variant: 'ghost', size: 'icon-sm' })
+            button(h, { variant: 'ghost', size: 'icon-sm' })
               .attr('type', 'button')
               .attr('aria-label', isRead ? `Mark ${u.meta} unread` : `Mark ${u.meta} read`)
               .attr('aria-pressed', isRead ? 'true' : 'false')
               .attr('tabindex', finished ? undefined : '-1')
               .on('click', Message.Read({ id: u.id }))
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: Check,
                   size: 14,
                   className: css(isRead ? web.iconRead : web.iconUnread) ?? '',
@@ -218,7 +218,7 @@ const Control = Html.component(blockCatchUpSpec).make({
     let footerActions = null;
     if (!idle) {
       footerActions = running
-        ? Button(h, { variant: 'outline', className: css(web.footerBtn) })
+        ? button(h, { variant: 'outline', className: css(web.footerBtn) })
             .key('stop')
             .attr('type', 'button')
             .attr('aria-label', 'Stop reading')
@@ -228,11 +228,11 @@ const Control = Html.component(blockCatchUpSpec).make({
             .key('after')
             .class(css(web.footerActions))
             .children(
-              Button(h, { variant: 'ghost', className: css(web.footerBtn) })
+              button(h, { variant: 'ghost', className: css(web.footerBtn) })
                 .attr('type', 'button')
                 .on('click', Message.Started())
-                .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Read again'),
-              Button(h, { variant: 'outline', className: css(web.footerBtn) })
+                .children(icon(h, { icon: RotateCcw, size: 14 }), 'Read again'),
+              button(h, { variant: 'outline', className: css(web.footerBtn) })
                 .attr('type', 'button')
                 .attr('aria-disabled', readCount === items.length ? 'true' : undefined)
                 .on('click', Message.AllRead())
@@ -272,7 +272,7 @@ const Control = Html.component(blockCatchUpSpec).make({
 });
 
 /** Ranked catch-up digest that reads connected tools and streams updates. */
-export function BlockCatchUp<M>(h: Html.H<M>, options: BlockCatchUpOptions = {}) {
+export function blockCatchUp<M>(h: Html.H<M>, options: BlockCatchUpOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

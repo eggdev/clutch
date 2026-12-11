@@ -7,8 +7,8 @@ import {
   RenameNote,
 } from '@features/notes/model/note-editor';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { TextField } from '@repo/design-system/ui/native/text-field';
+import { button } from '@repo/design-system/ui/native/button';
+import { textField } from '@repo/design-system/ui/native/text-field';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
@@ -30,7 +30,7 @@ export const NoteRow = Native.component({
           gap: nativeMetrics.spacing * 2,
         })
         .children(
-          TextField(h, {
+          textField(h, {
             label: 'Note title',
             value: model.draft,
             maxLength: maxTitleLength,
@@ -38,7 +38,7 @@ export const NoteRow = Native.component({
           })
             .on('blur', NoteEditorMessage.FinishedEditing())
             .on('submit', NoteEditorMessage.FinishedEditing()),
-          Button(h, {
+          button(h, {
             label: 'Delete',
             variant: 'ghost',
             size: 'sm',

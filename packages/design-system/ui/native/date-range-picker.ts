@@ -12,10 +12,10 @@ import {
   rangeLimits,
   shownRange,
 } from '@repo/design-system/ui/date-range-picker-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Calendar } from '@repo/design-system/ui/native/calendar';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Label } from '@repo/design-system/ui/native/label';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import { calendar } from '@repo/design-system/ui/native/calendar';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { label as uiLabel } from '@repo/design-system/ui/native/label';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { datePicker } from '@repo/design-system/ui/native/styles/date-picker';
 import { field } from '@repo/design-system/ui/native/styles/field';
@@ -37,7 +37,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
     const id = h.id('date-range-picker');
     // The label shows above the trigger, as a form field's does.
     return h.view.style(field(theme).item.view).children(
-      Label(h, { htmlFor: id, disabled }).children(h.props.label),
+      uiLabel(h, { htmlFor: id, disabled }).children(h.props.label),
       trigger
         .prop('nativeID', id)
         .prop('accessible', true)
@@ -55,7 +55,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
         .children(
           h.view
             .style(s.icon.view)
-            .children(Icon(h, { icon: CalendarIcon, size: 16, color: theme.fgMuted })),
+            .children(icon(h, { icon: CalendarIcon, size: 16, color: theme.fgMuted })),
           h.text
             .style({
               ...b.base.text,
@@ -108,7 +108,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                               );
                           }),
                         ),
-                    Calendar(h, {
+                    calendar(h, {
                       key: 'calendar',
                       mode: 'range',
                       today,
@@ -123,7 +123,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
                     }),
                     range?.from !== undefined &&
                       h.view.style(s.rangeFooter.view).children(
-                        Button(h, {
+                        uiButton(h, {
                           label: labels.clear,
                           variant: 'ghost',
                           size: 'sm',
@@ -143,7 +143,7 @@ const Control = Native.component({ ...dateRangePickerSpec, reads: nativeThemeRea
  * above it. The first day picked starts the range and the second ends it.
  * The caller owns `value` and hears each change as `onChange`.
  */
-export function DateRangePicker<M>(h: ThemedH<M>, options: DateRangePickerOptions<M>) {
+export function dateRangePicker<M>(h: ThemedH<M>, options: DateRangePickerOptions<M>) {
   return Control(h, {
     key: options.key ?? 'date-range-picker',
     props: dateRangePickerProps(options),

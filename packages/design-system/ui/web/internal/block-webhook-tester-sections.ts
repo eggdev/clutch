@@ -6,11 +6,11 @@ import type { BlockWebhookTesterModel } from '@repo/design-system/ui/block-webho
 import { formatClock } from '@repo/design-system/ui/block-webhooks-data';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhookTesterPanels as p } from '@repo/design-system/ui/styles/block-webhook-tester-panels';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockWebhookTesterWeb as web } from '@repo/design-system/ui/web/internal/block-webhook-tester.stylex';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { CircleCheck, CircleX, LoaderCircle, RotateCw } from 'lucide';
@@ -33,7 +33,7 @@ export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
   const { busy, copyResultText, copyResultLabel } = blockWebhookTesterView(model);
   const { answer } = model;
   return h.div.class(css(p.resultSection)).children(
-    Tabs(h, {
+    tabs(h, {
       key: 'webhook-tester-tabs',
       variant: 'underline',
       value: model.tab,
@@ -58,7 +58,7 @@ export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
                   h.span
                     .class(css(answer.verified ? p.verifiedOk : p.verifiedErr))
                     .children(answer.verified ? 'Signature verified' : 'Signature mismatch'),
-                  CopyButton(h, {
+                  copyButton(h, {
                     key: 'webhook-tester-copy-result',
                     value: copyResultText,
                     label: copyResultLabel,
@@ -139,7 +139,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
               h.span
                 .class(css(p.pill, ok ? p.pillSuccess : p.pillDanger, blockChromeWeb.nowrap))
                 .children(
-                  Icon(h, { icon: ok ? CircleCheck : CircleX, size: 12 }),
+                  icon(h, { icon: ok ? CircleCheck : CircleX, size: 12 }),
                   String(d.status),
                 ),
               h.span.class(css(p.deliveryEvent, blockChromeWeb.truncate)).children(d.event),
@@ -173,7 +173,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
                     )
                     .on('click', Message.Retried({ id: d.id }))
                     .children(
-                      Icon(h, {
+                      icon(h, {
                         icon: d.retrying ? LoaderCircle : RotateCw,
                         size: 14,
                         className: css(d.retrying && web.spin),

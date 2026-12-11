@@ -9,11 +9,11 @@ import {
 import { SpaceRow } from '@features/notes/native/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Heading } from '@repo/design-system/ui/native/heading';
-import { List, ListHeader, ListItem } from '@repo/design-system/ui/native/list';
-import { SidebarGroup, SidebarItem } from '@repo/design-system/ui/native/sidebar';
-import { TextField } from '@repo/design-system/ui/native/text-field';
+import { button } from '@repo/design-system/ui/native/button';
+import { heading } from '@repo/design-system/ui/native/heading';
+import { list, listHeader, listItem } from '@repo/design-system/ui/native/list';
+import { sidebarGroup, sidebarItem } from '@repo/design-system/ui/native/sidebar';
+import { textField } from '@repo/design-system/ui/native/text-field';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
@@ -29,10 +29,10 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
         .prop('accessibilityLabel', 'Spaces')
         .style({ gap: nativeMetrics.spacing * 3 })
         .children(
-          ListHeader(h).children(
-            Heading(h, 2).children('Spaces'),
+          listHeader(h).children(
+            heading(h, 2).children('Spaces'),
             !model.naming &&
-              Button(h, {
+              button(h, {
                 label: pending ? 'Creating…' : 'New space',
                 variant: 'secondary',
                 size: 'sm',
@@ -40,9 +40,9 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
                 onPress: SpacesMessage.ClickedNewSpace(),
               }),
           ),
-          SidebarGroup(h).children(
+          sidebarGroup(h).children(
             h.view.style({ flexDirection: 'row', minHeight: nativeMetrics.controlHeight }).children(
-              SidebarItem(h, {
+              sidebarItem(h, {
                 label: 'General',
                 active: h.props.spaceId === generalSpaceId,
                 onPress: SpacesMessage.ClickedOpen({ spaceId: generalSpaceId }),
@@ -54,8 +54,8 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
               ),
           ),
           model.naming &&
-            List(h).children(
-              ListItem(h).children(
+            list(h).children(
+              listItem(h).children(
                 h.view
                   .style({
                     flex: 1,
@@ -66,7 +66,7 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
                     paddingVertical: nativeMetrics.spacing * 2,
                   })
                   .children(
-                    TextField(h, {
+                    textField(h, {
                       label: 'Space name',
                       value: model.name,
                       maxLength: maxSpaceNameLength,
@@ -74,13 +74,13 @@ export const SpacesPanel = Native.component({ ...spacesDefinition, reads: native
                     })
                       .prop('autoFocus', true)
                       .on('submit', SpacesMessage.SubmittedSpace()),
-                    Button(h, {
+                    button(h, {
                       label: 'Cancel',
                       variant: 'ghost',
                       size: 'sm',
                       onPress: SpacesMessage.CancelledNaming(),
                     }),
-                    Button(h, {
+                    button(h, {
                       label: 'Create',
                       variant: 'secondary',
                       size: 'sm',

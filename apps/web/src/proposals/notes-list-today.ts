@@ -2,15 +2,15 @@
  * Today's notes screen, copied from features/notes/web with sample data. It
  * is the baseline, so it keeps every flaw the directions fix.
  */
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
-import { Empty } from '@repo/design-system/ui/web/empty';
-import { List, ListItem } from '@repo/design-system/ui/web/list';
-import { Screen } from '@repo/design-system/ui/web/screen';
-import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
-import { Text } from '@repo/design-system/ui/web/text';
-import { TextField } from '@repo/design-system/ui/web/text-field';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button } from '@repo/design-system/ui/web/button';
+import { card } from '@repo/design-system/ui/web/card';
+import { empty } from '@repo/design-system/ui/web/empty';
+import { list, listItem } from '@repo/design-system/ui/web/list';
+import { screen as uiScreen } from '@repo/design-system/ui/web/screen';
+import { sidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
+import { text } from '@repo/design-system/ui/web/text';
+import { textField } from '@repo/design-system/ui/web/text-field';
 
 import type { Content, ProposalH, Width } from '@/src/proposals/notes-list-parts';
 import {
@@ -31,14 +31,14 @@ function spacesPanel(h: ProposalH) {
       h.div
         .class('flex items-center justify-between gap-2 px-1')
         .children(
-          SidebarGroupLabel(h).children('Spaces'),
-          Button(h, { label: 'New space', variant: 'secondary', size: 'sm', onPress: press }),
+          sidebarGroupLabel(h).children('Spaces'),
+          button(h, { label: 'New space', variant: 'secondary', size: 'sm', onPress: press }),
         ),
-      List(h).children(
+      list(h).children(
         spaces.map((space) => {
           const here = space.id === current.id;
           // The current space's tint spans the row, past the item's side padding.
-          return ListItem(h)
+          return listItem(h)
             .key(space.id)
             .children(
               h.div
@@ -48,7 +48,7 @@ function spacesPanel(h: ProposalH) {
                     : 'flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 py-2',
                 )
                 .children(
-                  Text(h)
+                  text(h)
                     .class('min-w-0 grow basis-28')
                     .children(
                       h.span
@@ -58,21 +58,21 @@ function spacesPanel(h: ProposalH) {
                   h.div.class('flex gap-1').children(
                     space.member
                       ? [
-                          Button(h, {
+                          button(h, {
                             label: 'Open',
                             variant: 'ghost',
                             size: 'sm',
                             disabled: here,
                             onPress: press,
                           }),
-                          Button(h, {
+                          button(h, {
                             label: 'Leave',
                             variant: 'ghost',
                             size: 'sm',
                             onPress: press,
                           }),
                         ]
-                      : Button(h, {
+                      : button(h, {
                           label: 'Join',
                           variant: 'secondary',
                           size: 'sm',
@@ -87,16 +87,16 @@ function spacesPanel(h: ProposalH) {
 }
 
 function noteRows(h: ProposalH) {
-  return List(h)
+  return list(h)
     .attr('aria-label', 'Notes')
     .children(
       notes.map((note) =>
-        ListItem(h)
+        listItem(h)
           .key(note.id)
           .children(
             h.div.class('flex min-w-0 flex-1 items-center gap-2').children(
-              TextField(h, { label: 'Note title', value: note.title, onUpdate: typed }),
-              Button(h, {
+              textField(h, { label: 'Note title', value: note.title, onUpdate: typed }),
+              button(h, {
                 label: 'Delete',
                 variant: 'ghost',
                 size: 'sm',
@@ -126,7 +126,7 @@ function fallback(h: ProposalH) {
 
 function body(h: ProposalH, state: TodayState): Content {
   return state === 'empty'
-    ? Empty(h, {
+    ? empty(h, {
         title: 'Start writing',
         description: 'No notes yet. Type a title above, then press Add.',
       })
@@ -138,7 +138,7 @@ export function today(h: ProposalH, width: Width, state: TodayState = 'list') {
     return shell(h, width, 'Overview', fallback(h));
   }
   const count = state === 'list' ? notes.length : 0;
-  const screen = Screen(h)
+  const screen = uiScreen(h)
     .class('@container')
     .children(
       h.div.class('flex flex-col gap-6 @xl:flex-row-reverse @xl:items-start @xl:gap-8').children(
@@ -151,16 +151,16 @@ export function today(h: ProposalH, width: Width, state: TodayState = 'list') {
               .attr('aria-level', '1')
               .class('text-heading font-semibold tracking-heading text-fg')
               .children(current.name),
-            Badge(h, {
+            badge(h, {
               label: countLabel(count),
               variant: 'outline',
               size: 'sm',
               className: 'tabular-nums',
             }),
           ),
-          Card(h, { layout: 'row', size: 'sm' }).children(
-            TextField(h, { label: 'New note', value: '', onUpdate: typed }),
-            Button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: press }),
+          card(h, { layout: 'row', size: 'sm' }).children(
+            textField(h, { label: 'New note', value: '', onUpdate: typed }),
+            button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: press }),
           ),
           body(h, state),
         ),

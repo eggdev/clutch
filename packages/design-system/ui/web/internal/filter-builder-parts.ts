@@ -5,7 +5,7 @@ import type {
 } from '@repo/design-system/ui/filter-builder-options';
 import type { FilterPicker, FilterPickItem } from '@repo/design-system/ui/filter-builder-state';
 import { workspaceViews as styles } from '@repo/design-system/ui/styles/workspace-views';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { workspaceViewsWeb as web } from '@repo/design-system/ui/web/internal/workspace-views.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -50,9 +50,9 @@ const row = (h: Html.H<FilterBuilderMessage>, item: FilterPickItem) =>
     .on('click', item.message)
     .children(
       item.tone !== undefined && toneDot(h, item.tone),
-      item.icon !== undefined && Icon(h, { icon: filterIcon(item.icon), size: 16 }),
+      item.icon !== undefined && icon(h, { icon: filterIcon(item.icon), size: 16 }),
       h.span.class(css(styles.rowLabel)).children(item.label),
-      item.checked && Icon(h, { icon: Check, size: 16 }),
+      item.checked && icon(h, { icon: Check, size: 16 }),
     );
 
 /**
@@ -87,7 +87,7 @@ export function renderPicker(h: Html.H<FilterBuilderMessage>, picker: FilterPick
   return panel.children(
     search !== undefined &&
       h.label.class(css(styles.panelSearch)).children(
-        Icon(h, { icon: Search, size: 16 }),
+        icon(h, { icon: Search, size: 16 }),
         h.span.class(css(a11y.hidden)).children(picker.label),
         h.input
           .value(query)

@@ -145,7 +145,7 @@ function step(at: number, action: string, count: number) {
  * A mini chart: its SVG, one touch area per row and, when it can inspect rows, a screen reader that
  * steps through the rows with swipes. A touch shows a row, and a second touch clears it.
  */
-export function MiniChart<M>(h: ThemedH<M>, options: MiniChartOptions<M>) {
+export function miniChart<M>(h: ThemedH<M>, options: MiniChartOptions<M>) {
   const { scene, inspect, clear } = options;
   const at = options.hovered ?? -1;
   const count = scene.columns.length;
@@ -187,7 +187,7 @@ export function MiniChart<M>(h: ThemedH<M>, options: MiniChartOptions<M>) {
 }
 
 /** A legend icon: its outline on a 32 point square, in the color of its series. */
-export function LegendGlyph<M>(h: ThemedH<M>, icon: LegendIcon, color: string) {
+export function legendGlyph<M>(h: ThemedH<M>, icon: LegendIcon, color: string) {
   const s = chartsChrome(h.reads.theme);
   return chartSurface
     .style(s.legendIcon.view)

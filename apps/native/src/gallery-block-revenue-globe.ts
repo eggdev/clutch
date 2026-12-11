@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { globeOptions } from '@repo/application/ui/gallery-revenue-globe';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRevenueGlobe } from '@repo/design-system/ui/native/block-revenue-globe';
+import { blockRevenueGlobe } from '@repo/design-system/ui/native/block-revenue-globe';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const day = loadSimulator('NativeGalleryBlockRevenueGlobe');
 const Failing = Native.component({ ...day.spec, reads: nativeThemeReads }).make({
   ...day.state,
   view: (h, model) =>
-    BlockRevenueGlobe(h, {
+    blockRevenueGlobe(h, {
       key: 'revenue-globe',
       ...globeOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockRevenueGlobe<M>(h: ThemedH<M>) {
   return {
     'block-revenue-globe': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
-        BlockRevenueGlobe(h, { key: 'revenue-globe', ...globeOptions() }),
-        BlockRevenueGlobe(h, {
+        blockRevenueGlobe(h, { key: 'revenue-globe', ...globeOptions() }),
+        blockRevenueGlobe(h, {
           key: 'loading',
           ...globeOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('payments', 'error') }),
-        BlockRevenueGlobe(h, { key: 'empty', ...globeOptions(false) }),
+        blockRevenueGlobe(h, { key: 'empty', ...globeOptions(false) }),
       ),
   };
 }

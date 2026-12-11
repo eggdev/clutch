@@ -15,8 +15,8 @@ import {
   filterTableEmptyText,
 } from '@repo/design-system/ui/filter-table-state';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { SearchInput } from '@repo/design-system/ui/native/search-input';
-import { filterTable } from '@repo/design-system/ui/native/styles/filter-table';
+import { searchInput } from '@repo/design-system/ui/native/search-input';
+import { filterTable as filterTableStyles } from '@repo/design-system/ui/native/styles/filter-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
@@ -32,7 +32,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
   view: (h, model) => {
     const { theme } = h.reads;
     const { label, columns, labels, status } = h.props;
-    const s = filterTable(theme);
+    const s = filterTableStyles(theme);
     const dot = (tone: FilterTableTone) => s[`dot${toneKey[tone]}`];
     const pill = (tone: FilterTableTone) => s[`pill${toneKey[tone]}`];
     if (status === 'error') {
@@ -49,7 +49,7 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
     const query = model.query.trim();
     return h.view.style(s.root.view).children(
       h.view.style(s.toolbar.view).children(
-        SearchInput(h, {
+        searchInput(h, {
           value: model.query,
           attrs: { 'aria-label': labels.search, placeholder: labels.searchPlaceholder },
           onInput: (value) => FilterTableMessage.Searched({ query: value }),
@@ -166,6 +166,6 @@ const Control = Native.component({ ...filterTableSpec, reads: nativeThemeReads }
  * count, and the rows that pass both. The caller owns the rows and hears the
  * filter and the search.
  */
-export function FilterTable<M>(h: ThemedH<M>, options: FilterTableOptions<M>) {
+export function filterTable<M>(h: ThemedH<M>, options: FilterTableOptions<M>) {
   return Control(h, filterTableBindings(options));
 }

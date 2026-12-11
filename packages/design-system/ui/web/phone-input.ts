@@ -6,8 +6,8 @@ import {
   phoneInputSpec,
   phoneInputState,
 } from '@repo/design-system/ui/phone-input-state';
-import { phoneInput } from '@repo/design-system/ui/styles/phone-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { phoneInput as phoneInputStyles } from '@repo/design-system/ui/styles/phone-input';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { OutsidePress } from '@repo/design-system/ui/web/internal/phone-input-outside';
 import { phoneInputWeb } from '@repo/design-system/ui/web/internal/phone-input.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -21,7 +21,7 @@ const Control = Html.component(phoneInputSpec).make({
     const country = countryOf(model.country);
     const listId = h.id('countries');
     return h.div
-      .class(stylex.props(phoneInput.root).className, className)
+      .class(stylex.props(phoneInputStyles.root).className, className)
       .onMount(OutsidePress({}))
       .children(
         h.button
@@ -32,13 +32,16 @@ const Control = Html.component(phoneInputSpec).make({
             'aria-controls': model.open ? listId : undefined,
           })
           .disabled(disabled)
-          .class(stylex.props(phoneInput.selector, disabled && phoneInput.disabled).className)
+          .class(
+            stylex.props(phoneInputStyles.selector, disabled && phoneInputStyles.disabled)
+              .className,
+          )
           .on('click', PhoneMessage.Toggled())
           .children(
             h.span.children(country.dial),
             h.span
-              .class(stylex.props(phoneInput.chevron).className)
-              .children(Icon(h, { icon: ChevronDown, size: 14 })),
+              .class(stylex.props(phoneInputStyles.chevron).className)
+              .children(icon(h, { icon: ChevronDown, size: 14 })),
           ),
         h.input
           .attrs({
@@ -49,26 +52,30 @@ const Control = Html.component(phoneInputSpec).make({
           })
           .value(value)
           .disabled(disabled)
-          .class(stylex.props(phoneInput.field, disabled && phoneInput.disabled).className)
+          .class(
+            stylex.props(phoneInputStyles.field, disabled && phoneInputStyles.disabled).className,
+          )
           .on('input', ({ value: next }) => PhoneMessage.Typed({ value: next })),
         model.open &&
           h.div
             .attr('id', listId)
-            .class(stylex.props(phoneInput.list, phoneInputWeb.list).className)
+            .class(stylex.props(phoneInputStyles.list, phoneInputWeb.list).className)
             .children(
               countries.map((c) =>
                 h.button
                   .key(c.code)
                   .attr('type', 'button')
                   .class(
-                    stylex.props(phoneInput.item, country.code === c.code && phoneInput.selected)
-                      .className,
+                    stylex.props(
+                      phoneInputStyles.item,
+                      country.code === c.code && phoneInputStyles.selected,
+                    ).className,
                   )
                   .on('click', PhoneMessage.Selected({ code: c.code }))
                   .children(
-                    h.span.class(stylex.props(phoneInput.dial).className).children(c.dial),
+                    h.span.class(stylex.props(phoneInputStyles.dial).className).children(c.dial),
                     h.span
-                      .class(stylex.props(phoneInput.name, phoneInputWeb.name).className)
+                      .class(stylex.props(phoneInputStyles.name, phoneInputWeb.name).className)
                       .children(c.name),
                   ),
               ),
@@ -85,7 +92,7 @@ const Control = Html.component(phoneInputSpec).make({
  * PhoneInput(h, { value: model.phone, onChange: (value) => Message.ChangedPhone({ value }) })
  * ```
  */
-export function PhoneInput<M>(h: Html.H<M>, options: PhoneInputOptions<M> = {}) {
+export function phoneInput<M>(h: Html.H<M>, options: PhoneInputOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

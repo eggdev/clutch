@@ -17,10 +17,10 @@ import {
 } from '@repo/design-system/ui/block-ai-feature-launch-state';
 import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
 import { blockAiFeatureLaunch as styles } from '@repo/design-system/ui/styles/block-ai-feature-launch';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiFeatureLaunchWeb as web } from '@repo/design-system/ui/web/internal/block-ai-feature-launch.stylex';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import { Html } from 'effect/ui/html';
 import { Check, Sparkles } from 'lucide';
 
@@ -44,7 +44,7 @@ const cell = (h: H, kind: string, r: number, c: number, v: View) => {
         ? { backgroundColor: CELL.filled, color: CELL.filledInk }
         : { backgroundColor: CELL.free, color: CELL.freeInk, borderColor: CELL.freeLine },
     )
-    .children(v.filled ? Icon(h, { icon: Check, size: 14 }) : 'Free');
+    .children(v.filled ? icon(h, { icon: Check, size: 14 }) : 'Free');
 };
 
 const schedule = (h: H, v: View) =>
@@ -151,7 +151,7 @@ const Control = Html.component(launchSpec).make({
             h.p
               .class(css(styles.stepTitle))
               .children(
-                Icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)' }),
+                icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)' }),
                 STAGES[v.stage]?.title ?? '',
               ),
             h.p.class(css(styles.stepText)).children(STAGES[v.stage]?.text ?? ''),
@@ -172,7 +172,7 @@ const Control = Html.component(launchSpec).make({
                   .attr('aria-hidden', 'true')
                   .class(css(styles.benefitTile))
                   .style({ backgroundColor: b.wash, color: b.ink })
-                  .children(Icon(h, { icon: b.icon, size: 14 })),
+                  .children(icon(h, { icon: b.icon, size: 14 })),
                 b.text,
               ),
           ),
@@ -190,7 +190,7 @@ const Control = Html.component(launchSpec).make({
                 .class(css(styles.switchHint))
                 .children('Only admins see this switch'),
             ),
-          Switch(h, {
+          switchControl(h, {
             key: 'launch',
             id: 'launch-switch',
             checked: model.enabled,
@@ -225,7 +225,7 @@ const Control = Html.component(launchSpec).make({
  * Nothing is sent anywhere: "Try it now" and "Learn more" only say what they
  * would do.
  */
-export function BlockAiFeatureLaunch<M>(h: Html.H<M>, options: BlockAiFeatureLaunchOptions = {}) {
+export function blockAiFeatureLaunch<M>(h: Html.H<M>, options: BlockAiFeatureLaunchOptions = {}) {
   const reducedMotion =
     options.reducedMotion ??
     (typeof window !== 'undefined' &&

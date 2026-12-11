@@ -74,7 +74,7 @@ const BarControl = Html.component(cartesianSpec).make({
  * or along the categories. The caller owns the data, the hover and the
  * chosen series; the chart draws its loading, error and empty states.
  */
-export function BarChart<M>(h: Html.H<M>, options: BarChartOptions<M>) {
+export function barChart<M>(h: Html.H<M>, options: BarChartOptions<M>) {
   const frame = chartFrame(options);
   const props = barChartProps(options, prefersReducedMotion());
   return chartCard(h, options, frame, () =>

@@ -1,4 +1,4 @@
-import { NativeSelect } from '@repo/design-system/ui/web/native-select';
+import { nativeSelect } from '@repo/design-system/ui/web/native-select';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -16,7 +16,7 @@ const Demo = Html.component({
   update: { Picked: ($, { fruit }) => $.evolve({ fruit }) },
   view: (h, model) =>
     h.div.class(stylex.props(layout.compact).className).children(
-      NativeSelect(h, {
+      nativeSelect(h, {
         key: 'fruit',
         attrs: { 'aria-label': 'Fruit' },
         value: model.fruit,
@@ -28,7 +28,7 @@ const Demo = Html.component({
         ],
       }),
       h.p.class(stylex.props(layout.caption).className).children(`Selected: ${model.fruit}`),
-      NativeSelect(h, {
+      nativeSelect(h, {
         key: 'error',
         attrs: { 'aria-label': 'Error' },
         error: true,
@@ -37,7 +37,7 @@ const Demo = Html.component({
           { value: 'b', label: 'Other' },
         ],
       }),
-      NativeSelect(h, {
+      nativeSelect(h, {
         key: 'disabled',
         attrs: { 'aria-label': 'Disabled' },
         disabled: true,

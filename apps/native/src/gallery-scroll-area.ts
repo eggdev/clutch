@@ -1,6 +1,6 @@
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { ScrollArea } from '@repo/design-system/ui/native/scroll-area';
-import { Separator } from '@repo/design-system/ui/native/separator';
+import { scrollArea } from '@repo/design-system/ui/native/scroll-area';
+import { separator } from '@repo/design-system/ui/native/separator';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const tags = globalThis.Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`);
@@ -26,7 +26,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
         borderRadius: rounded,
       };
       return h.view.style({ gap: 48, alignItems: 'flex-start' }).children(
-        ScrollArea(h, { style: { ...frame, height: 288, width: 192 } }).children(
+        scrollArea(h, { style: { ...frame, height: 288, width: 192 } }).children(
           h.view.style({ padding: 16 }).children(
             h.text
               .style({
@@ -48,12 +48,12 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
                     color: fg,
                   })
                   .children(tag),
-                Separator(h).style({ marginVertical: 8 }),
+                separator(h).style({ marginVertical: 8 }),
               ),
             ),
           ),
         ),
-        ScrollArea(h, {
+        scrollArea(h, {
           orientation: 'horizontal',
           style: { ...frame, width: '100%', maxWidth: 384 },
         }).children(
@@ -82,7 +82,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
             ),
           ),
         ),
-        ScrollArea(h, {
+        scrollArea(h, {
           orientation: 'both',
           style: { ...frame, height: 192, width: 288, maxWidth: '100%' },
         }).children(

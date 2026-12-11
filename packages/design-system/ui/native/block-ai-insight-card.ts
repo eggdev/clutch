@@ -20,12 +20,12 @@ import {
   insightView,
 } from '@repo/design-system/ui/block-ai-insight-card-state';
 import type { InsightModel } from '@repo/design-system/ui/block-ai-insight-card-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Caret, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { caret, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { chart } from '@repo/design-system/ui/native/internal/block-ai-insight-card-chart';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiInsightCard } from '@repo/design-system/ui/native/styles/block-ai-insight-card';
+import { blockAiInsightCard as blockAiInsightCardStyles } from '@repo/design-system/ui/native/styles/block-ai-insight-card';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, RotateCcw, Sparkles, Square } from 'lucide';
@@ -36,7 +36,7 @@ type View = ReturnType<typeof insightView>;
 const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.view, ...s.text });
 
 const legend = (h: H) => {
-  const s = blockAiInsightCard(h.reads.theme);
+  const s = blockAiInsightCardStyles(h.reads.theme);
   const past = nativeColor(`${h.reads.theme.fgMuted}d9`);
   return h.view
     .prop('accessibilityElementsHidden', true)
@@ -59,7 +59,7 @@ const legend = (h: H) => {
 
 const action = (h: H, v: View) => {
   if (v.streaming) {
-    return TextButton(h, {
+    return textButton(h, {
       label: 'Stop explaining',
       text: 'Stop',
       variant: 'primary',
@@ -69,14 +69,14 @@ const action = (h: H, v: View) => {
     }).key('act');
   }
   return v.open
-    ? TextButton(h, {
+    ? textButton(h, {
         label: 'Hide the explanation',
         text: 'Hide',
         variant: 'outline',
         icon: Sparkles,
         onPress: Message.Hidden(),
       }).key('act')
-    : TextButton(h, {
+    : textButton(h, {
         label: 'Explain why booked visits moved',
         text: 'Explain',
         variant: 'primary',
@@ -87,7 +87,7 @@ const action = (h: H, v: View) => {
 };
 
 const driver = (h: H, i: number, tick: number, v: View) => {
-  const s = blockAiInsightCard(h.reads.theme);
+  const s = blockAiInsightCardStyles(h.reads.theme);
   const d = DRIVERS[i];
   if (d === undefined) {
     return null;
@@ -142,7 +142,7 @@ const driver = (h: H, i: number, tick: number, v: View) => {
 };
 
 const explanation = (h: H, v: View, model: InsightModel) => {
-  const s = blockAiInsightCard(h.reads.theme);
+  const s = blockAiInsightCardStyles(h.reads.theme);
   return h.view
     .key('explanation')
     .style(s.explanation.view)
@@ -150,12 +150,12 @@ const explanation = (h: H, v: View, model: InsightModel) => {
       h.view
         .style(s.lead.view)
         .children(
-          Icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
+          icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
           h.text
             .style(textOf(s.summary))
             .children(
               shown(model.tick, 0),
-              v.streaming && wordsOf(model.tick, 0) < (SEGMENTS[0]?.length ?? 0) ? Caret(h) : '',
+              v.streaming && wordsOf(model.tick, 0) < (SEGMENTS[0]?.length ?? 0) ? caret(h) : '',
             ),
         ),
       h.view
@@ -166,14 +166,14 @@ const explanation = (h: H, v: View, model: InsightModel) => {
         ),
       h.view.style(s.asks.view).children(
         FOLLOW_UPS.map((f, i) =>
-          TextButton(h, {
+          textButton(h, {
             label: f.q,
             variant: 'outline',
             disabled: !v.askable,
             onPress: Message.Asked({ index: i }),
           }).key(`follow-${i}`),
         ),
-        TextButton(h, {
+        textButton(h, {
           label: 'Retry the explanation',
           text: 'Retry',
           variant: 'ghost',
@@ -188,14 +188,14 @@ const explanation = (h: H, v: View, model: InsightModel) => {
           .key(`answer-${model.follow}`)
           .prop('accessibilityLiveRegion', 'polite')
           .style(textOf(s.answer))
-          .children(v.followText, model.followOn ? Caret(h) : ''),
+          .children(v.followText, model.followOn ? caret(h) : ''),
     );
 };
 
 const Control = Native.component({ ...insightSpec, reads: nativeThemeReads }).make({
   ...insightState,
   view: (h, model) => {
-    const s = blockAiInsightCard(h.reads.theme);
+    const s = blockAiInsightCardStyles(h.reads.theme);
     const kit = agentKit(h.reads.theme);
     const v = insightView(model);
     return h.view
@@ -214,7 +214,7 @@ const Control = Native.component({ ...insightSpec, reads: nativeThemeReads }).ma
                   .prop('accessibilityLabel', `Up ${CHANGE.toFixed(1)}%`)
                   .style(s.change.view)
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: ArrowUp,
                       size: 14,
                       color: nativeColor(toneColors.green.solid),
@@ -249,7 +249,7 @@ const Control = Native.component({ ...insightSpec, reads: nativeThemeReads }).ma
  * A finger on the chart reads a day, and the chart answers the screen reader's
  * increment and decrement.
  */
-export function BlockAiInsightCard<M>(h: ThemedH<M>, options: BlockAiInsightCardOptions = {}) {
+export function blockAiInsightCard<M>(h: ThemedH<M>, options: BlockAiInsightCardOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

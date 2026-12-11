@@ -15,7 +15,7 @@ export type Parts<M> = HoverCardParts<Div<M>, Link<M>>;
  * or focus on it, opens the card after `openDelay`; leaving the link and the
  * card, or Escape, closes it after `closeDelay`.
  */
-export function HoverCard<M, R = never>(
+export function hoverCard<M, R = never>(
   h: Html.H<M>,
   options: HoverCardOptions<M, Parts<M>, View.Content<M, R>>,
 ) {

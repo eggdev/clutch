@@ -1,4 +1,4 @@
-import { table } from '@repo/design-system/ui/native/styles/table';
+import { table as tableStyles } from '@repo/design-system/ui/native/styles/table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   SurfacePartOptions,
@@ -8,7 +8,7 @@ import type {
 import { View } from 'effect/ui';
 
 /** A table: give it `label` as its accessible name, or a caption row. */
-export function Table<M>(h: ThemedH<M>, options: SurfacePartOptions = {}) {
+export function table<M>(h: ThemedH<M>, options: SurfacePartOptions = {}) {
   return h.view
     .prop('role', 'table')
     .prop('accessibilityLabel', options.label)
@@ -25,10 +25,10 @@ export function Table<M>(h: ThemedH<M>, options: SurfacePartOptions = {}) {
         .children({ ...node, children: [...rows, ...caption] });
     });
 }
-export function TableHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function tableHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return h.view.prop('role', 'rowgroup');
 }
-export function TableBody<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function tableBody<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return h.view.prop('role', 'rowgroup').forward((body) => {
     const node = View.build(body, []);
     return {
@@ -51,8 +51,8 @@ function footerText<M, R>(node: View.Node<M, R>, color: string): View.Node<M, R>
     children: node.children.map((child) => footerText(child, color)),
   };
 }
-export function TableFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  const styles = table(h.reads.theme);
+export function tableFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+  const styles = tableStyles(h.reads.theme);
   return h.view
     .prop('role', 'rowgroup')
     .style(styles.footer.view)
@@ -64,8 +64,8 @@ export function TableFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {})
       };
     });
 }
-export function TableRow<M>(h: ThemedH<M>, options: TableRowOptions = {}) {
-  const styles = table(h.reads.theme);
+export function tableRow<M>(h: ThemedH<M>, options: TableRowOptions = {}) {
+  const styles = tableStyles(h.reads.theme);
   return h.view
     .prop('role', 'row')
     .prop('accessibilityState', { selected: options.selected ?? false })
@@ -76,7 +76,7 @@ export function TableRow<M>(h: ThemedH<M>, options: TableRowOptions = {}) {
     });
 }
 function cell<M>(h: ThemedH<M>, options: TableCellOptions, head: boolean) {
-  const styles = table(h.reads.theme);
+  const styles = tableStyles(h.reads.theme);
   const style = head ? styles.head : styles.cell;
   return h.text
     .style({ color: h.reads.theme.fg, ...styles.root.text, ...style.text })
@@ -94,13 +94,13 @@ function cell<M>(h: ThemedH<M>, options: TableCellOptions, head: boolean) {
         .children(text),
     );
 }
-export function TableHead<M>(h: ThemedH<M>, options: TableCellOptions = {}) {
+export function tableHead<M>(h: ThemedH<M>, options: TableCellOptions = {}) {
   return cell(h, options, true);
 }
-export function TableCell<M>(h: ThemedH<M>, options: TableCellOptions = {}) {
+export function tableCell<M>(h: ThemedH<M>, options: TableCellOptions = {}) {
   return cell(h, options, false);
 }
-export function TableCaption<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  const styles = table(h.reads.theme).caption;
+export function tableCaption<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+  const styles = tableStyles(h.reads.theme).caption;
   return h.text.prop('role', 'note').style({ ...styles.view, ...styles.text });
 }

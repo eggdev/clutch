@@ -8,8 +8,8 @@ import {
   ixSnapCarouselSpec,
   resolveIxSnapRelease,
 } from '@repo/design-system/ui/ix-snap-carousel-state';
-import { ixSnapCarousel } from '@repo/design-system/ui/styles/ix-snap-carousel';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixSnapCarousel as ixSnapCarouselStyles } from '@repo/design-system/ui/styles/ix-snap-carousel';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixCardsWeb } from '@repo/design-system/ui/web/internal/ix-cards.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -220,7 +220,7 @@ const IxSnapCarouselControl = Html.component(ixSnapCarouselSpec).make({
 });
 
 /** `<IxSnapCarousel>`: a snap-aligned slide track with prev/next buttons, indicator dots, drag and keyboard navigation. */
-export function IxSnapCarousel<M, R = never>(
+export function ixSnapCarousel<M, R = never>(
   h: Html.H<M>,
   options: IxSnapCarouselOptions<M, View.Content<M, R>>,
 ) {
@@ -243,7 +243,7 @@ export function IxSnapCarousel<M, R = never>(
       IndexChanged: ({ index }) => options.onIndexChange?.(index),
     },
     view: ({ scene, hintId, viewport, dot, prev, next }) =>
-      h.div.class(stylex.props(ixSnapCarousel.root).className, options.className).children(
+      h.div.class(stylex.props(ixSnapCarouselStyles.root).className, options.className).children(
         viewport(
           h.div
             .attrs({
@@ -255,7 +255,7 @@ export function IxSnapCarousel<M, R = never>(
             })
             .class(
               stylex.props(
-                ixSnapCarousel.viewport,
+                ixSnapCarouselStyles.viewport,
                 ixCardsWeb.carouselViewport,
                 ixCardsWeb.focusRing,
               ).className,
@@ -266,7 +266,7 @@ export function IxSnapCarousel<M, R = never>(
             .attr('draggable', 'false')
             .class(
               stylex.props(
-                ixSnapCarousel.track,
+                ixSnapCarouselStyles.track,
                 ixCardsWeb.carouselTrack,
                 scene.dragging && ixCardsWeb.carouselTrackDragging,
               ).className,
@@ -287,7 +287,7 @@ export function IxSnapCarousel<M, R = never>(
                   })
                   .class(
                     stylex.props(
-                      ixSnapCarousel.slide,
+                      ixSnapCarouselStyles.slide,
                       ixCardsWeb.carouselSlide,
                       index !== scene.shown && ixCardsWeb.carouselSlideInactive,
                     ).className,
@@ -296,8 +296,8 @@ export function IxSnapCarousel<M, R = never>(
               ),
             ),
         ),
-        h.div.class(stylex.props(ixSnapCarousel.footer).className).children(
-          h.span.class(stylex.props(ixSnapCarousel.dots).className).children(
+        h.div.class(stylex.props(ixSnapCarouselStyles.footer).className).children(
+          h.span.class(stylex.props(ixSnapCarouselStyles.dots).className).children(
             slides.map((_, index) =>
               dot(
                 h.button
@@ -309,7 +309,7 @@ export function IxSnapCarousel<M, R = never>(
                   })
                   .class(
                     stylex.props(
-                      ixSnapCarousel.dotButton,
+                      ixSnapCarouselStyles.dotButton,
                       ixCardsWeb.carouselDotButton,
                       ixCardsWeb.focusRing,
                     ).className,
@@ -318,16 +318,16 @@ export function IxSnapCarousel<M, R = never>(
               ).children(
                 h.span.class(
                   stylex.props(
-                    ixSnapCarousel.dotBar,
+                    ixSnapCarouselStyles.dotBar,
                     ixCardsWeb.carouselDotBar,
-                    index === scene.shown && ixSnapCarousel.dotBarActive,
+                    index === scene.shown && ixSnapCarouselStyles.dotBarActive,
                     index === scene.shown && ixCardsWeb.carouselDotBarActive,
                   ).className,
                 ),
               ),
             ),
           ),
-          h.span.class(stylex.props(ixSnapCarousel.controls).className).children(
+          h.span.class(stylex.props(ixSnapCarouselStyles.controls).className).children(
             prev(
               h.button
                 .key('prev')
@@ -338,13 +338,13 @@ export function IxSnapCarousel<M, R = never>(
                 })
                 .class(
                   stylex.props(
-                    ixSnapCarousel.navButton,
+                    ixSnapCarouselStyles.navButton,
                     ixCardsWeb.surfaceButton,
-                    !scene.canPrev && ixSnapCarousel.navButtonDisabled,
+                    !scene.canPrev && ixSnapCarouselStyles.navButtonDisabled,
                     !scene.canPrev && ixCardsWeb.surfaceButtonDisabled,
                   ).className,
                 ),
-            ).children(Icon(h, { icon: ChevronLeft, size: 14 })),
+            ).children(icon(h, { icon: ChevronLeft, size: 14 })),
             next(
               h.button
                 .key('next')
@@ -355,13 +355,13 @@ export function IxSnapCarousel<M, R = never>(
                 })
                 .class(
                   stylex.props(
-                    ixSnapCarousel.navButton,
+                    ixSnapCarouselStyles.navButton,
                     ixCardsWeb.surfaceButton,
-                    !scene.canNext && ixSnapCarousel.navButtonDisabled,
+                    !scene.canNext && ixSnapCarouselStyles.navButtonDisabled,
                     !scene.canNext && ixCardsWeb.surfaceButtonDisabled,
                   ).className,
                 ),
-            ).children(Icon(h, { icon: ChevronRight, size: 14 })),
+            ).children(icon(h, { icon: ChevronRight, size: 14 })),
           ),
         ),
         h.span

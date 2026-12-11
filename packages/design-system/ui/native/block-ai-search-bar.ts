@@ -16,12 +16,12 @@ import {
   searchState,
   searchView,
 } from '@repo/design-system/ui/block-ai-search-bar-state';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Caret, IconButton, StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { caret, iconButton, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiSearchBar } from '@repo/design-system/ui/native/styles/block-ai-search-bar';
+import { blockAiSearchBar as blockAiSearchBarStyles } from '@repo/design-system/ui/native/styles/block-ai-search-bar';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -37,7 +37,7 @@ const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.
 
 /** A row that is a press target with its own spoken label. */
 const pressRow = (h: H, i: number, e: Entry, label: string, active: boolean) => {
-  const s = blockAiSearchBar(h.reads.theme);
+  const s = blockAiSearchBarStyles(h.reads.theme);
   return Pressable(h, { onPress: Message.Chose({ index: i }) })
     .key(`row-${i}-${e.type}-${entryText(e)}`)
     .prop('accessible', true)
@@ -69,7 +69,7 @@ const title = (h: H, text: string, query: string) => {
 };
 
 const rowFor = (h: H, e: Entry, i: number, active: boolean, query: string) => {
-  const s = blockAiSearchBar(h.reads.theme);
+  const s = blockAiSearchBarStyles(h.reads.theme);
   const { theme } = h.reads;
   return Match.value(e).pipe(
     Match.discriminator('type')('record', (entry) => {
@@ -97,7 +97,7 @@ const rowFor = (h: H, e: Entry, i: number, active: boolean, query: string) => {
     }),
     Match.discriminator('type')('ask', (entry) =>
       pressRow(h, i, entry, `Ask Fernhill about ${query.trim()}`, active).children(
-        Icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
+        icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
         h.text
           .prop('numberOfLines', 1)
           .style({ ...s.rowText.view, ...s.rowTitle.text })
@@ -112,7 +112,7 @@ const rowFor = (h: H, e: Entry, i: number, active: boolean, query: string) => {
         `${entry.type === 'recent' ? 'Recent search' : 'Try'}: ${entry.query}`,
         active,
       ).children(
-        Icon(h, { icon: entry.type === 'recent' ? Clock : Search, size: 16, color: theme.fgMuted }),
+        icon(h, { icon: entry.type === 'recent' ? Clock : Search, size: 16, color: theme.fgMuted }),
         h.text
           .prop('numberOfLines', 1)
           .style({ ...s.rowText.view, ...s.rowTitle.text })
@@ -123,7 +123,7 @@ const rowFor = (h: H, e: Entry, i: number, active: boolean, query: string) => {
 };
 
 const label = (h: H, text: string) => {
-  const s = blockAiSearchBar(h.reads.theme);
+  const s = blockAiSearchBarStyles(h.reads.theme);
   return h.text
     .key(`label-${text}`)
     .prop('accessibilityRole', 'header')
@@ -132,7 +132,7 @@ const label = (h: H, text: string) => {
 };
 
 const list = (h: H, v: View, active: number) => {
-  const s = blockAiSearchBar(h.reads.theme);
+  const s = blockAiSearchBarStyles(h.reads.theme);
   const out = [];
   const at = (e: Entry, i: number) => rowFor(h, e, i, active === i, v.query);
   if (!v.searching) {
@@ -174,7 +174,7 @@ const list = (h: H, v: View, active: number) => {
 };
 
 const answerText = (h: H, v: View) => {
-  const s = blockAiSearchBar(h.reads.theme);
+  const s = blockAiSearchBarStyles(h.reads.theme);
   const body: Body = [];
   for (const [i, p] of v.shown.entries()) {
     if ('t' in p) {
@@ -192,7 +192,7 @@ const answerText = (h: H, v: View) => {
     }
   }
   if (v.running && v.shown.length > 0) {
-    body.push(Caret(h));
+    body.push(caret(h));
   }
   return h.text
     .prop('accessibilityLiveRegion', 'polite')
@@ -205,7 +205,7 @@ const answerText = (h: H, v: View) => {
 };
 
 const answerCard = (h: H, v: View, answer: string) => {
-  const s = blockAiSearchBar(h.reads.theme);
+  const s = blockAiSearchBarStyles(h.reads.theme);
   const { theme } = h.reads;
   return answer === 'none'
     ? null
@@ -213,32 +213,32 @@ const answerCard = (h: H, v: View, answer: string) => {
         .key('answer')
         .style({ ...s.answer.view, backgroundColor: `${theme.bg}99` })
         .children(
-          Icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
+          icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
           answerText(h, v),
           h.view.style(s.answerActions.view).children(
             v.running
-              ? IconButton(h, {
+              ? iconButton(h, {
                   variant: 'ghost',
                   px: 8,
                   label: 'Stop the answer',
                   onPress: Message.Stopped(),
                 })
                   .key('stop')
-                  .children(StopGlyph(h, theme.fg))
-              : CopyButton(h, {
+                  .children(stopGlyph(h, theme.fg))
+              : copyButton(h, {
                   key: 'copy-answer',
                   value: plainAnswer(v.pieces),
                   label: 'Copy the answer',
                   variant: 'plain',
                 }),
-            IconButton(h, {
+            iconButton(h, {
               variant: 'ghost',
               px: 8,
               label: 'Dismiss the answer',
               onPress: Message.Dismissed(),
             })
               .key('dismiss')
-              .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
+              .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),
           ),
         );
 };
@@ -246,7 +246,7 @@ const answerCard = (h: H, v: View, answer: string) => {
 const Control = Native.component({ ...searchSpec, reads: nativeThemeReads }).make({
   ...searchState,
   view: (h, model) => {
-    const s = blockAiSearchBar(h.reads.theme);
+    const s = blockAiSearchBarStyles(h.reads.theme);
     const tf = textField(h.reads.theme);
     const kit = agentKit(h.reads.theme);
     const v = searchView(model, true);
@@ -256,7 +256,7 @@ const Control = Native.component({ ...searchSpec, reads: nativeThemeReads }).mak
       .style(kit.surface.view)
       .children(
         h.view.style(s.header.view).children(
-          Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+          icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
           h.input
             .prop('accessibilityLabel', 'Search Fernhill')
             .prop('placeholder', 'Search patients, bookings and guides')
@@ -269,14 +269,14 @@ const Control = Native.component({ ...searchSpec, reads: nativeThemeReads }).mak
             .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
             .on('submit', () => Message.Entered()),
           v.searching &&
-            IconButton(h, {
+            iconButton(h, {
               variant: 'ghost',
               px: 8,
               label: 'Clear the search',
               onPress: Message.Cleared(),
             })
               .key('clear')
-              .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
+              .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),
         ),
         h.scroll
           .prop('nestedScrollEnabled', true)
@@ -295,7 +295,7 @@ const Control = Native.component({ ...searchSpec, reads: nativeThemeReads }).mak
  * the model asks for only while it runs. A tap on a row runs it, the keyboard's
  * search key asks, and Stop ends the answer at once.
  */
-export function BlockAiSearchBar<M>(h: ThemedH<M>, options: BlockAiSearchBarOptions = {}) {
+export function blockAiSearchBar<M>(h: ThemedH<M>, options: BlockAiSearchBarOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

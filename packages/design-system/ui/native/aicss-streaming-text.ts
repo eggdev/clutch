@@ -43,7 +43,7 @@ const Control = Native.component({
 });
 
 /** Reveals a reply two characters at a time behind a caret. */
-export const AiCssStreamingText = <M>(h: ThemedH<M>, options: AiCssStreamingTextOptions) =>
+export const aiCssStreamingText = <M>(h: ThemedH<M>, options: AiCssStreamingTextOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

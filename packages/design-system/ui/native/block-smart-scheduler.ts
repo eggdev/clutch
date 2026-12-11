@@ -20,8 +20,8 @@ import {
   blockSmartSchedulerState,
 } from '@repo/design-system/ui/block-smart-scheduler-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   nativeInviteCard,
@@ -191,7 +191,7 @@ const Control = Native.component({ ...blockSmartSchedulerSpec, reads: nativeThem
                       .key(`hit-${c}`)
                       .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
                       .children(
-                        Icon(h, { icon: TriangleAlert, size: 14, color: theme.warningFg }),
+                        icon(h, { icon: TriangleAlert, size: 14, color: theme.warningFg }),
                         h.text
                           .style({
                             fontFamily: nativeMetrics.fontFamily,
@@ -261,7 +261,7 @@ const Control = Native.component({ ...blockSmartSchedulerSpec, reads: nativeThem
               .style(chrome.title.text)
               .children('Find a time'),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-              Input(h, {})
+              input(h, {})
                 .prop('accessibilityLabel', 'Describe the meeting')
                 .prop('placeholder', PLACEHOLDER)
                 .prop('value', model.text)
@@ -279,7 +279,7 @@ const Control = Native.component({ ...blockSmartSchedulerSpec, reads: nativeThem
                   ...(working && chrome.disabled.view),
                 })
                 .children(
-                  Icon(h, { icon: Sparkles, size: 16, color: theme.onAccent }),
+                  icon(h, { icon: Sparkles, size: 16, color: theme.onAccent }),
                   h.text.style(chrome.primary.text).children('Find times'),
                 ),
             ),
@@ -315,7 +315,7 @@ const Control = Native.component({ ...blockSmartSchedulerSpec, reads: nativeThem
                       paddingVertical: 2,
                     })
                     .children(
-                      c.icon && Icon(h, { icon: Sparkles, size: 12, color: theme.accentText }),
+                      c.icon && icon(h, { icon: Sparkles, size: 12, color: theme.accentText }),
                       h.text
                         .style({
                           fontFamily: nativeMetrics.fontFamily,
@@ -338,7 +338,7 @@ const Control = Native.component({ ...blockSmartSchedulerSpec, reads: nativeThem
  * Meeting finder: describe a meeting in one sentence, compare three ranked
  * times against everyone's calendar, and send the invite.
  */
-export function BlockSmartScheduler<M>(h: ThemedH<M>, options: BlockSmartSchedulerOptions = {}) {
+export function blockSmartScheduler<M>(h: ThemedH<M>, options: BlockSmartSchedulerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

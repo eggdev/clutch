@@ -7,7 +7,7 @@ import {
   resolveActiveCommandId,
 } from '@repo/design-system/ui/ix-command-palette-state';
 import { ixCommandPalette as styles } from '@repo/design-system/ui/styles/ix-command-palette';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixNavOverlaysWeb as web } from '@repo/design-system/ui/web/internal/ix-nav-overlays.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -162,7 +162,7 @@ const Control = Html.component(ixCommandPaletteSpec).make({
  * subsequence ranking, keyboard navigation (Arrow/Home/End/Enter/Escape), and
  * live result announcements.
  */
-export function IxCommandPalette<M>(h: Html.H<M>, options: IxCommandPaletteOptions<M>) {
+export function ixCommandPalette<M>(h: Html.H<M>, options: IxCommandPaletteOptions<M>) {
   const uid = h.id('ix-command-palette', options.key);
   const listId = `${uid}-list`;
   const overlaid = options.open !== undefined;
@@ -218,7 +218,7 @@ export function IxCommandPalette<M>(h: Html.H<M>, options: IxCommandPaletteOptio
             h.span
               .attr('aria-hidden', 'true')
               .class(stylex.props(styles.searchIcon).className)
-              .children(Icon(h, { icon: Search, size: 15 })),
+              .children(icon(h, { icon: Search, size: 15 })),
             parts.input(
               h.input
                 .attrs({

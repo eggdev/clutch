@@ -5,10 +5,10 @@ import {
   makeIxActivityLingerCommand,
 } from '@repo/design-system/ui/ix-live-activity-state';
 import { color, radius, shadow, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxLiveActivity } from '@repo/design-system/ui/web/ix-live-activity';
-import { IxNewItemsPill } from '@repo/design-system/ui/web/ix-new-items-pill';
-import { IxPresenceAvatars } from '@repo/design-system/ui/web/ix-presence-avatars';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixLiveActivity } from '@repo/design-system/ui/web/ix-live-activity';
+import { ixNewItemsPill } from '@repo/design-system/ui/web/ix-new-items-pill';
+import { ixPresenceAvatars } from '@repo/design-system/ui/web/ix-presence-avatars';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -129,31 +129,31 @@ const LiveActivityDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(layout.column).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Start',
           onPress: LiveActivityMessage.ClickedStart(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Progress',
           onPress: LiveActivityMessage.ClickedProgress(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Succeed',
           onPress: LiveActivityMessage.ClickedSucceed(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Fail',
           onPress: LiveActivityMessage.ClickedFail(),
         }),
       ),
-      IxLiveActivity(h, {
+      ixLiveActivity(h, {
         key: 'activity',
         activity: model.hook.activity,
         onDismiss: () => LiveActivityMessage.Dismissed(),
@@ -194,12 +194,12 @@ const NewItemsPillDemo = Html.component({
     );
     return h.div.class(stylex.props(layout.column).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Add item',
           onPress: NewItemsMessage.ClickedAddItem(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Flush',
@@ -222,7 +222,7 @@ const NewItemsPillDemo = Html.component({
                 ),
               ),
           ),
-        IxNewItemsPill(h, {
+        ixNewItemsPill(h, {
           key: 'feed-pill',
           count: model.pending,
           onFlush: (caught) => NewItemsMessage.Flushed({ caught }),
@@ -277,7 +277,7 @@ const PresenceAvatarsDemo = Html.component({
       .map((id) => everyone.find((person) => person.id === id))
       .filter((person): person is (typeof everyone)[number] => person !== undefined);
     return h.div.class(stylex.props(layout.column).className).children(
-      IxPresenceAvatars(h, {
+      ixPresenceAvatars(h, {
         key: 'here',
         people,
         max: 4,
@@ -286,13 +286,13 @@ const PresenceAvatarsDemo = Html.component({
           PresenceMessage.Picked({ names: hidden.map((person) => person.name).join(', ') }),
       }),
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Join',
           onPress: PresenceMessage.Joined(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Leave',

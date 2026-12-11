@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { sidebarNavIcons } from '@repo/design-system/ui/sidebar-nav-icons';
-import { SidebarNav } from '@repo/design-system/ui/web/sidebar-nav';
+import { sidebarNav } from '@repo/design-system/ui/web/sidebar-nav';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -62,7 +62,7 @@ const Links = Html.component({
   init: () => ({ active: 'home' }),
   update: { Went: ($, { key }) => $.evolve({ active: key }) },
   view: (h, model) =>
-    SidebarNav(h, {
+    sidebarNav(h, {
       workspace: { name: 'Creamery Ops' },
       active: model.active,
       onNavigate: (key) => ({ _tag: 'Went', key }) as const,

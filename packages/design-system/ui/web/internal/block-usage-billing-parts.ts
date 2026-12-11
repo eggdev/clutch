@@ -15,10 +15,10 @@ import {
 } from '@repo/design-system/ui/block-usage-billing-state';
 import type { BillingAlert } from '@repo/design-system/ui/block-usage-billing-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockUsageBillingWeb as web } from '@repo/design-system/ui/web/internal/block-usage-billing.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, Download, Plus, Trash2, TriangleAlert } from 'lucide';
@@ -58,7 +58,7 @@ export function renderBillingMeter(h: H, m: MeterItem) {
             h.span
               .class(css(web.warnBadge))
               .children(
-                Icon(h, { icon: TriangleAlert, size: 12 }),
+                icon(h, { icon: TriangleAlert, size: 12 }),
                 m.tone === 'over' ? 'Over the limit' : 'Near the limit',
               ),
           m.tone === 'over'
@@ -113,7 +113,7 @@ export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
                         ),
                       )
                       .on('click', Message.ToggledChannel({ id: alert.id, channel: c.id }))
-                      .children(Icon(h, { icon: c.icon, size: 14 }), c.label);
+                      .children(icon(h, { icon: c.icon, size: 14 }), c.label);
                   }),
                 ),
               h.span.class(css(web.spacer)),
@@ -129,7 +129,7 @@ export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
                   ),
                 )
                 .on('click', Message.RemovedAlert({ id: alert.id }))
-                .children(Icon(h, { icon: Trash2, size: 14 })),
+                .children(icon(h, { icon: Trash2, size: 14 })),
             ),
             h.p
               .class(css(web.alertCaption))
@@ -155,7 +155,7 @@ export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
         ),
       )
       .on('click', Message.AddedAlert())
-      .children(Icon(h, { icon: Plus, size: 14 }), 'Add an alert'),
+      .children(icon(h, { icon: Plus, size: 14 }), 'Add an alert'),
   );
 }
 
@@ -181,9 +181,9 @@ export function renderBillingInvoices(h: H, notice: string) {
                   h.span
                     .class(css(web.invoiceAmount))
                     .children(
-                      RollingNumber(h, { key: `invoice-${inv.date}`, text: fmtUsd0(inv.amount) }),
+                      rollingNumber(h, { key: `invoice-${inv.date}`, text: fmtUsd0(inv.amount) }),
                     ),
-                  h.span.class(css(web.paid)).children(Icon(h, { icon: Check, size: 12 }), 'Paid'),
+                  h.span.class(css(web.paid)).children(icon(h, { icon: Check, size: 12 }), 'Paid'),
                 ),
               h.button
                 .attrs({ type: 'button', 'aria-label': `Download invoice, ${inv.date}` })
@@ -197,7 +197,7 @@ export function renderBillingInvoices(h: H, notice: string) {
                   ),
                 )
                 .on('click', Message.Downloaded({ date: inv.date }))
-                .children(Icon(h, { icon: Download, size: 14 })),
+                .children(icon(h, { icon: Download, size: 14 })),
             ),
         ),
       ),

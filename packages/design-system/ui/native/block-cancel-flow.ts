@@ -3,7 +3,7 @@ import { reasonOf } from '@repo/design-system/ui/block-cancel-flow-data';
 import { defaultCancelHoldMs } from '@repo/design-system/ui/block-cancel-flow-options';
 import type { BlockCancelFlowOptions } from '@repo/design-system/ui/block-cancel-flow-options';
 import { cancelSpec, cancelState } from '@repo/design-system/ui/block-cancel-flow-state';
-import { Card } from '@repo/design-system/ui/native/card';
+import { card } from '@repo/design-system/ui/native/card';
 import {
   cancelStyles,
   confirmStep,
@@ -28,7 +28,7 @@ const Control = Native.component({ ...cancelSpec, reads: nativeThemeReads }).mak
     } else {
       step = confirmStep(h, model);
     }
-    return Card(h)
+    return card(h)
       .prop('accessibilityLabel', 'Cancel your plan')
       .children(
         h.view
@@ -59,7 +59,7 @@ const Control = Native.component({ ...cancelSpec, reads: nativeThemeReads }).mak
  * Back, and a closing state that can be undone. The hold is one Effect sleep
  * that ends when the touch does.
  */
-export function BlockCancelFlow<M>(h: ThemedH<M>, options: BlockCancelFlowOptions = {}) {
+export function blockCancelFlow<M>(h: ThemedH<M>, options: BlockCancelFlowOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

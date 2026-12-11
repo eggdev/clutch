@@ -21,7 +21,7 @@ import {
   orbLabel,
   ringDots,
 } from '@repo/design-system/ui/orbs-state';
-import { orbs } from '@repo/design-system/ui/styles/orbs';
+import { orbs as orbsStyles } from '@repo/design-system/ui/styles/orbs';
 import { orbsWeb } from '@repo/design-system/ui/web/internal/orbs.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Match } from 'effect';
@@ -193,20 +193,23 @@ function familyView<M>(h: Html.H<M>, variant: OrbVariant) {
 }
 
 /** Dot-grid and shape loading indicators across five families (Lattice, Lens, Ring, Helix, Morph). */
-function Orb<M>(h: Html.H<M>, options: OrbOptions = {}) {
+function orb<M>(h: Html.H<M>, options: OrbOptions = {}) {
   const variant = options.variant ?? 'S1';
   const size = options.size ?? ORB_DEFAULT_SIZE;
   const pill = options.pill === true;
   const text = orbLabel(variant, options.label);
   const root = h.span
-    .class(stylex.props(orbs.root, orbsWeb.inline, pill && orbs.pill).className, options.className)
+    .class(
+      stylex.props(orbsStyles.root, orbsWeb.inline, pill && orbsStyles.pill).className,
+      options.className,
+    )
     .attr('role', pill ? 'status' : undefined)
     .attr('data-variant', variant)
     .attr('data-pill', pill ? 'true' : undefined);
   const keyed = options.key === undefined ? root : root.key(options.key);
   return keyed.children(
     h.span
-      .class(stylex.props(orbs.glyph, orbsWeb.glyph).className)
+      .class(stylex.props(orbsStyles.glyph, orbsWeb.glyph).className)
       .attrs({
         role: pill ? undefined : 'img',
         'aria-label': pill ? undefined : text,
@@ -218,8 +221,9 @@ function Orb<M>(h: Html.H<M>, options: OrbOptions = {}) {
         }),
       })
       .children(familyView(h, variant)),
-    pill && h.span.class(stylex.props(orbs.pillLabel, orbsWeb.pillLabel).className).children(text),
+    pill &&
+      h.span.class(stylex.props(orbsStyles.pillLabel, orbsWeb.pillLabel).className).children(text),
   );
 }
 
-export { Orb, Orb as Orbs };
+export { orb, orb as orbs };

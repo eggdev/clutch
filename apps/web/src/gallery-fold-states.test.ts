@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button as uiButton } from '@repo/design-system/ui/web/button';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -128,7 +128,7 @@ test('a button speaks its loading label and the result of its last action', () =
 
 const IconLoading = page('IconLoadingTest', (h) =>
   h.div.children(
-    Button(h, {
+    uiButton(h, {
       variant: 'ghost',
       size: 'icon',
       icon: Upload,
@@ -153,7 +153,7 @@ test('an icon-only button speaks its loading label as its name and out of sight'
 
 const LinkSaved = page('LinkSavedTest', (h) =>
   h.div.children(
-    Button(h, {
+    uiButton(h, {
       element: h.a.attr('href', 'https://example.com/report'),
       label: 'Publish',
       status: 'success',

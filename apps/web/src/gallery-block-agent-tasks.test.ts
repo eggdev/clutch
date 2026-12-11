@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { AgentTasks } from '@repo/design-system/ui/web/block-agent-tasks';
+import { agentTasks } from '@repo/design-system/ui/web/block-agent-tasks';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -27,7 +27,7 @@ const Fast = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentTasks(h, { key: 'fast', beatMs: 0 }),
+  view: (h) => agentTasks(h, { key: 'fast', beatMs: 0 }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

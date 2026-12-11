@@ -18,11 +18,11 @@ import {
 } from '@repo/design-system/ui/menu-nodes';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { blockAiComposer as styles } from '@repo/design-system/ui/styles/block-ai-composer';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiComposerWeb as web } from '@repo/design-system/ui/web/internal/block-ai-composer.stylex';
-import { SendButton } from '@repo/design-system/ui/web/internal/block-reply-parts';
+import { sendButton } from '@repo/design-system/ui/web/internal/block-reply-parts';
 import type { Html } from 'effect/ui/html';
 import { ChevronDown, Globe, Lightbulb, Mic, Paperclip, X } from 'lucide';
 
@@ -53,7 +53,7 @@ const toggle = (
     )
     .on('click', o.onPress)
     .children(
-      Icon(h, { icon: o.icon, size: 14, color: o.pressed ? o.tone : 'currentColor' }),
+      icon(h, { icon: o.icon, size: 14, color: o.pressed ? o.tone : 'currentColor' }),
       o.label,
     );
 
@@ -115,7 +115,7 @@ export const chips = (h: H, model: ComposerModel) =>
                   .attr('aria-label', `Remove ${f.name}`)
                   .class(css(styles.chipRemove, web.remove))
                   .on('click', Message.Removed({ name: f.name }))
-                  .children(Icon(h, { icon: X, size: 12 })),
+                  .children(icon(h, { icon: X, size: 12 })),
               ),
           ),
         );
@@ -131,7 +131,7 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         .class(css(styles.iconTarget, web.label))
         .children(
           h.span.class(srOnly).children('Attach files'),
-          Icon(h, { icon: Paperclip, size: 16 }),
+          icon(h, { icon: Paperclip, size: 16 }),
           h.input
             .attr('type', 'file')
             .attr('multiple', '')
@@ -161,7 +161,7 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
       }),
     ),
     h.div.class(css(styles.right)).children(
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'model',
         align: 'end',
         side: 'top',
@@ -178,7 +178,7 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
             h.span.class(css(styles.modelName)).children(current.name),
             ' ',
             h.span.class(css(styles.modelEffort)).children(effort.label),
-            Icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
+            icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
           ),
         nodes: [
           menuLabel({}, 'Model'),
@@ -208,14 +208,14 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         )
         .on('click', Message.ToggledMic())
         .children(
-          Icon(h, { icon: Mic, size: 16, color: model.listening ? SUCCESS : 'currentColor' }),
+          icon(h, { icon: Mic, size: 16, color: model.listening ? SUCCESS : 'currentColor' }),
           model.listening &&
             h.span
               .attr('aria-hidden', 'true')
               .class(css(styles.listening, web.pulse))
               .style({ backgroundColor: SUCCESS }),
         ),
-      SendButton(h, {
+      sendButton(h, {
         key: 'send',
         label: 'Send',
         busy,

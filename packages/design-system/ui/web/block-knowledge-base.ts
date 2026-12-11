@@ -7,8 +7,8 @@ import {
   blockKnowledgeBaseView,
 } from '@repo/design-system/ui/block-knowledge-base-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   kbSourcesTab,
@@ -49,21 +49,21 @@ const Control = Html.component(blockKnowledgeBaseSpec).make({
                 ),
             ),
           h.div.class(css(web.headerActions)).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'icon-sm',
               onPress: Message.ToggleMenu({ menu: 'settings' }),
             })
               .attr('aria-label', 'Knowledge base settings')
-              .children(Icon(h, { icon: Settings, size: 16 })),
-            Button(h, {
+              .children(icon(h, { icon: Settings, size: 16 })),
+            button(h, {
               variant: 'outline',
               size: 'sm',
               onPress: Message.ToggleMenu({ menu: 'add' }),
             }).children(
-              Icon(h, { icon: Plus, size: 16 }),
+              icon(h, { icon: Plus, size: 16 }),
               'Add source',
-              Icon(h, { icon: ChevronDown, size: 14 }),
+              icon(h, { icon: ChevronDown, size: 14 }),
             ),
             model.menu === 'settings'
               ? h.div.class(css(web.popoverMenu)).children(
@@ -76,7 +76,7 @@ const Control = Html.component(blockKnowledgeBaseSpec).make({
                       .on('click', Message.Embed({ value: embed }))
                       .children(
                         embed,
-                        model.embed === embed ? Icon(h, { icon: Check, size: 14 }) : '',
+                        model.embed === embed ? icon(h, { icon: Check, size: 14 }) : '',
                       ),
                   ),
                 )
@@ -132,7 +132,7 @@ const Control = Html.component(blockKnowledgeBaseSpec).make({
   },
 });
 
-export function BlockKnowledgeBase<M>(h: Html.H<M>, options: BlockKnowledgeBaseOptions = {}) {
+export function blockKnowledgeBase<M>(h: Html.H<M>, options: BlockKnowledgeBaseOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

@@ -2,14 +2,14 @@ import type { RingChartOptions } from '@repo/design-system/ui/ring-chart-options
 import { ringChartScene } from '@repo/design-system/ui/ring-chart-scene';
 import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
 import { chartsSpecialty as s } from '@repo/design-system/ui/styles/charts-specialty';
-import { AdvancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
+import { advancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
 import { specialtyWeb as web } from '@repo/design-system/ui/web/internal/charts-specialty.stylex';
 import { specialtyTip } from '@repo/design-system/ui/web/internal/specialty-tip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Public web adapter for the shared ring geometry: concentric progress rings that react to hover, focus and press. */
-export function RingChart<M>(h: Html.H<M>, props: RingChartOptions<M>) {
+export function ringChart<M>(h: Html.H<M>, props: RingChartOptions<M>) {
   const scene = ringChartScene(props);
   const hovered =
     props.hoveredIndex !== undefined && props.hoveredIndex !== null && props.hoveredIndex >= 0
@@ -70,7 +70,7 @@ export function RingChart<M>(h: Html.H<M>, props: RingChartOptions<M>) {
         scene.baseInnerRadius > 0 &&
         h.div
           .class(stylex.props(s.center, web.center).className)
-          .children(AdvancedPieCenter(h, { ...props.center, innerRadius: scene.baseInnerRadius })),
+          .children(advancedPieCenter(h, { ...props.center, innerRadius: scene.baseInnerRadius })),
       tip && specialtyTip(h, tip, scene),
     );
 }

@@ -189,6 +189,6 @@ const view = <M>(h: Html.H<M>, options: MegaMenuOptions) =>
  * the pill under the trigger slides to the next one, and the content slides in
  * from the side the new trigger is on. Escape or leaving the menu closes it.
  */
-export function MegaMenu<M>(h: Html.H<M>, options: MegaMenuOptions) {
+export function megaMenu<M>(h: Html.H<M>, options: MegaMenuOptions) {
   return view(h, options);
 }

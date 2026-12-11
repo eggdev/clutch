@@ -20,8 +20,8 @@ import {
   blockSmartSchedulerState,
 } from '@repo/design-system/ui/block-smart-scheduler-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   copyText,
@@ -211,7 +211,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                     h.span
                       .key(`hit-${c}`)
                       .class(css(web.conflict))
-                      .children(Icon(h, { icon: TriangleAlert, size: 14 }), c),
+                      .children(icon(h, { icon: TriangleAlert, size: 14 }), c),
                   ),
                 );
             }),
@@ -238,7 +238,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
         .children(
           h.label.class(css(web.titleField)).children(
             'Title',
-            Input(h, { disabled: sent })
+            input(h, { disabled: sent })
               .attrs({ 'data-focus': 'title', autocomplete: 'off' })
               .class(css(web.titleInput))
               .value(model.title)
@@ -258,7 +258,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
             `${p.guests.length} guests`,
           ),
           h.div.class(css(web.linkRow)).children(
-            Icon(h, { icon: Video, size: 16 }),
+            icon(h, { icon: Video, size: 16 }),
             h.span.class(css(blockChromeWeb.truncate)).children(link),
             h.button
               .attr('type', 'button')
@@ -266,7 +266,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               .onMount(copyText({ seq: model.copySeq, text: link }))
               .on('click', Message.Copied())
               .children(
-                Icon(h, { icon: model.copied ? CircleCheck : Copy, size: 16 }),
+                icon(h, { icon: model.copied ? CircleCheck : Copy, size: 16 }),
                 model.copied ? 'Copied' : 'Copy link',
               ),
           ),
@@ -275,7 +275,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
               .attr('role', 'status')
               .class(css(web.sentStatus))
               .children(
-                sent && Icon(h, { icon: CircleCheck, size: 16 }),
+                sent && icon(h, { icon: CircleCheck, size: 16 }),
                 sent ? `Invite sent to ${p.guests.length} people` : '',
               ),
             sent
@@ -336,7 +336,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                 .attr('for', 'smart-scheduler-input')
                 .class(css(blockChromeWeb.srOnly))
                 .children('Describe the meeting'),
-              Input(h, {})
+              input(h, {})
                 .attrs({
                   id: 'smart-scheduler-input',
                   placeholder: PLACEHOLDER,
@@ -352,7 +352,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                   primaryBtn,
                   css(working && blockChrome.disabled, working && blockChromeWeb.disabled),
                 )
-                .children(Icon(h, { icon: Sparkles, size: 16 }), 'Find times'),
+                .children(icon(h, { icon: Sparkles, size: 16 }), 'Find times'),
             ),
             h.div
               .attr('aria-live', 'polite')
@@ -376,7 +376,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
                           web.chipDim,
                       ),
                     )
-                    .children(c.icon && Icon(h, { icon: Sparkles, size: 12 }), c.text),
+                    .children(c.icon && icon(h, { icon: Sparkles, size: 12 }), c.text),
                 ),
               ),
           ),
@@ -389,7 +389,7 @@ const Control = Html.component(blockSmartSchedulerSpec).make({
  * Meeting finder: describe a meeting in one sentence, compare three ranked
  * times against everyone's calendar, and send the invite.
  */
-export function BlockSmartScheduler<M>(h: Html.H<M>, options: BlockSmartSchedulerOptions = {}) {
+export function blockSmartScheduler<M>(h: Html.H<M>, options: BlockSmartSchedulerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

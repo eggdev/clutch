@@ -14,11 +14,11 @@ import { blockBillingLists as l } from '@repo/design-system/ui/styles/block-bill
 import { blockBillingOverview as s } from '@repo/design-system/ui/styles/block-billing-overview';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockBillingOverviewWeb as web } from '@repo/design-system/ui/web/internal/block-billing-overview.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { CircleCheck, Download, TriangleAlert } from 'lucide';
@@ -38,7 +38,7 @@ export const dimmed = (off: boolean): ReadonlyArray<stylex.StyleXStyles> =>
   off ? [blockChrome.disabled, blockChromeWeb.disabled] : [];
 
 /** The payment card: the brand, the last four digits, the holder and the expiry, on a gradient. */
-export const CardArt = <M>(
+export const cardArt = <M>(
   h: Html.H<M>,
   card: {
     readonly label: string;
@@ -73,7 +73,7 @@ export const CardArt = <M>(
     );
 
 /** A labelled single-line field on the design system's text field. */
-export const Field = <M>(
+export const field = <M>(
   h: Html.H<M>,
   o: {
     readonly id: string;
@@ -103,7 +103,7 @@ const LIMIT_TEXT: Readonly<globalThis.Record<Exclude<UsageState, 'ok'>, string>>
 };
 
 /** One usage meter: the label, the figures, a filled track and a pill when it nears or passes the limit. */
-export const MeterRow = <M>(
+export const meterRow = <M>(
   h: Html.H<M>,
   meter: Meter & { readonly pct: number; readonly state: UsageState },
 ) =>
@@ -139,11 +139,11 @@ export const MeterRow = <M>(
         : h.div
             .class(css(l.limit))
             .style({ backgroundColor: LIMIT_PILL.bg, color: LIMIT_PILL.ink })
-            .children(Icon(h, { icon: TriangleAlert, size: 12 }), LIMIT_TEXT[meter.state]),
+            .children(icon(h, { icon: TriangleAlert, size: 12 }), LIMIT_TEXT[meter.state]),
     );
 
 /** One invoice: its date, the amount, a Paid mark and a download of the receipt as text. */
-export const InvoiceRow = <M>(h: Html.H<M>, inv: Invoice) => {
+export const invoiceRow = <M>(h: Html.H<M>, inv: Invoice) => {
   const body = `Invoice ${inv.date}\n${inv.plan}\nAmount ${usd0(inv.amount)}\nStatus Paid\n`;
   return h.li
     .key(inv.id)
@@ -157,13 +157,13 @@ export const InvoiceRow = <M>(h: Html.H<M>, inv: Invoice) => {
         ),
       h.span
         .class(css(l.invoiceAmount, web.tabular))
-        .children(RollingNumber(h, { key: `invoice-amount-${inv.id}`, text: usd0(inv.amount) })),
-      h.span.class(css(l.paid)).children(Icon(h, { icon: CircleCheck, size: 14 }), 'Paid'),
+        .children(rollingNumber(h, { key: `invoice-amount-${inv.id}`, text: usd0(inv.amount) })),
+      h.span.class(css(l.paid)).children(icon(h, { icon: CircleCheck, size: 14 }), 'Paid'),
       h.a
         .class(css(l.download, web.link, web.linkHover))
         .attr('href', `data:text/plain;charset=utf-8,${encodeURIComponent(body)}`)
         .attr('download', `invoice-${inv.id}.txt`)
         .attr('aria-label', `Download invoice for ${inv.date}`)
-        .children(Icon(h, { icon: Download, size: 16 })),
+        .children(icon(h, { icon: Download, size: 16 })),
     );
 };

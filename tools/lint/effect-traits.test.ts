@@ -127,3 +127,19 @@ test('prefer-effect-array-helpers rejects zero-length checks on known array expr
     `${file} repo-effect/prefer-effect-array-helpers`,
   ]);
 });
+
+test('pascal-case-components-only rejects PascalCase stateless view helpers and allows lowerCamelCase and Components', async () => {
+  expect(
+    await check(
+      [
+        'export function CardRow(h: unknown) { return h; }',
+        'export const BadgeTag = (h: unknown) => h;',
+        'export function cardRow(h: unknown) { return h; }',
+        'export const Counter = { make: () => null }.make();',
+      ].join('\n'),
+    ),
+  ).toEqual([
+    `${file} repo-effect/pascal-case-components-only`,
+    `${file} repo-effect/pascal-case-components-only`,
+  ]);
+});

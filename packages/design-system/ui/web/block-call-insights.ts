@@ -10,9 +10,9 @@ import {
 import type { CallModel } from '@repo/design-system/ui/block-call-insights-state';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockCallInsights as styles } from '@repo/design-system/ui/styles/block-call-insights';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Caret, StopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { caret, stopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import {
   header,
@@ -35,15 +35,15 @@ const summary = (h: H, model: CallModel) => {
         .key('regen')
         .attr('aria-label', 'Stop writing the summary')
         .on('click', Message.Stopped())
-        .children(StopGlyph(h, 10))
+        .children(stopGlyph(h, 10))
     : agentButton(h, { variant: 'ghost', height: 6, square: true })
         .key('regen')
         .attr('aria-label', 'Write the summary again')
         .on('click', Message.Regenerate())
-        .children(Icon(h, { icon: RotateCcw, size: 14 }));
+        .children(icon(h, { icon: RotateCcw, size: 14 }));
   return h.div.class(css(styles.column, web.column)).children(
     h.div.class(css(styles.label)).children(
-      Icon(h, {
+      icon(h, {
         icon: Sparkles,
         size: 14,
         color: 'var(--accent)',
@@ -55,7 +55,7 @@ const summary = (h: H, model: CallModel) => {
     h.p
       .attr('aria-live', 'polite')
       .class(css(styles.summary))
-      .children(text, writing ? Caret(h) : ''),
+      .children(text, writing ? caret(h) : ''),
   );
 };
 
@@ -69,7 +69,7 @@ const steps = (h: H, model: CallModel) =>
           .key(`step-${i}`)
           .class(css(styles.step))
           .children(
-            Checkbox(h, {
+            checkbox(h, {
               key: `step-${i}`,
               id: `call-step-${i}`,
               checked,
@@ -121,7 +121,7 @@ const Control = Html.component(callSpec).make({
  * them. The summary is canned text that is written a word at a time when it is
  * regenerated, and Stop ends that too.
  */
-export function BlockCallInsights<M>(h: Html.H<M>, options: BlockCallInsightsOptions = {}) {
+export function blockCallInsights<M>(h: Html.H<M>, options: BlockCallInsightsOptions = {}) {
   const reducedMotion =
     options.reducedMotion ??
     (typeof window !== 'undefined' &&

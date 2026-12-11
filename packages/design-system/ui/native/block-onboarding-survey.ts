@@ -9,8 +9,8 @@ import {
   onboardingSurveyClock,
 } from '@repo/design-system/ui/block-onboarding-survey-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -121,7 +121,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
       .children(
         h.view.style({ gap: 4 }).children(
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-            Icon(h, { icon: Sparkles, size: 16, color: '#60a5fa' }),
+            icon(h, { icon: Sparkles, size: 16, color: '#60a5fa' }),
             h.text
               .style({
                 fontFamily: nativeMetrics.fontFamily,
@@ -140,9 +140,9 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
             const active = model.finished === i;
             let dotIcon;
             if (done) {
-              dotIcon = Icon(h, { icon: Check, size: 12, color: theme.bg });
+              dotIcon = icon(h, { icon: Check, size: 12, color: theme.bg });
             } else if (active) {
-              dotIcon = Icon(h, { icon: LoaderCircle, size: 14, color: theme.fg });
+              dotIcon = icon(h, { icon: LoaderCircle, size: 14, color: theme.fg });
             }
             return h.view
               .key(`task-${i}`)
@@ -212,7 +212,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
                       h.text.style(smallMuted).children(row.question),
                       h.text.style({ ...bodyText, fontWeight: '500' }).children(row.answer),
                     ),
-                  Button(h, {
+                  button(h, {
                     variant: 'ghost',
                     size: 'sm',
                     disabled: model.opening,
@@ -248,7 +248,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
           borderColor: theme.line,
         })
         .children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             disabled: model.question === 0 && !model.editing,
             onPress: Message.WentBack(),
@@ -257,14 +257,14 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
             .prop('accessibilityLabel', 'Back')
             .children(h.text.style(bodyText).children('Back')),
           h.view.style({ flexDirection: 'row', gap: 8 }).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               onPress: Message.Skipped(),
             })
               .key('skip')
               .prop('accessibilityLabel', 'Skip')
               .children(h.text.style(bodyText).children('Skip')),
-            Button(h, {
+            button(h, {
               variant: 'primary',
               disabled: picked < 0,
               onPress: Message.Continued(),
@@ -294,7 +294,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
         })
         .children(
           h.text.style(mutedText).children(model.opening ? 'Opening your workspace.' : ''),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             disabled: model.opening,
             onPress: Message.Opened(),
@@ -364,7 +364,7 @@ const Control = Native.component({ ...blockOnboardingSurveySpec, reads: nativeTh
  * Three-question welcome survey: pick or skip each question, watch workspace
  * setup tasks complete, and review or change answers in the summary.
  */
-export function BlockOnboardingSurvey<M>(
+export function blockOnboardingSurvey<M>(
   h: ThemedH<M>,
   options: BlockOnboardingSurveyOptions = {},
 ) {

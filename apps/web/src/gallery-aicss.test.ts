@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { AiCssCodeBlock } from '@repo/design-system/ui/web/aicss-code-block';
+import { aiCssCodeBlock } from '@repo/design-system/ui/web/aicss-code-block';
 import { Effect, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -48,7 +48,7 @@ test('web code block numbers its lines and copies the code', () => {
     init: () => null,
     update: {},
     view: (h) =>
-      AiCssCodeBlock(h, {
+      aiCssCodeBlock(h, {
         key: 'sample',
         lang: 'ts',
         code,

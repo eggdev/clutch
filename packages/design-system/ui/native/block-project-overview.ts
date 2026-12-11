@@ -4,7 +4,7 @@ import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export function BlockProjectOverview<M>(h: ThemedH<M>, options: BlockProjectOverviewOptions = {}) {
+export function blockProjectOverview<M>(h: ThemedH<M>, options: BlockProjectOverviewOptions = {}) {
   const { theme } = h.reads;
   const sp = nativeMetrics.spacing;
   const counts = options.counts ?? defaultProjectCounts;

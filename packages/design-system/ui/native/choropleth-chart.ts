@@ -17,7 +17,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * Public native adapter for the shared choropleth geometry. A first touch inspects a region, a
  * second touch on it zooms to it, and a touch off the land zooms back out.
  */
-export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<M>) {
+export function choroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<M>) {
   const t = h.reads.theme;
   const s = chartsSpecialty(t);
   const scene = choroplethScene(props);

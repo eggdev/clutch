@@ -16,10 +16,10 @@ import {
 import type { WizardModel, wizardView } from '@repo/design-system/ui/block-ai-setup-wizard-state';
 import { blockAiSetupWizardSteps as styles } from '@repo/design-system/ui/styles/block-ai-setup-wizard-steps';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Caret, StopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { caret, stopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiSetupWizardWeb as web } from '@repo/design-system/ui/web/internal/block-ai-setup-wizard.stylex';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import type { View as Ui } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -35,7 +35,7 @@ const status = (h: H, s: Source, i: number, state: number, pct: number) => {
       .key('synced')
       .class(css(styles.synced))
       .style({ color: WIZARD.synced })
-      .children(Icon(h, { icon: Check, size: 12 }), 'Synced');
+      .children(icon(h, { icon: Check, size: 12 }), 'Synced');
   }
   if (state >= 0) {
     return h.span.key('syncing').class(css(styles.syncing)).children(`Syncing ${pct}%`);
@@ -44,7 +44,7 @@ const status = (h: H, s: Source, i: number, state: number, pct: number) => {
     .key('connect')
     .attr('aria-label', `Connect ${s.name}`)
     .on('click', Message.Connect({ index: i }))
-    .children(Icon(h, { icon: Plug, size: 14 }), 'Connect');
+    .children(icon(h, { icon: Plug, size: 14 }), 'Connect');
 };
 
 const sourceRow = (h: H, s: Source, i: number, model: WizardModel) => {
@@ -93,7 +93,7 @@ export const stepOne = (h: H, model: WizardModel) =>
       h.p
         .class(css(styles.note))
         .children(
-          Icon(h, { icon: Info, size: 14, color: 'var(--fg-muted)', className: css(web.nowrap) }),
+          icon(h, { icon: Info, size: 14, color: 'var(--fg-muted)', className: css(web.nowrap) }),
           'The assistant only reads these sources. It never books, moves or cancels a visit.',
         ),
     );
@@ -170,14 +170,14 @@ const guardrail = (h: H, g: (typeof GUARDRAILS)[number], i: number, model: Wizar
     .key(`guard-${g.id}`)
     .class(css(styles.guard))
     .children(
-      Icon(h, { icon: ShieldCheck, size: 14, color: WIZARD.shield, className: css(web.nowrap) }),
+      icon(h, { icon: ShieldCheck, size: 14, color: WIZARD.shield, className: css(web.nowrap) }),
       h.div
         .class(css(styles.guardText))
         .children(
           h.label.attr('for', `guard-${g.id}`).class(css(styles.guardLabel)).children(g.label),
           h.span.attr('id', `guard-${g.id}-hint`).class(css(styles.guardHint)).children(g.hint),
         ),
-      Switch(h, {
+      switchControl(h, {
         key: `guard-${g.id}`,
         id: `guard-${g.id}`,
         checked: model.guardrails[i] === true,
@@ -224,7 +224,7 @@ const answerPanel = (h: H, model: WizardModel, v: View) => {
     body.push('t' in p ? p.t : h.span.key(`c-${i}`).children(chip(h, p.c)));
   }
   if (v.running && v.shown.length > 0) {
-    body.push(Caret(h));
+    body.push(caret(h));
   }
   return h.div
     .attr('tabindex', '0')
@@ -242,7 +242,7 @@ const answerPanel = (h: H, model: WizardModel, v: View) => {
             .key('answer')
             .class(css(styles.answer))
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: Sparkles,
                 size: 14,
                 color: 'var(--accent)',
@@ -307,6 +307,6 @@ export const stepThree = (h: H, model: WizardModel, v: View) =>
           .attr('aria-label', v.running ? 'Stop the answer' : 'Send the question')
           .attr('aria-disabled', v.canSend ? undefined : 'true')
           .on('click', v.running ? Message.Stopped() : Message.Submitted())
-          .children(v.running ? StopGlyph(h) : Icon(h, { icon: ArrowUp, size: 16 })),
+          .children(v.running ? stopGlyph(h) : icon(h, { icon: ArrowUp, size: 16 })),
       ),
     );

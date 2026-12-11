@@ -5,7 +5,7 @@ import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** Pill buttons in one radio group: the chosen pill is filled. */
-export function BlockRangePicker<M>(h: ThemedH<M>, options: BlockRangePickerOptions<M>) {
+export function blockRangePicker<M>(h: ThemedH<M>, options: BlockRangePickerOptions<M>) {
   const styles = blockChrome(h.reads.theme);
   return ChoiceControl(h, {
     key: options.key,

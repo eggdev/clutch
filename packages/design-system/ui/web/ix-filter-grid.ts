@@ -8,7 +8,7 @@ import {
   nextIxFilterGridIndex,
   partitionIxFilterGridItems,
 } from '@repo/design-system/ui/ix-filter-grid-state';
-import { ixFilterGrid } from '@repo/design-system/ui/styles/ix-filter-grid';
+import { ixFilterGrid as ixFilterGridStyles } from '@repo/design-system/ui/styles/ix-filter-grid';
 import { ixDataWeb } from '@repo/design-system/ui/web/internal/ix-data.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -97,7 +97,7 @@ const IxFilterGridControl = Html.component(ixFilterGridSpec).make({
   },
 });
 
-export function IxFilterGrid<M, T, R = never>(
+export function ixFilterGrid<M, T, R = never>(
   h: Html.H<M>,
   options: IxFilterGridOptions<M, T, View.Content<M, R>>,
 ) {
@@ -131,104 +131,112 @@ export function IxFilterGrid<M, T, R = never>(
         options.filters.find((filter) => filter.id === active) ?? options.filters[0];
       const activeLabel = currentFilter?.label ?? '';
 
-      return h.div.class(stylex.props(ixFilterGrid.root).className, options.className).children(
-        parts
-          .group(
-            h.div
-              .attrs({
-                role: 'radiogroup',
-                'aria-label': options.label,
-                'aria-controls': parts.gridId,
-              })
-              .class(stylex.props(ixFilterGrid.chips).className),
-          )
-          .children(
-            options.filters.map((filter, index) => {
-              const on = filter.id === active;
-              const count = counts[filter.id] ?? 0;
-              return parts
-                .chip(
-                  h.button
-                    .key(filter.id)
-                    .attrs({
-                      type: 'button',
-                      role: 'radio',
-                      'aria-checked': on ? 'true' : 'false',
-                      tabindex: on ? '0' : '-1',
-                    })
-                    .class(
-                      stylex.props(
-                        ixFilterGrid.chip,
-                        ixDataWeb.interactive,
-                        ixDataWeb.focusRing,
-                        on ? ixFilterGrid.chipActive : ixDataWeb.chipIdle,
-                      ).className,
-                    ),
-                  index,
-                )
-                .children(
-                  h.span
-                    .attrs({ 'aria-hidden': 'true' })
-                    .class(
-                      stylex.props(ixFilterGrid.chipLabel, on && ixFilterGrid.chipLabelActive)
-                        .className,
-                    )
-                    .children(filter.label),
-                  h.span
-                    .attrs({ 'aria-hidden': 'true' })
-                    .class(
-                      stylex.props(
-                        ixFilterGrid.chipCount,
-                        ixDataWeb.tabular,
-                        on && ixFilterGrid.chipCountActive,
-                      ).className,
-                    )
-                    .children(String(count)),
-                  h.span
-                    .class(stylex.props(ixDataWeb.srOnly).className)
-                    .children(`${filter.label}, ${count} of ${total}`),
-                );
-            }),
-          ),
-        h.div.class(stylex.props(ixFilterGrid.gridWrap).className).children(
-          visible.length === 0
-            ? h.div
-                .id(parts.gridId)
-                .class(stylex.props(ixFilterGrid.empty).className)
-                .style({ minHeight: `${boxHeight}px` })
-                .children(
-                  h.span.class(stylex.props(ixFilterGrid.emptyText).className).children(emptyLabel),
-                )
-            : h.ul
-                .id(parts.gridId)
-                .attrs({ tabindex: '-1' })
-                .class(
-                  stylex.props(
-                    ixFilterGrid.list,
-                    ixDataWeb.gridList,
-                    capped && ixDataWeb.cappedScroll,
-                  ).className,
-                )
-                .style({
-                  gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
-                  gridAutoRows: `${rowHeight}px`,
-                  gap: `${gap}px`,
-                  height: `${boxHeight}px`,
+      return h.div
+        .class(stylex.props(ixFilterGridStyles.root).className, options.className)
+        .children(
+          parts
+            .group(
+              h.div
+                .attrs({
+                  role: 'radiogroup',
+                  'aria-label': options.label,
+                  'aria-controls': parts.gridId,
                 })
-                .children(
-                  visible.map((item) =>
-                    h.li
-                      .key(options.getKey(item))
-                      .class(stylex.props(ixFilterGrid.card, ixDataWeb.cardShadow).className)
-                      .children(options.renderItem(item)),
+                .class(stylex.props(ixFilterGridStyles.chips).className),
+            )
+            .children(
+              options.filters.map((filter, index) => {
+                const on = filter.id === active;
+                const count = counts[filter.id] ?? 0;
+                return parts
+                  .chip(
+                    h.button
+                      .key(filter.id)
+                      .attrs({
+                        type: 'button',
+                        role: 'radio',
+                        'aria-checked': on ? 'true' : 'false',
+                        tabindex: on ? '0' : '-1',
+                      })
+                      .class(
+                        stylex.props(
+                          ixFilterGridStyles.chip,
+                          ixDataWeb.interactive,
+                          ixDataWeb.focusRing,
+                          on ? ixFilterGridStyles.chipActive : ixDataWeb.chipIdle,
+                        ).className,
+                      ),
+                    index,
+                  )
+                  .children(
+                    h.span
+                      .attrs({ 'aria-hidden': 'true' })
+                      .class(
+                        stylex.props(
+                          ixFilterGridStyles.chipLabel,
+                          on && ixFilterGridStyles.chipLabelActive,
+                        ).className,
+                      )
+                      .children(filter.label),
+                    h.span
+                      .attrs({ 'aria-hidden': 'true' })
+                      .class(
+                        stylex.props(
+                          ixFilterGridStyles.chipCount,
+                          ixDataWeb.tabular,
+                          on && ixFilterGridStyles.chipCountActive,
+                        ).className,
+                      )
+                      .children(String(count)),
+                    h.span
+                      .class(stylex.props(ixDataWeb.srOnly).className)
+                      .children(`${filter.label}, ${count} of ${total}`),
+                  );
+              }),
+            ),
+          h.div.class(stylex.props(ixFilterGridStyles.gridWrap).className).children(
+            visible.length === 0
+              ? h.div
+                  .id(parts.gridId)
+                  .class(stylex.props(ixFilterGridStyles.empty).className)
+                  .style({ minHeight: `${boxHeight}px` })
+                  .children(
+                    h.span
+                      .class(stylex.props(ixFilterGridStyles.emptyText).className)
+                      .children(emptyLabel),
+                  )
+              : h.ul
+                  .id(parts.gridId)
+                  .attrs({ tabindex: '-1' })
+                  .class(
+                    stylex.props(
+                      ixFilterGridStyles.list,
+                      ixDataWeb.gridList,
+                      capped && ixDataWeb.cappedScroll,
+                    ).className,
+                  )
+                  .style({
+                    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+                    gridAutoRows: `${rowHeight}px`,
+                    gap: `${gap}px`,
+                    height: `${boxHeight}px`,
+                  })
+                  .children(
+                    visible.map((item) =>
+                      h.li
+                        .key(options.getKey(item))
+                        .class(
+                          stylex.props(ixFilterGridStyles.card, ixDataWeb.cardShadow).className,
+                        )
+                        .children(options.renderItem(item)),
+                    ),
                   ),
-                ),
-        ),
-        h.p
-          .attrs({ 'aria-live': 'polite' })
-          .class(stylex.props(ixDataWeb.srOnly).className)
-          .children(`${activeLabel}: ${visible.length} of ${total} shown`),
-      );
+          ),
+          h.p
+            .attrs({ 'aria-live': 'polite' })
+            .class(stylex.props(ixDataWeb.srOnly).className)
+            .children(`${activeLabel}: ${visible.length} of ${total} shown`),
+        );
     },
   });
 }

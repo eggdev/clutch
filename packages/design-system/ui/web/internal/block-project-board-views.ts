@@ -9,9 +9,9 @@ import {
 import type { BoardPerson, BoardTask } from '@repo/design-system/ui/block-project-board-data';
 import { BlockProjectBoardMessage as Message } from '@repo/design-system/ui/block-project-board-state';
 import type { BlockProjectBoardModel } from '@repo/design-system/ui/block-project-board-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockProjectBoardWeb as web } from '@repo/design-system/ui/web/internal/block-project-board.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -142,7 +142,7 @@ function moveButton(
     preferred = inBounds ? model.focus.dir : -model.focus.dir;
   }
   const focusHere = model.focus !== null && model.focus.id === task.id && dir === preferred;
-  return Button(h, {
+  return button(h, {
     variant: 'ghost',
     size: 'icon-sm',
     disabled,
@@ -152,7 +152,7 @@ function moveButton(
     .key(`${task.id}-${dir}`)
     .attr('aria-label', label)
     .onMount(FocusOnMove({ want: focusHere, seq: model.seq }))
-    .children(Icon(h, { icon: dir < 0 ? ArrowLeft : ArrowRight, size: 16 }));
+    .children(icon(h, { icon: dir < 0 ? ArrowLeft : ArrowRight, size: 16 }));
 }
 
 export function taskCard(h: Html.H<BoardMessage>, task: BoardTask, model: BlockProjectBoardModel) {
@@ -179,7 +179,7 @@ export function taskCard(h: Html.H<BoardMessage>, task: BoardTask, model: BlockP
             ),
           h.span
             .class(css(web.dateWrap))
-            .children(Icon(h, { icon: Calendar, size: 14 }), task.date),
+            .children(icon(h, { icon: Calendar, size: 14 }), task.date),
         ),
       h.h4.class(css(web.taskTitle, doneTask && web.taskTitleDone)).children(task.title),
       h.div
@@ -189,7 +189,7 @@ export function taskCard(h: Html.H<BoardMessage>, task: BoardTask, model: BlockP
           h.span
             .class(css(web.commentWrap))
             .children(
-              Icon(h, { icon: MessageSquare, size: 14 }),
+              icon(h, { icon: MessageSquare, size: 14 }),
               String(task.comments),
               h.span.class(css(blockChromeWeb.srOnly)).children('comments'),
             ),
@@ -213,7 +213,7 @@ export function addTaskForm(h: Html.H<BoardMessage>, draft: string) {
       return msg;
     })
     .children(
-      Input(h, {})
+      input(h, {})
         .attr('placeholder', 'What needs doing?')
         .value(draft)
         .on('input', ({ value }: { readonly value: string }) => Message.EditedDraft({ value }))
@@ -221,12 +221,12 @@ export function addTaskForm(h: Html.H<BoardMessage>, draft: string) {
         .attr('autocomplete', 'off')
         .onMount(FocusOnCreate({ token: 2 })),
       h.div.class(css(web.addActions)).children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'sm',
           onPress: Message.ClosedAdd(),
         }).children('Done'),
-        Button(h, {
+        button(h, {
           size: 'sm',
           disabled: draft.trim() === '',
           onPress: Message.Added(),

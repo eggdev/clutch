@@ -1,6 +1,6 @@
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { TaskList } from '@repo/design-system/ui/web/task-list';
-import { TaskRow, TaskRows, TaskSubRow } from '@repo/design-system/ui/web/task-rows';
+import { taskList } from '@repo/design-system/ui/web/task-list';
+import { taskRow, taskRows, taskSubRow } from '@repo/design-system/ui/web/task-rows';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -19,28 +19,28 @@ const layout = stylex.create({
 export function galleryTasks<M>(h: Html.H<M>) {
   return {
     'task-list': () =>
-      h.div.class(stylex.props(layout.narrow).className).children(TaskList(h, { key: 'tasks' })),
+      h.div.class(stylex.props(layout.narrow).className).children(taskList(h, { key: 'tasks' })),
     'task-rows': () =>
       h.div.class(stylex.props(layout.wide).className).children(
-        TaskRows(h, { key: 'capsules' }),
-        TaskRows(h, { key: 'list', variant: 'List' }),
+        taskRows(h, { key: 'capsules' }),
+        taskRows(h, { key: 'list', variant: 'List' }),
         h.div.class(stylex.props(layout.stack).className).children(
-          TaskRow(h, { title: 'Scan inbox', index: 1, meta: '4 threads', status: 'running' }).key(
+          taskRow(h, { title: 'Scan inbox', index: 1, meta: '4 threads', status: 'running' }).key(
             'scan',
           ),
-          TaskRow(h, {
+          taskRow(h, {
             title: 'Send summary',
             meta: '1 message',
             status: 'completed',
             children: h.div
               .class(stylex.props(layout.stack).className)
               .children(
-                TaskSubRow(h, { title: 'Wrote the digest', meta: 'done' }).key('digest'),
-                TaskSubRow(h, { title: 'Queued the send', meta: 'now' }).key('send'),
+                taskSubRow(h, { title: 'Wrote the digest', meta: 'done' }).key('digest'),
+                taskSubRow(h, { title: 'Queued the send', meta: 'now' }).key('send'),
               ),
           }).key('summary'),
-          TaskRow(h, { title: 'Archive threads', status: 'failed' }).key('archive'),
-          TaskRow(h, { title: 'Tag follow-ups', index: 4 }).key('tag'),
+          taskRow(h, { title: 'Archive threads', status: 'failed' }).key('archive'),
+          taskRow(h, { title: 'Tag follow-ups', index: 4 }).key('tag'),
         ),
       ),
   };

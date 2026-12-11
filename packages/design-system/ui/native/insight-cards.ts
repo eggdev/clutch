@@ -14,14 +14,14 @@ import {
   insightCardsState,
   insightCardsView,
 } from '@repo/design-system/ui/insight-cards-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { insightCards } from '@repo/design-system/ui/native/styles/insight-cards';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { insightCards as insightCardsStyles } from '@repo/design-system/ui/native/styles/insight-cards';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide';
 
 type Msg = typeof InsightCardsMessage.Type;
-type Styles = ReturnType<typeof insightCards>;
+type Styles = ReturnType<typeof insightCardsStyles>;
 
 function toneMaps(s: Styles) {
   const text: globalThis.Record<InsightTone, object> = {
@@ -138,7 +138,7 @@ function renderCard(h: ThemedH<Msg>, s: Styles, card: InsightCard) {
           h.view
             .style(s.anomalyTitle.view)
             .children(
-              Icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5, color: h.reads.theme.errorFg }),
+              icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5, color: h.reads.theme.errorFg }),
               h.text.style(s.anomalyLabel.text).children(card.title),
             ),
           h.view
@@ -244,7 +244,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
   ...insightCardsState,
   view: (h, model) => {
     const view = insightCardsView(model);
-    const s = insightCards(h.reads.theme);
+    const s = insightCardsStyles(h.reads.theme);
     const root = h.view.style(s.root.view);
     const withClass = h.props.className ? root.prop('className', h.props.className) : root;
     return withClass.children(
@@ -265,7 +265,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
             .prop('accessibilityLabel', 'Previous insight')
             .style(s.navButton.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: ChevronLeft,
                 size: 13,
                 strokeWidth: 2.2,
@@ -281,7 +281,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
             .prop('accessibilityLabel', 'Next insight')
             .style(s.navButton.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: ChevronRight,
                 size: 13,
                 strokeWidth: 2.2,
@@ -308,7 +308,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
 });
 
 /** Embedded mini-visualizations in an interactive Insights carousel. */
-export function InsightCards<M>(h: ThemedH<M>, options: InsightCardsOptions<M> = {}) {
+export function insightCards<M>(h: ThemedH<M>, options: InsightCardsOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: insightCardsProps(options),

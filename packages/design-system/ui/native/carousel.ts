@@ -13,7 +13,7 @@ import {
   carouselControl,
   carouselTransition,
 } from '@repo/design-system/ui/native/internal/carousel-parts';
-import { carousel } from '@repo/design-system/ui/native/styles/carousel';
+import { carousel as carouselStyles } from '@repo/design-system/ui/native/styles/carousel';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
@@ -65,11 +65,11 @@ const Control = Native.component({ ...carouselSpec, reads: nativeThemeReads }).m
 });
 
 /** `<Carousel>`: a region of slides moved by buttons and a swipe along its axis. */
-export function Carousel<M>(
+export function carousel<M>(
   h: ThemedH<M>,
   options: CarouselOptions<M, Parts<M>, ReadonlyArray<Native.NoTextInput<M>>>,
 ) {
-  const styles = carousel(h.reads.theme);
+  const styles = carouselStyles(h.reads.theme);
   const labels = { ...carouselLabels, ...options.labels };
   return Control(h, {
     ...carouselBindings(options),

@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { ResizablePanelGroup } from '@repo/design-system/ui/native/resizable';
+import { resizablePanelGroup } from '@repo/design-system/ui/native/resizable';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -30,7 +30,7 @@ const Inner = Native.component({
   },
   view: (h, model) =>
     h.view.children(
-      ResizablePanelGroup(h, {
+      resizablePanelGroup(h, {
         id: 'group',
         direction: 'horizontal',
         onLayout: (layout) => Message.Laid({ layout: [...layout] }),

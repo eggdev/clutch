@@ -372,6 +372,10 @@ test('max-per-view counts each value and synonym in one file, beyond the limit',
 test('require-button-variant flags product Button calls without an explicit variant and skips gallery demos', async () => {
   const found = await lint({
     'features/notes/web/bad.ts': screen("Button(h, { label: 'Cancel' })"),
+    'features/notes/web/ns-bad.ts': [
+      "import * as ButtonModule from '@repo/design-system/ui/web/button';",
+      "export const view = (h) => ButtonModule.Button(h, { label: 'Cancel' });",
+    ].join('\n'),
     'features/notes/web/good.ts': screen("Button(h, { label: 'Cancel', variant: 'ghost' })"),
     'apps/web/src/gallery-buttons.ts': screen("Button(h, { label: 'Demo' })"),
   });
@@ -379,7 +383,7 @@ test('require-button-variant flags product Button calls without an explicit vari
     found
       .filter((line) => line.includes(' require-button-variant '))
       .map((line) => line.split(' ')[0]),
-  ).toEqual(['features/notes/web/bad.ts']);
+  ).toEqual(['features/notes/web/bad.ts', 'features/notes/web/ns-bad.ts']);
 });
 
 test('lint-counts prints one path:count line for each file that breaks the rule', () => {

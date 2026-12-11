@@ -12,12 +12,12 @@ import { BlockGoalTrackerMessage as Message } from '@repo/design-system/ui/block
 import type { BlockGoalTrackerModel } from '@repo/design-system/ui/block-goal-tracker-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 
 export function nativeGoalBar<M>(h: ThemedH<M>, pct: number, label: string, hue: Hue) {
   return h.view
@@ -77,14 +77,14 @@ export function nativeGoalCheckInForm(
           h.text
             .style(mutedSmall)
             .children(`New value, target ${fmtGoalValue(kr.target)}${kr.unit}`),
-          Input(h, {})
+          input(h, {})
             .prop('accessibilityLabel', `New value for ${kr.label}`)
             .prop('keyboardType', 'decimal-pad')
             .prop('value', draft.value)
             .style({ width: 112 })
             .on('input', ({ value }: { readonly value: string }) => Message.EditedValue({ value })),
         ),
-        ToggleGroup(h, {
+        toggleGroup(h, {
           key: `ci-status-${kr.id}`,
           type: 'single',
           value: draft.status,
@@ -99,7 +99,7 @@ export function nativeGoalCheckInForm(
       ),
       h.view.style({ flexDirection: 'column', gap: sp }).children(
         h.text.style(mutedSmall).children('Note for the team'),
-        Textarea(h, {})
+        textarea(h, {})
           .prop('accessibilityLabel', 'Note for the team')
           .prop('placeholder', 'What moved this week, and what is in the way')
           .prop('value', draft.note)
@@ -122,12 +122,12 @@ export function nativeGoalCheckInForm(
             })
             .children(`${Math.round(now)}% to ${Math.round(next)}%`),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               label: 'Cancel',
               onPress: Message.Cancelled(),
             }).children('Cancel'),
-            Button(h, {
+            button(h, {
               disabled: parsed === null,
               label: 'Save check-in',
               onPress: Message.Saved(),

@@ -34,7 +34,7 @@ function openState(open: boolean, instant: string | undefined): TooltipOpenState
  * press and the pointer leaving close it. Inside a `TooltipProvider`, a
  * tooltip that opens soon after another closed skips its delay.
  */
-export function Tooltip<M, R = never>(
+export function tooltip<M, R = never>(
   h: Html.H<M>,
   options: TooltipOptions<M, Parts<M>, View.Content<M, R>>,
 ) {
@@ -83,7 +83,7 @@ export function Tooltip<M, R = never>(
  * Groups the tooltips in its view: once one has opened, the next opens at once
  * until `skipDelayDuration` after the last one closed.
  */
-export function TooltipProvider<M, R = never>(
+export function tooltipProvider<M, R = never>(
   h: Html.H<M>,
   options: TooltipProviderOptions<View.Content<M, R>>,
 ) {

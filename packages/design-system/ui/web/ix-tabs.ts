@@ -107,7 +107,7 @@ const Control = Html.component(ixTabsSpec).make({
  * keyboard activation (ArrowLeft/ArrowRight/Home/End/Enter/Space), disabled
  * tab skipping, and accessible tabpanel association.
  */
-export function IxTabs<M, R = never>(h: Html.H<M>, options: IxTabsOptions<M, View.Content<M, R>>) {
+export function ixTabs<M, R = never>(h: Html.H<M>, options: IxTabsOptions<M, View.Content<M, R>>) {
   const uid = h.id('ix-tabs', options.key);
   const label = options.label ?? 'Tabs';
   const activation = options.activation ?? 'automatic';

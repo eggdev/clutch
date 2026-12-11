@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { advancedPickers } from '@repo/design-system/ui/native/styles/advanced-pickers';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -34,7 +34,7 @@ const Control = Native.component({ ...wheelSpec, reads: nativeThemeReads }).make
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', `${name} ${column.label}`)
             .style(s.wpStep.view)
-            .children(Icon(h, { icon, size: 14, color: theme.fgMuted }));
+            .children(uiIcon(h, { icon, size: 14, color: theme.fgMuted }));
         return h.view
           .key(column.id)
           .prop('accessibilityLabel', column.label)
@@ -90,7 +90,7 @@ const Control = Native.component({ ...wheelSpec, reads: nativeThemeReads }).make
  * nearby row to jump to it. A column can loop (hours) or stop at its ends
  * (AM and PM).
  */
-export function WheelPicker<M>(h: ThemedH<M>, options: WheelPickerOptions<M>) {
+export function wheelPicker<M>(h: ThemedH<M>, options: WheelPickerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

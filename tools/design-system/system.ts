@@ -86,42 +86,111 @@ const exported = (node: ts.Node) =>
   ts.canHaveModifiers(node) &&
   (ts.getModifiers(node)?.some((item) => item.kind === ts.SyntaxKind.ExportKeyword) ?? false);
 
-/** Each value that a module exports, with its line. Type exports are left out. */
-function valueExports(source: ts.SourceFile) {
-  const found: { name: string; line: number }[] = [];
-  const add = (name: string, node: ts.Node) =>
-    found.push({
-      name,
-      line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
-    });
+/** Whether a function/arrow declaration is an Effect UI view helper taking `h`. */
+function isViewHelperParams(
+  parameters: ts.NodeArray<ts.ParameterDeclaration>,
+  source: ts.SourceFile,
+): boolean {
+  const first = parameters[0];
+  if (!first) {
+    return false;
+  }
+  const paramName = ts.isIdentifier(first.name) ? first.name.text : '';
+  if (paramName === 'h' || paramName === '_h') {
+    return true;
+  }
+  const typeText = first.type?.getText(source) ?? '';
+  return /\b(?:Html\.H|Native\.H|ThemedH)\b/u.test(typeText);
+}
+
+const isPascalCase = (name: string) => /^[A-Z]/u.test(name);
+
+function isComponentVariable(declaration: ts.VariableDeclaration, source: ts.SourceFile): boolean {
+  if (!ts.isIdentifier(declaration.name)) {
+    return false;
+  }
+  if (isPascalCase(declaration.name.text)) {
+    return true;
+  }
+  const init = declaration.initializer;
+  return Boolean(
+    init &&
+    (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) &&
+    isViewHelperParams(init.parameters, source),
+  );
+}
+
+function localComponentNames(source: ts.SourceFile): Set<string> {
+  const names = new Set<string>();
   for (const statement of source.statements) {
     if (
-      exported(statement) &&
-      (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) &&
-      statement.name
+      ts.isFunctionDeclaration(statement) &&
+      statement.name &&
+      (isPascalCase(statement.name.text) || isViewHelperParams(statement.parameters, source))
     ) {
-      add(statement.name.text, statement);
-    } else if (exported(statement) && ts.isVariableStatement(statement)) {
+      names.add(statement.name.text);
+    } else if (ts.isVariableStatement(statement)) {
       for (const declaration of statement.declarationList.declarations) {
-        if (ts.isIdentifier(declaration.name)) {
-          add(declaration.name.text, declaration);
-        }
-      }
-    } else if (
-      ts.isExportDeclaration(statement) &&
-      !statement.isTypeOnly &&
-      !statement.moduleSpecifier &&
-      statement.exportClause &&
-      ts.isNamedExports(statement.exportClause)
-    ) {
-      for (const element of statement.exportClause.elements) {
-        if (!element.isTypeOnly) {
-          add(element.name.text, element);
+        if (ts.isIdentifier(declaration.name) && isComponentVariable(declaration, source)) {
+          names.add(declaration.name.text);
         }
       }
     }
   }
-  return found;
+  return names;
+}
+
+function statementComponentExports(
+  statement: ts.Statement,
+  locals: ReadonlySet<string>,
+): { name: string; node: ts.Node }[] {
+  if (
+    exported(statement) &&
+    (ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) &&
+    statement.name &&
+    (isPascalCase(statement.name.text) || locals.has(statement.name.text))
+  ) {
+    return [{ name: statement.name.text, node: statement }];
+  }
+  if (exported(statement) && ts.isVariableStatement(statement)) {
+    return statement.declarationList.declarations
+      .filter(
+        (d): d is ts.VariableDeclaration & { name: ts.Identifier } =>
+          ts.isIdentifier(d.name) && locals.has(d.name.text),
+      )
+      .map((declaration) => ({ name: declaration.name.text, node: declaration }));
+  }
+  if (
+    ts.isExportDeclaration(statement) &&
+    !statement.isTypeOnly &&
+    !statement.moduleSpecifier &&
+    statement.exportClause &&
+    ts.isNamedExports(statement.exportClause)
+  ) {
+    return statement.exportClause.elements
+      .filter((element) => {
+        const localName = element.propertyName?.text ?? element.name.text;
+        return !element.isTypeOnly && (isPascalCase(element.name.text) || locals.has(localName));
+      })
+      .map((element) => ({ name: element.name.text, node: element }));
+  }
+  return [];
+}
+
+/**
+ * Each component that a module exports, with its line: either a PascalCase
+ * value (Effect UI `Component.make`/`define` or JSX component) or a
+ * lowerCamelCase view helper function taking `h`. Type exports and plain
+ * non-component helpers are left out.
+ */
+function componentExports(source: ts.SourceFile) {
+  const locals = localComponentNames(source);
+  return source.statements.flatMap((statement) =>
+    statementComponentExports(statement, locals).map(({ name, node }) => ({
+      name,
+      line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+    })),
+  );
 }
 
 /** The value of a literal expression. A value that is not a literal throws its reason. */
@@ -233,7 +302,7 @@ export function systemModules(root: string): SystemModule[] {
       const file = `${folder}/${fileName}`;
       const key = `${shared}/${name}`;
       const source = parse(file, readFileSync(path.join(dir, fileName), 'utf-8'));
-      const components = valueExports(source).filter((item) => /^[A-Z]/u.test(item.name));
+      const components = componentExports(source);
       if (!modules.has(key)) {
         const metaFile = `${key}.meta.ts`;
         const read = existsSync(path.join(root, metaFile))

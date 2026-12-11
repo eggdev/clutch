@@ -9,7 +9,7 @@ import {
   gooeyState,
 } from '@repo/design-system/ui/gooey-dropdown-state';
 import { advancedPickers as styles } from '@repo/design-system/ui/styles/advanced-pickers';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { advancedPickersWeb as web } from '@repo/design-system/ui/web/internal/advanced-pickers.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
@@ -160,7 +160,7 @@ const Control = Html.component(gooeySpec).make({
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.gooChevron, model.open && web.gooChevronOpen))
-              .children(Icon(h, { icon: ChevronDown, size: 14 })),
+              .children(icon(h, { icon: ChevronDown, size: 14 })),
           ),
         model.open &&
           h.div
@@ -217,7 +217,7 @@ const Control = Html.component(gooeySpec).make({
                     h.span
                       .attr('aria-hidden', 'true')
                       .class(css(web.gooCheck))
-                      .children(checked && Icon(h, { icon: Check, size: 14 })),
+                      .children(checked && icon(h, { icon: Check, size: 14 })),
                   );
               }),
             ),
@@ -231,7 +231,7 @@ const Control = Html.component(gooeySpec).make({
  * a typed letter move through the menu, Enter or Space picks, and Escape or a
  * press outside closes it.
  */
-export function GooeyDropdown<M>(h: Html.H<M>, options: GooeyDropdownOptions<M> = {}) {
+export function gooeyDropdown<M>(h: Html.H<M>, options: GooeyDropdownOptions<M> = {}) {
   const items = options.options ?? sampleGooeyOptions;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

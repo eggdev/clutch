@@ -1,6 +1,6 @@
 import type { SearchInputOptions } from '@repo/design-system/ui/field-options';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Effect } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -24,7 +24,7 @@ const RefocusOnClear = Mount.make('DesignSystemSearchInputRefocus', { args: {} }
   }).pipe(Effect.scoped),
 );
 
-export function SearchInput<M>(h: Html.H<M>, options: SearchInputOptions<M> = {}) {
+export function searchInput<M>(h: Html.H<M>, options: SearchInputOptions<M> = {}) {
   const { value, onInput, onClear, attrs, className } = options;
   const showClear = Boolean(value && onClear);
   const input = h.input
@@ -47,13 +47,13 @@ export function SearchInput<M>(h: Html.H<M>, options: SearchInputOptions<M> = {}
       h.span
         .attr('aria-hidden', 'true')
         .class(stylex.props(specialty.adorn, specialty.left).className)
-        .children(Icon(h, { icon: Search, size: 16 })),
+        .children(icon(h, { icon: Search, size: 16 })),
       value === undefined ? input : input.value(value),
       showClear &&
         h.button
           .attrs({ type: 'button', 'aria-label': 'Clear search' })
           .class(stylex.props(specialty.adorn, specialty.right).className)
           .on('click', () => onClear?.())
-          .children(Icon(h, { icon: X, size: 16 })),
+          .children(icon(h, { icon: X, size: 16 })),
     );
 }

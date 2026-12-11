@@ -3,8 +3,8 @@ import { expect, test } from 'bun:test';
 import { scrambleFrame, settleStep } from '@repo/design-system/ui/scramble-text-state';
 import { shimmerCycle } from '@repo/design-system/ui/shimmering-text-options';
 import { flipAdvance, flipDuration } from '@repo/design-system/ui/text-flip-state';
-import { ScrambleText } from '@repo/design-system/ui/web/scramble-text';
-import { TextFlip } from '@repo/design-system/ui/web/text-flip';
+import { scrambleText } from '@repo/design-system/ui/web/scramble-text';
+import { textFlip } from '@repo/design-system/ui/web/text-flip';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -101,7 +101,7 @@ test('web scramble text under reduced motion shows its text at once', () => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => ScrambleText(h, { key: 'still', text: 'STILL-1234', reducedMotion: true }),
+    view: (h) => scrambleText(h, { key: 'still', text: 'STILL-1234', reducedMotion: true }),
   });
   return run(
     Effect.gen(function* () {
@@ -151,7 +151,7 @@ const Flip = (reducedMotion: boolean) =>
       init: () => null,
       update: {},
       view: (h) =>
-        TextFlip(h, {
+        textFlip(h, {
           key: 'flip',
           prefix: 'I am a',
           words: ['Ann', 'Bo'],

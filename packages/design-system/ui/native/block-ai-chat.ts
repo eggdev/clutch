@@ -9,15 +9,15 @@ import {
 import { withAlpha } from '@repo/design-system/ui/block-colors';
 import { MODELS, SUCCESS, modelOf } from '@repo/design-system/ui/block-reply-data';
 import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { turnView } from '@repo/design-system/ui/native/internal/block-ai-chat-turn';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { SendButton } from '@repo/design-system/ui/native/internal/block-reply-parts';
+import { sendButton } from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiChat } from '@repo/design-system/ui/native/styles/block-ai-chat';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { blockAiChat as blockAiChatStyles } from '@repo/design-system/ui/native/styles/block-ai-chat';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Plus, Sparkles } from 'lucide';
@@ -26,13 +26,13 @@ const Control = Native.component({ ...chatSpec, reads: nativeThemeReads }).make(
   ...chatState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
-    const s = blockAiChat(h.reads.theme);
+    const s = blockAiChatStyles(h.reads.theme);
     const { theme } = h.reads;
     const v = chatView(model);
     const { chat, busy } = v;
     const current = modelOf(model.modelId);
     const header = h.view.style(s.header.view).children(
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'chats',
         trigger: { label: `${chat.title}, switch chat`, variant: 'ghost' },
         nodes: [
@@ -44,7 +44,7 @@ const Control = Native.component({ ...chatSpec, reads: nativeThemeReads }).make(
         ],
       }),
       h.view.style(s.pickers.view).children(
-        DropdownMenu(h, {
+        dropdownMenu(h, {
           key: 'models',
           trigger: { label: `Model: ${current.name}`, variant: 'outline' },
           nodes: [
@@ -55,16 +55,16 @@ const Control = Native.component({ ...chatSpec, reads: nativeThemeReads }).make(
             ),
           ],
         }),
-        IconButton(h, { variant: 'ghost', px: 10, label: 'New chat', onPress: Message.NewChat() })
+        iconButton(h, { variant: 'ghost', px: 10, label: 'New chat', onPress: Message.NewChat() })
           .key('new')
-          .children(Icon(h, { icon: Plus, size: 16, color: theme.fgMuted })),
+          .children(icon(h, { icon: Plus, size: 16, color: theme.fgMuted })),
       ),
     );
     const empty = h.view.style(s.empty.view).children(
       h.view
         .prop('accessibilityElementsHidden', true)
         .style({ ...s.emptyDisc.view, backgroundColor: nativeColor(withAlpha(SUCCESS, 0.15)) })
-        .children(Icon(h, { icon: Sparkles, size: 16, color: nativeColor(SUCCESS) })),
+        .children(icon(h, { icon: Sparkles, size: 16, color: nativeColor(SUCCESS) })),
       h.text.style(s.emptyTitle.text).children('Ask Fern about bookings, rooms or patients'),
       h.text.style(s.emptyText.text).children('Replies are sample text, written for this demo.'),
     );
@@ -87,7 +87,7 @@ const Control = Native.component({ ...chatSpec, reads: nativeThemeReads }).make(
               ),
           ),
         h.view.style(s.form.view).children(
-          Textarea(h)
+          textarea(h)
             .style({ ...s.field.view, ...s.field.text })
             .prop('accessibilityLabel', 'Message Fern')
             .prop('placeholder', 'Ask about bookings, rooms or patients')
@@ -96,7 +96,7 @@ const Control = Native.component({ ...chatSpec, reads: nativeThemeReads }).make(
             .value(model.draft)
             .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
             .on('submit', () => Message.Submitted()),
-          SendButton(h, {
+          sendButton(h, {
             key: 'send',
             label: 'Send',
             busy,
@@ -120,7 +120,7 @@ const Control = Native.component({ ...chatSpec, reads: nativeThemeReads }).make(
  * a model picker. Stop ends a reply early. The replies are canned sample text,
  * so nothing is sent anywhere.
  */
-export function BlockAiChat<M>(h: ThemedH<M>, options: BlockAiChatOptions = {}) {
+export function blockAiChat<M>(h: ThemedH<M>, options: BlockAiChatOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -6,11 +6,11 @@ import {
   evaluateIxPasswordStrength,
   ixPasswordCheckIcon,
 } from '@repo/design-system/ui/ix-password-strength-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixPasswordStrength } from '@repo/design-system/ui/native/styles/ix-password-strength';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixPasswordStrength as ixPasswordStrengthStyles } from '@repo/design-system/ui/native/styles/ix-password-strength';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-type Styles = ReturnType<typeof ixPasswordStrength>;
+type Styles = ReturnType<typeof ixPasswordStrengthStyles>;
 
 const fillTone = (styles: Styles, tone: IxPasswordStrengthTone) => {
   if (tone === 'danger') {
@@ -38,9 +38,9 @@ const textTone = (styles: Styles, tone: IxPasswordStrengthTone) => {
   return styles.textNone.text;
 };
 
-export function IxPasswordStrength<M>(h: ThemedH<M>, options: IxPasswordStrengthOptions) {
+export function ixPasswordStrength<M>(h: ThemedH<M>, options: IxPasswordStrengthOptions) {
   const { value, rules, labels, showRules = true } = options;
-  const styles = ixPasswordStrength(h.reads.theme);
+  const styles = ixPasswordStrengthStyles(h.reads.theme);
   const evaluated = evaluateIxPasswordStrength(value, { rules, labels });
   const barTone = fillTone(styles, evaluated.tone);
   const labelTone = textTone(styles, evaluated.tone);
@@ -94,7 +94,7 @@ export function IxPasswordStrength<M>(h: ThemedH<M>, options: IxPasswordStrength
                 })
                 .children(
                   rule.met &&
-                    Icon(h, {
+                    icon(h, {
                       icon: ixPasswordCheckIcon,
                       size: 10,
                       strokeWidth: 2.2,

@@ -2,7 +2,7 @@ import { handlersOf, itemsOf } from '@repo/design-system/ui/menu-nodes';
 import type { MenuContentOptions, MenuNode } from '@repo/design-system/ui/menu-nodes';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { menuParts } from '@repo/design-system/ui/styles/menu-parts';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import {
   menuSkipDisabled,
   menuTriggerKeys,
@@ -70,7 +70,7 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     });
 
   const icon = (marks: ReadonlyArray<IconShape>, size: number, className?: string) =>
-    Icon(h, { icon: marks, size, strokeWidth: family.marks.strokeWidth, className });
+    uiIcon(h, { icon: marks, size, strokeWidth: family.marks.strokeWidth, className });
 
   const rowMark = (indicator: Element<M, 'span'> | undefined, glyph: View.Content<M>) =>
     h.span

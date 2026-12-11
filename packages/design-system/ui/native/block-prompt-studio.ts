@@ -11,18 +11,18 @@ import {
 import { MODELS } from '@repo/design-system/ui/block-reply-data';
 import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   nativeDiffView,
   nativeVersionRow,
 } from '@repo/design-system/ui/native/internal/block-prompt-studio-parts';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Play, RotateCcw, Scale, Sparkles, Square, Undo2 } from 'lucide';
@@ -110,7 +110,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                     .children(chip),
                 ),
             ),
-          DropdownMenu(h, {
+          dropdownMenu(h, {
             key: 'prompt-studio-model',
             trigger: { label: mdl.name, variant: 'outline' },
             nodes: [
@@ -135,7 +135,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 gap: 12,
               })
               .children(
-                Tabs(h, {
+                tabs(h, {
                   key: 'prompt-studio-tabs',
                   variant: 'underline',
                   value: tab,
@@ -161,19 +161,19 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                       color: theme.fgMuted,
                     })
                     .children(
-                      RollingNumber(h, { key: 'tokens', text: String(tokensOf(version)) }),
+                      rollingNumber(h, { key: 'tokens', text: String(tokensOf(version)) }),
                       ' tokens',
                     ),
-                  Button(h, {
+                  button(h, {
                     variant: model.compare && !isProd ? 'secondary' : 'ghost',
                     size: 'sm',
                     label: 'Compare with production',
                     disabled: isProd,
                     onPress: Message.Compared(),
-                  }).children(Icon(h, { icon: Scale, size: 14, color: theme.fg })),
+                  }).children(icon(h, { icon: Scale, size: 14, color: theme.fg })),
                 ),
               ),
-            Input(h)
+            input(h)
               .prop('accessibilityLabel', tab === 'system' ? 'System prompt' : 'User prompt')
               .prop('multiline', true)
               .value(text)
@@ -192,7 +192,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 .children('Test cases'),
               h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }).children(
                 CASES.map((c, i) =>
-                  Button(h, {
+                  button(h, {
                     variant: matchesCase(c) ? 'secondary' : 'ghost',
                     size: 'sm',
                     label: c.label,
@@ -214,7 +214,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                         color: greenInk,
                       })
                       .children(name),
-                    Input(h, { size: 'sm' })
+                    input(h, { size: 'sm' })
                       .prop('accessibilityLabel', name)
                       .value(model.values[name] ?? '')
                       .on('input', ({ value }: { readonly value: string }) =>
@@ -224,7 +224,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
               ),
             ),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'primary',
                 size: 'sm',
                 label: runLabel(live, model.phase),
@@ -232,7 +232,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
               })
                 .key('studio-run')
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: runIcon(live, model.phase),
                     size: 14,
                     color: theme.onAccent,
@@ -256,7 +256,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                   })
                   .children(
                     h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                      Icon(h, { icon: Sparkles, size: 14, color: theme.fgMuted }),
+                      icon(h, { icon: Sparkles, size: 14, color: theme.fgMuted }),
                       h.text
                         .style({
                           fontFamily: nativeMetrics.fontFamily,
@@ -300,7 +300,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                 h.view
                   .style({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 })
                   .children(
-                    Button(h, {
+                    button(h, {
                       variant: 'primary',
                       size: 'sm',
                       disabled: isProd,
@@ -308,16 +308,16 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
                       onPress: Message.Promoted(),
                     })
                       .key('studio-promote')
-                      .children(Icon(h, { icon: Check, size: 14, color: theme.onAccent })),
+                      .children(icon(h, { icon: Check, size: 14, color: theme.onAccent })),
                     model.previous !== 0 &&
-                      Button(h, {
+                      button(h, {
                         variant: 'outline',
                         size: 'sm',
                         label: 'Undo',
                         onPress: Message.Undone(),
                       })
                         .key('studio-undo')
-                        .children(Icon(h, { icon: Undo2, size: 14, color: theme.fg })),
+                        .children(icon(h, { icon: Undo2, size: 14, color: theme.fg })),
                   ),
                 model.note !== '' &&
                   h.text
@@ -333,7 +333,7 @@ const Control = Native.component({ ...blockPromptStudioSpec, reads: nativeThemeR
   },
 });
 
-export function BlockPromptStudio<M>(h: ThemedH<M>, options: BlockPromptStudioOptions = {}) {
+export function blockPromptStudio<M>(h: ThemedH<M>, options: BlockPromptStudioOptions = {}) {
   const props = options.className === undefined ? {} : { className: options.className };
   return Control(h, { key: options.key, props });
 }

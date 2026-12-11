@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { AreaChart } from '@repo/design-system/ui/web/area-chart';
+import { areaChart } from '@repo/design-system/ui/web/area-chart';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlPlay } from 'effect/ui/html/testing';
@@ -18,7 +18,7 @@ const AreaGradient = Html.component({
   view: (h) =>
     h.div.children(
       ...[true, false].map((gradient) =>
-        AreaChart(h, {
+        areaChart(h, {
           key: gradient ? 'gradient' : 'solid',
           title: gradient ? 'Gradient' : 'Solid',
           data: [{ month: 'Jan', desktop: 186, mobile: 80 }],

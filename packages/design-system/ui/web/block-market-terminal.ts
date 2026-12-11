@@ -14,9 +14,9 @@ import {
   blockMarketTerminalView,
 } from '@repo/design-system/ui/block-market-terminal-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { marketChartInteract } from '@repo/design-system/ui/web/internal/block-market-terminal-mount';
 import { renderOrderTicket } from '@repo/design-system/ui/web/internal/block-market-terminal-order';
@@ -26,8 +26,8 @@ import {
   renderWatchlistRow,
 } from '@repo/design-system/ui/web/internal/block-market-terminal-parts';
 import { blockMarketTerminalWeb as web } from '@repo/design-system/ui/web/internal/block-market-terminal.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ZoomIn, ZoomOut } from 'lucide';
@@ -115,7 +115,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           h.h2.attr('id', titleId).class(css(blockChromeWeb.srOnly)).children(words.title),
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -142,7 +142,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 h.span.class(css(web.titleLong, blockChromeWeb.truncate)).children(book.fullName),
               ),
             h.p.class(css(web.priceRow)).children(
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'mt-price',
                 text: f.money(price),
                 className: css(web.bigPrice),
@@ -172,7 +172,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               .class(css(web.liveDot))
               .style(p.live ? { background: UP } : {}),
             words.live,
-            Switch(h, {
+            switchControl(h, {
               key: 'market-live',
               checked: p.live,
               onCheckedChange: (on) => Message.Lived({ on }),
@@ -197,7 +197,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
               h.div.class(css(web.toolbarRight)).children(
                 maPill(words.average10, model.ma10, MA10, '10'),
                 maPill(words.average40, model.ma40, MA40, '40'),
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   size: 'icon',
                   disabled: win <= MARKET_MIN_WINDOW,
@@ -205,8 +205,8 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 })
                   .key('zoom-in')
                   .attr('aria-label', words.zoomIn)
-                  .children(Icon(h, { icon: ZoomIn, size: 16 })),
-                Button(h, {
+                  .children(icon(h, { icon: ZoomIn, size: 16 })),
+                button(h, {
                   variant: 'ghost',
                   size: 'icon',
                   disabled: win >= days,
@@ -214,7 +214,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
                 })
                   .key('zoom-out')
                   .attr('aria-label', words.zoomOut)
-                  .children(Icon(h, { icon: ZoomOut, size: 16 })),
+                  .children(icon(h, { icon: ZoomOut, size: 16 })),
               ),
             ),
             h.p
@@ -292,7 +292,7 @@ const Control = Html.component(blockMarketTerminalSpec).make({
   },
 });
 
-export function BlockMarketTerminal<M>(h: Html.H<M>, options: BlockMarketTerminalOptions<M>) {
+export function blockMarketTerminal<M>(h: Html.H<M>, options: BlockMarketTerminalOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMarketTerminalProps(options),

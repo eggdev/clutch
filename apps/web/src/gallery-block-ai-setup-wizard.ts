@@ -1,5 +1,5 @@
 import { color } from '@repo/design-system/ui/tokens.stylex';
-import { BlockAiSetupWizard } from '@repo/design-system/ui/web/block-ai-setup-wizard';
+import { blockAiSetupWizard } from '@repo/design-system/ui/web/block-ai-setup-wizard';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -25,7 +25,7 @@ export function galleryBlockAiSetupWizard<M>(h: Html.H<M>) {
       blockFrame(h).children(
         h.div
           .class(stylex.props(wrap.well).className)
-          .children(BlockAiSetupWizard(h, { key: 'ai-setup-wizard', reducedMotion: reduced() })),
+          .children(blockAiSetupWizard(h, { key: 'ai-setup-wizard', reducedMotion: reduced() })),
       ),
   };
 }

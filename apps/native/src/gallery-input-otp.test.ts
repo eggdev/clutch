@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { otpSampleCode, otpSignInCopy } from '@repo/application/ui/gallery-input-otp';
-import { InputOTP } from '@repo/design-system/ui/native/input-otp';
+import { inputOTP } from '@repo/design-system/ui/native/input-otp';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -234,7 +234,7 @@ const Checking = Native.component({
   update: {},
   view: (h) =>
     h.view.children(
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'checked',
         maxLength: 6,
         label: 'Checked code',
@@ -242,7 +242,7 @@ const Checking = Native.component({
         status: 'error',
         pending: true,
       }),
-      InputOTP(h, { key: 'pin', maxLength: 4, label: 'Card PIN', attrs: { autocomplete: 'off' } }),
+      inputOTP(h, { key: 'pin', maxLength: 4, label: 'Card PIN', attrs: { autocomplete: 'off' } }),
     ),
 });
 const CheckingRoot = Native.component({

@@ -7,7 +7,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * or the back request closes it, a pick runs its handler and closes it, and a
  * submenu opens as a page of the sheet with a way back.
  */
-export function DropdownMenu<M>(h: ThemedH<M>, options: DropdownMenuOptions<M, NativeMenuTrigger>) {
+export function dropdownMenu<M>(h: ThemedH<M>, options: DropdownMenuOptions<M, NativeMenuTrigger>) {
   return renderMenuSheet(h, {
     key: options.key,
     nodes: options.nodes,

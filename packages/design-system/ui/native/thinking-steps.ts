@@ -1,6 +1,6 @@
 import type * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { thinkingSteps } from '@repo/design-system/ui/native/styles/thinking-steps';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { thinkingSteps as thinkingStepsStyles } from '@repo/design-system/ui/native/styles/thinking-steps';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   StepStatus,
@@ -14,14 +14,14 @@ import { Check } from 'lucide';
 type NativeInput<M, R> = string | Native.NoTextInput<M, R>;
 
 function dot<M>(h: ThemedH<M>, status: StepStatus) {
-  const s = thinkingSteps(h.reads.theme);
+  const s = thinkingStepsStyles(h.reads.theme);
   const base = h.view
     .prop('accessibilityElementsHidden', true)
     .prop('importantForAccessibility', 'no-hide-descendants');
   if (status === 'complete') {
     return base
       .style({ ...s.dot.view, ...s.dotComplete.view })
-      .children(Icon(h, { icon: Check, size: 10, strokeWidth: 2, color: h.reads.theme.bg }));
+      .children(icon(h, { icon: Check, size: 10, strokeWidth: 2, color: h.reads.theme.bg }));
   }
   if (status === 'active') {
     return base
@@ -32,26 +32,26 @@ function dot<M>(h: ThemedH<M>, status: StepStatus) {
 }
 
 /** The list of steps. The caller adds the steps with `.children(...)`. */
-export function ThinkingSteps<M>(h: ThemedH<M>, options: ThinkingStepsOptions = {}) {
+export function thinkingSteps<M>(h: ThemedH<M>, options: ThinkingStepsOptions = {}) {
   const root = (options.key === undefined ? h.view : h.view.key(options.key))
-    .style(thinkingSteps(h.reads.theme).list.view)
+    .style(thinkingStepsStyles(h.reads.theme).list.view)
     .prop('accessibilityRole', 'list');
   return options.className ? root.prop('className', options.className) : root;
 }
 
 function descriptionView<M, R>(h: ThemedH<M>, description: NativeInput<M, R>) {
   if (typeof description === 'string') {
-    return h.text.style(thinkingSteps(h.reads.theme).description.text).children(description);
+    return h.text.style(thinkingStepsStyles(h.reads.theme).description.text).children(description);
   }
   return h.view.children(description);
 }
 
 /** One step: a status dot on a rail, a title and, once started, a description. */
-export function ThinkingStep<M, R = never>(
+export function thinkingStep<M, R = never>(
   h: ThemedH<M>,
   options: ThinkingStepOptions<NativeInput<M, R>>,
 ) {
-  const s = thinkingSteps(h.reads.theme);
+  const s = thinkingStepsStyles(h.reads.theme);
   const status = options.status ?? 'pending';
   const connector = options.showConnector ?? true;
   const root = h.view
@@ -85,11 +85,11 @@ export function ThinkingStep<M, R = never>(
 }
 
 /** A row of source chips. */
-export function ThinkingStepSources<M, R = never>(
+export function thinkingStepSources<M, R = never>(
   h: ThemedH<M>,
   options: ThinkingStepSourcesOptions<NativeInput<M, R>>,
 ) {
-  const s = thinkingSteps(h.reads.theme);
+  const s = thinkingStepsStyles(h.reads.theme);
   const root = h.view.style(s.sources.view);
   const withClass = options.className ? root.prop('className', options.className) : root;
   return withClass.children(

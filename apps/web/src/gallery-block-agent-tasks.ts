@@ -1,4 +1,4 @@
-import { AgentTasks } from '@repo/design-system/ui/web/block-agent-tasks';
+import { agentTasks } from '@repo/design-system/ui/web/block-agent-tasks';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -18,6 +18,6 @@ export function galleryBlockAgentTasks<M>(h: Html.H<M>) {
     'block-agent-tasks': () =>
       h.div
         .class(stylex.props(stage.sheet).className)
-        .children(AgentTasks(h, { key: 'agent-tasks' })),
+        .children(agentTasks(h, { key: 'agent-tasks' })),
   };
 }

@@ -1,7 +1,7 @@
 import type { DialogOptions } from '@repo/design-system/ui/disclosure-options';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
-import { dialog } from '@repo/design-system/ui/styles/dialog';
-import { Button } from '@repo/design-system/ui/web/button';
+import { dialog as dialogStyles } from '@repo/design-system/ui/styles/dialog';
+import { button } from '@repo/design-system/ui/web/button';
 import type { Parts } from '@repo/design-system/ui/web/internal/overlay';
 import { renderOverlay, header, footer } from '@repo/design-system/ui/web/internal/overlay';
 import * as stylex from '@stylexjs/stylex';
@@ -28,7 +28,7 @@ function closeButton<M, R>(h: Html.H<M>, parts: KitParts<M>, options: Legacy<M, 
     .close(
       h.button
         .attrs({ type: 'button', disabled: options.pending === true ? '' : undefined })
-        .class(stylex.props(dialog.close).className),
+        .class(stylex.props(dialogStyles.close).className),
     )
     .children(options.closeLabel ?? 'Close');
   return options.initialFocus === 'close' ? parts.initialFocus(close) : close;
@@ -39,7 +39,7 @@ function confirmButton<M, R>(h: Html.H<M>, parts: KitParts<M>, options: Legacy<M
   if (options.confirmLabel === undefined || options.onConfirm === undefined) {
     return false;
   }
-  const confirm = Button(h, {
+  const confirm = button(h, {
     label: options.confirmLabel,
     onPress: options.onConfirm,
     loading: options.pending === true,
@@ -49,7 +49,7 @@ function confirmButton<M, R>(h: Html.H<M>, parts: KitParts<M>, options: Legacy<M
   return options.initialFocus === 'confirm' ? parts.initialFocus(confirm) : confirm;
 }
 
-export function Dialog<M, R = never>(
+export function dialog<M, R = never>(
   h: Html.H<M>,
   options: DialogOptions<M, View.Content<M, R>, Parts<M>>,
 ) {
@@ -72,30 +72,31 @@ export function Dialog<M, R = never>(
     view: (parts) =>
       h.div.children(
         parts
-          .portal(h.div.class(stylex.props(dialog.portal).className))
+          .portal(h.div.class(stylex.props(dialogStyles.portal).className))
           ?.children(
-            parts.backdrop(h.div.class(stylex.props(dialog.backdrop).className)),
+            parts.backdrop(h.div.class(stylex.props(dialogStyles.backdrop).className)),
             parts
-              .viewport(h.div.class(stylex.props(dialog.viewport).className))
+              .viewport(h.div.class(stylex.props(dialogStyles.viewport).className))
               .children(
                 parts
                   .popup(
                     h.div.class(
-                      stylex.props(dialog.panel, size !== 'md' && dialog[size]).className,
+                      stylex.props(dialogStyles.panel, size !== 'md' && dialogStyles[size])
+                        .className,
                     ),
                   )
                   .children(
                     parts
-                      .title(h.h2.class(stylex.props(dialog.title).className))
+                      .title(h.h2.class(stylex.props(dialogStyles.title).className))
                       .children(options.title),
                     options.description !== undefined &&
                       parts
-                        .description(h.p.class(stylex.props(dialog.description).className))
+                        .description(h.p.class(stylex.props(dialogStyles.description).className))
                         .children(options.description),
                     options.content,
                     options.footer ??
                       h.div
-                        .class(stylex.props(dialog.actions).className)
+                        .class(stylex.props(dialogStyles.actions).className)
                         .children(closeButton(h, parts, options), confirmButton(h, parts, options)),
                   ),
               ),
@@ -103,12 +104,12 @@ export function Dialog<M, R = never>(
       ),
   });
 }
-export function DialogHeader<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+export function dialogHeader<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return header(h, options);
 }
-export function DialogFooter<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+export function dialogFooter<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return footer(h, options);
 }
-export function DialogPanel<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+export function dialogPanel<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return h.div.class(options.className).style({ minHeight: '0' });
 }

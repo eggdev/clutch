@@ -3,11 +3,11 @@ import {
   advancedPieShuffleData,
   withPieColors,
 } from '@repo/design-system/ui/pie-geometry';
-import { AdvancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
-import { AdvancedPieChart } from '@repo/design-system/ui/web/advanced-pie-chart';
-import { AdvancedPieLegend } from '@repo/design-system/ui/web/advanced-pie-legend';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
+import { advancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
+import { advancedPieChart } from '@repo/design-system/ui/web/advanced-pie-chart';
+import { advancedPieLegend } from '@repo/design-system/ui/web/advanced-pie-legend';
+import { button } from '@repo/design-system/ui/web/button';
+import { card } from '@repo/design-system/ui/web/card';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -80,7 +80,7 @@ const Demo = Html.component({
     return h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.actions).className).children(
         (['base', 'shuffle'] as const).map((key) =>
-          Button(h, {
+          button(h, {
             label: key === 'base' ? 'Base' : 'Shuffle',
             variant: 'outline',
             size: 'sm',
@@ -93,7 +93,7 @@ const Demo = Html.component({
       h.div.class(stylex.props(styles.row).className).children(
         centered
           ? [
-              AdvancedPieChart(h, {
+              advancedPieChart(h, {
                 ...donut,
                 size: 240,
                 ariaLabel: 'Revenue by category',
@@ -105,10 +105,10 @@ const Demo = Html.component({
                 },
               }),
               ...(['Revenue', 'Collected'] as const).map((label) =>
-                Card(h, { flat: true, className: stylex.props(styles.box).className })
+                card(h, { flat: true, className: stylex.props(styles.box).className })
                   .key(label)
                   .children(
-                    AdvancedPieCenter(h, {
+                    advancedPieCenter(h, {
                       innerRadius: 70,
                       label,
                       value:
@@ -120,7 +120,7 @@ const Demo = Html.component({
               ),
             ]
           : [
-              AdvancedPieChart(h, {
+              advancedPieChart(h, {
                 ...donut,
                 size: 280,
                 ariaLabel: 'Browser share',
@@ -129,7 +129,7 @@ const Demo = Html.component({
                   value: `#${thousands.format(active?.value ?? total)}`,
                 },
               }),
-              AdvancedPieChart(h, {
+              advancedPieChart(h, {
                 data,
                 startAngle: -Math.PI / 2,
                 size: 220,
@@ -138,7 +138,7 @@ const Demo = Html.component({
                 onHoverChange: (index) => Message.Hovered({ index }),
                 ariaLabel: 'Browser share pie',
               }),
-              AdvancedPieLegend(h, {
+              advancedPieLegend(h, {
                 items: data.map((item) => ({
                   label: item.label,
                   value: item.value,

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { uptimeOptions } from '@repo/application/ui/gallery-uptime-status';
-import { BlockUptimeStatus } from '@repo/design-system/ui/web/block-uptime-status';
+import { blockUptimeStatus } from '@repo/design-system/ui/web/block-uptime-status';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -107,7 +107,7 @@ const Quiet = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockUptimeStatus(h, { key: 'quiet', ...uptimeOptions(false), incidents: [] }),
+  view: (h) => blockUptimeStatus(h, { key: 'quiet', ...uptimeOptions(false), incidents: [] }),
 });
 
 test('web uptime status says when the window had no incidents', () =>
@@ -126,7 +126,7 @@ const German = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockUptimeStatus(h, { key: 'de', ...uptimeOptions(false), locale: 'de-DE' }),
+  view: (h) => blockUptimeStatus(h, { key: 'de', ...uptimeOptions(false), locale: 'de-DE' }),
 });
 
 test("web uptime status formats uptime in the caller's locale", () =>

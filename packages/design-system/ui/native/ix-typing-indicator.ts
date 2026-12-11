@@ -20,7 +20,7 @@ import type {
   IxTypingPresenceOptions,
 } from '@repo/design-system/ui/ix-typing-indicator-options';
 import { button } from '@repo/design-system/ui/native/styles/button';
-import { ixTypingIndicator } from '@repo/design-system/ui/native/styles/ix-typing-indicator';
+import { ixTypingIndicator as ixTypingIndicatorStyles } from '@repo/design-system/ui/native/styles/ix-typing-indicator';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -67,7 +67,7 @@ const IxTypingPresenceControl = Native.component(ixTypingRosterSpec).make({
 });
 
 /** Manages a timed roster of active typists and exposes action buttons to its view. */
-export function IxTypingPresence<M, R = never>(
+export function ixTypingPresence<M, R = never>(
   h: ThemedH<M>,
   options: IxTypingPresenceOptions<Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -121,7 +121,7 @@ const IxTypingIndicatorControl = Native.component({
   subscriptions: ({ model, props }) => ixTypingIndicatorSubscriptions(model, props, true),
   view: (h, model) => {
     const { props } = h;
-    const s = ixTypingIndicator(h.reads.theme);
+    const s = ixTypingIndicatorStyles(h.reads.theme);
     const label = describeTyping(props.typists, props.max);
     const active = props.typists.length > 0;
     const width = Math.round(props.size * 2);
@@ -169,7 +169,7 @@ const IxTypingIndicatorControl = Native.component({
 });
 
 /** A chat typing bubble with three animated dots and an accessible status announcement. */
-export function IxTypingIndicator<M>(h: ThemedH<M>, options: IxTypingIndicatorOptions) {
+export function ixTypingIndicator<M>(h: ThemedH<M>, options: IxTypingIndicatorOptions) {
   return IxTypingIndicatorControl(h, {
     key: options.key,
     props: {

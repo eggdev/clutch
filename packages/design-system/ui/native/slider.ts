@@ -77,7 +77,7 @@ const Control = definition.make({
     ),
   }),
 });
-export function Slider<M>(
+export function slider<M>(
   h: ThemedH<M>,
   options: SliderOptions<M>,
   detent?: SliderDetentsOptions<M>,

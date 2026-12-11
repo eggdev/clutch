@@ -12,7 +12,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function RadioGroup<M, R = never>(
+export function radioGroup<M, R = never>(
   h: Html.H<M>,
   options: RadioGroupOptions<
     M,

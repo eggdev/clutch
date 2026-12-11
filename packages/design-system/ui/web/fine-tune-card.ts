@@ -171,7 +171,7 @@ const Control = Html.component(fineTuneCardSpec).make({
  * Compact interactive inspector where the user or agent fine-tunes layout,
  * numeric dimensions, and type, then resets or applies the parameters.
  */
-export function FineTuneCard<M>(h: Html.H<M>, options: FineTuneCardOptions<M> = {}) {
+export function fineTuneCard<M>(h: Html.H<M>, options: FineTuneCardOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

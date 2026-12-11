@@ -6,8 +6,8 @@ import type {
   InlineEditModel,
   InlineEditView,
 } from '@repo/design-system/ui/block-ai-inline-edit-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockAiInlineEdit } from '@repo/design-system/ui/native/styles/block-ai-inline-edit';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
@@ -35,7 +35,7 @@ export const prompt = (h: H, model: InlineEditModel, v: InlineEditView) => {
     .style(s.panel.view)
     .children(
       h.view.style(s.promptRow.view).children(
-        Icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
+        icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
         field(h, { ...s.promptField.view, ...s.promptField.text })
           .prop('accessibilityLabel', what)
           .prop('placeholder', what)
@@ -44,14 +44,14 @@ export const prompt = (h: H, model: InlineEditModel, v: InlineEditView) => {
           .value(model.instruction)
           .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
           .on('submit', () => Message.Submitted()),
-        IconButton(h, {
+        iconButton(h, {
           variant: 'ghost',
           px: 8,
           label: 'Close the prompt',
           onPress: Message.Closed(),
         })
           .key('close')
-          .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+          .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
       ),
       h.view.style(s.styles.view).children(
         STYLES.map((st, i) =>
@@ -92,14 +92,14 @@ export const bar = (h: H, model: InlineEditModel, v: InlineEditView) => {
           ),
         h.view.style(s.barButtons.view).children(
           v.streaming
-            ? TextButton(h, { label: 'Stop', variant: 'outline', onPress: Message.Stopped() })
+            ? textButton(h, { label: 'Stop', variant: 'outline', onPress: Message.Stopped() })
             : [
-                TextButton(h, {
+                textButton(h, {
                   label: 'Discard',
                   variant: 'outline',
                   onPress: Message.Discarded(),
                 }).key('discard'),
-                TextButton(h, {
+                textButton(h, {
                   label: v.pending > 1 ? `Accept all ${v.pending} changes` : 'Accept the change',
                   text: 'Accept all',
                   variant: 'primary',
@@ -119,19 +119,19 @@ export const bar = (h: H, model: InlineEditModel, v: InlineEditView) => {
       h.view
         .style(s.barText.view)
         .children(
-          Icon(h, { icon: Check, size: 16, color: nativeColor(MARK.done) }),
+          icon(h, { icon: Check, size: 16, color: nativeColor(MARK.done) }),
           h.text.style({ ...s.barText.text, ...s.barTextOn.text }).children(model.summary),
         ),
       h.view.style(s.barButtons.view).children(
-        TextButton(h, {
+        textButton(h, {
           label: 'Undo the rewrite',
           text: 'Undo',
           variant: 'ghost',
           onPress: Message.Undone(),
         }).key('undo'),
-        IconButton(h, { variant: 'ghost', px: 8, label: 'Dismiss', onPress: Message.Dismissed() })
+        iconButton(h, { variant: 'ghost', px: 8, label: 'Dismiss', onPress: Message.Dismissed() })
           .key('dismiss')
-          .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+          .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
       ),
     );
 };

@@ -12,7 +12,7 @@ type Anchor<M> = ReturnType<Html.H<M>['a']['attr']>;
  * Escape and a press outside close, and the arrow keys, Home and End move
  * focus, with ArrowDown from the open trigger entering its panel.
  */
-export function NavigationMenu<M, R = never>(
+export function navigationMenu<M, R = never>(
   h: Html.H<M>,
   options: NavigationMenuOptions<M, Anchor<M>, View.Content<M, R>>,
 ) {

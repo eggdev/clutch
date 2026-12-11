@@ -6,8 +6,8 @@ import {
   inlineEditSpec,
   inlineEditState,
 } from '@repo/design-system/ui/inline-edit-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { inlineEdit } from '@repo/design-system/ui/native/styles/inline-edit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { inlineEdit as inlineEditStyles } from '@repo/design-system/ui/native/styles/inline-edit';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -23,7 +23,7 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
   ...inlineEditState,
   view: (h, model) => {
     const { value, placeholder, disabled, className, renderValue } = h.props;
-    const styles = inlineEdit(h.reads.theme);
+    const styles = inlineEditStyles(h.reads.theme);
     const { theme } = h.reads;
     if (model.editing) {
       return h.view
@@ -46,13 +46,13 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', h.props.confirmLabel)
             .style({ ...styles.action.view, ...styles.confirm.view })
-            .children(Icon(h, { icon: Check, size: 14, color: theme.onAccent })),
+            .children(icon(h, { icon: Check, size: 14, color: theme.onAccent })),
           Pressable(h, { onPress: EditMessage.Cancelled() })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', h.props.cancelLabel)
             .style({ ...styles.action.view, ...styles.cancel.view })
-            .children(Icon(h, { icon: X, size: 14, color: theme.fgMuted })),
+            .children(icon(h, { icon: X, size: 14, color: theme.fgMuted })),
         );
     }
     return Pressable(h, { onPress: EditMessage.Edited(), props: { disabled } })
@@ -67,7 +67,7 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
           .prop('numberOfLines', 1)
           .style({ ...styles.display.text, ...(!value && styles.empty.text) })
           .children(renderValue ? shown(renderValue, h, value) : value || placeholder),
-        !disabled && Icon(h, { icon: Pencil, size: 14, color: theme.fgMuted }),
+        !disabled && icon(h, { icon: Pencil, size: 14, color: theme.fgMuted }),
       );
   },
 });
@@ -78,7 +78,7 @@ const Control = Native.component({ ...inlineEditSpec, reads: nativeThemeReads })
  * when editing starts. Native shows the pencil all the time, since it has no
  * hover; `renderValue` returns text content.
  */
-export function InlineEdit<M>(h: ThemedH<M>, options: InlineEditOptions<M, Host, Content>) {
+export function inlineEdit<M>(h: ThemedH<M>, options: InlineEditOptions<M, Host, Content>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

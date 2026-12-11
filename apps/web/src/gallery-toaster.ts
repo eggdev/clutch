@@ -1,7 +1,7 @@
 import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
 import { dismissToast, toast } from '@repo/design-system/ui/toast-store';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Toaster } from '@repo/design-system/ui/web/toaster';
+import { button } from '@repo/design-system/ui/web/button';
+import { toaster } from '@repo/design-system/ui/web/toaster';
 import type { ToasterHost, ToasterParts } from '@repo/design-system/ui/web/toaster';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
@@ -141,11 +141,11 @@ const Demo = Html.component({
           .class(stylex.props(styles.row).className)
           .children(
             labels.map(([kind, label]) =>
-              Button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }),
+              button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }),
             ),
           ),
         h.p.class(stylex.props(styles.note).className).children('Toasts appear in the corner.'),
-        Toaster(h, { visibleToasts: 3 }),
+        toaster(h, { visibleToasts: 3 }),
       ),
 });
 

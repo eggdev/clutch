@@ -2,9 +2,9 @@ import {
   notificationDemoSpec,
   notificationDemoMessage,
 } from '@repo/application/ui/gallery-notification';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Notification } from '@repo/design-system/ui/web/notification';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { notification } from '@repo/design-system/ui/web/notification';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Activity, Check } from 'lucide';
@@ -20,31 +20,31 @@ function renderNotification<M>(
   const show = (id: string) => !dismissed.includes(id);
   return h.div.attr('class', stylex.props(layout.root).className).children(
     show('payment') &&
-      Notification(h, {
+      notification(h, {
         title: 'Payment received',
         description: 'Your rent for March was processed.',
         variant: 'success',
-        icon: Icon(h, { icon: Check, size: 16 }),
+        icon: icon(h, { icon: Check, size: 16 }),
         unread: true,
-        action: Button(h, { label: 'View receipt', variant: 'outline', small: true }),
+        action: button(h, { label: 'View receipt', variant: 'outline', small: true }),
         onDismiss: () => dismiss('payment'),
       }),
     show('maintenance') &&
-      Notification(h, {
+      notification(h, {
         title: 'Maintenance scheduled',
         description: 'A technician will visit on Tuesday between 9 and 11.',
         onDismiss: () => dismiss('maintenance'),
       }),
     show('lease') &&
-      Notification(h, {
+      notification(h, {
         title: 'Lease renewal due',
         description: 'Review the terms before the 30th.',
         variant: 'warning',
-        icon: Icon(h, { icon: Activity, size: 16 }),
+        icon: icon(h, { icon: Activity, size: 16 }),
         onDismiss: () => dismiss('lease'),
       }),
     show('sync') &&
-      Notification(h, {
+      notification(h, {
         title: 'Failed to sync',
         description: 'Try again from settings.',
         variant: 'destructive',

@@ -93,7 +93,7 @@ const Control = Native.component({
  * A loader that traces a logo's outline while `loading`, then closes it and fades the logo in.
  * The loader starts over each time `loading` changes.
  */
-export function LogoTraceLoader<M>(h: ThemedH<M>, options: LogoTraceLoaderOptions) {
+export function logoTraceLoader<M>(h: ThemedH<M>, options: LogoTraceLoaderOptions) {
   return Control(h, {
     key: `${options.key ?? 'logo-trace-loader'}-${options.loading ? 'loading' : 'loaded'}`,
     props: { loading: options.loading, size: options.size ?? LOGO_DEFAULT_SIZE },

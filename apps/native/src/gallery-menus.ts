@@ -10,10 +10,10 @@ import {
   menuSub,
   menubarMenu,
 } from '@repo/design-system/ui/menu-nodes';
-import { Button } from '@repo/design-system/ui/native/button';
-import { ContextMenu } from '@repo/design-system/ui/native/context-menu';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Menubar } from '@repo/design-system/ui/native/menubar';
+import { button } from '@repo/design-system/ui/native/button';
+import { contextMenu } from '@repo/design-system/ui/native/context-menu';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { menubar } from '@repo/design-system/ui/native/menubar';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -50,7 +50,7 @@ const DropdownDemo = Native.component({
     h.view
       .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: 32 })
       .children(
-        DropdownMenu(h, {
+        dropdownMenu(h, {
           key: 'open',
           trigger: { label: 'Open', variant: 'outline' },
           nodes: [
@@ -81,7 +81,7 @@ const DropdownDemo = Native.component({
             menuItem({ value: 'logout', shortcut: '⇧⌘Q' }, 'Log out'),
           ],
         }),
-        DropdownMenu(h, {
+        dropdownMenu(h, {
           key: 'view',
           trigger: { label: 'View', variant: 'outline' },
           nodes: [
@@ -112,7 +112,7 @@ const DropdownDemo = Native.component({
             ),
           ],
         }),
-        Button(h, { variant: 'secondary', label: 'Outside' }),
+        button(h, { variant: 'secondary', label: 'Outside' }),
       ),
 });
 
@@ -129,7 +129,7 @@ const ContextDemo = Native.component({
     SetPerson: ($, { value }) => $.evolve({ person: value }),
   },
   view: (h, model) =>
-    ContextMenu(h, {
+    contextMenu(h, {
       key: 'page',
       trigger: { label: 'Long press here' },
       nodes: [
@@ -194,7 +194,7 @@ const MenubarDemo = Native.component({
     SetProfile: ($, { value }) => $.evolve({ profile: value }),
   },
   view: (h, model) =>
-    Menubar(h, {
+    menubar(h, {
       key: 'bar',
       menus: [
         menubarMenu(
@@ -286,7 +286,7 @@ const KeysDemo = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    Menubar(h, {
+    menubar(h, {
       key: 'bar',
       menus: [
         menubarMenu(

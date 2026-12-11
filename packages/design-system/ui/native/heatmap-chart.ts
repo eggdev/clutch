@@ -229,6 +229,6 @@ const Chart = Native.component({
  * quarter/periodic separators, intensity legend filtering, and loading skeleton.
  * @public
  */
-export function HeatmapChart<M>(h: ThemedH<M>, options: HeatmapChartOptions) {
+export function heatmapChart<M>(h: ThemedH<M>, options: HeatmapChartOptions) {
   return Chart(h, { key: options.title, props: heatmapProps(options) });
 }

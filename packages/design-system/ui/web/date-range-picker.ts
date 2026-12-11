@@ -12,12 +12,12 @@ import {
 } from '@repo/design-system/ui/date-range-picker-state';
 import { datePicker as styles } from '@repo/design-system/ui/styles/date-picker';
 import { field } from '@repo/design-system/ui/styles/field';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Calendar } from '@repo/design-system/ui/web/calendar';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { calendar } from '@repo/design-system/ui/web/calendar';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { dateRangePickerWeb as web } from '@repo/design-system/ui/web/internal/date-range-picker.stylex';
-import { PickerPopover } from '@repo/design-system/ui/web/internal/picker-popover';
-import { Label } from '@repo/design-system/ui/web/label';
+import { pickerPopover } from '@repo/design-system/ui/web/internal/picker-popover';
+import { label } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Calendar as CalendarIcon } from 'lucide';
@@ -35,15 +35,15 @@ const Control = Html.component(dateRangePickerSpec).make({
     const range = shownRange(c.props, model);
     // The label shows above the trigger, as a form field's does, and names it.
     return c.div.class(css(field.item)).children(
-      Label(c, { htmlFor: trigger, disabled }).children(c.props.label),
-      PickerPopover(c, {
+      label(c, { htmlFor: trigger, disabled }).children(c.props.label),
+      pickerPopover(c, {
         key: `${key}-popover`,
         align: 'start',
         view: (p) =>
           c.div.style({ display: 'contents' }).children(
             p
               .trigger(
-                Button(c, {
+                button(c, {
                   variant: 'secondary',
                   disabled,
                   className: css(
@@ -58,7 +58,7 @@ const Control = Html.component(dateRangePickerSpec).make({
               .attr('id', trigger)
               .attr('aria-label', `${c.props.label}, ${formatDateRange(range, locale, labels)}`)
               .children(
-                Icon(c, { icon: CalendarIcon, size: 16, className: css(styles.icon) }),
+                icon(c, { icon: CalendarIcon, size: 16, className: css(styles.icon) }),
                 formatDateRange(range, locale, labels),
               ),
             p.content()?.children(
@@ -79,7 +79,7 @@ const Control = Html.component(dateRangePickerSpec).make({
                       }),
                     ),
                 c.div.children(
-                  Calendar(c, {
+                  calendar(c, {
                     key: `${key}-calendar`,
                     mode: 'range',
                     today: c.props.today,
@@ -94,7 +94,7 @@ const Control = Html.component(dateRangePickerSpec).make({
                   }),
                   range?.from !== undefined &&
                     c.div.class(css(styles.rangeFooter, web.footer)).children(
-                      Button(c, {
+                      button(c, {
                         label: labels.clear,
                         variant: 'ghost',
                         size: 'sm',
@@ -116,7 +116,7 @@ const Control = Html.component(dateRangePickerSpec).make({
  * picked starts the range and the second ends it. The caller owns `value`
  * and hears each change as `onChange`; `min` and `max` bound the days.
  */
-export function DateRangePicker<M>(h: Html.H<M>, options: DateRangePickerOptions<M>) {
+export function dateRangePicker<M>(h: Html.H<M>, options: DateRangePickerOptions<M>) {
   const key = options.key ?? 'date-range-picker';
   return Control(h, {
     key,

@@ -9,9 +9,9 @@ import {
 import type { ExportArticle } from '@repo/design-system/ui/block-support-widget-data';
 import { BlockSupportWidgetMessage as Message } from '@repo/design-system/ui/block-support-widget-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   enterToSend,
@@ -74,7 +74,7 @@ export function widgetPageView(h: H) {
                   h.p.class(css(web.exportName, blockChromeWeb.truncate)).children(e.name),
                   h.p.class(css(web.exportWhen, blockChromeWeb.truncate)).children(e.when),
                 ),
-              Badge(h, { variant: STATE_BADGE[e.state].variant, size: 'lg', label: e.state }),
+              badge(h, { variant: STATE_BADGE[e.state].variant, size: 'lg', label: e.state }),
             ),
         ),
       ),
@@ -101,8 +101,8 @@ export function widgetHomeView(
       h.div.class(css(web.homeScroll)).children(
         h.h3.class(css(web.greeting)).children('Hi Lena, how can we help?'),
         h.div.class(css(web.searchWrap)).children(
-          Icon(h, { icon: Search, size: 16, className: css(web.searchIcon) }),
-          Input(h, {})
+          icon(h, { icon: Search, size: 16, className: css(web.searchIcon) }),
+          input(h, {})
             .attrs({
               type: 'search',
               role: 'combobox',
@@ -146,7 +146,7 @@ export function widgetHomeView(
                 ),
               )
               .on('click', Message.Cleared())
-              .children(Icon(h, { icon: X, size: 16 })),
+              .children(icon(h, { icon: X, size: 16 })),
         ),
         opts.searching &&
           h.p
@@ -193,7 +193,7 @@ export function widgetHomeView(
                             .class(css(web.hitBlurb, blockChromeWeb.truncate))
                             .children(a.blurb),
                         ),
-                      Icon(h, { icon: ChevronRight, size: 16 }),
+                      icon(h, { icon: ChevronRight, size: 16 }),
                     ),
                 ),
             ),
@@ -209,7 +209,7 @@ export function widgetHomeView(
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.avatarBadge))
-              .children(Icon(h, { icon: MessageSquare, size: 10 })),
+              .children(icon(h, { icon: MessageSquare, size: 10 })),
           ),
           h.span
             .class(css(web.hitText, web.pane))
@@ -263,12 +263,12 @@ export function widgetArticleView(h: H, article: ExportArticle | undefined, help
                     .attr('type', 'button')
                     .class(btnCls)
                     .on('click', Message.Helpful({ value: 'yes' }))
-                    .children(Icon(h, { icon: ThumbsUp, size: 16 }), 'Yes'),
+                    .children(icon(h, { icon: ThumbsUp, size: 16 }), 'Yes'),
                   h.button
                     .attr('type', 'button')
                     .class(btnCls)
                     .on('click', Message.Helpful({ value: 'no' }))
-                    .children(Icon(h, { icon: ThumbsDown, size: 16 }), 'No'),
+                    .children(icon(h, { icon: ThumbsDown, size: 16 }), 'No'),
                 ),
               )
           : h.p
@@ -339,7 +339,7 @@ export function widgetChatView(
             .attr('for', 'support-widget-message')
             .class(css(blockChromeWeb.srOnly))
             .children('Message the team'),
-          Input(h, {})
+          input(h, {})
             .attrs({
               id: 'support-widget-message',
               'data-focus': 'chat',
@@ -363,7 +363,7 @@ export function widgetChatView(
                 opts.draft.trim() === '' && blockChrome.disabled,
               ),
             )
-            .children(Icon(h, { icon: Send, size: 16 })),
+            .children(icon(h, { icon: Send, size: 16 })),
         ),
     );
 }

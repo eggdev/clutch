@@ -11,17 +11,17 @@ import {
 } from '@repo/design-system/ui/block-small-multiples-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   plotPointer,
   reorderGrid,
 } from '@repo/design-system/ui/web/internal/block-small-multiples-mount';
 import { blockSmallMultiplesWeb as web } from '@repo/design-system/ui/web/internal/block-small-multiples.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Match, Option } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -70,12 +70,12 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
               h.span.class(css(web.cellName, blockChromeWeb.truncate)).children(c.name),
               h.span
                 .class(css(web.cellValue, blockChromeWeb.tabular))
-                .children(RollingNumber(h, { key: `${c.id}-v`, text: v.int(value) })),
+                .children(rollingNumber(h, { key: `${c.id}-v`, text: v.int(value) })),
             ),
           h.span
             .class(css(web.delta, blockChromeWeb.tabular, up ? web.deltaUp : web.deltaDown))
             .children(
-              Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
+              icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
               h.span.class(css(blockChromeWeb.srOnly)).children(up ? labels.up : labels.down),
               v.pct(Math.abs(c.growth)),
               h.span.class(css(blockChromeWeb.srOnly)).children(` ${labels.overPeriod}`),
@@ -154,7 +154,7 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
               h.span.class(css(web.summaryMuted)).children(labels.total),
               h.span
                 .class(css(web.summaryStrong))
-                .children(RollingNumber(h, { key: 'small-multiples-total', text: v.int(total) })),
+                .children(rollingNumber(h, { key: 'small-multiples-total', text: v.int(total) })),
             ),
           h.p
             .attr('aria-hidden', 'true')
@@ -215,14 +215,14 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
               ),
           ),
         h.div.class(css(web.controlsBar)).children(
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'small-multiples-sort',
             label: labels.sortBy,
             options: v.sorts,
             value: model.sort,
             onChange: (sort) => Message.PickedSort({ sort }),
           }),
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'small-multiples-scale',
             label: labels.scale,
             options: v.scales,
@@ -231,14 +231,14 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
           }),
           h.label.class(css(web.dimLabel)).children(
             labels.dimFlat,
-            Switch(h, {
+            switchControl(h, {
               key: 'small-multiples-dim',
               checked: model.dim,
               onCheckedChange: (on) => Message.DimmedFlat({ on }),
             }),
           ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -256,7 +256,7 @@ const Control = Html.component(blockSmallMultiplesSpec).make({
  * Small multiples: one small chart per series that share one crosshair, a
  * sort, an own or shared scale, and flat-trend dimming.
  */
-export function BlockSmallMultiples<M>(h: Html.H<M>, options: BlockSmallMultiplesOptions<M>) {
+export function blockSmallMultiples<M>(h: Html.H<M>, options: BlockSmallMultiplesOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockSmallMultiplesProps(options),

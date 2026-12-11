@@ -16,7 +16,7 @@ function nextSparkIndex(hoveredIndex: number | null, delta: number, count: numbe
 }
 
 /** Inline line, area, or bar sparkline with tabular-nums readout, hover sync, and keyboard stepping. */
-export function SparklineChart<M>(h: Html.H<M>, options: SparklineChartOptions<M>) {
+export function sparklineChart<M>(h: Html.H<M>, options: SparklineChartOptions<M>) {
   const scene = sparklineScene(options, 0);
   const hoveredIndex = options.hoveredIndex ?? null;
   const active =

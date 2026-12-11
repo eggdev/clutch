@@ -19,8 +19,8 @@ import {
   otpStatus,
   otpView,
 } from '@repo/design-system/ui/input-otp-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Label } from '@repo/design-system/ui/native/label';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { label } from '@repo/design-system/ui/native/label';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import { inputOtp } from '@repo/design-system/ui/native/styles/input-otp';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -86,7 +86,7 @@ const Control = Native.component({ ...otpSpec, reads: nativeThemeReads }).make({
 
 type Content<M, R> = Native.NoTextInput<M, R>;
 
-export function InputOTPGroup<M>(h: ThemedH<M>, options: InputOTPGroupOptions = {}) {
+export function inputOTPGroup<M>(h: ThemedH<M>, options: InputOTPGroupOptions = {}) {
   const styles = inputOtp(h.reads.theme);
   return h.view.style({
     ...styles.group.view,
@@ -94,7 +94,7 @@ export function InputOTPGroup<M>(h: ThemedH<M>, options: InputOTPGroupOptions = 
   });
 }
 
-export function InputOTPSlot<M>(
+export function inputOTPSlot<M>(
   h: ThemedH<M>,
   otp: InputOTPContext,
   index: number,
@@ -120,20 +120,20 @@ export function InputOTPSlot<M>(
     );
 }
 
-export function InputOTPSeparator<M>(h: ThemedH<M>) {
+export function inputOTPSeparator<M>(h: ThemedH<M>) {
   const styles = inputOtp(h.reads.theme);
   return h.view
     .prop('role', 'separator')
     .style(styles.separator.view)
-    .children(Icon(h, { icon: Dot, size: 16, color: h.reads.theme.fgMuted }));
+    .children(icon(h, { icon: Dot, size: 16, color: h.reads.theme.fgMuted }));
 }
 
 /** The slots of a field with no `view`: `groupEvery` slots a group, with a separator between. */
 function defaultSlots<M>(h: ThemedH<M>, otp: InputOTPContext, maxLength: number, every?: number) {
   return otpGroups(maxLength, every).flatMap((indexes, group) => [
-    ...(group > 0 ? [InputOTPSeparator(h)] : []),
-    InputOTPGroup(h, { fill: otp.fill }).children(
-      indexes.map((index) => InputOTPSlot(h, otp, index)),
+    ...(group > 0 ? [inputOTPSeparator(h)] : []),
+    inputOTPGroup(h, { fill: otp.fill }).children(
+      indexes.map((index) => inputOTPSlot(h, otp, index)),
     ),
   ]);
 }
@@ -144,7 +144,7 @@ function defaultSlots<M>(h: ThemedH<M>, otp: InputOTPContext, maxLength: number,
  * keyboard; it draws nothing and its text shows in the slots. An optional
  * label sits above and a note (the hint or the status message) below.
  */
-export function InputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M, Content<M, R>>) {
+export function inputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M, Content<M, R>>) {
   const styles = inputOtp(h.reads.theme);
   const fieldStyles = field(h.reads.theme);
   const { theme } = h.reads;
@@ -203,7 +203,7 @@ export function InputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
       };
       return h.view.style(styles.root.view).children(
         options.label !== undefined &&
-          Label(h, { htmlFor: inputId, disabled })
+          label(h, { htmlFor: inputId, disabled })
             .prop('accessibilityElementsHidden', true)
             .prop('importantForAccessibility', 'no')
             .style(error ? fieldStyles.error.text : {})
@@ -212,7 +212,7 @@ export function InputOTP<M, R = never>(h: ThemedH<M>, options: InputOTPOptions<M
         note !== undefined &&
           h.view.style(fieldStyles.errorRow.view).children(
             note.tone !== 'hint' &&
-              Icon(h, {
+              icon(h, {
                 icon: note.tone === 'error' ? CircleAlert : CircleCheck,
                 size: 12,
                 color: note.tone === 'error' ? theme.errorFg : theme.successFg,

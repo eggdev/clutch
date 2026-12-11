@@ -11,9 +11,9 @@ import type { ExportArticle } from '@repo/design-system/ui/block-support-widget-
 import { BlockSupportWidgetMessage as Message } from '@repo/design-system/ui/block-support-widget-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Badge } from '@repo/design-system/ui/native/badge';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { badge } from '@repo/design-system/ui/native/badge';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -126,7 +126,7 @@ export function nativeWidgetPage(h: H, theme: NativePalette) {
                   })
                   .children(e.when),
               ),
-              Badge(h, { variant: STATE_BADGE[e.state].variant, size: 'lg', label: e.state }),
+              badge(h, { variant: STATE_BADGE[e.state].variant, size: 'lg', label: e.state }),
             ),
         ),
       ),
@@ -161,8 +161,8 @@ export function nativeWidgetHome(
             })
             .children('Hi Lena, how can we help?'),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-            Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
-            Input(h, {})
+            icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+            input(h, {})
               .prop('accessibilityLabel', 'Search help articles')
               .prop('placeholder', 'Search, like export or pause')
               .prop('value', opts.query)
@@ -175,7 +175,7 @@ export function nativeWidgetHome(
                 .prop('accessibilityRole', 'button')
                 .prop('accessibilityLabel', 'Clear search')
                 .style({ padding: sp * 1.5 })
-                .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+                .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
           ),
           opts.searching &&
             h.text
@@ -225,7 +225,7 @@ export function nativeWidgetHome(
                       })
                       .children(a.blurb),
                   ),
-                  Icon(h, { icon: ChevronRight, size: 16, color: theme.fgMuted }),
+                  icon(h, { icon: ChevronRight, size: 16, color: theme.fgMuted }),
                 ),
             ),
           ),
@@ -261,7 +261,7 @@ export function nativeWidgetHome(
                 alignItems: 'center',
                 justifyContent: 'center',
               })
-              .children(Icon(h, { icon: MessageSquare, size: 10, color: theme.fg })),
+              .children(icon(h, { icon: MessageSquare, size: 10, color: theme.fg })),
           ),
           h.view.style({ flex: 1, minWidth: 0 }).children(
             h.text

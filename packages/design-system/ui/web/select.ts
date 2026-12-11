@@ -15,10 +15,10 @@ import {
 } from '@repo/design-system/ui/select-state';
 import { field } from '@repo/design-system/ui/styles/field';
 import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
 import { selectList } from '@repo/design-system/ui/web/internal/select.stylex';
-import { Label } from '@repo/design-system/ui/web/label';
+import { label } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import { constUndefined } from 'effect/Function';
 import type { View } from 'effect/ui';
@@ -84,7 +84,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                 ...children,
                 p
                   .icon(h.span.class(stylex.props(s.chevron).className))
-                  .children(Icon(h, { icon: selectChevron, size: 16 })),
+                  .children(icon(h, { icon: selectChevron, size: 16 })),
               ),
           value: () => p.value(h.span.class(stylex.props(s.value).className)),
           content: (o = {}, ...children) =>
@@ -135,7 +135,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                   .children(
                     p
                       .itemIndicator({ element: h.span, value: o.value })
-                      ?.children(Icon(h, { icon: selectCheck, size: 16 })),
+                      ?.children(icon(h, { icon: selectCheck, size: 16 })),
                   ),
                 p
                   .itemText(h.div)
@@ -152,7 +152,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
     },
   });
 }
-export function Select<M, R = never>(
+export function select<M, R = never>(
   h: Html.H<M>,
   options: SelectOptions<M, Parts<M, R>, View.Input<M, R>>,
 ) {
@@ -166,7 +166,7 @@ export function Select<M, R = never>(
       h.div
         .class(stylex.props(field.item).className)
         .children(
-          Label(h, { htmlFor: id, disabled: options.disabled }).children(options.label),
+          label(h, { htmlFor: id, disabled: options.disabled }).children(options.label),
           p.trigger({}, p.value()),
           p.content(
             {},

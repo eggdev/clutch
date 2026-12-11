@@ -10,7 +10,7 @@ import {
   initialCursorModel,
   showCursorCard,
 } from '@repo/design-system/ui/cursor-state';
-import { cursor } from '@repo/design-system/ui/styles/cursor';
+import { cursor as cursorStyles } from '@repo/design-system/ui/styles/cursor';
 import { cursorWeb } from '@repo/design-system/ui/web/internal/cursor.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Subscription } from 'effect/ui';
@@ -21,12 +21,12 @@ const prefersReducedMotion = () =>
 
 function caretStyle(variant: CursorVariant) {
   if (variant === 'block') {
-    return cursor.caretBlock;
+    return cursorStyles.caretBlock;
   }
   if (variant === 'underline') {
-    return cursor.caretUnderline;
+    return cursorStyles.caretUnderline;
   }
-  return cursor.caretDefault;
+  return cursorStyles.caretDefault;
 }
 
 const Control = Html.component({
@@ -68,7 +68,7 @@ const Control = Html.component({
     const showCard = showCursorCard(model, h.props);
     const colorStyle = color === undefined ? undefined : { backgroundColor: color };
     return h.div
-      .class(stylex.props(cursor.root, cursorWeb.inline).className, className)
+      .class(stylex.props(cursorStyles.root, cursorWeb.inline).className, className)
       .attrs({
         role: 'status',
         'aria-live': 'polite',
@@ -79,9 +79,9 @@ const Control = Html.component({
         showCard &&
           h.div
             .key('card')
-            .class(stylex.props(cursor.card, cursorWeb.card).className)
+            .class(stylex.props(cursorStyles.card, cursorWeb.card).className)
             .children(
-              h.span.class(stylex.props(cursor.text).className).children(text),
+              h.span.class(stylex.props(cursorStyles.text).className).children(text),
               h.span
                 .attrs({ 'aria-hidden': 'true', 'data-caret': variant })
                 .class(
@@ -95,20 +95,20 @@ const Control = Html.component({
         label &&
           h.div
             .key('label')
-            .class(stylex.props(cursor.labelRow).className)
+            .class(stylex.props(cursorStyles.labelRow).className)
             .children(
               h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(cursor.dot).className)
+                .class(stylex.props(cursorStyles.dot).className)
                 .style(colorStyle ?? {}),
-              h.span.class(stylex.props(cursor.label).className).children(label),
+              h.span.class(stylex.props(cursorStyles.label).className).children(label),
             ),
       );
   },
 });
 
 /** A card where an agent's text types itself out with a blinking caret and optional label. */
-export const Cursor = <M>(h: Html.H<M>, options: CursorOptions) =>
+export const cursor = <M>(h: Html.H<M>, options: CursorOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

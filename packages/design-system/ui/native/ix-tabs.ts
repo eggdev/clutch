@@ -2,7 +2,7 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxTabsOptions } from '@repo/design-system/ui/ix-tabs-options';
 import { ixTabsMessage, ixTabsSpec, ixTabsState } from '@repo/design-system/ui/ix-tabs-state';
-import { ixTabs } from '@repo/design-system/ui/native/styles/ix-tabs';
+import { ixTabs as ixTabsStyles } from '@repo/design-system/ui/native/styles/ix-tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
@@ -25,11 +25,11 @@ const Control = Native.component({ ...ixTabsSpec, reads: nativeThemeReads }).mak
  * Interactive tabs on native with an active tab indicator, disabled tab
  * handling, and controlled or uncontrolled panel rendering.
  */
-export function IxTabs<M, R = never>(
+export function ixTabs<M, R = never>(
   h: ThemedH<M>,
   options: IxTabsOptions<M, Native.NoTextInput<M, R>>,
 ) {
-  const styles = ixTabs(h.reads.theme);
+  const styles = ixTabsStyles(h.reads.theme);
   const label = options.label ?? 'Tabs';
   const activation = options.activation ?? 'automatic';
 

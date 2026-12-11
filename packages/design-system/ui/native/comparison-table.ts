@@ -1,14 +1,14 @@
 import { comparisonTableLabels } from '@repo/design-system/ui/comparison-table-options';
 import type { ComparisonTableOptions } from '@repo/design-system/ui/comparison-table-options';
-import { comparisonTable } from '@repo/design-system/ui/native/styles/comparison-table';
+import { comparisonTable as comparisonTableStyles } from '@repo/design-system/ui/native/styles/comparison-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /**
  * A feature grid: a header row of tiers, then a row per feature with a check
  * or a cross per tier, each spoken as "Included" or "Not included".
  */
-export const ComparisonTable = <M>(h: ThemedH<M>, options: ComparisonTableOptions) => {
-  const s = comparisonTable(h.reads.theme);
+export const comparisonTable = <M>(h: ThemedH<M>, options: ComparisonTableOptions) => {
+  const s = comparisonTableStyles(h.reads.theme);
   const labels = { ...comparisonTableLabels, ...options.labels };
   const text = (style: { readonly view: object; readonly text: object }) => ({
     ...s.cell.view,

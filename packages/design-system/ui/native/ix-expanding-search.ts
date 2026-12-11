@@ -11,8 +11,8 @@ import {
   ixSearchClearIcon,
   ixSearchMagnifierIcon,
 } from '@repo/design-system/ui/ix-expanding-search-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixExpandingSearch } from '@repo/design-system/ui/native/styles/ix-expanding-search';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixExpandingSearch as ixExpandingSearchStyles } from '@repo/design-system/ui/native/styles/ix-expanding-search';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -132,7 +132,7 @@ const IxExpandingSearchControl = Native.component({
   },
 });
 
-export function IxExpandingSearch<M>(h: ThemedH<M>, options: IxExpandingSearchOptions<M> = {}) {
+export function ixExpandingSearch<M>(h: ThemedH<M>, options: IxExpandingSearchOptions<M> = {}) {
   const {
     label = 'Search',
     placeholder = 'Search',
@@ -140,7 +140,7 @@ export function IxExpandingSearch<M>(h: ThemedH<M>, options: IxExpandingSearchOp
     align = 'right',
     disabled = false,
   } = options;
-  const styles = ixExpandingSearch(h.reads.theme);
+  const styles = ixExpandingSearchStyles(h.reads.theme);
 
   return IxExpandingSearchControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -184,7 +184,7 @@ export function IxExpandingSearch<M>(h: ThemedH<M>, options: IxExpandingSearchOp
                     .prop('accessibilityElementsHidden', true)
                     .style(styles.trigger.view)
                     .children(
-                      Icon(h, {
+                      icon(h, {
                         icon: ixSearchMagnifierIcon,
                         size: 15,
                         strokeWidth: 1.75,
@@ -199,7 +199,7 @@ export function IxExpandingSearch<M>(h: ThemedH<M>, options: IxExpandingSearchOp
                     .prop('accessibilityState', { expanded: false, disabled })
                     .style(styles.trigger.view)
                     .children(
-                      Icon(h, {
+                      icon(h, {
                         icon: ixSearchMagnifierIcon,
                         size: 15,
                         strokeWidth: 1.75,
@@ -235,7 +235,7 @@ export function IxExpandingSearch<M>(h: ThemedH<M>, options: IxExpandingSearchOp
                       .prop('accessibilityLabel', 'Clear search')
                       .style(styles.clearButton.view)
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: ixSearchClearIcon,
                           size: 12,
                           strokeWidth: 2,

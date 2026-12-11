@@ -1,8 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { BlockSettingsPageMessage as Message } from '@repo/design-system/ui/block-settings-page-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck } from 'lucide';
@@ -35,7 +35,7 @@ export function renderNativeSettingsSaveBar(h: H, pending: number, notice: strin
       })
       .children(
         h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
-          RollingNumber(h, { key: 'pending', text: String(pending) }),
+          rollingNumber(h, { key: 'pending', text: String(pending) }),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -102,7 +102,7 @@ export function renderNativeSettingsSaveBar(h: H, pending: number, notice: strin
       backgroundColor: theme.surfaceRaised,
     })
     .children(
-      Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
+      icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
       h.text
         .style({
           fontFamily: nativeMetrics.fontFamily,

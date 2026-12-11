@@ -238,7 +238,7 @@ const InnerCandlestick = Html.component({
 });
 
 /** OHLC financial candlestick chart with wicks, bodies, keyboard stepping, and hover tooltip. */
-export function CandlestickChart<M>(h: Html.H<M>, options: CandlestickChartOptions) {
+export function candlestickChart<M>(h: Html.H<M>, options: CandlestickChartOptions) {
   return InnerCandlestick(h, {
     key: `candlestick-${options.title}-${options.revealSignature ?? '0'}`,
     props: {

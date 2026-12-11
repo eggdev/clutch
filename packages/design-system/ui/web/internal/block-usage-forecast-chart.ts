@@ -2,7 +2,7 @@ import { buildForecastGeometry, clamp } from '@repo/design-system/ui/block-usage
 import type { ForecastRow, UsageDef } from '@repo/design-system/ui/block-usage-forecast-data';
 import { BlockUsageForecastMessage as Message } from '@repo/design-system/ui/block-usage-forecast-state';
 import type { UsageText, UsageView } from '@repo/design-system/ui/block-usage-forecast-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   budgetHandleDrag,
@@ -340,7 +340,7 @@ export function renderForecastChart(
               { preventDefault: true },
             )
             .children(
-              Icon(h, { icon: GripVertical, size: 12 }),
+              icon(h, { icon: GripVertical, size: 12 }),
               h.span
                 .key('label')
                 .children(

@@ -10,8 +10,8 @@ import {
 } from '@repo/design-system/ui/gantt-chart-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
-import { Button } from '@repo/design-system/ui/web/button';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
+import { button } from '@repo/design-system/ui/web/button';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { ganttBody } from '@repo/design-system/ui/web/internal/gantt-chart-views';
 import {
@@ -28,7 +28,7 @@ const Control = Html.component(ganttSpec).make({
     const scene = ganttScene(h.props, model);
     const { selected } = scene;
     const zoom = (label: string, direction: number, enabled: boolean) =>
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         size: 'sm',
         label,
@@ -64,13 +64,13 @@ const Control = Html.component(ganttSpec).make({
         h.props.status === 'loading' && loadingBody(h, scene.labels.loading, ganttLoadingShape),
         h.props.status === 'ready' &&
           h.props.tasks.length === 0 &&
-          EmptyState(h, {
+          emptyState(h, {
             title: scene.labels.empty,
             description: scene.labels.emptyDescription,
             action:
               h.props.emptyActionLabel === ''
                 ? undefined
-                : Button(h, {
+                : button(h, {
                     label: h.props.emptyActionLabel,
                     variant: 'primary',
                     onPress: message.EmptyActionPressed(),
@@ -97,6 +97,6 @@ const Control = Html.component(ganttSpec).make({
  * Quarter and Year scale with zoom buttons, and the details of the selected
  * task under the chart. A group folds away its tasks and draws a summary bar.
  */
-export function GanttChart<M>(h: Html.H<M>, options: GanttChartOptions<M>) {
+export function ganttChart<M>(h: Html.H<M>, options: GanttChartOptions<M>) {
   return Control(h, ganttBindings(options));
 }

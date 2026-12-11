@@ -5,9 +5,9 @@ import {
   dialogSampleSpec,
   dialogSampleState,
 } from '@repo/application/ui/gallery-dialog';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Dialog, DialogFooter } from '@repo/design-system/ui/native/dialog';
-import { Text } from '@repo/design-system/ui/native/text';
+import { button } from '@repo/design-system/ui/native/button';
+import { dialog, dialogFooter } from '@repo/design-system/ui/native/dialog';
+import { text } from '@repo/design-system/ui/native/text';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
 /** The dialog a caller draws whole: a small destructive confirm, and a large one only its buttons close. */
@@ -18,19 +18,19 @@ export const DialogStates = Native.component({ ...dialogSampleSpec, reads: nativ
       h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 })
         .children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             label: copy.deleteTrigger,
             onPress: Message.Opened({ dialog: 'delete' }),
           }).key('delete'),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             label: copy.renameTrigger,
             onPress: Message.Opened({ dialog: 'rename' }),
           }).key('rename'),
           model.note !== '' &&
-            Text(h).key('note').prop('accessibilityLiveRegion', 'polite').children(model.note),
-          Dialog(h, {
+            text(h).key('note').prop('accessibilityLiveRegion', 'polite').children(model.note),
+          dialog(h, {
             key: 'delete-draft',
             open: model.open === 'delete',
             size: 'sm',
@@ -43,7 +43,7 @@ export const DialogStates = Native.component({ ...dialogSampleSpec, reads: nativ
             pending: model.pending,
             ...(model.pending
               ? {
-                  content: Button(h, {
+                  content: button(h, {
                     variant: 'ghost',
                     label: copy.answer,
                     onPress: Message.Answered(),
@@ -53,7 +53,7 @@ export const DialogStates = Native.component({ ...dialogSampleSpec, reads: nativ
             onClose: Message.Closed(),
             onConfirm: Message.Confirmed(),
           }),
-          Dialog(h, {
+          dialog(h, {
             key: 'rename-project',
             open: model.open === 'rename',
             size: 'lg',
@@ -61,9 +61,9 @@ export const DialogStates = Native.component({ ...dialogSampleSpec, reads: nativ
             title: copy.renameTitle,
             description: copy.renameText,
             onClose: Message.Closed(),
-            footer: DialogFooter(h).children(
-              Button(h, { variant: 'secondary', label: copy.keep, onPress: Message.Closed() }),
-              Button(h, { variant: 'primary', label: copy.save, onPress: Message.Confirmed() }),
+            footer: dialogFooter(h).children(
+              button(h, { variant: 'secondary', label: copy.keep, onPress: Message.Closed() }),
+              button(h, { variant: 'primary', label: copy.save, onPress: Message.Confirmed() }),
             ),
           }),
         ),

@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function SectionHeader<M, R = never>(
+export function sectionHeader<M, R = never>(
   h: Html.H<M>,
   options: SectionHeaderOptions<View.Content<M, R>>,
 ) {

@@ -1,5 +1,5 @@
 import * as Native from '@effect/ui-native/Native';
-import { MultiSelect } from '@repo/design-system/ui/native/multi-select';
+import { multiSelect } from '@repo/design-system/ui/native/multi-select';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -24,7 +24,7 @@ const Demo = Native.component({
   update: { Changed: ($, { field, value }) => $.evolve({ [field]: value }) },
   view: (h, m) =>
     h.view.style({ gap: 16, maxWidth: 360 }).children(
-      MultiSelect(h, {
+      multiSelect(h, {
         key: 'flavors',
         options,
         value: m.flavors,
@@ -33,14 +33,14 @@ const Demo = Native.component({
       h.text
         .style({ color: h.reads.theme.fgMuted, fontSize: 14, lineHeight: 20 })
         .children(`Selected: ${m.flavors.join(', ') || 'none'}`),
-      MultiSelect(h, {
+      multiSelect(h, {
         key: 'many',
         options,
         value: m.many,
         placeholder: 'Pick flavors',
         onChange: (value) => Message.Changed({ field: 'many', value }),
       }),
-      MultiSelect(h, { key: 'locked', options, value: ['chocolate'], disabled: true }),
+      multiSelect(h, { key: 'locked', options, value: ['chocolate'], disabled: true }),
     ),
 });
 export function galleryMultiSelect<M>(h: ThemedH<M>) {

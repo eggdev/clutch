@@ -1,20 +1,20 @@
 import { joinedEdges } from '@repo/design-system/ui/button-group-parts';
 import type { ButtonGroupOptions, SurfacePartOptions } from '@repo/design-system/ui/options';
-import { buttonGroup } from '@repo/design-system/ui/styles/button-group';
+import { buttonGroup as buttonGroupStyles } from '@repo/design-system/ui/styles/button-group';
 import * as stylex from '@stylexjs/stylex';
 import { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function ButtonGroup<M>(h: Html.H<M>, options: ButtonGroupOptions = {}) {
+export function buttonGroup<M>(h: Html.H<M>, options: ButtonGroupOptions = {}) {
   const vertical = options.orientation === 'vertical';
   const attached = options.attached ?? true;
   const root = h.div
     .attr('role', 'group')
     .class(
       stylex.props(
-        buttonGroup.frame,
-        vertical ? buttonGroup.vertical : buttonGroup.horizontal,
-        attached ? buttonGroup.attached : buttonGroup.detached,
+        buttonGroupStyles.frame,
+        vertical ? buttonGroupStyles.vertical : buttonGroupStyles.horizontal,
+        attached ? buttonGroupStyles.attached : buttonGroupStyles.detached,
       ).className,
       options.className,
     );
@@ -36,11 +36,11 @@ export function ButtonGroup<M>(h: Html.H<M>, options: ButtonGroupOptions = {}) {
           return child;
         }
         const corners = stylex.props(
-          buttonGroup.joined,
-          buttonGroup.square,
-          first && buttonGroup[first],
-          last && buttonGroup[last],
-          overlap && buttonGroup[overlap],
+          buttonGroupStyles.joined,
+          buttonGroupStyles.square,
+          first && buttonGroupStyles[first],
+          last && buttonGroupStyles[last],
+          overlap && buttonGroupStyles[overlap],
         );
         return {
           ...child,
@@ -53,6 +53,6 @@ export function ButtonGroup<M>(h: Html.H<M>, options: ButtonGroupOptions = {}) {
     };
   });
 }
-export function ButtonGroupItem<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
-  return h.div.class(stylex.props(buttonGroup.item).className, options.className);
+export function buttonGroupItem<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+  return h.div.class(stylex.props(buttonGroupStyles.item).className, options.className);
 }

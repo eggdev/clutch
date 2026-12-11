@@ -9,8 +9,8 @@ import {
   ixPaginationSlotWidth,
   ixPaginationSpec,
 } from '@repo/design-system/ui/ix-pagination-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixPagination } from '@repo/design-system/ui/native/styles/ix-pagination';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixPagination as ixPaginationStyles } from '@repo/design-system/ui/native/styles/ix-pagination';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight } from 'lucide';
@@ -80,12 +80,12 @@ const IxPaginationView = Native.component({
   },
 });
 
-export function IxPagination<M>(h: ThemedH<M>, options: IxPaginationOptions<M>) {
+export function ixPagination<M>(h: ThemedH<M>, options: IxPaginationOptions<M>) {
   const siblings = options.siblings ?? 1;
   const boundaries = options.boundaries ?? 1;
   const label = options.label ?? 'Pagination';
   const slot = ixPaginationSlotWidth(options.count);
-  const styles = ixPagination(h.reads.theme);
+  const styles = ixPaginationStyles(h.reads.theme);
 
   return IxPaginationView(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -111,7 +111,7 @@ export function IxPagination<M>(h: ThemedH<M>, options: IxPaginationOptions<M>) 
               ...styles.arrow.view,
               ...(!parts.canPrev && styles.arrowDisabled.view),
             })
-            .children(Icon(h, { icon: ChevronLeft, size: 14, color: h.reads.theme.fgMuted })),
+            .children(icon(h, { icon: ChevronLeft, size: 14, color: h.reads.theme.fgMuted })),
           h.view.style(styles.list.view).children(
             parts.items.map((item) => {
               if (typeof item !== 'number') {
@@ -148,7 +148,7 @@ export function IxPagination<M>(h: ThemedH<M>, options: IxPaginationOptions<M>) 
               ...styles.arrow.view,
               ...(!parts.canNext && styles.arrowDisabled.view),
             })
-            .children(Icon(h, { icon: ChevronRight, size: 14, color: h.reads.theme.fgMuted })),
+            .children(icon(h, { icon: ChevronRight, size: 14, color: h.reads.theme.fgMuted })),
         ),
   });
 }

@@ -12,8 +12,8 @@ import {
   toggleIxTreeExpanded,
   visibleIxTreeFocusId,
 } from '@repo/design-system/ui/ix-tree-view-state';
-import { ixTreeView } from '@repo/design-system/ui/styles/ix-tree-view';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixTreeView as ixTreeViewStyles } from '@repo/design-system/ui/styles/ix-tree-view';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDataWeb } from '@repo/design-system/ui/web/internal/ix-data.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -139,7 +139,7 @@ const IxTreeViewControl = Html.component(ixTreeSpec).make({
   },
 });
 
-export function IxTreeView<M>(h: Html.H<M>, options: IxTreeViewOptions<M>) {
+export function ixTreeView<M>(h: Html.H<M>, options: IxTreeViewOptions<M>) {
   return IxTreeViewControl(h, {
     key: options.key,
     props: {
@@ -188,9 +188,9 @@ export function IxTreeView<M>(h: Html.H<M>, options: IxTreeViewOptions<M>) {
                     })
                     .class(
                       stylex.props(
-                        ixTreeView.item,
+                        ixTreeViewStyles.item,
                         ixDataWeb.treeItem,
-                        isSelected && ixTreeView.itemSelected,
+                        isSelected && ixTreeViewStyles.itemSelected,
                         isSelected && ixDataWeb.treeItemSelected,
                       ).className,
                     ),
@@ -204,27 +204,27 @@ export function IxTreeView<M>(h: Html.H<M>, options: IxTreeViewOptions<M>) {
                         .attrs({ 'aria-hidden': 'true' })
                         .class(
                           stylex.props(
-                            ixTreeView.caret,
+                            ixTreeViewStyles.caret,
                             ixDataWeb.caretMotion,
                             open && ixDataWeb.caretOpen,
                           ).className,
                         )
-                        .children(Icon(h, { icon: ChevronRight, size: 12, strokeWidth: 1.8 }))
-                    : h.span.key('caret').class(stylex.props(ixTreeView.caret).className),
+                        .children(icon(h, { icon: ChevronRight, size: 12, strokeWidth: 1.8 }))
+                    : h.span.key('caret').class(stylex.props(ixTreeViewStyles.caret).className),
                   h.span
                     .key('label')
                     .class(
                       stylex.props(
-                        ixTreeView.label,
+                        ixTreeViewStyles.label,
                         ixDataWeb.truncate,
-                        isSelected && ixTreeView.labelSelected,
+                        isSelected && ixTreeViewStyles.labelSelected,
                       ).className,
                     )
                     .children(node.label),
                   node.meta !== undefined &&
                     h.span
                       .key('meta')
-                      .class(stylex.props(ixTreeView.meta, ixDataWeb.tabular).className)
+                      .class(stylex.props(ixTreeViewStyles.meta, ixDataWeb.tabular).className)
                       .children(node.meta),
                 ),
               branch &&
@@ -233,20 +233,24 @@ export function IxTreeView<M>(h: Html.H<M>, options: IxTreeViewOptions<M>) {
                   .key('group')
                   .attrs({ role: 'group' })
                   .class(
-                    stylex.props(ixTreeView.list, ixDataWeb.treeList, ixTreeView.group).className,
+                    stylex.props(ixTreeViewStyles.list, ixDataWeb.treeList, ixTreeViewStyles.group)
+                      .className,
                   )
                   .children(renderNodes(children, level + 1)),
             );
         });
 
       return h.div
-        .class(stylex.props(ixTreeView.root, ixDataWeb.cardShadow).className, options.className)
+        .class(
+          stylex.props(ixTreeViewStyles.root, ixDataWeb.cardShadow).className,
+          options.className,
+        )
         .children(
           parts
             .tree(
               h.ul
                 .attrs({ role: 'tree', 'aria-label': options.label })
-                .class(stylex.props(ixTreeView.list, ixDataWeb.treeList).className),
+                .class(stylex.props(ixTreeViewStyles.list, ixDataWeb.treeList).className),
             )
             .children(renderNodes(options.nodes, 1)),
           h.span

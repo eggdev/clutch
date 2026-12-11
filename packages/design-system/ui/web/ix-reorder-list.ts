@@ -7,8 +7,8 @@ import {
   moveReorderItem,
   reorderLabelFor,
 } from '@repo/design-system/ui/ix-reorder-list-state';
-import { ixReorderList } from '@repo/design-system/ui/styles/ix-reorder-list';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixReorderList as ixReorderListStyles } from '@repo/design-system/ui/styles/ix-reorder-list';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixListsWeb } from '@repo/design-system/ui/web/internal/ix-lists.stylex';
 import { ixReorderDrag } from '@repo/design-system/ui/web/internal/ix-reorder-drag';
 import * as stylex from '@stylexjs/stylex';
@@ -95,7 +95,7 @@ const IxReorderListControl = Html.component(ixReorderListSpec).make({
   }),
 });
 
-export function IxReorderList<M, T, R = never>(
+export function ixReorderList<M, T, R = never>(
   h: Html.H<M>,
   options: IxReorderListOptions<M, T, View.Content<M, R>>,
 ) {
@@ -122,12 +122,12 @@ export function IxReorderList<M, T, R = never>(
       Committed: ({ ids: nextIds }) => options.onCommit?.(resolve(nextIds)),
     },
     view: (parts) =>
-      h.div.class(stylex.props(ixReorderList.root).className, options.className).children(
+      h.div.class(stylex.props(ixReorderListStyles.root).className, options.className).children(
         parts
           .list(
             h.ul
               .attrs({ 'aria-label': options.label, 'data-slot': 'reorder-list' })
-              .class(stylex.props(ixReorderList.list, ixListsWeb.reorderList).className),
+              .class(stylex.props(ixReorderListStyles.list, ixListsWeb.reorderList).className),
           )
           .children(
             options.items.map((item, index) => {
@@ -151,24 +151,24 @@ export function IxReorderList<M, T, R = never>(
                 })
                 .class(
                   stylex.props(
-                    ixReorderList.row,
+                    ixReorderListStyles.row,
                     ixListsWeb.reorderRow,
-                    lifted && ixReorderList.rowLifted,
+                    lifted && ixReorderListStyles.rowLifted,
                     lifted && ixListsWeb.reorderRowLifted,
-                    held && ixReorderList.rowHeld,
-                    disabled && ixReorderList.rowDisabled,
+                    held && ixReorderListStyles.rowHeld,
+                    disabled && ixReorderListStyles.rowDisabled,
                     disabled && ixListsWeb.reorderRowDisabled,
                   ).className,
                 )
                 .children(
                   h.span
                     .attr('aria-hidden', 'true')
-                    .class(stylex.props(ixReorderList.grip).className)
-                    .children(Icon(h, { icon: GripVertical, size: 14 })),
+                    .class(stylex.props(ixReorderListStyles.grip).className)
+                    .children(icon(h, { icon: GripVertical, size: 14 })),
                   h.div
-                    .class(stylex.props(ixReorderList.content).className)
+                    .class(stylex.props(ixReorderListStyles.content).className)
                     .children(options.children(item)),
-                  h.div.class(stylex.props(ixReorderList.actions).className).children(
+                  h.div.class(stylex.props(ixReorderListStyles.actions).className).children(
                     parts
                       .stepButton(
                         h.button
@@ -179,16 +179,16 @@ export function IxReorderList<M, T, R = never>(
                           })
                           .class(
                             stylex.props(
-                              ixReorderList.stepButton,
+                              ixReorderListStyles.stepButton,
                               ixListsWeb.actionButton,
-                              !canUp && ixReorderList.stepButtonDisabled,
+                              !canUp && ixReorderListStyles.stepButtonDisabled,
                               !canUp && ixListsWeb.actionButtonDisabled,
                             ).className,
                           ),
                         id,
                         -1,
                       )
-                      .children(Icon(h, { icon: ArrowUp, size: 12 })),
+                      .children(icon(h, { icon: ArrowUp, size: 12 })),
                     parts
                       .stepButton(
                         h.button
@@ -199,16 +199,16 @@ export function IxReorderList<M, T, R = never>(
                           })
                           .class(
                             stylex.props(
-                              ixReorderList.stepButton,
+                              ixReorderListStyles.stepButton,
                               ixListsWeb.actionButton,
-                              !canDown && ixReorderList.stepButtonDisabled,
+                              !canDown && ixReorderListStyles.stepButtonDisabled,
                               !canDown && ixListsWeb.actionButtonDisabled,
                             ).className,
                           ),
                         id,
                         1,
                       )
-                      .children(Icon(h, { icon: ArrowDown, size: 12 })),
+                      .children(icon(h, { icon: ArrowDown, size: 12 })),
                   ),
                 );
             }),

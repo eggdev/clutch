@@ -17,10 +17,10 @@ import {
   blockChoroplethExplorerView,
 } from '@repo/design-system/ui/block-choropleth-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import {
   focusOn,
   regionListTrack,
@@ -50,7 +50,7 @@ function statusCard(
     .class(css(blockChrome.card), p.className)
     .children(
       header,
-      StatusBody(h, {
+      statusBody(h, {
         status: p.status,
         errorMessage: p.errorMessage,
         retry: p.canRetry ? Message.Retried() : undefined,
@@ -195,11 +195,11 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
         .key('detail')
         .class(css(web.detailCol))
         .children(
-          Button(h, { variant: 'outline', className: css(web.backBtn) })
+          button(h, { variant: 'outline', className: css(web.backBtn) })
             .attr('type', 'button')
             .onMount(focusOn({ seq: 1 }))
             .on('click', Message.Back())
-            .children(Icon(h, { icon: ArrowLeft, size: 16 }), words.allRegions),
+            .children(icon(h, { icon: ArrowLeft, size: 16 }), words.allRegions),
           h.h3.class(css(web.detailTitle)).children(r.name),
           h.p.class(css(web.detailSub)).children(v.ranked(index)),
           h.table.class(css(web.table)).children(
@@ -243,7 +243,7 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
           h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
           ready && h.p.class(css(blockChrome.subtitle)).children(metric.summary),
         ),
-      BlockRangePicker(h, {
+      blockRangePicker(h, {
         key: 'choropleth-metric',
         label: words.metric,
         options: v.metricOptions,
@@ -379,7 +379,7 @@ const Control = Html.component(blockChoroplethExplorerSpec).make({
  * Regions on a hex map shaded by the metric picked, a ranked list beside it,
  * and a region's places when it opens. The legend picks out a step.
  */
-export function BlockChoroplethExplorer<M>(
+export function blockChoroplethExplorer<M>(
   h: Html.H<M>,
   options: BlockChoroplethExplorerOptions<M>,
 ) {

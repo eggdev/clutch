@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { explodedOptions } from '@repo/application/ui/gallery-exploded-view';
-import { BlockExplodedView } from '@repo/design-system/ui/web/block-exploded-view';
+import { blockExplodedView } from '@repo/design-system/ui/web/block-exploded-view';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const takings = loadSimulator('GalleryBlockExplodedView');
 const Failing = Html.component(takings.spec).make({
   ...takings.state,
   view: (h, model) =>
-    BlockExplodedView(h, {
+    blockExplodedView(h, {
       key: 'exploded-view',
       ...explodedOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,10 +31,10 @@ export function galleryBlockExplodedView<M>(h: Html.H<M>) {
     'block-exploded-view': () =>
       blockStates(
         h,
-        BlockExplodedView(h, { key: 'exploded-view', ...explodedOptions() }),
-        BlockExplodedView(h, { key: 'loading', ...explodedOptions(false), status: 'loading' }),
+        blockExplodedView(h, { key: 'exploded-view', ...explodedOptions() }),
+        blockExplodedView(h, { key: 'loading', ...explodedOptions(false), status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('takings', 'error') }),
-        BlockExplodedView(h, { key: 'empty', ...explodedOptions(false) }),
+        blockExplodedView(h, { key: 'empty', ...explodedOptions(false) }),
       ),
   };
 }

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { dashboardOptions } from '@repo/application/ui/gallery-metrics-dashboard';
-import { BlockMetricsDashboard } from '@repo/design-system/ui/web/block-metrics-dashboard';
+import { blockMetricsDashboard } from '@repo/design-system/ui/web/block-metrics-dashboard';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -87,7 +87,7 @@ const FirstPeriod = Html.component({
   update: {},
   view: (h) => {
     const options = dashboardOptions('30');
-    return BlockMetricsDashboard(h, {
+    return blockMetricsDashboard(h, {
       key: 'first',
       ...options,
       metrics: options.metrics.map((m, i) => ({

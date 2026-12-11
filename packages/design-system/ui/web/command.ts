@@ -8,7 +8,7 @@ import type {
 import type { CommandConfig } from '@repo/design-system/ui/command-state';
 import { commandChildren, commandMessage } from '@repo/design-system/ui/command-state';
 import { command as styles } from '@repo/design-system/ui/styles/command';
-import { Dialog } from '@repo/design-system/ui/web/dialog';
+import { dialog as uiDialog } from '@repo/design-system/ui/web/dialog';
 import { Control, commandPart } from '@repo/design-system/ui/web/internal/command-parts';
 import type { WebChild, WebCommandParts } from '@repo/design-system/ui/web/internal/command-parts';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -107,7 +107,7 @@ function renderCommand<M>(
  * })
  * ```
  */
-export function Command<M>(
+export function command<M>(
   h: Html.H<M>,
   options: CommandOptions<M, WebCommandParts<M>, View.Content<M>, WebChild<M>>,
 ) {
@@ -115,17 +115,17 @@ export function Command<M>(
 }
 
 /** `CommandShortcut`: a keyboard hint at the end of an item. */
-export function CommandShortcut<M>(h: Html.H<M>, options: CommandShortcutOptions = {}) {
+export function commandShortcut<M>(h: Html.H<M>, options: CommandShortcutOptions = {}) {
   return h.span.class(stylex.props(styles.shortcut).className, options.className);
 }
 
 /** `CommandDialog`: a command inside a dialog. */
-export function CommandDialog<M>(
+export function commandDialog<M>(
   h: Html.H<M>,
   options: CommandDialogOptions<M, WebCommandParts<M>, View.Content<M>, WebChild<M>>,
 ) {
-  const { key, open, defaultOpen, onOpenChange, ...command } = options;
-  return Dialog(h, {
+  const { key, open, defaultOpen, onOpenChange, ...commandOptions } = options;
+  return uiDialog(h, {
     ...(key === undefined ? {} : { key }),
     ...(open === undefined ? {} : { open }),
     ...(defaultOpen === undefined ? {} : { defaultOpen }),
@@ -137,7 +137,11 @@ export function CommandDialog<M>(
           d
             .content({ className: stylex.props(styles.dialogPanel).className })
             ?.children(
-              renderCommand(h, { ...command, key: `${key ?? 'command-dialog'}-command` }, true),
+              renderCommand(
+                h,
+                { ...commandOptions, key: `${key ?? 'command-dialog'}-command` },
+                true,
+              ),
             ),
         ),
   });

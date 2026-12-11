@@ -255,6 +255,6 @@ const Chart = Html.component(funnelSpec).make({
  * straight trapezoid edges, gradients, diagonal stripes, and drop-off stage inspection.
  * @public
  */
-export function FunnelChart<M>(h: Html.H<M>, options: FunnelChartOptions) {
+export function funnelChart<M>(h: Html.H<M>, options: FunnelChartOptions) {
   return Chart(h, { key: options.title, props: funnelProps(options) });
 }

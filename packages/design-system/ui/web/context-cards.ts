@@ -12,7 +12,7 @@ import {
   sourceLabel,
 } from '@repo/design-system/ui/context-cards-state';
 import { contextCards as s } from '@repo/design-system/ui/styles/context-cards';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { contextCardsWeb as w } from '@repo/design-system/ui/web/internal/context-cards.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -52,7 +52,7 @@ const Control = Html.component(contextCardsSpec).make({
                   .children(
                     h.span
                       .class(css(s.titleIcon))
-                      .children(Icon(h, { icon: TextAlignStart, size: 11, strokeWidth: 2.5 })),
+                      .children(icon(h, { icon: TextAlignStart, size: 11, strokeWidth: 2.5 })),
                     h.span.class(css(s.title, w.ellipsis)).children(chunk.title),
                   ),
                 h.span.class(css(s.chars, w.tabular)).children(chunk.chars),
@@ -75,7 +75,7 @@ const Control = Html.component(contextCardsSpec).make({
                     .class(css(s.badge, badgeTone[tone]))
                     .children(h.span.class(css(s.badgeText)).children(chunk.badge)),
                   h.span.class(css(s.chipLabel)).children(chunk.source),
-                  Icon(h, { icon: ArrowUpRight, size: 10, strokeWidth: 2.5 }),
+                  icon(h, { icon: ArrowUpRight, size: 10, strokeWidth: 2.5 }),
                 ),
             ),
           ),
@@ -85,7 +85,7 @@ const Control = Html.component(contextCardsSpec).make({
 });
 
 /** Retrieved knowledge chunks with their source chips. */
-export function ContextCards<M>(h: Html.H<M>, options: ContextCardsOptions = {}) {
+export function contextCards<M>(h: Html.H<M>, options: ContextCardsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: contextCardsProps(options),
@@ -93,7 +93,7 @@ export function ContextCards<M>(h: Html.H<M>, options: ContextCardsOptions = {})
 }
 
 /** A single standalone context chunk card. */
-export function ContextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
+export function contextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
   const { title, chars, source, body, className } = options;
   return h.div.class(css(s.card), className).children(
     h.div

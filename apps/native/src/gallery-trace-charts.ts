@@ -6,8 +6,8 @@ import {
   traceDemoSpec,
   tracePages,
 } from '@repo/application/ui/gallery-trace-charts';
-import { AreaChart } from '@repo/design-system/ui/native/area-chart';
-import { LineChart } from '@repo/design-system/ui/native/line-chart';
+import { areaChart } from '@repo/design-system/ui/native/area-chart';
+import { lineChart } from '@repo/design-system/ui/native/line-chart';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -18,7 +18,7 @@ const LinePicker = Native.component({ ...traceDemoSpec, reads: nativeThemeReads 
     Ranged: ($, { value }) => $.evolve({ range: value, hovered: null }),
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
-  view: (h, model) => LineChart(h, pickedLineExample(model)),
+  view: (h, model) => lineChart(h, pickedLineExample(model)),
 });
 const AreaRange = Native.component({ ...traceDemoSpec, reads: nativeThemeReads }).make({
   init: traceDemoInit,
@@ -27,14 +27,14 @@ const AreaRange = Native.component({ ...traceDemoSpec, reads: nativeThemeReads }
     Ranged: ($, { value }) => $.evolve({ range: value, hovered: null }),
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
   },
-  view: (h, model) => AreaChart(h, rangedAreaExample(model)),
+  view: (h, model) => areaChart(h, rangedAreaExample(model)),
 });
 
 export function galleryTraceCharts<M>(h: ThemedH<M>) {
   return {
     ...tracePages(
-      (key, example) => LineChart(h, { key, ...example }),
-      (key, example) => AreaChart(h, { key, ...example }),
+      (key, example) => lineChart(h, { key, ...example }),
+      (key, example) => areaChart(h, { key, ...example }),
     ),
     'chart-line-interactive': () => LinePicker(h, { key: 'chart-line-interactive' }),
     'chart-area-interactive': () => AreaRange(h, { key: 'chart-area-interactive' }),

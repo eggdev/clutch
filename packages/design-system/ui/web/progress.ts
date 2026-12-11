@@ -6,7 +6,7 @@ import type { Html } from 'effect/ui/html';
 
 const sizes = { sm: range.progressSm, md: range.progressMd, lg: range.progressLg } as const;
 
-export function Progress<M>(h: Html.H<M>, o: ProgressOptions = {}) {
+export function progress<M>(h: Html.H<M>, o: ProgressOptions = {}) {
   const { value, max, state, percent } = progressValue(o);
   const attrs = {
     'data-state': state,

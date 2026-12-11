@@ -1,4 +1,4 @@
-import { AdvancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
+import { advancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import {
   specialtyTipView,
@@ -11,7 +11,7 @@ import { ringChartScene } from '@repo/design-system/ui/ring-chart-scene';
 import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
 
 /** Public native adapter for the shared ring geometry: concentric progress rings that react to touch and screen-reader steps. */
-export function RingChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
+export function ringChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
   const s = chartsSpecialty(h.reads.theme);
   const scene = ringChartScene(props);
   const hovered =
@@ -51,7 +51,7 @@ export function RingChart<M>(h: ThemedH<M>, props: RingChartOptions<M>) {
       h.view
         .style(s.center.view)
         .prop('pointerEvents', 'none')
-        .children(AdvancedPieCenter(h, { ...props.center, innerRadius: scene.baseInnerRadius })),
+        .children(advancedPieCenter(h, { ...props.center, innerRadius: scene.baseInnerRadius })),
     specialtyTouch(h, {
       label: scene.ariaLabel,
       value:

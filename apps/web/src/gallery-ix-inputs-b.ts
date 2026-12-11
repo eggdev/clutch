@@ -1,11 +1,11 @@
 import { color, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import { IxOtpInput } from '@repo/design-system/ui/web/ix-otp-input';
-import { IxPasswordStrength } from '@repo/design-system/ui/web/ix-password-strength';
-import { IxTagInput } from '@repo/design-system/ui/web/ix-tag-input';
-import { Label } from '@repo/design-system/ui/web/label';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import { ixOtpInput } from '@repo/design-system/ui/web/ix-otp-input';
+import { ixPasswordStrength } from '@repo/design-system/ui/web/ix-password-strength';
+import { ixTagInput } from '@repo/design-system/ui/web/ix-tag-input';
+import { label } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -68,7 +68,7 @@ const TagDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.tagColumn).className).children(
-      IxTagInput(h, {
+      ixTagInput(h, {
         key: 'topics',
         label: 'Topics',
         value: model.tags,
@@ -78,7 +78,7 @@ const TagDemo = Html.component({
         .key('echo')
         .class(stylex.props(layout.echo).className)
         .children(`Topics: ${model.tags.join(', ') || 'none'}`),
-      IxTagInput(h, {
+      ixTagInput(h, {
         key: 'limited',
         label: 'Limited',
         defaultValue: ['one', 'two'],
@@ -114,7 +114,7 @@ const OtpDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.otpColumn).className).children(
-      IxOtpInput(h, {
+      ixOtpInput(h, {
         key: 'code',
         status: model.status,
         hint: 'Enter the 6-digit code',
@@ -129,20 +129,20 @@ const OtpDemo = Html.component({
         .key('actions')
         .class(stylex.props(layout.row).className)
         .children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Clear',
             onPress: OtpDemoMessage.Cleared(),
           }).key('clear'),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Focus first',
             onPress: OtpDemoMessage.Focused(),
           }).key('focus'),
         ),
-      IxOtpInput(h, {
+      ixOtpInput(h, {
         key: 'access',
         length: 4,
         mode: 'alphanumeric',
@@ -174,10 +174,10 @@ const PasswordDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.pwColumn).className).children(
-      Label(h, { htmlFor: 'ix-pw-input' }).children('Password'),
+      label(h, { htmlFor: 'ix-pw-input' }).children('Password'),
       h.div.class(stylex.props(layout.row).className).children(
         h.div.class(stylex.props(layout.pwInputWrap).className).children(
-          Input(h)
+          input(h)
             .attrs({
               id: 'ix-pw-input',
               type: model.visible ? 'text' : 'password',
@@ -186,7 +186,7 @@ const PasswordDemo = Html.component({
             .value(model.value)
             .on('input', ({ value }) => PwDemoMessage.Changed({ value })),
         ),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           onPress: PwDemoMessage.Toggled(),
@@ -195,9 +195,9 @@ const PasswordDemo = Html.component({
             'aria-label': model.visible ? 'Hide password' : 'Show password',
             'aria-pressed': model.visible ? 'true' : 'false',
           })
-          .children(Icon(h, { icon: model.visible ? EyeOff : Eye, size: 15 })),
+          .children(icon(h, { icon: model.visible ? EyeOff : Eye, size: 15 })),
       ),
-      IxPasswordStrength(h, { key: 'pw', value: model.value }),
+      ixPasswordStrength(h, { key: 'pw', value: model.value }),
     ),
 });
 

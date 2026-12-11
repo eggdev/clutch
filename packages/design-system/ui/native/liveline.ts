@@ -11,7 +11,7 @@ import {
   toggleHiddenSeries,
 } from '@repo/design-system/ui/liveline-state';
 import type { LivelineSharedPropsType } from '@repo/design-system/ui/liveline-state';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import {
   chartDefs,
   chartGradient,
@@ -19,12 +19,16 @@ import {
   chartSurface,
   chartText,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { liveline } from '@repo/design-system/ui/native/styles/liveline';
+import { liveline as livelineStyles } from '@repo/design-system/ui/native/styles/liveline';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { orbCirclePath } from '@repo/design-system/ui/orbs-state';
 
-function nativeValueTone(enabled: boolean, scene: LivelineScene, s: ReturnType<typeof liveline>) {
+function nativeValueTone(
+  enabled: boolean,
+  scene: LivelineScene,
+  s: ReturnType<typeof livelineStyles>,
+) {
   if (!enabled || scene.status !== 'ready') {
     return {};
   }
@@ -178,7 +182,7 @@ const Control = Native.component({
   view: (h, model) => {
     const p = h.props;
     const t = h.reads.theme;
-    const s = liveline(t);
+    const s = livelineStyles(t);
     const scene = buildLivelineScene({
       data: p.data,
       value: p.value,
@@ -228,7 +232,7 @@ const Control = Native.component({
               h.view.style(s.toggles.view).children(
                 p.series.map((item) => {
                   const visible = !model.hidden.includes(item.id);
-                  return Button(h, {
+                  return button(h, {
                     label: item.label ?? item.id,
                     variant: visible ? 'secondary' : 'ghost',
                     size: 'sm',
@@ -247,7 +251,7 @@ const Control = Native.component({
 });
 
 /** Live line chart supporting loading, empty, reference line, momentum value and multi-series states. */
-export const Liveline = <M = never>(h: ThemedH<M>, options: LivelineOptions<M> = {}) =>
+export const liveline = <M = never>(h: ThemedH<M>, options: LivelineOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: normalizeLivelineProps(options, h.reads.theme.accent),

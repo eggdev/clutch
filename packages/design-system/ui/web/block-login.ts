@@ -10,10 +10,10 @@ import {
   loginLabels,
   loginPending,
 } from '@repo/design-system/ui/block-login-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { InputOTP } from '@repo/design-system/ui/web/input-otp';
+import { button } from '@repo/design-system/ui/web/button';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { inputOTP } from '@repo/design-system/ui/web/input-otp';
 import { loginFocusTitle } from '@repo/design-system/ui/web/internal/block-login-mount';
 import { loginSignupFlow } from '@repo/design-system/ui/web/internal/block-login-signup';
 import {
@@ -73,7 +73,7 @@ const Control = Html.component(blockLoginSpec).make({
             }),
           ),
           serverNote('email'),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             loading: pending('email'),
             onPress: Message.ContinuedEmail(),
@@ -129,7 +129,7 @@ const Control = Html.component(blockLoginSpec).make({
               `. ${l.checkLedeEnd}`,
             ),
           h.div.class(loginCss(web.fieldMt5)).children(
-            InputOTP(h, {
+            inputOTP(h, {
               key: 'login-otp',
               maxLength: LOGIN_CODE_LENGTH,
               mode: 'numeric',
@@ -147,14 +147,14 @@ const Control = Html.component(blockLoginSpec).make({
             }),
           ),
           serverNote('code'),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             loading: pending('code'),
             onPress: Message.VerifiedCode({ value: null }),
             className: loginCss(web.submitBtnMt4),
-          }).children(Icon(h, { icon: ArrowRight, size: 16 }), l.verify),
+          }).children(icon(h, { icon: ArrowRight, size: 16 }), l.verify),
           h.div.class(loginCss(web.codeFooter)).children(
-            Button(h, {
+            button(h, {
               variant: 'link',
               onPress: Message.ChangedEmail(),
               className: loginCss(web.linkBtn),
@@ -220,7 +220,7 @@ const Control = Html.component(blockLoginSpec).make({
               ),
               h.div.class(loginCss(web.keepRow)).children(
                 h.div.class(loginCss(web.checkRow)).children(
-                  Checkbox(h, {
+                  checkbox(h, {
                     key: 'login-keep',
                     id: h.id('login-keep'),
                     checked: model.keep,
@@ -231,7 +231,7 @@ const Control = Html.component(blockLoginSpec).make({
                     .class(loginCss(web.checkLabel))
                     .children(l.keepSignedIn),
                 ),
-                Button(h, {
+                button(h, {
                   variant: 'link',
                   loading: pending('reset'),
                   onPress: Message.ForgotPassword(),
@@ -239,7 +239,7 @@ const Control = Html.component(blockLoginSpec).make({
                 }).children(l.forgot),
               ),
               serverNote('password'),
-              Button(h, {
+              button(h, {
                 variant: 'primary',
                 loading: pending('password'),
                 onPress: Message.SubmittedPassword(),
@@ -319,7 +319,7 @@ const Control = Html.component(blockLoginSpec).make({
  * art, or over art), a password, and sign up. The block checks an address's
  * shape and a password's length, and sends each intent for the caller to answer.
  */
-export function BlockLogin<M>(h: Html.H<M>, options: BlockLoginOptions<M> = {}) {
+export function blockLogin<M>(h: Html.H<M>, options: BlockLoginOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockLoginProps(options),

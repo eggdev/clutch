@@ -14,12 +14,12 @@ import {
   liveLineWindows,
   makeLiveLineSeries,
 } from '@repo/design-system/ui/live-line-chart-options';
-import { Button } from '@repo/design-system/ui/native/button';
-import { CandlestickChart } from '@repo/design-system/ui/native/candlestick-chart';
-import { ComposedChart } from '@repo/design-system/ui/native/composed-chart';
-import { LiveLineChart } from '@repo/design-system/ui/native/live-line-chart';
-import { SparklineChart } from '@repo/design-system/ui/native/sparkline-chart';
-import { StatFlowChart } from '@repo/design-system/ui/native/stat-flow-chart';
+import { button } from '@repo/design-system/ui/native/button';
+import { candlestickChart } from '@repo/design-system/ui/native/candlestick-chart';
+import { composedChart } from '@repo/design-system/ui/native/composed-chart';
+import { liveLineChart } from '@repo/design-system/ui/native/live-line-chart';
+import { sparklineChart } from '@repo/design-system/ui/native/sparkline-chart';
+import { statFlowChart } from '@repo/design-system/ui/native/stat-flow-chart';
 import { chartsFinance } from '@repo/design-system/ui/native/styles/charts-finance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -32,7 +32,7 @@ const rootStyle = { gap: 16, width: '100%' } as const;
 const controlsStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: 8 } as const;
 const cardsStyle = { gap: 12, width: '100%' } as const;
 
-function FinanceLegend<M>(
+function financeLegend<M>(
   h: ThemedH<M>,
   items: ReadonlyArray<{ readonly label: string; readonly value: number; readonly color: string }>,
   hoveredIndex: number | null,
@@ -95,7 +95,7 @@ const CandlestickDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -103,14 +103,14 @@ const CandlestickDemo = Native.component({
           }).key(id),
         ),
       ),
-      CandlestickChart(h, {
+      candlestickChart(h, {
         title: 'Daily OHLC price action',
         data:
           model.key === 'shuffle' ? candlestickDemoDatasets.shuffle : candlestickDemoDatasets.base,
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      FinanceLegend(h, candlestickDemoLegend, model.hovered, (index) =>
+      financeLegend(h, candlestickDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -142,7 +142,7 @@ const ComposedDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -150,7 +150,7 @@ const ComposedDemo = Native.component({
           }).key(id),
         ),
       ),
-      ComposedChart(h, {
+      composedChart(h, {
         title: 'Desktop, mobile, and trend traffic',
         data: composedDemoData,
         bars: composedDemoBars,
@@ -160,7 +160,7 @@ const ComposedDemo = Native.component({
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      FinanceLegend(h, composedDemoLegend, model.hovered, (index) =>
+      financeLegend(h, composedDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -196,20 +196,20 @@ const LiveLineDemo = Native.component({
     const data = makeLiveLineSeries(model.ticks, model.spikes);
     return h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, { size: 'sm', variant: 'outline', label: 'Tick', onPress: LiveMsg.Tick() }).key(
+        button(h, { size: 'sm', variant: 'outline', label: 'Tick', onPress: LiveMsg.Tick() }).key(
           'tick',
         ),
-        Button(h, { size: 'sm', variant: 'outline', label: 'Burst', onPress: LiveMsg.Burst() }).key(
+        button(h, { size: 'sm', variant: 'outline', label: 'Burst', onPress: LiveMsg.Burst() }).key(
           'burst',
         ),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: model.paused ? 'primary' : 'outline',
           label: model.paused ? 'Resume' : 'Pause',
           onPress: LiveMsg.Toggled(),
         }).key('toggle'),
         ...liveLineWindows.map((seconds) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.windowSeconds === seconds ? 'primary' : 'outline',
             label: `${seconds}s`,
@@ -217,7 +217,7 @@ const LiveLineDemo = Native.component({
           }).key(`win-${seconds}`),
         ),
       ),
-      LiveLineChart(h, {
+      liveLineChart(h, {
         title: 'Live request throughput',
         data,
         value: data.at(-1)?.value ?? 0,
@@ -252,7 +252,7 @@ const SparklineDemo = Native.component({
             ['shuffle', 'Shuffle'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -264,14 +264,14 @@ const SparklineDemo = Native.component({
         .style(s.tickText.text)
         .children(active ? `${active.label}: ${active.value}` : 'Hover a sparkline'),
       h.view.style(cardsStyle).children(
-        SparklineChart(h, {
+        sparklineChart(h, {
           title: 'Line',
           kind: 'line',
           data,
           hoveredIndex: model.hovered,
           onHoverChange: syncSparkHover,
         }),
-        SparklineChart(h, {
+        sparklineChart(h, {
           title: 'Area',
           kind: 'area',
           data,
@@ -279,7 +279,7 @@ const SparklineDemo = Native.component({
           hoveredIndex: model.hovered,
           onHoverChange: syncSparkHover,
         }),
-        SparklineChart(h, {
+        sparklineChart(h, {
           title: 'Bar',
           kind: 'bar',
           data,
@@ -287,7 +287,7 @@ const SparklineDemo = Native.component({
           hoveredIndex: model.hovered,
           onHoverChange: syncSparkHover,
         }),
-        SparklineChart(h, {
+        sparklineChart(h, {
           title: 'End dot',
           kind: 'line',
           data,
@@ -295,7 +295,7 @@ const SparklineDemo = Native.component({
           hoveredIndex: model.hovered,
           onHoverChange: syncSparkHover,
         }),
-        SparklineChart(h, {
+        sparklineChart(h, {
           title: 'Solid area',
           kind: 'area',
           data,
@@ -304,7 +304,7 @@ const SparklineDemo = Native.component({
           hoveredIndex: model.hovered,
           onHoverChange: syncSparkHover,
         }),
-        SparklineChart(h, {
+        sparklineChart(h, {
           title: 'Edge fade',
           kind: 'line',
           data,
@@ -337,7 +337,7 @@ const StatFlowDemo = Native.component({
             ['shuffle', 'Shuffle'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -346,7 +346,7 @@ const StatFlowDemo = Native.component({
         ),
       ),
       h.view.style(cardsStyle).children(
-        StatFlowChart(h, {
+        statFlowChart(h, {
           label: 'Revenue',
           value: snap.revenue,
           previousValue: snap.previousRevenue,
@@ -354,7 +354,7 @@ const StatFlowDemo = Native.component({
           sparkline: snap.revenueSparkline,
           tone: snap.revenue >= snap.previousRevenue ? 'positive' : 'negative',
         }),
-        StatFlowChart(h, {
+        statFlowChart(h, {
           label: 'Visitors',
           value: snap.visitors,
           previousValue: snap.previousVisitors,
@@ -363,7 +363,7 @@ const StatFlowDemo = Native.component({
           sparkline: snap.visitorsSparkline,
           tone: 'accent',
         }),
-        StatFlowChart(h, {
+        statFlowChart(h, {
           label: 'Rating',
           value: snap.rating,
           previousValue: snap.previousRating,

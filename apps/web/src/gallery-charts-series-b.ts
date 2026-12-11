@@ -22,11 +22,11 @@ import {
 } from '@repo/design-system/ui/advanced-line-annotation-demos-2';
 import { color, font, space, text } from '@repo/design-system/ui/tokens.stylex';
 import {
-  AdvancedLineAnnotationChart,
-  AdvancedLineAnnotationLoading,
-  AdvancedLinePatternSwatches,
+  advancedLineAnnotationChart,
+  advancedLineAnnotationLoading,
+  advancedLinePatternSwatches,
 } from '@repo/design-system/ui/web/advanced-line-annotation';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -68,7 +68,7 @@ const DateRangesDemo = Html.component({
     h.div.class(stylex.props(styles.stack).className).children(
       h.div.class(stylex.props(styles.row).className).children(
         dateRangePresets.map((preset) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.days === preset.days ? 'primary' : 'outline',
             label: preset.label,
@@ -76,7 +76,7 @@ const DateRangesDemo = Html.component({
           }),
         ),
       ),
-      AdvancedLineAnnotationChart(h, dateRangesDemoChart(model.days)),
+      advancedLineAnnotationChart(h, dateRangesDemoChart(model.days)),
       h.div
         .class(stylex.props(styles.gridTwo).className)
         .children(
@@ -114,7 +114,7 @@ const PhaseDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.stack).className).children(
       h.div.class(stylex.props(styles.row).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: model.status === 'ready' ? 'Load' : 'Finish',
@@ -124,7 +124,7 @@ const PhaseDemo = Html.component({
           .class(stylex.props(styles.statusText).className)
           .children(`phase ${model.phase}, pulse cycles ${model.cycles}`),
       ),
-      AdvancedLineAnnotationChart(h, phaseDemoChart(model.status)),
+      advancedLineAnnotationChart(h, phaseDemoChart(model.status)),
     ),
 });
 
@@ -143,15 +143,15 @@ const ProfitLossDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(styles.stack).className).children(
-      AdvancedLineAnnotationChart(h, profitLossDemoChart(model.highlightSide)),
+      advancedLineAnnotationChart(h, profitLossDemoChart(model.highlightSide)),
       h.div.class(stylex.props(styles.row).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: model.highlightSide === 'profit' ? 'primary' : 'outline',
           label: 'Profit',
           onPress: PnlMsg.ToggleSide({ side: 'profit' }),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: model.highlightSide === 'loss' ? 'primary' : 'outline',
           label: 'Loss',
@@ -171,9 +171,9 @@ const TrendLineDemo = Html.component({
   update: { ChangedData: ($) => $.evolve({ dataset: ($.model.dataset + 1) % 2 }) },
   view: (h, model) =>
     h.div.class(stylex.props(styles.stack).className).children(
-      AdvancedLineAnnotationChart(h, trendLineDemoChart(model.dataset)),
+      advancedLineAnnotationChart(h, trendLineDemoChart(model.dataset)),
       h.div.class(stylex.props(styles.row).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Change data',
@@ -192,22 +192,22 @@ export function galleryChartsSeriesB<M>(h: Html.H<M>) {
       h.div
         .class(stackCls)
         .children(
-          AdvancedLineAnnotationChart(h, deadlineDemos[0]),
-          AdvancedLineAnnotationChart(h, deadlineDemos[1]),
+          advancedLineAnnotationChart(h, deadlineDemos[0]),
+          advancedLineAnnotationChart(h, deadlineDemos[1]),
         ),
     'charts-line-loading': () =>
       h.div
         .class(stackCls)
         .children(
-          AdvancedLineAnnotationLoading(h, loadingDemos[0]),
-          AdvancedLineAnnotationLoading(h, loadingDemos[1]),
+          advancedLineAnnotationLoading(h, loadingDemos[0]),
+          advancedLineAnnotationLoading(h, loadingDemos[1]),
         ),
     'charts-line-markers': () =>
       h.div
         .class(stackCls)
         .children(
-          AdvancedLineAnnotationChart(h, lineMarkersDemos[0]),
-          AdvancedLineAnnotationChart(h, lineMarkersDemos[1]),
+          advancedLineAnnotationChart(h, lineMarkersDemos[0]),
+          advancedLineAnnotationChart(h, lineMarkersDemos[1]),
         ),
     'charts-line-phase': () => PhaseDemo(h, { key: 'charts-line-phase' }),
     'charts-line-profit-loss': () => ProfitLossDemo(h, { key: 'charts-line-profit-loss' }),
@@ -215,33 +215,33 @@ export function galleryChartsSeriesB<M>(h: Html.H<M>) {
       h.div
         .class(stackCls)
         .children(
-          AdvancedLineAnnotationChart(h, projectionDemos[0]),
-          AdvancedLineAnnotationChart(h, projectionDemos[1]),
+          advancedLineAnnotationChart(h, projectionDemos[0]),
+          advancedLineAnnotationChart(h, projectionDemos[1]),
         ),
-    'charts-line-reference-area': () => AdvancedLineAnnotationChart(h, referenceAreaDemo),
+    'charts-line-reference-area': () => advancedLineAnnotationChart(h, referenceAreaDemo),
     'charts-line-tooltip-entrance': () =>
       h.div
         .class(stackCls)
         .children(
-          AdvancedLineAnnotationChart(h, tooltipEntranceDemos[0]),
-          AdvancedLineAnnotationChart(h, tooltipEntranceDemos[1]),
+          advancedLineAnnotationChart(h, tooltipEntranceDemos[0]),
+          advancedLineAnnotationChart(h, tooltipEntranceDemos[1]),
         ),
     'charts-line-trend-line': () => TrendLineDemo(h, { key: 'charts-line-trend-line' }),
     'charts-line-weekends': () =>
       h.div
         .class(stackCls)
         .children(
-          AdvancedLineAnnotationChart(h, weekendsDemos[0]),
-          AdvancedLineAnnotationChart(h, weekendsDemos[1]),
+          advancedLineAnnotationChart(h, weekendsDemos[0]),
+          advancedLineAnnotationChart(h, weekendsDemos[1]),
         ),
-    'charts-markers': () => AdvancedLineAnnotationChart(h, milestoneMarkersDemo),
+    'charts-markers': () => advancedLineAnnotationChart(h, milestoneMarkersDemo),
     'charts-patterns': () =>
       h.div
         .class(stackCls)
         .children(
-          AdvancedLinePatternSwatches(h, { items: patternSwatchItems }),
-          AdvancedLineAnnotationChart(h, patternAreaDemo),
+          advancedLinePatternSwatches(h, { items: patternSwatchItems }),
+          advancedLineAnnotationChart(h, patternAreaDemo),
         ),
-    'charts-segment': () => AdvancedLineAnnotationChart(h, segmentDemo),
+    'charts-segment': () => advancedLineAnnotationChart(h, segmentDemo),
   };
 }

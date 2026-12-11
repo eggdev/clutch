@@ -1,6 +1,6 @@
 import { Animation, Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { toast as toastStyles } from '@repo/design-system/ui/native/styles/toast';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -14,7 +14,7 @@ import type {
 import {
   ToastMessage,
   toastOpen,
-  toastProvider,
+  toastProvider as toastProviderConfig,
   toastSpec,
   toastState,
 } from '@repo/design-system/ui/toast-state';
@@ -22,8 +22,8 @@ import { swipeDelta, swipeInDirection } from '@repo/design-system/ui/toast-swipe
 import { X } from 'lucide';
 
 /** Radix's `ToastProvider`: the options the viewport and the toasts share. */
-export function ToastProvider(options: ToastProviderOptions = {}) {
-  return toastProvider(options);
+export function toastProvider(options: ToastProviderOptions = {}) {
+  return toastProviderConfig(options);
 }
 
 type Box<M> = Native.ViewElement<M, never, Native.ViewEvents, 'view'>;
@@ -42,7 +42,7 @@ const MOTION = 150;
  * that holds the toasts, newest nearest the edge. It lets touches through to
  * what is behind it, except on a toast. There is no hotkey on a phone.
  */
-export function ToastViewport<
+export function toastViewport<
   M,
   const C extends ReadonlyArray<Native.NoTextInput<M, unknown>> = [],
 >(h: ThemedH<M>, options: ToastViewportOptions<C>) {
@@ -138,7 +138,7 @@ function placement(
  * far enough closes it, and a toast that finished leaving reports `onExited`.
  * A foreground toast is an alert that a screen reader reads at once.
  */
-export function Toast<M>(
+export function toast<M>(
   h: ThemedH<M>,
   provider: ToastProviderConfig,
   options: ToastOptions<M, Content<M>, Parts<M>>,
@@ -187,7 +187,7 @@ export function Toast<M>(
             .prop('hitSlop', { top: 8, bottom: 8, left: 8, right: 8 })
             .style(styles.close.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: X,
                 size: 16,
                 color: destructive ? styles.closeDestructive.text.color : styles.close.text.color,

@@ -1,12 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
+  pagination,
+  paginationContent,
+  paginationItem,
+  paginationLink,
+  paginationNext,
+  paginationPrevious,
 } from '@repo/design-system/ui/native/pagination';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
@@ -35,25 +35,25 @@ const Samples = Native.component({
   update: { Go: ($, { page }) => $.evolve({ page }) },
   view: (h, { page }) =>
     h.view.children(
-      Pagination(h).children(
-        PaginationContent(h).children(
-          PaginationItem(h).children(
-            PaginationPrevious(h, {
+      pagination(h).children(
+        paginationContent(h).children(
+          paginationItem(h).children(
+            paginationPrevious(h, {
               disabled: page === 1,
               onPress: Message.Go({ page: page - 1 }),
             }),
           ),
           ...[1, 2, 3].map((value) =>
-            PaginationItem(h).children(
-              PaginationLink(h, {
+            paginationItem(h).children(
+              paginationLink(h, {
                 label: String(value),
                 isActive: page === value,
                 onPress: Message.Go({ page: value }),
               }).children(String(value)),
             ),
           ),
-          PaginationItem(h).children(
-            PaginationNext(h, {
+          paginationItem(h).children(
+            paginationNext(h, {
               disabled: page === 3,
               onPress: Message.Go({ page: page + 1 }),
             }),

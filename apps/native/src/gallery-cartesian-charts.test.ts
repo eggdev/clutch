@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { tooltipExamples } from '@repo/application/ui/gallery-bar-charts';
 import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { BarChart } from '@repo/design-system/ui/native/bar-chart';
+import { barChart } from '@repo/design-system/ui/native/bar-chart';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -21,7 +21,7 @@ const Charts = Native.component({
   view: (h) =>
     h.view.children(
       galleryCharts(h)['chart-area'](),
-      BarChart(h, { key: 'tooltip', ...tooltipExamples['chart-tooltip-label-custom'] }),
+      barChart(h, { key: 'tooltip', ...tooltipExamples['chart-tooltip-label-custom'] }),
     ),
 });
 const Root = Native.component({

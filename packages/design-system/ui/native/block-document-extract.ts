@@ -22,13 +22,13 @@ import {
 } from '@repo/design-system/ui/block-document-extract-state';
 import { formatBytes } from '@repo/design-system/ui/block-reply-data';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
 import { renderNativeInvoicePage } from '@repo/design-system/ui/native/internal/block-document-extract-parts';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, FileText, Minus, Plus, Sparkles } from 'lucide';
@@ -101,7 +101,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
               })
               .children(edited ? 'Edited' : extractPct(spec.confidence)),
           h.view.style({ flex: 1, minWidth: 0 }).children(
-            Input(h, { size: 'sm', disabled: !ready })
+            input(h, { size: 'sm', disabled: !ready })
               .prop('accessibilityLabel', spec.label)
               .prop('value', valueOf(key))
               .on('input', ({ value }: { readonly value: string }) =>
@@ -117,7 +117,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', on ? `Unconfirm ${spec.label}` : `Confirm ${spec.label}`)
               .style({ width: 24, height: 24, alignItems: 'center', justifyContent: 'center' })
-              .children(Icon(h, { icon: Check, size: 14, color: on ? '#86efac' : theme.fgMuted })),
+              .children(icon(h, { icon: Check, size: 14, color: on ? '#86efac' : theme.fgMuted })),
         );
     };
 
@@ -139,7 +139,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 160 })
           .children(
-            Icon(h, { icon: FileText, size: 16, color: theme.accent }),
+            icon(h, { icon: FileText, size: 16, color: theme.accent }),
             h.text
               .prop('numberOfLines', 1)
               .style({ ...bodyText, fontWeight: '600', flexShrink: 1 })
@@ -147,26 +147,26 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
             h.text.style(smallMuted).children(formatBytes(model.file.size)),
           ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'icon-sm',
             disabled: model.zoom === 0,
             onPress: Message.Zoomed({ delta: -1 }),
           })
             .prop('accessibilityLabel', 'Zoom out')
-            .children(Icon(h, { icon: Minus, size: 14, color: theme.fg })),
+            .children(icon(h, { icon: Minus, size: 14, color: theme.fg })),
           h.text
             .style({ ...smallMuted, color: theme.fg, width: 42, textAlign: 'center' })
             .children(`${zoom}%`),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'icon-sm',
             disabled: model.zoom === EXTRACT_ZOOMS.length - 1,
             onPress: Message.Zoomed({ delta: 1 }),
           })
             .prop('accessibilityLabel', 'Zoom in')
-            .children(Icon(h, { icon: Plus, size: 14, color: theme.fg })),
-          Button(h, {
+            .children(icon(h, { icon: Plus, size: 14, color: theme.fg })),
+          button(h, {
             variant: model.zoom === EXTRACT_FIT ? 'secondary' : 'ghost',
             size: 'sm',
             label: 'Fit',
@@ -190,7 +190,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
         borderColor: theme.line,
       })
       .children(
-        Tabs(h, {
+        tabs(h, {
           key: 'document-extract-tabs',
           variant: 'underline',
           value: tab,
@@ -209,7 +209,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
                   ),
               ),
         }),
-        Button(h, {
+        button(h, {
           variant: 'primary',
           size: 'sm',
           onPress: live ? Message.Stopped() : Message.Extract(),
@@ -221,8 +221,8 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
           )
           .children(
             live
-              ? StopGlyph(h, theme.onAccent, 10)
-              : Icon(h, { icon: Sparkles, size: 14, color: theme.onAccent }),
+              ? stopGlyph(h, theme.onAccent, 10)
+              : icon(h, { icon: Sparkles, size: 14, color: theme.onAccent }),
             extractButtonLabel(live, model.phase),
           ),
       );
@@ -284,14 +284,14 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
         paddingBottom: 16,
       })
       .children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'sm',
           label: 'Review',
           disabled: needReview === 0,
           onPress: Message.Review(),
         }).key('document-extract-review'),
-        Button(h, {
+        button(h, {
           variant: 'primary',
           size: 'sm',
           label: model.accepted ? 'Accepted' : 'Accept all',
@@ -322,7 +322,7 @@ const Control = Native.component({ ...blockDocumentExtractSpec, reads: nativeThe
   },
 });
 
-export function BlockDocumentExtract<M>(h: ThemedH<M>, options: BlockDocumentExtractOptions = {}) {
+export function blockDocumentExtract<M>(h: ThemedH<M>, options: BlockDocumentExtractOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

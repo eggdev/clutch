@@ -8,8 +8,8 @@ import {
   blockProjectBoardView,
 } from '@repo/design-system/ui/block-project-board-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   addTaskForm,
@@ -18,7 +18,7 @@ import {
   taskCard,
 } from '@repo/design-system/ui/web/internal/block-project-board-views';
 import { blockProjectBoardWeb as web } from '@repo/design-system/ui/web/internal/block-project-board.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Plus } from 'lucide';
@@ -69,19 +69,19 @@ const Control = Html.component(blockProjectBoardSpec).make({
                 h.p
                   .class(css(blockChrome.subtitle, blockChromeWeb.tabular))
                   .children(
-                    RollingNumber(h, { key: 'points-done', text: String(done) }),
+                    rollingNumber(h, { key: 'points-done', text: String(done) }),
                     ` of ${total} points done this sprint`,
                   ),
               ),
             h.div.class(css(web.headerControls)).children(
               avatarRow(h),
               pillSwitch(h, model.filter, (value) => Message.Filtered({ value })),
-              Button(h, {
+              button(h, {
                 size: 'sm',
                 onPress: Message.OpenedAdd(),
               })
                 .attr('aria-expanded', model.adding ? 'true' : 'false')
-                .children(Icon(h, { icon: Plus, size: 16 }), 'Add task'),
+                .children(icon(h, { icon: Plus, size: 16 }), 'Add task'),
             ),
           ),
           h.span
@@ -111,7 +111,7 @@ const Control = Html.component(blockProjectBoardSpec).make({
   },
 });
 
-export function BlockProjectBoard<M>(h: Html.H<M>, options: BlockProjectBoardOptions = {}) {
+export function blockProjectBoard<M>(h: Html.H<M>, options: BlockProjectBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

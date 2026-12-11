@@ -12,7 +12,7 @@ import {
   blockOnboardingIllustrationView,
 } from '@repo/design-system/ui/block-onboarding-illustration-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import { morphMount } from '@repo/design-system/ui/web/internal/block-onboarding-illustration-mount';
 import { blockOnboardingIllustrationWeb as web } from '@repo/design-system/ui/web/internal/block-onboarding-illustration.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -43,7 +43,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
       })
       .children(
         h.div.class(css(web.stage)).children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'sm',
             disabled: model.step === LAST_SCENE_INDEX,
@@ -119,7 +119,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
             h.div.class(css(web.dots)).children(
               SCENES.map((s, i) => {
                 const active = i === activeDot;
-                return Button(h, {
+                return button(h, {
                   variant: 'ghost',
                   size: 'icon',
                   className: css(web.dotBtn),
@@ -138,7 +138,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
               }),
             ),
             h.div.class(css(web.actions)).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 disabled: model.step === 0 && !model.done,
@@ -146,7 +146,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
               })
                 .key('back')
                 .children('Back'),
-              Button(h, {
+              button(h, {
                 variant: 'primary',
                 size: 'sm',
                 onPress: Message.Next(),
@@ -164,7 +164,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
  * Four-screen onboarding illustration tour: morphing SVG shapes between
  * clinic setup scenes with dot navigation, Back/Next, and Skip.
  */
-export function BlockOnboardingIllustration<M>(
+export function blockOnboardingIllustration<M>(
   h: Html.H<M>,
   options: BlockOnboardingIllustrationOptions = {},
 ) {

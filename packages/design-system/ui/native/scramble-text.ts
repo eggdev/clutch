@@ -39,7 +39,7 @@ const Control = Native.component({
 });
 
 /** Text that resolves out of noise, one character at a time, on mount and whenever `text` changes. */
-export const ScrambleText = <M>(h: ThemedH<M>, options: ScrambleTextOptions) =>
+export const scrambleText = <M>(h: ThemedH<M>, options: ScrambleTextOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

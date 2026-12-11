@@ -5,7 +5,7 @@ import {
   magicLinkSample as sample,
 } from '@repo/application/ui/gallery-block-magic-link';
 import { MAGIC_LINK_LEGAL, MAGIC_LINK_SUBJECT } from '@repo/design-system/fixtures/magic-link';
-import { BlockMagicLink } from '@repo/design-system/ui/web/block-magic-link';
+import { blockMagicLink } from '@repo/design-system/ui/web/block-magic-link';
 import { Html } from 'effect/ui/html';
 
 import { blockFrame } from '@/src/gallery-block-frame-core';
@@ -14,7 +14,7 @@ const Live = Html.component(sample.spec).make({
   ...sample.state,
   view: (h, model) => {
     const { data } = model;
-    return BlockMagicLink(h, {
+    return blockMagicLink(h, {
       key: 'magic-link',
       subject: MAGIC_LINK_SUBJECT,
       legal: MAGIC_LINK_LEGAL,

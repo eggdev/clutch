@@ -10,8 +10,8 @@ import type {
 } from '@repo/design-system/ui/block-ai-side-panel-state';
 import { wordDiff } from '@repo/design-system/ui/block-prompt-studio-data';
 import { blockAiSidePanel as styles } from '@repo/design-system/ui/styles/block-ai-side-panel';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Caret, StopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { caret, stopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { searchFocusMover } from '@repo/design-system/ui/web/internal/block-ai-search-bar-mount';
 import { blockAiSidePanelWeb as web } from '@repo/design-system/ui/web/internal/block-ai-side-panel.stylex';
 import type { Html } from 'effect/ui/html';
@@ -63,11 +63,11 @@ const decision = (h: H, t: PanelTurn) => {
       agentButton(h, { variant: 'primary', height: 8, pad: 3 })
         .key(`apply-${t.id}`)
         .on('click', Message.Applied({ id: t.id }))
-        .children(Icon(h, { icon: Check, size: 14 }), 'Apply'),
+        .children(icon(h, { icon: Check, size: 14 }), 'Apply'),
       agentButton(h, { variant: 'outline', height: 8, pad: 3 })
         .key(`dismiss-${t.id}`)
         .on('click', Message.Dismissed({ id: t.id }))
-        .children(Icon(h, { icon: X, size: 14 }), 'Dismiss'),
+        .children(icon(h, { icon: X, size: 14 }), 'Dismiss'),
     );
   }
   if (t.state === 'applied') {
@@ -78,13 +78,13 @@ const decision = (h: H, t: PanelTurn) => {
         h.span
           .class(css(styles.appliedText))
           .children(
-            Icon(h, { icon: Check, size: 14, color: DIFF.applied }),
+            icon(h, { icon: Check, size: 14, color: DIFF.applied }),
             'Applied to the page.',
           ),
         agentButton(h, { variant: 'ghost', height: 7, pad: 2, ink: true, extra: [styles.undo] })
           .key(`undo-${t.id}`)
           .on('click', Message.Undone({ id: t.id }))
-          .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
+          .children(icon(h, { icon: Undo2, size: 14 }), 'Undo'),
       );
   }
   return '';
@@ -109,7 +109,7 @@ const turnView = (h: H, t: PanelTurn, v: View, model: PanelModel) => {
         ),
       live && v.thinking
         ? h.p.class(css(styles.thinking)).children(
-            Icon(h, {
+            icon(h, {
               icon: Sparkles,
               size: 14,
               color: 'var(--accent)',
@@ -119,7 +119,7 @@ const turnView = (h: H, t: PanelTurn, v: View, model: PanelModel) => {
           )
         : h.p
             .class(css(styles.reply))
-            .children(replyWords(t.reply).slice(0, count).join(''), ...(live ? [Caret(h)] : [])),
+            .children(replyWords(t.reply).slice(0, count).join(''), ...(live ? [caret(h)] : [])),
       done && t.edit >= 0 ? editCard(h, t) : '',
       !live && t.shown >= 0 ? h.p.class(css(styles.stopped)).children('Stopped.') : '',
     );
@@ -169,7 +169,7 @@ export const composer = (h: H, model: PanelModel) =>
               .attr('aria-label', 'Clear the selected passage')
               .class(css(styles.contextClear, web.contextClear))
               .on('click', Message.ClearContext())
-              .children(Icon(h, { icon: X, size: 12 })),
+              .children(icon(h, { icon: X, size: 12 })),
           ),
       h.form
         .class(css(styles.form))
@@ -205,6 +205,6 @@ export const composer = (h: H, model: PanelModel) =>
               ),
             )
             .on('click', () => (model.live ? Message.Stopped() : undefined))
-            .children(model.live ? StopGlyph(h) : Icon(h, { icon: ArrowUp, size: 16 })),
+            .children(model.live ? stopGlyph(h) : icon(h, { icon: ArrowUp, size: 16 })),
         ),
     );

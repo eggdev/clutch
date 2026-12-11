@@ -11,8 +11,8 @@ import {
   ixCollapsibleBannerSpec,
   nextIxBannerToggleState,
 } from '@repo/design-system/ui/ix-collapsible-banner-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixCollapsibleBanner } from '@repo/design-system/ui/native/styles/ix-collapsible-banner';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixCollapsibleBanner as ixCollapsibleBannerStyles } from '@repo/design-system/ui/native/styles/ix-collapsible-banner';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -66,7 +66,7 @@ const IxBannerControl = Native.component({
   },
 });
 
-export function IxCollapsibleBanner<M, R = never>(
+export function ixCollapsibleBanner<M, R = never>(
   h: ThemedH<M>,
   options: IxCollapsibleBannerOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -74,7 +74,7 @@ export function IxCollapsibleBanner<M, R = never>(
   const dismissLabel = options.dismissLabel ?? 'Dismiss notice';
   const dismissedMessage = options.dismissedMessage ?? 'Notice dismissed.';
   const hasBody = Boolean(options.description || options.children || options.action);
-  const styles = ixCollapsibleBanner(h.reads.theme);
+  const styles = ixCollapsibleBannerStyles(h.reads.theme);
 
   const renderTextOrNode = (
     content: Exclude<View.Content<M, R>, View.Text> | string,
@@ -114,7 +114,7 @@ export function IxCollapsibleBanner<M, R = never>(
                 .style(styles.iconBadge.view)
                 .children(
                   options.icon ??
-                    Icon(h, {
+                    icon(h, {
                       icon: ixBannerNoticeIcon,
                       size: 15,
                       strokeWidth: 1.75,
@@ -134,7 +134,7 @@ export function IxCollapsibleBanner<M, R = never>(
                           transform: [{ rotate: open ? '180deg' : '0deg' }],
                         })
                         .children(
-                          Icon(h, {
+                          icon(h, {
                             icon: disclosureChevron,
                             size: 14,
                             strokeWidth: 1.75,
@@ -148,7 +148,7 @@ export function IxCollapsibleBanner<M, R = never>(
                   .dismiss(h.view, dismissLabel)
                   .style(styles.dismiss.view)
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: ixBannerCloseIcon,
                       size: 13,
                       strokeWidth: 1.75,

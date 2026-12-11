@@ -6,8 +6,8 @@ import {
   spaceRowLogic,
   SpaceRowMessage,
 } from '@features/notes/model/space-row';
-import { Button } from '@repo/design-system/ui/web/button';
-import { SidebarItem } from '@repo/design-system/ui/web/sidebar';
+import { button } from '@repo/design-system/ui/web/button';
+import { sidebarItem } from '@repo/design-system/ui/web/sidebar';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -37,7 +37,7 @@ export const SpaceRow = Html.component(spaceRowDefinition)
         .attr('role', 'listitem')
         .class('flex gap-1 pointer-coarse:min-h-11')
         .children(
-          SidebarItem(h, {
+          sidebarItem(h, {
             label: name,
             active: h.props.current,
             className: 'min-w-0 flex-1',
@@ -45,7 +45,7 @@ export const SpaceRow = Html.component(spaceRowDefinition)
             onPress: SpaceRowMessage.ClickedOpen(),
           }),
           member
-            ? Button(h, {
+            ? button(h, {
                 label: leaveLabel,
                 variant: 'ghost',
                 size: 'sm',
@@ -54,7 +54,7 @@ export const SpaceRow = Html.component(spaceRowDefinition)
                 className: 'self-center',
                 onPress: SpaceRowMessage.ClickedLeave(),
               })
-            : Button(h, {
+            : button(h, {
                 label: joinLabel,
                 variant: 'secondary',
                 size: 'sm',

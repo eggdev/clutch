@@ -49,12 +49,12 @@ const Chart = Html.component(advancedSeriesSpec).make({
  * `AreaChart`: a faded grid, the series sweeping in, and on hover a
  * crosshair, a dot per series, a tooltip and a rolling date pill.
  */
-export function AdvancedSeriesChart<M>(h: Html.H<M>, options: AdvancedSeriesChartOptions) {
+export function advancedSeriesChart<M>(h: Html.H<M>, options: AdvancedSeriesChartOptions) {
   return Chart(h, { key: options.title, props: advancedSeriesProps(options) });
 }
 
 /** The rows under the chart: hovering or focusing one dims the other series and rows. */
-export function AdvancedSeriesLegend<M>(h: Html.H<M>, options: AdvancedSeriesLegendOptions<M>) {
+export function advancedSeriesLegend<M>(h: Html.H<M>, options: AdvancedSeriesLegendOptions<M>) {
   const hovered = options.hoveredIndex ?? null;
   const hover = (index: number | null) => () => options.onHoverChange?.(index);
   return h.div

@@ -1,7 +1,7 @@
 import type { TagInputOptions } from '@repo/design-system/ui/field-options';
 import { tagBindings, tagMessage, tagSpec, tagState } from '@repo/design-system/ui/specialty-input';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Effect } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -45,7 +45,7 @@ const Control = Html.component(tagSpec).make({
                   .attrs({ type: 'button', 'aria-label': `Remove ${tag}` })
                   .class(stylex.props(specialty.remove).className)
                   .on('click', tagMessage.Remove({ tag }))
-                  .children(Icon(h, { icon: X, size: 12 })),
+                  .children(icon(h, { icon: X, size: 12 })),
             ),
         ),
         h.input
@@ -74,6 +74,6 @@ const Control = Html.component(tagSpec).make({
       );
   },
 });
-export function TagInput<M>(h: Html.H<M>, options: TagInputOptions<M> = {}) {
+export function tagInput<M>(h: Html.H<M>, options: TagInputOptions<M> = {}) {
   return Control(h, tagBindings(options));
 }

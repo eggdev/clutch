@@ -8,12 +8,12 @@ import {
   defaultCitationRefs,
   defaultCitationText,
 } from '@repo/design-system/ui/inline-citations-state';
-import { inlineCitations } from '@repo/design-system/ui/styles/inline-citations';
-import { Button } from '@repo/design-system/ui/web/button';
+import { inlineCitations as inlineCitationsStyles } from '@repo/design-system/ui/styles/inline-citations';
+import { button } from '@repo/design-system/ui/web/button';
 import { inlineCitationsWeb } from '@repo/design-system/ui/web/internal/inline-citations.stylex';
-import { Item, ItemList } from '@repo/design-system/ui/web/item';
-import { Popover } from '@repo/design-system/ui/web/popover';
-import { Tooltip, TooltipProvider } from '@repo/design-system/ui/web/tooltip';
+import { item, itemList } from '@repo/design-system/ui/web/item';
+import { popover } from '@repo/design-system/ui/web/popover';
+import { tooltip, tooltipProvider } from '@repo/design-system/ui/web/tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -27,22 +27,22 @@ const badge = <M>(h: Html.H<M>, n: number, missing = false) =>
   h.span
     .class(
       cls(
-        inlineCitations.badge,
+        inlineCitationsStyles.badge,
         inlineCitationsWeb.badge,
-        missing && inlineCitations.missing,
+        missing && inlineCitationsStyles.missing,
         missing && inlineCitationsWeb.plain,
       ),
     )
-    .children(h.span.class(cls(inlineCitations.badgeText)).children(String(n)));
+    .children(h.span.class(cls(inlineCitationsStyles.badgeText)).children(String(n)));
 
 function card<M>(h: Html.H<M>, ref: CitationRef, options: InlineCitationsOptions<M>) {
-  return h.div.class(cls(inlineCitations.card)).children(
-    h.span.class(cls(inlineCitations.cardTitle)).children(ref.label),
-    h.span.class(cls(inlineCitations.cardHost)).children(ref.host),
+  return h.div.class(cls(inlineCitationsStyles.card)).children(
+    h.span.class(cls(inlineCitationsStyles.cardTitle)).children(ref.label),
+    h.span.class(cls(inlineCitationsStyles.cardHost)).children(ref.host),
     ref.excerpt !== undefined &&
-      h.span.class(cls(inlineCitations.cardExcerpt)).children(ref.excerpt),
-    h.span.class(cls(inlineCitations.cardAction)).children(
-      Button(h, {
+      h.span.class(cls(inlineCitationsStyles.cardExcerpt)).children(ref.excerpt),
+    h.span.class(cls(inlineCitationsStyles.cardAction)).children(
+      button(h, {
         element: source(h, ref),
         variant: 'outline',
         size: 'sm',
@@ -55,12 +55,12 @@ function card<M>(h: Html.H<M>, ref: CitationRef, options: InlineCitationsOptions
 
 /** A badge that opens the source card on a click, a press of Enter or Space, and shows the title on hover. */
 function cite<M>(h: Html.H<M>, ref: CitationRef, key: string, options: InlineCitationsOptions<M>) {
-  return Popover(h, {
+  return popover(h, {
     key,
     side: 'top',
     sideOffset: 6,
     view: (p) =>
-      Tooltip(h, {
+      tooltip(h, {
         side: 'top',
         sideOffset: 6,
         view: (tip) =>
@@ -69,13 +69,13 @@ function cite<M>(h: Html.H<M>, ref: CitationRef, key: string, options: InlineCit
               .trigger(tip.trigger(h.button.attr('type', 'button')))
               .class(
                 cls(
-                  inlineCitations.badge,
+                  inlineCitationsStyles.badge,
                   inlineCitationsWeb.badge,
                   inlineCitationsWeb.interactive,
                 ),
               )
               .attr('aria-label', citationBadgeLabel(ref))
-              .children(h.span.class(cls(inlineCitations.badgeText)).children(String(ref.n))),
+              .children(h.span.class(cls(inlineCitationsStyles.badgeText)).children(String(ref.n))),
             tip.open &&
               !p.open &&
               tip
@@ -91,14 +91,14 @@ function cite<M>(h: Html.H<M>, ref: CitationRef, key: string, options: InlineCit
  * Text whose `[n]` markers become numbered badges. A badge opens a card with the source, and the
  * references are listed below as links.
  */
-export const InlineCitations = <M>(h: Html.H<M>, options: InlineCitationsOptions<M> = {}) => {
+export const inlineCitations = <M>(h: Html.H<M>, options: InlineCitationsOptions<M> = {}) => {
   const refs = options.refs ?? defaultCitationRefs;
   const parts = citationParts(options.text ?? defaultCitationText, refs);
   const root = options.key === undefined ? h.div : h.div.key(options.key);
-  return root.class(cls(inlineCitations.root)).children(
-    TooltipProvider(h, {
+  return root.class(cls(inlineCitationsStyles.root)).children(
+    tooltipProvider(h, {
       view: () =>
-        h.p.class(cls(inlineCitations.prose, inlineCitationsWeb.paragraph)).children(
+        h.p.class(cls(inlineCitationsStyles.prose, inlineCitationsWeb.paragraph)).children(
           parts.map((part, index) => {
             const key = `part-${index}`;
             if (part.kind === 'text') {
@@ -110,10 +110,10 @@ export const InlineCitations = <M>(h: Html.H<M>, options: InlineCitationsOptions
           }),
         ),
     }),
-    h.div.class(cls(inlineCitations.footer)).children(
-      ItemList(h).children(
+    h.div.class(cls(inlineCitationsStyles.footer)).children(
+      itemList(h).children(
         refs.map((ref) =>
-          Item(h, {
+          item(h, {
             title: ref.label,
             subtitle: ref.host,
             leading: badge(h, ref.n),

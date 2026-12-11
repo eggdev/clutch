@@ -19,10 +19,10 @@ import type { GalleryModel } from '@repo/design-system/ui/block-agent-gallery-st
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentGallery as styles } from '@repo/design-system/ui/styles/block-agent-gallery';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  AppTile,
-  PillTabs,
+  appTile,
+  pillTabs,
   agentButton,
   css,
   srOnly,
@@ -78,7 +78,7 @@ const actions = (h: H, model: Model, a: Agent) => {
           .attr('aria-label', `Installed in ${whereName(where)}. Remove ${a.name}`)
           .attr('title', `Installed in ${whereName(where)}. Select to remove.`)
           .on('click', Message.Remove({ id: a.id }))
-          .children(Icon(h, { icon: Check, size: 16, color: toneColors.green.solid }), 'Installed'),
+          .children(icon(h, { icon: Check, size: 16, color: toneColors.green.solid }), 'Installed'),
   );
 };
 
@@ -95,7 +95,7 @@ const card = (h: H, model: Model, a: Agent, escape: Escape) => {
           .class(css(styles.tiles))
           .children(
             a.apps.map((id, i) =>
-              AppTile(h, app(id), 5, false, true)
+              appTile(h, app(id), 5, false, true)
                 .key(`tile-${a.id}-${id}`)
                 .class(css(kit.tile, kit.tile5, i < a.apps.length - 1 && styles.overlap)),
             ),
@@ -115,13 +115,13 @@ const card = (h: H, model: Model, a: Agent, escape: Escape) => {
                 h.span
                   .class(css(styles.stat))
                   .children(
-                    Icon(h, { icon: Star, size: 14, color: toneColors.pink.solid }),
+                    icon(h, { icon: Star, size: 14, color: toneColors.pink.solid }),
                     a.rating.toFixed(1),
                   ),
                 h.span
                   .class(css(styles.stat))
                   .children(
-                    Icon(h, { icon: Download, size: 14 }),
+                    icon(h, { icon: Download, size: 14 }),
                     installsText(a.installs + installed),
                   ),
                 h.span.class(srOnly).children('installs'),
@@ -160,7 +160,7 @@ const top = (h: H, model: Model, searched: ReadonlyArray<Agent>, escape: Escape)
         ),
     ),
     h.div.class(css(styles.tabsWrap)).children(
-      PillTabs(h, {
+      pillTabs(h, {
         key: 'gallery-teams',
         label: 'Team',
         value: model.tab,
@@ -230,7 +230,7 @@ const Control = Html.component(gallerySpec).make({
  * sample run, an Allow and an install each take a few Effect sleeps, and Back,
  * Cancel or Escape ends the open panel at once.
  */
-export function AgentGallery<M>(h: Html.H<M>, options: AgentGalleryOptions = {}) {
+export function agentGallery<M>(h: Html.H<M>, options: AgentGalleryOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

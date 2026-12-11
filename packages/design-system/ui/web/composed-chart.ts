@@ -267,7 +267,7 @@ const InnerComposed = Html.component({
 });
 
 /** Composed bar + line dual-series chart supporting grouped and stacked layouts. */
-export function ComposedChart<M>(h: Html.H<M>, options: ComposedChartOptions) {
+export function composedChart<M>(h: Html.H<M>, options: ComposedChartOptions) {
   return InnerComposed(h, {
     key: `composed-${options.title}-${options.revealSignature ?? '0'}`,
     props: {

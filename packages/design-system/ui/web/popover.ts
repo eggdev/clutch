@@ -42,7 +42,7 @@ export type Parts<M> = PopoverParts<Div<M>, Button<M>>;
  * to the button. `side`, `align` and the offsets place it, and it flips and
  * shifts to stay on screen.
  */
-export function Popover<M, R = never>(
+export function popover<M, R = never>(
   h: Html.H<M>,
   options: PopoverOptions<M, Parts<M>, View.Content<M, R>>,
 ) {

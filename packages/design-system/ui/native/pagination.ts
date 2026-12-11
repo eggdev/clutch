@@ -1,8 +1,8 @@
 import { Link, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { pagination } from '@repo/design-system/ui/native/styles/pagination';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { pagination as paginationStyles } from '@repo/design-system/ui/native/styles/pagination';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
@@ -41,11 +41,11 @@ const Control = Native.component({ ...paginationSpec, reads: nativeThemeReads })
   }),
 });
 
-export function PaginationContent<M>(h: ThemedH<M>, _options: PaginationClassOptions = {}) {
-  return h.view.prop('role', 'list').style(pagination(h.reads.theme).content.view);
+export function paginationContent<M>(h: ThemedH<M>, _options: PaginationClassOptions = {}) {
+  return h.view.prop('role', 'list').style(paginationStyles(h.reads.theme).content.view);
 }
-export function PaginationItem<M>(h: ThemedH<M>, _options: PaginationClassOptions = {}) {
-  return h.view.prop('role', 'listitem').style(pagination(h.reads.theme).item.view);
+export function paginationItem<M>(h: ThemedH<M>, _options: PaginationClassOptions = {}) {
+  return h.view.prop('role', 'listitem').style(paginationStyles(h.reads.theme).item.view);
 }
 /** Touch slop that grows a cell of `height` to the 44pt control size, as web's coarse hit area. */
 const slop = (height: number) => {
@@ -53,7 +53,7 @@ const slop = (height: number) => {
   return { top: grow, bottom: grow, left: grow, right: grow };
 };
 function targetFor<M>(h: ThemedH<M>, options: PaginationLinkOptions<M>) {
-  const s = pagination(h.reads.theme);
+  const s = paginationStyles(h.reads.theme);
   const disabled = options.disabled === true;
   const size = options.size ?? 'icon';
   const sizeStyles = {
@@ -85,8 +85,8 @@ function targetFor<M>(h: ThemedH<M>, options: PaginationLinkOptions<M>) {
       ...(disabled ? s.disabled.view : {}),
     });
 }
-export function PaginationLink<M>(h: ThemedH<M>, options: PaginationLinkOptions<M> = {}) {
-  const s = pagination(h.reads.theme);
+export function paginationLink<M>(h: ThemedH<M>, options: PaginationLinkOptions<M> = {}) {
+  const s = paginationStyles(h.reads.theme);
   const size = options.size ?? 'icon';
   const sizeText = {
     default: s.link.text,
@@ -104,8 +104,8 @@ export function PaginationLink<M>(h: ThemedH<M>, options: PaginationLinkOptions<
     })
     .forward((label) => targetFor(h, options).children(label));
 }
-export function PaginationPrevious<M>(h: ThemedH<M>, options: PaginationLinkOptions<M> = {}) {
-  const s = pagination(h.reads.theme);
+export function paginationPrevious<M>(h: ThemedH<M>, options: PaginationLinkOptions<M> = {}) {
+  const s = paginationStyles(h.reads.theme);
   return targetFor(h, {
     ...options,
     size: options.size ?? 'default',
@@ -119,14 +119,14 @@ export function PaginationPrevious<M>(h: ThemedH<M>, options: PaginationLinkOpti
       ...(options.disabled ? s.disabled.view : {}),
     })
     .children(
-      Icon(h, { icon: ChevronLeft, size: 16, color: h.reads.theme.fgMuted }),
+      icon(h, { icon: ChevronLeft, size: 16, color: h.reads.theme.fgMuted }),
       h.text
         .style({ ...s.link.text, ...(options.isActive ? s.active.text : {}) })
         .children(options.text ?? 'Previous'),
     );
 }
-export function PaginationNext<M>(h: ThemedH<M>, options: PaginationLinkOptions<M> = {}) {
-  const s = pagination(h.reads.theme);
+export function paginationNext<M>(h: ThemedH<M>, options: PaginationLinkOptions<M> = {}) {
+  const s = paginationStyles(h.reads.theme);
   return targetFor(h, {
     ...options,
     size: options.size ?? 'default',
@@ -143,15 +143,15 @@ export function PaginationNext<M>(h: ThemedH<M>, options: PaginationLinkOptions<
       h.text
         .style({ ...s.link.text, ...(options.isActive ? s.active.text : {}) })
         .children(options.text ?? 'Next'),
-      Icon(h, { icon: ChevronRight, size: 16, color: h.reads.theme.fgMuted }),
+      icon(h, { icon: ChevronRight, size: 16, color: h.reads.theme.fgMuted }),
     );
 }
-export function PaginationEllipsis<M>(h: ThemedH<M>, options: PaginationEllipsisOptions = {}) {
+export function paginationEllipsis<M>(h: ThemedH<M>, options: PaginationEllipsisOptions = {}) {
   return h.view
-    .style(pagination(h.reads.theme).ellipsis.view)
+    .style(paginationStyles(h.reads.theme).ellipsis.view)
     .prop('accessible', true)
     .prop('accessibilityLabel', options.label ?? 'More pages')
-    .children(Icon(h, { icon: Ellipsis, size: 16, color: h.reads.theme.fgMuted }));
+    .children(icon(h, { icon: Ellipsis, size: 16, color: h.reads.theme.fgMuted }));
 }
 
 /** A whole pagination: Previous, the page range with its gaps, and Next. */
@@ -159,7 +159,7 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
   const labels = paginationLabels(options.labels);
   const format = new Intl.NumberFormat(options.locale);
   const last = Math.max(1, Math.trunc(options.count));
-  const s = pagination(h.reads.theme);
+  const s = paginationStyles(h.reads.theme);
   const muted = h.reads.theme.fgMuted;
   return Control(h, {
     ...paginationBindings(options),
@@ -190,20 +190,20 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
         .prop('accessibilityLabel', labels.nav)
         .style(s.root.view)
         .children(
-          PaginationContent(h).children(
-            PaginationItem(h)
+          paginationContent(h).children(
+            paginationItem(h)
               .key('previous')
               .children(
                 link(p.page - 1, labels.previousPage, { active: false, disabled: p.page <= 1 })
                   .style({ ...s.sizeDefault.view, ...s.previous.view })
                   .children(
-                    Icon(h, { icon: ChevronLeft, size: 16, color: muted }),
+                    icon(h, { icon: ChevronLeft, size: 16, color: muted }),
                     text(labels.previous),
                   ),
               ),
             paginationRange(last, p.page, options.siblings, options.boundaries).map((item) =>
               typeof item === 'number'
-                ? PaginationItem(h)
+                ? paginationItem(h)
                     .key(String(item))
                     .children(
                       link(item, labels.page(format.format(item)), {
@@ -213,18 +213,18 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
                         .style(s.sizePage.view)
                         .children(text(format.format(item), item === p.page)),
                     )
-                : PaginationItem(h)
+                : paginationItem(h)
                     .key(item)
-                    .children(PaginationEllipsis(h, { label: labels.more })),
+                    .children(paginationEllipsis(h, { label: labels.more })),
             ),
-            PaginationItem(h)
+            paginationItem(h)
               .key('next')
               .children(
                 link(p.page + 1, labels.nextPage, { active: false, disabled: p.page >= last })
                   .style({ ...s.sizeDefault.view, ...s.next.view })
                   .children(
                     text(labels.next),
-                    Icon(h, { icon: ChevronRight, size: 16, color: muted }),
+                    icon(h, { icon: ChevronRight, size: 16, color: muted }),
                   ),
               ),
           ),
@@ -238,17 +238,17 @@ function wholePagination<M>(h: ThemedH<M>, options: PaginationOptions<M>) {
  * or follows the current page. Without it, `Pagination` is the navigation
  * landmark that the parts below go in.
  */
-export function Pagination<M>(
+export function pagination<M>(
   h: ThemedH<M>,
   options?: PaginationClassOptions,
 ): ReturnType<ThemedH<M>['view']['attr']>;
-export function Pagination<M>(h: ThemedH<M>, options: PaginationOptions<M>): View.Child<M>;
-export function Pagination<M>(h: ThemedH<M>, options: PaginationRootOptions<M> = {}) {
+export function pagination<M>(h: ThemedH<M>, options: PaginationOptions<M>): View.Child<M>;
+export function pagination<M>(h: ThemedH<M>, options: PaginationRootOptions<M> = {}) {
   if ('count' in options) {
     return wholePagination(h, options);
   }
   return h.view
     .prop('role', 'navigation')
     .prop('accessibilityLabel', 'pagination')
-    .style(pagination(h.reads.theme).root.view);
+    .style(paginationStyles(h.reads.theme).root.view);
 }

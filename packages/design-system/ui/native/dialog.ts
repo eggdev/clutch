@@ -1,17 +1,17 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
 import type { DialogOptions } from '@repo/design-system/ui/disclosure-options';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Heading } from '@repo/design-system/ui/native/heading';
+import { button } from '@repo/design-system/ui/native/button';
+import { heading } from '@repo/design-system/ui/native/heading';
 import type { Parts } from '@repo/design-system/ui/native/internal/overlay';
 import { renderOverlay, header, footer } from '@repo/design-system/ui/native/internal/overlay';
-import { dialog } from '@repo/design-system/ui/native/styles/dialog';
-import { Text } from '@repo/design-system/ui/native/text';
+import { dialog as dialogStyles } from '@repo/design-system/ui/native/styles/dialog';
+import { text } from '@repo/design-system/ui/native/text';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 import type { View } from 'effect/ui';
 
-export function Dialog<M, R = never>(
+export function dialog<M, R = never>(
   h: ThemedH<M>,
   options: DialogOptions<M, Native.NoTextInput<M, R>, Parts<M>, View.Content<M, R>>,
 ) {
@@ -21,7 +21,7 @@ export function Dialog<M, R = never>(
   if (!options.open) {
     return false;
   }
-  const styles = dialog(h.reads.theme);
+  const styles = dialogStyles(h.reads.theme);
   const dismissible = options.dismissible !== false;
   const size = options.size ?? 'md';
   const pending = options.pending === true;
@@ -48,13 +48,13 @@ export function Dialog<M, R = never>(
             .prop('accessibilityViewIsModal', true)
             .style({ ...styles.panel.view, ...(size !== 'md' && styles[size].view) })
             .children(
-              Heading(h, 2).children(options.title),
+              heading(h, 2).children(options.title),
               options.description !== undefined &&
-                Text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
+                text(h).style({ color: h.reads.theme.fgMuted }).children(options.description),
               options.content,
               options.footer ??
                 h.view.style(styles.actions.view).children(
-                  Button(h, {
+                  button(h, {
                     label: options.closeLabel ?? 'Close',
                     variant: 'secondary',
                     disabled: pending,
@@ -62,7 +62,7 @@ export function Dialog<M, R = never>(
                   }),
                   options.confirmLabel !== undefined &&
                     options.onConfirm !== undefined &&
-                    Button(h, {
+                    button(h, {
                       label: options.confirmLabel,
                       onPress: options.onConfirm,
                       loading: pending,
@@ -75,12 +75,12 @@ export function Dialog<M, R = never>(
     ),
   );
 }
-export function DialogHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function dialogHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return header(h);
 }
-export function DialogFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function dialogFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return footer(h);
 }
-export function DialogPanel<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function dialogPanel<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return h.view.style({ minHeight: 0 });
 }

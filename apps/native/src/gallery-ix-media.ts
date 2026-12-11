@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import type { IxLogoMarqueeItemOption } from '@repo/design-system/ui/ix-logo-marquee-options';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxBlurUpImage } from '@repo/design-system/ui/native/ix-blur-up-image';
-import { IxLogoMarquee } from '@repo/design-system/ui/native/ix-logo-marquee';
-import { IxSkeletonSwap } from '@repo/design-system/ui/native/ix-skeleton-swap';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixBlurUpImage } from '@repo/design-system/ui/native/ix-blur-up-image';
+import { ixLogoMarquee } from '@repo/design-system/ui/native/ix-logo-marquee';
+import { ixSkeletonSwap } from '@repo/design-system/ui/native/ix-skeleton-swap';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -60,7 +60,7 @@ const BlurUpImageDemo = Native.component({
     return h.view.style({ width: '100%', gap: 20 }).children(
       h.view.style({ gap: 8 }).children(
         h.text.style(captionStyle).children('With placeholder'),
-        IxBlurUpImage(h, {
+        ixBlurUpImage(h, {
           key: `placeholder-${model.generation}-${model.version}`,
           src: `${DUSK_IMAGE}#v=${model.version}`,
           alt: 'Mountains at dusk',
@@ -71,7 +71,7 @@ const BlurUpImageDemo = Native.component({
       ),
       h.view.style({ gap: 8 }).children(
         h.text.style(captionStyle).children('Color only'),
-        IxBlurUpImage(h, {
+        ixBlurUpImage(h, {
           key: `color-${model.generation}`,
           src: TEAL_IMAGE,
           alt: 'Teal shapes',
@@ -83,7 +83,7 @@ const BlurUpImageDemo = Native.component({
       ),
       h.view.style({ gap: 8 }).children(
         h.text.style(captionStyle).children('Failed to load'),
-        IxBlurUpImage(h, {
+        ixBlurUpImage(h, {
           key: `error-${model.generation}`,
           src: BROKEN,
           alt: 'Broken image preview',
@@ -93,13 +93,13 @@ const BlurUpImageDemo = Native.component({
         }),
       ),
       h.view.style({ flexDirection: 'row', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reload first image',
           onPress: BlurUpMessage.ClickedReload(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Remount all',
@@ -124,7 +124,7 @@ const SkeletonSwapDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: 360, maxWidth: '100%', gap: 16 }).children(
-      IxSkeletonSwap(h, {
+      ixSkeletonSwap(h, {
         key: 'unit',
         ready: model.ready,
         lines: 3,
@@ -137,7 +137,7 @@ const SkeletonSwapDemo = Native.component({
             'Two bedrooms, two baths, and a balcony that faces the courtyard. Hardwood floors run throughout.',
           ),
       }),
-      Button(h, {
+      button(h, {
         variant: 'outline',
         size: 'sm',
         label: model.ready ? 'Show skeleton' : 'Show content',
@@ -176,7 +176,7 @@ const LogoMarqueeDemo = Native.component({
           )
         : null;
     return h.view.style({ width: '100%', gap: 20 }).children(
-      IxLogoMarquee(h, {
+      ixLogoMarquee(h, {
         key: 'customers',
         items: customers,
         mark,
@@ -184,7 +184,7 @@ const LogoMarqueeDemo = Native.component({
         label: 'Customers',
         onSelect: (item) => MarqueeMessage.SelectedItem({ label: item.label }),
       }),
-      IxLogoMarquee(h, {
+      ixLogoMarquee(h, {
         key: 'press',
         items: press,
         paused: true,
@@ -218,14 +218,14 @@ const LogoMarqueeLoopDemo = Native.component({
   view: (h, model) =>
     model.started
       ? h.view.style({ width: '100%', gap: 20 }).children(
-          IxLogoMarquee(h, {
+          ixLogoMarquee(h, {
             key: 'customers-loop',
             items: customers,
             speed: 11,
             paused: model.paused,
             label: 'Customers',
           }),
-          IxLogoMarquee(h, {
+          ixLogoMarquee(h, {
             key: 'press-loop',
             items: press,
             direction: 'right',
@@ -234,14 +234,14 @@ const LogoMarqueeLoopDemo = Native.component({
             paused: model.paused,
             label: 'Press',
           }),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: model.paused ? 'Resume' : 'Pause',
             onPress: LoopMessage.ToggledPause(),
           }),
         )
-      : Button(h, {
+      : button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',

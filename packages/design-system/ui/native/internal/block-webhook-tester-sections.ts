@@ -5,14 +5,14 @@ import {
 } from '@repo/design-system/ui/block-webhook-tester-state';
 import type { BlockWebhookTesterModel } from '@repo/design-system/ui/block-webhook-tester-state';
 import { formatClock } from '@repo/design-system/ui/block-webhooks-data';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import {
   blockWebhookTesterPanels,
   blockWebhookTesterPanelsNative,
 } from '@repo/design-system/ui/native/styles/block-webhook-tester-panels';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, CircleX, LoaderCircle, RotateCw } from 'lucide';
 
@@ -26,7 +26,7 @@ export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
   const { answer } = model;
 
   return h.view.style(p.resultSection.view).children(
-    Tabs(h, {
+    tabs(h, {
       key: 'webhook-tester-tabs',
       variant: 'underline',
       value: model.tab,
@@ -60,7 +60,7 @@ export function renderTesterResult(h: H, model: BlockWebhookTesterModel) {
                 h.text
                   .style(answer.verified ? p.verifiedOk.text : p.verifiedErr.text)
                   .children(answer.verified ? 'Signature verified' : 'Signature mismatch'),
-                CopyButton(h, {
+                copyButton(h, {
                   key: 'webhook-tester-copy-result',
                   value: copyResultText,
                   label: copyResultLabel,
@@ -146,7 +146,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
             .style({ ...p.deliveryRow.view, ...over.deliveryRow.view })
             .children(
               h.view.style({ ...p.pill.view, ...pillStyle.view }).children(
-                Icon(h, {
+                icon(h, {
                   icon: ok ? CircleCheck : CircleX,
                   size: 12,
                   color: pillStyle.text.color ?? theme.fg,
@@ -184,7 +184,7 @@ export function renderTesterDeliveries(h: H, model: BlockWebhookTesterModel) {
                     ...(d.retrying && chrome.disabled.view),
                   })
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: d.retrying ? LoaderCircle : RotateCw,
                       size: 14,
                       color: theme.fg,

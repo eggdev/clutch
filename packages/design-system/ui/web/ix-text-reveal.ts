@@ -5,8 +5,8 @@ import {
   ixTextRevealSpec,
   textRevealGroups,
 } from '@repo/design-system/ui/ix-text-reveal-state';
-import { ixTextReveal } from '@repo/design-system/ui/styles/ix-text-reveal';
-import { Button } from '@repo/design-system/ui/web/button';
+import { ixTextReveal as ixTextRevealStyles } from '@repo/design-system/ui/styles/ix-text-reveal';
+import { button } from '@repo/design-system/ui/web/button';
 import { ixTextWeb } from '@repo/design-system/ui/web/internal/ix-text.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -83,7 +83,7 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
     return h.div
       .attr('data-state', started ? 'revealed' : 'hidden')
       .attr('data-generation', String(model.generation))
-      .class(stylex.props(ixTextReveal.root).className, props.className)
+      .class(stylex.props(ixTextRevealStyles.root).className, props.className)
       .onMount(
         watchInView({
           enabled: props.startOnView,
@@ -109,7 +109,7 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
                       .key(`${model.generation}-${unit.key}`)
                       .class(
                         stylex.props(
-                          ixTextReveal.unit,
+                          ixTextRevealStyles.unit,
                           ixTextWeb.revealUnit,
                           animate && ixTextWeb.revealAnimate,
                           !started && ixTextWeb.revealWaiting,
@@ -126,9 +126,9 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
         props.showReplay &&
           h.div
             .key('footer')
-            .class(stylex.props(ixTextReveal.footer).className)
+            .class(stylex.props(ixTextRevealStyles.footer).className)
             .children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 label: props.replayLabel,
@@ -140,7 +140,7 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
 });
 
 /** Staggered blur-up reveal of words or characters with optional replay. */
-export function IxTextReveal<M>(h: Html.H<M>, options: IxTextRevealOptions) {
+export function ixTextReveal<M>(h: Html.H<M>, options: IxTextRevealOptions) {
   return IxTextRevealControl(h, {
     key: options.key,
     props: {

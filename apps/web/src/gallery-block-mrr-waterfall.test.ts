@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { waterfallOptions } from '@repo/application/ui/gallery-mrr-waterfall';
-import { BlockMrrWaterfall } from '@repo/design-system/ui/web/block-mrr-waterfall';
+import { blockMrrWaterfall } from '@repo/design-system/ui/web/block-mrr-waterfall';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -79,7 +79,7 @@ const FirstMonth = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockMrrWaterfall(h, { key: 'first', ...waterfallOptions('sep'), start: 0 }),
+  view: (h) => blockMrrWaterfall(h, { key: 'first', ...waterfallOptions('sep'), start: 0 }),
 });
 
 test('web mrr waterfall shows a first month that starts at nothing', () =>

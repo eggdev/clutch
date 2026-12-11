@@ -5,8 +5,8 @@ import {
   NoteEditorMessage,
   RenameNote,
 } from '@features/notes/model/note-editor';
-import { Button } from '@repo/design-system/ui/web/button';
-import { TextField } from '@repo/design-system/ui/web/text-field';
+import { button } from '@repo/design-system/ui/web/button';
+import { textField } from '@repo/design-system/ui/web/text-field';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 import { Component } from 'effect/ui';
@@ -18,7 +18,7 @@ export const NoteRow = EditorDef.make({
   ...editorLogicWith(HtmlCommand.blur(TitleField, () => Component.noop)),
   view: (h, model) =>
     h.div.class('flex min-w-0 flex-1 items-center gap-2').children(
-      TextField(h, {
+      textField(h, {
         label: 'Note title',
         value: model.draft,
         maxLength: maxTitleLength,
@@ -32,7 +32,7 @@ export const NoteRow = EditorDef.make({
           }
           return key === 'Enter' ? NoteEditorMessage.FinishedEditing() : undefined;
         }),
-      Button(h, {
+      button(h, {
         label: 'Delete',
         variant: 'ghost',
         size: 'sm',

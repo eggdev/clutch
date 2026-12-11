@@ -9,8 +9,8 @@ import {
   callState,
 } from '@repo/design-system/ui/block-call-insights-state';
 import type { CallModel } from '@repo/design-system/ui/block-call-insights-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Caret, IconButton, StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { caret, iconButton, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
   callStyles,
   header,
@@ -33,34 +33,34 @@ const summary = (h: H, model: CallModel) => {
   const { writing } = model;
   const text = SUMMARY_TOKENS.slice(0, model.written).join('');
   const regenerate = writing
-    ? IconButton(h, {
+    ? iconButton(h, {
         label: 'Stop writing the summary',
         variant: 'ghost',
         px: 6,
         onPress: Message.Stopped(),
       })
         .key('regen')
-        .children(StopGlyph(h, theme.fgMuted, 10))
-    : IconButton(h, {
+        .children(stopGlyph(h, theme.fgMuted, 10))
+    : iconButton(h, {
         label: 'Write the summary again',
         variant: 'ghost',
         px: 6,
         onPress: Message.Regenerate(),
       })
         .key('regen')
-        .children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fgMuted }));
+        .children(icon(h, { icon: RotateCcw, size: 14, color: theme.fgMuted }));
   return h.view.style(st.column.view).children(
     h.view
       .style(st.label.view)
       .children(
-        Icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
+        icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
         h.text.style(st.label.text).children('Summary'),
         regenerate,
       ),
     h.text
       .prop('accessibilityLiveRegion', 'polite')
       .style(st.summary.text)
-      .children(text, writing ? Caret(h) : ''),
+      .children(text, writing ? caret(h) : ''),
   );
 };
 
@@ -90,7 +90,7 @@ const steps = (h: H, model: CallModel) => {
               })
               .children(
                 checked &&
-                  Icon(h, {
+                  icon(h, {
                     size: 16,
                     strokeWidth: 24 / 7,
                     icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
@@ -141,7 +141,7 @@ const Control = Native.component({ ...callSpec, reads: nativeThemeReads }).make(
  * summary is canned text that is written a word at a time when it is
  * regenerated, and Stop ends that too.
  */
-export function BlockCallInsights<M>(h: ThemedH<M>, options: BlockCallInsightsOptions = {}) {
+export function blockCallInsights<M>(h: ThemedH<M>, options: BlockCallInsightsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

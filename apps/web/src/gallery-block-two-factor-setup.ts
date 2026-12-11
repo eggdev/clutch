@@ -5,7 +5,7 @@ import {
   twoFactorSample as sample,
 } from '@repo/application/ui/gallery-block-two-factor-setup';
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { BlockTwoFactorSetup } from '@repo/design-system/ui/web/block-two-factor-setup';
+import { blockTwoFactorSetup } from '@repo/design-system/ui/web/block-two-factor-setup';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -18,7 +18,7 @@ const layout = stylex.create({
 const Live = Html.component(sample.spec).make({
   ...sample.state,
   view: (h, model) =>
-    BlockTwoFactorSetup(h, {
+    blockTwoFactorSetup(h, {
       key: 'two-factor-setup',
       ...twoFactorData,
       codeStatus: model.data.codeStatus,
@@ -39,12 +39,12 @@ export function galleryBlockTwoFactorSetup<M>(h: Html.H<M>) {
         .class(stylex.props(layout.stack).className)
         .children(
           Live(h, { key: 'two-factor-live', props: twoFactorInitial }),
-          BlockTwoFactorSetup(h, {
+          blockTwoFactorSetup(h, {
             key: 'two-factor-loading',
             ...twoFactorData,
             status: 'loading',
           }),
-          BlockTwoFactorSetup(h, {
+          blockTwoFactorSetup(h, {
             key: 'two-factor-error',
             ...twoFactorData,
             status: 'error',

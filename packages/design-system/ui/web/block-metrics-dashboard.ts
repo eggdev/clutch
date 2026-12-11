@@ -15,17 +15,17 @@ import {
 } from '@repo/design-system/ui/block-metrics-dashboard-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   renderDashboardSparkline,
   renderDashboardTrendChart,
 } from '@repo/design-system/ui/web/internal/block-metrics-dashboard-chart';
 import { blockMetricsDashboardWeb as web } from '@repo/design-system/ui/web/internal/block-metrics-dashboard.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowDown, ArrowUp, Download } from 'lucide';
@@ -49,7 +49,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
       return h.span
         .class(css(web.deltaRow, blockChromeWeb.tabular, isGood ? web.deltaGood : web.deltaBad))
         .children(
-          Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
+          icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
           h.span.class(css(blockChromeWeb.srOnly)).children(up ? labels.up : labels.down),
           text,
         );
@@ -109,7 +109,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                       .children(
                         h.span.class(css(web.tileLabel)).children(m.label),
                         h.span.class(css(web.tileValueRow)).children(
-                          RollingNumber(h, {
+                          rollingNumber(h, {
                             key: `${m.id}-value`,
                             text: v.totalOf(m, win.total),
                           }),
@@ -130,7 +130,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
               h.h3.class(css(web.chartTitle)).children(v.byDay),
               h.label.class(css(web.compareLabel)).children(
                 v.compareText,
-                Switch(h, {
+                switchControl(h, {
                   key: 'metrics-dashboard-compare',
                   checked: model.compare,
                   onCheckedChange: (on) => Message.ToggledCompare({ on }),
@@ -159,7 +159,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
             ),
           h.div.class(css(web.headerActions)).children(
             p.ranges.length > 1 &&
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'metrics-dashboard-range',
                 label: labels.range,
                 options: p.ranges,
@@ -181,10 +181,10 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                     web.downloadLink,
                   ),
                 )
-                .children(Icon(h, { icon: Download, size: 14 }), labels.download),
+                .children(icon(h, { icon: Download, size: 14 }), labels.download),
           ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -202,7 +202,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
  * Metrics dashboard: pick a range and a figure, read its trend against the
  * period before, and see where it came from.
  */
-export function BlockMetricsDashboard<M>(h: Html.H<M>, options: BlockMetricsDashboardOptions<M>) {
+export function blockMetricsDashboard<M>(h: Html.H<M>, options: BlockMetricsDashboardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMetricsDashboardProps(options),

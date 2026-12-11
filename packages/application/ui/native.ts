@@ -7,8 +7,8 @@ import {
   startFailureText,
   StartFailureMessage,
 } from '@repo/application/ui/start-failure';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Text } from '@repo/design-system/ui/native/text';
+import { button } from '@repo/design-system/ui/native/button';
+import { text } from '@repo/design-system/ui/native/text';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 
 const StartFailureScreen = Native.component({
@@ -28,8 +28,8 @@ const StartFailureScreen = Native.component({
         backgroundColor: h.reads.theme.bg,
       })
       .children(
-        Text(h).prop('role', 'alert').children(startFailureText(h.props.reason)),
-        Button(h, {
+        text(h).prop('role', 'alert').children(startFailureText(h.props.reason)),
+        button(h, {
           label: 'Try again',
           variant: 'primary',
           onPress: StartFailureMessage.ClickedRetry(),

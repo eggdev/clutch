@@ -8,7 +8,7 @@ import {
   ixScrollSpyMessage,
   ixScrollSpySpec,
 } from '@repo/design-system/ui/ix-scroll-spy-state';
-import { ixScrollSpy } from '@repo/design-system/ui/native/styles/ix-scroll-spy';
+import { ixScrollSpy as ixScrollSpyStyles } from '@repo/design-system/ui/native/styles/ix-scroll-spy';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -76,8 +76,8 @@ const IxScrollSpyControl = Native.component({
   },
 });
 
-export function IxScrollSpy<M>(h: ThemedH<M>, options: IxScrollSpyOptions<M>) {
-  const styles = ixScrollSpy(h.reads.theme);
+export function ixScrollSpy<M>(h: ThemedH<M>, options: IxScrollSpyOptions<M>) {
+  const styles = ixScrollSpyStyles(h.reads.theme);
   const label = options.label ?? 'On this page';
 
   return IxScrollSpyControl(h, {

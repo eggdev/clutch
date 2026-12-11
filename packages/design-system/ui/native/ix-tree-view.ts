@@ -10,8 +10,8 @@ import {
   ixTreeSpec,
   toggleIxTreeExpanded,
 } from '@repo/design-system/ui/ix-tree-view-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixTreeView } from '@repo/design-system/ui/native/styles/ix-tree-view';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixTreeView as ixTreeViewStyles } from '@repo/design-system/ui/native/styles/ix-tree-view';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -67,8 +67,8 @@ const IxTreeViewControl = Native.component({
   },
 });
 
-export function IxTreeView<M>(h: ThemedH<M>, options: IxTreeViewOptions<M>) {
-  const styles = ixTreeView(h.reads.theme);
+export function ixTreeView<M>(h: ThemedH<M>, options: IxTreeViewOptions<M>) {
+  const styles = ixTreeViewStyles(h.reads.theme);
 
   return IxTreeViewControl(h, {
     key: options.key,
@@ -113,7 +113,7 @@ export function IxTreeView<M>(h: ThemedH<M>, options: IxTreeViewOptions<M>) {
                         transform: [{ rotate: open ? '90deg' : '0deg' }],
                       })
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: ChevronRight,
                           size: 12,
                           strokeWidth: 1.8,

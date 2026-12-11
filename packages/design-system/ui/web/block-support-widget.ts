@@ -6,7 +6,7 @@ import {
   blockSupportWidgetView,
 } from '@repo/design-system/ui/block-support-widget-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   focusMover,
@@ -76,7 +76,7 @@ const Control = Html.component(blockSupportWidgetSpec).make({
                       ),
                     )
                     .on('click', Message.Back())
-                    .children(Icon(h, { icon: ChevronLeft, size: 16 }), 'Back'),
+                    .children(icon(h, { icon: ChevronLeft, size: 16 }), 'Back'),
                 ),
             activePane(),
           )
@@ -100,7 +100,7 @@ const Control = Html.component(blockSupportWidgetSpec).make({
           .class(css(web.launcher))
           .on('click', Message.Toggled())
           .children(
-            Icon(h, { icon: model.open ? X : MessageCircle, size: 20 }),
+            icon(h, { icon: model.open ? X : MessageCircle, size: 20 }),
             model.unread > 0 &&
               !model.open &&
               h.span
@@ -116,7 +116,7 @@ const Control = Html.component(blockSupportWidgetSpec).make({
  * Help launcher: open help from the corner of an app page, search articles,
  * read one or chat with the team.
  */
-export function BlockSupportWidget<M>(h: Html.H<M>, options: BlockSupportWidgetOptions = {}) {
+export function blockSupportWidget<M>(h: Html.H<M>, options: BlockSupportWidgetOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

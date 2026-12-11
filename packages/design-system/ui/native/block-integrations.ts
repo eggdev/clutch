@@ -10,13 +10,13 @@ import {
   blockIntegrationsView,
 } from '@repo/design-system/ui/block-integrations-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, LoaderCircle, Search, Settings, X } from 'lucide';
@@ -69,7 +69,7 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
                 color: active ? theme.fg : theme.fgMuted,
               })
               .children(label),
-            RollingNumber(h, {
+            rollingNumber(h, {
               key: `integrations-count-${value}`,
               text: String(count),
             }).style({
@@ -120,7 +120,7 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
                       alignItems: 'center',
                       justifyContent: 'center',
                     })
-                    .children(Icon(h, { icon: t.icon, size: 16, color: nativeColor(tone.ink) })),
+                    .children(icon(h, { icon: t.icon, size: 16, color: nativeColor(tone.ink) })),
                   h.view
                     .style({ flex: 1, minWidth: 0 })
                     .children(
@@ -146,12 +146,12 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
                         backgroundColor: theme.successTint,
                       })
                       .children(
-                        Icon(h, { icon: CircleCheck, size: 12, color: theme.successFg }),
+                        icon(h, { icon: CircleCheck, size: 12, color: theme.successFg }),
                         h.text
                           .style({ ...smallMuted, fontWeight: '500', color: theme.successFg })
                           .children('Connected'),
                       ),
-                    Button(h, {
+                    button(h, {
                       variant: 'outline',
                       onPress: Message.Configure({ id: t.id }),
                       label: `Configure ${t.name}, connected`,
@@ -159,12 +159,12 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
                       h.view
                         .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                         .children(
-                          Icon(h, { icon: Settings, size: 14, color: theme.fg }),
+                          icon(h, { icon: Settings, size: 14, color: theme.fg }),
                           h.text.style({ ...bodyText, fontWeight: '600' }).children('Configure'),
                         ),
                     ),
                   )
-                : Button(h, {
+                : button(h, {
                     disabled: s.pending,
                     onPress: Message.Connect({ id: t.id }),
                     label: s.pending ? `Connecting ${t.name}` : `Connect ${t.name}`,
@@ -173,7 +173,7 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
                       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                       .children(
                         s.pending &&
-                          Icon(h, { icon: LoaderCircle, size: 14, color: theme.onAccent }),
+                          icon(h, { icon: LoaderCircle, size: 14, color: theme.onAccent }),
                         h.text
                           .style({ ...bodyText, fontWeight: '600', color: theme.onAccent })
                           .children(s.pending ? 'Connecting' : 'Connect'),
@@ -192,7 +192,7 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
               })
               .children(
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-                  Switch(h, {
+                  switchControl(h, {
                     key: `integrations-setting-${t.id}`,
                     id: `integrations-setting-${t.id}`,
                     checked: s.setting,
@@ -200,7 +200,7 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
                   }),
                   h.text.style(bodyText).children(t.setting),
                 ),
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   onPress: Message.Disconnect({ id: t.id }),
                   label: 'Disconnect',
@@ -210,9 +210,9 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
     };
 
     const search = h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-      Icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
+      icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
       h.view.style({ flex: 1 }).children(
-        Input(h, {})
+        input(h, {})
           .prop('accessibilityLabel', 'Search tools')
           .prop('placeholder', 'Search tools')
           .prop('value', model.query)
@@ -222,7 +222,7 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
         Pressable(h, { onPress: Message.Cleared(), props: { hitSlop: 6 } })
           .prop('accessible', true)
           .prop('accessibilityLabel', 'Clear search')
-          .children(Icon(h, { icon: X, size: 14, color: theme.fg })),
+          .children(icon(h, { icon: X, size: 14, color: theme.fg })),
     );
 
     return h.view.style(chrome.card.view).children(
@@ -287,7 +287,7 @@ const Control = Native.component({ ...blockIntegrationsSpec, reads: nativeThemeR
  * Integrations catalog: search tools, filter by category or connection status,
  * connect asynchronously, toggle per-tool settings and disconnect.
  */
-export function BlockIntegrations<M>(h: ThemedH<M>, options: BlockIntegrationsOptions = {}) {
+export function blockIntegrations<M>(h: ThemedH<M>, options: BlockIntegrationsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

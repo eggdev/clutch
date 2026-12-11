@@ -1,8 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { tileInk, toneColors } from '@repo/design-system/ui/agent-kit';
 import type { App } from '@repo/design-system/ui/agent-kit';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -29,7 +29,7 @@ export type PillTabsOptions<M> = {
 };
 
 /** Pill tabs on press targets with the radio role: the checked tab is a darker pill, and a count follows its label. */
-export const PillTabs = <M>(h: ThemedH<M>, o: PillTabsOptions<M>) => {
+export const pillTabs = <M>(h: ThemedH<M>, o: PillTabsOptions<M>) => {
   const s = agentKit(h.reads.theme);
   return h.view
     .key(o.key)
@@ -66,7 +66,7 @@ export const PillTabs = <M>(h: ThemedH<M>, o: PillTabsOptions<M>) => {
 };
 
 /** The rounded square that stands for an app: its color and its icon. */
-export const AppTile = <M>(h: ThemedH<M>, app: App, px: 5 | 6 = 6, dim = false) => {
+export const appTile = <M>(h: ThemedH<M>, app: App, px: 5 | 6 = 6, dim = false) => {
   const s = agentKit(h.reads.theme);
   return h.view
     .prop('accessibilityElementsHidden', true)
@@ -77,17 +77,17 @@ export const AppTile = <M>(h: ThemedH<M>, app: App, px: 5 | 6 = 6, dim = false) 
       backgroundColor: toneColors[app.tone].solid,
       opacity: dim ? 0.4 : 1,
     })
-    .children(Icon(h, { icon: app.icon, size: px * 4 * 0.58, color: tileInk }));
+    .children(icon(h, { icon: app.icon, size: px * 4 * 0.58, color: tileInk }));
 };
 
 /** A small solid square: Stop. */
-export const StopGlyph = <M>(h: ThemedH<M>, color: string, px = 10) =>
+export const stopGlyph = <M>(h: ThemedH<M>, color: string, px = 10) =>
   h.view
     .prop('accessibilityElementsHidden', true)
     .style({ width: px, height: px, borderRadius: 2, backgroundColor: color });
 
 /** The bar after streamed text. Hidden from assistive technology. */
-export const Caret = <M>(h: ThemedH<M>) =>
+export const caret = <M>(h: ThemedH<M>) =>
   h.text
     .key('caret')
     .prop('accessibilityElementsHidden', true)
@@ -105,7 +105,7 @@ export type IconButtonOptions<M> = {
 };
 
 /** A square button that holds an icon: pass the icon as its child. */
-export const IconButton = <M>(h: ThemedH<M>, o: IconButtonOptions<M>) => {
+export const iconButton = <M>(h: ThemedH<M>, o: IconButtonOptions<M>) => {
   const styles = button(h.reads.theme);
   const kit = agentKit(h.reads.theme);
   const disabled = o.disabled === true;
@@ -145,7 +145,7 @@ export type TextButtonOptions<M> = {
  * label on both the control and the text, so a row of buttons that say
  * "Install" could not be told apart by a screen reader.
  */
-export const TextButton = <M>(h: ThemedH<M>, o: TextButtonOptions<M>) => {
+export const textButton = <M>(h: ThemedH<M>, o: TextButtonOptions<M>) => {
   const styles = button(h.reads.theme);
   const inert = o.disabled === true || o.loading === true;
   return Pressable(h, {
@@ -163,9 +163,9 @@ export const TextButton = <M>(h: ThemedH<M>, o: TextButtonOptions<M>) => {
       ...(inert && styles.disabled.view),
     })
     .children(
-      o.loading === true && Spinner(h, { size: 'sm' }),
+      o.loading === true && spinner(h, { size: 'sm' }),
       o.icon !== undefined &&
-        Icon(h, { icon: o.icon, size: 16, color: o.iconColor ?? h.reads.theme.fg }),
+        icon(h, { icon: o.icon, size: 16, color: o.iconColor ?? h.reads.theme.fg }),
       h.text
         .style({ ...styles.base.text, ...styles[o.variant].text, ...styles.regular.text })
         .children(o.text ?? o.label),

@@ -7,7 +7,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockActivityTerrain } from '@repo/design-system/ui/native/block-activity-terrain';
+import { blockActivityTerrain } from '@repo/design-system/ui/native/block-activity-terrain';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const activity = loadSimulator('NativeGalleryBlockActivityTerrain');
 const Failing = Native.component({ ...activity.spec, reads: nativeThemeReads }).make({
   ...activity.state,
   view: (h, model) =>
-    BlockActivityTerrain(h, {
+    blockActivityTerrain(h, {
       key: 'activity-terrain',
       ...terrainOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockActivityTerrain<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockActivityTerrain(h, { key: 'activity-terrain', ...terrainOptions() }),
-          BlockActivityTerrain(h, { key: 'loading', ...terrainOptions(false), status: 'loading' }),
+          blockActivityTerrain(h, { key: 'activity-terrain', ...terrainOptions() }),
+          blockActivityTerrain(h, { key: 'loading', ...terrainOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('activity', 'error') }),
-          BlockActivityTerrain(h, { key: 'empty', ...terrainOptions(false) }),
+          blockActivityTerrain(h, { key: 'empty', ...terrainOptions(false) }),
         ),
   };
 }

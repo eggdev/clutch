@@ -8,8 +8,8 @@ import {
   ixBlurUpImageMessage,
   ixBlurUpImageSpec,
 } from '@repo/design-system/ui/ix-blur-up-image-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixBlurUpImage } from '@repo/design-system/ui/native/styles/ix-blur-up-image';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixBlurUpImage as ixBlurUpImageStyles } from '@repo/design-system/ui/native/styles/ix-blur-up-image';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ImageOff } from 'lucide';
 
@@ -48,7 +48,7 @@ const IxBlurUpImageControl = Native.component(ixBlurUpImageSpec).make({
  * An image that reserves its dimensions to prevent layout shift and blurs up
  * from a placeholder or background color once loaded.
  */
-export function IxBlurUpImage<M>(h: ThemedH<M>, options: IxBlurUpImageOptions<M>) {
+export function ixBlurUpImage<M>(h: ThemedH<M>, options: IxBlurUpImageOptions<M>) {
   const {
     src,
     alt,
@@ -61,7 +61,7 @@ export function IxBlurUpImage<M>(h: ThemedH<M>, options: IxBlurUpImageOptions<M>
     srcSet,
     className,
   } = options;
-  const styles = ixBlurUpImage(h.reads.theme);
+  const styles = ixBlurUpImageStyles(h.reads.theme);
   const radiusStyle = styles[blurUpRadiusVariant(radius)].view;
   const aspectRatio = blurUpAspectRatio(width, height);
 
@@ -108,7 +108,7 @@ export function IxBlurUpImage<M>(h: ThemedH<M>, options: IxBlurUpImageOptions<M>
             .style(styles.errorOverlay.view)
             .prop('accessibilityElementsHidden', true)
             .prop('importantForAccessibility', 'no-hide-descendants')
-            .children(Icon(h, { icon: ImageOff, size: 22, color: h.reads.theme.fgMuted })),
+            .children(icon(h, { icon: ImageOff, size: 22, color: h.reads.theme.fgMuted })),
       );
     },
   });

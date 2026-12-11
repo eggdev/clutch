@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { ScrambleText } from '@repo/design-system/ui/native/scramble-text';
-import { ShimmeringText } from '@repo/design-system/ui/native/shimmering-text';
-import { TextFlip } from '@repo/design-system/ui/native/text-flip';
+import { button } from '@repo/design-system/ui/native/button';
+import { scrambleText } from '@repo/design-system/ui/native/scramble-text';
+import { shimmeringText } from '@repo/design-system/ui/native/shimmering-text';
+import { textFlip } from '@repo/design-system/ui/native/text-flip';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { randomCode } from '@repo/design-system/ui/scramble-text-state';
@@ -50,9 +50,9 @@ const ScrambleDemo = Native.component({
             .style({ flexDirection: 'row', alignItems: 'center' })
             .children(
               h.text.style({ color: h.reads.theme.fgMuted }).children('invite/'),
-              ScrambleText(h, { key: 'code', text: model.code }),
+              scrambleText(h, { key: 'code', text: model.code }),
             ),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Regenerate',
@@ -68,10 +68,10 @@ export function galleryTextEffects<M>(h: ThemedH<M>) {
     'shimmering-text': () =>
       h.view
         .style(cardStyle(h.reads.theme))
-        .children(ShimmeringText(h, { key: 'shimmer', text: 'Shimmering Text' })),
+        .children(shimmeringText(h, { key: 'shimmer', text: 'Shimmering Text' })),
     'text-flip': () =>
       h.view.style(cardStyle(h.reads.theme)).children(
-        TextFlip(h, {
+        textFlip(h, {
           key: 'flip',
           prefix: 'I am a',
           words: ['Designer', 'Creator', 'Builder', 'Developer'],

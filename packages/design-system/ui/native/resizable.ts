@@ -1,7 +1,7 @@
 import { Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { resizable } from '@repo/design-system/ui/native/styles/resizable';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -84,7 +84,7 @@ const Control = Native.component({ ...resizableSpec, reads: nativeThemeReads }).
  * with a drag, and a screen reader's adjust actions step it; activating it collapses or expands a
  * collapsible panel before it.
  */
-export function ResizablePanelGroup<M, R = never>(
+export function resizablePanelGroup<M, R = never>(
   h: ThemedH<M>,
   options: ResizablePanelGroupOptions<M, Parts<M, R>, ReadonlyArray<Native.NoTextInput<M, R>>>,
 ) {
@@ -169,7 +169,7 @@ export function ResizablePanelGroup<M, R = never>(
                     ...(vertical && { transform: [{ rotate: '90deg' }] }),
                   })
                   .children(
-                    Icon(h, { icon: GripVertical, size: 10, color: h.reads.theme.fgMuted }),
+                    icon(h, { icon: GripVertical, size: 10, color: h.reads.theme.fgMuted }),
                   ),
             );
         },

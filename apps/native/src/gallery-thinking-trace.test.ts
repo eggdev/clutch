@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { ThinkingTrace } from '@repo/design-system/ui/native/thinking-trace';
+import { thinkingTrace } from '@repo/design-system/ui/native/thinking-trace';
 import type { ThinkingTraceVariant } from '@repo/design-system/ui/thinking-trace-options';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -27,7 +27,7 @@ const Pinned = (variant: ThinkingTraceVariant, stage: number) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => ThinkingTrace(h, { variant, stage, autoplay: false }),
+    view: (h) => thinkingTrace(h, { variant, stage, autoplay: false }),
   });
 const Root = (name: string, inner: ReturnType<typeof Samples> | ReturnType<typeof Pinned>) =>
   Native.component({

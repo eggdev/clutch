@@ -12,11 +12,11 @@ import {
   blockLineReplayView,
 } from '@repo/design-system/ui/block-line-replay-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -110,7 +110,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -133,12 +133,12 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
           borderColor: theme.line,
         })
         .children(
-          statCell(words.time, RollingNumber(h, { key: 'lr-time', text: timeAt(step) })),
-          statCell(words.now, RollingNumber(h, { key: 'lr-now', text: int(now) })),
-          statCell(words.against, RollingNumber(h, { key: 'lr-against', text: v.signed(against) })),
+          statCell(words.time, rollingNumber(h, { key: 'lr-time', text: timeAt(step) })),
+          statCell(words.now, rollingNumber(h, { key: 'lr-now', text: int(now) })),
+          statCell(words.against, rollingNumber(h, { key: 'lr-against', text: v.signed(against) })),
           statCell(
             words.peak,
-            RollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
+            rollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
             fill(words.peakAt, { time: timeAt(peak) }),
           ),
         ),
@@ -213,10 +213,10 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
             .prop('accessibilityLabel', model.playing ? words.pause : words.play)
             .style({ ...chrome.button.view, ...chrome.primary.view, width: 36, height: 36 })
             .children(
-              Icon(h, { icon: model.playing ? Pause : Play, size: 16, color: theme.onAccent }),
+              icon(h, { icon: model.playing ? Pause : Play, size: 16, color: theme.onAccent }),
             ),
           h.view.style({ flex: 1 }).children(
-            Slider(h, {
+            slider(h, {
               key: 'line-replay-scrub',
               value: [step],
               min: 0,
@@ -340,7 +340,7 @@ const Control = Native.component({ ...blockLineReplaySpec, reads: nativeThemeRea
  * A day's series against a typical day, replayed point by point. Playback
  * stops at each key moment; the scrubber and the moment list jump.
  */
-export function BlockLineReplay<M>(h: ThemedH<M>, options: BlockLineReplayOptions<M>) {
+export function blockLineReplay<M>(h: ThemedH<M>, options: BlockLineReplayOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockLineReplayProps(options),

@@ -11,14 +11,14 @@ import {
   buildGlobeScene,
 } from '@repo/design-system/ui/block-revenue-globe-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { GlobeDrag } from '@repo/design-system/ui/web/internal/block-revenue-globe-parts';
 import { blockRevenueGlobeWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-globe.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -71,22 +71,22 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
           ),
         h.span
           .class(css(web.clockText, blockChromeWeb.tabular))
-          .children(RollingNumber(h, { key: 'rg-clock', text: clock(t) })),
-        Button(h, {
+          .children(rollingNumber(h, { key: 'rg-clock', text: clock(t) })),
+        button(h, {
           variant: 'outline',
           size: 'sm',
           onPress: Message.Replay(),
         })
           .attr('aria-label', words.replayToday)
-          .children(Icon(h, { icon: RotateCw, size: 16 }), words.replayToday),
-        Button(h, {
+          .children(icon(h, { icon: RotateCw, size: 16 }), words.replayToday),
+        button(h, {
           variant: 'outline',
           size: 'icon-sm',
           onPress: Message.ToggleSpin(),
         })
           .attr('aria-label', model.spin ? words.pause : words.resume)
           .attr('aria-pressed', model.spin ? 'false' : 'true')
-          .children(Icon(h, { icon: model.spin ? Pause : Play, size: 16 })),
+          .children(icon(h, { icon: model.spin ? Pause : Play, size: 16 })),
       ),
     );
     if (p.status !== 'ready' || v.isEmpty) {
@@ -96,7 +96,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           h.header.class(css(web.header)).children(lead),
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -214,23 +214,23 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
               ),
             h.p.class(css(web.stageHint)).children(words.hint),
             h.div.class(css(web.zoomGroup)).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 onPress: Message.Zoom({ dir: 'out' }),
               })
                 .attr('aria-label', words.zoomOut)
-                .children(Icon(h, { icon: Minus, size: 16 })),
-              Button(h, {
+                .children(icon(h, { icon: Minus, size: 16 })),
+              button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 onPress: Message.Zoom({ dir: 'in' }),
               })
                 .attr('aria-label', words.zoomIn)
-                .children(Icon(h, { icon: Plus, size: 16 })),
-              Button(h, { variant: 'outline', size: 'icon-sm', onPress: Message.Reset() })
+                .children(icon(h, { icon: Plus, size: 16 })),
+              button(h, { variant: 'outline', size: 'icon-sm', onPress: Message.Reset() })
                 .attr('aria-label', words.fit)
-                .children(Icon(h, { icon: Maximize, size: 16 })),
+                .children(icon(h, { icon: Maximize, size: 16 })),
             ),
           ),
           h.div.class(css(web.sidebar)).children(
@@ -242,14 +242,14 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                   h.p
                     .class(css(web.kpiValue, blockChromeWeb.tabular))
                     .children(
-                      RollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
+                      rollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
                     ),
                 ),
                 h.div.children(
                   h.p.class(css(web.kpiLabel)).children(words.payments),
                   h.p
                     .class(css(web.kpiValue, blockChromeWeb.tabular))
-                    .children(RollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
+                    .children(rollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
                 ),
               ),
             h.ul
@@ -269,7 +269,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
                           )
                           .children(r.c.name),
                         h.span.class(css(blockChromeWeb.tabular)).children(
-                          RollingNumber(h, {
+                          rollingNumber(h, {
                             key: `rg-top-${r.c.id}`,
                             text: fmtMoney(r.revenue),
                           }),
@@ -334,7 +334,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
               .class(css(web.cursorLine))
               .attr('aria-hidden', 'true')
               .style({ left: `${(t / 1440) * 100}%` }),
-            Slider(h, {
+            slider(h, {
               key: 'revenue-globe-time',
               className: css(web.sliderOverlay) ?? '',
               value: [Math.min(t, 1440)],
@@ -365,7 +365,7 @@ const Control = Html.component(blockRevenueGlobeSpec).make({
  * A day of payments arriving at a head office on a turning globe, with the
  * running total, the top cities and revenue by hour. Replay walks the day.
  */
-export function BlockRevenueGlobe<M>(h: Html.H<M>, options: BlockRevenueGlobeOptions<M>) {
+export function blockRevenueGlobe<M>(h: Html.H<M>, options: BlockRevenueGlobeOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockRevenueGlobeProps(options),

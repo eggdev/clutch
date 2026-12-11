@@ -4,7 +4,7 @@ import type {
   IconTileVariant,
 } from '@repo/design-system/ui/icon-tile-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { iconTile } from '@repo/design-system/ui/native/styles/icon-tile';
+import { iconTile as iconTileStyles } from '@repo/design-system/ui/native/styles/icon-tile';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const dimensions: globalThis.Record<IconTileSize, { size: number; icon: number; inset: number }> = {
@@ -15,11 +15,11 @@ const dimensions: globalThis.Record<IconTileSize, { size: number; icon: number; 
   xl: { size: 56, icon: 28, inset: 4 },
 };
 
-export function IconTile<M>(
+export function iconTile<M>(
   h: ThemedH<M>,
   options: IconTileOptions<ReturnType<ThemedH<M>['view']['style']>> = {},
 ) {
-  const styles = iconTile(h.reads.theme);
+  const styles = iconTileStyles(h.reads.theme);
   const variant: IconTileVariant = options.variant ?? 'outline';
   const size: IconTileSize = options.size ?? 'default';
   const d = dimensions[size];

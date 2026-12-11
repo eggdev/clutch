@@ -8,7 +8,7 @@ import {
   CheckMessage,
 } from '@repo/design-system/ui/checkbox-state';
 import type { CheckboxOptions } from '@repo/design-system/ui/choice-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -43,7 +43,7 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
         })
         .children(
           (checked || mixed) &&
-            Icon(h, {
+            icon(h, {
               size: 16,
               strokeWidth: 24 / 7,
               icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
@@ -126,6 +126,6 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
   },
 });
 
-export function Checkbox<M>(h: ThemedH<M>, options: CheckboxOptions<M>) {
+export function checkbox<M>(h: ThemedH<M>, options: CheckboxOptions<M>) {
   return CheckControl(h, checkOptions('checkbox', options));
 }

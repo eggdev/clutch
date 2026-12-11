@@ -5,11 +5,11 @@ import type {
 } from '@repo/design-system/ui/block-checkout-live-state';
 import { BlockCheckoutLiveMessage as Message } from '@repo/design-system/ui/block-checkout-live-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Separator } from '@repo/design-system/ui/native/separator';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { separator } from '@repo/design-system/ui/native/separator';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, Plus } from 'lucide';
@@ -35,7 +35,7 @@ function sumRow(h: ThemedH<typeof Message.Type>, label: string, value: string, s
           fontVariant: ['tabular-nums'],
           ...(success ? { color: theme.successFg } : {}),
         })
-        .children(RollingNumber(h, { key: `sum-${label}`, text: value })),
+        .children(rollingNumber(h, { key: `sum-${label}`, text: value })),
     );
 }
 
@@ -85,7 +85,7 @@ function summaryLinesFor(
             color: theme.fg,
             fontVariant: ['tabular-nums'],
           })
-          .children(RollingNumber(h, { key: `line-${title}`, text: amount })),
+          .children(rollingNumber(h, { key: `line-${title}`, text: amount })),
       );
 
   const rows = [
@@ -102,7 +102,7 @@ function summaryLinesFor(
       ),
     ),
   ];
-  return rows.flatMap((l, i) => (i === 0 ? [l] : [Separator(h), l]));
+  return rows.flatMap((l, i) => (i === 0 ? [l] : [separator(h), l]));
 }
 
 export function summaryCard(
@@ -130,7 +130,7 @@ export function summaryCard(
               color: theme.successFg,
             })
             .children(`${model.coupon} applied, ${(COUPONS[model.coupon] ?? 0) * 100}% off`),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'sm',
             label: 'Remove',
@@ -142,13 +142,13 @@ export function summaryCard(
       return h.view.style({ gap: 6, paddingVertical: 8 }).children(
         h.view.style({ flexDirection: 'row', gap: 8, alignItems: 'center' }).children(
           h.view.style({ flex: 1, minWidth: 0 }).children(
-            Input(h, { size: 'sm' })
+            input(h, { size: 'sm' })
               .prop('value', model.couponDraft)
               .prop('placeholder', 'Coupon code (try WELCOME10)')
               .prop('accessibilityLabel', 'Coupon code')
               .on('input', ({ value }) => Message.EditedCoupon({ value })),
           ),
-          Button(h, {
+          button(h, {
             variant: 'secondary',
             size: 'sm',
             label: 'Apply',
@@ -165,11 +165,11 @@ export function summaryCard(
             .children(model.couponError),
       );
     }
-    return Button(h, {
+    return button(h, {
       variant: 'ghost',
       label: 'Add a coupon',
       onPress: Message.OpenedCoupon(),
-    }).children(Icon(h, { icon: Plus, size: 14, color: theme.fg }));
+    }).children(icon(h, { icon: Plus, size: 14, color: theme.fg }));
   })();
 
   return h.view.style({ ...chrome.card.view, padding: 20, gap: 4 }).children(
@@ -183,7 +183,7 @@ export function summaryCard(
       })
       .children('Order summary'),
     h.view.children(summaryLinesFor(h, model, order)),
-    Separator(h),
+    separator(h),
     couponBlock,
     h.view
       .style({ gap: 10, paddingVertical: 12 })
@@ -192,7 +192,7 @@ export function summaryCard(
         order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`, true),
         sumRow(h, 'Sales tax, 8%', usd(order.tax)),
       ),
-    Separator(h),
+    separator(h),
     h.view
       .style({
         flexDirection: 'row',
@@ -218,7 +218,7 @@ export function summaryCard(
             color: theme.fg,
             fontVariant: ['tabular-nums'],
           })
-          .children(RollingNumber(h, { key: 'order-total', text: usd(order.total) })),
+          .children(rollingNumber(h, { key: 'order-total', text: usd(order.total) })),
       ),
   );
 }
@@ -245,7 +245,7 @@ export function receiptView(
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: CircleCheck, size: 24, color: theme.successFg })),
+          .children(icon(h, { icon: CircleCheck, size: 24, color: theme.successFg })),
         h.text
           .style({
             fontFamily: nativeMetrics.fontFamily,
@@ -262,9 +262,9 @@ export function receiptView(
           })
           .children(`Receipt sent to ${model.email.trim()}`),
       ),
-      Separator(h),
+      separator(h),
       h.view.children(summaryLinesFor(h, model, order)),
-      Separator(h),
+      separator(h),
       h.view.style({ gap: 8 }).children(
         sumRow(h, 'Subtotal', usd(order.subtotal)),
         order.discount > 0 && sumRow(h, `Coupon ${model.coupon}`, `-${usd(order.discount)}`),
@@ -295,10 +295,10 @@ export function receiptView(
                 color: theme.fg,
                 fontVariant: ['tabular-nums'],
               })
-              .children(RollingNumber(h, { key: 'order-total', text: usd(order.total) })),
+              .children(rollingNumber(h, { key: 'order-total', text: usd(order.total) })),
           ),
       ),
-      Button(h, {
+      button(h, {
         variant: 'outline',
         label: 'Start a new order',
         onPress: Message.Reset(),

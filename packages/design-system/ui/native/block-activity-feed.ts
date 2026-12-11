@@ -18,11 +18,11 @@ import {
 } from '@repo/design-system/ui/block-activity-feed-state';
 import type { FeedEvent } from '@repo/design-system/ui/block-activity-feed-state';
 import type { Hue } from '@repo/design-system/ui/block-colors';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockPillTabs } from '@repo/design-system/ui/native/internal/block-pill-tabs';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { blockActivityFeed } from '@repo/design-system/ui/native/styles/block-activity-feed';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { blockActivityFeed as blockActivityFeedStyles } from '@repo/design-system/ui/native/styles/block-activity-feed';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -32,7 +32,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
   ...blockActivityFeedState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const s = blockActivityFeed(theme);
+    const s = blockActivityFeedStyles(theme);
     const chrome = blockChrome(theme);
     const { pending, unread, count, shown, days } = blockActivityFeedView(model);
 
@@ -88,7 +88,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                     backgroundColor: nativeColor(badge.background),
                   })
                   .children(
-                    Icon(h, { icon: KIND_ICONS[e.kind], size: 10, color: nativeColor(badge.ink) }),
+                    icon(h, { icon: KIND_ICONS[e.kind], size: 10, color: nativeColor(badge.ink) }),
                   ),
               ),
               h.view
@@ -112,7 +112,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                   backgroundColor: nativeColor(UNREAD_DOT),
                   opacity: e.unread ? 1 : 0,
                 }),
-                Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
+                icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
               ),
             ),
           open &&
@@ -144,7 +144,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                   ...(markAllOff
                     ? ['All read']
                     : [
-                        RollingNumber(h, { key: 'activity-unread', text: String(unread) }),
+                        rollingNumber(h, { key: 'activity-unread', text: String(unread) }),
                         ' unread',
                       ]),
                 ),
@@ -168,7 +168,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                 ...(markAllOff && chrome.disabled.view),
               })
               .children(
-                Icon(h, { icon: Check, size: 16, color: theme.fg }),
+                icon(h, { icon: Check, size: 16, color: theme.fg }),
                 h.text
                   .style({ ...chrome.button.text, ...chrome.outline.text, ...chrome.semibold.text })
                   .children('Mark all read'),
@@ -185,7 +185,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
               count: h.text
                 .style({ ...s.count.text, fontVariant: ['tabular-nums'] })
                 .children(
-                  RollingNumber(h, { key: `activity-count-${f.id}`, text: String(count(f.id)) }),
+                  rollingNumber(h, { key: `activity-count-${f.id}`, text: String(count(f.id)) }),
                 ),
             })),
           }),
@@ -227,7 +227,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
                         ...chrome.semibold.text,
                       })
                       .children(plural(pending.length, 'new update')),
-                    Icon(h, { icon: ArrowUp, size: 16, color: theme.fg }),
+                    icon(h, { icon: ArrowUp, size: 16, color: theme.fg }),
                   ),
               ),
           shown.length === 0
@@ -262,7 +262,7 @@ const Control = Native.component({ ...blockActivityFeedSpec, reads: nativeThemeR
  * everything read. New updates queue behind a pill ("3 new updates") that you
  * tap to bring them in, so the list never shifts under your thumb.
  */
-export function BlockActivityFeed<M>(h: ThemedH<M>, options: BlockActivityFeedOptions = {}) {
+export function blockActivityFeed<M>(h: ThemedH<M>, options: BlockActivityFeedOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

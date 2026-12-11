@@ -9,8 +9,8 @@ import {
   ixPollResultsSpec,
   ixPollRows,
 } from '@repo/design-system/ui/ix-poll-results-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixPollResults } from '@repo/design-system/ui/native/styles/ix-poll-results';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixPollResults as ixPollResultsStyles } from '@repo/design-system/ui/native/styles/ix-poll-results';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check } from 'lucide';
@@ -57,8 +57,8 @@ const IxPollResultsControl = Native.component({
 });
 
 /** `<IxPollResults>`: a poll that reveals animated percentage bars and tabular vote counts after voting. */
-export function IxPollResults<M>(h: ThemedH<M>, options: IxPollResultsOptions<M>) {
-  const styles = ixPollResults(h.reads.theme);
+export function ixPollResults<M>(h: ThemedH<M>, options: IxPollResultsOptions<M>) {
+  const styles = ixPollResultsStyles(h.reads.theme);
 
   return IxPollResultsControl(h, {
     key: options.key,
@@ -111,7 +111,7 @@ export function IxPollResults<M>(h: ThemedH<M>, options: IxPollResultsOptions<M>
                       .children(
                         poll.revealed &&
                           row.winner &&
-                          Icon(h, { icon: Check, size: 12, color: h.reads.theme.accentText }),
+                          icon(h, { icon: Check, size: 12, color: h.reads.theme.accentText }),
                       ),
                     h.text
                       .style({

@@ -9,7 +9,7 @@ import {
   blockSupportConversationView,
 } from '@repo/design-system/ui/block-support-conversation-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   enterToSend,
@@ -17,7 +17,7 @@ import {
   stickToBottom,
 } from '@repo/design-system/ui/web/internal/block-support-conversation-mount';
 import { blockSupportConversationWeb as web } from '@repo/design-system/ui/web/internal/block-support-conversation.stylex';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
+import { textarea } from '@repo/design-system/ui/web/textarea';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CheckCheck, ChevronRight, CircleCheck, Paperclip, Send, X } from 'lucide';
@@ -83,14 +83,14 @@ const Control = Html.component(blockSupportConversationSpec).make({
                 .attr('type', 'button')
                 .class(outlineBtn)
                 .on('click', Message.OpenedSessions())
-                .children(m.action, Icon(h, { icon: ChevronRight, size: 14 })),
+                .children(m.action, icon(h, { icon: ChevronRight, size: 14 })),
             mine &&
               lastMine?.id === m.id &&
               model.seen &&
               !model.resolved &&
               h.span
                 .class(css(web.seenLine))
-                .children(Icon(h, { icon: CheckCheck, size: 14 }), `Seen by ${AGENT.first}`),
+                .children(icon(h, { icon: CheckCheck, size: 14 }), `Seen by ${AGENT.first}`),
           ),
         );
     };
@@ -137,7 +137,7 @@ const Control = Html.component(blockSupportConversationSpec).make({
                   ),
                 )
                 .on('click', Message.Resolved())
-                .children(Icon(h, { icon: CircleCheck, size: 16 }), 'Resolve'),
+                .children(icon(h, { icon: CircleCheck, size: 16 }), 'Resolve'),
         ),
         h.div
           .attrs({ tabindex: '0', 'aria-label': 'Conversation' })
@@ -229,7 +229,7 @@ const Control = Html.component(blockSupportConversationSpec).make({
                       ),
                     )
                     .on('click', Message.RemovedFile())
-                    .children(Icon(h, { icon: X, size: 16 })),
+                    .children(icon(h, { icon: X, size: 16 })),
                 ),
             model.error !== '' &&
               h.p
@@ -249,7 +249,7 @@ const Control = Html.component(blockSupportConversationSpec).make({
                   ),
                 )
                 .children(
-                  Icon(h, { icon: Paperclip, size: 16 }),
+                  icon(h, { icon: Paperclip, size: 16 }),
                   h.span.class(css(blockChromeWeb.srOnly)).children('Attach a picture'),
                   h.input
                     .attrs({
@@ -264,7 +264,7 @@ const Control = Html.component(blockSupportConversationSpec).make({
                 .attr('for', 'support-conversation-reply')
                 .class(css(blockChromeWeb.srOnly))
                 .children('Reply to Fernhill support'),
-              Textarea(h, { disabled: model.resolved })
+              textarea(h, { disabled: model.resolved })
                 .attrs({
                   id: 'support-conversation-reply',
                   rows: '1',
@@ -290,7 +290,7 @@ const Control = Html.component(blockSupportConversationSpec).make({
                     !canSend && blockChromeWeb.disabled,
                   ),
                 )
-                .children(Icon(h, { icon: Send, size: 16 })),
+                .children(icon(h, { icon: Send, size: 16 })),
             ),
             model.resolved &&
               h.p.class(css(web.resolvedHint)).children('Reopen the conversation to reply.'),
@@ -303,7 +303,7 @@ const Control = Html.component(blockSupportConversationSpec).make({
  * Support conversation: reply to a support agent, attach a picture, and
  * resolve the thread once it is fixed.
  */
-export function BlockSupportConversation<M>(
+export function blockSupportConversation<M>(
   h: Html.H<M>,
   options: BlockSupportConversationOptions = {},
 ) {

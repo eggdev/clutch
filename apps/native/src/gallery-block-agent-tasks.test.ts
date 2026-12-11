@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AgentTasks } from '@repo/design-system/ui/native/block-agent-tasks';
+import { agentTasks } from '@repo/design-system/ui/native/block-agent-tasks';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -15,7 +15,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentTasks(h, { key: 'tasks', beatMs: 0 }),
+  view: (h) => agentTasks(h, { key: 'tasks', beatMs: 0 }),
 });
 const Root = Native.component({
   name: 'NativeTasksTest',

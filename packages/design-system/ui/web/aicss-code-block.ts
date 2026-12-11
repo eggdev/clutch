@@ -1,17 +1,17 @@
 import { codeLines } from '@repo/design-system/ui/aicss-code-block-options';
 import type { AiCssCodeBlockOptions } from '@repo/design-system/ui/aicss-code-block-options';
 import { aicssCodeBlock } from '@repo/design-system/ui/styles/aicss-code-block';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
 import { aicssCodeBlockWeb } from '@repo/design-system/ui/web/internal/aicss-code-block.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** A code listing with line numbers, its language, and a button that copies the code. */
-export const AiCssCodeBlock = <M>(h: Html.H<M>, options: AiCssCodeBlockOptions) =>
+export const aiCssCodeBlock = <M>(h: Html.H<M>, options: AiCssCodeBlockOptions) =>
   h.div.class(stylex.props(aicssCodeBlock.root).className, options.className).children(
     h.div.class(stylex.props(aicssCodeBlock.head).className).children(
       h.span.class(stylex.props(aicssCodeBlock.lang).className).children(options.lang),
-      CopyButton(h, {
+      copyButton(h, {
         key: `${options.key ?? 'code'}-copy`,
         value: options.code,
         label: 'Copy code',

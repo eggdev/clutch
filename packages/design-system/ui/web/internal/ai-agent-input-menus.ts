@@ -7,7 +7,7 @@ import type {
 import type { AiAgentInputModel } from '@repo/design-system/ui/ai-agent-input-state';
 import { AiAgentInputMessage } from '@repo/design-system/ui/ai-agent-input-state';
 import { aiAgentInput as styles } from '@repo/design-system/ui/styles/ai-agent-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { aiAgentInputWeb as web } from '@repo/design-system/ui/web/internal/ai-agent-input.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -54,7 +54,7 @@ export function renderWebAttachmentChips(
           .key(`att-${att.id}`)
           .class(css(styles.chip))
           .children(
-            Icon(h, {
+            icon(h, {
               icon: att.kind === 'image' ? ImageIcon : Paperclip,
               size: 13,
               strokeWidth: 1.75,
@@ -65,7 +65,7 @@ export function renderWebAttachmentChips(
               .attr('aria-label', `Remove ${att.name}`)
               .class(css(styles.chipRemove, web.chipRemove))
               .on('click', AiAgentInputMessage.AttachmentRemoved({ id: att.id }))
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2 })),
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2 })),
           ),
       ),
     );
@@ -95,7 +95,7 @@ export function renderWebSkillPills(
               .attr('aria-label', `Remove ${name}`)
               .class(css(styles.skillPillRemove, web.skillPillRemove))
               .on('click', AiAgentInputMessage.SkillRemoved({ id }))
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2 })),
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2 })),
           );
       }),
     );
@@ -167,7 +167,7 @@ export function renderWebPlusMenu(
           }),
         )
         .children(
-          Icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75 }),
+          icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75 }),
           h.span.class(css(styles.menuName, web.menuName)).children('Add photos'),
         ),
       h.button
@@ -182,7 +182,7 @@ export function renderWebPlusMenu(
           }),
         )
         .children(
-          Icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75 }),
+          icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75 }),
           h.span.class(css(styles.menuName, web.menuName)).children('Attach files'),
         ),
       h.div.key('divider-1').class(css(styles.menuDivider)),
@@ -202,9 +202,9 @@ export function renderWebPlusMenu(
             .class(css(styles.menuItem, web.menuItem))
             .on('click', AiAgentInputMessage.SkillsToggled())
             .children(
-              Icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75 }),
+              icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75 }),
               h.span.class(css(styles.menuName, web.menuName)).children('Skills'),
-              Icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75 }),
+              icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75 }),
             ),
           model.skillsOpen &&
             h.div
@@ -243,9 +243,9 @@ export function renderWebPlusMenu(
               .class(css(styles.menuItem, web.menuItem))
               .on('click', AiAgentInputMessage.ModelPicked({ id: item.id }))
               .children(
-                Icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75 }),
+                icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75 }),
                 h.span.class(css(styles.menuName, web.menuName)).children(item.name),
-                selected && Icon(h, { icon: Check, size: 14, strokeWidth: 2 }),
+                selected && icon(h, { icon: Check, size: 14, strokeWidth: 2 }),
               ),
             model.hoveredModel === item.id &&
               h.div

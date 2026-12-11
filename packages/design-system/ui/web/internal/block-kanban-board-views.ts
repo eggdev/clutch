@@ -7,7 +7,7 @@ import {
 } from '@repo/design-system/ui/block-kanban-board-data';
 import type { KanbanCard, KanbanPerson } from '@repo/design-system/ui/block-kanban-board-data';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockKanbanBoardWeb as web } from '@repo/design-system/ui/web/internal/block-kanban-board.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -93,10 +93,10 @@ export function kanbanCardView<M>(h: Html.H<M>, card: KanbanCard, onOpen: (id: s
       h.div
         .class(css(web.cardMeta))
         .children(
-          h.span.class(css(web.metaItem)).children(Icon(h, { icon: Calendar, size: 14 }), card.due),
+          h.span.class(css(web.metaItem)).children(icon(h, { icon: Calendar, size: 14 }), card.due),
           h.span
             .class(css(web.metaItem))
-            .children(Icon(h, { icon: ListTree, size: 14 }), `${card.done}/${card.subtasks}`),
+            .children(icon(h, { icon: ListTree, size: 14 }), `${card.done}/${card.subtasks}`),
           h.span.class(css(web.pointsChip)).children(`${card.points} pt`),
           owner === undefined ? '' : kanbanInitials(h, owner),
         ),

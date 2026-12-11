@@ -6,9 +6,9 @@ import {
   demoSwitches,
 } from '@repo/application/ui/gallery-checks';
 import { checks } from '@repo/design-system/ui/styles/checkbox';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { CheckboxGroup } from '@repo/design-system/ui/web/checkbox-group';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { checkboxGroup } from '@repo/design-system/ui/web/checkbox-group';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -19,10 +19,10 @@ const Demo = Html.component(checksGallerySpec).make({
       stylex.props(checks.demo, h.props.scene === 'checkbox-group' && checks.groupsDemo).className,
     );
     if (h.props.scene === 'checkbox') {
-      return wrapper.children(demoCheckboxes(model).map((row) => Checkbox(h, row)));
+      return wrapper.children(demoCheckboxes(model).map((row) => checkbox(h, row)));
     }
     if (h.props.scene === 'switch') {
-      return wrapper.children(demoSwitches(model).map((row) => Switch(h, row)));
+      return wrapper.children(demoSwitches(model).map((row) => switchControl(h, row)));
     }
     const groups = demoGroups(model, {
       email: h.span
@@ -43,7 +43,7 @@ const Demo = Html.component(checksGallerySpec).make({
         .children('Needs the app'),
     });
     return wrapper.children(
-      ...groups.map((group) => CheckboxGroup(h, group)),
+      ...groups.map((group) => checkboxGroup(h, group)),
       ...[
         `Selected: ${model.fruit.join(', ') || 'none'}`,
         `Channels: ${model.channels.join(', ') || 'none'}`,

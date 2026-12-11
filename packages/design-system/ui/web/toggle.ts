@@ -1,5 +1,5 @@
 import type { ToggleOptions } from '@repo/design-system/ui/options';
-import { toggle } from '@repo/design-system/ui/styles/toggle';
+import { toggle as toggleStyles } from '@repo/design-system/ui/styles/toggle';
 import { toggleSpec, ToggleMessage, ToggleEvent } from '@repo/design-system/ui/toggle-state';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
@@ -29,11 +29,11 @@ const ToggleControl = Html.component(toggleSpec).make({
       .attr('data-state', pressed ? 'on' : 'off')
       .class(
         stylex.props(
-          toggle.base,
-          toggle[size],
-          outline && toggle.outline,
-          pressed && toggle.selected,
-          disabled && toggle.disabled,
+          toggleStyles.base,
+          toggleStyles[size],
+          outline && toggleStyles.outline,
+          pressed && toggleStyles.selected,
+          disabled && toggleStyles.disabled,
         ).className,
         h.props.className,
       )
@@ -41,7 +41,7 @@ const ToggleControl = Html.component(toggleSpec).make({
   },
 });
 
-export function Toggle<M, R = never>(h: Html.H<M>, options: ToggleOptions<M, View.Input<M, R>>) {
+export function toggle<M, R = never>(h: Html.H<M>, options: ToggleOptions<M, View.Input<M, R>>) {
   const { key, onPressedChange, children, ...props } = options;
   return ToggleControl(h, {
     key,

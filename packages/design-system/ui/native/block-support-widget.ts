@@ -8,7 +8,7 @@ import {
   blockSupportWidgetView,
 } from '@repo/design-system/ui/block-support-widget-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   nativeWidgetArticle,
   nativeWidgetChat,
@@ -104,7 +104,7 @@ const Control = Native.component({ ...blockSupportWidgetSpec, reads: nativeTheme
                         alignSelf: 'flex-start',
                       })
                       .children(
-                        Icon(h, { icon: ChevronLeft, size: 16, color: theme.fg }),
+                        icon(h, { icon: ChevronLeft, size: 16, color: theme.fg }),
                         h.text
                           .style({
                             fontFamily: nativeMetrics.fontFamily,
@@ -145,7 +145,7 @@ const Control = Native.component({ ...blockSupportWidgetSpec, reads: nativeTheme
             justifyContent: 'center',
           })
           .children(
-            Icon(h, { icon: model.open ? X : MessageCircle, size: 20, color: theme.onAccent }),
+            icon(h, { icon: model.open ? X : MessageCircle, size: 20, color: theme.onAccent }),
             model.unread > 0 &&
               !model.open &&
               h.view
@@ -179,7 +179,7 @@ const Control = Native.component({ ...blockSupportWidgetSpec, reads: nativeTheme
  * Help launcher: open help from the corner of an app page, search articles,
  * read one or chat with the team.
  */
-export function BlockSupportWidget<M>(h: ThemedH<M>, options: BlockSupportWidgetOptions = {}) {
+export function blockSupportWidget<M>(h: ThemedH<M>, options: BlockSupportWidgetOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

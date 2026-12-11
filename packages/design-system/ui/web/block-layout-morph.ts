@@ -14,8 +14,8 @@ import {
   blockLayoutMorphState,
 } from '@repo/design-system/ui/block-layout-morph-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   morphCardFace,
@@ -191,13 +191,13 @@ const Control = Html.component(blockLayoutMorphSpec).make({
                     h.h3.class(css(web.dialogTitle)).children(openRoom.name),
                     h.p.class(css(web.dialogSub)).children(openRoom.building),
                   ),
-                  Button(h, {
+                  button(h, {
                     variant: 'ghost',
                     size: 'icon',
                     onPress: Message.Closed(),
                   })
                     .attr('aria-label', 'Close')
-                    .children(Icon(h, { icon: X, size: 16 })),
+                    .children(icon(h, { icon: X, size: 16 })),
                 ),
                 h.p.class(css(web.dialogBlurb)).children(openRoom.blurb),
                 h.dl
@@ -208,7 +208,7 @@ const Control = Html.component(blockLayoutMorphSpec).make({
                     h.dt.key('seats-label').class(css(web.dialogDt)).children('Seats'),
                     h.dd.key('seats').class(css(web.dialogDd)).children(String(openRoom.seats)),
                   ),
-                Button(h, {
+                button(h, {
                   variant: requested ? 'secondary' : 'primary',
                   onPress: Message.Requested({ index: model.open }),
                   className: css(web.requestBtn),
@@ -216,7 +216,7 @@ const Control = Html.component(blockLayoutMorphSpec).make({
                   .attr('aria-pressed', requested ? 'true' : 'false')
                   .children(
                     ...(requested
-                      ? [Icon(h, { icon: Check, size: 16 }), 'Requested for tomorrow']
+                      ? [icon(h, { icon: Check, size: 16 }), 'Requested for tomorrow']
                       : ['Request this room']),
                   ),
                 h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.status),
@@ -273,7 +273,7 @@ const Control = Html.component(blockLayoutMorphSpec).make({
   },
 });
 
-export function BlockLayoutMorph<M>(h: Html.H<M>, options: BlockLayoutMorphOptions = {}) {
+export function blockLayoutMorph<M>(h: Html.H<M>, options: BlockLayoutMorphOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

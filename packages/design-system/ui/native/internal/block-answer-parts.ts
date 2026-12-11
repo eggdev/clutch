@@ -4,11 +4,11 @@ import type { AnswerSource } from '@repo/design-system/ui/block-ai-answer-data';
 import { AnswerMessage as Message } from '@repo/design-system/ui/block-ai-answer-state';
 import { withAlpha } from '@repo/design-system/ui/block-colors';
 import { menuItem } from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import { CopyPill } from '@repo/design-system/ui/native/internal/block-answer-blocks';
-import { Popover } from '@repo/design-system/ui/native/popover';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { copyPill } from '@repo/design-system/ui/native/internal/block-answer-blocks';
+import { popover } from '@repo/design-system/ui/native/popover';
 import { blockAiAnswer } from '@repo/design-system/ui/native/styles/block-ai-answer';
 import { blockAiAnswerParts } from '@repo/design-system/ui/native/styles/block-ai-answer-parts';
 import { button } from '@repo/design-system/ui/native/styles/button';
@@ -82,7 +82,7 @@ export const strip = (
         .children(
           stack,
           h.text.style({ ...pt.stripToggle.text, ...pt.stripLabel.text }).children(label),
-          Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+          icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
         ),
       o.open &&
         h.view
@@ -99,14 +99,14 @@ export const header = (h: H, copied: string) => {
   const b = button(h.reads.theme);
   const { theme } = h.reads;
   return h.view.style(st.header.view).children(
-    TextButton(h, {
+    textButton(h, {
       label: 'New thread',
       variant: 'ghost',
       icon: Plus,
       iconColor: theme.fgMuted,
       onPress: Message.NewThread(),
     }).key('new-thread'),
-    Popover(h, {
+    popover(h, {
       key: 'ai-answer-share',
       view: (p) =>
         h.view.children(
@@ -117,7 +117,7 @@ export const header = (h: H, copied: string) => {
                 .style({ ...b.base.view, ...b.outline.view, ...b.sm.view }),
             )
             .children(
-              Icon(h, { icon: Share2, size: 14, color: theme.fg }),
+              icon(h, { icon: Share2, size: 14, color: theme.fg }),
               h.text
                 .style({ ...b.base.text, ...b.outline.text, fontSize: 14, lineHeight: 20 })
                 .children('Share'),
@@ -137,7 +137,7 @@ export const header = (h: H, copied: string) => {
                   .prop('accessibilityLabel', 'Link to this answer')
                   .style({ ...pt.link.view, ...pt.link.text })
                   .value(LINK),
-                CopyPill(h, {
+                copyPill(h, {
                   key: 'ai-answer-copy-link',
                   label: 'Copy link',
                   copied: copied === 'link',
@@ -154,7 +154,7 @@ export const header = (h: H, copied: string) => {
 
 /** The Regenerate menu. */
 export const regenerate = (h: H) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: 'ai-answer-regenerate',
     trigger: { label: 'Regenerate', variant: 'ghost' },
     nodes: [
@@ -178,7 +178,7 @@ export const empty = (h: H) => {
   const st = blockAiAnswer(h.reads.theme);
   const { theme } = h.reads;
   return h.view.style(st.empty.view).children(
-    Icon(h, { icon: Sparkles, size: 24, color: theme.successFg }),
+    icon(h, { icon: Sparkles, size: 24, color: theme.successFg }),
     h.text.prop('accessibilityRole', 'header').style(st.emptyTitle.text).children('Ask a question'),
     h.text
       .style(st.emptySub.text)
@@ -224,7 +224,7 @@ export const related = (h: H) => {
             .style(st.relatedItem.view)
             .children(
               h.text.style({ ...st.relatedItem.text, flexShrink: 1 }).children(r.question),
-              Icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
+              icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
             ),
         ),
       ),

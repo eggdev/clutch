@@ -36,7 +36,7 @@ function stepIndex(index: number | null, action: string, count: number): number 
 }
 
 /** Native Fabric-safe inline sparkline supporting line, area, and bar variants with hover sync. */
-export function SparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<M>) {
+export function sparklineChart<M>(h: ThemedH<M>, options: SparklineChartOptions<M>) {
   const t = h.reads.theme;
   const s = chartsFinance(t);
   const scene = sparklineScene(options, 0);

@@ -6,8 +6,8 @@ import {
   ixDropdownSpec,
   ixDropdownState,
 } from '@repo/design-system/ui/ix-dropdown-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixDropdown } from '@repo/design-system/ui/native/styles/ix-dropdown';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixDropdown as ixDropdownStyles } from '@repo/design-system/ui/native/styles/ix-dropdown';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown } from 'lucide';
@@ -49,8 +49,8 @@ const Control = Native.component({ ...ixDropdownSpec, reads: nativeThemeReads })
  * A select-style dropdown menu on native. Tapping the trigger opens a modal
  * list of options; selecting an option emits `onChange` and closes the modal.
  */
-export function IxDropdown<M>(h: ThemedH<M>, options: IxDropdownOptions<M>) {
-  const styles = ixDropdown(h.reads.theme);
+export function ixDropdown<M>(h: ThemedH<M>, options: IxDropdownOptions<M>) {
+  const styles = ixDropdownStyles(h.reads.theme);
   const label = options.label ?? 'Options';
   const placeholder = options.placeholder ?? 'Select an option';
   const emptyLabel = options.emptyLabel ?? 'Nothing to choose';
@@ -88,7 +88,7 @@ export function IxDropdown<M>(h: ThemedH<M>, options: IxDropdownOptions<M>) {
           )
           .children(
             h.text.style(styles.triggerLabel.text).children(label),
-            Icon(h, { icon: ChevronDown, size: 14, color: h.reads.theme.fgMuted }),
+            icon(h, { icon: ChevronDown, size: 14, color: h.reads.theme.fgMuted }),
           ),
         parts.open &&
           parts
@@ -144,7 +144,7 @@ export function IxDropdown<M>(h: ThemedH<M>, options: IxDropdownOptions<M>) {
                                       h.text.style(styles.optionHint.text).children(item.hint),
                                   ),
                                 picked &&
-                                  Icon(h, { icon: Check, size: 14, color: h.reads.theme.fg }),
+                                  icon(h, { icon: Check, size: 14, color: h.reads.theme.fg }),
                               );
                           }),
                           options.items.length === 0 &&

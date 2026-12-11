@@ -7,8 +7,8 @@ import type {
 } from '@repo/design-system/ui/block-ai-inline-edit-state';
 import { blockAiInlineEdit as styles } from '@repo/design-system/ui/styles/block-ai-inline-edit';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { stopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiInlineEditWeb as web } from '@repo/design-system/ui/web/internal/block-ai-inline-edit.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -28,7 +28,7 @@ export const prompt = (h: H, model: InlineEditModel, v: InlineEditView) => {
     .class(css(styles.panel))
     .children(
       h.div.class(css(styles.promptRow)).children(
-        Icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
+        icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
         field(h, styles.promptField, web.fieldCard)
           .attr('aria-label', what)
           .attr('placeholder', what)
@@ -47,7 +47,7 @@ export const prompt = (h: H, model: InlineEditModel, v: InlineEditView) => {
         agentButton(h, { variant: 'ghost', height: 8, square: true })
           .attr('aria-label', 'Close the prompt')
           .on('click', Message.Closed())
-          .children(Icon(h, { icon: X, size: 16 })),
+          .children(icon(h, { icon: X, size: 16 })),
       ),
       h.ul.class(css(styles.styles, web.plain)).children(
         STYLES.map((s, i) =>
@@ -85,12 +85,12 @@ export const bar = (h: H, model: InlineEditModel, v: InlineEditView) => {
           v.streaming
             ? agentButton(h, { variant: 'outline', height: 8, pad: 3, ink: true })
                 .on('click', Message.Stopped())
-                .children(StopGlyph(h), 'Stop')
+                .children(stopGlyph(h), 'Stop')
             : [
                 agentButton(h, { variant: 'outline', height: 8, pad: 3, ink: true })
                   .key('discard')
                   .on('click', Message.Discarded())
-                  .children(Icon(h, { icon: X, size: 14 }), 'Discard'),
+                  .children(icon(h, { icon: X, size: 14 }), 'Discard'),
                 agentButton(h, { variant: 'primary', height: 8, pad: 3 })
                   .key('accept-all')
                   .attr(
@@ -98,7 +98,7 @@ export const bar = (h: H, model: InlineEditModel, v: InlineEditView) => {
                     v.pending > 1 ? `Accept all ${v.pending} changes` : 'Accept the change',
                   )
                   .on('click', Message.AcceptedAll())
-                  .children(Icon(h, { icon: Check, size: 14 }), 'Accept all'),
+                  .children(icon(h, { icon: Check, size: 14 }), 'Accept all'),
               ],
         ),
       );
@@ -112,15 +112,15 @@ export const bar = (h: H, model: InlineEditModel, v: InlineEditView) => {
     .children(
       h.p
         .class(css(styles.barText, styles.barTextOn))
-        .children(Icon(h, { icon: Check, size: 16, color: MARK.done }), model.summary),
+        .children(icon(h, { icon: Check, size: 16, color: MARK.done }), model.summary),
       h.div.class(css(styles.barButtons)).children(
         agentButton(h, { variant: 'ghost', height: 8, pad: 3, ink: true })
           .on('click', Message.Undone())
-          .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
+          .children(icon(h, { icon: Undo2, size: 14 }), 'Undo'),
         agentButton(h, { variant: 'ghost', height: 8, square: true })
           .attr('aria-label', 'Dismiss')
           .on('click', Message.Dismissed())
-          .children(Icon(h, { icon: X, size: 16 })),
+          .children(icon(h, { icon: X, size: 16 })),
       ),
     );
 };

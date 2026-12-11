@@ -13,10 +13,10 @@ import {
   scatterJitterSeries,
 } from '@repo/design-system/ui/scatter-chart-options';
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { FunnelChart } from '@repo/design-system/ui/web/funnel-chart';
-import { HeatmapChart } from '@repo/design-system/ui/web/heatmap-chart';
-import { ScatterChart } from '@repo/design-system/ui/web/scatter-chart';
+import { button } from '@repo/design-system/ui/web/button';
+import { funnelChart } from '@repo/design-system/ui/web/funnel-chart';
+import { heatmapChart } from '@repo/design-system/ui/web/heatmap-chart';
+import { scatterChart } from '@repo/design-system/ui/web/scatter-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -59,14 +59,14 @@ const ChartsHeatmapDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Next data',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap',
         data: heatmapDemoDatasets[model.seed] ?? heatmapDemoDatasets[0],
         showLegend: true,
@@ -84,14 +84,14 @@ const ChartsHeatmapHoverDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: model.quarters ? 'primary' : 'outline',
           label: 'Toggle quarters',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap hover',
         data: heatmapDemoDatasets[0],
         showLegend: true,
@@ -121,7 +121,7 @@ const ChartsHeatmapLoadingDemo = Html.component({
             ['loading', 'Loading'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.status === id ? 'primary' : 'outline',
             label,
@@ -129,7 +129,7 @@ const ChartsHeatmapLoadingDemo = Html.component({
           }).key(id),
         ),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap loading',
         data: heatmapDemoDatasets[0],
         loadingLabel: 'Loading',
@@ -155,7 +155,7 @@ const ChartsScatterDemo = Html.component({
             ['rescale', 'Rescale'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -163,7 +163,7 @@ const ChartsScatterDemo = Html.component({
           }).key(id),
         ),
       ),
-      ScatterChart(h, {
+      scatterChart(h, {
         title: 'Scatter plot',
         aspectRatio: 3,
         data: scatterDemoDatasets[model.key],
@@ -183,7 +183,7 @@ const ChartsScatterJitterDemo = Html.component({
   update: {},
   view: (h) =>
     h.div.class(stylex.props(styles.root).className).children(
-      ScatterChart(h, {
+      scatterChart(h, {
         title: 'Jitter scatter plot',
         aspectRatio: 3,
         data: scatterJitterData,
@@ -212,7 +212,7 @@ const ChartsFunnelDemo = Html.component({
             ['shuffle', 'Shuffle'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -222,12 +222,12 @@ const ChartsFunnelDemo = Html.component({
       ),
       h.div.class(stylex.props(styles.funnelRow).className).children(
         h.div.class(stylex.props(styles.funnelMainCol).className).children(
-          FunnelChart(h, {
+          funnelChart(h, {
             title: 'Conversion funnel',
             data,
             edges: 'curved',
           }),
-          FunnelChart(h, {
+          funnelChart(h, {
             title: 'Pipeline funnel',
             data: funnelGradientStages,
             edges: 'straight',
@@ -238,7 +238,7 @@ const ChartsFunnelDemo = Html.component({
           }),
         ),
         h.div.class(stylex.props(styles.funnelSideCol).className).children(
-          FunnelChart(h, {
+          funnelChart(h, {
             title: 'Vertical funnel',
             data,
             orientation: 'vertical',

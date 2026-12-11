@@ -14,8 +14,8 @@ import type {
 import { withAlpha } from '@repo/design-system/ui/block-colors';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAiInlineEdit as styles } from '@repo/design-system/ui/styles/block-ai-inline-edit';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Caret, agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { caret, agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { inlineEditFocus } from '@repo/design-system/ui/web/internal/block-ai-inline-edit-focus';
 import {
   bar,
@@ -82,7 +82,7 @@ const sentence = (h: H, text: string, i: number, model: InlineEditModel, v: Inli
       .key(`n-${i}`)
       .class(css(styles.sentence))
       .style({ backgroundColor: MARK.added, color: MARK.addedInk })
-      .children(words.slice(0, n).join(''), v.streaming && !complete ? Caret(h) : ''),
+      .children(words.slice(0, n).join(''), v.streaming && !complete ? caret(h) : ''),
     complete
       ? h.span
           .key(`d-${i}`)
@@ -91,11 +91,11 @@ const sentence = (h: H, text: string, i: number, model: InlineEditModel, v: Inli
             agentButton(h, { variant: 'outline', height: 6, square: true })
               .attr('aria-label', `Accept the change to sentence ${i + 1}`)
               .on('click', Message.Accepted({ at: i }))
-              .children(Icon(h, { icon: Check, size: 12 })),
+              .children(uiIcon(h, { icon: Check, size: 12 })),
             agentButton(h, { variant: 'outline', height: 6, square: true })
               .attr('aria-label', `Reject the change to sentence ${i + 1}`)
               .on('click', Message.Rejected({ at: i }))
-              .children(Icon(h, { icon: X, size: 12 })),
+              .children(uiIcon(h, { icon: X, size: 12 })),
           )
       : '',
   ];
@@ -127,7 +127,7 @@ const iconButton = (
     .attr('aria-label', label)
     .attr('disabled', enabled ? undefined : '')
     .on('click', message)
-    .children(Icon(h, { icon, size: 16 }));
+    .children(uiIcon(h, { icon, size: 16 }));
 
 const header = (h: H, model: InlineEditModel, v: InlineEditView) =>
   h.header.class(css(styles.header)).children(
@@ -153,7 +153,7 @@ const header = (h: H, model: InlineEditModel, v: InlineEditView) =>
         .attr('disabled', v.review === null ? undefined : '')
         .on('click', Message.Opened())
         .children(
-          Icon(h, { icon: Sparkles, size: 16 }),
+          uiIcon(h, { icon: Sparkles, size: 16 }),
           'Rewrite',
           h.kbd.class(css(styles.kbd)).children('Ctrl K'),
         ),
@@ -240,7 +240,7 @@ const Control = Html.component(inlineEditSpec).make({
  * sample text, three styles for each sentence, and Stop or Escape ends a rewrite
  * and keeps the changes that were finished.
  */
-export function BlockAiInlineEdit<M>(h: Html.H<M>, options: BlockAiInlineEditOptions = {}) {
+export function blockAiInlineEdit<M>(h: Html.H<M>, options: BlockAiInlineEditOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -10,8 +10,8 @@ import {
   ixLoadMoreSpec,
   resolveIxLoadMoreLabel,
 } from '@repo/design-system/ui/ix-load-more-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixLoadMore } from '@repo/design-system/ui/native/styles/ix-load-more';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixLoadMore as ixLoadMoreStyles } from '@repo/design-system/ui/native/styles/ix-load-more';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown, LoaderCircle, RotateCcw } from 'lucide';
 
@@ -58,11 +58,11 @@ function statusColor(status: IxLoadMoreStatus, theme: ThemedH<unknown>['reads'][
 }
 
 function statusIcon<M>(h: ThemedH<M>, status: IxLoadMoreStatus, color: string) {
-  return Icon(h, { icon: STATUS_ICONS[status], size: 14, color });
+  return icon(h, { icon: STATUS_ICONS[status], size: 14, color });
 }
 
-export function IxLoadMore<M>(h: ThemedH<M>, options: IxLoadMoreOptions<M>) {
-  const styles = ixLoadMore(h.reads.theme);
+export function ixLoadMore<M>(h: ThemedH<M>, options: IxLoadMoreOptions<M>) {
+  const styles = ixLoadMoreStyles(h.reads.theme);
   const auto = options.auto ?? true;
   const label = resolveIxLoadMoreLabel(options.status, options.labels);
   const interactive = options.status === 'idle' || options.status === 'error';

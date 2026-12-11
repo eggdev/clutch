@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
-import { IxExpandingSearch } from '@repo/design-system/ui/native/ix-expanding-search';
-import { IxFloatingLabel } from '@repo/design-system/ui/native/ix-floating-label';
-import { IxInlineValidation } from '@repo/design-system/ui/native/ix-inline-validation';
+import { ixExpandingSearch } from '@repo/design-system/ui/native/ix-expanding-search';
+import { ixFloatingLabel } from '@repo/design-system/ui/native/ix-floating-label';
+import { ixInlineValidation } from '@repo/design-system/ui/native/ix-inline-validation';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -37,7 +37,7 @@ const InlineValidationDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: 360, maxWidth: '100%', gap: 24 }).children(
-      IxInlineValidation(h, {
+      ixInlineValidation(h, {
         key: 'email',
         label: 'Email',
         value: model.email,
@@ -47,7 +47,7 @@ const InlineValidationDemo = Native.component({
         type: 'email',
         placeholder: 'you@example.com',
       }),
-      IxInlineValidation(h, {
+      ixInlineValidation(h, {
         key: 'username',
         label: 'Username',
         value: model.username,
@@ -62,13 +62,13 @@ const InlineValidationDemo = Native.component({
 
 function floatingLabelDemo<M>(h: ThemedH<M>) {
   return h.view.style({ width: 320, maxWidth: '100%', gap: 16 }).children(
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'email',
       label: 'Email',
       type: 'email',
       hint: 'We never share it',
     }),
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'name',
       label: 'Display name',
       defaultValue: 'Ada',
@@ -76,13 +76,13 @@ function floatingLabelDemo<M>(h: ThemedH<M>) {
       hint: 'Shown on your profile',
       required: true,
     }),
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'code',
       label: 'Invite code',
       invalid: true,
       hint: 'That code has expired',
     }),
-    IxFloatingLabel(h, {
+    ixFloatingLabel(h, {
       key: 'locked',
       label: 'Workspace',
       defaultValue: 'Acme',
@@ -93,12 +93,12 @@ function floatingLabelDemo<M>(h: ThemedH<M>) {
 
 function expandingSearchDemo<M>(h: ThemedH<M>) {
   return h.view.style({ width: 360, maxWidth: '100%', gap: 32 }).children(
-    IxExpandingSearch(h, {
+    ixExpandingSearch(h, {
       key: 'right',
       label: 'Search projects',
       placeholder: 'Search projects',
     }),
-    IxExpandingSearch(h, {
+    ixExpandingSearch(h, {
       key: 'left',
       align: 'left',
       label: 'Search people',

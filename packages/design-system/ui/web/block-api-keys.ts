@@ -19,19 +19,19 @@ import { blockApiKeys as s } from '@repo/design-system/ui/styles/block-api-keys'
 import { blockApiKeysForm as f } from '@repo/design-system/ui/styles/block-api-keys-form';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { PillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { pillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
 import {
-  CodeRow,
+  codeRow,
   FocusOnMount,
-  MonoTag,
-  StatusPill,
+  monoTag,
+  statusPill,
   css,
 } from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockApiKeysWeb as web } from '@repo/design-system/ui/web/internal/block-api-keys.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, ChevronUp, CircleCheck, KeyRound, Plus, TriangleAlert } from 'lucide';
@@ -78,7 +78,7 @@ const Control = Html.component(blockApiKeysSpec).make({
           ),
           h.div.class(css(f.envCol)).children(
             h.span.class(css(f.fieldLabel)).children('Environment'),
-            PillTabs(h, {
+            pillTabs(h, {
               key: 'api-keys-env',
               label: 'Environment',
               value: model.env,
@@ -104,7 +104,7 @@ const Control = Html.component(blockApiKeysSpec).make({
                   .attr('for', id)
                   .class(css(f.scope, web.scopeLabel))
                   .children(
-                    Checkbox(h, {
+                    checkbox(h, {
                       key: id,
                       id,
                       checked: model.scopes.includes(scope.id),
@@ -151,13 +151,13 @@ const Control = Html.component(blockApiKeysSpec).make({
           h.h3
             .class(css(f.revealTitle))
             .children(
-              Icon(h, { icon: CircleCheck, size: 15, color: PILL.success.ink }),
+              icon(h, { icon: CircleCheck, size: 15, color: PILL.success.ink }),
               `${secret.name} is ready`,
             ),
           h.p
             .class(css(f.revealText))
             .children('Copy the secret now. Fernhill shows it only once.'),
-          CodeRow(h, { key: 'api-keys-secret', text: secret.value, label: 'Copy secret' }),
+          codeRow(h, { key: 'api-keys-secret', text: secret.value, label: 'Copy secret' }),
           h.div.class(css(f.revealEnd)).children(
             h.button
               .attr('type', 'button')
@@ -181,12 +181,12 @@ const Control = Html.component(blockApiKeysSpec).make({
                 .class(css(s.nameLine))
                 .children(
                   h.span.class(css(s.keyName)).children(k.name),
-                  StatusPill(h, k.env === 'live' ? 'success' : 'info').children(
+                  statusPill(h, k.env === 'live' ? 'success' : 'info').children(
                     k.env === 'live' ? 'Live' : 'Test',
                   ),
                   stale
-                    ? StatusPill(h, 'warning').children(
-                        Icon(h, { icon: TriangleAlert, size: 12 }),
+                    ? statusPill(h, 'warning').children(
+                        icon(h, { icon: TriangleAlert, size: 12 }),
                         `Unused for ${idle} days`,
                       )
                     : '',
@@ -196,7 +196,7 @@ const Control = Html.component(blockApiKeysSpec).make({
                 .attr('aria-label', `Scopes of ${k.name}`)
                 .class(css(s.scopes, web.listReset))
                 .children(
-                  k.scopes.map((scope) => h.li.key(scope).children(MonoTag(h).children(scope))),
+                  k.scopes.map((scope) => h.li.key(scope).children(monoTag(h).children(scope))),
                 ),
             ),
             h.div.class(css(s.rowRight)).children(
@@ -221,7 +221,7 @@ const Control = Html.component(blockApiKeysSpec).make({
                   ),
                 )
                 .on('click', Message.ToggledRow({ id: k.id }))
-                .children(Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16 })),
+                .children(icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16 })),
             ),
           ),
           open
@@ -288,7 +288,7 @@ const Control = Html.component(blockApiKeysSpec).make({
             .children(
               h.h2
                 .class(css(s.titleRow))
-                .children(Icon(h, { icon: KeyRound, size: 14, color: KEY_ICON }), 'API keys'),
+                .children(icon(h, { icon: KeyRound, size: 14, color: KEY_ICON }), 'API keys'),
               h.p
                 .class(css(s.lede))
                 .children(
@@ -300,7 +300,7 @@ const Control = Html.component(blockApiKeysSpec).make({
               .attr('aria-live', 'polite')
               .class(css(s.count))
               .children(
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'api-keys-count',
                   text: String(model.keys.length),
                   className: css(s.countNumber),
@@ -321,7 +321,7 @@ const Control = Html.component(blockApiKeysSpec).make({
                 ),
               )
               .on('click', Message.OpenedForm())
-              .children(Icon(h, { icon: Plus, size: 14 }), 'Create key'),
+              .children(icon(h, { icon: Plus, size: 14 }), 'Create key'),
           ),
         ),
         panel,
@@ -340,7 +340,7 @@ const Control = Html.component(blockApiKeysSpec).make({
  * API keys: create a scoped key, copy its secret once, and revoke keys nobody
  * uses. The secret shows until the reader says they saved it, then it is masked.
  */
-export function BlockApiKeys<M>(h: Html.H<M>, options: BlockApiKeysOptions = {}) {
+export function blockApiKeys<M>(h: Html.H<M>, options: BlockApiKeysOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

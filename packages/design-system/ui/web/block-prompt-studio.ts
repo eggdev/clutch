@@ -10,10 +10,10 @@ import {
 import { MODELS } from '@repo/design-system/ui/block-reply-data';
 import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import {
   diffSectionView,
   greenTint,
@@ -23,8 +23,8 @@ import {
   versionRowView,
 } from '@repo/design-system/ui/web/internal/block-prompt-studio-parts';
 import { blockPromptStudioWeb as web } from '@repo/design-system/ui/web/internal/block-prompt-studio.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, Scale, Sparkles, Undo2 } from 'lucide';
@@ -200,10 +200,10 @@ const Control = Html.component(blockPromptStudioSpec).make({
           .style(chipStyle ?? {})
           .children(chip),
       ),
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'prompt-studio-model',
         align: 'end',
-        trigger: Button(h, { variant: 'outline', size: 'sm' })
+        trigger: button(h, { variant: 'outline', size: 'sm' })
           .attr('aria-label', `Model: ${mdl.name}`)
           .children(
             h.span
@@ -211,7 +211,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
               .class(css(web.modelDot))
               .style({ backgroundColor: mdl.dot }),
             mdl.name,
-            Icon(h, { icon: ChevronDown, size: 14 }),
+            icon(h, { icon: ChevronDown, size: 14 }),
           ),
         nodes: [
           menuRadioGroup(
@@ -227,7 +227,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
 
     const left = h.div.class(css(web.leftPane)).children(
       h.div.class(css(web.tabsRow)).children(
-        Tabs(h, {
+        tabs(h, {
           key: 'prompt-studio-tabs',
           variant: 'underline',
           value: tab,
@@ -249,10 +249,10 @@ const Control = Html.component(blockPromptStudioSpec).make({
           h.span
             .class(css(web.tokenCount))
             .children(
-              RollingNumber(h, { key: 'tokens', text: String(tokensOf(version)) }),
+              rollingNumber(h, { key: 'tokens', text: String(tokensOf(version)) }),
               ' tokens',
             ),
-          Button(h, {
+          button(h, {
             variant: model.compare && !isProd ? 'secondary' : 'ghost',
             size: 'sm',
             disabled: isProd,
@@ -260,7 +260,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
           })
             .attr('type', 'button')
             .attr('aria-pressed', model.compare && !isProd ? 'true' : 'false')
-            .children(Icon(h, { icon: Scale, size: 16 }), 'Compare with production'),
+            .children(icon(h, { icon: Scale, size: 16 }), 'Compare with production'),
         ),
       ),
       editor,
@@ -291,7 +291,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
             .class(css(web.fieldLabel))
             .children(
               h.span.class(css(web.fieldName)).style({ color: hueColors.green.ink }).children(name),
-              Input(h, { size: 'sm', className: css(web.fieldInput) })
+              input(h, { size: 'sm', className: css(web.fieldInput) })
                 .attr('aria-label', name)
                 .attr('autocomplete', 'off')
                 .value(model.values[name] ?? '')
@@ -303,7 +303,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
         ),
       ),
       h.div.class(css(web.runRow)).children(
-        Button(h, {
+        button(h, {
           variant: 'primary',
           size: 'sm',
           onPress: live ? Message.Stopped() : Message.Ran(),
@@ -312,7 +312,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
           .attr('type', 'button')
           .attr('title', live ? 'Stop (Escape)' : undefined)
           .children(
-            Icon(h, { icon: promptRunIcon(live, model.phase), size: live ? 12 : 14 }),
+            icon(h, { icon: promptRunIcon(live, model.phase), size: live ? 12 : 14 }),
             promptRunLabel(live, model.phase),
           ),
         h.p.class(css(web.shortcutHint)).children('Ctrl or Cmd with Enter runs from anywhere'),
@@ -326,7 +326,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
             .children(
               h.span
                 .class(css(web.replyModel))
-                .children(Icon(h, { icon: Sparkles, size: 14 }), mdl.name),
+                .children(icon(h, { icon: Sparkles, size: 14 }), mdl.name),
               h.span.children(statusText),
             ),
           model.phase !== 'idle' &&
@@ -352,24 +352,24 @@ const Control = Html.component(blockPromptStudioSpec).make({
           ),
         ),
       h.div.class(css(web.prodRow)).children(
-        Button(h, { variant: 'primary', size: 'sm', disabled: isProd, onPress: Message.Promoted() })
+        button(h, { variant: 'primary', size: 'sm', disabled: isProd, onPress: Message.Promoted() })
           .key('studio-promote')
           .attr('type', 'button')
           .children(
-            Icon(h, { icon: Check, size: 14 }),
+            icon(h, { icon: Check, size: 14 }),
             isProd ? 'In production' : `Promote v${version.n}`,
           ),
         model.previous !== 0 &&
-          Button(h, { variant: 'outline', size: 'sm', onPress: Message.Undone() })
+          button(h, { variant: 'outline', size: 'sm', onPress: Message.Undone() })
             .key('studio-undo')
             .attr('type', 'button')
-            .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
+            .children(icon(h, { icon: Undo2, size: 14 }), 'Undo'),
       ),
       model.note !== '' &&
         h.p
           .attr('role', 'status')
           .class(css(web.noteText))
-          .children(Icon(h, { icon: Check, size: 12 }), model.note),
+          .children(icon(h, { icon: Check, size: 12 }), model.note),
     );
 
     return h.section
@@ -380,7 +380,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
   },
 });
 
-export function BlockPromptStudio<M>(h: Html.H<M>, options: BlockPromptStudioOptions = {}) {
+export function blockPromptStudio<M>(h: Html.H<M>, options: BlockPromptStudioOptions = {}) {
   const props = options.className === undefined ? {} : { className: options.className };
   return Control(h, { key: options.key, props });
 }

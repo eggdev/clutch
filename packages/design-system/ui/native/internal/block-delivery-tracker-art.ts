@@ -82,7 +82,7 @@ function supplyShapes(kind: SupplyKind, p: ReturnType<() => (typeof SUPPLY_PALET
   ];
 }
 
-export function SupplyArtNative<M>(h: ThemedH<M>, kind: SupplyKind) {
+export function supplyArtNative<M>(h: ThemedH<M>, kind: SupplyKind) {
   const p = SUPPLY_PALETTES[kind];
   const shapes = supplyShapes(kind, p);
 

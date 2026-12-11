@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { choroplethOptions } from '@repo/application/ui/gallery-choropleth-explorer';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockChoroplethExplorer } from '@repo/design-system/ui/native/block-choropleth-explorer';
+import { blockChoroplethExplorer } from '@repo/design-system/ui/native/block-choropleth-explorer';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const regions = loadSimulator('NativeGalleryBlockChoroplethExplorer');
 const Failing = Native.component({ ...regions.spec, reads: nativeThemeReads }).make({
   ...regions.state,
   view: (h, model) =>
-    BlockChoroplethExplorer(h, {
+    blockChoroplethExplorer(h, {
       key: 'choropleth-explorer',
       ...choroplethOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockChoroplethExplorer<M>(h: ThemedH<M>) {
   return {
     'block-choropleth-explorer': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
-        BlockChoroplethExplorer(h, { key: 'choropleth-explorer', ...choroplethOptions() }),
-        BlockChoroplethExplorer(h, {
+        blockChoroplethExplorer(h, { key: 'choropleth-explorer', ...choroplethOptions() }),
+        blockChoroplethExplorer(h, {
           key: 'loading',
           ...choroplethOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('regions', 'error') }),
-        BlockChoroplethExplorer(h, { key: 'empty', ...choroplethOptions(false) }),
+        blockChoroplethExplorer(h, { key: 'empty', ...choroplethOptions(false) }),
       ),
   };
 }

@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AgentMemory } from '@repo/design-system/ui/native/block-agent-memory';
+import { agentMemory } from '@repo/design-system/ui/native/block-agent-memory';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -17,7 +17,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentMemory(h, { key: 'memory', wordMs }),
+  view: (h) => agentMemory(h, { key: 'memory', wordMs }),
 });
 const Root = Native.component({
   name: 'NativeMemoryTest',

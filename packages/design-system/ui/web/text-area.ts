@@ -4,8 +4,8 @@ import {
   textAreaCount,
   textAreaKeyShortcuts,
 } from '@repo/design-system/ui/text-area-options';
-import { Field } from '@repo/design-system/ui/web/field';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
+import { field } from '@repo/design-system/ui/web/field';
+import { textarea } from '@repo/design-system/ui/web/textarea';
 import type { Html } from 'effect/ui/html';
 
 /**
@@ -22,10 +22,10 @@ import type { Html } from 'effect/ui/html';
  * });
  * ```
  */
-export function TextArea<M>(h: Html.H<M>, options: TextAreaOptions<M>) {
+export function textArea<M>(h: Html.H<M>, options: TextAreaOptions<M>) {
   const { maxLength, onSubmit, submitShortcut } = options;
   const disabled = options.disabled === true;
-  const box = Textarea(h, { disabled, mono: options.mono })
+  const box = textarea(h, { disabled, mono: options.mono })
     .value(options.value)
     .attrs({
       placeholder: options.placeholder,
@@ -49,7 +49,7 @@ export function TextArea<M>(h: Html.H<M>, options: TextAreaOptions<M>) {
             ? onSubmit
             : undefined,
         );
-  return Field(h, {
+  return field(h, {
     htmlFor: options.id ?? h.id('text-area', options.label),
     label: options.hideLabel === true ? undefined : options.label,
     description: options.description,

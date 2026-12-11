@@ -1,5 +1,5 @@
 import type { ContextMenuOptions } from '@repo/design-system/ui/menu-options';
-import { contextMenu } from '@repo/design-system/ui/styles/context-menu';
+import { contextMenu as contextMenuStyles } from '@repo/design-system/ui/styles/context-menu';
 import { contextFamily } from '@repo/design-system/ui/web/internal/menu-family';
 import { renderMenu } from '@repo/design-system/ui/web/internal/menu-view';
 import * as stylex from '@stylexjs/stylex';
@@ -12,7 +12,7 @@ type Trigger<M> = ReturnType<Html.H<M>['div']['attr']>;
  * the right of the pointer and lines up with its top, and Shift+F10 or the menu
  * key opens it from the keyboard.
  */
-export function ContextMenu<M>(h: Html.H<M>, options: ContextMenuOptions<M, Trigger<M>>) {
+export function contextMenu<M>(h: Html.H<M>, options: ContextMenuOptions<M, Trigger<M>>) {
   const { key, open, defaultOpen, onOpenChange, modal, disabled, trigger, nodes, ...content } =
     options;
   return renderMenu(h, {
@@ -27,7 +27,7 @@ export function ContextMenu<M>(h: Html.H<M>, options: ContextMenuOptions<M, Trig
     // The area is not a tab stop and draws no focus ring.
     trigger: (parts) =>
       parts.contextTrigger(
-        trigger.attr('tabindex', '-1').class(stylex.props(contextMenu.area).className),
+        trigger.attr('tabindex', '-1').class(stylex.props(contextMenuStyles.area).className),
       ),
     triggerKind: 'context',
     family: contextFamily,

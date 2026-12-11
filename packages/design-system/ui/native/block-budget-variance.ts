@@ -9,16 +9,16 @@ import {
   blockBudgetVarianceState,
   blockBudgetVarianceView,
 } from '@repo/design-system/ui/block-budget-variance-state';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
-  Bar,
-  FigureBlock,
-  SubLine,
+  bar,
+  figureBlock,
+  subLine,
 } from '@repo/design-system/ui/native/internal/block-budget-variance-parts';
 import {
-  blockBudgetVariance,
+  blockBudgetVariance as blockBudgetVarianceStyles,
   blockBudgetVarianceNative,
 } from '@repo/design-system/ui/native/styles/block-budget-variance';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -41,7 +41,7 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
   ...blockBudgetVarianceState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockBudgetVariance(theme);
+    const own = blockBudgetVarianceStyles(theme);
     const over = blockBudgetVarianceNative(theme);
     const chrome = blockChrome(theme);
     const p = h.props;
@@ -60,11 +60,11 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
               .style(own.lead.view)
               .children(
                 h.text.style(own.totalName.text).children(p.totalLabel),
-                SubLine(h, totalText, labels.of),
+                subLine(h, totalText, labels.of),
               ),
-            FigureBlock(h, total, totalText),
+            figureBlock(h, total, totalText),
           ),
-        Bar(h, { figures: total, slot: null, size: 'total' }),
+        bar(h, { figures: total, slot: null, size: 'total' }),
       );
 
     const teamRow = ({ team, slot, figures, text, open, lines }: (typeof teams)[number]) =>
@@ -87,12 +87,12 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
                   .style(own.lead.view)
                   .children(
                     h.text.style(own.name.text).children(team.name),
-                    SubLine(h, text, labels.of),
+                    subLine(h, text, labels.of),
                   ),
                 h.view.style(own.trail.view).children(
-                  FigureBlock(h, figures, text),
+                  figureBlock(h, figures, text),
                   h.view.style(own.chevron.view).children(
-                    Icon(h, {
+                    icon(h, {
                       icon: open ? ChevronUp : ChevronDown,
                       size: 16,
                       color: theme.fgMuted,
@@ -100,7 +100,7 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
                   ),
                 ),
               ),
-              Bar(h, { figures, slot, size: 'thick' }),
+              bar(h, { figures, slot, size: 'thick' }),
             ),
           open &&
             h.view
@@ -122,11 +122,11 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
                             .style(own.lead.view)
                             .children(
                               h.text.style(own.name.text).children(line.name),
-                              SubLine(h, lt, labels.of),
+                              subLine(h, lt, labels.of),
                             ),
-                          FigureBlock(h, lf, lt),
+                          figureBlock(h, lf, lt),
                         ),
-                      Bar(h, { figures: lf, slot, size: 'thin' }),
+                      bar(h, { figures: lf, slot, size: 'thin' }),
                     ),
                 ),
               ),
@@ -147,7 +147,7 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
             ),
           p.periods.length > 1 &&
             h.view.style({ ...own.controls.view, ...over.controls.view }).children(
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'budget-variance-period',
                 label: labels.period,
                 options: p.periods,
@@ -156,7 +156,7 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
               }),
             ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -193,7 +193,7 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
  * tick is 100%, anything past it takes the warning fill) for the period the
  * caller passes. A team opens to show its lines; one team is open at a time.
  */
-export function BlockBudgetVariance<M>(h: ThemedH<M>, options: BlockBudgetVarianceOptions<M>) {
+export function blockBudgetVariance<M>(h: ThemedH<M>, options: BlockBudgetVarianceOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockBudgetVarianceProps(options),

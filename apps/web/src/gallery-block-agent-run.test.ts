@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { stoppedLine } from '@repo/design-system/ui/block-agent-run-data';
-import { AgentRun } from '@repo/design-system/ui/web/block-agent-run';
+import { agentRun } from '@repo/design-system/ui/web/block-agent-run';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -28,7 +28,7 @@ const Fast = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentRun(h, { key: 'fast', beatMs: 0 }),
+  view: (h) => agentRun(h, { key: 'fast', beatMs: 0 }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

@@ -5,7 +5,7 @@ import {
   modelPickerSample as sample,
 } from '@repo/application/ui/gallery-block-model-picker';
 import { retryInitial, retrySample, retryState } from '@repo/application/ui/gallery-block-retry';
-import { BlockModelPicker } from '@repo/design-system/ui/web/block-model-picker';
+import { blockModelPicker } from '@repo/design-system/ui/web/block-model-picker';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -13,7 +13,7 @@ import { blockStates } from '@/src/gallery-block-states';
 const Live = Html.component(sample.spec).make({
   ...sample.state,
   view: (h, model) =>
-    BlockModelPicker(h, {
+    blockModelPicker(h, {
       key: 'model-picker',
       ...data,
       modelId: model.data.modelId,
@@ -30,7 +30,7 @@ const failing = retrySample('GalleryBlockModelPickerRetry');
 const Failing = Html.component(failing.spec).make({
   ...failing.state,
   view: (h, model) =>
-    BlockModelPicker(h, {
+    blockModelPicker(h, {
       ...data,
       ...retryState(
         failing,
@@ -46,9 +46,9 @@ export function galleryBlockModelPicker<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'model-picker-live', props: modelPickerInitial }),
-        BlockModelPicker(h, { key: 'model-picker-loading', ...data, status: 'loading' }),
+        blockModelPicker(h, { key: 'model-picker-loading', ...data, status: 'loading' }),
         Failing(h, { key: 'model-picker-error', props: retryInitial }),
-        BlockModelPicker(h, { key: 'model-picker-empty', ...data, models: [] }),
+        blockModelPicker(h, { key: 'model-picker-empty', ...data, models: [] }),
       ),
   };
 }

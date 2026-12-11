@@ -9,14 +9,14 @@ import {
   blockInboxTriageView,
 } from '@repo/design-system/ui/block-inbox-triage-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { inboxTriageKeys } from '@repo/design-system/ui/web/internal/block-inbox-triage-mount';
 import { blockInboxTriageWeb as web } from '@repo/design-system/ui/web/internal/block-inbox-triage.stylex';
-import { Kbd } from '@repo/design-system/ui/web/kbd';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { kbd } from '@repo/design-system/ui/web/kbd';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Archive, Clock, Inbox } from 'lucide';
@@ -86,18 +86,18 @@ const Control = Html.component(blockInboxTriageSpec).make({
                 h.div.class(css(web.detailActions)).children(
                   model.folder === 'archive'
                     ? ''
-                    : Button(h, {
+                    : button(h, {
                         variant: 'outline',
                         size: 'sm',
                         onPress: Message.Archive({ id: t.id }),
-                      }).children(Icon(h, { icon: Archive, size: 16 }), 'Archive'),
+                      }).children(icon(h, { icon: Archive, size: 16 }), 'Archive'),
                   model.folder === 'snoozed'
                     ? ''
-                    : Button(h, {
+                    : button(h, {
                         variant: 'outline',
                         size: 'sm',
                         onPress: Message.Snooze({ id: t.id }),
-                      }).children(Icon(h, { icon: Clock, size: 16 }), 'Snooze until Monday'),
+                      }).children(icon(h, { icon: Clock, size: 16 }), 'Snooze until Monday'),
                 ),
               )
           : '',
@@ -120,7 +120,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
               h.p
                 .class(css(web.unreadCount))
                 .children(
-                  RollingNumber(h, { key: 'inbox-unread', text: String(unread) }),
+                  rollingNumber(h, { key: 'inbox-unread', text: String(unread) }),
                   ' unread',
                 ),
             ),
@@ -129,7 +129,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
             .class(css(web.unreadToggle))
             .children(
               'Unread only',
-              Switch(h, {
+              switchControl(h, {
                 key: 'inbox-triage-unread',
                 id: 'inbox-triage-unread',
                 checked: model.unreadOnly,
@@ -156,7 +156,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
                   h.span
                     .class(css(web.tabCount, blockChromeWeb.tabular))
                     .children(
-                      RollingNumber(h, { key: `inbox-count-${f.id}`, text: String(count(f.id)) }),
+                      rollingNumber(h, { key: `inbox-count-${f.id}`, text: String(count(f.id)) }),
                     ),
                   selected ? h.span.class(css(web.tabIndicator)) : '',
                 );
@@ -168,7 +168,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
                 .key('empty')
                 .class(css(web.empty))
                 .children(
-                  Icon(h, { icon: Inbox, size: 24 }),
+                  icon(h, { icon: Inbox, size: 24 }),
                   h.p.class(css(web.emptyTitle)).children(emptyTitle),
                   h.p.class(css(web.emptyText)).children(emptyText),
                 )
@@ -189,7 +189,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
                 h.span.children(model.toastText),
                 model.toastMove === ''
                   ? ''
-                  : Button(h, {
+                  : button(h, {
                       size: 'sm',
                       onPress: Message.Undo({ id: model.toastMove }),
                       label: 'Undo',
@@ -206,7 +206,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
                   h.span
                     .key(`hint-${key}`)
                     .class(css(web.hintItem))
-                    .children(Kbd(h, {}).children(key), label),
+                    .children(kbd(h, {}).children(key), label),
                 ),
               ),
           ),
@@ -218,7 +218,7 @@ const Control = Html.component(blockInboxTriageSpec).make({
  * Clinic inbox triage: folder tabs, unread filter, expandable message detail,
  * archive/snooze with undo, and keyboard shortcuts (`j`/`k`, `e`, `s`, `z`).
  */
-export function BlockInboxTriage<M>(h: Html.H<M>, options: BlockInboxTriageOptions = {}) {
+export function blockInboxTriage<M>(h: Html.H<M>, options: BlockInboxTriageOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

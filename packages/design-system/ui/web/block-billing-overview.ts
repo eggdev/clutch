@@ -11,17 +11,17 @@ import { blockBillingOverview as s } from '@repo/design-system/ui/styles/block-b
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import {
-  CardArt,
-  Field,
-  InvoiceRow,
-  MeterRow,
+  cardArt,
+  field,
+  invoiceRow,
+  meterRow,
   button,
   dimmed,
 } from '@repo/design-system/ui/web/internal/block-billing-overview-parts';
 import { blockBillingOverviewWeb as web } from '@repo/design-system/ui/web/internal/block-billing-overview.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { Html } from 'effect/ui/html';
 
 const Control = Html.component(blockBillingOverviewSpec).make({
@@ -41,7 +41,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
 
     const plansPanel = h.div.class(css(s.plans)).children(
       h.p.attr('id', 'billing-switch').class(css(s.switchTitle)).children('Switch plan'),
-      RadioGroup(h, {
+      radioGroup(h, {
         key: 'billing-plan',
         value: model.pick,
         onValueChange: (next) => Message.PickedPlan({ plan: next }),
@@ -127,7 +127,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
               .children(
                 h.span
                   .class(css(s.priceFigure, web.tabular))
-                  .children(RollingNumber(h, { key: 'plan-price', text: usd0(plan.price) })),
+                  .children(rollingNumber(h, { key: 'plan-price', text: usd0(plan.price) })),
                 ' a month',
               ),
           ),
@@ -144,7 +144,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
       .attr('aria-label', 'Update card')
       .on('submit', Message.SavedCard(), { preventDefault: true })
       .children(
-        Field(h, {
+        field(h, {
           id: 'billing-number',
           label: 'Card number',
           value: model.draftNumber,
@@ -153,7 +153,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
           extra: { inputmode: 'numeric', placeholder: '•••• •••• •••• ••••', maxlength: '23' },
         }),
         h.div.class(css(s.formPair, web.formPair)).children(
-          Field(h, {
+          field(h, {
             id: 'billing-expiry',
             label: 'Expiry',
             value: model.draftExpiry,
@@ -161,7 +161,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
             onInput: (value) => Message.EditedExpiry({ value }),
             extra: { placeholder: 'MM/YY', maxlength: '5' },
           }),
-          Field(h, {
+          field(h, {
             id: 'billing-holder',
             label: 'Name on card',
             value: model.draftHolder,
@@ -192,7 +192,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
       model.panel === 'card'
         ? cardForm
         : h.div.class(css(s.cardRow)).children(
-            CardArt(h, {
+            cardArt(h, {
               label: cardLabel,
               last4: model.last4,
               holder: model.holder,
@@ -213,7 +213,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
           h.h3.class(css(l.usageTitle)).children('Usage this period'),
           h.p.class(css(l.usageRange)).children('Nov 1 to Nov 30'),
         ),
-      meters.map((meter) => MeterRow(h, meter)),
+      meters.map((meter) => meterRow(h, meter)),
     );
 
     const invoiceCell = h.div.class(css(l.invoiceCell)).children(
@@ -221,7 +221,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
       h.ul
         .attr('aria-label', 'Invoices')
         .class(css(l.invoices, web.listReset))
-        .children(INVOICES.map((inv) => InvoiceRow(h, inv))),
+        .children(INVOICES.map((inv) => invoiceRow(h, inv))),
     );
 
     return h.section
@@ -243,7 +243,7 @@ const Control = Html.component(blockBillingOverviewSpec).make({
  * Billing overview: the plan, the card on file, usage against the plan's
  * limits and past invoices, with plan switching and a card update in place.
  */
-export function BlockBillingOverview<M>(h: Html.H<M>, options: BlockBillingOverviewOptions = {}) {
+export function blockBillingOverview<M>(h: Html.H<M>, options: BlockBillingOverviewOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

@@ -4,19 +4,19 @@ import type { Turn } from '@repo/design-system/ui/block-ai-chat-data';
 import { ChatMessage as Message } from '@repo/design-system/ui/block-ai-chat-state';
 import type { ChatModel } from '@repo/design-system/ui/block-ai-chat-state';
 import { plainText } from '@repo/design-system/ui/block-reply-data';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { renderBlocks } from '@repo/design-system/ui/native/internal/block-reply-blocks';
 import {
-  AssistantDisc,
-  CopyAction,
-  IconAction,
-  SourceStrip,
-  Thought,
+  assistantDisc,
+  copyAction,
+  iconAction,
+  sourceStrip,
+  thought,
 } from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { blockAiChat } from '@repo/design-system/ui/native/styles/block-ai-chat';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Pencil, RotateCw, Sparkles, ThumbsDown, ThumbsUp } from 'lucide';
 
@@ -29,17 +29,17 @@ const editor = (h: H, text: string) => {
     .key('editor')
     .style(s.edit.view)
     .children(
-      Textarea(h)
+      textarea(h)
         .style({ ...s.editField.view, ...s.editField.text })
         .prop('accessibilityLabel', 'Edit your message')
         .prop('autoFocus', true)
         .value(text)
         .on('input', ({ value }: { readonly value: string }) => Message.EditTyped({ value })),
       h.view.style(s.editButtons.view).children(
-        TextButton(h, { label: 'Cancel', variant: 'ghost', onPress: Message.EditCancelled() }).key(
+        textButton(h, { label: 'Cancel', variant: 'ghost', onPress: Message.EditCancelled() }).key(
           'cancel',
         ),
-        TextButton(h, {
+        textButton(h, {
           label: 'Send the edited message',
           text: 'Send',
           variant: 'primary',
@@ -65,7 +65,7 @@ const question = (h: H, t: Turn, editing: { readonly text: string } | null, busy
       .prop('accessibilityLabel', 'Edit message')
       .prop('accessibilityState', { disabled: busy })
       .style({ ...s.editButton.view, ...(busy ? { display: 'none' as const } : {}) })
-      .children(Icon(h, { icon: Pencil, size: 14, color: h.reads.theme.fgMuted })),
+      .children(icon(h, { icon: Pencil, size: 14, color: h.reads.theme.fgMuted })),
     h.view.style(s.bubble.view).children(h.text.style(s.bubble.text).children(t.q)),
   );
 };
@@ -75,27 +75,27 @@ const actions = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
   const r = blockReply(h.reads.theme);
   const copyId = `copy-${t.id}`;
   return h.view.style(r.actions.view).children(
-    CopyAction(h, {
+    copyAction(h, {
       key: copyId,
       label: 'Copy reply',
       copied: model.copied === copyId,
       onPress: Message.Copy({ id: copyId, value: plainText(replyAt(t.reply).blocks) }),
     }),
-    IconAction(h, {
+    iconAction(h, {
       key: `retry-${t.id}`,
       label: 'Retry',
       icon: RotateCw,
       onPress: Message.Retried({ turn: t.id }),
       disabled: busy,
     }),
-    IconAction(h, {
+    iconAction(h, {
       key: `up-${t.id}`,
       label: 'Good reply',
       icon: ThumbsUp,
       pressed: t.rating === 'up',
       onPress: Message.Rated({ turn: t.id, rating: 'up' }),
     }),
-    IconAction(h, {
+    iconAction(h, {
       key: `down-${t.id}`,
       label: 'Poor reply',
       icon: ThumbsDown,
@@ -124,9 +124,9 @@ export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
     .children(
       question(h, t, editing, busy),
       h.view.style(s.reply.view).children(
-        AssistantDisc(h, Sparkles),
+        assistantDisc(h, Sparkles),
         h.view.style(s.replyBody.view).children(
-          Thought(h, {
+          thought(h, {
             key: `thought-${t.id}`,
             label: thinking ? 'Thinking' : `Thought for ${reply.seconds} s`,
             open: t.thought,
@@ -135,7 +135,7 @@ export const turnView = (h: H, model: ChatModel, t: Turn, busy: boolean) => {
             text: reply.thought,
           }),
           !thinking &&
-            SourceStrip(h, {
+            sourceStrip(h, {
               key: `sources-${t.id}`,
               label: reply.strip,
               sources: reply.sources,

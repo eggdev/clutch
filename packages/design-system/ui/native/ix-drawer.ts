@@ -11,8 +11,8 @@ import {
   shouldDismissIxDrawerDrag,
   shouldDismissIxDrawerReason,
 } from '@repo/design-system/ui/ix-drawer-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixDrawer } from '@repo/design-system/ui/native/styles/ix-drawer';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixDrawer as ixDrawerStyles } from '@repo/design-system/ui/native/styles/ix-drawer';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect } from 'effect';
 import { constUndefined } from 'effect/Function';
@@ -90,12 +90,12 @@ const Control = Native.component(ixDrawerSpec).make({
   }),
 });
 
-export function IxDrawer<M, R = never>(
+export function ixDrawer<M, R = never>(
   h: ThemedH<M>,
   options: IxDrawerOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ): View.Child<M, R> {
   const defaults = ixDrawerDefaults(options);
-  const styles = ixDrawer(h.reads.theme);
+  const styles = ixDrawerStyles(h.reads.theme);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
@@ -148,7 +148,7 @@ export function IxDrawer<M, R = never>(
                     .close(h.view)
                     .prop('accessibilityLabel', defaults.closeLabel)
                     .style(styles.closeButton.view)
-                    .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
+                    .children(icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
                 ),
                 h.view.style(styles.body.view).children(options.children),
                 options.footer !== undefined &&

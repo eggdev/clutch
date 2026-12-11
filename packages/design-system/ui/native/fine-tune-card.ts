@@ -18,7 +18,7 @@ import {
   fineTuneCardState,
   isFineTuneEdited,
 } from '@repo/design-system/ui/fine-tune-card-state';
-import { fineTuneCard } from '@repo/design-system/ui/native/styles/fine-tune-card';
+import { fineTuneCard as fineTuneCardStyles } from '@repo/design-system/ui/native/styles/fine-tune-card';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -34,7 +34,7 @@ const Control = Native.component({ ...fineTuneCardSpec, reads: nativeThemeReads 
     const { target, typeOptions, className } = h.props;
     const { layout, width, height, radius, opacity, menuOpen, typeValue, applied } = model;
     const edited = isFineTuneEdited(model);
-    const s = fineTuneCard(h.reads.theme);
+    const s = fineTuneCardStyles(h.reads.theme);
     let statusText = 'Adjust';
     if (applied) {
       statusText = 'Applied';
@@ -187,7 +187,7 @@ const Control = Native.component({ ...fineTuneCardSpec, reads: nativeThemeReads 
  * Compact interactive inspector where the user or agent fine-tunes layout,
  * numeric dimensions, and type, then resets or applies the parameters.
  */
-export function FineTuneCard<M>(h: ThemedH<M>, options: FineTuneCardOptions<M> = {}) {
+export function fineTuneCard<M>(h: ThemedH<M>, options: FineTuneCardOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

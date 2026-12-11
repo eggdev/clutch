@@ -9,14 +9,14 @@ import {
 } from '@repo/design-system/ui/block-cohort-retention-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import {
   renderCohortCurves,
   renderCohortHeatmap,
 } from '@repo/design-system/ui/web/internal/block-cohort-retention-parts';
 import { blockCohortRetentionWeb as web } from '@repo/design-system/ui/web/internal/block-cohort-retention.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -39,7 +39,7 @@ const Control = Html.component(blockCohortRetentionSpec).make({
           h.span.class(css(web.statLabel)).children(label),
           h.span
             .class(css(web.statValue))
-            .children(RollingNumber(h, { key: `cohort-${id}`, text: value })),
+            .children(rollingNumber(h, { key: `cohort-${id}`, text: value })),
           h.span.class(css(web.statSub)).children(sub),
         );
 
@@ -57,14 +57,14 @@ const Control = Html.component(blockCohortRetentionSpec).make({
             ),
           h.div.class(css(web.pickers)).children(
             p.segments.length > 1 &&
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'cohort-retention-segment',
                 label: labels.segment,
                 options: p.segments,
                 value: v.segment,
                 onChange: (id) => Message.PickedSegment({ id }),
               }),
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'cohort-retention-view',
               label: labels.view,
               options: v.views,
@@ -73,7 +73,7 @@ const Control = Html.component(blockCohortRetentionSpec).make({
             }),
           ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -105,7 +105,7 @@ const Control = Html.component(blockCohortRetentionSpec).make({
  * Cohort retention: each cohort's share still active month by month, as a
  * heatmap or as curves, with pooled figures after 1, 3 and 6 months.
  */
-export function BlockCohortRetention<M>(h: Html.H<M>, options: BlockCohortRetentionOptions<M>) {
+export function blockCohortRetention<M>(h: Html.H<M>, options: BlockCohortRetentionOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockCohortRetentionProps(options),

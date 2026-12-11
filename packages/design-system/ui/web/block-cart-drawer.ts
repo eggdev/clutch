@@ -14,8 +14,8 @@ import {
   blockCartDrawerView,
 } from '@repo/design-system/ui/block-cart-drawer-state';
 import { blockCartDrawer as styles } from '@repo/design-system/ui/styles/block-cart-drawer';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { cartButton } from '@repo/design-system/ui/web/internal/block-cart-drawer-buttons';
 import {
@@ -24,8 +24,8 @@ import {
 } from '@repo/design-system/ui/web/internal/block-cart-drawer-parts';
 import { blockCartDrawerWeb as web } from '@repo/design-system/ui/web/internal/block-cart-drawer.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Sheet } from '@repo/design-system/ui/web/sheet';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { sheet } from '@repo/design-system/ui/web/sheet';
 import { Html } from 'effect/ui/html';
 import { Plus, ShoppingBag, X } from 'lucide';
 
@@ -49,7 +49,7 @@ const Control = Html.component(blockCartDrawerSpec).make({
             ),
           h.div.class(css(styles.productFoot)).children(
             h.span.class(css(styles.productPrice, web.tabular)).children(usd0(s.price)),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               accessibleName: `Add to cart, ${s.name}`,
@@ -57,7 +57,7 @@ const Control = Html.component(blockCartDrawerSpec).make({
               .style(cartButton.add)
               .attr('type', 'button')
               .on('click', Message.AddedItem({ id: s.id }))
-              .children(Icon(h, { icon: Plus, size: 16 }), 'Add to cart'),
+              .children(icon(h, { icon: Plus, size: 16 }), 'Add to cart'),
           ),
         );
 
@@ -75,20 +75,20 @@ const Control = Html.component(blockCartDrawerSpec).make({
                   .class(css(styles.subtitle))
                   .children('Kit that makes check-in faster at your clinic.'),
               ),
-            Sheet(h, {
+            sheet(h, {
               key: 'cart-drawer-sheet',
               open: model.open,
               onOpenChange: (open) => Message.SetOpen({ open }),
               view: (s) =>
                 h.div.style({ display: 'contents' }).children(
-                  s.trigger(Button(h, { variant: 'outline' }).style(cartButton.trigger)).children(
+                  s.trigger(button(h, { variant: 'outline' }).style(cartButton.trigger)).children(
                     h.span.class(css(styles.triggerInner)).children(
-                      Icon(h, { icon: ShoppingBag, size: 16 }),
+                      icon(h, { icon: ShoppingBag, size: 16 }),
                       'Cart',
                       h.span
                         .class(css(styles.countPill, web.tabular))
                         .style({ backgroundColor: SKY_SOFT, color: SKY_COLOR })
-                        .children(RollingNumber(h, { key: 'cart-count', text: String(count) })),
+                        .children(rollingNumber(h, { key: 'cart-count', text: String(count) })),
                     ),
                     h.span.class(css(blockChromeWeb.srOnly)).children(`, ${plural(count, 'item')}`),
                   ),
@@ -102,9 +102,9 @@ const Control = Html.component(blockCartDrawerSpec).make({
                       h.header.class(css(styles.sheetHead)).children(
                         s.title().style(cartButton.sheetTitle).children('Your cart'),
                         s
-                          .close(Button(h, { variant: 'ghost', size: 'icon' }))
+                          .close(button(h, { variant: 'ghost', size: 'icon' }))
                           .attr('aria-label', 'Close the cart')
-                          .children(Icon(h, { icon: X, size: 16 })),
+                          .children(icon(h, { icon: X, size: 16 })),
                       ),
                       s
                         .description({ className: css(blockChromeWeb.srOnly) })
@@ -124,7 +124,7 @@ const Control = Html.component(blockCartDrawerSpec).make({
 });
 
 /** Front desk shop with slide-over cart drawer, quantities, promo code, and checkout. */
-export function BlockCartDrawer<M>(h: Html.H<M>, options: BlockCartDrawerOptions = {}) {
+export function blockCartDrawer<M>(h: Html.H<M>, options: BlockCartDrawerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

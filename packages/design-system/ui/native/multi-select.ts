@@ -6,7 +6,7 @@ import {
   multiSelectSpec,
   multiSelectState,
 } from '@repo/design-system/ui/multi-select-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { selectInput } from '@repo/design-system/ui/native/styles/select-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -33,7 +33,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
                 })
                   .prop('accessibilityRole', 'button')
                   .prop('accessibilityLabel', `Remove ${o.label}`)
-                  .children(Icon(h, { icon: X, size: 12, color: h.reads.theme.accentText })),
+                  .children(icon(h, { icon: X, size: 12, color: h.reads.theme.accentText })),
             ),
         )
       : h.text.style(s.trigger.text).children(placeholder);
@@ -51,7 +51,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
         .children(
           h.view
             .style({ ...s.markBox.view, ...(checked && s.marked.view) })
-            .children(checked && Icon(h, { icon: Check, size: 12, color: h.reads.theme.onAccent })),
+            .children(checked && icon(h, { icon: Check, size: 12, color: h.reads.theme.onAccent })),
           h.text.style(s.item.text).children(o.label),
         );
     });
@@ -72,7 +72,7 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
         })
         .children(
           h.view.style(s.chipList.view).children(chips),
-          Icon(h, { icon: ChevronDown, size: 16, color: h.reads.theme.fgMuted }),
+          icon(h, { icon: ChevronDown, size: 16, color: h.reads.theme.fgMuted }),
         ),
       model.open &&
         h.view
@@ -96,6 +96,6 @@ const Control = Native.component({ ...multiSelectSpec, reads: nativeThemeReads }
   },
 });
 
-export function MultiSelect<M>(h: ThemedH<M>, options: MultiSelectOptions<M>) {
+export function multiSelect<M>(h: ThemedH<M>, options: MultiSelectOptions<M>) {
   return Control(h, multiSelectBindings(options));
 }

@@ -1,7 +1,7 @@
 import type { FieldOptions } from '@repo/design-system/ui/field-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Label } from '@repo/design-system/ui/native/label';
-import { field } from '@repo/design-system/ui/native/styles/field';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { label as uiLabel } from '@repo/design-system/ui/native/label';
+import { field as fieldStyles } from '@repo/design-system/ui/native/styles/field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert } from 'lucide';
 
@@ -19,15 +19,15 @@ function fieldHint<C>(options: FieldOptions<C>) {
     .filter(Boolean)
     .join('. ');
 }
-export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
+export function field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
   const { label, htmlFor, description, error, required, optional, disabled, count, children } =
     options;
   const id = htmlFor ?? h.id('field', label);
-  const style = field(h.reads.theme);
+  const style = fieldStyles(h.reads.theme);
   const hint = fieldHint(options);
   const note = error
     ? h.view.style(style.errorRow.view).children(
-        Icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
+        icon(h, { icon: CircleAlert, size: 12, color: h.reads.theme.errorFg }),
         h.text
           .prop('accessibilityLiveRegion', 'polite')
           .style({ ...style.note.text, ...style.error.text })
@@ -38,7 +38,7 @@ export function Field<M>(h: ThemedH<M>, options: FieldOptions<Control<M>>) {
   return h.view.style(style.item.view).children(
     Boolean(label) &&
       h.view.style(style.caption.view).children(
-        Label(h, { htmlFor: id, disabled })
+        uiLabel(h, { htmlFor: id, disabled })
           .style(error ? style.error.text : {})
           .children(label),
         required

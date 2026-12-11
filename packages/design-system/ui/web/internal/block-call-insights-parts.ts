@@ -18,8 +18,8 @@ import type { Chip, Person } from '@repo/design-system/ui/block-call-insights-da
 import { CallMessage as Message, callView } from '@repo/design-system/ui/block-call-insights-state';
 import type { CallModel } from '@repo/design-system/ui/block-call-insights-state';
 import { blockCallInsights as styles } from '@repo/design-system/ui/styles/block-call-insights';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { FocusMover } from '@repo/design-system/ui/web/internal/block-agent-gallery-focus';
 import { blockCallInsightsWeb as web } from '@repo/design-system/ui/web/internal/block-call-insights.stylex';
@@ -222,13 +222,13 @@ export const quoteCard = (h: H, model: CallModel) => {
           .key('play')
           .attr('aria-label', model.playing ? 'Pause the quote' : 'Play the quote')
           .on('click', model.playing ? Message.Pause() : Message.Play())
-          .children(Icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
+          .children(icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
         wave(h, model, progress),
         h.span
           .class(css(styles.clock, web.clock, blockChromeWeb.tabular))
           .children(`${clock(seconds)} / ${clock(length)}`),
         h.span.class(css(styles.copy)).children(
-          CopyButton(h, {
+          copyButton(h, {
             key: 'copy-quote',
             value: `“${moment.quote}” ${speaker.name}, ${clock(moment.at)}`,
             label: 'Copy quote',

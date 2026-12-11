@@ -16,12 +16,12 @@ import {
 } from '@repo/design-system/ui/block-seat-manager-state';
 import type { SeatInvite } from '@repo/design-system/ui/block-seat-manager-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Avatar } from '@repo/design-system/ui/native/avatar';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { NumberInput } from '@repo/design-system/ui/native/number-input';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Separator } from '@repo/design-system/ui/native/separator';
+import { avatar } from '@repo/design-system/ui/native/avatar';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { numberInput } from '@repo/design-system/ui/native/number-input';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { separator } from '@repo/design-system/ui/native/separator';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -74,7 +74,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
               alignItems: 'center',
               justifyContent: 'center',
             })
-            .children(Icon(h, { icon: Mail, size: 14, color: '#ffffff' })),
+            .children(icon(h, { icon: Mail, size: 14, color: '#ffffff' })),
           h.view.style({ flex: 1, minWidth: 0 }).children(
             h.text
               .prop('numberOfLines', 1)
@@ -93,14 +93,14 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
               })
               .children(`Invited by ${inv.by}, ${inv.when}`),
           ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'sm',
             disabled: sent,
             label: sent ? 'Sent' : 'Resend',
             onPress: Message.Resent({ id: inv.id }),
           }).prop('accessibilityLabel', `Resend invite to ${inv.email}`),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'sm',
             label: 'Revoke',
@@ -149,7 +149,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
                   .key(`person-${p}`)
                   .style({ marginLeft: i > 0 ? -6 : 0 })
                   .children(
-                    Avatar(h, {
+                    avatar(h, {
                       key: `seat-person-${p}`,
                       view: (a) =>
                         a.root().children(
@@ -204,7 +204,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
             legend(null, `${open} open`),
           ),
       ),
-      Separator(h),
+      separator(h),
       h.view.style({ gap: sp * 4 }).children(
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
@@ -226,7 +226,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
                 })
                 .children(`${model.paid} seats paid for now`),
             ),
-            NumberInput(h, {
+            numberInput(h, {
               value: model.target,
               min: used,
               max: MAX_SEATS,
@@ -259,7 +259,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
                 })
                 .children(`Prorated for ${DAYS_LEFT} of ${DAYS_IN_PERIOD} days`),
             ),
-            RollingNumber(h, { key: 'due-today', text: usd(charge.dueToday) }),
+            rollingNumber(h, { key: 'due-today', text: usd(charge.dueToday) }),
           ),
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
@@ -272,7 +272,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
               })
               .children('From Dec 1'),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-              RollingNumber(h, { key: 'monthly', text: usd(charge.monthly) }),
+              rollingNumber(h, { key: 'monthly', text: usd(charge.monthly) }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
@@ -308,13 +308,13 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
               h.view
                 .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
                 .children(
-                  Button(h, {
+                  button(h, {
                     variant: 'ghost',
                     size: 'sm',
                     label: 'Back',
                     onPress: Message.Cancelled(),
                   }),
-                  Button(h, {
+                  button(h, {
                     size: 'sm',
                     label: 'Confirm change',
                     onPress: Message.Confirmed(),
@@ -331,20 +331,20 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
             })
             .children(model.notice),
         h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 }).children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             disabled: !changed,
             label: 'Reset',
             onPress: Message.Reset(),
           }),
-          Button(h, {
+          button(h, {
             disabled: !changed || model.reviewing,
             label: 'Review change',
             onPress: Message.Reviewed(),
           }),
         ),
       ),
-      Separator(h),
+      separator(h),
       h.view.style({ gap: sp * 3 }).children(
         h.text
           .style({
@@ -368,7 +368,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockSeatManager<M>(h: ThemedH<M>, options: BlockSeatManagerOptions = {}) {
+export function blockSeatManager<M>(h: ThemedH<M>, options: BlockSeatManagerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

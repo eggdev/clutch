@@ -9,11 +9,11 @@ import {
 } from '@repo/design-system/ui/block-multi-step-form-data';
 import { BlockMultiStepFormMessage as Message } from '@repo/design-system/ui/block-multi-step-form-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Input } from '@repo/design-system/ui/native/input';
-import { NumberInput } from '@repo/design-system/ui/native/number-input';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
-import { Select } from '@repo/design-system/ui/native/select';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { input } from '@repo/design-system/ui/native/input';
+import { numberInput } from '@repo/design-system/ui/native/number-input';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
+import { select } from '@repo/design-system/ui/native/select';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 
@@ -65,7 +65,7 @@ export function renderNativeFormStepBody(
       .style({ flex: 1, gap: 6 })
       .children(
         h.text.style(labelStyle).children(label),
-        Select(h, {
+        select(h, {
           key: `multi-step-form-${name}`,
           value: model[name],
           onValueChange: (value) =>
@@ -90,7 +90,7 @@ export function renderNativeFormStepBody(
       .style({ gap: 6 })
       .children(
         h.text.style(labelStyle).children(label),
-        NumberInput(h, {
+        numberInput(h, {
           value,
           min: range.min,
           max: range.max,
@@ -109,7 +109,7 @@ export function renderNativeFormStepBody(
         .children(
           h.view.style({ gap: 6 }).children(
             h.text.style(labelStyle).children('Clinic name'),
-            Input(h)
+            input(h)
               .key('name')
               .prop('accessibilityLabel', 'Clinic name')
               .prop('placeholder', 'Harbour Street Physio')
@@ -123,7 +123,7 @@ export function renderNativeFormStepBody(
             .style({ gap: 8 })
             .children(
               h.text.style(labelStyle).children('Kind of practice'),
-              RadioGroup(h, {
+              radioGroup(h, {
                 key: 'multi-step-form-kind',
                 value: model.kind,
                 onValueChange: (value) => Message.PickedKind({ value }),
@@ -170,7 +170,7 @@ export function renderNativeFormStepBody(
                       paddingVertical: 6,
                     })
                     .children(
-                      Checkbox(h, {
+                      checkbox(h, {
                         key: `multi-step-form-day-${day}`,
                         checked: on,
                         label: day,
@@ -207,7 +207,7 @@ export function renderNativeFormStepBody(
             .style({ gap: 6 })
             .children(
               h.text.style(labelStyle).children('Usual visit length'),
-              Select(h, {
+              select(h, {
                 key: 'multi-step-form-visit',
                 value: model.visit,
                 onValueChange: (value) => Message.SetVisit({ value }),

@@ -9,16 +9,16 @@ import {
 import { count, money, plural } from '@repo/design-system/ui/block-usage-pricing-data';
 import { toggleProps } from '@repo/design-system/ui/choice-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockPricingCalculatorWeb as web } from '@repo/design-system/ui/web/internal/block-pricing-calculator.stylex';
 import {
   ChoiceControl,
   choiceNavigation,
 } from '@repo/design-system/ui/web/internal/choice-control';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, Minus, Plus } from 'lucide';
@@ -109,7 +109,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
             ),
           h.div.class(css(web.controlsGrid)).children(
             h.div.class(css(web.sliderGroup)).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon',
                 disabled: model.index === 0,
@@ -117,7 +117,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                 onPress: Message.ChangedSeats({ index: model.index - 1 }),
               })
                 .attr('aria-label', 'Fewer practitioners')
-                .children(Icon(h, { icon: Minus, size: 16 })),
+                .children(icon(h, { icon: Minus, size: 16 })),
               h.div.class(css(web.sliderWrap)).children(
                 h.div.class(css(web.control)).children(
                   h.div
@@ -128,7 +128,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                         .class(css(web.controlValue))
                         .children(plural(seats, 'practitioner', 'practitioners')),
                     ),
-                  Slider(h, {
+                  slider(h, {
                     key: 'pricing-calculator-seats',
                     value: [model.index],
                     min: 0,
@@ -161,7 +161,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                     ),
                   ),
               ),
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon',
                 disabled: model.index === SEAT_STOPS.length - 1,
@@ -169,7 +169,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                 onPress: Message.ChangedSeats({ index: model.index + 1 }),
               })
                 .attr('aria-label', 'More practitioners')
-                .children(Icon(h, { icon: Plus, size: 16 })),
+                .children(icon(h, { icon: Plus, size: 16 })),
             ),
             billingToggle,
           ),
@@ -183,20 +183,20 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
             cards.map((card) => {
               let actionBtn;
               if (!card.fit) {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'secondary',
                   className: css(web.mutedBtn),
                   onPress: Message.UsedSeats({ seats: card.plan.cap }),
                 }).children(`Use ${count(card.plan.cap)} seats`);
               } else if (card.isChosen) {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'primary',
                   className: css(web.fullWidthBtn),
                 })
                   .attr('aria-pressed', 'true')
-                  .children(Icon(h, { icon: Check, size: 16 }), `${card.plan.name} chosen`);
+                  .children(icon(h, { icon: Check, size: 16 }), `${card.plan.name} chosen`);
               } else {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'outline',
                   className: css(web.fullWidthBtn),
                   onPress: Message.ChosePlan({ plan: card.plan.id }),
@@ -221,7 +221,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                         h.p.class(css(web.planTagline)).children(card.copy.tagline),
                       ),
                     card.isRecommended &&
-                      Badge(h, {
+                      badge(h, {
                         label: 'Recommended',
                         className: css(web.recommendedBadge),
                       }),
@@ -264,7 +264,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                       card.features.map((f) =>
                         h.li.key(f).children(
                           h.span.class(css(web.featureRow)).children(
-                            Icon(h, {
+                            icon(h, {
                               icon: Check,
                               size: 16,
                               className: css(web.featureIcon),
@@ -286,7 +286,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
  * Team-size pricing calculator: step or slide through practitioner counts, switch
  * monthly/yearly billing, and compare or pick the plan that fits.
  */
-export function BlockPricingCalculator<M>(
+export function blockPricingCalculator<M>(
   h: Html.H<M>,
   options: BlockPricingCalculatorOptions = {},
 ) {

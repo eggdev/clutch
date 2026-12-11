@@ -7,12 +7,12 @@ import {
   blockMultiStepFormView,
 } from '@repo/design-system/ui/block-multi-step-form-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { renderFormStepBody } from '@repo/design-system/ui/web/internal/block-multi-step-form-steps';
 import { blockMultiStepFormWeb as web } from '@repo/design-system/ui/web/internal/block-multi-step-form.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, LoaderCircle } from 'lucide';
@@ -34,7 +34,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
           .children('Set up your clinic'),
         h.p.class(css(web.stepCounter)).children(
           'Step ',
-          RollingNumber(h, {
+          rollingNumber(h, {
             key: 'step-roll',
             text: String(model.created ? FORM_STEPS.length : model.index + 1),
           }),
@@ -83,7 +83,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                           ),
                         )
                         .children(
-                          done ? Icon(h, { icon: Check, size: 14, strokeWidth: 3 }) : String(i + 1),
+                          done ? icon(h, { icon: Check, size: 14, strokeWidth: 3 }) : String(i + 1),
                         ),
                       h.span
                         .class(
@@ -117,14 +117,14 @@ const Control = Html.component(blockMultiStepFormSpec).make({
         h.span
           .attr('aria-hidden', 'true')
           .class(css(web.finishedBadge))
-          .children(Icon(h, { icon: Check, size: 28 })),
+          .children(icon(h, { icon: Check, size: 28 })),
         h.h3.class(css(web.finishedTitle)).children(`${clinicName} is ready`),
         h.p
           .class(css(web.finishedSub))
           .children(
             `${plural(model.rooms, 'room', 'rooms')} and ${plural(model.people, 'practitioner', 'practitioners')} are set up. Next, invite your team.`,
           ),
-        Button(h, { variant: 'outline', onPress: Message.Restart() }).children('Start again'),
+        button(h, { variant: 'outline', onPress: Message.Restart() }).children('Start again'),
       );
 
     return h.section
@@ -159,7 +159,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                       ),
                     renderFormStepBody(h, model, summaryRows),
                     h.div.class(css(web.footer)).children(
-                      Button(h, {
+                      button(h, {
                         variant: 'outline',
                         disabled: model.index === 0 || busy,
                         onPress: Message.Back(),
@@ -168,7 +168,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                         .children('Back'),
                       (() => {
                         const continueText = last ? `Create ${clinicName}` : 'Continue';
-                        return Button(h, {
+                        return button(h, {
                           variant: 'primary',
                           disabled: busy,
                           onPress: Message.Continue(),
@@ -176,7 +176,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
                           .key('continue')
                           .children(
                             busy
-                              ? [Icon(h, { icon: LoaderCircle, size: 16 }), 'Creating the clinic']
+                              ? [icon(h, { icon: LoaderCircle, size: 16 }), 'Creating the clinic']
                               : continueText,
                           );
                       })(),
@@ -191,7 +191,7 @@ const Control = Html.component(blockMultiStepFormSpec).make({
  * Clinic setup form: four decisions, one screen each, with validation,
  * step navigation, and review summary.
  */
-export function BlockMultiStepForm<M>(h: Html.H<M>, options: BlockMultiStepFormOptions = {}) {
+export function blockMultiStepForm<M>(h: Html.H<M>, options: BlockMultiStepFormOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

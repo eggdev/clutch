@@ -7,10 +7,10 @@ import {
 import type { SampleTask } from '@repo/design-system/fixtures/kanban';
 import type { KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Kanban } from '@repo/design-system/ui/native/kanban';
+import { kanban } from '@repo/design-system/ui/native/kanban';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Muted, Small } from '@repo/design-system/ui/native/typography';
+import { muted, small } from '@repo/design-system/ui/native/typography';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -36,8 +36,8 @@ const taskRow = <M>(h: ThemedH<M>, task: SampleTask) =>
       gap: nativeMetrics.spacing * 2,
     })
     .children(
-      h.view.style({ flexShrink: 1, flexGrow: 1 }).children(Small(h).children(task.title)),
-      Muted(h).children(task.tag),
+      h.view.style({ flexShrink: 1, flexGrow: 1 }).children(small(h).children(task.title)),
+      muted(h).children(task.tag),
     );
 
 /** The caller side of the board: it stores each move, and Retry clears the error. */
@@ -61,7 +61,7 @@ const NativeKanbanDemo = Native.component({
       > = {},
       columns: ReadonlyArray<(typeof model.columns)[number]> = model.columns,
     ) =>
-      Kanban<typeof KanbanDemoMessage.Type, SampleTask>(h, {
+      kanban<typeof KanbanDemoMessage.Type, SampleTask>(h, {
         key,
         label: 'Sprint tasks',
         columns,

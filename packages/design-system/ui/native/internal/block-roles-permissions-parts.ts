@@ -7,8 +7,8 @@ import {
 import type { PermissionRole } from '@repo/design-system/ui/block-roles-permissions-state';
 import { menuItem } from '@repo/design-system/ui/menu-nodes';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Lock, Minus } from 'lucide';
 
@@ -18,10 +18,10 @@ const cellIcon = (h: ThemedH<M>, state: 'on' | 'mixed' | 'off', locked: boolean)
   const t = h.reads.theme;
   const color = locked ? t.fg : t.onAccent;
   if (state === 'on') {
-    return Icon(h, { icon: Check, size: 12, color });
+    return icon(h, { icon: Check, size: 12, color });
   }
   if (state === 'mixed') {
-    return Icon(h, { icon: Minus, size: 12, color });
+    return icon(h, { icon: Minus, size: 12, color });
   }
   return null;
 };
@@ -110,7 +110,7 @@ export function renderNativeRoleHead(h: ThemedH<M>, r: PermissionRole) {
     .children(
       r.id === OWNER_ROLE_ID
         ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-            Icon(h, { icon: Lock, size: 12, color: t.fgMuted }),
+            icon(h, { icon: Lock, size: 12, color: t.fgMuted }),
             h.text
               .style({
                 fontFamily: nativeMetrics.fontFamily,
@@ -120,7 +120,7 @@ export function renderNativeRoleHead(h: ThemedH<M>, r: PermissionRole) {
               })
               .children(r.name),
           )
-        : DropdownMenu(h, {
+        : dropdownMenu(h, {
             key: `menu-${r.id}`,
             trigger: { label: r.name, variant: 'ghost' },
             nodes: [

@@ -5,7 +5,7 @@ import {
   ixSkeletonSwapState,
   skeletonLineWidth,
 } from '@repo/design-system/ui/ix-skeleton-swap-state';
-import { ixSkeletonSwap } from '@repo/design-system/ui/native/styles/ix-skeleton-swap';
+import { ixSkeletonSwap as ixSkeletonSwapStyles } from '@repo/design-system/ui/native/styles/ix-skeleton-swap';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
@@ -18,7 +18,7 @@ const IxSkeletonSwapControl = Native.component(ixSkeletonSwapSpec).make({
 });
 
 /** Content that replaces a skeleton of the same height without a layout shift. */
-export function IxSkeletonSwap<M, R = never>(
+export function ixSkeletonSwap<M, R = never>(
   h: ThemedH<M>,
   options: IxSkeletonSwapOptions<Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -36,7 +36,7 @@ export function IxSkeletonSwap<M, R = never>(
     skeleton,
     className,
   } = options;
-  const styles = ixSkeletonSwap(h.reads.theme);
+  const styles = ixSkeletonSwapStyles(h.reads.theme);
   const box = reserve ?? lines * lineHeight;
 
   return IxSkeletonSwapControl(h, {

@@ -16,9 +16,9 @@ import {
   blockHelpCenterView,
 } from '@repo/design-system/ui/block-help-center-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockHelpCenterArticleWeb as articleWeb } from '@repo/design-system/ui/web/internal/block-help-center-article.stylex';
 import {
@@ -50,7 +50,7 @@ const Control = Html.component(blockHelpCenterSpec).make({
         .attr('aria-hidden', 'true')
         .class(css(size === 'sm' ? web.topicTileSm : web.topicTileLg))
         .style({ backgroundColor: withAlpha(tone.fill, 0.2), color: tone.ink })
-        .children(Icon(h, { icon: look.icon, size: size === 'sm' ? 16 : 20 }));
+        .children(icon(h, { icon: look.icon, size: size === 'sm' ? 16 : 20 }));
     };
 
     const articleRow = (a: HelpArticle) =>
@@ -68,15 +68,15 @@ const Control = Html.component(blockHelpCenterSpec).make({
               ),
             h.span
               .class(css(web.articleBtnMeta))
-              .children(`${a.minutes} min`, Icon(h, { icon: ChevronRight, size: 16 })),
+              .children(`${a.minutes} min`, icon(h, { icon: ChevronRight, size: 16 })),
           ),
       );
 
     const backBar = (label: string) =>
       h.div.class(css(web.backBar)).children(
-        Button(h, { variant: 'ghost', size: 'sm', onPress: Message.Back() })
+        button(h, { variant: 'ghost', size: 'sm', onPress: Message.Back() })
           .attr('data-focus', 'back')
-          .children(Icon(h, { icon: ChevronLeft, size: 16 }), label),
+          .children(icon(h, { icon: ChevronLeft, size: 16 }), label),
       );
 
     const dropdown = searching
@@ -129,9 +129,9 @@ const Control = Html.component(blockHelpCenterSpec).make({
         h.div.class(css(web.hero)).children(
           h.h1.class(css(web.heroTitle)).children('What can we help you with?'),
           h.div.class(css(web.searchBarRow)).children(
-            Icon(h, { icon: Search, size: 16 }),
+            icon(h, { icon: Search, size: 16 }),
             h.div.class(css(web.searchWrap)).children(
-              Input(h, { className: css(web.searchInput) })
+              input(h, { className: css(web.searchInput) })
                 .attr('type', 'search')
                 .attr('role', 'combobox')
                 .attr('aria-label', 'Search the help centre')
@@ -166,7 +166,7 @@ const Control = Html.component(blockHelpCenterSpec).make({
                   return msg;
                 }),
               searching
-                ? Button(h, {
+                ? button(h, {
                     variant: 'ghost',
                     size: 'icon-sm',
                     className: css(web.clearBtn),
@@ -174,7 +174,7 @@ const Control = Html.component(blockHelpCenterSpec).make({
                   })
                     .key('clear')
                     .attr('aria-label', 'Clear search')
-                    .children(Icon(h, { icon: X, size: 16 }))
+                    .children(icon(h, { icon: X, size: 16 }))
                 : '',
               dropdown,
             ),
@@ -182,7 +182,7 @@ const Control = Html.component(blockHelpCenterSpec).make({
           h.div.class(css(web.tryRow)).children(
             'Try',
             ...TRY_QUERIES.map((word) =>
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 onPress: Message.Tried({ text: word }),
@@ -307,16 +307,16 @@ const Control = Html.component(blockHelpCenterSpec).make({
                           .class(css(articleWeb.helpfulBar))
                           .children(
                             'Was this article helpful?',
-                            Button(h, {
+                            button(h, {
                               variant: 'outline',
                               size: 'sm',
                               onPress: Message.Helpful({ value: 'yes' }),
-                            }).children(Icon(h, { icon: ThumbsUp, size: 16 }), 'Yes'),
-                            Button(h, {
+                            }).children(icon(h, { icon: ThumbsUp, size: 16 }), 'Yes'),
+                            button(h, {
                               variant: 'outline',
                               size: 'sm',
                               onPress: Message.Helpful({ value: 'no' }),
-                            }).children(Icon(h, { icon: ThumbsDown, size: 16 }), 'No'),
+                            }).children(icon(h, { icon: ThumbsDown, size: 16 }), 'No'),
                           )
                       : h.p
                           .key('thanks')
@@ -347,11 +347,11 @@ const Control = Html.component(blockHelpCenterSpec).make({
           h.div
             .class(css(web.brand))
             .children(
-              Icon(h, { icon: LifeBuoy, size: 16 }),
+              icon(h, { icon: LifeBuoy, size: 16 }),
               h.span.class(css(web.brandName)).children('Fernhill'),
               h.span.class(css(web.brandSub)).children('Help'),
             ),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             element: h.a.attr('href', 'mailto:support@fernhill.example'),
@@ -372,7 +372,7 @@ const Control = Html.component(blockHelpCenterSpec).make({
  * Help centre: search articles with instant results, browse by topic, read
  * multi-section articles with a scroll-spied outline and helpfulness feedback.
  */
-export function BlockHelpCenter<M>(h: Html.H<M>, options: BlockHelpCenterOptions = {}) {
+export function blockHelpCenter<M>(h: Html.H<M>, options: BlockHelpCenterOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

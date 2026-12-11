@@ -262,11 +262,11 @@ const Chart = Html.component(advancedBarSpec).make({
   },
 });
 
-export function AdvancedBarChart<M>(h: Html.H<M>, options: AdvancedBarChartOptions) {
+export function advancedBarChart<M>(h: Html.H<M>, options: AdvancedBarChartOptions) {
   return Chart(h, { key: options.key ?? options.title, props: advancedBarProps(options) });
 }
 
-export function AdvancedBarLegend<M>(h: Html.H<M>, options: AdvancedBarLegendOptions<M>) {
+export function advancedBarLegend<M>(h: Html.H<M>, options: AdvancedBarLegendOptions<M>) {
   const hovered = options.hoveredIndex ?? null;
   const hover = (index: number | null) => () => options.onHoverChange?.(index);
   return h.div

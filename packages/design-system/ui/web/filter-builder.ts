@@ -14,7 +14,7 @@ import {
 import type { FilterRuleModel } from '@repo/design-system/ui/filter-builder-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { workspaceViews as styles } from '@repo/design-system/ui/styles/workspace-views';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
   css,
   filterIcon,
@@ -54,7 +54,7 @@ const Control = Html.component(filterBuilderSpec).make({
             h.span
               .attr('title', field.label)
               .class(segment(styles.segmentFirst))
-              .children(Icon(h, { icon: filterIcon(filterIconKey(field)), size: 16 }), field.label),
+              .children(icon(h, { icon: filterIcon(filterIconKey(field)), size: 16 }), field.label),
             h.button
               .attrs({
                 type: 'button',
@@ -85,7 +85,7 @@ const Control = Html.component(filterBuilderSpec).make({
                 segment(styles.segmentJoin, styles.segmentLast, styles.moreButton, web.control),
               )
               .on('click', Message.Toggled({ kind: 'menu', uid: rule.uid }))
-              .children(Icon(h, { icon: EllipsisVertical, size: 16 })),
+              .children(icon(h, { icon: EllipsisVertical, size: 16 })),
           ),
           panel('op', rule.uid),
           panel('val', rule.uid),
@@ -109,7 +109,7 @@ const Control = Html.component(filterBuilderSpec).make({
               })
               .class(css(styles.addButton, web.control))
               .on('click', Message.Toggled({ kind: 'add', uid: 0 }))
-              .children(Icon(h, { icon: ListFilterPlus, size: 16 })),
+              .children(icon(h, { icon: ListFilterPlus, size: 16 })),
             panel('add', 0),
           ),
           model.rules.length > 0 &&
@@ -134,7 +134,7 @@ const Control = Html.component(filterBuilderSpec).make({
  * removes it. The add button lists the fields, Clear drops every chip, and
  * every picker is a list of buttons that Tab, Enter and Escape drive.
  */
-export function FilterBuilder<M>(h: Html.H<M>, options: FilterBuilderOptions<M>) {
+export function filterBuilder<M>(h: Html.H<M>, options: FilterBuilderOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: filterBuilderProps(options),

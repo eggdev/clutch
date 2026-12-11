@@ -13,7 +13,7 @@ import {
   usageCopy,
   usageInitial,
 } from '@repo/application/ui/gallery-usage-forecast';
-import { BlockUsageForecast } from '@repo/design-system/ui/web/block-usage-forecast';
+import { blockUsageForecast } from '@repo/design-system/ui/web/block-usage-forecast';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -23,7 +23,7 @@ const billing = budgetSimulator('GalleryBlockUsageForecast');
 const Live = Html.component(billing.spec).make({
   ...billing.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
       ...usageCopy,
       meters: metersWith(model.data.budgets),
@@ -38,7 +38,7 @@ const meters = loadSimulator('GalleryBlockUsageForecastLoad');
 const Failing = Html.component(meters.spec).make({
   ...meters.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
       ...usageCopy,
       meters: model.data.status === 'ready' ? metersWith({}) : [],
@@ -55,10 +55,10 @@ export function galleryBlockUsageForecast<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: usageInitial }),
-        BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
+        blockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
-        BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
-        BlockUsageForecast(h, {
+        blockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
+        blockUsageForecast(h, {
           key: 'save-failed',
           ...usageCopy,
           meters: metersWith(usageInitial.initial.budgets),

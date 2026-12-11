@@ -8,8 +8,8 @@ import {
   fileSize,
   maxSizeLabel,
 } from '@repo/design-system/ui/file-input-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { fileInput } from '@repo/design-system/ui/native/styles/file-input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { fileInput as fileInputStyles } from '@repo/design-system/ui/native/styles/file-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { FileText, Upload, X } from 'lucide';
@@ -18,7 +18,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
   ...fileInputState,
   view: (h, model) => {
     const { accept, disabled, maxSize, className, attrs } = h.props;
-    const styles = fileInput(h.reads.theme);
+    const styles = fileInputStyles(h.reads.theme);
     const muted = h.reads.theme.fgMuted;
     const zone = Pressable(h, {
       onPress: FileMessage.Pressed(),
@@ -33,7 +33,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
         h.view
           .style(styles.badge.view)
           .children(
-            Icon(h, { icon: Upload, size: 20, color: disabled ? h.reads.theme.disabledFg : muted }),
+            icon(h, { icon: Upload, size: 20, color: disabled ? h.reads.theme.disabledFg : muted }),
           ),
         h.view
           .style({ ...styles.copy.view })
@@ -67,7 +67,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
                 .key(String(index))
                 .style(styles.row.view)
                 .children(
-                  Icon(h, { icon: FileText, size: 16, color: muted }),
+                  icon(h, { icon: FileText, size: 16, color: muted }),
                   h.view
                     .style(styles.rowText.view)
                     .children(
@@ -80,7 +80,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
                     .prop('accessibilityLabel', `Remove ${file.name}`)
                     .prop('hitSlop', { top: 12, right: 12, bottom: 12, left: 12 })
                     .style(styles.remove.view)
-                    .children(Icon(h, { icon: X, size: 16, color: muted })),
+                    .children(icon(h, { icon: X, size: 16, color: muted })),
                 ),
             ),
           ),
@@ -94,7 +94,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
  * and the chosen files join the list (`multiple`) or replace it. Files over
  * `maxSize` are left out.
  */
-export function FileInput<M>(h: ThemedH<M>, options: FileInputOptions<M> = {}) {
+export function fileInput<M>(h: ThemedH<M>, options: FileInputOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -25,25 +25,25 @@ Copy the entry of `notes-screen.ts`. Without it, the import fails lint.
 ## List and ListItem
 
 A bordered, rounded `ul` on `bg-surface`, with a hairline between rows. It has no options and no states of its own.
-Give the `List` an `aria-label`. Style the row's hover and current state with classes.
+Give the `list` an `aria-label`. Style the row's hover and current state with classes.
 
 ```ts
 // Correct: from features/notes/web/notes-screen.ts. Each row is a note's inline editor.
 list
-  .list(List(h).attr('aria-label', 'Notes'))
+  .list(list(h).attr('aria-label', 'Notes'))
   .children(
     list.items.map((index) =>
       list
-        .item({ element: ListItem(h).key(id), index })
+        .item({ element: listItem(h).key(id), index })
         .children(NoteRow(h, { key: id, props: { id } })),
     ),
   );
 
 // Incorrect: navigation as rows with "Open" buttons. Use SidebarItem, or Item with onPress.
-List(h).children(
-  ListItem(h).children(
-    Text(h).children('General'),
-    Button(h, { label: 'Open', variant: 'ghost', size: 'sm' }),
+list(h).children(
+  listItem(h).children(
+    text(h).children('General'),
+    button(h, { label: 'Open', variant: 'ghost', size: 'sm' }),
   ),
 );
 ```
@@ -53,16 +53,16 @@ The open proposal [notes-list](./proposals/notes-list.md) replaces it. Do not co
 
 ## Item and ItemList
 
-Use `Item` for a row that is one thing and opens on press. Use `List` when the row holds controls.
-`Item` takes `title`, `subtitle`, `leading`, `trailing`, `onPress`, `element` and `wrap`.
+Use `item` for a row that is one thing and opens on press. Use `list` when the row holds controls.
+`item` takes `title`, `subtitle`, `leading`, `trailing`, `onPress`, `element` and `wrap`.
 `wrap: true` lets a long title wrap instead of ending in an ellipsis. Pass it when the title is the whole content, such as a note.
 With `onPress` it renders a real button. A row that opens its own route passes `element: h.a.attr('href', ...)`, so it is a link.
 
 ```ts
 // Correct: from packages/design-system/ui/web/inline-citations.ts
-ItemList(h).children(
+itemList(h).children(
   refs.map((ref) =>
-    Item(h, {
+    item(h, {
       title: ref.label,
       subtitle: ref.host,
       leading: badge(h, ref.n),
@@ -75,11 +75,11 @@ ItemList(h).children(
 
 ## Tables
 
-`DataTable`, `DataGrid`, `FilterTable` and the `Table` parts are in [tables](./tables.md).
+`dataTable`, `dataGrid`, `filterTable` and the `table` parts are in [tables](./tables.md).
 
 ## Badge
 
-A badge is attached and read-only: a count, a status, a label. A tag is removable or selectable: use `TagInput` for typed tags, and a `ToggleGroup` for filter chips (see [forms](./forms.md)).
+A badge is attached and read-only: a count, a status, a label. A tag is removable or selectable: use `tagInput` for typed tags, and a `toggleGroup` for filter chips (see [forms](./forms.md)).
 
 Variants: `outline`, `default`, `secondary`, `success-light`, `warning-light`, `destructive-light`, `success`, `warning`, `destructive`, `primary`.
 Nothing else exists. `info` aliases `secondary`, and `error` aliases `destructive-light`. Never pass them, or the older `tone`.
@@ -107,7 +107,7 @@ Sizes: `sm` (`16px` tall, `10px` uppercase text), `default` (`20px`), `lg` (`24p
 
 ```ts
 // Correct: from packages/design-system/ui/web/block-credit-topup.ts. A status at the default size.
-Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` });
+badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` });
 
 // Correct: a count beside a title is caption text, not a badge.
 h.span
@@ -115,28 +115,28 @@ h.span
   .children(count === 1 ? '1 note' : `${count} notes`);
 
 // Incorrect: a status shown by color alone, with an invented variant.
-Badge(h, { variant: 'red', className: 'size-2' });
+badge(h, { variant: 'red', className: 'size-2' });
 ```
 
 ## Pagination and more rows
 
-- A product list virtualizes and shows every row. `DataTable` pages on the device with `pageSize`, and `DataGrid` draws its own footer.
-- `Pagination(h, { count, page, onPageChange })` draws a whole pagination: Previous, the page range with gaps (`paginationRange`), and Next, at one width as the page moves. Leave out `page` to keep the page inside, from `defaultPage`. The `Pagination` parts are for result pages that each have a URL.
-- Never use `IxPagination` or `IxLoadMore`, which are gallery studies.
-- `RecordsTable` is a company grid with search, a strength filter and selection, which the caller owns. See [tables](./tables.md#recordstable).
+- A product list virtualizes and shows every row. `dataTable` pages on the device with `pageSize`, and `dataGrid` draws its own footer.
+- `pagination(h, { count, page, onPageChange })` draws a whole pagination: Previous, the page range with gaps (`paginationRange`), and Next, at one width as the page moves. Leave out `page` to keep the page inside, from `defaultPage`. The `pagination` parts are for result pages that each have a URL.
+- Never use `ixPagination` or `ixLoadMore`, which are gallery studies.
+- `recordsTable` is a company grid with search, a strength filter and selection, which the caller owns. See [tables](./tables.md#recordstable).
 
 ## Charts
 
-`BarChart`, `LineChart` and `AreaChart` draw the caller's rows: `data`, `xKey` and `series`, where each series names a field, a label and a `data-N` token. Formatters and `locale` print the numbers. The caller owns the hover through `hoveredIndex`, the picked series through `activeSeries` and the period through `range`.
+`barChart`, `lineChart` and `areaChart` draw the caller's rows: `data`, `xKey` and `series`, where each series names a field, a label and a `data-N` token. Formatters and `locale` print the numbers. The caller owns the hover through `hoveredIndex`, the picked series through `activeSeries` and the period through `range`.
 
 - `status: 'loading'` draws skeleton bars. `status: 'error'` shows `errorMessage`, or a default that names the next step, with Retry when `onRetry` is passed.
-- No rows show the required `emptyMessage` in `EmptyState`. `emptyAction`, a `label` and an `onPress`, adds one secondary button for the next step, such as "Show all months".
+- No rows show the required `emptyMessage` in `emptyState`. `emptyAction`, a `label` and an `onPress`, adds one secondary button for the next step, such as "Show all months".
 - A screen reader hears a summary and reads the rows as a table.
 
 ## Other data parts
 
 - **StatCard:** `label`, `value` (a number prints in `locale`), `change` with `trend` `up`, `down` or `neutral` (spoken through `labels`), `description` and `icon`. `status` `loading` holds the value's place. `error` shows `errorMessage`, or a default that names the next step, with Retry when `onRetry` is passed. Its value sets `tabular-nums`.
 - **Timeline:** items with `title`, `date`, `description`, and `variant` `default`, `success`, `warning` or `destructive`. `label` names the list, such as "Order history".
-- **Avatar:** parts `root`, `image` and `fallback`. One size, `40px`. `AvatarGroup` stacks them. **Kbd** is one key, such as `Kbd(h).children('Enter')`.
-- **Work tracking blocks:** `BlockIssueTracker` takes `issues`: `id` such as `ENG-142`, `title`, the team's own `status` word, `done`, `priority` and `assignee`. It also takes a `label`, an `emptyMessage`, and `status` with `errorMessage` and `onRetry`. Generic words come through `labels`. `onOpen` makes each title a 44px button that opens its issue, and `href` makes it a link that opens in a new tab. `emptyAction` gives the empty state one next action, such as Create issue.
-- `BlockPriorityBadge` shows one `priority` on Badge's status roles: urgent `destructive-light`, high `warning-light`, medium `secondary`, low `outline`. Never color a priority by hand.
+- **Avatar:** parts `root`, `image` and `fallback`. One size, `40px`. `avatarGroup` stacks them. **Kbd** is one key, such as `kbd(h).children('Enter')`.
+- **Work tracking blocks:** `blockIssueTracker` takes `issues`: `id` such as `ENG-142`, `title`, the team's own `status` word, `done`, `priority` and `assignee`. It also takes a `label`, an `emptyMessage`, and `status` with `errorMessage` and `onRetry`. Generic words come through `labels`. `onOpen` makes each title a 44px button that opens its issue, and `href` makes it a link that opens in a new tab. `emptyAction` gives the empty state one next action, such as Create issue.
+- `blockPriorityBadge` shows one `priority` on Badge's status roles: urgent `destructive-light`, high `warning-light`, medium `secondary`, low `outline`. Never color a priority by hand.

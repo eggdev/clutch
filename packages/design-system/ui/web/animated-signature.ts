@@ -11,7 +11,7 @@ import type { Html } from 'effect/ui/html';
  * 7-unit line. Pass a new `replay` to draw again. The drawing is `role="img"`; under
  * `prefers-reduced-motion: reduce` the whole line shows at once.
  */
-export function AnimatedSignature<M>(h: Html.H<M>, options: AnimatedSignatureOptions = {}) {
+export function animatedSignature<M>(h: Html.H<M>, options: AnimatedSignatureOptions = {}) {
   const replay = options.replay ?? 0;
   const strokes = signatureStrokes(
     options.paths ?? [SAMPLE_SIGNATURE],

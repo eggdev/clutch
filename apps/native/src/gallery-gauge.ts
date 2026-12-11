@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Gauge } from '@repo/design-system/ui/native/gauge-chart';
+import { button } from '@repo/design-system/ui/native/button';
+import { gauge } from '@repo/design-system/ui/native/gauge-chart';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -28,14 +28,14 @@ const Demo = Native.component({
         .style({ flexDirection: 'row', gap: 8 })
         .children(
           keys.map((key) =>
-            Button(h, { label: labels[key], onPress: Message.Selected({ key }), size: 'sm' }).key(
+            button(h, { label: labels[key], onPress: Message.Selected({ key }), size: 'sm' }).key(
               key,
             ),
           ),
         ),
       h.view.style({ flexDirection: 'row', alignItems: 'flex-start', gap: 24 }).children(
         h.view.style({ width: 320 }).children(
-          Gauge(h, {
+          gauge(h, {
             key: 'charts-gauge-arc',
             centerValue: value,
             defaultLabel: 'Score',
@@ -43,7 +43,7 @@ const Demo = Native.component({
             value,
           }),
         ),
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-half',
           centerValue: value,
           defaultLabel: 'Load',
@@ -59,7 +59,7 @@ const Demo = Native.component({
         }),
       ),
       h.view.style({ width: 420, gap: 24 }).children(
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-linear-top',
           centerValue: value,
           defaultLabel: 'Progress',
@@ -70,7 +70,7 @@ const Demo = Native.component({
           value,
           width: 420,
         }),
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-linear-right',
           centerValue: value,
           defaultLabel: 'Capacity',

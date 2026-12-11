@@ -7,13 +7,13 @@ import {
   FORM_VISITS,
 } from '@repo/design-system/ui/block-multi-step-form-data';
 import { BlockMultiStepFormMessage as Message } from '@repo/design-system/ui/block-multi-step-form-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockMultiStepFormWeb as web } from '@repo/design-system/ui/web/internal/block-multi-step-form.stylex';
-import { NumberInput } from '@repo/design-system/ui/web/number-input';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
-import { Select } from '@repo/design-system/ui/web/select';
+import { numberInput } from '@repo/design-system/ui/web/number-input';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
+import { select } from '@repo/design-system/ui/web/select';
 import * as stylex from '@stylexjs/stylex';
 import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
@@ -51,7 +51,7 @@ export function renderFormStepBody(
       .class(css(web.fieldCol))
       .children(
         h.label.attr('for', id(name)).class(css(web.fieldLabel)).children(label),
-        Select(h, {
+        select(h, {
           key: id(name),
           id: id(name),
           value: model[name],
@@ -77,7 +77,7 @@ export function renderFormStepBody(
       .class(css(web.fieldCol))
       .children(
         h.label.attr('for', id(name)).class(css(web.fieldLabel)).children(label),
-        NumberInput(h, {
+        numberInput(h, {
           value,
           min: range.min,
           max: range.max,
@@ -97,7 +97,7 @@ export function renderFormStepBody(
         .children(
           h.div.class(css(web.fieldCol)).children(
             h.label.attr('for', id('name')).class(css(web.fieldLabel)).children('Clinic name'),
-            Input(h, { className: css(web.inputHeight) })
+            input(h, { className: css(web.inputHeight) })
               .key('name')
               .attrs({
                 id: id('name'),
@@ -122,7 +122,7 @@ export function renderFormStepBody(
                 .attr('id', id('kind-legend'))
                 .class(css(web.legend))
                 .children('Kind of practice'),
-              RadioGroup(h, {
+              radioGroup(h, {
                 key: id('kind'),
                 value: model.kind,
                 onValueChange: (value) => Message.PickedKind({ value }),
@@ -160,7 +160,7 @@ export function renderFormStepBody(
                     .key(day)
                     .class(css(web.dayChip, on && web.choiceCardOn))
                     .children(
-                      Checkbox(h, {
+                      checkbox(h, {
                         key: id(`day-${day}`),
                         checked: on,
                         onCheckedChange: (next) => Message.ToggledDay({ day, on: next }),
@@ -205,7 +205,7 @@ export function renderFormStepBody(
                 .attr('for', id('visit'))
                 .class(css(web.fieldLabel))
                 .children('Usual visit length'),
-              Select(h, {
+              select(h, {
                 key: id('visit'),
                 id: id('visit'),
                 value: model.visit,
@@ -232,7 +232,7 @@ export function renderFormStepBody(
                 h.dt.class(css(web.summaryTerm)).children(term),
                 h.dd.class(css(web.summaryVal)).children(value),
                 h.dd.children(
-                  Button(h, {
+                  button(h, {
                     variant: 'link',
                     size: 'sm',
                     onPress: Message.ChangedIndex({ index: step }),

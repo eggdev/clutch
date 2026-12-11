@@ -9,7 +9,7 @@ import {
 import type { KanbanCard } from '@repo/design-system/ui/block-kanban-board-data';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -118,7 +118,7 @@ export function nativeKanbanCard<M>(
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
           .children(
-            Icon(h, { icon: Calendar, size: 12, color: theme.fgMuted }),
+            icon(h, { icon: Calendar, size: 12, color: theme.fgMuted }),
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
               .children(card.due),
@@ -126,7 +126,7 @@ export function nativeKanbanCard<M>(
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
           .children(
-            Icon(h, { icon: ListTree, size: 12, color: theme.fgMuted }),
+            icon(h, { icon: ListTree, size: 12, color: theme.fgMuted }),
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
               .children(`${card.done}/${card.subtasks}`),

@@ -10,8 +10,8 @@ import {
   ganttSpec,
 } from '@repo/design-system/ui/gantt-chart-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Button } from '@repo/design-system/ui/native/button';
-import { EmptyState } from '@repo/design-system/ui/native/empty-state';
+import { button } from '@repo/design-system/ui/native/button';
+import { emptyState } from '@repo/design-system/ui/native/empty-state';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { ganttBody } from '@repo/design-system/ui/native/internal/gantt-chart-views';
 import {
@@ -30,7 +30,7 @@ const Control = Native.component({ ...ganttSpec, reads: nativeThemeReads }).make
     const st = scheduling(h.reads.theme);
     const { selected } = scene;
     const zoom = (label: string, direction: number, enabled: boolean) =>
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         size: 'sm',
         label,
@@ -65,13 +65,13 @@ const Control = Native.component({ ...ganttSpec, reads: nativeThemeReads }).make
         h.props.status === 'loading' && loadingBody(h, scene.labels.loading, ganttLoadingShape),
         h.props.status === 'ready' &&
           h.props.tasks.length === 0 &&
-          EmptyState(h, {
+          emptyState(h, {
             title: scene.labels.empty,
             description: scene.labels.emptyDescription,
             action:
               h.props.emptyActionLabel === ''
                 ? undefined
-                : Button(h, {
+                : button(h, {
                     label: h.props.emptyActionLabel,
                     variant: 'primary',
                     onPress: message.EmptyActionPressed(),
@@ -98,6 +98,6 @@ const Control = Native.component({ ...ganttSpec, reads: nativeThemeReads }).make
  * Quarter and Year scale with zoom buttons, and the details of the selected
  * task under the chart. A group folds away its tasks and draws a summary bar.
  */
-export function GanttChart<M>(h: ThemedH<M>, options: GanttChartOptions<M>) {
+export function ganttChart<M>(h: ThemedH<M>, options: GanttChartOptions<M>) {
   return Control(h, ganttBindings(options));
 }

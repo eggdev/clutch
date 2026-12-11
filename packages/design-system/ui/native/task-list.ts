@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { taskList } from '@repo/design-system/ui/native/styles/task-list';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { taskList as taskListStyles } from '@repo/design-system/ui/native/styles/task-list';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TaskListOptions } from '@repo/design-system/ui/task-list-options';
@@ -40,7 +40,7 @@ const Control = Native.component({
       stepMs: props.stepMs,
     }),
   view: (h, model) => {
-    const s = taskList(h.reads.theme);
+    const s = taskListStyles(h.reads.theme);
     const { theme } = h.reads;
     const { tasks, className } = h.props;
     const count = tasks.length;
@@ -55,7 +55,7 @@ const Control = Native.component({
         .prop('accessibilityState', { expanded: !model.collapsed })
         .children(
           h.view.style(s.headIcon.view).children(
-            Icon(h, {
+            icon(h, {
               icon: model.collapsed ? ChevronRight : headIcon[head],
               size: 16,
               color: head === 'done' ? theme.successFg : theme.fgMuted,
@@ -79,7 +79,7 @@ const Control = Native.component({
               .style(s.item.view)
               .children(
                 h.view.style(s.icon.view).children(
-                  Icon(h, {
+                  icon(h, {
                     icon: itemIcon[status],
                     size: 16,
                     label: statusLabel[status],
@@ -97,10 +97,10 @@ const Control = Native.component({
 });
 
 /** A to-do list that works through its tasks behind a progress count; the header folds it away. */
-export const TaskList = <M>(h: ThemedH<M>, options: TaskListOptions = {}) =>
+export const taskList = <M>(h: ThemedH<M>, options: TaskListOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: taskListPropValues(options),
   });
 
-export { TaskList as TodoList };
+export { taskList as todoList };

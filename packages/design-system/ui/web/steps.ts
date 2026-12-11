@@ -1,19 +1,19 @@
 import { stepState, stepStateLabel, stepsLabels } from '@repo/design-system/ui/steps-options';
 import type { Step, StepsOptions } from '@repo/design-system/ui/steps-options';
-import { steps } from '@repo/design-system/ui/styles/steps';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { steps as stepsStyles } from '@repo/design-system/ui/styles/steps';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 const checkIcon = [['path', { d: 'M20 6 9 17l-5-5' }]] as const;
 
-export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
+export function steps<M>(h: Html.H<M>, options: StepsOptions) {
   const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
   const labels = { ...stepsLabels, ...options.labels };
   return h.div
     .class(
-      stylex.props(steps.root, horizontal ? null : steps.verticalRoot).className,
+      stylex.props(stepsStyles.root, horizontal ? null : stepsStyles.verticalRoot).className,
       options.className,
     )
     .attrs({
@@ -27,10 +27,12 @@ export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
         const completed = state === 'completed';
         const current = state === 'current';
         const last = index === options.steps.length - 1;
-        const markerState = steps[state];
+        const markerState = stepsStyles[state];
         return h.div
           .key(String(index))
-          .class(stylex.props(steps.item, horizontal ? null : steps.verticalItem).className)
+          .class(
+            stylex.props(stepsStyles.item, horizontal ? null : stepsStyles.verticalItem).className,
+          )
           .attrs({
             role: 'listitem',
             'aria-current': current ? 'step' : undefined,
@@ -40,32 +42,38 @@ export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
             h.div
               .class(
                 stylex.props(
-                  steps.markerRow,
-                  horizontal ? null : steps.verticalMarkerRow,
-                  horizontal && !last ? steps.markerRowWithConnector : null,
+                  stepsStyles.markerRow,
+                  horizontal ? null : stepsStyles.verticalMarkerRow,
+                  horizontal && !last ? stepsStyles.markerRowWithConnector : null,
                 ).className,
               )
               .children(
                 h.div
-                  .class(stylex.props(steps.marker, markerState).className)
+                  .class(stylex.props(stepsStyles.marker, markerState).className)
                   .attrs({ 'aria-hidden': 'true' })
-                  .children(completed ? Icon(h, { icon: checkIcon, size: 16 }) : String(index + 1)),
+                  .children(completed ? icon(h, { icon: checkIcon, size: 16 }) : String(index + 1)),
                 horizontal &&
                   !last &&
                   h.div
                     .class(
-                      stylex.props(steps.connector, completed ? steps.completedConnector : null)
-                        .className,
+                      stylex.props(
+                        stepsStyles.connector,
+                        completed ? stepsStyles.completedConnector : null,
+                      ).className,
                     )
                     .attrs({ 'aria-hidden': 'true' }),
               ),
             h.div
               .class(
-                stylex.props(steps.content, horizontal ? null : steps.verticalContent).className,
+                stylex.props(stepsStyles.content, horizontal ? null : stepsStyles.verticalContent)
+                  .className,
               )
               .children(
                 h.p
-                  .class(stylex.props(steps.title, current ? steps.currentTitle : null).className)
+                  .class(
+                    stylex.props(stepsStyles.title, current ? stepsStyles.currentTitle : null)
+                      .className,
+                  )
                   .children(
                     step.title,
                     h.span
@@ -73,14 +81,18 @@ export function Steps<M>(h: Html.H<M>, options: StepsOptions) {
                       .children(`, ${stepStateLabel(labels, state)}`),
                   ),
                 step.description !== undefined &&
-                  h.p.class(stylex.props(steps.description).className).children(step.description),
+                  h.p
+                    .class(stylex.props(stepsStyles.description).className)
+                    .children(step.description),
               ),
             !horizontal &&
               !last &&
               h.div
                 .class(
-                  stylex.props(steps.verticalConnector, completed ? steps.completedConnector : null)
-                    .className,
+                  stylex.props(
+                    stepsStyles.verticalConnector,
+                    completed ? stepsStyles.completedConnector : null,
+                  ).className,
                 )
                 .attrs({ 'aria-hidden': 'true' }),
           );

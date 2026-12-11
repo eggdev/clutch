@@ -12,14 +12,14 @@ import {
   onboardingTypeLines,
 } from '@repo/application/ui/gallery-onboarding';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button as uiButton } from '@repo/design-system/ui/web/button';
 import {
   renderOnboardingIndicator,
   renderOnboardingMarkers,
 } from '@repo/design-system/ui/web/internal/onboarding-markers';
 import { renderOnboardingNavigation } from '@repo/design-system/ui/web/internal/onboarding-navigation';
 import { renderOnboardingLabels } from '@repo/design-system/ui/web/internal/onboarding-shapes';
-import { OnboardingStepper } from '@repo/design-system/ui/web/onboarding-stepper';
+import { onboardingStepper } from '@repo/design-system/ui/web/onboarding-stepper';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -95,20 +95,20 @@ const lastStep = onboardingDemoSteps.length - 1;
 
 function backNext(h: Host, model: Model, last: boolean) {
   return h.div.class(cx(styles.controls)).children(
-    Button(h, {
+    uiButton(h, {
       label: 'Back',
       variant: 'outline',
       small: true,
       onPress: message.Went({ index: Math.max(0, model.index - 1) }),
     }),
-    Button(h, {
+    uiButton(h, {
       label: 'Next',
       variant: 'outline',
       small: true,
       onPress: message.Went({ index: Math.min(lastStep, model.index + 1) }),
     }),
     last &&
-      Button(h, {
+      uiButton(h, {
         label: 'Last',
         variant: 'outline',
         small: true,
@@ -169,7 +169,7 @@ function progress(h: Host, model: Model) {
     backNext(h, model, false),
     h.div.class(cx(styles.choices)).children(
       onboardingProgressStyles.map((item) =>
-        Button(h, {
+        uiButton(h, {
           label: item,
           variant: style === item ? 'primary' : 'outline',
           small: true,
@@ -224,7 +224,7 @@ function indicatorRoute<M>(h: Html.H<M>, route: Route) {
 
 function main<M>(h: Html.H<M>) {
   return h.div.class(cx(styles.main)).children(
-    OnboardingStepper<M, never>(h, {
+    onboardingStepper<M, never>(h, {
       key: 'main',
       progressStyle: 'segments',
       labelMode: 'all',

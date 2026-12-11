@@ -1,9 +1,9 @@
 import type * as Native from '@effect/ui-native/Native';
 import type { ExplorerGeometry } from '@repo/design-system/ui/block-revenue-explorer-data';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
 
@@ -24,7 +24,7 @@ export function nativeDeltaBadge<M>(h: ThemedH<M>, pct: number, good: 'up' | 'do
       paddingVertical: 2,
     })
     .children(
-      Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 11, color: ink }),
+      icon(h, { icon: up ? ArrowUp : ArrowDown, size: 11, color: ink }),
       h.text
         .style({
           fontFamily: nativeMetrics.fontFamily,
@@ -65,7 +65,7 @@ export function nativeStatCard<M>(
           fontWeight: '600',
           color: theme.fg,
         })
-        .children(RollingNumber(h, { key: `revenue-${id}`, text: value })),
+        .children(rollingNumber(h, { key: `revenue-${id}`, text: value })),
       h.view
         .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
         .children(

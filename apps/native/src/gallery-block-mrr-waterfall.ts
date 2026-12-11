@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { waterfallOptions } from '@repo/application/ui/gallery-mrr-waterfall';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockMrrWaterfall } from '@repo/design-system/ui/native/block-mrr-waterfall';
+import { blockMrrWaterfall } from '@repo/design-system/ui/native/block-mrr-waterfall';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -16,7 +16,7 @@ const revenue = loadSimulator('NativeGalleryBlockMrrWaterfall');
 const Live = Native.component({ ...revenue.spec, reads: nativeThemeReads }).make({
   ...revenue.state,
   view: (h, model) =>
-    BlockMrrWaterfall(h, {
+    blockMrrWaterfall(h, {
       key: 'mrr-waterfall',
       ...waterfallOptions(model.data.view),
       status: loadStatus(model.data.status),
@@ -32,13 +32,13 @@ export function galleryBlockMrrWaterfall<M>(h: ThemedH<M>) {
     'block-mrr-waterfall': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
         Live(h, { key: 'live', props: loadInitial('sep') }),
-        BlockMrrWaterfall(h, {
+        blockMrrWaterfall(h, {
           key: 'loading',
           ...waterfallOptions('sep', false),
           status: 'loading',
         }),
         Live(h, { key: 'error', props: loadInitial('sep', 'error') }),
-        BlockMrrWaterfall(h, { key: 'empty', ...waterfallOptions('sep', false) }),
+        blockMrrWaterfall(h, { key: 'empty', ...waterfallOptions('sep', false) }),
       ),
   };
 }

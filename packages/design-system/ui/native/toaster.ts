@@ -1,10 +1,14 @@
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { toast as toastStyles } from '@repo/design-system/ui/native/styles/toast';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Toast, ToastProvider, ToastViewport } from '@repo/design-system/ui/native/toast';
+import {
+  toast as uiToast,
+  toastProvider,
+  toastViewport,
+} from '@repo/design-system/ui/native/toast';
 import type {
   ToasterOptions,
   ToasterToast,
@@ -28,7 +32,7 @@ type Box = Native.ViewElement<typeof ToasterMessage.Type, never, Native.ViewEven
 type Text = Native.TextElement<typeof ToasterMessage.Type, never, Native.TextEvents, 'text'>;
 type Parts = ToastParts<Text, Box>;
 
-const provider = ToastProvider();
+const provider = toastProvider();
 
 const isContent = (fn: (h: never) => unknown): fn is (h: Host) => Content =>
   typeof fn === 'function';
@@ -89,8 +93,8 @@ function toastView(h: Host, toast: ToasterToast, t: Parts) {
             .style(styles.icon.view)
             .children(
               kind === 'loading'
-                ? Spinner(h, { size: 'sm' })
-                : Icon(h, { icon: toneIcons[kind], size: 16, color: styles[kind].text.color }),
+                ? spinner(h, { size: 'sm' })
+                : icon(h, { icon: toneIcons[kind], size: 16, color: styles[kind].text.color }),
             ),
           body,
         ),
@@ -119,9 +123,9 @@ const placements = {
 const Control = Native.component({ ...toasterSpec, reads: nativeThemeReads }).make({
   ...toasterState,
   view: (h, model) => {
-    const viewport = ToastViewport(h, {
+    const viewport = toastViewport(h, {
       children: shownToasts(model, h.props.visibleToasts).map((toast) =>
-        Toast(h, provider, {
+        uiToast(h, provider, {
           key: h.id('toast', toast.id),
           variant: toast.variant,
           className: toast.className,
@@ -140,7 +144,7 @@ const Control = Native.component({ ...toasterSpec, reads: nativeThemeReads }).ma
 });
 
 /** shadcn's `<Toaster />`: it draws the toasts of the store in a viewport, and drops a closed one once its exit ends. */
-export function Toaster<M>(h: ThemedH<M>, options: ToasterOptions = {}) {
+export function toaster<M>(h: ThemedH<M>, options: ToasterOptions = {}) {
   return Control(h, {
     key: options.key,
     props: {

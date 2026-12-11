@@ -9,8 +9,8 @@ import type { StudioPlanDonutOptions } from '@repo/design-system/ui/studio-chart
 import { DONUT_SIZE, donutScene, donutState } from '@repo/design-system/ui/studio-charts-scene';
 import type { DonutScene } from '@repo/design-system/ui/studio-charts-scene';
 import { studioKit } from '@repo/design-system/ui/styles/studio-kit';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { studioKitWeb } from '@repo/design-system/ui/web/internal/studio-kit.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -82,7 +82,7 @@ const Control = Html.component(donutSpec).make({
                 .class(stylex.props(studioKit.titleLeft).className)
                 .children(
                   h.span.class(stylex.props(studioKit.title).className).children(title),
-                  Icon(h, { icon: Users, size: 14, color: muted }),
+                  icon(h, { icon: Users, size: 14, color: muted }),
                 ),
               h.span.class(stylex.props(studioKit.caption).className).children(range.caption),
             ),
@@ -167,7 +167,7 @@ const Control = Html.component(donutSpec).make({
         .class(stylex.props(studioKit.rangeGroup).className)
         .children(
           ranges.map((item) =>
-            Button(h, {
+            button(h, {
               label: item.label,
               size: 'sm',
               variant: item.value === model.range ? 'secondary' : 'ghost',
@@ -190,7 +190,7 @@ const Control = Html.component(donutSpec).make({
  * StudioPlanDonut(h, { title: 'Members by plan', totalLabel: 'total members', ranges })
  * ```
  */
-export function StudioPlanDonut<M = never>(h: Html.H<M>, options: StudioPlanDonutOptions<M>) {
+export function studioPlanDonut<M = never>(h: Html.H<M>, options: StudioPlanDonutOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: donutProps(options),

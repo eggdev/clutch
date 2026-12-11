@@ -1,9 +1,9 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const advancedRadarChartMeta = {
-  component: 'AdvancedRadarChart',
+  component: 'advancedRadarChart',
   whenNotToUse: [],
   aliases: ['spider chart', 'radar chart'],
   example:
-    'AdvancedRadarChart(h, { data, size: 320, hoveredIndex: model.hovered, onHoverChange: hoverRadar })',
+    'advancedRadarChart(h, { data, size: 320, hoveredIndex: model.hovered, onHoverChange: hoverRadar })',
 } satisfies ComponentMeta;

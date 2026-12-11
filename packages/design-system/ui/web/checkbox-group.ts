@@ -5,7 +5,7 @@ import { groupCaption } from '@repo/design-system/ui/web/internal/group-caption'
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-export function CheckboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroupOptions<M, R>) {
+export function checkboxGroup<M, R = never>(h: Html.H<M>, options: CheckboxGroupOptions<M, R>) {
   const horizontal = options.orientation === 'horizontal';
   const caption = groupCaption(h, options.key, options, options.className);
   const group = h.div

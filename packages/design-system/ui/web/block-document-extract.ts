@@ -20,9 +20,9 @@ import {
 } from '@repo/design-system/ui/block-document-extract-state';
 import { formatBytes } from '@repo/design-system/ui/block-reply-data';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StopGlyph } from '@repo/design-system/ui/web/internal/agent-kit';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { stopGlyph } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   FocusField,
@@ -30,7 +30,7 @@ import {
   renderInvoicePage,
 } from '@repo/design-system/ui/web/internal/block-document-extract-parts';
 import { blockDocumentExtractWeb as web } from '@repo/design-system/ui/web/internal/block-document-extract.stylex';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, FileText, Minus, Plus, Sparkles } from 'lucide';
@@ -74,7 +74,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         })
         .class(css(web.confirmBtn, on && web.confirmBtnOn, !has(key) && web.confirmBtnHidden))
         .on('click', Message.Confirmed({ key }))
-        .children(Icon(h, { icon: Check, size: 14 }));
+        .children(icon(h, { icon: Check, size: 14 }));
     };
 
     const confidenceTag = (key: string) => {
@@ -181,10 +181,10 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         .attr('title', 'Choose a file')
         .class(css(web.fileLabel))
         .children(
-          Icon(h, { icon: FileText, size: 16 }),
+          icon(h, { icon: FileText, size: 16 }),
           h.span.class(css(web.fileName, blockChromeWeb.truncate)).children(model.file.name),
           h.span.class(css(web.fileSize)).children(formatBytes(model.file.size)),
-          Icon(h, { icon: ChevronDown, size: 14 }),
+          icon(h, { icon: ChevronDown, size: 14 }),
           h.input
             .attrs({
               type: 'file',
@@ -211,25 +211,25 @@ const Control = Html.component(blockDocumentExtractSpec).make({
       h.div.class(css(web.zoomGroup)).children(
         h.span.children('Page 1 of 1'),
         h.div.class(css(web.zoomButtons)).children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'icon-sm',
             disabled: model.zoom === 0,
             onPress: Message.Zoomed({ delta: -1 }),
           })
             .attrs({ type: 'button', 'aria-label': 'Zoom out' })
-            .children(Icon(h, { icon: Minus, size: 14 })),
+            .children(icon(h, { icon: Minus, size: 14 })),
           h.span.attr('aria-live', 'polite').class(css(web.zoomPct)).children(`${zoom}%`),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'icon-sm',
             disabled: model.zoom === EXTRACT_ZOOMS.length - 1,
             onPress: Message.Zoomed({ delta: 1 }),
           })
             .attrs({ type: 'button', 'aria-label': 'Zoom in' })
-            .children(Icon(h, { icon: Plus, size: 14 })),
+            .children(icon(h, { icon: Plus, size: 14 })),
         ),
-        Button(h, {
+        button(h, {
           variant: model.zoom === EXTRACT_FIT ? 'secondary' : 'ghost',
           size: 'sm',
           onPress: Message.Fitted(),
@@ -249,7 +249,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
     );
 
     const toolbar = h.div.class(css(web.toolbar)).children(
-      Tabs(h, {
+      tabs(h, {
         key: 'document-extract-tabs',
         variant: 'underline',
         value: tab,
@@ -268,7 +268,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
                 ),
             ),
       }),
-      Button(h, {
+      button(h, {
         variant: 'primary',
         size: 'sm',
         onPress: live ? Message.Stopped() : Message.Extract(),
@@ -280,13 +280,13 @@ const Control = Html.component(blockDocumentExtractSpec).make({
           title: live ? 'Stop (Escape)' : undefined,
         })
         .children(
-          live ? StopGlyph(h, 10) : Icon(h, { icon: Sparkles, size: 14 }),
+          live ? stopGlyph(h, 10) : icon(h, { icon: Sparkles, size: 14 }),
           extractButtonLabel(live, model.phase),
         ),
     );
 
     const footer = h.div.class(css(web.footer)).children(
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         size: 'sm',
         disabled: needReview === 0,
@@ -295,7 +295,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
         .key('document-extract-review')
         .attr('type', 'button')
         .children('Review'),
-      Button(h, {
+      button(h, {
         variant: 'primary',
         size: 'sm',
         disabled: !allRead || allConfirmed,
@@ -341,7 +341,7 @@ const Control = Html.component(blockDocumentExtractSpec).make({
   },
 });
 
-export function BlockDocumentExtract<M>(h: Html.H<M>, options: BlockDocumentExtractOptions = {}) {
+export function blockDocumentExtract<M>(h: Html.H<M>, options: BlockDocumentExtractOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

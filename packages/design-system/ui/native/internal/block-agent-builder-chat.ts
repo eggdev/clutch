@@ -3,9 +3,9 @@ import { SUGGESTIONS } from '@repo/design-system/ui/block-agent-builder-data';
 import type { Live, Msg } from '@repo/design-system/ui/block-agent-builder-data';
 import { BuilderMessage as Message } from '@repo/design-system/ui/block-agent-builder-state';
 import type { BuilderModel } from '@repo/design-system/ui/block-agent-builder-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton, StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAgentBuilder } from '@repo/design-system/ui/native/styles/block-agent-builder';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -30,7 +30,7 @@ const spark = (h: H) => {
   const s = blockAgentBuilder(h.reads.theme);
   return h.view
     .style(s.replySpark.view)
-    .children(Icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }));
+    .children(icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }));
 };
 
 const toolChip = (h: H, tool: string, done: boolean) => {
@@ -40,8 +40,8 @@ const toolChip = (h: H, tool: string, done: boolean) => {
     .style(s.toolChip.view)
     .children(
       done
-        ? Icon(h, { icon: Check, size: 12, color: toneColors.green.solid })
-        : Icon(h, { icon: LoaderCircle, size: 12, color: theme.fgMuted }),
+        ? icon(h, { icon: Check, size: 12, color: toneColors.green.solid })
+        : icon(h, { icon: LoaderCircle, size: 12, color: theme.fgMuted }),
       h.text.style(s.toolChip.text).children(done ? `Used ${tool}` : `Using ${tool}`),
     );
 };
@@ -107,7 +107,7 @@ const empty = (h: H, name: string) => {
     .key('empty')
     .style(s.empty.view)
     .children(
-      Icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
+      icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
       h.text
         .style(s.emptyText.text)
         .children(`Ask ${name} what a patient would ask. It answers with the tools that are on.`),
@@ -115,7 +115,7 @@ const empty = (h: H, name: string) => {
         .style(s.suggestions.view)
         .children(
           SUGGESTIONS.map((q) =>
-            Button(h, { variant: 'outline', onPress: Message.Ask({ value: q }), label: q }).key(
+            button(h, { variant: 'outline', onPress: Message.Ask({ value: q }), label: q }).key(
               `suggest-${q}`,
             ),
           ),
@@ -153,7 +153,7 @@ export const chat = (h: H, model: BuilderModel) => {
           .on('input', ({ value }: { readonly value: string }) => Message.Draft({ value }))
           .on('submit', () => Message.Ask({ value: model.draft })),
         live === null
-          ? IconButton(h, {
+          ? iconButton(h, {
               variant: 'primary',
               px: 10,
               label: 'Send',
@@ -161,15 +161,15 @@ export const chat = (h: H, model: BuilderModel) => {
               onPress: Message.Ask({ value: model.draft }),
             })
               .key('send')
-              .children(Icon(h, { icon: ArrowUp, size: 16, color: theme.onAccent }))
-          : IconButton(h, {
+              .children(icon(h, { icon: ArrowUp, size: 16, color: theme.onAccent }))
+          : iconButton(h, {
               variant: 'outline',
               px: 10,
               label: 'Stop the answer',
               onPress: Message.Stop(),
             })
               .key('send')
-              .children(StopGlyph(h, theme.fg, 12)),
+              .children(stopGlyph(h, theme.fg, 12)),
       ),
     );
 };

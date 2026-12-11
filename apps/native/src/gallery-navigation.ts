@@ -14,9 +14,9 @@ import {
   navigationVariantsState,
 } from '@repo/application/ui/gallery-navigation';
 import type { NavigationEntry } from '@repo/application/ui/gallery-navigation';
-import { Button } from '@repo/design-system/ui/native/button';
-import { MegaMenu } from '@repo/design-system/ui/native/mega-menu';
-import { NavigationMenu } from '@repo/design-system/ui/native/navigation-menu';
+import { button } from '@repo/design-system/ui/native/button';
+import { megaMenu } from '@repo/design-system/ui/native/mega-menu';
+import { navigationMenu } from '@repo/design-system/ui/native/navigation-menu';
 import { navigationMenuSheet } from '@repo/design-system/ui/native/styles/navigation-menu-sheet';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -80,7 +80,7 @@ function navigationDemo<M>(h: ThemedH<M>) {
         h.text.style(sheet.featuredTitle.text).children(navigationFeatured.title),
         h.text.style(sheet.featuredText.text).children(navigationFeatured.description),
       );
-  return NavigationMenu(h, {
+  return navigationMenu(h, {
     key: 'main',
     indicator: true,
     items: [
@@ -102,7 +102,7 @@ const VariantsDemo = Native.component({ ...navigationVariantsSpec, reads: native
     const { list, barLink, triple } = demoParts(h);
     const muted = { color: h.reads.theme.fgMuted, fontSize: 14, lineHeight: 20 } as const;
     const outline = (label: string, value: string) =>
-      Button(h, { variant: 'outline', size: 'sm', label, onPress: setNavigationValue(value) });
+      button(h, { variant: 'outline', size: 'sm', label, onPress: setNavigationValue(value) });
     return h.view.style({ gap: 32 }).children(
       h.view
         .key('controlled')
@@ -116,7 +116,7 @@ const VariantsDemo = Native.component({ ...navigationVariantsSpec, reads: native
               outline('Close', ''),
             ),
           h.text.style(muted).children(controlledLabel(model.value)),
-          NavigationMenu(h, {
+          navigationMenu(h, {
             key: 'ctl',
             value: model.value,
             onValueChange: setNavigationValue,
@@ -128,7 +128,7 @@ const VariantsDemo = Native.component({ ...navigationVariantsSpec, reads: native
           }),
         ),
       h.view.key('sub').children(
-        NavigationMenu(h, {
+        navigationMenu(h, {
           key: 'sub-root',
           items: [
             navigationPanel(
@@ -153,9 +153,9 @@ const VariantsDemo = Native.component({ ...navigationVariantsSpec, reads: native
       ),
       h.view
         .key('rtl')
-        .children(NavigationMenu(h, { key: 'rtl-root', dir: 'rtl', items: triple() })),
+        .children(navigationMenu(h, { key: 'rtl-root', dir: 'rtl', items: triple() })),
       h.view.key('vertical').children(
-        NavigationMenu(h, {
+        navigationMenu(h, {
           key: 'vertical-root',
           orientation: 'vertical',
           indicator: true,
@@ -170,6 +170,6 @@ export function galleryNavigation<M>(h: ThemedH<M>) {
   return {
     'navigation-menu': () => navigationDemo(h),
     'navigation-menu-variants': () => VariantsDemo(h, { key: 'gallery-navigation-variants' }),
-    'mega-menu': () => MegaMenu(h, { key: 'gallery-mega-menu', items: megaMenuItems }),
+    'mega-menu': () => megaMenu(h, { key: 'gallery-mega-menu', items: megaMenuItems }),
   };
 }

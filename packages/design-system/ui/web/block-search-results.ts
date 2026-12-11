@@ -19,10 +19,10 @@ import type {
   SearchTeam,
 } from '@repo/design-system/ui/block-search-results-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   SlashFocus,
@@ -32,8 +32,8 @@ import {
   searchKindIcon,
 } from '@repo/design-system/ui/web/internal/block-search-results-parts';
 import { blockSearchResultsWeb as web } from '@repo/design-system/ui/web/internal/block-search-results.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Search, X } from 'lucide';
@@ -95,12 +95,12 @@ const Control = Html.component(blockSearchResultsSpec).make({
           .attr('for', id)
           .class(css(web.facetLabel, count === 0 && !checked && web.facetMuted))
           .children(
-            Checkbox(h, { key: id, id, checked, onCheckedChange: onChange }),
+            checkbox(h, { key: id, id, checked, onCheckedChange: onChange }),
             h.span.class(css(web.facetName, blockChromeWeb.truncate)).children(label),
             h.span
               .class(css(web.mutedXs, blockChromeWeb.tabular))
               .children(
-                RollingNumber(h, { key: `facet-${id}-${label}`, text: String(count) }),
+                rollingNumber(h, { key: `facet-${id}-${label}`, text: String(count) }),
                 h.span
                   .class(css(blockChromeWeb.srOnly))
                   .children(count === 1 ? ' result' : ' results'),
@@ -173,10 +173,10 @@ const Control = Html.component(blockSearchResultsSpec).make({
           .children(
             h.span
               .class(css(web.countStrong))
-              .children(RollingNumber(h, { key: 'result-count', text: String(results.length) })),
+              .children(rollingNumber(h, { key: 'result-count', text: String(results.length) })),
             ` ${results.length === 1 ? 'result' : 'results'}`,
           ),
-        ToggleGroup(h, {
+        toggleGroup(h, {
           key: 'search-sort',
           type: 'single',
           value: model.sort,
@@ -232,9 +232,9 @@ const Control = Html.component(blockSearchResultsSpec).make({
         h.div.class(css(web.topBar)).children(
           h.h2.class(css(blockChrome.title)).children('Search Fernhill'),
           h.div.class(css(web.searchWrap)).children(
-            Icon(h, { icon: Search, size: 16, className: css(web.mutedIcon) }),
+            icon(h, { icon: Search, size: 16, className: css(web.mutedIcon) }),
             h.div.class(css(web.searchInputBox)).children(
-              Input(h, { className: css(web.searchInput) })
+              input(h, { className: css(web.searchInput) })
                 .attr('type', 'search')
                 .attr('role', 'combobox')
                 .attr('aria-label', 'Search documents, people and files')
@@ -280,10 +280,10 @@ const Control = Html.component(blockSearchResultsSpec).make({
                     .attr('aria-hidden', 'true')
                     .class(css(web.slashKbd))
                     .children('/')
-                : Button(h, { variant: 'ghost', size: 'icon-sm', onPress: Message.Cleared() })
+                : button(h, { variant: 'ghost', size: 'icon-sm', onPress: Message.Cleared() })
                     .key('clear')
                     .attr('aria-label', 'Clear search')
-                    .children(Icon(h, { icon: X, size: 16 })),
+                    .children(icon(h, { icon: X, size: 16 })),
             ),
           ),
         ),
@@ -294,7 +294,7 @@ const Control = Html.component(blockSearchResultsSpec).make({
   },
 });
 
-export function BlockSearchResults<M>(h: Html.H<M>, options: BlockSearchResultsOptions = {}) {
+export function blockSearchResults<M>(h: Html.H<M>, options: BlockSearchResultsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

@@ -10,7 +10,7 @@ import {
 } from '@repo/design-system/ui/command-state';
 import type { Tree } from '@repo/design-system/ui/command-tree';
 import { isCommandNode } from '@repo/design-system/ui/command-tree';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { command } from '@repo/design-system/ui/native/styles/command';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -169,7 +169,7 @@ export function commandPart<M>(
           h.view
             .prop('accessibilityElementsHidden', true)
             .style(s.glyph.view)
-            .children(Icon(h, { icon: Search, size: iconSize })),
+            .children(icon(h, { icon: Search, size: iconSize })),
           parts.input(
             h.input
               .prop('placeholder', options.placeholder)

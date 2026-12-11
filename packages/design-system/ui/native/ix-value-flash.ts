@@ -10,18 +10,18 @@ import {
   ixValueFlashSpec,
   ixValueFlashSubscriptions,
 } from '@repo/design-system/ui/ix-value-flash-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixValueFlash } from '@repo/design-system/ui/native/styles/ix-value-flash';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixValueFlash as ixValueFlashStyles } from '@repo/design-system/ui/native/styles/ix-value-flash';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronUp } from 'lucide';
 
 function flashGlyph<M>(h: ThemedH<M>, direction: IxFlashDirection | null, color: string) {
   if (direction === 'up') {
-    return Icon(h, { icon: ChevronUp, size: 12, strokeWidth: 2.5, color });
+    return icon(h, { icon: ChevronUp, size: 12, strokeWidth: 2.5, color });
   }
   if (direction === 'down') {
-    return Icon(h, { icon: ChevronDown, size: 12, strokeWidth: 2.5, color });
+    return icon(h, { icon: ChevronDown, size: 12, strokeWidth: 2.5, color });
   }
   return null;
 }
@@ -50,7 +50,7 @@ const IxValueFlashControl = Native.component({
   view: (h, model) => {
     const { text, label, className } = h.props;
     const { direction, flashing } = model;
-    const styles = ixValueFlash(h.reads.theme);
+    const styles = ixValueFlashStyles(h.reads.theme);
     const { theme } = h.reads;
     const state = flashStateLabel(flashing, direction);
     const activeUp = state === 'up';
@@ -92,7 +92,7 @@ const IxValueFlashControl = Native.component({
   },
 });
 
-export function IxValueFlash<M>(h: ThemedH<M>, options: IxValueFlashOptions) {
+export function ixValueFlash<M>(h: ThemedH<M>, options: IxValueFlashOptions) {
   const uid = h.id('ix-value-flash', options.key);
   return IxValueFlashControl(h, {
     key: options.key,

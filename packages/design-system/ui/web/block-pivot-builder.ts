@@ -12,10 +12,10 @@ import {
 } from '@repo/design-system/ui/block-pivot-builder-state';
 import { blockPivotBuilderState } from '@repo/design-system/ui/block-pivot-builder-update';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   pivotDownloadMount,
@@ -24,7 +24,7 @@ import {
 } from '@repo/design-system/ui/web/internal/block-pivot-builder-mount';
 import { renderPivotTableWeb } from '@repo/design-system/ui/web/internal/block-pivot-builder-table';
 import { blockPivotBuilderWeb as web } from '@repo/design-system/ui/web/internal/block-pivot-builder.stylex';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import type { IconNode } from 'lucide';
@@ -72,16 +72,16 @@ const Control = Html.component(blockPivotBuilderSpec).make({
           pivotFocusChildMount({ seq: primary && model.focusField === field ? model.focusSeq : 0 }),
         )
         .children(
-          Icon(h, { icon: GripVertical, size: 14, className: css(web.chipGrip) }),
+          uiIcon(h, { icon: GripVertical, size: 14, className: css(web.chipGrip) }),
           h.span.key('name').class(css(web.chipName)).children(info.label),
           suffix !== '' && h.span.key('suffix').class(css(web.chipSuffix)).children(suffix),
-          DropdownMenu(h, {
+          dropdownMenu(h, {
             key: `pivot-menu-${where}-${field}`,
             trigger: h.button
               .attr('type', 'button')
               .attr('aria-label', menuLabel)
               .class(css(web.chipMenuBtn, blockChromeWeb.interactive, blockChromeWeb.buttonReset))
-              .children(Icon(h, { icon: ChevronDown, size: 16 })),
+              .children(uiIcon(h, { icon: ChevronDown, size: 16 })),
             align: 'start',
             nodes: pivotMenuNodes(p, zones, hidden, field),
           }),
@@ -135,12 +135,12 @@ const Control = Html.component(blockPivotBuilderSpec).make({
       message: typeof Message.Type,
       isDownload = false,
     ) => {
-      const btn = Button(h, {
+      const btn = button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: message,
       }).children(
-        Icon(h, { icon, size: 14 }),
+        uiIcon(h, { icon, size: 14 }),
         label,
         h.span.class(css(blockChromeWeb.srOnly)).children(` ${note}`),
       );
@@ -169,7 +169,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           h.header.class(css(blockChrome.header)).children(lead),
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -242,7 +242,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
               .class(css(web.shadeLabel))
               .children(
                 words.shade,
-                Switch(h, {
+                switchControl(h, {
                   key: 'pivot-shade',
                   checked: model.shade,
                   onCheckedChange: (on) => Message.Shaded({ on }),
@@ -290,7 +290,7 @@ const Control = Html.component(blockPivotBuilderSpec).make({
  * Interactive pivot table builder: drag or pick fields into Filters, Columns,
  * Rows, and Values, fold subtotals, toggle cell shading, and export CSV.
  */
-export function BlockPivotBuilder<M>(h: Html.H<M>, options: BlockPivotBuilderOptions<M>) {
+export function blockPivotBuilder<M>(h: Html.H<M>, options: BlockPivotBuilderOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockPivotBuilderProps(options),

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { PERIODS, teamsFor } from '@repo/design-system/fixtures/budget-variance';
-import { BlockBudgetVariance } from '@repo/design-system/ui/web/block-budget-variance';
+import { blockBudgetVariance } from '@repo/design-system/ui/web/block-budget-variance';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -106,7 +106,7 @@ const Localized = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockBudgetVariance(h, {
+    blockBudgetVariance(h, {
       title: 'Budget gegen Ist',
       totalLabel: 'Gesamt',
       currency: 'EUR',
@@ -143,7 +143,7 @@ const Edges = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockBudgetVariance(h, {
+    blockBudgetVariance(h, {
       title: 'Budget against actual',
       totalLabel: 'Total',
       currency: 'USD',

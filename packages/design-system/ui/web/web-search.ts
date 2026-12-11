@@ -1,4 +1,4 @@
-import { webSearch } from '@repo/design-system/ui/styles/web-search';
+import { webSearch as webSearchStyles } from '@repo/design-system/ui/styles/web-search';
 import type { WebSearchOptions, WebSearchStatus } from '@repo/design-system/ui/web-search-options';
 import {
   statusLabel,
@@ -8,7 +8,7 @@ import {
   webSearchState,
   webSearchView,
 } from '@repo/design-system/ui/web-search-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { webSearchWeb } from '@repo/design-system/ui/web/internal/web-search.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -18,9 +18,9 @@ const classes = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | u
   stylex.props(...styles).className ?? '';
 
 const BULLETS = {
-  pending: { icon: CircleDashed, style: webSearch.statusPending },
-  loading: { icon: Globe, style: webSearch.statusLoading },
-  done: { icon: CircleCheck, style: webSearch.statusDone },
+  pending: { icon: CircleDashed, style: webSearchStyles.statusPending },
+  loading: { icon: Globe, style: webSearchStyles.statusLoading },
+  done: { icon: CircleCheck, style: webSearchStyles.statusDone },
 } as const;
 
 const Control = Html.component(webSearchSpec).make({
@@ -28,26 +28,26 @@ const Control = Html.component(webSearchSpec).make({
   view: (h, model) => {
     const view = webSearchView(model, h.props);
     const bullet = (status: WebSearchStatus) =>
-      Icon(h, {
+      icon(h, {
         icon: BULLETS[status].icon,
         size: 14,
         className: classes(BULLETS[status].style, status === 'loading' && webSearchWeb.spinning),
       });
     return h.div
-      .class(classes(webSearch.root, webSearchWeb.root), h.props.className)
+      .class(classes(webSearchStyles.root, webSearchWeb.root), h.props.className)
       .attr('data-state', view.done ? 'done' : 'loading')
       .children(
-        h.div.class(classes(webSearch.header)).children(
-          Icon(h, { icon: Search, size: 14, className: classes(webSearch.headerIcon) }),
+        h.div.class(classes(webSearchStyles.header)).children(
+          icon(h, { icon: Search, size: 14, className: classes(webSearchStyles.headerIcon) }),
           h.span
             .attrs({ role: 'status' })
-            .class(classes(webSearch.label, webSearchWeb.ellipsis))
+            .class(classes(webSearchStyles.label, webSearchWeb.ellipsis))
             .children(
               h.span
                 .key(view.done ? 'done' : 'working')
                 .class(classes(!view.done && webSearchWeb.shimmer))
                 .children(`${view.label} `),
-              h.span.class(classes(webSearch.quote)).children(`“${h.props.query}”`),
+              h.span.class(classes(webSearchStyles.quote)).children(`“${h.props.query}”`),
             ),
           h.button
             .attrs({
@@ -56,9 +56,9 @@ const Control = Html.component(webSearchSpec).make({
               'aria-expanded': view.open ? 'true' : 'false',
             })
             .on('click', WebSearchMessage.Toggled())
-            .class(classes(webSearch.toggle, webSearchWeb.toggle))
+            .class(classes(webSearchStyles.toggle, webSearchWeb.toggle))
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: ChevronUp,
                 size: 12,
                 className: classes(webSearchWeb.chevron, !view.open && webSearchWeb.chevronClosed),
@@ -68,10 +68,10 @@ const Control = Html.component(webSearchSpec).make({
         view.open &&
           h.div
             .key('results')
-            .class(classes(webSearch.results))
+            .class(classes(webSearchStyles.results))
             .children(
-              h.span.class(classes(webSearch.rail, webSearchWeb.rail)),
-              h.ul.class(classes(webSearch.list)).children(
+              h.span.class(classes(webSearchStyles.rail, webSearchWeb.rail)),
+              h.ul.class(classes(webSearchStyles.list)).children(
                 view.sites.map(({ site, status }) =>
                   h.li.key(site.url).children(
                     h.a
@@ -82,27 +82,27 @@ const Control = Html.component(webSearchSpec).make({
                         'aria-label': `${site.title}, ${site.url}, ${statusLabel(status)}`,
                       })
                       .attr('data-state', status)
-                      .class(classes(webSearch.site, webSearchWeb.site))
+                      .class(classes(webSearchStyles.site, webSearchWeb.site))
                       .children(
-                        h.span.class(classes(webSearch.bullet)).children(bullet(status)),
+                        h.span.class(classes(webSearchStyles.bullet)).children(bullet(status)),
                         h.span
                           .class(
                             classes(
-                              webSearch.title,
-                              status === 'pending' && webSearch.titlePending,
+                              webSearchStyles.title,
+                              status === 'pending' && webSearchStyles.titlePending,
                               status === 'loading' && webSearchWeb.shimmer,
                             ),
                           )
                           .children(site.title),
-                        h.span.class(classes(webSearch.sep)).children('·'),
+                        h.span.class(classes(webSearchStyles.sep)).children('·'),
                         h.span
-                          .class(classes(webSearch.url, webSearchWeb.ellipsis))
+                          .class(classes(webSearchStyles.url, webSearchWeb.ellipsis))
                           .children(site.url),
                         status === 'done' &&
-                          Icon(h, {
+                          icon(h, {
                             icon: ArrowUpRight,
                             size: 12,
-                            className: classes(webSearch.headerIcon),
+                            className: classes(webSearchStyles.headerIcon),
                           }),
                       ),
                   ),
@@ -117,7 +117,7 @@ const Control = Html.component(webSearchSpec).make({
  * A search that reports the pages it reads: each result goes from a dotted ring to a
  * spinning globe to a check. Toggle the chevron to fold the list of sources.
  */
-export function WebSearch<M>(h: Html.H<M>, options: WebSearchOptions = {}) {
+export function webSearch<M>(h: Html.H<M>, options: WebSearchOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: webSearchProps(options),

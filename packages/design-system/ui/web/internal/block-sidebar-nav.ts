@@ -5,10 +5,10 @@ import type {
 } from '@repo/design-system/ui/block-sidebar-data';
 import { BlockSidebarMessage as Message } from '@repo/design-system/ui/block-sidebar-state';
 import type { BlockSidebarModel } from '@repo/design-system/ui/block-sidebar-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSidebarWeb as web } from '@repo/design-system/ui/web/internal/block-sidebar.stylex';
-import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
+import { sidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -95,7 +95,7 @@ export function renderSidebarNav(
         )
         .on('click', Message.Picked({ id: item.id }))
         .children(
-          item.icon ? Icon(h, { icon: item.icon, size: 16 }) : '',
+          item.icon ? icon(h, { icon: item.icon, size: 16 }) : '',
           isFolded
             ? ''
             : h.span
@@ -137,7 +137,7 @@ export function renderSidebarNav(
         )
         .on('click', Message.ToggledGroup({ id: item.id }))
         .children(
-          Icon(h, { icon: item.icon, size: 16 }),
+          icon(h, { icon: item.icon, size: 16 }),
           isFolded
             ? ''
             : h.span
@@ -145,7 +145,7 @@ export function renderSidebarNav(
                 .class(css(web.navLabelText, web.brandRow))
                 .children(
                   h.span.class(css(web.navLabelText, blockChromeWeb.truncate)).children(item.label),
-                  Icon(h, {
+                  icon(h, {
                     icon: ChevronDown,
                     size: 16,
                     className: css(!open && web.chevronRotated),
@@ -171,7 +171,7 @@ export function renderSidebarNav(
             .key(`section-${si}`)
             .class(css(web.navSection))
             .children(
-              s.label && !folded ? SidebarGroupLabel(h).children(s.label) : '',
+              s.label && !folded ? sidebarGroupLabel(h).children(s.label) : '',
               h.ul
                 .class(css(web.navList))
                 .children(

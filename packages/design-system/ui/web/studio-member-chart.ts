@@ -9,8 +9,8 @@ import type { StudioMemberChartOptions } from '@repo/design-system/ui/studio-cha
 import { memberScene, memberState } from '@repo/design-system/ui/studio-charts-scene';
 import type { MemberScene } from '@repo/design-system/ui/studio-charts-scene';
 import { studioKit } from '@repo/design-system/ui/styles/studio-kit';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { studioKitWeb } from '@repo/design-system/ui/web/internal/studio-kit.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -133,7 +133,7 @@ const Control = Html.component(memberSpec).make({
               h.div
                 .class(stylex.props(studioKit.titleLeft).className)
                 .children(
-                  Icon(h, { icon: Users, size: 14, color: muted }),
+                  icon(h, { icon: Users, size: 14, color: muted }),
                   h.span.class(stylex.props(studioKit.title).className).children(title),
                 ),
               h.span.class(stylex.props(studioKit.caption).className).children(scene.range),
@@ -227,7 +227,7 @@ const Control = Html.component(memberSpec).make({
         .class(stylex.props(studioKit.rangeGroup).className)
         .children(
           ranges.map((days) =>
-            Button(h, {
+            button(h, {
               label: `${days}D`,
               size: 'sm',
               variant: days === model.days ? 'secondary' : 'ghost',
@@ -250,7 +250,7 @@ const Control = Html.component(memberSpec).make({
  * StudioMemberChart(h, { daily: counts, endDate: '2025-07-14' })
  * ```
  */
-export function StudioMemberChart<M = never>(h: Html.H<M>, options: StudioMemberChartOptions<M>) {
+export function studioMemberChart<M = never>(h: Html.H<M>, options: StudioMemberChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: memberProps(options),

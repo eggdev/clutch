@@ -2,14 +2,14 @@ import * as Native from '@effect/ui-native/Native';
 import type { RadialChartOptions } from '@repo/design-system/ui/chart-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  card,
+  cardContent,
+  cardDescription,
+  cardFooter,
+  cardHeader,
+  cardTitle,
 } from '@repo/design-system/ui/native/card';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { chartSurface as surface } from '@repo/design-system/ui/native/internal/chart-svg';
 import {
   chartTouchSurface,
@@ -111,17 +111,17 @@ const Chart = Native.component({ ...radialSpec, message: Message, reads: nativeT
   view: (h, model) => {
     const scene = radialChartGeometry(h.props.name, h.props);
     const t = h.reads.theme;
-    return Card(h).children(
-      CardHeader(h)
+    return card(h).children(
+      cardHeader(h)
         .style({ alignItems: 'center', paddingBottom: 0 })
         .children(
-          CardTitle(h).children(scene.title),
-          CardDescription(h).children('January - June 2024'),
+          cardTitle(h).children(scene.title),
+          cardDescription(h).children('January - June 2024'),
         ),
-      CardContent(h)
+      cardContent(h)
         .style({ paddingBottom: 0, ...(scene.variant.centered && { justifyContent: 'center' }) })
         .children(plot(h, scene, model)),
-      CardFooter(h)
+      cardFooter(h)
         .style({ flexDirection: 'column', alignItems: 'center', gap: 8 })
         .children(
           h.view
@@ -130,7 +130,7 @@ const Chart = Native.component({ ...radialSpec, message: Message, reads: nativeT
               h.text
                 .style({ ...text, lineHeight: 14, fontWeight: '500', color: t.fg })
                 .children('Trending up by 5.2% this month'),
-              scene.variant.trendIcon && Icon(h, { icon: TrendingUp, size: 16 }),
+              scene.variant.trendIcon && icon(h, { icon: TrendingUp, size: 16 }),
             ),
           h.text
             .style({ ...text, lineHeight: 14, color: t.fgMuted })
@@ -139,6 +139,6 @@ const Chart = Native.component({ ...radialSpec, message: Message, reads: nativeT
     );
   },
 });
-export function RadialChart<M>(h: ThemedH<M>, options: RadialChartOptions) {
+export function radialChart<M>(h: ThemedH<M>, options: RadialChartOptions) {
   return Chart(h, { key: options.name, props: options });
 }

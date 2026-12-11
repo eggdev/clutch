@@ -3,10 +3,10 @@ import {
   sampleInputSpec,
   sampleInputState,
 } from '@repo/application/ui/gallery-specialty-inputs';
-import { NumberInput } from '@repo/design-system/ui/web/number-input';
-import { PasswordInput } from '@repo/design-system/ui/web/password-input';
-import { SearchInput } from '@repo/design-system/ui/web/search-input';
-import { TagInput } from '@repo/design-system/ui/web/tag-input';
+import { numberInput } from '@repo/design-system/ui/web/number-input';
+import { passwordInput } from '@repo/design-system/ui/web/password-input';
+import { searchInput } from '@repo/design-system/ui/web/search-input';
+import { tagInput } from '@repo/design-system/ui/web/tag-input';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -30,14 +30,14 @@ const Sample = Html.component({
     const views = {
       'number-input': () =>
         stack('number').children(
-          NumberInput(h, {
+          numberInput(h, {
             value: model.quantity,
             min: 0,
             max: 10,
             onChange: (value) => sampleInputMessage.NumberChanged({ value }),
             attrs: { 'aria-label': 'Quantity' },
           }),
-          NumberInput(h, {
+          numberInput(h, {
             value: 5,
             disabled: true,
             attrs: { 'aria-label': 'Disabled quantity' },
@@ -45,24 +45,24 @@ const Sample = Html.component({
         ),
       'password-input': () =>
         stack('normal').children(
-          PasswordInput(h, {
+          passwordInput(h, {
             key: 'password',
             attrs: { placeholder: 'Password', 'aria-label': 'Password' },
           }),
-          PasswordInput(h, {
+          passwordInput(h, {
             key: 'disabled',
             attrs: { placeholder: 'Disabled', disabled: '', 'aria-label': 'Disabled password' },
           }),
         ),
       'search-input': () =>
         stack('normal').children(
-          SearchInput(h, {
+          searchInput(h, {
             value: model.query,
             attrs: { placeholder: 'Search residents', 'aria-label': 'Search residents' },
             onInput: (value) => sampleInputMessage.Typed({ value }),
             onClear: () => sampleInputMessage.Typed({ value: '' }),
           }),
-          SearchInput(h, {
+          searchInput(h, {
             attrs: {
               placeholder: 'Disabled search',
               disabled: '',
@@ -72,14 +72,14 @@ const Sample = Html.component({
         ),
       'tag-input': () =>
         stack('tags').children(
-          TagInput(h, {
+          tagInput(h, {
             key: 'tags',
             value: model.tags,
             onChange: (tags) => sampleInputMessage.TagsChanged({ tags }),
             attrs: { 'aria-label': 'Tags' },
           }),
           summary.children(`Tags: ${model.tags.join(', ') || 'none'}`),
-          TagInput(h, {
+          tagInput(h, {
             key: 'limited',
             value: model.limited,
             maxTags: 3,
@@ -87,7 +87,7 @@ const Sample = Html.component({
             placeholder: 'Up to three',
             attrs: { 'aria-label': 'Limited' },
           }),
-          TagInput(h, {
+          tagInput(h, {
             key: 'locked',
             disabled: true,
             value: ['locked'],

@@ -16,13 +16,13 @@ import {
   blockCartDrawerView,
 } from '@repo/design-system/ui/block-cart-drawer-state';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { IconButton, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { iconButton, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
   blockCartDrawer,
   blockCartDrawerNative,
@@ -95,12 +95,12 @@ const receipt = (h: H) => {
     .prop('role', 'status')
     .style(st.receipt.view)
     .children(
-      Icon(h, { icon: CircleCheck, size: 40, color: nativeColor(GREEN_COLOR) }),
+      icon(h, { icon: CircleCheck, size: 40, color: nativeColor(GREEN_COLOR) }),
       h.text.style(st.receiptTitle.text).children(`Order ${ORDER_ID} placed`),
       h.text
         .style(st.receiptSub.text)
         .children('It ships tomorrow to Harbour Street Clinic. A receipt is on its way.'),
-      Button(h, { variant: 'outline', label: 'Keep shopping', onPress: Message.KeptShopping() }),
+      button(h, { variant: 'outline', label: 'Keep shopping', onPress: Message.KeptShopping() }),
     );
 };
 
@@ -128,12 +128,12 @@ const lineItem = (h: H, line: CartLine, index: number) => {
             h.text
               .style({ ...st.linePrice.text, ...tabular })
               .children(
-                RollingNumber(h, { key: `line-${s.id}-price`, text: usd(s.price * line.qty) }),
+                rollingNumber(h, { key: `line-${s.id}-price`, text: usd(s.price * line.qty) }),
               ),
           ),
         h.view.style({ ...st.lineControls.view, flexWrap: 'wrap' }).children(
           h.view.style(st.qtyGroup.view).children(
-            IconButton(h, {
+            iconButton(h, {
               label: `Remove one from quantity of ${less}`,
               variant: 'ghost',
               px: 8,
@@ -141,12 +141,12 @@ const lineItem = (h: H, line: CartLine, index: number) => {
               onPress: Message.ChangedQuantity({ id: s.id, qty: line.qty - 1 }),
             })
               .key('less')
-              .children(Icon(h, { icon: Minus, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: Minus, size: 16, color: theme.fg })),
             h.text
               .prop('accessibilityLabel', `Quantity of ${s.name}, ${line.qty}`)
               .style({ ...st.qtyVal.text, ...st.qtyVal.view, ...tabular })
-              .children(RollingNumber(h, { key: `line-${s.id}-qty`, text: String(line.qty) })),
-            IconButton(h, {
+              .children(rollingNumber(h, { key: `line-${s.id}-qty`, text: String(line.qty) })),
+            iconButton(h, {
               label: `Add one to quantity of ${less}`,
               variant: 'ghost',
               px: 8,
@@ -154,9 +154,9 @@ const lineItem = (h: H, line: CartLine, index: number) => {
               onPress: Message.ChangedQuantity({ id: s.id, qty: line.qty + 1 }),
             })
               .key('more')
-              .children(Icon(h, { icon: Plus, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: Plus, size: 16, color: theme.fg })),
           ),
-          TextButton(h, {
+          textButton(h, {
             label: `Remove ${s.name}`,
             text: 'Remove',
             variant: 'ghost',
@@ -175,27 +175,27 @@ const promo = (h: H, model: BlockCartDrawerModel) => {
   if (model.code !== '') {
     return h.view.style(st.promoChipWrap.view).children(
       h.view.style({ ...st.promoChip.view, backgroundColor: nativeColor(GREEN_SOFT) }).children(
-        Icon(h, { icon: Tag, size: 14, color: green }),
+        icon(h, { icon: Tag, size: 14, color: green }),
         h.text.style({ ...st.promoChip.text, color: green }).children(model.code),
-        IconButton(h, {
+        iconButton(h, {
           label: `Remove code ${model.code}`,
           variant: 'ghost',
           px: 6,
           onPress: Message.RemovedCode(),
-        }).children(Icon(h, { icon: X, size: 12, color: green })),
+        }).children(icon(h, { icon: X, size: 12, color: green })),
       ),
     );
   }
   return h.view.style(st.promoForm.view).children(
     h.view.style(st.promoRow.view).children(
       h.view.style({ flexGrow: 1, flexShrink: 1, minWidth: 0 }).children(
-        Input(h, {})
+        input(h, {})
           .prop('value', model.draft)
           .prop('placeholder', 'Promo code')
           .prop('accessibilityLabel', 'Promo code')
           .on('input', ({ value }) => Message.EditedCode({ value })),
       ),
-      Button(h, { variant: 'outline', label: 'Apply', onPress: Message.AppliedCode() }),
+      button(h, { variant: 'outline', label: 'Apply', onPress: Message.AppliedCode() }),
     ),
     h.text
       .prop('accessibilityLiveRegion', 'polite')
@@ -220,7 +220,7 @@ const totals = (h: H, model: BlockCartDrawerModel) => {
             ...tabular,
             ...(tint === undefined ? {} : { color: tint }),
           })
-          .children(RollingNumber(h, { key: `row-${key}`, text: value })),
+          .children(rollingNumber(h, { key: `row-${key}`, text: value })),
       );
   return h.view.style(st.totalsList.view).children(
     row('Subtotal', usd(view.totals.subtotal), 'subtotal'),
@@ -239,7 +239,7 @@ const totals = (h: H, model: BlockCartDrawerModel) => {
         h.text.style(st.totalTermBold.text).children('Total'),
         h.text
           .style({ ...st.totalAmount.text, ...tabular })
-          .children(RollingNumber(h, { key: 'row-total', text: usd(view.totals.total) })),
+          .children(rollingNumber(h, { key: 'row-total', text: usd(view.totals.total) })),
       ),
   );
 };
@@ -251,7 +251,7 @@ const delivery = (h: H, model: BlockCartDrawerModel) => {
   const progress = Math.min(1, sums.subtotal / FREE_DELIVERY_FROM);
   return h.view.style(st.deliveryBox.view).children(
     h.view.style(st.deliveryText.view).children(
-      Icon(h, { icon: Truck, size: 16, color: green }),
+      icon(h, { icon: Truck, size: 16, color: green }),
       h.text
         .prop('accessibilityLiveRegion', 'polite')
         .style(st.deliveryText.text)
@@ -296,7 +296,7 @@ export function cartDrawerBody(h: H, model: BlockCartDrawerModel) {
     h.view.style(st.cartFoot.view).children(
       promo(h, model),
       totals(h, model),
-      Button(h, {
+      button(h, {
         label: 'Check out',
         disabled: model.lines.length === 0,
         onPress: Message.CheckedOut(),

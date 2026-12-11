@@ -10,13 +10,13 @@ import {
 import type { Product, ToneId } from '@repo/design-system/ui/block-product-listing-data';
 import { BlockProductListingMessage as Message } from '@repo/design-system/ui/block-product-listing-state';
 import type { BlockProductListingModel } from '@repo/design-system/ui/block-product-listing-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { garmentArtWeb } from '@repo/design-system/ui/web/internal/block-product-listing-art';
 import { blockProductListingWeb as web } from '@repo/design-system/ui/web/internal/block-product-listing.stylex';
-import { Slider } from '@repo/design-system/ui/web/slider';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { slider } from '@repo/design-system/ui/web/slider';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, Plus } from 'lucide';
@@ -68,7 +68,7 @@ export function filterPanelWeb(
                 .class(css(web.priceValue, blockChromeWeb.tabular))
                 .children(`${usd0(model.lo)} to ${usd0(model.hi)}`),
             ),
-          Slider(h, {
+          slider(h, {
             key: 'price',
             value: [model.lo, model.hi],
             min: PRICE_MIN,
@@ -90,7 +90,7 @@ export function filterPanelWeb(
           h.legend.class(css(web.legend)).children('Size'),
           h.div.class(css(web.wrapRow)).children(
             SIZE_ORDER.map((size) =>
-              Button(h, {
+              button(h, {
                 variant: model.sizes.includes(size) ? 'primary' : 'outline',
                 size: 'sm',
                 onPress: Message.ToggledSize({ size }),
@@ -106,14 +106,14 @@ export function filterPanelWeb(
           .class(css(web.stockLabel))
           .children(
             'In stock only',
-            Switch(h, {
+            switchControl(h, {
               key: 'product-listing-stock',
               id: 'product-listing-stock',
               checked: model.inStock,
               onCheckedChange: (on) => Message.ToggledStock({ on }),
             }),
           ),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           disabled: !dirty,
@@ -133,7 +133,7 @@ export function productCardWeb(
   const flashing = model.flashId === product.id;
   const picking = model.quick === product.id;
 
-  const quickAdd = Button(h, {
+  const quickAdd = button(h, {
     variant: 'secondary',
     size: 'sm',
     onPress: Message.ToggledQuick({ id: product.id }),
@@ -142,7 +142,7 @@ export function productCardWeb(
     .attr('aria-label', flashing ? undefined : `Quick add ${product.name}`)
     .attr('aria-expanded', flashing ? undefined : 'false')
     .children(
-      Icon(h, { icon: flashing ? Check : Plus, size: 16 }),
+      icon(h, { icon: flashing ? Check : Plus, size: 16 }),
       flashing ? `Added size ${model.flashSize}` : 'Quick add',
     );
 

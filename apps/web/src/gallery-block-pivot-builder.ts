@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { pivotOptions } from '@repo/application/ui/gallery-pivot-builder';
-import { BlockPivotBuilder } from '@repo/design-system/ui/web/block-pivot-builder';
+import { blockPivotBuilder } from '@repo/design-system/ui/web/block-pivot-builder';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const bookings = loadSimulator('GalleryBlockPivotBuilder');
 const Failing = Html.component(bookings.spec).make({
   ...bookings.state,
   view: (h, model) =>
-    BlockPivotBuilder(h, {
+    blockPivotBuilder(h, {
       key: 'pivot-builder',
       ...pivotOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,10 +31,10 @@ export function galleryBlockPivotBuilder<M>(h: Html.H<M>) {
     'block-pivot-builder': () =>
       blockStates(
         h,
-        BlockPivotBuilder(h, { key: 'pivot-builder', ...pivotOptions() }),
-        BlockPivotBuilder(h, { key: 'loading', ...pivotOptions(false), status: 'loading' }),
+        blockPivotBuilder(h, { key: 'pivot-builder', ...pivotOptions() }),
+        blockPivotBuilder(h, { key: 'loading', ...pivotOptions(false), status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('bookings', 'error') }),
-        BlockPivotBuilder(h, { key: 'empty', ...pivotOptions(false) }),
+        blockPivotBuilder(h, { key: 'empty', ...pivotOptions(false) }),
       ),
   };
 }

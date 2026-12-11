@@ -17,7 +17,7 @@ import {
   aiAgentInputState,
 } from '@repo/design-system/ui/ai-agent-input-state';
 import { aiAgentInput as styles } from '@repo/design-system/ui/styles/ai-agent-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
   renderWebAttachmentChips,
   renderWebPlusMenu,
@@ -73,7 +73,7 @@ const renderWebActionPill = (
         .children(
           h.span
             .class(css(web.spinner))
-            .children(Icon(h, { icon: Loader2, size: 14, strokeWidth: 2 })),
+            .children(icon(h, { icon: Loader2, size: 14, strokeWidth: 2 })),
         ),
       h.button
         .key('stop')
@@ -178,7 +178,7 @@ const Control = Html.component(aiAgentInputSpec).make({
           ),
         )
         .on('click', AiAgentInputMessage.Submitted())
-        .children(Icon(h, { icon: ArrowUp, size: 14, strokeWidth: 2 })),
+        .children(icon(h, { icon: ArrowUp, size: 14, strokeWidth: 2 })),
     );
 
     const notice = renderWebNotice(h, model.notice);
@@ -208,7 +208,7 @@ const Control = Html.component(aiAgentInputSpec).make({
                 .children(
                   h.span
                     .class(css(web.plusIcon, model.menuOpen && web.plusIconOpen))
-                    .children(Icon(h, { icon: Plus, size: 14, strokeWidth: 2 })),
+                    .children(icon(h, { icon: Plus, size: 14, strokeWidth: 2 })),
                 ),
               renderWebPlusMenu(h, model, models, skills),
             ),
@@ -225,7 +225,7 @@ const Control = Html.component(aiAgentInputSpec).make({
  * `+` menu for attachments, skills and model selection, Enhance Prompt / Stop / Revert
  * flow with error recovery, and keyboard submission.
  */
-export function AiAgentInput<M>(h: Html.H<M>, options: AiAgentInputOptions<M> = {}) {
+export function aiAgentInput<M>(h: Html.H<M>, options: AiAgentInputOptions<M> = {}) {
   const instance = options.key ?? 'ai-agent-input';
   const models = options.models ?? defaultAiAgentModels;
   const skills = options.skills ?? defaultAiAgentSkills;
@@ -247,4 +247,4 @@ export function AiAgentInput<M>(h: Html.H<M>, options: AiAgentInputOptions<M> = 
   });
 }
 
-export { AiAgentInput as PromptInput };
+export { aiAgentInput as promptInput };

@@ -6,8 +6,8 @@ import {
   ixShowMoreMessage,
   ixShowMoreSpec,
 } from '@repo/design-system/ui/ix-show-more-state';
-import { ixShowMore } from '@repo/design-system/ui/styles/ix-show-more';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixShowMore as ixShowMoreStyles } from '@repo/design-system/ui/styles/ix-show-more';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDisclosureWeb } from '@repo/design-system/ui/web/internal/ix-disclosure.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -117,7 +117,7 @@ const IxShowMoreControl = Html.component(ixShowMoreSpec).make({
   },
 });
 
-export function IxShowMore<M, R = never>(
+export function ixShowMore<M, R = never>(
   h: Html.H<M>,
   options: IxShowMoreOptions<M, View.Content<M, R>>,
 ) {
@@ -146,7 +146,7 @@ export function IxShowMore<M, R = never>(
     view: (parts) => {
       const { open, height, expandable, capped, scrollable, regionId } = parts;
       const veiled = expandable && (!open || scrollable);
-      return h.div.class(stylex.props(ixShowMore.root).className, className).children(
+      return h.div.class(stylex.props(ixShowMoreStyles.root).className, className).children(
         h.div
           .id(regionId)
           .attrs({
@@ -157,7 +157,7 @@ export function IxShowMore<M, R = never>(
           })
           .class(
             stylex.props(
-              ixShowMore.region,
+              ixShowMoreStyles.region,
               ixDisclosureWeb.showMoreRegion,
               scrollable && ixDisclosureWeb.showMoreScrollable,
               capped && ixDisclosureWeb.showMoreCapped,
@@ -171,10 +171,10 @@ export function IxShowMore<M, R = never>(
           )
           .children(
             parts
-              .content(h.div.class(stylex.props(ixShowMore.content).className))
+              .content(h.div.class(stylex.props(ixShowMoreStyles.content).className))
               .children(children),
           ),
-        h.div.class(stylex.props(ixShowMore.footer).className).children(
+        h.div.class(stylex.props(ixShowMoreStyles.footer).className).children(
           parts
             .toggle(
               h.button
@@ -187,7 +187,7 @@ export function IxShowMore<M, R = never>(
                 })
                 .class(
                   stylex.props(
-                    ixShowMore.toggle,
+                    ixShowMoreStyles.toggle,
                     ixDisclosureWeb.interactive,
                     ixDisclosureWeb.showMoreToggle,
                     !expandable && ixDisclosureWeb.showMoreToggleHidden,
@@ -200,7 +200,7 @@ export function IxShowMore<M, R = never>(
                   .attr('aria-hidden', `${open}`)
                   .class(
                     stylex.props(
-                      ixShowMore.toggleLabel,
+                      ixShowMoreStyles.toggleLabel,
                       ixDisclosureWeb.labelSlot,
                       open ? ixDisclosureWeb.labelHidden : ixDisclosureWeb.labelVisible,
                     ).className,
@@ -210,19 +210,19 @@ export function IxShowMore<M, R = never>(
                   .attr('aria-hidden', `${!open}`)
                   .class(
                     stylex.props(
-                      ixShowMore.toggleLabel,
+                      ixShowMoreStyles.toggleLabel,
                       ixDisclosureWeb.labelSlot,
                       open ? ixDisclosureWeb.labelVisible : ixDisclosureWeb.labelHidden,
                     ).className,
                   )
                   .children(lessLabel),
               ),
-              Icon(h, {
+              icon(h, {
                 icon: disclosureChevron,
                 size: 12,
                 strokeWidth: 1.75,
                 className: stylex.props(
-                  ixShowMore.chevron,
+                  ixShowMoreStyles.chevron,
                   ixDisclosureWeb.chevron,
                   open && ixDisclosureWeb.chevronOpen,
                 ).className,

@@ -5,7 +5,7 @@ import {
   radarTooltipSpot,
 } from '@repo/design-system/ui/radar-chart';
 import type { RadarChartGeometry } from '@repo/design-system/ui/radar-chart';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { measureRadarTooltip } from '@repo/design-system/ui/web/internal/radar-pointer';
 import { radar } from '@repo/design-system/ui/web/internal/radar-styles';
 import * as stylex from '@stylexjs/stylex';
@@ -152,7 +152,7 @@ export function radarLegend(h: H, scene: RadarChartGeometry) {
           .class(stylex.props(radar.legendItem).className)
           .children(
             scene.variant.legend === 'icons'
-              ? Icon(h, {
+              ? icon(h, {
                   icon: item.icon === 'ArrowDownFromLine' ? ArrowDownFromLine : ArrowUpFromLine,
                 })
               : h.span

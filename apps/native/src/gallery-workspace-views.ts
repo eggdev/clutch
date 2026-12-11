@@ -1,7 +1,7 @@
 import type { DataGridColumn, DataGridRow } from '@repo/design-system/ui/data-grid-options';
 import { sampleFilterFields } from '@repo/design-system/ui/filter-builder-options';
-import { DataGrid } from '@repo/design-system/ui/native/data-grid';
-import { FilterBuilder } from '@repo/design-system/ui/native/filter-builder';
+import { dataGrid } from '@repo/design-system/ui/native/data-grid';
+import { filterBuilder } from '@repo/design-system/ui/native/filter-builder';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const columns: ReadonlyArray<DataGridColumn> = [
@@ -38,7 +38,7 @@ const rows: ReadonlyArray<DataGridRow> = people.map(([name, team, role, cost], i
 export function galleryWorkspaceViews<M>(h: ThemedH<M>) {
   return {
     'data-grid': () =>
-      DataGrid(h, {
+      dataGrid(h, {
         key: 'workspace-data-grid',
         columns,
         rows,
@@ -47,7 +47,7 @@ export function galleryWorkspaceViews<M>(h: ThemedH<M>) {
         label: 'Team members',
       }),
     'filter-builder': () =>
-      FilterBuilder(h, {
+      filterBuilder(h, {
         key: 'workspace-filter-builder',
         fields: sampleFilterFields,
         defaultRules: [

@@ -12,9 +12,9 @@ Each rule names the failure it prevents. Apply the reason to a case the rule doe
 2. **Only the roles exist.** `theme.css` starts from `--*: initial`, so Tailwind defaults such as `bg-white`, `text-gray-500`, `text-sm`, `font-bold`, `rounded-lg`, `shadow-sm` and `max-w-prose` compile to nothing. Pick a role from the [color tokens](./docs/design/tokens.md) or [type, space and motion](./docs/design/type-space-motion.md). Because: a class that compiles to nothing fails silently, and the element loses its style.
 3. **Compose from `packages/design-system`.** Pick each component with the [chooser](./docs/design/components.md). Import it from `@repo/design-system/ui/web/<name>` or `@repo/design-system/ui/native/<name>`. Never render a raw element that a component replaces in product screens, such as `h.button`, `h.input`, `h.textarea`, `h.select`, `h.label`, `h.p`, `h.hr`, `h.progress` or `h.h1` to `h.h4`. Each meta's `replaces` lists them, and the lint names the component. Never import template inventory, which is every `ix-*` module, or the losing side of a duplicate in the chooser. Because: a raw control drops the focus ring, the states and the native adapter that the shared one already has.
 4. **Variants are closed sets.** Each topic file lists every variant and size that exists. An unlisted one, such as `variant: 'subtle'`, is a bug. Use `className` for layout only: width, flex and grid placement. Because: an invented variant fails the type check, and the usual workaround, a `className` that restyles the component, forks the design.
-5. **One primary action per screen.** Pass an explicit `variant` on every `Button` in product code. Never place two `variant: 'primary'` buttons in the same view: one primary per view is a hard limit. Ask the safety question first: a destructive action is never `primary`. Because: two primaries make the user choose which one the screen is for.
-6. **Visible labels on every form field.** Compose inputs inside `Field` with a persistent `<label>`. Never use `placeholder` as the only label. Because: a placeholder disappears on the first keystroke, so the user forgets what the field asks, and a screen reader may not announce it.
-7. **Start inside the workspace shell.** Workspace screens live inside the persistent `Sidebar` shell with crisp `SectionHeader`, `Card`, `DataTable` and `EmptyState` surfaces. Never wrap navigation in `List` rows with per-row "Open" buttons: use `SidebarItem`, and `MobileTabBar` (planned) on a phone once it ships. Because: a screen outside the shell loses the navigation, and a row of "Open" buttons reads as a demo, not a product.
+5. **One primary action per screen.** Pass an explicit `variant` on every `button` in product code. Never place two `variant: 'primary'` buttons in the same view: one primary per view is a hard limit. Ask the safety question first: a destructive action is never `primary`. Because: two primaries make the user choose which one the screen is for.
+6. **Visible labels on every form field.** Compose inputs inside `field` with a persistent `<label>`. Never use `placeholder` as the only label. Because: a placeholder disappears on the first keystroke, so the user forgets what the field asks, and a screen reader may not announce it.
+7. **Start inside the workspace shell.** Workspace screens live inside the persistent `sidebar` shell with crisp `sectionHeader`, `card`, `dataTable` and `emptyState` surfaces. Never wrap navigation in `list` rows with per-row "Open" buttons: use `sidebarItem`, and `MobileTabBar` (planned) on a phone once it ships. Because: a screen outside the shell loses the navigation, and a row of "Open" buttons reads as a demo, not a product.
 8. **Space with system.** Use parent `gap` instead of per-child margins, cap reading copy near `65ch` with `max-w-xl`, set `tabular-nums` on numeric columns and counts, and keep touch targets at least `44x44px` on touch screens. Because: margins drift apart between screens, long lines tire the eye, proportional digits make counts jitter, and a small target makes a thumb miss.
 9. **Every state is designed.** Handle default, hover, focus, pressed, disabled, loading, empty and error states. Errors always carry three signals: border color, icon and text. Because: an undesigned state is the one a user meets first when something goes wrong, and color alone fails a color-blind user.
 
@@ -24,20 +24,20 @@ The experience, the honest states and the copy rules live in the [UX thesis](./d
 
 Agents make these mistakes most. Check each one before handoff.
 
-- **A placeholder as the only label.** Use `Field` with a visible label.
-- **Two primaries.** Keep one `variant: 'primary'` `Button` in view. Make the others `secondary` or `ghost`.
+- **A placeholder as the only label.** Use `field` with a visible label.
+- **Two primaries.** Keep one `variant: 'primary'` `button` in view. Make the others `secondary` or `ghost`.
 - **A Tailwind default class.** `text-sm`, `bg-white` and `rounded-lg` compile to nothing. Use the role classes.
-- **A raw `h.h1` to `h.h4`.** Use `H1`, `H2` or `Heading`, so every screen has one heading scale.
-- **A `Button` that changes the route.** Use a link or `SidebarItem`. A button has no link semantics, so a user cannot open the route in a new tab.
+- **A raw `h.h1` to `h.h4`.** Use `h1`, `h2` or `heading`, so every screen has one heading scale.
+- **A `button` that changes the route.** Use a link or `sidebarItem`. A button has no link semantics, so a user cannot open the route in a new tab.
 - **A component restyled through `className`.** Pass a listed variant or size. Keep `className` for width, flex and grid placement.
 - **A description that restates the title, the label or the action.** Delete it. Add a description only when a user would misunderstand the screen without it.
 - **An empty state shown when the query failed.** An error is distinct from empty: it says what failed and offers a retry.
-- **Loading as plain text where the layout will shift.** Use `Skeleton` in the shape of the content, and only for data the device does not have.
+- **Loading as plain text where the layout will shift.** Use `skeleton` in the shape of the content, and only for data the device does not have.
 - **A dialog that closes, or a screen that navigates, before the server confirms.** For a write that waits for the server, keep the dialog open with its action pending until the answer arrives.
 - **A destructive or submit action left enabled while pending.** Pass `loading: true`, so a second press sends nothing.
 - **Internal vocabulary, filler or a raw error string in UI copy.** Say what happened and the next action in the user's words. `check-copy` names the phrase and what to write instead.
 - **Information only on hover.** A touch screen has no hover. Keep each consequence, permission and cost visible.
-- **A tooltip as an icon button's accessible name.** Give the `IconButton` its own `ariaLabel`. The tooltip only repeats it.
+- **A tooltip as an icon button's accessible name.** Give the `iconButton` its own `ariaLabel`. The tooltip only repeats it.
 - **Animated keyboard navigation or pointer-following.** A list moved by arrow keys and a highlight that tracks the pointer change instantly. Motion there makes the interface feel slow.
 - **`transition-all`.** It animates layout properties by accident. Name each property, or use `transition-control` or `transition-field`.
 
@@ -81,12 +81,12 @@ Load only the file your current task needs:
 
 Before finishing any UI change, verify each item on the rendered screen:
 
-- At most one `variant: 'primary'` `Button` is visible.
-- Every `Button` in `apps/` and `features/` declares an explicit `variant`.
+- At most one `variant: 'primary'` `button` is visible.
+- Every `button` in `apps/` and `features/` declares an explicit `variant`.
 - Every variant and size you passed is listed in its topic file.
-- Every form control has a visible label wired through `Field` or an explicit `<label for>`.
-- Empty states use `EmptyState` with a clear reason and next action.
-- Headings use `H1`, `H2`, `Heading` or `SectionHeader`, never a raw `h.h1` to `h.h4`, and body prose stays near `65ch`.
+- Every form control has a visible label wired through `field` or an explicit `<label for>`.
+- Empty states use `emptyState` with a clear reason and next action.
+- Headings use `h1`, `h2`, `heading` or `sectionHeader`, never a raw `h.h1` to `h.h4`, and body prose stays near `65ch`.
 - Every numeric count or table column uses `tabular-nums`.
 - Interactive elements preserve a visible `2px` focus ring with `2px` offset.
 - No `transition-all`, no arbitrary bracket values, no Tailwind default classes, and no raw color values appear in product code.

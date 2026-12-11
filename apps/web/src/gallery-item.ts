@@ -5,11 +5,11 @@ import {
   loadingSampleState,
 } from '@repo/application/ui/gallery-loading-state';
 import { color, space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Item, ItemList } from '@repo/design-system/ui/web/item';
-import { LoadingState } from '@repo/design-system/ui/web/loading-state';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { item, itemList } from '@repo/design-system/ui/web/item';
+import { loadingState } from '@repo/design-system/ui/web/loading-state';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import {
@@ -50,23 +50,23 @@ const layout = stylex.create({
 });
 
 function itemDemo<M>(h: Html.H<M>) {
-  const glyph = (icon: typeof Pencil) => Icon(h, { icon, size: 16 });
+  const glyph = (icon: typeof Pencil) => uiIcon(h, { icon, size: 16 });
   return h.div.class(stylex.props(layout.items).className).children(
-    ItemList(h, { divided: true }).children(
-      Item(h, {
+    itemList(h, { divided: true }).children(
+      item(h, {
         title: 'Profile',
         subtitle: 'Name, photo and contact details',
         leading: glyph(Pencil),
         trailing: glyph(ChevronRight),
       }).key('profile'),
-      Item(h, {
+      item(h, {
         title: 'Files',
         subtitle: 'Uploads and exports',
         leading: glyph(Upload),
         trailing: glyph(ChevronRight),
       }).key('files'),
-      Item(h, { title: 'Search history', leading: glyph(Search) }).key('search'),
-      Item(h, {
+      item(h, { title: 'Search history', leading: glyph(Search) }).key('search'),
+      item(h, {
         title: 'Gallery',
         subtitle: 'Recent images',
         leading: glyph(Gallery),
@@ -74,15 +74,15 @@ function itemDemo<M>(h: Html.H<M>) {
         disabled: true,
       }).key('gallery'),
     ),
-    ItemList(h).children(
-      Item(h, {
+    itemList(h).children(
+      item(h, {
         title: 'Docs',
         subtitle: 'Read the guide',
         element: h.a.attr('href', '#docs'),
         trailing: glyph(ChevronRight),
         content: h.span.class(stylex.props(layout.note).className).children('Opened in this tab'),
       }).key('docs'),
-      Item(h, { title: 'Not interactive', interactive: false, subtitle: 'No hover state' }).key(
+      item(h, { title: 'Not interactive', interactive: false, subtitle: 'No hover state' }).key(
         'static',
       ),
     ),
@@ -95,15 +95,15 @@ const LoadingDemo = Html.component(loadingSampleSpec).make({
   view: (h, model) =>
     model.started
       ? h.div.class(stylex.props(layout.loaders).className).children(
-          LoadingState(h, {
+          loadingState(h, {
             key: 'churning',
             label: 'Churning',
             elapsed: loadingSampleSeconds(model),
           }),
-          LoadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
-          LoadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
+          loadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
+          loadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
         )
-      : Button(h, {
+      : button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',
@@ -130,7 +130,7 @@ function toolbarDemo<M>(h: Html.H<M>) {
     entries: ReadonlyArray<{ value: string; label: string; icon: typeof Bold }>,
     options: { type: 'single' | 'multiple'; defaultValue?: string },
   ) =>
-    ToggleGroup(h, {
+    toggleGroup(h, {
       key,
       ...options,
       variant: 'toolbar',
@@ -143,7 +143,7 @@ function toolbarDemo<M>(h: Html.H<M>) {
             entries.map((entry) =>
               g
                 .item(entry.value, { attrs: { 'aria-label': entry.label } })
-                .children(Icon(h, { icon: entry.icon, size: 16, strokeWidth: 1.5 })),
+                .children(uiIcon(h, { icon: entry.icon, size: 16, strokeWidth: 1.5 })),
             ),
           ),
     });

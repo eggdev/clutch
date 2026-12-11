@@ -5,8 +5,8 @@ import type { AnswerBlock } from '@repo/design-system/ui/block-ai-answer-blocks'
 import type { AnswerSource } from '@repo/design-system/ui/block-ai-answer-data';
 import { runUnits, words } from '@repo/design-system/ui/block-reply-data';
 import type { Run } from '@repo/design-system/ui/block-reply-data';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Caret } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { caret as uiCaret } from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAiAnswer } from '@repo/design-system/ui/native/styles/block-ai-answer';
 import { blockAiAnswerParts } from '@repo/design-system/ui/native/styles/block-ai-answer-parts';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
@@ -26,7 +26,7 @@ export type CopyPillOptions<M> = {
 };
 
 /** A button that says "Copy", then "Copied" for a moment, with a spoken label of its own. */
-export const CopyPill = <M>(h: H<M>, o: CopyPillOptions<M>) => {
+export const copyPill = <M>(h: H<M>, o: CopyPillOptions<M>) => {
   const pt = blockAiAnswerParts(h.reads.theme);
   const { theme } = h.reads;
   const variant = o.variant === 'code' ? pt.copyCode : pt.copyLink;
@@ -38,7 +38,7 @@ export const CopyPill = <M>(h: H<M>, o: CopyPillOptions<M>) => {
     .prop('accessibilityLabel', o.copied ? `Copied: ${o.label}` : o.label)
     .style({ ...pt.copyPill.view, ...variant.view })
     .children(
-      Icon(h, { icon: o.copied ? Check : Copy, size: 14, color: ink }),
+      icon(h, { icon: o.copied ? Check : Copy, size: 14, color: ink }),
       h.text
         .style({ ...pt.copyPill.text, ...variant.text, color: ink })
         .children(o.copied ? 'Copied' : 'Copy'),
@@ -149,7 +149,7 @@ const list = <M>(
             .style({ ...s.item.text, flexShrink: 1 })
             .children(
               ...runs(h, item, shown, o, `${key}-i${ii}`),
-              ...(o.caret && lastItem && o.count < total ? [Caret(h)] : []),
+              ...(o.caret && lastItem && o.count < total ? [uiCaret(h)] : []),
             ),
         ),
     );
@@ -204,7 +204,7 @@ const code = <M>(
     .children(
       h.view.style(s.codeHead.view).children(
         h.text.style(s.codeLabel.text).children(block.label),
-        CopyPill(h, {
+        copyPill(h, {
           key: `${key}-copy`,
           label: `Copy ${block.label.toLowerCase()}`,
           copied: o.copied === `${key}-copy`,
@@ -217,7 +217,7 @@ const code = <M>(
         .children(
           h.text
             .style(s.codePre.text)
-            .children(block.lines.slice(0, n).join('\n'), ...(o.caret && last ? [Caret(h)] : [])),
+            .children(block.lines.slice(0, n).join('\n'), ...(o.caret && last ? [uiCaret(h)] : [])),
         ),
     );
 };
@@ -244,7 +244,7 @@ export const renderAnswerBlocks = <M>(
     }
     const key = `${o.key}-b${bi}`;
     const last = o.count < total && before >= o.count;
-    const caret = o.caret && last ? [Caret(h)] : [];
+    const caret = o.caret && last ? [uiCaret(h)] : [];
     if (block.kind === 'p') {
       out.push(
         h.text

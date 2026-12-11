@@ -17,10 +17,10 @@ import {
   blockWeekCalendarView,
 } from '@repo/design-system/ui/block-week-calendar-state';
 import { menuCheckboxItem, menuLabel } from '@repo/design-system/ui/menu-nodes';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   renderNativeAgenda,
@@ -28,7 +28,7 @@ import {
 } from '@repo/design-system/ui/native/internal/block-week-calendar-views';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import {
-  blockWeekCalendar,
+  blockWeekCalendar as blockWeekCalendarStyles,
   blockWeekCalendarNative,
 } from '@repo/design-system/ui/native/styles/block-week-calendar';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -39,7 +39,7 @@ const Control = Native.component({ ...blockWeekCalendarSpec, reads: nativeThemeR
   ...blockWeekCalendarState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockWeekCalendar(theme);
+    const own = blockWeekCalendarStyles(theme);
     const over = blockWeekCalendarNative(theme);
     const chrome = blockChrome(theme);
     const s = {
@@ -75,7 +75,7 @@ const Control = Native.component({ ...blockWeekCalendarSpec, reads: nativeThemeR
             .style(s.draftForm.view)
             .children(
               h.view.style(s.draftTop.view).children(
-                Input(h)
+                input(h)
                   .prop('accessibilityLabel', 'Event title')
                   .prop('placeholder', 'New visit')
                   .value(draft.title)
@@ -157,7 +157,7 @@ const Control = Native.component({ ...blockWeekCalendarSpec, reads: nativeThemeR
             h.view
               .style(s.tz.view)
               .children(
-                Icon(h, { icon: Globe, size: 14, color: theme.fgMuted }),
+                icon(h, { icon: Globe, size: 14, color: theme.fgMuted }),
                 h.text.style(s.tz.text).children('London time'),
               ),
           ),
@@ -180,7 +180,7 @@ const Control = Native.component({ ...blockWeekCalendarSpec, reads: nativeThemeR
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', 'Previous range')
               .style({ ...chrome.button.view, ...s.iconBtn.view })
-              .children(Icon(h, { icon: ChevronLeft, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: ChevronLeft, size: 16, color: theme.fg })),
             Pressable(h, {
               onPress: Message.Stepped({ dir: 1 }),
               props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
@@ -189,21 +189,21 @@ const Control = Native.component({ ...blockWeekCalendarSpec, reads: nativeThemeR
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', 'Next range')
               .style({ ...chrome.button.view, ...s.iconBtn.view })
-              .children(Icon(h, { icon: ChevronRight, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: ChevronRight, size: 16, color: theme.fg })),
             h.text
               .prop('accessibilityLiveRegion', 'polite')
               .style({ ...s.rangeLabel.text, fontVariant: ['tabular-nums'] })
               .children(rangeLabel(view, days)),
           ),
           h.view.style(s.rightGroup.view).children(
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'week-calendar-view',
               label: 'View',
               value: view,
               options: VIEW_OPTIONS,
               onChange: (value) => Message.Viewed({ view: value }),
             }),
-            DropdownMenu(h, {
+            dropdownMenu(h, {
               key: 'week-calendar-calendars',
               trigger: { label: 'Calendars', variant: 'outline' },
               nodes: [
@@ -227,7 +227,7 @@ const Control = Native.component({ ...blockWeekCalendarSpec, reads: nativeThemeR
               .prop('accessibilityLabel', 'New event')
               .style(primaryBtn.view)
               .children(
-                Icon(h, { icon: Plus, size: 16, color: theme.onAccent }),
+                icon(h, { icon: Plus, size: 16, color: theme.onAccent }),
                 h.text.style(primaryBtn.text).children('New event'),
               ),
           ),
@@ -242,7 +242,7 @@ const Control = Native.component({ ...blockWeekCalendarSpec, reads: nativeThemeR
  * Clinic week calendar: switch between week, work week, day and agenda views,
  * filter calendars, pick days and create new events.
  */
-export function BlockWeekCalendar<M>(h: ThemedH<M>, options: BlockWeekCalendarOptions = {}) {
+export function blockWeekCalendar<M>(h: ThemedH<M>, options: BlockWeekCalendarOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

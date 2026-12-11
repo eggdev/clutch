@@ -15,15 +15,15 @@ import {
   blockProductDetailState,
 } from '@repo/design-system/ui/block-product-detail-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { starsNative } from '@repo/design-system/ui/native/internal/block-product-detail-art';
 import {
   nativeGallery,
   nativePickers,
   nativePromisesAndReviews,
 } from '@repo/design-system/ui/native/internal/block-product-detail-views';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -57,7 +57,7 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
         paddingHorizontal: sp,
       })
       .children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'icon-sm',
           disabled: model.quantity <= 1,
@@ -65,7 +65,7 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
         })
           .key('less')
           .prop('accessibilityLabel', 'One fewer')
-          .children(Icon(h, { icon: Minus, size: 16, color: theme.fg })),
+          .children(icon(h, { icon: Minus, size: 16, color: theme.fg })),
         h.text
           .style({
             width: sp * 6,
@@ -76,12 +76,12 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
             color: theme.fg,
           })
           .children(
-            RollingNumber(h, {
+            rollingNumber(h, {
               key: 'product-detail-quantity',
               text: String(model.quantity),
             }),
           ),
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'icon-sm',
           disabled: model.quantity >= DETAIL_MAX_QTY,
@@ -89,18 +89,18 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
         })
           .key('more')
           .prop('accessibilityLabel', 'One more')
-          .children(Icon(h, { icon: Plus, size: 16, color: theme.fg })),
+          .children(icon(h, { icon: Plus, size: 16, color: theme.fg })),
       );
 
     const addToBag = h.view.style({ flex: 1 }).children(
-      Button(h, {
+      button(h, {
         variant: 'primary',
         onPress: Message.AddedToBag(),
       })
         .key('add')
         .prop('accessibilityLabel', flashing ? 'Added to bag' : `Add to bag, ${detailUsd0(total)}`)
         .children(
-          flashing && Icon(h, { icon: Check, size: 16, color: theme.onAccent }),
+          flashing && icon(h, { icon: Check, size: 16, color: theme.onAccent }),
           flashing ? ' Added to bag' : `Add to bag, ${detailUsd0(total)}`,
         ),
     );
@@ -131,7 +131,7 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
                   color: theme.fgMuted,
                 })
                 .children('Clinic shop'),
-              Icon(h, { icon: ChevronRight, size: 14, color: theme.fgMuted }),
+              icon(h, { icon: ChevronRight, size: 14, color: theme.fgMuted }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
@@ -140,11 +140,11 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
                 })
                 .children(DETAIL_TITLE),
             ),
-            Button(h, { variant: 'ghost', size: 'sm' })
+            button(h, { variant: 'ghost', size: 'sm' })
               .prop('accessibilityLabel', `Bag, ${detailPlural(model.bag, 'item')}`)
               .children(
-                Icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
-                RollingNumber(h, { key: 'product-detail-bag', text: String(model.bag) }),
+                icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
+                rollingNumber(h, { key: 'product-detail-bag', text: String(model.bag) }),
               ),
           ),
         h.view.style({ flexDirection: 'column', gap: sp * 6, padding: sp * 5 }).children(
@@ -168,14 +168,14 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
                       color: theme.fg,
                     })
                     .children(DETAIL_TITLE),
-                  Button(h, {
+                  button(h, {
                     variant: 'outline',
                     size: 'icon',
                     onPress: Message.ToggledFavourite(),
                   })
                     .prop('accessibilityLabel', 'Save to favourites')
                     .children(
-                      Icon(h, {
+                      icon(h, {
                         icon: Heart,
                         size: 16,
                         color: model.favourite ? theme.accent : theme.fg,
@@ -191,7 +191,7 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
                     color: theme.fg,
                   })
                   .children(
-                    RollingNumber(h, {
+                    rollingNumber(h, {
                       key: 'product-detail-price',
                       text: detailUsd0(size.price),
                     }),
@@ -231,7 +231,7 @@ const Control = Native.component({ ...blockProductDetailSpec, reads: nativeTheme
   },
 });
 
-export function BlockProductDetail<M>(h: ThemedH<M>, options: BlockProductDetailOptions = {}) {
+export function blockProductDetail<M>(h: ThemedH<M>, options: BlockProductDetailOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

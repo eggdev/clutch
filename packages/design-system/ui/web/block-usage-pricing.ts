@@ -16,15 +16,15 @@ import {
 } from '@repo/design-system/ui/block-usage-pricing-state';
 import { toggleProps } from '@repo/design-system/ui/choice-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockUsagePricingWeb as web } from '@repo/design-system/ui/web/internal/block-usage-pricing.stylex';
 import {
   ChoiceControl,
   choiceNavigation,
 } from '@repo/design-system/ui/web/internal/choice-control';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronRight } from 'lucide';
@@ -75,7 +75,7 @@ const Control = Html.component(blockUsagePricingSpec).make({
               h.span.class(css(web.controlLabel)).children(label),
               h.span.class(css(web.controlValue)).children(valueText),
             ),
-          Slider(h, {
+          slider(h, {
             key: `usage-pricing-${key}`,
             value: [index],
             min: 0,
@@ -242,7 +242,7 @@ const Control = Html.component(blockUsagePricingSpec).make({
                   h.span
                     .class(css(web.totalAmount))
                     .children(
-                      RollingNumber(h, { key: 'pricing-total', text: money(quote.totalCents) }),
+                      rollingNumber(h, { key: 'pricing-total', text: money(quote.totalCents) }),
                     ),
                 ),
             ),
@@ -291,7 +291,7 @@ const Control = Html.component(blockUsagePricingSpec).make({
                 h.span
                   .class(css(web.priceFigure))
                   .children(
-                    RollingNumber(h, { key: 'pricing-hero', text: money(quote.totalCents) }),
+                    rollingNumber(h, { key: 'pricing-hero', text: money(quote.totalCents) }),
                   ),
                 h.span
                   .class(css(web.priceUnit))
@@ -324,7 +324,7 @@ const Control = Html.component(blockUsagePricingSpec).make({
                 )
                 .children(
                   `Start a free trial of ${quote.plan.name}`,
-                  Icon(h, { icon: ChevronRight, size: 16 }),
+                  icon(h, { icon: ChevronRight, size: 16 }),
                 ),
               h.p
                 .class(css(web.ctaNote))
@@ -340,7 +340,7 @@ const Control = Html.component(blockUsagePricingSpec).make({
  * Usage pricing plan finder: choose team size, monthly bookings and billing
  * cadence to get the cheapest Fernhill plan with a line-by-line estimate.
  */
-export function BlockUsagePricing<M>(h: Html.H<M>, options: BlockUsagePricingOptions = {}) {
+export function blockUsagePricing<M>(h: Html.H<M>, options: BlockUsagePricingOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

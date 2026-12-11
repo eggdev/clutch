@@ -1,8 +1,8 @@
 import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
 import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
 import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
+import { button } from '@repo/design-system/ui/web/button';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
 import {
   loginCss,
   loginField,
@@ -90,7 +90,7 @@ export function loginSignupFlow(
         ),
       ),
       h.div.class(loginCss(web.acceptRow)).children(
-        Checkbox(h, {
+        checkbox(h, {
           key: 'login-su-accept',
           id: h.id('login-su-accept'),
           checked: model.suAccept,
@@ -111,7 +111,7 @@ export function loginSignupFlow(
         .attr('role', err('suAccept') === undefined ? undefined : 'alert')
         .children(err('suAccept') ?? ''),
       loginServerNote(h, 'signup', server.error, server.notice),
-      Button(h, {
+      button(h, {
         variant: 'primary',
         loading: pending,
         onPress: Message.SubmittedSignup(),

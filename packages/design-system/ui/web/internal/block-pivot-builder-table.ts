@@ -2,8 +2,8 @@ import { fill } from '@repo/design-system/ui/block-analytics';
 import type { MeasureId, RowNode } from '@repo/design-system/ui/block-pivot-builder-data';
 import type { BlockPivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
 import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockPivotBuilderWeb as web } from '@repo/design-system/ui/web/internal/block-pivot-builder.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -48,7 +48,7 @@ export function renderPivotTableWeb(
         h.p
           .class(css(web.emptyText))
           .children(data.values.length === 0 ? data.labels.hint : data.labels.nothing),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           onPress: Message.Restored(),
@@ -194,7 +194,7 @@ export function renderPivotTableWeb(
                 .class(css(web.foldBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
                 .on('click', () => Message.Folded({ key: node.key }))
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: ChevronDown,
                     size: 16,
                     className: css(web.foldChevron, isFolded && web.foldChevronCollapsed),

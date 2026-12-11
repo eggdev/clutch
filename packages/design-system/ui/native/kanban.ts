@@ -11,10 +11,10 @@ import {
   kanbanState,
 } from '@repo/design-system/ui/kanban-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
-import { kanban } from '@repo/design-system/ui/native/styles/kanban';
+import { spinner } from '@repo/design-system/ui/native/spinner';
+import { kanban as kanbanStyles } from '@repo/design-system/ui/native/styles/kanban';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -51,7 +51,7 @@ const KanbanControl = Native.component({
 });
 
 const skeletonColumns = <M>(h: ThemedH<M>, label: string) => {
-  const styles = kanban(h.reads.theme);
+  const styles = kanbanStyles(h.reads.theme);
   return h.view
     .prop('accessible', true)
     .prop('accessibilityRole', 'progressbar')
@@ -78,11 +78,11 @@ const skeletonColumns = <M>(h: ThemedH<M>, label: string) => {
  * column before or after. The caller owns the columns: each move arrives as
  * `onMove`.
  */
-export function Kanban<M, T, R = never>(
+export function kanban<M, T, R = never>(
   h: ThemedH<M>,
   options: KanbanOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = kanban(h.reads.theme);
+  const styles = kanbanStyles(h.reads.theme);
   const labels: KanbanLabels = { ...kanbanLabels, ...options.labels };
   // With no `onMove` nothing could store a move, so the board is read-only.
   const readOnly = options.onMove === undefined;
@@ -137,7 +137,7 @@ export function Kanban<M, T, R = never>(
                   ...styles.moveButton.view,
                   ...(locked && styles.moveButtonDisabled.view),
                 })
-                .children(Icon(h, { icon, size: 14, color: h.reads.theme.fgMuted }));
+                .children(uiIcon(h, { icon, size: 14, color: h.reads.theme.fgMuted }));
 
             return h.view
               .key(column.id)
@@ -172,7 +172,7 @@ export function Kanban<M, T, R = never>(
                             h.view.style(styles.cardRow.view).children(
                               !readOnly &&
                                 h.view.style(styles.grip.view).children(
-                                  Icon(h, {
+                                  uiIcon(h, {
                                     icon: GripVertical,
                                     size: 14,
                                     color: h.reads.theme.fgMuted,
@@ -184,7 +184,7 @@ export function Kanban<M, T, R = never>(
                               h.view
                                 .style(styles.cardActions.view)
                                 .children(
-                                  busy && Spinner(h, { size: 'sm', label: labels.saving }),
+                                  busy && spinner(h, { size: 'sm', label: labels.saving }),
                                   before !== null &&
                                     moveButton(itemId, itemLabel, before, locked, ArrowLeft),
                                   after !== null &&

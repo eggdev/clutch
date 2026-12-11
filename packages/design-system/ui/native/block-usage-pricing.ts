@@ -17,10 +17,10 @@ import {
   blockUsagePricingView,
 } from '@repo/design-system/ui/block-usage-pricing-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -108,7 +108,7 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
               h.text.style({ ...bodyText, fontWeight: '500' }).children(label),
               h.text.style({ ...mutedText, fontVariant: ['tabular-nums'] }).children(valueText),
             ),
-          Slider(h, {
+          slider(h, {
             key: `usage-pricing-${key}`,
             value: [index],
             min: 0,
@@ -249,7 +249,7 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
                       color: theme.fg,
                     })
                     .children(
-                      RollingNumber(h, { key: 'pricing-total', text: money(quote.totalCents) }),
+                      rollingNumber(h, { key: 'pricing-total', text: money(quote.totalCents) }),
                     ),
                 ),
             ),
@@ -325,7 +325,7 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
                       color: theme.fg,
                     })
                     .children(
-                      RollingNumber(h, { key: 'pricing-hero', text: money(quote.totalCents) }),
+                      rollingNumber(h, { key: 'pricing-hero', text: money(quote.totalCents) }),
                     ),
                   h.text
                     .style(mutedText)
@@ -357,7 +357,7 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
                     h.text
                       .style({ ...chrome.button.text, ...chrome.primary.text })
                       .children(`Start a free trial of ${quote.plan.name}`),
-                    Icon(h, { icon: ChevronRight, size: 16, color: theme.onAccent }),
+                    icon(h, { icon: ChevronRight, size: 16, color: theme.onAccent }),
                   ),
                 h.text
                   .style({ ...smallMuted, textAlign: 'center' })
@@ -373,7 +373,7 @@ const Control = Native.component({ ...blockUsagePricingSpec, reads: nativeThemeR
  * Usage pricing plan finder: choose team size, monthly bookings and billing
  * cadence to get the cheapest Fernhill plan with a line-by-line estimate.
  */
-export function BlockUsagePricing<M>(h: ThemedH<M>, options: BlockUsagePricingOptions = {}) {
+export function blockUsagePricing<M>(h: ThemedH<M>, options: BlockUsagePricingOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

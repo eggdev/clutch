@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AgentGallery } from '@repo/design-system/ui/native/block-agent-gallery';
+import { agentGallery } from '@repo/design-system/ui/native/block-agent-gallery';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -17,7 +17,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentGallery(h, { key: 'gallery', beatMs }),
+  view: (h) => agentGallery(h, { key: 'gallery', beatMs }),
 });
 const Root = Native.component({
   name: 'NativeGalleryTest',

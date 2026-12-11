@@ -13,7 +13,7 @@ import {
 } from '@repo/design-system/ui/agent-chat-state';
 import type { ChatEntry } from '@repo/design-system/ui/agent-chat-state';
 import { agentChat as styles } from '@repo/design-system/ui/styles/agent-chat';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentChatWeb as web } from '@repo/design-system/ui/web/internal/agent-chat.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -86,7 +86,7 @@ const Control = Html.component(agentChatSpec).make({
               .attr('type', 'button')
               .attr('aria-label', action.label)
               .class(css(styles.actionButton, web.actionButton))
-              .children(Icon(h, { icon: action.icon, size: 15, strokeWidth: 1.75 })),
+              .children(icon(h, { icon: action.icon, size: 15, strokeWidth: 1.75 })),
           ),
         ),
       ),
@@ -147,7 +147,7 @@ const Control = Html.component(agentChatSpec).make({
                 ),
               )
               .on('click', AgentChatMessage.Submitted())
-              .children(Icon(h, { icon: ArrowUp, size: 15, strokeWidth: 2 })),
+              .children(icon(h, { icon: ArrowUp, size: 15, strokeWidth: 2 })),
           ),
         ),
       ),
@@ -159,7 +159,7 @@ const Control = Html.component(agentChatSpec).make({
  * Interactive agent chat panel with header tabs, a live message thread with
  * tool-step replies, prompt suggestions, and a keyboard-accessible composer.
  */
-export function AgentChat<M>(h: Html.H<M>, options: AgentChatOptions<M> = {}) {
+export function agentChat<M>(h: Html.H<M>, options: AgentChatOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

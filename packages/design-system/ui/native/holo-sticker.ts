@@ -13,7 +13,7 @@ import {
 } from '@repo/design-system/ui/holo-sticker-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { holoSticker } from '@repo/design-system/ui/native/styles/micro-craft';
+import { holoSticker as holoStickerStyles } from '@repo/design-system/ui/native/styles/micro-craft';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The peeled corner, on the sticker's 100-unit square: the fold's two ends and the corner's mirror image. */
@@ -44,9 +44,9 @@ const HoloStickerControl = Native.component(holoStickerSpec).make({
   }),
 });
 
-export function HoloSticker<M>(h: ThemedH<M>, options: HoloStickerOptions) {
+export function holoSticker<M>(h: ThemedH<M>, options: HoloStickerOptions) {
   const { theme } = h.reads;
-  const styles = holoSticker(theme);
+  const styles = holoStickerStyles(theme);
   const side = nativeMetrics.spacing * (options.size ?? 32);
   const half = side / 2;
   const pitch = side / 12.5;

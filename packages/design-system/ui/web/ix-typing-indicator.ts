@@ -17,8 +17,8 @@ import type {
   IxTypingIndicatorOptions,
   IxTypingPresenceOptions,
 } from '@repo/design-system/ui/ix-typing-indicator-options';
-import { ixTypingIndicator } from '@repo/design-system/ui/styles/ix-typing-indicator';
-import { Button } from '@repo/design-system/ui/web/button';
+import { ixTypingIndicator as ixTypingIndicatorStyles } from '@repo/design-system/ui/styles/ix-typing-indicator';
+import { button } from '@repo/design-system/ui/web/button';
 import { ixTextWeb } from '@repo/design-system/ui/web/internal/ix-text.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
@@ -67,7 +67,7 @@ const IxTypingPresenceControl = Html.component(ixTypingRosterSpec).make({
 });
 
 /** Manages a timed roster of active typists and exposes action buttons to its view. */
-export function IxTypingPresence<M, R = never>(
+export function ixTypingPresence<M, R = never>(
   h: Html.H<M>,
   options: IxTypingPresenceOptions<View.Content<M, R>>,
 ) {
@@ -83,13 +83,13 @@ export function IxTypingPresence<M, R = never>(
         beat: parts.beat,
         sending: parts.sending,
         pingButton: (label, name) =>
-          parts.ping(Button(h, { variant: 'outline', size: 'sm', label }).key(label), name),
+          parts.ping(button(h, { variant: 'outline', size: 'sm', label }).key(label), name),
         sendButton: (label, name) =>
-          parts.send(Button(h, { variant: 'outline', size: 'sm', label }).key(label), name),
+          parts.send(button(h, { variant: 'outline', size: 'sm', label }).key(label), name),
         clearButton: (label, name) =>
-          parts.clear(Button(h, { variant: 'outline', size: 'sm', label }).key(label), name),
+          parts.clear(button(h, { variant: 'outline', size: 'sm', label }).key(label), name),
         resetButton: (label) =>
-          parts.reset(Button(h, { variant: 'outline', size: 'sm', label }).key(label)),
+          parts.reset(button(h, { variant: 'outline', size: 'sm', label }).key(label)),
       }),
   });
 }
@@ -120,14 +120,14 @@ const IxTypingIndicatorControl = Html.component(ixTypingIndicatorSpec).make({
 
     return h.div
       .attr('data-state', state)
-      .class(stylex.props(ixTypingIndicator.root).className, props.className)
+      .class(stylex.props(ixTypingIndicatorStyles.root).className, props.className)
       .children(
         h.div
           .key('bubble')
           .attr('aria-hidden', 'true')
           .class(
             stylex.props(
-              ixTypingIndicator.bubble,
+              ixTypingIndicatorStyles.bubble,
               ixTextWeb.typingBubbleMotion,
               !active && ixTextWeb.typingBubbleHidden,
               active && props.sending && ixTextWeb.typingBubbleSending,
@@ -140,7 +140,7 @@ const IxTypingIndicatorControl = Html.component(ixTypingIndicatorSpec).make({
                 .key(`dot-${i}`)
                 .class(
                   stylex.props(
-                    ixTypingIndicator.dot,
+                    ixTypingIndicatorStyles.dot,
                     active && !props.reducedMotion
                       ? ixTextWeb.typingDotWave
                       : ixTextWeb.typingDotReduced,
@@ -158,7 +158,7 @@ const IxTypingIndicatorControl = Html.component(ixTypingIndicatorSpec).make({
           h.span
             .key('label')
             .attr('aria-hidden', 'true')
-            .class(stylex.props(ixTypingIndicator.label, ixTextWeb.typingLabel).className)
+            .class(stylex.props(ixTypingIndicatorStyles.label, ixTextWeb.typingLabel).className)
             .children(visibleLabel),
         h.span
           .key('status')
@@ -170,7 +170,7 @@ const IxTypingIndicatorControl = Html.component(ixTypingIndicatorSpec).make({
 });
 
 /** A chat typing bubble with three animated dots and an accessible status announcement. */
-export function IxTypingIndicator<M>(h: Html.H<M>, options: IxTypingIndicatorOptions) {
+export function ixTypingIndicator<M>(h: Html.H<M>, options: IxTypingIndicatorOptions) {
   return IxTypingIndicatorControl(h, {
     key: options.key,
     props: {

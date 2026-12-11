@@ -6,10 +6,10 @@ import {
   issueInitial,
   issueSample as sample,
 } from '@repo/application/ui/gallery-block-issue-tracker';
-import { BlockIssueTracker } from '@repo/design-system/ui/native/block-issue-tracker';
+import { blockIssueTracker } from '@repo/design-system/ui/native/block-issue-tracker';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Muted } from '@repo/design-system/ui/native/typography';
+import { muted } from '@repo/design-system/ui/native/typography';
 
 import { blockStates } from '@/src/gallery-block-states';
 
@@ -17,7 +17,7 @@ const Live = Native.component({ ...sample.spec, reads: nativeThemeReads }).make(
   ...sample.state,
   view: (h, model) =>
     h.view.children(
-      BlockIssueTracker(h, {
+      blockIssueTracker(h, {
         key: 'issue-tracker',
         ...issueData,
         issues: model.data.empty ? [] : issueData.issues,
@@ -28,7 +28,7 @@ const Live = Native.component({ ...sample.spec, reads: nativeThemeReads }).make(
         onRetry: sample.ask(Intent.Retried()),
       }),
       model.data.opened !== '' &&
-        Muted(h).prop('accessibilityLiveRegion', 'polite').children(`Opened ${model.data.opened}`),
+        muted(h).prop('accessibilityLiveRegion', 'polite').children(`Opened ${model.data.opened}`),
     ),
 });
 
@@ -39,7 +39,7 @@ export function galleryBlockIssueTracker<M>(h: ThemedH<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: issueInitial() }),
-        BlockIssueTracker(h, { key: 'loading', ...issueData, status: 'loading' }),
+        blockIssueTracker(h, { key: 'loading', ...issueData, status: 'loading' }),
         Live(h, { key: 'error', props: issueInitial('error') }),
         Live(h, { key: 'empty', props: issueInitial('ready', true) }),
       ),

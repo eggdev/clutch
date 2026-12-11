@@ -7,8 +7,8 @@ import {
   onboardingSurveyClock,
 } from '@repo/design-system/ui/block-onboarding-survey-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   focusOnArrowMount,
@@ -103,7 +103,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
           h.h3
             .class(css(web.setupTitle))
             .children(
-              Icon(h, { icon: Sparkles, size: 16, className: css(web.setupIcon) }),
+              icon(h, { icon: Sparkles, size: 16, className: css(web.setupIcon) }),
               'Setting up your workspace',
             ),
           h.p.class(css(web.questionHint)).children('This takes a few seconds.'),
@@ -114,9 +114,9 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
             const active = model.finished === i;
             let dotIcon;
             if (done) {
-              dotIcon = Icon(h, { icon: Check, size: 12 });
+              dotIcon = icon(h, { icon: Check, size: 12 });
             } else if (active) {
-              dotIcon = Icon(h, { icon: LoaderCircle, size: 14 });
+              dotIcon = icon(h, { icon: LoaderCircle, size: 14 });
             }
             return h.li
               .key(`task-${i}`)
@@ -162,7 +162,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
                     h.dt.class(css(web.summaryTerm)).children(row.question),
                     h.dd.class(css(web.summaryVal)).children(row.answer),
                   ),
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   size: 'sm',
                   disabled: model.opening,
@@ -188,7 +188,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
         .key('footer-ask')
         .class(css(web.footer))
         .children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             disabled: model.question === 0 && !model.editing,
             onPress: Message.WentBack(),
@@ -196,13 +196,13 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
             .key('back')
             .children('Back'),
           h.div.class(css(web.footerActions)).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               onPress: Message.Skipped(),
             })
               .key('skip')
               .children('Skip'),
-            Button(h, {
+            button(h, {
               variant: 'primary',
               disabled: picked < 0,
               onPress: Message.Continued(),
@@ -220,7 +220,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
             .attr('role', 'status')
             .class(css(web.openingNote))
             .children(model.opening ? 'Opening your workspace.' : ''),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             disabled: model.opening,
             onPress: Message.Opened(),
@@ -283,7 +283,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
  * Three-question welcome survey: pick or skip each question, watch workspace
  * setup tasks complete, and review or change answers in the summary.
  */
-export function BlockOnboardingSurvey<M>(h: Html.H<M>, options: BlockOnboardingSurveyOptions = {}) {
+export function blockOnboardingSurvey<M>(h: Html.H<M>, options: BlockOnboardingSurveyOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

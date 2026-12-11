@@ -17,7 +17,7 @@ import {
   aiAgentInputSpec,
   aiAgentInputState,
 } from '@repo/design-system/ui/ai-agent-input-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   renderNativeAttachmentChips,
   renderNativePlusMenu,
@@ -43,7 +43,7 @@ const renderNativeActionPill = (
         .prop('accessible', true)
         .prop('accessibilityLabel', 'Enhancing prompt')
         .style(s.iconBtn.view)
-        .children(Icon(h, { icon: Loader2, size: 14, strokeWidth: 2, color: theme.fgMuted })),
+        .children(icon(h, { icon: Loader2, size: 14, strokeWidth: 2, color: theme.fgMuted })),
       Pressable(h, {
         onPress: AiAgentInputMessage.StopPressed(),
         props: { pressedStyle: { backgroundColor: theme.hover } },
@@ -120,7 +120,7 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
           ...(sendActive && s.sendActive.view),
         })
         .children(
-          Icon(h, {
+          icon(h, {
             icon: ArrowUp,
             size: 14,
             strokeWidth: 2,
@@ -178,7 +178,7 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
                 .prop('accessibilityLabel', 'Add attachment or switch model')
                 .prop('accessibilityState', { expanded: model.menuOpen })
                 .style({ ...s.iconBtn.view, ...(model.menuOpen && s.plusBtnOpen.view) })
-                .children(Icon(h, { icon: Plus, size: 14, strokeWidth: 2, color: theme.fg })),
+                .children(icon(h, { icon: Plus, size: 14, strokeWidth: 2, color: theme.fg })),
             ),
             rightControls,
           ),
@@ -194,7 +194,7 @@ const Control = Native.component({ ...aiAgentInputSpec, reads: nativeThemeReads 
  * `+` menu for attachments, skills and model selection, and Enhance Prompt / Stop / Revert
  * flow with error recovery.
  */
-export function AiAgentInput<M>(h: ThemedH<M>, options: AiAgentInputOptions<M> = {}) {
+export function aiAgentInput<M>(h: ThemedH<M>, options: AiAgentInputOptions<M> = {}) {
   const instance = options.key ?? 'ai-agent-input';
   const models = options.models ?? defaultAiAgentModels;
   const skills = options.skills ?? defaultAiAgentSkills;
@@ -216,4 +216,4 @@ export function AiAgentInput<M>(h: ThemedH<M>, options: AiAgentInputOptions<M> =
   });
 }
 
-export { AiAgentInput as PromptInput };
+export { aiAgentInput as promptInput };

@@ -8,7 +8,7 @@ import {
   gooeySpec,
   gooeyState,
 } from '@repo/design-system/ui/gooey-dropdown-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { advancedPickers } from '@repo/design-system/ui/native/styles/advanced-pickers';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -56,7 +56,7 @@ const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make
                   ...(checked && s.gooOptionTextChecked.text),
                 })
                 .children(option.label),
-              checked && Icon(h, { icon: Check, size: 14, color: theme.accentText }),
+              checked && icon(h, { icon: Check, size: 14, color: theme.accentText }),
             );
         }),
       );
@@ -74,7 +74,7 @@ const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make
         .style({ ...s.gooTrigger.view, ...(model.open && s.gooTriggerOpen.view) })
         .children(
           h.text.style(s.strong.text).children(selected?.label ?? ''),
-          Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+          icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
         ),
       model.open && menu,
     );
@@ -86,7 +86,7 @@ const Control = Native.component({ ...gooeySpec, reads: nativeThemeReads }).make
  * Pressing an option picks it and closes the menu; pressing the trigger again
  * closes it too.
  */
-export function GooeyDropdown<M>(h: ThemedH<M>, options: GooeyDropdownOptions<M> = {}) {
+export function gooeyDropdown<M>(h: ThemedH<M>, options: GooeyDropdownOptions<M> = {}) {
   const items = options.options ?? sampleGooeyOptions;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

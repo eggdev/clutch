@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -26,7 +26,7 @@ const CheckboxCardsGallery = Native.component({
   view: (h) =>
     h.view.style(panel(h.reads.theme.surface)).children(
       h.view.style({ gap: 8 }).children(
-        Checkbox(h, {
+        checkbox(h, {
           key: 'cc-push',
           id: 'cc-push',
           card: true,
@@ -34,7 +34,7 @@ const CheckboxCardsGallery = Native.component({
           description: 'Alerts & updates',
           defaultChecked: true,
         }),
-        Checkbox(h, {
+        checkbox(h, {
           key: 'cc-email',
           id: 'cc-email',
           card: true,
@@ -58,7 +58,7 @@ const RadioCardsGallery = Native.component({
   update: {},
   view: (h) =>
     h.view.style(panel(h.reads.theme.surface)).children(
-      RadioGroup(h, {
+      radioGroup(h, {
         key: 'payment',
         defaultValue: 'card',
         variant: 'card',

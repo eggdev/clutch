@@ -9,8 +9,8 @@ import {
   blockProjectBoardView,
 } from '@repo/design-system/ui/block-project-board-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   nativeAddForm,
@@ -18,7 +18,7 @@ import {
   nativePillSwitch,
   nativeTaskCard,
 } from '@repo/design-system/ui/native/internal/block-project-board-views';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -120,7 +120,7 @@ const Control = Native.component({ ...blockProjectBoardSpec, reads: nativeThemeR
                     h.text
                       .style(chrome.subtitle.text)
                       .children(
-                        RollingNumber(h, { key: 'points-done', text: String(done) }),
+                        rollingNumber(h, { key: 'points-done', text: String(done) }),
                         ` of ${total} points done this sprint`,
                       ),
                   ),
@@ -136,13 +136,13 @@ const Control = Native.component({ ...blockProjectBoardSpec, reads: nativeThemeR
                     nativePillSwitch(h, theme, model.filter, (value) =>
                       Message.Filtered({ value }),
                     ),
-                    Button(h, {
+                    button(h, {
                       size: 'sm',
                       onPress: Message.OpenedAdd(),
                     })
                       .prop('accessibilityLabel', 'Add task')
                       .children(
-                        Icon(h, { icon: Plus, size: 16, color: theme.onAccent }),
+                        icon(h, { icon: Plus, size: 16, color: theme.onAccent }),
                         'Add task',
                       ),
                   ),
@@ -175,7 +175,7 @@ const Control = Native.component({ ...blockProjectBoardSpec, reads: nativeThemeR
   },
 });
 
-export function BlockProjectBoard<M>(h: ThemedH<M>, options: BlockProjectBoardOptions = {}) {
+export function blockProjectBoard<M>(h: ThemedH<M>, options: BlockProjectBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

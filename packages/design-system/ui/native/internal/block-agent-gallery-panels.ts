@@ -5,9 +5,9 @@ import { BEATS_PER_STEP, WHERES, whereName } from '@repo/design-system/ui/block-
 import type { Agent } from '@repo/design-system/ui/block-agent-gallery-data';
 import { GalleryMessage as Message } from '@repo/design-system/ui/block-agent-gallery-state';
 import type { Flow, Preview } from '@repo/design-system/ui/block-agent-gallery-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { AppTile, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { appTile, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockAgentGallery } from '@repo/design-system/ui/native/styles/block-agent-gallery';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleCheck, Sparkles } from 'lucide';
@@ -24,7 +24,7 @@ export const previewPanel = (h: H, a: Agent, p: Preview) => {
     h.view
       .style(s.panelTitle.view)
       .children(
-        Icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
+        icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
         h.text.prop('accessibilityRole', 'header').style(s.panelTitle.text).children('Sample run'),
       ),
     h.view
@@ -43,15 +43,15 @@ export const previewPanel = (h: H, a: Agent, p: Preview) => {
             .style(s.step.view)
             .children(
               done
-                ? Icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid })
-                : Spinner(h, { size: 'sm', label: 'Running' }),
+                ? icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid })
+                : spinner(h, { size: 'sm', label: 'Running' }),
               h.text.style({ ...s.stepText.view, ...s.stepText.text }).children(line),
             );
         }),
       ),
     h.view.style(s.panelFoot.view).children(
-      TextButton(h, { variant: 'ghost', onPress: Message.Close(), label: 'Back' }).key('back'),
-      TextButton(h, {
+      textButton(h, { variant: 'ghost', onPress: Message.Close(), label: 'Back' }).key('back'),
+      textButton(h, {
         variant: 'primary',
         onPress: Message.Install({ id: a.id }),
         label: 'Install',
@@ -104,10 +104,10 @@ export const wherePanel = (h: H, a: Agent, f: Flow) => {
     h.view
       .style(s.panelFoot.view)
       .children(
-        TextButton(h, { variant: 'ghost', onPress: Message.Close(), label: 'Cancel' }).key(
+        textButton(h, { variant: 'ghost', onPress: Message.Close(), label: 'Cancel' }).key(
           'cancel',
         ),
-        TextButton(h, { variant: 'primary', onPress: Message.Next(), label: 'Next' }).key('go'),
+        textButton(h, { variant: 'primary', onPress: Message.Next(), label: 'Next' }).key('go'),
       ),
   );
 };
@@ -122,7 +122,7 @@ const allowRow = (h: H, f: Flow, id: string) => {
     .key(`allow-${id}`)
     .style({ ...s.option.view, ...s.allowRow.view })
     .children(
-      AppTile(h, ap, 5),
+      appTile(h, ap, 5),
       h.text.style({ ...s.allowName.view, ...s.allowName.text }).children(ap.name),
       allowed
         ? h.view
@@ -130,10 +130,10 @@ const allowRow = (h: H, f: Flow, id: string) => {
             .prop('accessibilityLabel', `${ap.name} allowed`)
             .style(s.allowed.view)
             .children(
-              Icon(h, { icon: Check, size: 16, color: toneColors.green.solid }),
+              icon(h, { icon: Check, size: 16, color: toneColors.green.solid }),
               h.text.style(s.allowed.text).children('Allowed'),
             )
-        : TextButton(h, {
+        : textButton(h, {
             variant: 'outline',
             onPress: Message.Allow({ app: id }),
             label: `${allowing ? 'Allowing' : 'Allow'} ${ap.name}`,
@@ -164,12 +164,12 @@ export const allowPanel = (h: H, a: Agent, f: Flow) => {
       .style(s.allowCount.text)
       .children(`${f.allowed.length} of ${a.apps.length} apps allowed`),
     h.view.style({ ...s.panelFoot.view, ...s.panelFootTight.view }).children(
-      TextButton(h, {
+      textButton(h, {
         variant: 'ghost',
         onPress: installing ? Message.Close() : Message.FlowBack(),
         label: installing ? 'Cancel' : 'Back',
       }).key('back'),
-      TextButton(h, {
+      textButton(h, {
         variant: 'primary',
         onPress: Message.DoInstall(),
         label: installing ? 'Installing' : 'Install',

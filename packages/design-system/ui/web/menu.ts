@@ -1,5 +1,5 @@
 import type { MenuOptions } from '@repo/design-system/ui/options';
-import { menu } from '@repo/design-system/ui/styles/menu';
+import { menu as menuStyles } from '@repo/design-system/ui/styles/menu';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Menu as UiMenu } from 'effect/ui/kit';
@@ -8,7 +8,7 @@ function ignoreEvent(): undefined {
   // Kit events without a caller handler are ignored.
 }
 
-export function Menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
+export function menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
   return UiMenu(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
@@ -29,24 +29,26 @@ export function Menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
       Settled: ignoreEvent,
     },
     view: (parts) =>
-      h.div.class(stylex.props(menu.root).className).children(
+      h.div.class(stylex.props(menuStyles.root).className).children(
         parts
           .trigger({
-            element: h.button.attr('type', 'button').class(stylex.props(menu.trigger).className),
+            element: h.button
+              .attr('type', 'button')
+              .class(stylex.props(menuStyles.trigger).className),
           })
           .children(options.label),
         parts.mounted &&
-          parts.positioner(h.div.class(stylex.props(menu.positioner).className)).children(
-            parts.popup(h.div.class(stylex.props(menu.popup).className)).children(
-              parts.list(h.div.class(stylex.props(menu.list).className)).children(
+          parts.positioner(h.div.class(stylex.props(menuStyles.positioner).className)).children(
+            parts.popup(h.div.class(stylex.props(menuStyles.popup).className)).children(
+              parts.list(h.div.class(stylex.props(menuStyles.list).className)).children(
                 ...options.items.map((item) => {
                   const row = h.div
                     .key(item.value)
                     .class(
                       stylex.props(
-                        menu.item,
-                        item.destructive ? menu.destructive : menu.label,
-                        item.disabled ? menu.disabled : null,
+                        menuStyles.item,
+                        item.destructive ? menuStyles.destructive : menuStyles.label,
+                        item.disabled ? menuStyles.disabled : null,
                       ).className,
                     );
                   return parts
@@ -59,7 +61,7 @@ export function Menu<M>(h: Html.H<M>, options: MenuOptions<M>) {
                       item.shortcut &&
                         h.kbd
                           .attr('aria-hidden', 'true')
-                          .class(stylex.props(menu.shortcut).className)
+                          .class(stylex.props(menuStyles.shortcut).className)
                           .children(item.shortcut),
                     );
                 }),

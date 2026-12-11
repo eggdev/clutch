@@ -5,8 +5,8 @@ import {
   issueInitial,
   issueSample as sample,
 } from '@repo/application/ui/gallery-block-issue-tracker';
-import { BlockIssueTracker } from '@repo/design-system/ui/web/block-issue-tracker';
-import { Muted } from '@repo/design-system/ui/web/typography';
+import { blockIssueTracker } from '@repo/design-system/ui/web/block-issue-tracker';
+import { muted } from '@repo/design-system/ui/web/typography';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -15,7 +15,7 @@ const Live = Html.component(sample.spec).make({
   ...sample.state,
   view: (h, model) =>
     h.div.children(
-      BlockIssueTracker(h, {
+      blockIssueTracker(h, {
         key: 'issue-tracker',
         ...issueData,
         issues: model.data.empty ? [] : issueData.issues,
@@ -27,7 +27,7 @@ const Live = Html.component(sample.spec).make({
       }),
       model.data.opened === ''
         ? ''
-        : Muted(h).attr('role', 'status').children(`Opened ${model.data.opened}`),
+        : muted(h).attr('role', 'status').children(`Opened ${model.data.opened}`),
     ),
 });
 
@@ -38,7 +38,7 @@ export function galleryBlockIssueTracker<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: issueInitial() }),
-        BlockIssueTracker(h, { key: 'loading', ...issueData, status: 'loading' }),
+        blockIssueTracker(h, { key: 'loading', ...issueData, status: 'loading' }),
         Live(h, { key: 'error', props: issueInitial('error') }),
         Live(h, { key: 'empty', props: issueInitial('ready', true) }),
       ),

@@ -3,6 +3,6 @@ import type { SwitchOptions } from '@repo/design-system/ui/choice-options';
 import { CheckControl } from '@repo/design-system/ui/web/checkbox';
 import type { Html } from 'effect/ui/html';
 
-export function Switch<M>(h: Html.H<M>, options: SwitchOptions<M>) {
+export function switchControl<M>(h: Html.H<M>, options: SwitchOptions<M>) {
   return CheckControl(h, checkOptions('switch', options));
 }

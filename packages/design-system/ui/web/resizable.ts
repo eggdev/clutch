@@ -14,7 +14,7 @@ import {
   resizableState,
 } from '@repo/design-system/ui/resizable-state';
 import { resizable as styles } from '@repo/design-system/ui/styles/resizable';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ResizablePointer } from '@repo/design-system/ui/web/internal/resizable-pointer';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
@@ -97,7 +97,7 @@ function element<M>(h: Html.H<M>, tag: Tag): Box<M> {
  * })
  * ```
  */
-export function ResizablePanelGroup<M>(
+export function resizablePanelGroup<M>(
   h: Html.H<M>,
   options: ResizablePanelGroupOptions<M, Parts<M>, ReadonlyArray<View.Content<M>>>,
 ) {
@@ -182,7 +182,7 @@ export function ResizablePanelGroup<M>(
               o.withHandle &&
                 h.div
                   .class(stylex.props(styles.grip, vertical && styles.gripVertical).className)
-                  .children(Icon(h, { icon: GripVertical, size: 10 })),
+                  .children(icon(h, { icon: GripVertical, size: 10 })),
             );
         },
       };

@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { SUMMARY } from '@repo/design-system/ui/block-call-insights-data';
-import { BlockCallInsights } from '@repo/design-system/ui/native/block-call-insights';
+import { blockCallInsights } from '@repo/design-system/ui/native/block-call-insights';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -16,7 +16,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockCallInsights(h, { key: 'call', beatMs: 0, writeMs: 0 }),
+  view: (h) => blockCallInsights(h, { key: 'call', beatMs: 0, writeMs: 0 }),
 });
 const Root = Native.component({
   name: 'NativeCallInsightsTest',

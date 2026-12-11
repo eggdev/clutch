@@ -9,7 +9,7 @@ import {
   hasAnswer,
   toNumberedAnswers,
 } from '@repo/design-system/ui/approval-card-state';
-import { approvalCard } from '@repo/design-system/ui/native/styles/approval-card';
+import { approvalCard as approvalCardStyles } from '@repo/design-system/ui/native/styles/approval-card';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -22,7 +22,7 @@ const Control = Native.component({ ...approvalCardSpec, reads: nativeThemeReads 
     const last = qi === questions.length - 1;
     const selected = answers[String(qi)] ?? [];
     const answered = hasAnswer(model, qi);
-    const s = approvalCard(h.reads.theme);
+    const s = approvalCardStyles(h.reads.theme);
     const press = (message: typeof ApprovalMessage.Type, label: string, disabled = false) =>
       Pressable(h, { onPress: message, props: { disabled } })
         .prop('accessible', true)
@@ -138,7 +138,7 @@ const Control = Native.component({ ...approvalCardSpec, reads: nativeThemeReads 
  * dot pager shows progress, a radio pick advances after a short pause, and the
  * arrow sends the answers on the last question.
  */
-export function ApprovalCard<M>(h: ThemedH<M>, options: ApprovalCardOptions<M> = {}) {
+export function approvalCard<M>(h: ThemedH<M>, options: ApprovalCardOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

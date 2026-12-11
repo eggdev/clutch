@@ -20,7 +20,7 @@ import {
   legendShare,
   miniChartScene,
 } from '@repo/design-system/ui/chart-chrome-scene';
-import { MiniChart } from '@repo/design-system/ui/native/internal/mini-chart';
+import { miniChart } from '@repo/design-system/ui/native/internal/mini-chart';
 import { chartsChrome } from '@repo/design-system/ui/native/styles/charts-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -62,7 +62,7 @@ function progress(h: H, item: ChartLegendItem) {
 }
 
 /** The rows of a legend: pressing one dims the others and pressing it again clears; a bar can show how far each figure reaches. */
-function ChromeLegend(h: H, options: ChromeLegendOptions) {
+function chromeLegend(h: H, options: ChromeLegendOptions) {
   const s = chartsChrome(h.reads.theme);
   const { hovered, onHover } = options;
   return h.view
@@ -169,18 +169,18 @@ function hoverCard(h: H, model: Model) {
   const series = legendHoverChart.series[model.hovered];
   const scene = miniChartScene(legendHoverChart, { ...idleMiniState, active: series?.key ?? '' });
   return h.view.style(s.root.view).children(
-    MiniChart(h, { scene }),
+    miniChart(h, { scene }),
     h.view
       .key('legends')
       .style(s.chromeColumns.view)
       .children(
-        ChromeLegend(h, {
+        chromeLegend(h, {
           items: hoverLegendItems,
           label: 'Chart legend',
           hovered: model.hovered,
           onHover: (index) => ChartChromeMessage.Hovered({ index }),
         }),
-        ChromeLegend(h, {
+        chromeLegend(h, {
           items: hoverLegendItems,
           label: 'Uncontrolled legend',
           hovered: model.local,
@@ -193,7 +193,7 @@ function hoverCard(h: H, model: Model) {
 function progressCard(h: H, model: Model) {
   const s = chartsChrome(h.reads.theme);
   return h.view.style(s.chromeStack.view).children(
-    ChromeLegend(h, {
+    chromeLegend(h, {
       items: progressLegendItems,
       label: 'Uncontrolled legend',
       title: 'Uncontrolled legend',
@@ -202,7 +202,7 @@ function progressCard(h: H, model: Model) {
       showProgress: true,
       onHover: (index) => ChartChromeMessage.Localized({ index }),
     }),
-    ChromeLegend(h, {
+    chromeLegend(h, {
       items: progressLegendItems,
       label: 'Chart legend',
       title: 'Chart legend',
@@ -228,6 +228,6 @@ const Card = Native.component({ ...chartChromeSpec, reads: nativeThemeReads }).m
  * The chart chrome demos: a tooltip that follows the pointer over a grid and sits on a touched cell,
  * and the hover and progress legends, whose pressed rows dim the others.
  */
-export function ChartChromeCard<M>(h: ThemedH<M>, options: ChartChromeCardOptions) {
+export function chartChromeCard<M>(h: ThemedH<M>, options: ChartChromeCardOptions) {
   return Card(h, { key: options.name, props: { name: options.name } });
 }

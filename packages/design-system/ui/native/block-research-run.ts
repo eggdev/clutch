@@ -15,10 +15,10 @@ import {
   blockResearchRunView,
 } from '@repo/design-system/ui/block-research-run-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeSourceTile } from '@repo/design-system/ui/native/internal/block-research-run-parts';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -27,7 +27,7 @@ import { ArrowUp, Check, ChevronDown, ChevronUp, RotateCcw, Square } from 'lucid
 
 function stepBadge<M>(h: ThemedH<M>, isDone: boolean, isActive: boolean, successColor: string) {
   if (isDone) {
-    return Icon(h, { icon: Check, size: 12, color: successColor });
+    return icon(h, { icon: Check, size: 12, color: successColor });
   }
   return isActive
     ? h.view.style({
@@ -123,7 +123,7 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
               .style({ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 })
               .children(
                 done
-                  ? Icon(h, { icon: Check, size: 14, color: theme.successFg })
+                  ? icon(h, { icon: Check, size: 14, color: theme.successFg })
                   : h.view.style({
                       width: 8,
                       height: 8,
@@ -141,25 +141,25 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
                   .children(statusText),
               ),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 label: model.stepsOpen ? 'Hide steps' : 'Show steps',
                 onPress: Message.ToggledSteps(),
               }).children(
-                Icon(h, {
+                icon(h, {
                   icon: model.stepsOpen ? ChevronUp : ChevronDown,
                   size: 14,
                   color: theme.fg,
                 }),
               ),
               running &&
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   label: 'Stop',
                   onPress: Message.Stopped(),
-                }).children(Icon(h, { icon: Square, size: 12, color: theme.fg })),
+                }).children(icon(h, { icon: Square, size: 12, color: theme.fg })),
             ),
           ),
         model.stepsOpen &&
@@ -246,27 +246,27 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
           ),
         stopped &&
           h.view.style({ flexDirection: 'row' }).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: 'Start again',
               onPress: Message.Restarted(),
-            }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
+            }).children(icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
           ),
         done &&
           h.view.style({ gap: 16 }).children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-              CopyButton(h, {
+              copyButton(h, {
                 key: 'copy-answer',
                 value: plainAnswer(run),
                 label: 'Copy the answer',
               }),
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 label: 'Research again',
                 onPress: Message.Restarted(),
-              }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
+              }).children(icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
             ),
             h.view.style({ gap: 8 }).children(
               h.text
@@ -323,7 +323,7 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
               FOLLOW_UPS.map((f, i) => ({ f, i }))
                 .filter(({ i }) => i !== model.which)
                 .map(({ f, i }) =>
-                  Button(h, {
+                  button(h, {
                     variant: 'secondary',
                     size: 'sm',
                     label: f.question,
@@ -336,21 +336,21 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
           .style({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 12 })
           .children(
             h.view.style({ flex: 1 }).children(
-              Input(h)
+              input(h)
                 .prop('accessibilityLabel', 'Ask a follow-up')
                 .prop('placeholder', 'Ask a follow-up')
                 .value(model.draft)
                 .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
                 .on('submit', () => Message.Submitted()),
             ),
-            Button(h, {
+            button(h, {
               variant: running ? 'outline' : 'primary',
               size: 'icon',
               label: running ? 'Stop the research' : 'Send the question',
               disabled: !running && !hasDraft,
               onPress: running ? Message.Stopped() : Message.Submitted(),
             }).children(
-              Icon(h, {
+              icon(h, {
                 icon: running ? Square : ArrowUp,
                 size: running ? 12 : 16,
                 color: running ? theme.fg : theme.onAccent,
@@ -361,7 +361,7 @@ const Control = Native.component({ ...blockResearchRunSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockResearchRun<M>(h: ThemedH<M>, options: BlockResearchRunOptions = {}) {
+export function blockResearchRun<M>(h: ThemedH<M>, options: BlockResearchRunOptions = {}) {
   const props = options.className === undefined ? {} : { className: options.className };
   return Control(h, { key: options.key, props });
 }

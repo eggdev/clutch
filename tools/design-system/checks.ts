@@ -223,24 +223,28 @@ function packageNames(root: string, modules: ReadonlyArray<SystemModule>) {
   return names;
 }
 
-const identifier = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/u;
+const pascalIdentifier = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/u;
+const camelOrPascalIdentifier = /^[A-Za-z][A-Za-z0-9]*$/u;
 
 /**
  * The backticked names of each list in one table cell or line, such as
- * "`Sheet`, `Drawer`, and `Dialog`", when the list names a real component.
+ * "`sheet`, `drawer`, and `dialog`", when the list names a real component.
+ * Lowercase component lists are checked in table cells (to avoid flagging
+ * prose option lists such as ``takes `label`, `error` and `children` ``).
  * A name followed by `(planned` is left out.
  */
-function inventoryNames(cell: string, components: ReadonlySet<string>) {
+function inventoryNames(cell: string, components: ReadonlySet<string>, inTable: boolean) {
   const lists: string[][] = [];
   let list: string[] = [];
   let end = -1;
+  const matcher = inTable ? camelOrPascalIdentifier : pascalIdentifier;
   for (const match of cell.matchAll(/`([^`]+)`(\s*_?\(planned)?/gu)) {
     const between = end === -1 ? '' : cell.slice(end, match.index);
-    if (end !== -1 && !/^\s*(?:,|\/|,?\s*(?:and|or|then))?\s*(?:then\s*)?$/u.test(between)) {
+    if (end !== -1 && !/^\s*(?:,|\/|,?\s*(?:and|or|then))\s*(?:then\s*)?$/u.test(between)) {
       lists.push(list);
       list = [];
     }
-    if (!match[2] && identifier.test(match[1] ?? '')) {
+    if (!match[2] && matcher.test(match[1] ?? '')) {
       list.push(match[1] ?? '');
     }
     end = (match.index ?? 0) + match[0].length;
@@ -306,18 +310,24 @@ export function docsFindings(
           }
         }
       }
-      const codeNames = [...line.matchAll(/`([^`]+)`/gu)].flatMap(([, code = '']) =>
-        [
+      const codeNames = [...line.matchAll(/`([^`]+)`/gu)].flatMap(([, code = '']) => [
+        ...[...code.matchAll(/(?:^|[^\w.])([A-Za-z][A-Za-z0-9]*)(?=\(h\b)/gu)].map(
+          ([, name = '']) => name,
+        ),
+        ...[
           ...code.matchAll(
-            /(?:^|[^\w.])<?([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)(?=\(h\b|\s[^>]*\/>|\s+\w+=)/gu,
+            /(?:^|[^\w.])<([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)(?=\s[^>]*\/>|\s+\w+=)/gu,
           ),
         ].map(([, name = '']) => name),
-      );
-      const inInventory = line.split('|').flatMap((cell) => inventoryNames(cell, components));
-      const cells = line.startsWith('|') ? line.split('|') : [];
+      ]);
+      const inTable = line.startsWith('|');
+      const inInventory = line
+        .split('|')
+        .flatMap((cell) => inventoryNames(cell, components, inTable));
+      const cells = inTable ? line.split('|') : [];
       const inCells = cells.flatMap((cell) => {
         const [, name = '', planned] = /^\s*`([^`]+)`(\s*_?\(planned)?/u.exec(cell) ?? [];
-        return identifier.test(name) && !planned ? [name] : [];
+        return pascalIdentifier.test(name) && !planned ? [name] : [];
       });
       for (const name of new Set([...codeNames, ...inCells, ...inInventory])) {
         if (!known.has(name)) {

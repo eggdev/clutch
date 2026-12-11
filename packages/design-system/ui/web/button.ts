@@ -1,10 +1,10 @@
 import { buttonLook, buttonState } from '@repo/design-system/ui/button-face';
 import { buttonParts } from '@repo/design-system/ui/options';
 import type { ButtonOptions } from '@repo/design-system/ui/options';
-import { button } from '@repo/design-system/ui/styles/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button as buttonStyles } from '@repo/design-system/ui/styles/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
+import { spinner } from '@repo/design-system/ui/web/spinner';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Button as UiButton } from 'effect/ui/kit';
@@ -22,14 +22,14 @@ function buttonClass(
   resting: boolean,
 ) {
   return stylex.props(
-    button.base,
-    button[variant],
-    button[size],
-    look.disabled && button.disabled,
-    look.bare && button.disabledBare,
-    look.busy && button.busy,
-    resting && button.resting,
-    look.failed && button.errorBorder,
+    buttonStyles.base,
+    buttonStyles[variant],
+    buttonStyles[size],
+    look.disabled && buttonStyles.disabled,
+    look.bare && buttonStyles.disabledBare,
+    look.busy && buttonStyles.busy,
+    resting && buttonStyles.resting,
+    look.failed && buttonStyles.errorBorder,
   ).className;
 }
 
@@ -57,9 +57,9 @@ function target<M>(
   return onPress === undefined ? element : element.on('click', onPress);
 }
 
-export function Button<M>(h: Html.H<M>, options?: ButtonOptions<M>): WebButton<M>;
-export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>>): WebButton<M> | Link<M>;
-export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {}) {
+export function button<M>(h: Html.H<M>, options?: ButtonOptions<M>): WebButton<M>;
+export function button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>>): WebButton<M> | Link<M>;
+export function button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {}) {
   const { size, variant } = buttonParts(options);
   const disabled = options.loading === true || options.disabled === true;
   const { face, shown, resting, onPress } = buttonState(options);
@@ -79,10 +79,11 @@ export function Button<M>(h: Html.H<M>, options: ButtonOptions<M, Link<M>> = {})
     .attr('title', options.shortcut ? `${options.label ?? ''} (${options.shortcut})` : undefined)
     .attr('aria-keyshortcuts', options.shortcut);
   const icon = face.lead === 'icon' ? options.icon : face.lead !== 'spinner' && results[face.lead];
-  const drawn = icon && Icon(h, { icon, size: 16 });
-  const tinted = drawn && failed ? drawn.class(stylex.props(button.errorIcon).className) : drawn;
+  const drawn = icon && uiIcon(h, { icon, size: 16 });
+  const tinted =
+    drawn && failed ? drawn.class(stylex.props(buttonStyles.errorIcon).className) : drawn;
   const lead =
-    face.lead === 'spinner' ? Spinner(h, { size: 'sm' }).attr('aria-hidden', 'true') : tinted;
+    face.lead === 'spinner' ? spinner(h, { size: 'sm' }).attr('aria-hidden', 'true') : tinted;
   // A label that changes with the state is spoken where it changes. An icon-only button draws
   // no label, so its live region holds it out of sight and leaves the icon centred.
   const live =

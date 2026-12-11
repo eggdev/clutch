@@ -16,11 +16,11 @@ import {
   blockUsageForecastView,
 } from '@repo/design-system/ui/block-usage-forecast-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { forecastSurfaceSvg } from '@repo/design-system/ui/native/internal/block-usage-forecast-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -75,7 +75,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
           h.text
             .style(valueText)
             .children(
-              RollingNumber(h, { key: `usage-${id}`, text: value }),
+              rollingNumber(h, { key: `usage-${id}`, text: value }),
               unit === '' ? '' : ` ${unit}`,
             ),
           h.text.style(subText).children(sub),
@@ -97,7 +97,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
           height: nativeMetrics.controlHeight,
           borderRadius: 8,
         })
-        .children(Icon(h, { icon, size: 14, color: theme.fg }));
+        .children(uiIcon(h, { icon, size: 14, color: theme.fg }));
 
     const indexAtX = (x: number, days: number) =>
       clamp(Math.round((x / Math.max(1, model.plotWidth)) * (days - 1)), 0, days - 1);
@@ -189,7 +189,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                   backgroundColor: theme.bg,
                 })
                 .children(
-                  Icon(h, { icon: GripVertical, size: 12, color: theme.fgMuted }),
+                  uiIcon(h, { icon: GripVertical, size: 12, color: theme.fgMuted }),
                   h.text
                     .style({
                       ...subText,
@@ -213,7 +213,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
               .prop('accessibilityLiveRegion', 'assertive')
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
               .children(
-                Icon(h, { icon: CircleAlert, size: 14, color: theme.errorFg }),
+                uiIcon(h, { icon: CircleAlert, size: 14, color: theme.errorFg }),
                 h.text
                   .style({ ...subText, color: theme.errorFg, flexShrink: 1 })
                   .children(p.budgetError),
@@ -327,7 +327,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
               ),
             p.meters.length > 1 &&
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'usage-forecast-tabs',
                 label: labels.meter,
                 options: p.meters.map((m) => ({ value: m.id, label: m.label })),
@@ -335,7 +335,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
                 onChange: (value) => Message.PickedTab({ tab: value }),
               }),
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -354,7 +354,7 @@ const Control = Native.component({ ...blockUsageForecastSpec, reads: nativeTheme
  * and an adjustable budget the caller owns (`onBudgetChange`); the crossing
  * date and extra cost follow it.
  */
-export function BlockUsageForecast<M>(h: ThemedH<M>, options: BlockUsageForecastOptions<M>) {
+export function blockUsageForecast<M>(h: ThemedH<M>, options: BlockUsageForecastOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockUsageForecastProps(options),

@@ -77,7 +77,7 @@ function paintSupply(palette: SupplyPalette, fill: 'C' | 'L' | 'white'): string 
   return '#ffffff';
 }
 
-export function SupplyArt<M>(h: Html.H<M>, kind: SupplyKind) {
+export function supplyArt<M>(h: Html.H<M>, kind: SupplyKind) {
   const palette = SUPPLY_PALETTES[kind];
   const parts = SUPPLY_PARTS[kind];
   return h.svg

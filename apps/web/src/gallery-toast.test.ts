@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { toast as sonner } from '@repo/design-system/ui/sonner-store';
 import { toast as raise } from '@repo/design-system/ui/toast-store';
-import { Toaster } from '@repo/design-system/ui/web/toaster';
+import { toaster } from '@repo/design-system/ui/web/toaster';
 import { Effect, Layer, Schema, Stream } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -355,7 +355,7 @@ const DefaultToaster = Html.component({
   name: 'DefaultToasterTest',
   model: Schema.Null,
   message: Schema.Never,
-}).make({ init: () => null, update: {}, view: (h) => h.div.children(Toaster(h)) });
+}).make({ init: () => null, update: {}, view: (h) => h.div.children(toaster(h)) });
 
 test('a default Toaster keeps one toast: a second replaces the first', async () => {
   await run(

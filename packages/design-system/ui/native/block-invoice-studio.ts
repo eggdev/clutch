@@ -15,12 +15,12 @@ import {
   blockInvoiceStudioView,
 } from '@repo/design-system/ui/block-invoice-studio-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Plus, Trash2 } from 'lucide';
@@ -40,7 +40,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
       label: string,
       widthStyle: globalThis.Record<string, number | string>,
     ) =>
-      Input(h, {})
+      input(h, {})
         .prop('accessibilityLabel', `${label}, line ${index + 1}`)
         .prop('keyboardType', key === 'desc' ? 'default' : 'decimal-pad')
         .value(line[key])
@@ -154,31 +154,31 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
                     field(line, i, 'qty', 'Quantity', { width: 52, textAlign: 'right' }),
                     field(line, i, 'rate', 'Rate', { width: 64, textAlign: 'right' }),
                     h.view.style({ width: 72, alignItems: 'flex-end' }).children(
-                      RollingNumber(h, {
+                      rollingNumber(h, {
                         key: `line-amount-${line.id}`,
                         text: formatMoney(lineCents(line)),
                       }).style({ fontSize: 13, fontWeight: '500', color: theme.fg }),
                     ),
-                    Button(h, {
+                    button(h, {
                       variant: 'ghost',
                       size: 'icon-sm',
                       onPress: Message.RemovedLine({ id: line.id }),
                     })
                       .prop('accessibilityLabel', `Remove line ${i + 1}`)
-                      .children(Icon(h, { icon: Trash2, size: 14, color: theme.fgMuted })),
+                      .children(icon(h, { icon: Trash2, size: 14, color: theme.fgMuted })),
                   ),
               ),
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 onPress: Message.AddedLine(),
-              }).children(Icon(h, { icon: Plus, size: 14, color: theme.fg }), 'Add line item'),
+              }).children(icon(h, { icon: Plus, size: 14, color: theme.fg }), 'Add line item'),
             ),
           h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
               .children('Note to the clinic'),
-            Textarea(h, {})
+            textarea(h, {})
               .prop('accessibilityLabel', 'Note to the clinic')
               .value(model.note)
               .style({
@@ -203,7 +203,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
                     color: theme.fgMuted,
                   })
                   .children('Subtotal'),
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'subtotal',
                   text: formatMoney(subtotal),
                 }).style({ fontSize: 14, color: theme.fg }),
@@ -250,7 +250,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
                           .children(formatPct(rate)),
                       );
                   }),
-                  RollingNumber(h, {
+                  rollingNumber(h, {
                     key: 'tax',
                     text: formatMoney(tax),
                   }).style({ fontSize: 14, color: theme.fg }),
@@ -275,7 +275,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
                     color: theme.fg,
                   })
                   .children('Total due'),
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'total',
                   text: formatMoney(total),
                 }).style({ fontSize: 22, fontWeight: '600', color: theme.fg }),
@@ -295,7 +295,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
           })
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-              !dirty && Icon(h, { icon: Check, size: 14, color: theme.successFg }),
+              !dirty && icon(h, { icon: Check, size: 14, color: theme.successFg }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
@@ -305,7 +305,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
                 .children(dirty ? 'Unsaved changes' : 'All changes saved'),
             ),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 disabled: !dirty,
@@ -313,7 +313,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
               })
                 .prop('accessibilityLabel', 'Discard changes')
                 .children('Discard changes'),
-              Button(h, {
+              button(h, {
                 size: 'sm',
                 disabled: !dirty,
                 onPress: Message.Saved(),
@@ -326,7 +326,7 @@ const Control = Native.component({ ...blockInvoiceStudioSpec, reads: nativeTheme
   },
 });
 
-export function BlockInvoiceStudio<M>(h: ThemedH<M>, options: BlockInvoiceStudioOptions = {}) {
+export function blockInvoiceStudio<M>(h: ThemedH<M>, options: BlockInvoiceStudioOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

@@ -1,7 +1,7 @@
 import type { CalendarEvent } from '@repo/design-system/ui/event-calendar-options';
 import type { GanttTask } from '@repo/design-system/ui/gantt-chart-options';
-import { EventCalendar } from '@repo/design-system/ui/web/event-calendar';
-import { GanttChart } from '@repo/design-system/ui/web/gantt-chart';
+import { eventCalendar } from '@repo/design-system/ui/web/event-calendar';
+import { ganttChart } from '@repo/design-system/ui/web/gantt-chart';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -120,7 +120,7 @@ const CalendarDemo = Html.component({
     Created: ($, { event }) => $.evolve({ events: [...$.model.events, event] }),
   },
   view: (h, model) =>
-    EventCalendar(h, {
+    eventCalendar(h, {
       key: 'event-calendar',
       today: now,
       events: model.events,
@@ -134,7 +134,7 @@ export function galleryScheduling<M>(h: Html.H<M>) {
   return {
     'event-calendar': () => CalendarDemo(h, { key: 'gallery-event-calendar' }),
     'gantt-chart': () =>
-      GanttChart(h, {
+      ganttChart(h, {
         key: 'gantt-chart',
         today: now,
         tasks,

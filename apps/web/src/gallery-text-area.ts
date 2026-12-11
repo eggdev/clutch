@@ -6,9 +6,9 @@ import {
   textAreaSampleState,
 } from '@repo/application/ui/gallery-text-area';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Text } from '@repo/design-system/ui/web/text';
-import { TextArea } from '@repo/design-system/ui/web/text-area';
+import { button } from '@repo/design-system/ui/web/button';
+import { text } from '@repo/design-system/ui/web/text';
+import { textArea } from '@repo/design-system/ui/web/text-area';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -21,7 +21,7 @@ const Demo = Html.component(textAreaSampleSpec).make({
   ...textAreaSampleState,
   view: (h, model) =>
     h.div.class(stylex.props(layout.stack).className).children(
-      TextArea(h, {
+      textArea(h, {
         id: 'gallery-text-area-reply',
         label: textAreaSampleCopy.label,
         description: textAreaSampleCopy.description,
@@ -35,14 +35,14 @@ const Demo = Html.component(textAreaSampleSpec).make({
         submitShortcut: appShortcuts['reply.send'],
       }),
       h.div.class(stylex.props(layout.row).className).children(
-        Button(h, {
+        button(h, {
           label: textAreaSampleCopy.send,
           variant: 'primary',
           onPress: textAreaSampleMessage.Sent(),
         }),
-        Text(h).children(textAreaSampleSent(model)),
+        text(h).children(textAreaSampleSent(model)),
       ),
-      TextArea(h, {
+      textArea(h, {
         id: 'gallery-text-area-bio',
         label: textAreaSampleCopy.bioLabel,
         value: textAreaSampleCopy.bio,
@@ -51,7 +51,7 @@ const Demo = Html.component(textAreaSampleSpec).make({
         error: textAreaSampleCopy.bioError,
         onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
       }),
-      TextArea(h, {
+      textArea(h, {
         id: 'gallery-text-area-env',
         label: textAreaSampleCopy.envLabel,
         value: textAreaSampleCopy.env,
@@ -59,7 +59,7 @@ const Demo = Html.component(textAreaSampleSpec).make({
         mono: true,
         onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
       }),
-      TextArea(h, {
+      textArea(h, {
         id: 'gallery-text-area-note',
         label: textAreaSampleCopy.noteLabel,
         value: textAreaSampleCopy.note,

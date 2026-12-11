@@ -9,8 +9,8 @@ import {
 } from '@repo/design-system/ui/block-search-results-state';
 import type { SearchItem, SearchKind } from '@repo/design-system/ui/block-search-results-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Clock, FileText, Folder, Search, Users } from 'lucide';
@@ -20,12 +20,12 @@ const sp = nativeMetrics.spacing;
 
 export const nativeSearchKindIcon = (h: ThemedH<M>, k: SearchKind, size = 16) => {
   if (k === 'doc') {
-    return Icon(h, { icon: FileText, size, color: '#38bdf8' });
+    return icon(h, { icon: FileText, size, color: '#38bdf8' });
   }
   if (k === 'person') {
-    return Icon(h, { icon: Users, size, color: '#34d399' });
+    return icon(h, { icon: Users, size, color: '#34d399' });
   }
-  return Icon(h, { icon: Folder, size, color: '#a78bfa' });
+  return icon(h, { icon: Folder, size, color: '#a78bfa' });
 };
 
 export const renderNativeHighlight = (
@@ -84,7 +84,7 @@ export function renderNativeSuggestions(h: ThemedH<M>) {
             paddingVertical: sp * 2,
           })
           .children(
-            Icon(h, {
+            icon(h, {
               icon: i < SEARCH_RECENT.length ? Clock : Search,
               size: 16,
               color: t.fgMuted,
@@ -155,7 +155,7 @@ export function renderNativeSearchPreview(
         })
         .children(`${active.team}. Edited by ${active.editor} ${searchAge(active.days)}.`),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: kind.open,

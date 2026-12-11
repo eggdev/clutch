@@ -2,7 +2,7 @@ import { iconMetrics, iconPath } from '@repo/design-system/ui/icon-path';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import type { Html } from 'effect/ui/html';
 
-export function Icon<M>(h: Html.H<M>, options: IconOptions) {
+export function icon<M>(h: Html.H<M>, options: IconOptions) {
   const { size, strokeWidth } = iconMetrics(options);
   return h.svg
     .attrs({

@@ -14,12 +14,12 @@ import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentBuilder as styles } from '@repo/design-system/ui/styles/block-agent-builder';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  AppTile,
-  PillTabs,
-  Spinner,
+  appTile,
+  pillTabs,
+  spinner,
   agentButton,
   agentButtonClass,
   css,
@@ -29,7 +29,7 @@ import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent
 import { chat, field } from '@repo/design-system/ui/web/internal/block-agent-builder-chat';
 import { blockAgentBuilderWeb as web } from '@repo/design-system/ui/web/internal/block-agent-builder.stylex';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, CircleCheck, File, Pencil, Upload, X } from 'lucide';
@@ -72,7 +72,7 @@ const header = (h: H, model: Model) => {
             .key('rename')
             .attr('aria-label', 'Rename the agent')
             .on('click', Message.EditName())
-            .children(Icon(h, { icon: Pencil, size: 14 })),
+            .children(icon(h, { icon: Pencil, size: 14 })),
         );
   return h.div.class(css(styles.header)).children(
     h.div
@@ -81,7 +81,7 @@ const header = (h: H, model: Model) => {
         title,
         h.p.class(css(styles.teamLine)).children(`Front desk team, version ${model.version}`),
       ),
-    PillTabs(h, {
+    pillTabs(h, {
       key: 'builder-tabs',
       label: 'Configure or test',
       value: model.tab,
@@ -103,14 +103,14 @@ const toolRow = (h: H, model: Model, t: ToolDef, i: number) => {
     .key(`tool-${t.id}`)
     .class(css(styles.row, styles.toolRow, i === TOOLS.length - 1 && styles.toolRowLast))
     .children(
-      AppTile(h, app(t.app), 5, !on),
+      appTile(h, app(t.app), 5, !on),
       h.div
         .class(css(styles.rowCopy))
         .children(
           h.p.class(css(styles.rowName)).children(t.name),
           h.p.class(css(styles.hint)).children(t.desc),
         ),
-      Switch(h, {
+      switchControl(h, {
         key: `builder-tool-${t.id}`,
         className: css(web.trackOff),
         checked: on,
@@ -125,18 +125,18 @@ const fileRow = (h: H, f: FileRef, i: number) =>
     .key(`file-${f.name}`)
     .class(css(styles.row))
     .children(
-      Icon(h, { icon: File, size: 16, color: 'var(--fg-muted)', className: css(kitWeb.noShrink) }),
+      icon(h, { icon: File, size: 16, color: 'var(--fg-muted)', className: css(kitWeb.noShrink) }),
       h.span.class(css(styles.fileName, web.clip)).children(f.name),
       h.span.class(css(styles.fileSize, web.tabular)).children(kb(f.size)),
       agentButton(h, { variant: 'ghost', height: 8, square: true, extra: [styles.removeFile] })
         .key(`remove-${f.name}`)
         .attr('aria-label', `Remove ${f.name}`)
         .on('click', Message.RemoveFile({ index: i }))
-        .children(Icon(h, { icon: X, size: 16 })),
+        .children(icon(h, { icon: X, size: 16 })),
     );
 
 const modelMenu = (h: H, model: Model) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: 'builder-model',
     align: 'end',
     className: css(web.menu),
@@ -146,7 +146,7 @@ const modelMenu = (h: H, model: Model) =>
       .class(css(web.modelTrigger))
       .children(
         model.config.model,
-        Icon(h, { icon: ChevronDown, size: 16, color: 'var(--fg-muted)' }),
+        icon(h, { icon: ChevronDown, size: 16, color: 'var(--fg-muted)' }),
       ),
     nodes: [
       menuLabel({}, 'Model'),
@@ -169,7 +169,7 @@ const addFile = (h: H) =>
       }),
     )
     .children(
-      Icon(h, { icon: Upload, size: 16 }),
+      icon(h, { icon: Upload, size: 16 }),
       'Add file',
       h.input
         .attr('type', 'file')
@@ -277,7 +277,7 @@ const footer = (h: H, model: Model, escape: Escape) => {
     return dirty
       ? [dot('amber', false), 'Unpublished changes']
       : [
-          Icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid }),
+          icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid }),
           `Version ${model.version} is live`,
         ];
   };
@@ -289,7 +289,7 @@ const footer = (h: H, model: Model, escape: Escape) => {
           .attr('title', 'Cancel (Escape)')
           .on('click', Message.CancelPublish())
           .on('keydown', escape, { preventDefault: false })
-          .children(Spinner(h, 16, 'fg'), 'Publishing')
+          .children(spinner(h, 16, 'fg'), 'Publishing')
       : agentButton(h, { variant: 'primary', height: 10, pad: 4, disabled: !dirty })
           .key('publish')
           .attr('disabled', dirty ? undefined : '')
@@ -332,7 +332,7 @@ const Control = Html.component(builderSpec).make({
  * is no model: a reply is picked by the question and by what is switched on, and
  * it is written on Effect sleeps until Stop or Escape ends it.
  */
-export function AgentBuilder<M>(h: Html.H<M>, options: AgentBuilderOptions = {}) {
+export function agentBuilder<M>(h: Html.H<M>, options: AgentBuilderOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

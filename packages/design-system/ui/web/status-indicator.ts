@@ -2,7 +2,7 @@ import type {
   AvatarStatusOptions,
   StatusIndicatorOptions,
 } from '@repo/design-system/ui/avatar-options';
-import { statusIndicator } from '@repo/design-system/ui/styles/status-indicator';
+import { statusIndicator as statusIndicatorStyles } from '@repo/design-system/ui/styles/status-indicator';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -14,35 +14,39 @@ const label: globalThis.Record<StatusIndicatorOptions['status'], string> = {
   idle: 'Idle',
 };
 
-export function StatusIndicator<M>(h: Html.H<M>, options: StatusIndicatorOptions) {
+export function statusIndicator<M>(h: Html.H<M>, options: StatusIndicatorOptions) {
   const size = options.size ?? 'md';
   return h.div
-    .class(stylex.props(statusIndicator.root).className, options.className)
+    .class(stylex.props(statusIndicatorStyles.root).className, options.className)
     .children(
       h.span
-        .class(stylex.props(statusIndicator.dot).className)
+        .class(stylex.props(statusIndicatorStyles.dot).className)
         .children(
           options.pulse &&
             options.status === 'online' &&
             h.span
               .attr('aria-hidden', 'true')
-              .class(stylex.props(statusIndicator.ping, statusIndicator.online).className),
+              .class(
+                stylex.props(statusIndicatorStyles.ping, statusIndicatorStyles.online).className,
+              ),
           h.span.class(
             stylex.props(
-              statusIndicator.fill,
-              statusIndicator[size],
-              statusIndicator[options.status],
+              statusIndicatorStyles.fill,
+              statusIndicatorStyles[size],
+              statusIndicatorStyles[options.status],
             ).className,
           ),
         ),
       options.showLabel &&
-        h.span.class(stylex.props(statusIndicator.label).className).children(label[options.status]),
+        h.span
+          .class(stylex.props(statusIndicatorStyles.label).className)
+          .children(label[options.status]),
     );
 }
 
-export function AvatarStatus<M>(h: Html.H<M>, options: AvatarStatusOptions) {
+export function avatarStatus<M>(h: Html.H<M>, options: AvatarStatusOptions) {
   return h.span.class(
-    stylex.props(statusIndicator.avatar, statusIndicator[options.status]).className,
+    stylex.props(statusIndicatorStyles.avatar, statusIndicatorStyles[options.status]).className,
     options.className,
   );
 }

@@ -1,13 +1,13 @@
 import type { NotificationOptions } from '@repo/design-system/ui/options';
 import { notification as styles } from '@repo/design-system/ui/styles/notification';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { X } from 'lucide';
 
-export function Notification<M, R = never>(
+export function notification<M, R = never>(
   h: Html.H<M>,
   options: NotificationOptions<M, View.Input<M, R>>,
 ) {
@@ -42,7 +42,7 @@ export function Notification<M, R = never>(
           .class(stylex.props(styles.dismiss, ink).className)
           .on('click', options.onDismiss)
           .children(
-            Icon(h, { icon: X, size: 16 }),
+            icon(h, { icon: X, size: 16 }),
             h.span
               .class(stylex.props(a11y.hidden).className)
               .children(options.labels?.dismiss ?? 'Dismiss'),

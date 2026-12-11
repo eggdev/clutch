@@ -1,6 +1,6 @@
 import { color, font, space, weight } from '@repo/design-system/ui/tokens.stylex';
-import { ScrollArea } from '@repo/design-system/ui/web/scroll-area';
-import { Separator } from '@repo/design-system/ui/web/separator';
+import { scrollArea } from '@repo/design-system/ui/web/scroll-area';
+import { separator } from '@repo/design-system/ui/web/separator';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -95,16 +95,16 @@ export function galleryScrollArea<M>(h: Html.H<M>) {
   return {
     'scroll-area': () =>
       h.div.class(stylex.props(layout.demo).className).children(
-        ScrollArea(h, { className: stylex.props(layout.tall).className }).children(
+        scrollArea(h, { className: stylex.props(layout.tall).className }).children(
           h.div.class(stylex.props(layout.list).className).children(
             h.h4.class(stylex.props(layout.heading).className).children('Tags'),
             tags.flatMap((tag) => [
               h.div.class(stylex.props(layout.tag).className).children(tag),
-              Separator(h, { className: stylex.props(layout.rule).className }),
+              separator(h, { className: stylex.props(layout.rule).className }),
             ]),
           ),
         ),
-        ScrollArea(h, {
+        scrollArea(h, {
           orientation: 'horizontal',
           className: stylex.props(layout.wide).className,
         }).children(
@@ -126,7 +126,7 @@ export function galleryScrollArea<M>(h: Html.H<M>) {
               ),
             ),
         ),
-        ScrollArea(h, {
+        scrollArea(h, {
           orientation: 'both',
           className: stylex.props(layout.both).className,
         }).children(

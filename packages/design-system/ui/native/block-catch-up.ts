@@ -17,8 +17,8 @@ import {
   blockCatchUpView,
 } from '@repo/design-system/ui/block-catch-up-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -51,7 +51,7 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
       .style({ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' })
       .children(
         RANGES.map((r, i) =>
-          Button(h, {
+          button(h, {
             variant: model.range === i ? 'secondary' : 'ghost',
             size: 'sm',
             label: r.label,
@@ -129,11 +129,11 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
         .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 10 })
         .children(TOOLS.map(toolCard)),
       idle &&
-        Button(h, {
+        button(h, {
           variant: 'primary',
           label: 'Catch me up',
           onPress: Message.Started(),
-        }).children(Icon(h, { icon: Sparkles, size: 16, color: theme.onAccent })),
+        }).children(icon(h, { icon: Sparkles, size: 16, color: theme.onAccent })),
     );
 
     const row = (u: CatchUpUpdate, i: number) => {
@@ -208,19 +208,19 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
           ),
           finished &&
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
                 label: `Open ${u.meta}`,
                 onPress: Message.Opened({ id: u.id }),
-              }).children(Icon(h, { icon: ArrowUpRight, size: 14, color: theme.fg })),
-              Button(h, {
+              }).children(icon(h, { icon: ArrowUpRight, size: 14, color: theme.fg })),
+              button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
                 label: isRead ? `Mark ${u.meta} unread` : `Mark ${u.meta} read`,
                 onPress: Message.Read({ id: u.id }),
               }).children(
-                Icon(h, {
+                icon(h, {
                   icon: Check,
                   size: 14,
                   color: isRead ? theme.successFg : theme.fgMuted,
@@ -262,20 +262,20 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
     let footerActions = null;
     if (!idle) {
       footerActions = running
-        ? Button(h, {
+        ? button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Stop reading',
             onPress: Message.Stopped(),
           })
         : h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               label: 'Read again',
               onPress: Message.Started(),
-            }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
-            Button(h, {
+            }).children(icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: 'Mark all as read',
@@ -319,7 +319,7 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
 });
 
 /** Ranked catch-up digest that reads connected tools and streams updates. */
-export function BlockCatchUp<M>(h: ThemedH<M>, options: BlockCatchUpOptions = {}) {
+export function blockCatchUp<M>(h: ThemedH<M>, options: BlockCatchUpOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

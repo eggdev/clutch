@@ -9,7 +9,7 @@ import {
   diffTableSpec,
   diffTableState,
 } from '@repo/design-system/ui/diff-table-state';
-import { diffTable } from '@repo/design-system/ui/native/styles/diff-table';
+import { diffTable as diffTableStyles } from '@repo/design-system/ui/native/styles/diff-table';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -18,7 +18,7 @@ const signs = { added: '+', removed: '−', unchanged: '' } as const;
 const Control = Native.component({ ...diffTableSpec, reads: nativeThemeReads }).make({
   ...diffTableState,
   view: (h, model) => {
-    const s = diffTable(h.reads.theme);
+    const s = diffTableStyles(h.reads.theme);
     const { title, columns, labels } = h.props;
     const rows = diffTableRows(h.props, model);
     return h.view.style({ ...s.root.view, ...s.card.view }).children(
@@ -99,7 +99,7 @@ const Control = Native.component({ ...diffTableSpec, reads: nativeThemeReads }).
  * struck through in red with a minus, and "Added" or "Removed" in each row's
  * accessible name. A toggle shows only the changed rows; a row selects on press.
  */
-export function DiffTable<M>(h: ThemedH<M>, options: DiffTableOptions<M>) {
+export function diffTable<M>(h: ThemedH<M>, options: DiffTableOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: diffTableProps(options),

@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Carousel } from '@repo/design-system/ui/native/carousel';
+import { carousel } from '@repo/design-system/ui/native/carousel';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -20,7 +20,7 @@ const Inner = Native.component({
   update: { Selected: ($, { index, count }) => $.evolve({ index, count }) },
   view: (h, model) =>
     h.view.children(
-      Carousel(h, {
+      carousel(h, {
         key: 'test',
         count: 3,
         onSelect: ({ index, count }) => Message.Selected({ index, count }),

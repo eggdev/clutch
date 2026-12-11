@@ -16,9 +16,9 @@ import {
 } from '@repo/design-system/ui/block-task-breakdown-state';
 import type { BreakdownTask } from '@repo/design-system/ui/block-task-breakdown-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockTaskBreakdownWeb as web } from '@repo/design-system/ui/web/internal/block-task-breakdown.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -138,7 +138,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
           ? h.span
               .key('status')
               .class(css(web.createdText))
-              .children(Icon(h, { icon: CircleCheck, size: 14 }), `Created FH-${301 + index}`)
+              .children(icon(h, { icon: CircleCheck, size: 14 }), `Created FH-${301 + index}`)
           : h.span.key('status').children('Waiting');
       };
       const statusNode = renderStatus();
@@ -148,7 +148,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
               .key('dep')
               .class(css(web.metaItem, later && web.depLate))
               .children(
-                Icon(h, { icon: CornerDownRight, size: 14 }),
+                icon(h, { icon: CornerDownRight, size: 14 }),
                 `After ${depIndex + 1}${later ? ', which now comes later' : ''}`,
               )
           : '',
@@ -221,11 +221,11 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
               },
               { preventDefault: true },
             )
-            .children(Icon(h, { icon: GripVertical, size: 16 })),
+            .children(icon(h, { icon: GripVertical, size: 16 })),
           h.span.class(css(web.taskNum, blockChromeWeb.tabular)).children(String(index + 1)),
           h.div.class(css(web.taskMain)).children(
             editing && model.editing !== null
-              ? Input(h, { size: 'sm' })
+              ? input(h, { size: 'sm' })
                   .attr('data-focus', 'edit')
                   .attr('aria-label', `Task ${index + 1} title`)
                   .attr('autocomplete', 'off')
@@ -250,26 +250,26 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
               : h.span.class(css(web.taskTitleRow)).children(
                   h.span.class(css(web.taskTitle)).children(shownWords),
                   showActions
-                    ? Button(h, {
+                    ? button(h, {
                         variant: 'ghost',
                         size: 'icon-sm',
                         onPress: Message.EditStarted({ id: task.id }),
                       })
                         .attr('data-focus', `edit-${task.id}`)
                         .attr('aria-label', `Edit task ${index + 1}, ${task.title}`)
-                        .children(Icon(h, { icon: Pencil, size: 14 }))
+                        .children(icon(h, { icon: Pencil, size: 14 }))
                     : '',
                 ),
             complete && !editing ? rowMeta(task, index) : '',
           ),
           showActions
-            ? Button(h, {
+            ? button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
                 onPress: Message.Redrafted({ id: task.id }),
               })
                 .attr('aria-label', `Draft task ${index + 1} again`)
-                .children(Icon(h, { icon: RotateCcw, size: 16 }))
+                .children(icon(h, { icon: RotateCcw, size: 16 }))
             : '',
         );
     };
@@ -294,7 +294,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
                 .attr('for', 'task-breakdown-goal')
                 .class(css(blockChromeWeb.srOnly))
                 .children('Goal'),
-              Input(h, { className: css(web.goalInput) })
+              input(h, { className: css(web.goalInput) })
                 .attr('id', 'task-breakdown-goal')
                 .attr('autocomplete', 'off')
                 .attr('readonly', streaming ? '' : undefined)
@@ -303,12 +303,12 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
                   Message.GoalEdited({ value }),
                 ),
               streaming
-                ? Button(h, { variant: 'outline', onPress: Message.Stopped() }).children(
-                    Icon(h, { icon: Square, size: 12 }),
+                ? button(h, { variant: 'outline', onPress: Message.Stopped() }).children(
+                    icon(h, { icon: Square, size: 12 }),
                     'Stop',
                   )
-                : Button(h, { onPress: Message.Submitted() }).children(
-                    Icon(h, { icon: Sparkles, size: 16 }),
+                : button(h, { onPress: Message.Submitted() }).children(
+                    icon(h, { icon: Sparkles, size: 16 }),
                     'Break it down',
                   ),
             ),
@@ -325,7 +325,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
               h.div.class(css(web.footer)).children(
                 h.span
                   .class(css(web.metaItem))
-                  .children(Icon(h, { icon: Sparkles, size: 14 }), 'Drafted by Fernhill Planner 2'),
+                  .children(icon(h, { icon: Sparkles, size: 14 }), 'Drafted by Fernhill Planner 2'),
                 h.span.class(css(web.footerRight)).children(
                   model.sent > 0
                     ? h.span
@@ -333,7 +333,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
                         .class(css(blockChromeWeb.tabular))
                         .children(`${model.sent} of ${model.tasks.length} issues created`)
                     : '',
-                  Button(h, {
+                  button(h, {
                     variant: 'outline',
                     disabled: busy || sentAll || model.tasks.length === 0,
                     onPress: Message.Sent(),
@@ -350,7 +350,7 @@ const Control = Html.component(blockTaskBreakdownSpec).make({
 });
 
 /** Goal-to-task planner with streamed plan drafting, task reordering, inline editing, redrafting and tracker export. */
-export function BlockTaskBreakdown<M>(h: Html.H<M>, options: BlockTaskBreakdownOptions = {}) {
+export function blockTaskBreakdown<M>(h: Html.H<M>, options: BlockTaskBreakdownOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

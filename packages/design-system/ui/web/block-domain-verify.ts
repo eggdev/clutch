@@ -9,17 +9,17 @@ import {
   domainVerifyProbeClock,
 } from '@repo/design-system/ui/block-domain-verify-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import {
-  CodeRow,
+  codeRow,
   FocusOnMount,
-  StatusPill,
+  statusPill,
 } from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockDomainVerifyWeb as web } from '@repo/design-system/ui/web/internal/block-domain-verify.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, CircleX, Globe, RotateCw, Trash2, TriangleAlert } from 'lucide';
@@ -59,13 +59,13 @@ const Control = Html.component(blockDomainVerifySpec).make({
         return h.span
           .class(css(web.statusInline))
           .style({ color: 'var(--fg-muted)' })
-          .children(Icon(h, { icon: RotateCw, size: 14 }), 'Checking');
+          .children(uiIcon(h, { icon: RotateCw, size: 14 }), 'Checking');
       }
       const { icon, word } = STATUS_META[finding.status];
       return h.span
         .class(css(web.statusInline))
         .style({ color: STATUS_INK[finding.status] })
-        .children(Icon(h, { icon, size: 14 }), word);
+        .children(uiIcon(h, { icon, size: 14 }), word);
     };
 
     const header = h.div
@@ -84,7 +84,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
       .children(
         h.div.class(css(web.fieldCol)).children(
           h.label.attr('for', 'domain-verify-input').class(css(web.fieldLabel)).children('Domain'),
-          Input(h, { className: css(web.monoInput) })
+          input(h, { className: css(web.monoInput) })
             .attrs({
               id: 'domain-verify-input',
               placeholder: DEMO_DOMAIN,
@@ -107,7 +107,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
         h.div
           .class(css(web.addBtnWrap))
           .children(
-            Button(h, { onPress: Message.SubmittedDraft() })
+            button(h, { onPress: Message.SubmittedDraft() })
               .attr('type', 'submit')
               .children('Add domain'),
           ),
@@ -118,7 +118,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
         h.span
           .attr('aria-hidden', 'true')
           .class(css(web.globeBox))
-          .children(Icon(h, { icon: Globe, size: 18 })),
+          .children(uiIcon(h, { icon: Globe, size: 18 })),
         h.div
           .class(css(web.domainTextCol))
           .children(
@@ -127,14 +127,14 @@ const Control = Html.component(blockDomainVerifySpec).make({
           ),
       ),
       h.div.class(css(web.domainActions)).children(
-        StatusPill(h, live ? 'success' : 'warning').children(live ? 'Live' : 'Waiting for DNS'),
-        Button(h, {
+        statusPill(h, live ? 'success' : 'warning').children(live ? 'Live' : 'Waiting for DNS'),
+        button(h, {
           variant: 'ghost',
           size: 'icon-sm',
           onPress: Message.Removed(),
         })
           .attr('aria-label', `Remove ${model.domain}`)
-          .children(Icon(h, { icon: Trash2, size: 14 })),
+          .children(uiIcon(h, { icon: Trash2, size: 14 })),
       ),
     );
 
@@ -162,7 +162,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
                 .attr('role', 'cell')
                 .class(css(web.cellValue))
                 .children(
-                  CodeRow(h, {
+                  codeRow(h, {
                     key: `domain-verify-copy-${record.type}`,
                     text: record.value,
                     label: `Copy ${record.type} record value`,
@@ -196,16 +196,16 @@ const Control = Html.component(blockDomainVerifySpec).make({
             h.span
               .class(css(web.progressCopy))
               .children(
-                RollingNumber(h, { key: 'domain-verify-resolvers', text: String(resolvers) }),
+                rollingNumber(h, { key: 'domain-verify-resolvers', text: String(resolvers) }),
                 ` of ${DOMAIN_RESOLVERS} resolvers see the change`,
               ),
           ),
         ),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           disabled: checking,
           onPress: Message.CheckStarted(),
-        }).children(Icon(h, { icon: RotateCw, size: 14 }), checking ? 'Checking' : 'Check again'),
+        }).children(uiIcon(h, { icon: RotateCw, size: 14 }), checking ? 'Checking' : 'Check again'),
       ),
     ];
 
@@ -221,7 +221,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
   },
 });
 
-export function BlockDomainVerify<M>(h: Html.H<M>, options: BlockDomainVerifyOptions = {}) {
+export function blockDomainVerify<M>(h: Html.H<M>, options: BlockDomainVerifyOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

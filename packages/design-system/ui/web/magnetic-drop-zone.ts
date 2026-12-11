@@ -9,7 +9,7 @@ import {
   magneticDropZoneState,
 } from '@repo/design-system/ui/magnetic-drop-zone-state';
 import { studioKit } from '@repo/design-system/ui/styles/studio-kit';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { studioKitWeb } from '@repo/design-system/ui/web/internal/studio-kit.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
@@ -78,7 +78,7 @@ const Control = Html.component(magneticDropZoneSpec).make({
           .children(
             h.span
               .class(stylex.props(studioKit.dropBadge).className)
-              .children(Icon(h, { icon: count > 0 ? Check : Upload, size: 20 })),
+              .children(icon(h, { icon: count > 0 ? Check : Upload, size: 20 })),
             h.span.class(stylex.props(studioKit.dropCopy).className).children(
               count > 0 && h.span.class(stylex.props(a11y.hidden).className).children(`${title}. `),
               h.span
@@ -118,7 +118,7 @@ const Control = Html.component(magneticDropZoneSpec).make({
                       .attrs({ type: 'button', 'aria-label': `Remove ${file.name}` })
                       .class(stylex.props(studioKit.fileRemove, studioKitWeb.remove).className)
                       .on('click', DropMessage.Removed({ index }))
-                      .children(Icon(h, { icon: X, size: 16 })),
+                      .children(icon(h, { icon: X, size: 16 })),
                   ),
               ),
             ),
@@ -136,7 +136,7 @@ const Control = Html.component(magneticDropZoneSpec).make({
  * MagneticDropZone(h, { key: 'attachments', accept: 'image/*,.pdf', maxSize: 5 * 1024 * 1024 })
  * ```
  */
-export function MagneticDropZone<M = never>(
+export function magneticDropZone<M = never>(
   h: Html.H<M>,
   options: MagneticDropZoneOptions<M, File> = {},
 ) {

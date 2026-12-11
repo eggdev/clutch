@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { textResponse } from '@repo/design-system/ui/native/styles/text-response';
+import { button } from '@repo/design-system/ui/native/button';
+import { textResponse as textResponseStyles } from '@repo/design-system/ui/native/styles/text-response';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
@@ -17,7 +17,7 @@ import {
 } from '@repo/design-system/ui/text-response-options';
 import type { Inline, TextResponseOptions } from '@repo/design-system/ui/text-response-options';
 
-type Styles = ReturnType<typeof textResponse>;
+type Styles = ReturnType<typeof textResponseStyles>;
 
 function inline<M>(h: ThemedH<M>, s: Styles, run: Inline, index: number) {
   const style = {
@@ -37,7 +37,7 @@ const Control = Native.component({ ...textResponseSpec, reads: nativeThemeReads 
       $.evolve({ rated: rating }).emit(textResponseEvent.Feedback({ rating })),
   },
   view: (h, model) => {
-    const s = textResponse(h.reads.theme);
+    const s = textResponseStyles(h.reads.theme);
     const { status, label, text, hasRetry, hasFeedback } = h.props;
     const runs = (block: { readonly inlines: ReadonlyArray<Inline> }) =>
       block.inlines.map((run, at) => inline(h, s, run, at));
@@ -93,7 +93,7 @@ const Control = Native.component({ ...textResponseSpec, reads: nativeThemeReads 
                   .key('retry')
                   .style(s.actions.view)
                   .children(
-                    Button(h, {
+                    button(h, {
                       variant: 'outline',
                       label: 'Try again',
                       onPress: textResponseMessage.Retried(),
@@ -114,12 +114,12 @@ const Control = Native.component({ ...textResponseSpec, reads: nativeThemeReads 
                     .prop('accessibilityLiveRegion', 'polite')
                     .children(thanksLine)
                 : [
-                    Button(h, {
+                    button(h, {
                       variant: 'outline',
                       label: 'Helpful',
                       onPress: textResponseMessage.Rated({ rating: 'helpful' }),
                     }),
-                    Button(h, {
+                    button(h, {
                       variant: 'outline',
                       label: 'Not helpful',
                       onPress: textResponseMessage.Rated({ rating: 'not-helpful' }),
@@ -134,7 +134,7 @@ const Control = Native.component({ ...textResponseSpec, reads: nativeThemeReads 
  * An answer with its state: an "AI-generated" label, markdown prose, and a notice for a stopped,
  * failed or refused answer. A complete answer shows rating buttons when `onFeedback` is set.
  */
-export const TextResponse = <M>(h: ThemedH<M>, options: TextResponseOptions<M> = {}) =>
+export const textResponse = <M>(h: ThemedH<M>, options: TextResponseOptions<M> = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: textResponseProps(options),

@@ -16,8 +16,8 @@ import { BlockProductDetailMessage as Message } from '@repo/design-system/ui/blo
 import type { BlockProductDetailModel } from '@repo/design-system/ui/block-product-detail-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Accordion } from '@repo/design-system/ui/native/accordion';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { accordion } from '@repo/design-system/ui/native/accordion';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   starsNative,
@@ -227,7 +227,7 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
           .key(p.strong)
           .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
           .children(
-            Icon(h, { icon: p.icon, size: 16, color: theme.fgMuted }),
+            icon(h, { icon: p.icon, size: 16, color: theme.fgMuted }),
             h.text
               .style({
                 fontFamily: nativeMetrics.fontFamily,
@@ -312,7 +312,7 @@ export function nativePromisesAndReviews<M>(h: ThemedH<M>, theme: NativePalette)
     ),
   );
 
-  const accordionEl = Accordion(h, {
+  const accordionEl = accordion(h, {
     key: 'product-detail-details',
     type: 'single',
     collapsible: true,

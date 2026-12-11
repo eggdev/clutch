@@ -5,8 +5,8 @@ import {
   ixBlurUpImageMessage,
   ixBlurUpImageSpec,
 } from '@repo/design-system/ui/ix-blur-up-image-state';
-import { ixBlurUpImage } from '@repo/design-system/ui/styles/ix-blur-up-image';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixBlurUpImage as ixBlurUpImageStyles } from '@repo/design-system/ui/styles/ix-blur-up-image';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixMediaWeb } from '@repo/design-system/ui/web/internal/ix-media.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -154,7 +154,7 @@ const IxBlurUpImageControl = Html.component(ixBlurUpImageSpec).make({
  * An image that reserves its dimensions to prevent layout shift and blurs up
  * from a placeholder or background color once loaded.
  */
-export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>) {
+export function ixBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>) {
   const {
     src,
     alt,
@@ -170,7 +170,7 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
     fetchPriority,
     className,
   } = options;
-  const radiusStyle = ixBlurUpImage[blurUpRadiusVariant(radius)];
+  const radiusStyle = ixBlurUpImageStyles[blurUpRadiusVariant(radius)];
 
   return IxBlurUpImageControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -192,7 +192,7 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
               aspectRatio: `${width} / ${height}`,
               ...(color === undefined ? {} : { backgroundColor: color }),
             })
-            .class(stylex.props(ixBlurUpImage.root, radiusStyle).className, className),
+            .class(stylex.props(ixBlurUpImageStyles.root, radiusStyle).className, className),
         )
         .children(
           placeholder &&
@@ -203,7 +203,7 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
                 'aria-hidden': 'true',
                 draggable: 'false',
               })
-              .class(stylex.props(ixBlurUpImage.layer, ixMediaWeb.cover).className)
+              .class(stylex.props(ixBlurUpImageStyles.layer, ixMediaWeb.cover).className)
               .style({ filter: `blur(${blur}px)`, transform: 'scale(1.08)' }),
           parts.img(
             h.img
@@ -221,7 +221,7 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
               })
               .class(
                 stylex.props(
-                  ixBlurUpImage.layer,
+                  ixBlurUpImageStyles.layer,
                   ixMediaWeb.cover,
                   ixMediaWeb.blurUpImage,
                   shown ? ixMediaWeb.blurUpReady : ixMediaWeb.blurUpLoading,
@@ -232,8 +232,8 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
           parts.status === 'error' &&
             h.div
               .attr('aria-hidden', 'true')
-              .class(stylex.props(ixBlurUpImage.errorOverlay, ixMediaWeb.errorFade).className)
-              .children(Icon(h, { icon: ImageOff, size: 22 })),
+              .class(stylex.props(ixBlurUpImageStyles.errorOverlay, ixMediaWeb.errorFade).className)
+              .children(icon(h, { icon: ImageOff, size: 22 })),
         );
     },
   });

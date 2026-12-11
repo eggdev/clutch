@@ -1,8 +1,8 @@
 import type { PaymentRange } from '@repo/design-system/ui/studio-charts-options';
-import { MagneticDropZone } from '@repo/design-system/ui/web/magnetic-drop-zone';
-import { StudioMemberChart } from '@repo/design-system/ui/web/studio-member-chart';
-import { StudioPaymentsChart } from '@repo/design-system/ui/web/studio-payments-chart';
-import { StudioPlanDonut } from '@repo/design-system/ui/web/studio-plan-donut';
+import { magneticDropZone } from '@repo/design-system/ui/web/magnetic-drop-zone';
+import { studioMemberChart } from '@repo/design-system/ui/web/studio-member-chart';
+import { studioPaymentsChart } from '@repo/design-system/ui/web/studio-payments-chart';
+import { studioPlanDonut } from '@repo/design-system/ui/web/studio-plan-donut';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -77,16 +77,16 @@ export function galleryStudioKit<M>(h: Html.H<M>) {
     'magnetic-drop-zone': () =>
       h.div
         .class(stylex.props(styles.zone).className)
-        .children(MagneticDropZone(h, { key: 'magnetic-drop-zone' })),
+        .children(magneticDropZone(h, { key: 'magnetic-drop-zone' })),
     'studio-member-chart': () =>
       h.div
         .class(stylex.props(styles.chart).className)
         .children(
-          StudioMemberChart(h, { key: 'members', daily: memberDaily, endDate: '2025-07-14' }),
+          studioMemberChart(h, { key: 'members', daily: memberDaily, endDate: '2025-07-14' }),
         ),
     'studio-payments-chart': () =>
       h.div.class(stylex.props(styles.wide).className).children(
-        StudioPaymentsChart(h, {
+        studioPaymentsChart(h, {
           key: 'payments',
           title: 'Payments',
           defaultRange: 'month',
@@ -96,7 +96,7 @@ export function galleryStudioKit<M>(h: Html.H<M>) {
       ),
     'studio-plan-donut': () =>
       h.div.class(stylex.props(styles.chart).className).children(
-        StudioPlanDonut(h, {
+        studioPlanDonut(h, {
           key: 'plans',
           title: 'Members by plan',
           totalLabel: 'total members',

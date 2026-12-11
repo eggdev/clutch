@@ -7,7 +7,7 @@ import {
   megaMenuSpec,
   megaMenuState,
 } from '@repo/design-system/ui/mega-menu-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { megaMenuSheet } from '@repo/design-system/ui/native/styles/mega-menu-sheet';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -38,7 +38,7 @@ const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).m
           h.view
             .style({ ...styles.chevron.view, transform: [{ rotate: active ? '180deg' : '0deg' }] })
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: ChevronDown,
                 size: 12,
                 color: active ? theme.fg : theme.fgMuted,
@@ -93,7 +93,7 @@ const Control = Native.component({ ...megaMenuSpec, reads: nativeThemeReads }).m
  * trigger opens its panel beneath the bar, a press on another switches it,
  * and a second press on the same one, or a press on a link, closes it.
  */
-export function MegaMenu<M>(h: ThemedH<M>, options: MegaMenuOptions) {
+export function megaMenu<M>(h: ThemedH<M>, options: MegaMenuOptions) {
   const { key = 'mega-menu', items } = options;
   return Control(h, { key, props: { ...megaMenuProps(items), label: options.label } });
 }

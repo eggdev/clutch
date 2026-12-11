@@ -8,7 +8,7 @@ import {
 import { DANGER_INK, PILL } from '@repo/design-system/ui/block-api-keys-data';
 import type { PillTone } from '@repo/design-system/ui/block-api-keys-data';
 import { CopyMessage } from '@repo/design-system/ui/copy-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockApiKeys } from '@repo/design-system/ui/native/styles/block-api-keys';
 import { blockApiKeysForm } from '@repo/design-system/ui/native/styles/block-api-keys-form';
@@ -17,7 +17,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleX, Copy } from 'lucide';
 
 /** A rounded status pill: `Live`, `Test`, `Unused for 143 days`. The caller adds the children. */
-export const StatusPill = <M>(h: ThemedH<M>, tone: PillTone) =>
+export const statusPill = <M>(h: ThemedH<M>, tone: PillTone) =>
   h.view.style({
     ...blockApiKeys(h.reads.theme).pill.view,
     backgroundColor: nativeColor(PILL[tone].bg),
@@ -53,14 +53,14 @@ const Copier = Native.component({ ...apiKeyCopySpec, reads: nativeThemeReads }).
       .prop('accessibilityLabel', view.name)
       .style(f.copy.view)
       .children(
-        Icon(h, { icon, size: 14, color: ink }),
+        uiIcon(h, { icon, size: 14, color: ink }),
         h.text.style({ ...f.copy.text, color: ink }).children(view.word),
       );
   },
 });
 
 /** A monospace row for a secret with a copy button at the end. */
-export const CodeRow = <M>(
+export const codeRow = <M>(
   h: ThemedH<M>,
   options: { readonly key: string; readonly text: string; readonly label: string },
 ) => {

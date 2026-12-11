@@ -5,15 +5,15 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 import type { View } from 'effect/ui';
 
-export function Sheet<M, R = never>(
+export function sheet<M, R = never>(
   h: ThemedH<M>,
   options: OverlayOptions<M, Parts<M>, View.Content<M, R>>,
 ) {
   return renderOverlay(h, 'sheet', options);
 }
-export function SheetHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function sheetHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return header(h, true);
 }
-export function SheetFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function sheetFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return footer(h);
 }

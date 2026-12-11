@@ -5,7 +5,7 @@ import {
   ixDropdownState,
 } from '@repo/design-system/ui/ix-dropdown-state';
 import { ixDropdown as styles } from '@repo/design-system/ui/styles/ix-dropdown';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixPopupsWeb as web } from '@repo/design-system/ui/web/internal/ix-popups.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
@@ -167,7 +167,7 @@ const Control = Html.component(ixDropdownSpec).make({
  * A select-style dropdown menu with arrow-key navigation, Home/End,
  * typeahead search, disabled items, and outside/Escape dismissal.
  */
-export function IxDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
+export function ixDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
   const uid = h.id('ix-dropdown', options.key);
   const listId = `${uid}-list`;
   const label = options.label ?? 'Options';
@@ -232,7 +232,7 @@ export function IxDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
                   stylex.props(web.dropdownChevron, parts.open && web.dropdownChevronOpen)
                     .className,
                 )
-                .children(Icon(h, { icon: ChevronDown, size: 14 })),
+                .children(icon(h, { icon: ChevronDown, size: 14 })),
             ),
           parts.open &&
             h.div
@@ -292,7 +292,7 @@ export function IxDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
                           h.span
                             .attr('aria-hidden', 'true')
                             .class(stylex.props(web.dropdownCheck).className)
-                            .children(picked && Icon(h, { icon: Check, size: 14 })),
+                            .children(picked && icon(h, { icon: Check, size: 14 })),
                         );
                     }),
                     options.items.length === 0 &&

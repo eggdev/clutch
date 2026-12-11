@@ -9,7 +9,7 @@ import {
   ixOtpState,
   ixOtpStatusMessage,
 } from '@repo/design-system/ui/ix-otp-input-state';
-import { ixOtpInput } from '@repo/design-system/ui/native/styles/ix-otp-input';
+import { ixOtpInput as ixOtpInputStyles } from '@repo/design-system/ui/native/styles/ix-otp-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
   ...ixOtpState,
   view: (h, model) => {
     const { length, mode, status, label, groupEvery, disabled, fill } = h.props;
-    const styles = ixOtpInput(h.reads.theme);
+    const styles = ixOtpInputStyles(h.reads.theme);
     const chars = ixOtpEffectiveChars(h.props, model);
     const value = chars.join('');
     const error = status === 'error';
@@ -88,6 +88,6 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
   },
 });
 
-export function IxOtpInput<M>(h: ThemedH<M>, options: IxOtpInputOptions<M> = {}) {
+export function ixOtpInput<M>(h: ThemedH<M>, options: IxOtpInputOptions<M> = {}) {
   return Control(h, ixOtpBindings(options));
 }

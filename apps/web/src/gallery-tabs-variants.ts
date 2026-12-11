@@ -1,6 +1,6 @@
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
-import { TabsSubtle } from '@repo/design-system/ui/web/tabs-subtle';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { tabs } from '@repo/design-system/ui/web/tabs';
+import { tabsSubtle } from '@repo/design-system/ui/web/tabs-subtle';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Activity, Settings, Users } from 'lucide';
@@ -39,7 +39,7 @@ const underlinePanels = [
 export function galleryTabsVariants<M>(h: Html.H<M>) {
   return {
     'tabs-subtle': () =>
-      TabsSubtle(h, {
+      tabsSubtle(h, {
         key: 'demo',
         defaultValue: 'overview',
         tabs: members.map((t) => t.value),
@@ -50,7 +50,7 @@ export function galleryTabsVariants<M>(h: Html.H<M>) {
               .children(
                 members.map((t) =>
                   p
-                    .trigger(t.value, { icon: Icon(h, { icon: t.icon, size: 14 }) })
+                    .trigger(t.value, { icon: icon(h, { icon: t.icon, size: 14 }) })
                     .children(t.label),
                 ),
               ),
@@ -63,7 +63,7 @@ export function galleryTabsVariants<M>(h: Html.H<M>) {
       }),
     'tabs-underline': () =>
       h.div.class(stylex.props(layout.stage).className).children(
-        Tabs(h, {
+        tabs(h, {
           key: 'underline',
           variant: 'underline',
           defaultValue: 'overview',

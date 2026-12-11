@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import { IxIconMorph } from '@repo/design-system/ui/native/ix-icon-morph';
-import { IxStreamingText } from '@repo/design-system/ui/native/ix-streaming-text';
-import { IxTextReveal } from '@repo/design-system/ui/native/ix-text-reveal';
+import { ixIconMorph } from '@repo/design-system/ui/native/ix-icon-morph';
+import { ixStreamingText } from '@repo/design-system/ui/native/ix-streaming-text';
+import { ixTextReveal } from '@repo/design-system/ui/native/ix-text-reveal';
 import {
-  IxTypingIndicator,
-  IxTypingPresence,
+  ixTypingIndicator,
+  ixTypingPresence,
 } from '@repo/design-system/ui/native/ix-typing-indicator';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -28,13 +28,13 @@ const StreamingDemo = Native.component({
   update: { Finished: ($) => $.evolve({ finished: $.model.finished + 1 }) },
   view: (h, model) =>
     h.view.style({ width: 420, maxWidth: '100%', gap: 24 }).children(
-      IxStreamingText(h, {
+      ixStreamingText(h, {
         key: 'answer',
         text: firstStream,
         label: 'Checklist answer',
         onDone: () => StreamDemoMessage.Finished(),
       }),
-      IxStreamingText(h, {
+      ixStreamingText(h, {
         key: 'waiting',
         text: secondStream,
         label: 'Waiting answer',
@@ -53,28 +53,28 @@ function iconMorphDemo<M>(h: ThemedH<M>) {
       .key('icons')
       .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
       .children(
-        IxIconMorph(h, { key: 'menu', preset: 'menu-close', semantics: 'pressed' }),
-        IxIconMorph(h, { key: 'play', preset: 'play-pause', semantics: 'pressed' }),
-        IxIconMorph(h, { key: 'plus', preset: 'plus-minus' }),
-        IxIconMorph(h, { key: 'check', preset: 'check-close' }),
+        ixIconMorph(h, { key: 'menu', preset: 'menu-close', semantics: 'pressed' }),
+        ixIconMorph(h, { key: 'play', preset: 'play-pause', semantics: 'pressed' }),
+        ixIconMorph(h, { key: 'plus', preset: 'plus-minus' }),
+        ixIconMorph(h, { key: 'check', preset: 'check-close' }),
       ),
     h.view
       .key('labels')
       .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
       .children(
-        IxIconMorph(h, {
+        ixIconMorph(h, {
           key: 'menu-label',
           preset: 'menu-close',
           showLabel: true,
           semantics: 'expanded',
         }),
-        IxIconMorph(h, {
+        ixIconMorph(h, {
           key: 'play-label',
           preset: 'play-pause',
           showLabel: true,
           defaultActive: true,
         }),
-        IxIconMorph(h, { key: 'disabled', preset: 'plus-minus', disabled: true }),
+        ixIconMorph(h, { key: 'disabled', preset: 'plus-minus', disabled: true }),
       ),
   );
 }
@@ -92,7 +92,7 @@ function textRevealDemo<M>(h: ThemedH<M>) {
       .key('words')
       .style(card)
       .children(
-        IxTextReveal(h, {
+        ixTextReveal(h, {
           key: 'words',
           text: 'A calm, well lit lobby greets every visitor at the door.',
           startOnView: false,
@@ -104,7 +104,7 @@ function textRevealDemo<M>(h: ThemedH<M>) {
       .key('chars')
       .style(card)
       .children(
-        IxTextReveal(h, {
+        ixTextReveal(h, {
           key: 'chars',
           text: 'Quiet hours begin at ten',
           by: 'character',
@@ -118,7 +118,7 @@ function textRevealDemo<M>(h: ThemedH<M>) {
 }
 
 function typingIndicatorDemo<M>(h: ThemedH<M>) {
-  return IxTypingPresence<M, Component.Shared<'NativeThemeProvider'>>(h, {
+  return ixTypingPresence<M, Component.Shared<'NativeThemeProvider'>>(h, {
     key: 'presence',
     view: (api) =>
       h.view.style({ width: 420, maxWidth: '100%', gap: 24 }).children(
@@ -126,7 +126,7 @@ function typingIndicatorDemo<M>(h: ThemedH<M>) {
           .key('slot')
           .style({ minHeight: 48, justifyContent: 'center' })
           .children(
-            IxTypingIndicator(h, {
+            ixTypingIndicator(h, {
               key: 'typing',
               typists: api.typists,
               sending: api.sending,

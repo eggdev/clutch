@@ -9,7 +9,7 @@ import {
 import type { Tree } from '@repo/design-system/ui/command-tree';
 import { isCommandNode } from '@repo/design-system/ui/command-tree';
 import { command as styles } from '@repo/design-system/ui/styles/command';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { commandReveal } from '@repo/design-system/ui/web/internal/command-reveal';
 import * as stylex from '@stylexjs/stylex';
 import { Match } from 'effect';
@@ -181,7 +181,7 @@ export function commandPart<M>(
       iconSize,
       input: (options = {}) =>
         h.div.class(stylex.props(styles.inputRow).className).children(
-          Icon(h, {
+          icon(h, {
             icon: Search,
             size: iconSize,
             className: stylex.props(styles.glyph).className,

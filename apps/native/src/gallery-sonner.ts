@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Sonner } from '@repo/design-system/ui/native/sonner';
+import { button } from '@repo/design-system/ui/native/button';
+import { sonner } from '@repo/design-system/ui/native/sonner';
 import type { SonnerHost } from '@repo/design-system/ui/native/sonner';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -74,7 +74,7 @@ const raiseByKind: globalThis.Record<Kind, () => unknown> = {
           })
           .children(
             h.text.style({ color: h.reads.theme.fg, fontSize: 14 }).children('Custom toast'),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: 'Dismiss custom',
@@ -88,12 +88,12 @@ const raiseByKind: globalThis.Record<Kind, () => unknown> = {
       description: 'Both drawn by the caller.',
       ...PINNED,
       action: (h: SonnerHost) =>
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Retry',
           onPress: SonnerMessage.Dismissed({ id: undefined }),
         }),
-      cancel: (h: SonnerHost) => Button(h, { variant: 'outline', size: 'sm', label: 'Skip' }),
+      cancel: (h: SonnerHost) => button(h, { variant: 'outline', size: 'sm', label: 'Skip' }),
     }),
   warning: () => toast.warning('Careful', PINNED),
   close: () => toast('With close', { closeButton: true, ...PINNED }),
@@ -135,7 +135,7 @@ const Demo = Native.component({
     h.view.style({ gap: 24 }).children(
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
         labels.map(([kind, label]) =>
-          Button(h, {
+          button(h, {
             variant: 'outline',
             label,
             onPress: Message.Raise({ kind }),
@@ -156,7 +156,7 @@ const Demo = Native.component({
           borderRadius: 8,
         })
         .children(
-          Sonner(h, {
+          sonner(h, {
             icons: {
               info: (host: SonnerHost) => words(host, 'i', { fontSize: 14 }),
               warning: null,

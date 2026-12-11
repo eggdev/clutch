@@ -3,21 +3,21 @@ import { signInPage, signUpPage } from '@features/auth/web/pages';
 import { Home, notesPage } from '@features/notes/web/pages';
 import { AppRoute } from '@repo/application/ui/routes';
 import { appShortcuts } from '@repo/application/ui/shortcuts';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { Screen } from '@repo/design-system/ui/web/screen';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import { screen } from '@repo/design-system/ui/web/screen';
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarItem,
-  SidebarTitle,
+  sidebar,
+  sidebarContent,
+  sidebarFooter,
+  sidebarGroup,
+  sidebarGroupLabel,
+  sidebarHeader,
+  sidebarItem,
+  sidebarTitle,
 } from '@repo/design-system/ui/web/sidebar';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import { Reports } from '@repo/sync/ui/reports';
 import { Effect, Layer, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
@@ -36,12 +36,12 @@ const galleryLoading = <M>(h: Html.H<M>) =>
     .class('@container flex min-h-dvh flex-col gap-4 p-10')
     .children(
       h.span.class('sr-only').children('Loading gallery…'),
-      Skeleton(h, { height: 10, width: 80, className: 'max-w-full' }),
-      Skeleton(h, { height: 5, width: 144, className: 'max-w-full' }),
+      skeleton(h, { height: 10, width: 80, className: 'max-w-full' }),
+      skeleton(h, { height: 5, width: 144, className: 'max-w-full' }),
       h.div
         .class('grid grid-cols-1 gap-4 pt-4 @2xl:grid-cols-2 @5xl:grid-cols-3')
         .children(
-          [0, 1, 2, 3, 4, 5].map((index) => Skeleton(h, { height: 40 }).key(String(index))),
+          [0, 1, 2, 3, 4, 5].map((index) => skeleton(h, { height: 40 }).key(String(index))),
         ),
     );
 
@@ -51,12 +51,12 @@ function gallery<M>(h: Html.H<M>, onRetry: M, name?: string) {
     fallback: (result) =>
       AsyncResult.isFailure(result)
         ? h.div.class('flex min-h-dvh flex-col items-start gap-3 p-10').children(
-            Alert(h, {
+            alert(h, {
               variant: 'destructive',
               title: 'Could not load the gallery',
               className: 'max-w-md',
             }),
-            Button(h, { label: 'Retry', variant: 'secondary', size: 'sm', onPress: onRetry }),
+            button(h, { label: 'Retry', variant: 'secondary', size: 'sm', onPress: onRetry }),
           )
         : galleryLoading(h),
   });
@@ -150,11 +150,11 @@ export const App = Html.component({
         SignIn: () => signInPage(h),
         SignUp: () => signUpPage(h),
         NotFound: () =>
-          Screen(h).children(
-            EmptyState(h, {
+          screen(h).children(
+            emptyState(h, {
               title: 'Page not found',
               description: 'The link may be outdated or the route does not exist.',
-              action: Button(h, {
+              action: button(h, {
                 label: 'Go home',
                 variant: 'primary',
                 size: 'sm',
@@ -206,8 +206,8 @@ export const App = Html.component({
           .attr('aria-label', 'Workspace navigation')
           .class('hidden desktop:sticky desktop:top-0 desktop:flex desktop:h-dvh desktop:shrink-0')
           .children(
-            Sidebar(h).children(
-              SidebarHeader(h).children(
+            sidebar(h).children(
+              sidebarHeader(h).children(
                 h.a
                   .attr('href', '/')
                   .class(
@@ -217,13 +217,13 @@ export const App = Html.component({
                     h.span
                       .attr('aria-hidden', 'true')
                       .class('inline-block size-2.5 rounded-pill bg-accent'),
-                    SidebarTitle(h).children(appName),
+                    sidebarTitle(h).children(appName),
                   ),
               ),
-              SidebarContent(h).children(
-                SidebarGroup(h).children(
-                  SidebarGroupLabel(h).children('Workspace'),
-                  SidebarItem(h, {
+              sidebarContent(h).children(
+                sidebarGroup(h).children(
+                  sidebarGroupLabel(h).children('Workspace'),
+                  sidebarItem(h, {
                     key: 'nav-home',
                     icon: HomeIcon,
                     label: 'Overview',
@@ -232,9 +232,9 @@ export const App = Html.component({
                     onPress: AppMessage.ClickedHome(),
                   }),
                 ),
-                SidebarGroup(h, { spaced: true }).children(
-                  SidebarGroupLabel(h).children('System'),
-                  SidebarItem(h, {
+                sidebarGroup(h, { spaced: true }).children(
+                  sidebarGroupLabel(h).children('System'),
+                  sidebarItem(h, {
                     key: 'nav-gallery',
                     icon: LayoutGrid,
                     label: 'Gallery',
@@ -244,7 +244,7 @@ export const App = Html.component({
                   }),
                 ),
               ),
-              SidebarFooter(h).children(
+              sidebarFooter(h).children(
                 h.p
                   .class('px-2.5 py-1 font-mono text-caption text-fg-muted')
                   .children(`${appShortcuts['auth.signIn'].display} Sign in`),
@@ -280,21 +280,21 @@ export const App = Html.component({
                 .class('flex items-center gap-2')
                 .children(
                   !isGallery &&
-                    Button(h, {
+                    button(h, {
                       label: 'Gallery',
                       variant: 'ghost',
                       size: 'sm',
                       className: 'desktop:hidden',
                       element: h.a.attr('href', AppRoute.Gallery.href()),
                     }),
-                  Button(h, {
+                  button(h, {
                     label: 'Sign in',
                     variant: 'ghost',
                     size: 'sm',
                     shortcut: appShortcuts['auth.signIn'].display,
                     element: h.a.attr('href', AppRoute.SignIn.href()),
                   }),
-                  Button(h, {
+                  button(h, {
                     label: 'Sign up',
                     variant: 'secondary',
                     size: 'sm',

@@ -19,15 +19,15 @@ import type { MemoryModel } from '@repo/design-system/ui/block-agent-memory-stat
 import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentMemory as styles } from '@repo/design-system/ui/styles/block-agent-memory';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { stopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import { field, groups } from '@repo/design-system/ui/web/internal/block-agent-memory-notes';
 import { blockAgentMemoryWeb as web } from '@repo/design-system/ui/web/internal/block-agent-memory.stylex';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, Plus, Search, Sparkles, Undo2, X } from 'lucide';
 
@@ -45,7 +45,7 @@ const header = (h: H, model: Model, used: number) =>
     h.div.class(css(styles.gauge)).children(
       h.div.class(css(styles.gaugeRow)).children(
         h.span.class(css(styles.gaugeLabel)).children('Memory used'),
-        RollingNumber(h, {
+        rollingNumber(h, {
           key: 'memory-used',
           text: `${used}%`,
           className: css(styles.gaugeValue),
@@ -89,7 +89,7 @@ const toggles = (h: H, model: Model) =>
   h.div.class(css(styles.toggles)).children(
     h.label.class(css(styles.toggle, web.toggle)).children(
       'Use saved memories',
-      Switch(h, {
+      switchControl(h, {
         key: 'memory-saved',
         checked: model.useMemories,
         onCheckedChange: (on) => Message.UseMemories({ on }),
@@ -98,7 +98,7 @@ const toggles = (h: H, model: Model) =>
     ),
     h.label.class(css(styles.toggle, web.toggle)).children(
       'Use chat history',
-      Switch(h, {
+      switchControl(h, {
         key: 'memory-history',
         checked: model.useHistory,
         onCheckedChange: (on) => Message.UseHistory({ on }),
@@ -144,7 +144,7 @@ const filters = (h: H, model: Model) =>
         .attr('aria-expanded', model.searching ? 'true' : 'false')
         .on('click', Message.SearchToggled())
         .children(
-          Icon(h, { icon: model.searching ? X : Search, size: 14 }),
+          icon(h, { icon: model.searching ? X : Search, size: 14 }),
           model.searching ? 'Close search' : 'Search',
         ),
     );
@@ -184,7 +184,7 @@ const suggestion = (h: H, model: Model, suggested: boolean) => {
     .class(css(styles.suggestion, web.press))
     .on('click', saving ? Message.Stopped() : Message.SaveStarted())
     .children(
-      Icon(h, {
+      icon(h, {
         icon: Sparkles,
         size: 14,
         color: 'var(--accent)',
@@ -200,7 +200,7 @@ const suggestion = (h: H, model: Model, suggested: boolean) => {
               h.strong.class(css(styles.suggestionStrong)).children("Save from today's chat:"),
               ` ${SUGGESTION.text}`,
             ),
-      saving && h.span.class(css(styles.suggestionStop)).children(StopGlyph(h, 8), 'Stop'),
+      saving && h.span.class(css(styles.suggestionStop)).children(stopGlyph(h, 8), 'Stop'),
     );
 };
 
@@ -232,7 +232,7 @@ const list = (h: H, model: Model, visible: ReturnType<typeof visibleNotes>) =>
             })
               .key('memory-undo')
               .on('click', Message.Restored())
-              .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
+              .children(icon(h, { icon: Undo2, size: 14 }), 'Undo'),
         ),
     );
 
@@ -250,7 +250,7 @@ const adder = (h: H, model: Model) => {
         .attr('autocomplete', 'off')
         .value(model.draft)
         .on('input', ({ value }: { readonly value: string }) => Message.DraftTyped({ value })),
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'memory-category',
         align: 'end',
         className: css(web.menu),
@@ -262,7 +262,7 @@ const adder = (h: H, model: Model) => {
           extra: [styles.category, web.normal],
         })
           .attr('aria-label', `Category: ${chosen.add}`)
-          .children(chosen.add, Icon(h, { icon: ChevronDown, size: 16, color: 'var(--fg-muted)' })),
+          .children(chosen.add, icon(h, { icon: ChevronDown, size: 16, color: 'var(--fg-muted)' })),
         nodes: [
           menuRadioGroup(
             {
@@ -276,7 +276,7 @@ const adder = (h: H, model: Model) => {
       agentButton(h, { variant: 'primary', height: 10, pad: 4, disabled: empty })
         .attr('type', 'submit')
         .attr('disabled', empty ? '' : undefined)
-        .children(Icon(h, { icon: Plus, size: 14 }), 'Add'),
+        .children(icon(h, { icon: Plus, size: 14 }), 'Add'),
     );
 };
 
@@ -311,7 +311,7 @@ const Control = Html.component(memorySpec).make({
  * with Undo, or add, two switches for what Fern may use, and a suggested note
  * that is written word by word from an Effect stream until Stop or Escape.
  */
-export function AgentMemory<M>(h: Html.H<M>, options: AgentMemoryOptions = {}) {
+export function agentMemory<M>(h: Html.H<M>, options: AgentMemoryOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -1,5 +1,5 @@
 import { color } from '@repo/design-system/ui/tokens.stylex';
-import { BlockAiSearchBar } from '@repo/design-system/ui/web/block-ai-search-bar';
+import { blockAiSearchBar } from '@repo/design-system/ui/web/block-ai-search-bar';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -25,7 +25,7 @@ export function galleryBlockAiSearchBar<M>(h: Html.H<M>) {
       blockFrame(h).children(
         h.div
           .class(stylex.props(wrap.well).className)
-          .children(BlockAiSearchBar(h, { key: 'ai-search-bar', reducedMotion: reduced() })),
+          .children(blockAiSearchBar(h, { key: 'ai-search-bar', reducedMotion: reduced() })),
       ),
   };
 }

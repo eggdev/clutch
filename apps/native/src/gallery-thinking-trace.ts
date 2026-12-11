@@ -1,13 +1,13 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
-  ThinkingStep,
-  ThinkingSteps,
-  ThinkingStepSources,
+  thinkingStep,
+  thinkingSteps,
+  thinkingStepSources,
 } from '@repo/design-system/ui/native/thinking-steps';
-import { ThinkingTrace, ThinkingTraceItem } from '@repo/design-system/ui/native/thinking-trace';
+import { thinkingTrace, thinkingTraceItem } from '@repo/design-system/ui/native/thinking-trace';
 import {
   stepStatus,
   ThinkingStepsDemoMessage,
@@ -19,25 +19,25 @@ const StepsDemo = Native.component({ ...thinkingStepsDemoSpec, reads: nativeThem
   ...thinkingStepsDemoState,
   view: (h, { current }) =>
     h.view.style({ flexDirection: 'column', gap: 24 }).children(
-      ThinkingSteps(h).children(
-        ThinkingStep(h, {
+      thinkingSteps(h).children(
+        thinkingStep(h, {
           key: 'spec',
           status: stepStatus(0, current),
           title: 'Reading project spec',
           description: 'Found 12 files in 3 folders',
         }),
-        ThinkingStep(h, {
+        thinkingStep(h, {
           key: 'generate',
           status: stepStatus(1, current),
           title: 'Generating component',
           description: h.view.children(
             h.text.children('Drafting the layout from the spec'),
-            ThinkingStepSources(h, {
+            thinkingStepSources(h, {
               children: ['spec.md', 'tokens.css', 'button.tsx'],
             }),
           ),
         }),
-        ThinkingStep(h, {
+        thinkingStep(h, {
           key: 'save',
           status: stepStatus(2, current),
           title: 'Saving result',
@@ -46,13 +46,13 @@ const StepsDemo = Native.component({ ...thinkingStepsDemoSpec, reads: nativeThem
         }),
       ),
       h.view.style({ flexDirection: 'row', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Advance',
           onPress: ThinkingStepsDemoMessage.Advanced(),
         }).key('advance'),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reset',
@@ -69,11 +69,11 @@ export function galleryThinkingTrace<M>(h: ThemedH<M>) {
       h.view
         .style({ flexDirection: 'column', gap: 24 })
         .children(
-          ThinkingTrace(h, { key: 'steps', variant: 'Steps' }),
-          ThinkingTrace(h, { key: 'reasoning', variant: 'Reasoning' }),
-          ThinkingTrace(h, { key: 'search', variant: 'Search' }),
-          ThinkingTrace(h, { key: 'coding', variant: 'Coding' }),
-          ThinkingTraceItem(h, { title: 'Checked the cone inventory', children: '3 SKUs' }).key(
+          thinkingTrace(h, { key: 'steps', variant: 'Steps' }),
+          thinkingTrace(h, { key: 'reasoning', variant: 'Reasoning' }),
+          thinkingTrace(h, { key: 'search', variant: 'Search' }),
+          thinkingTrace(h, { key: 'coding', variant: 'Coding' }),
+          thinkingTraceItem(h, { title: 'Checked the cone inventory', children: '3 SKUs' }).key(
             'item',
           ),
         ),

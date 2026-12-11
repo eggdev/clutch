@@ -1,8 +1,8 @@
 import { color, leading, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxDropdown } from '@repo/design-system/ui/web/ix-dropdown';
-import { IxPopover } from '@repo/design-system/ui/web/ix-popover';
-import { IxTooltip, IxTooltipGroup } from '@repo/design-system/ui/web/ix-tooltip-group';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixDropdown } from '@repo/design-system/ui/web/ix-dropdown';
+import { ixPopover } from '@repo/design-system/ui/web/ix-popover';
+import { ixTooltip, ixTooltipGroup } from '@repo/design-system/ui/web/ix-tooltip-group';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -61,7 +61,7 @@ const TooltipGroupDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.stack).className).children(
-      IxTooltipGroup(h, {
+      ixTooltipGroup(h, {
         key: 'group',
         onWarmChange: (warm) => TooltipDemoMessage.WarmChanged({ warm }),
         children: (tip) =>
@@ -69,31 +69,31 @@ const TooltipGroupDemo = Html.component({
             tip({
               key: 'bold',
               label: 'Bold',
-              children: Button(h, { label: 'Bold', variant: 'outline' }),
+              children: button(h, { label: 'Bold', variant: 'outline' }),
             }),
             tip({
               key: 'italic',
               label: 'Italic text style',
-              children: Button(h, { label: 'Italic', variant: 'outline' }),
+              children: button(h, { label: 'Italic', variant: 'outline' }),
             }),
             tip({
               key: 'underline',
               label: 'Underline',
-              children: Button(h, { label: 'Underline', variant: 'outline' }),
+              children: button(h, { label: 'Underline', variant: 'outline' }),
             }),
             tip({
               key: 'strike',
               label: 'Strikethrough with a longer label',
-              children: Button(h, { label: 'Strike', variant: 'outline' }),
+              children: button(h, { label: 'Strike', variant: 'outline' }),
             }),
           ),
       }),
       h.p.class(stylex.props(layout.muted).className).children(`warm ${model.warm}`),
-      IxTooltip(h, {
+      ixTooltip(h, {
         key: 'solo',
         label: 'Below the trigger',
         side: 'bottom',
-        children: Button(h, { label: 'Solo', variant: 'outline' }),
+        children: button(h, { label: 'Solo', variant: 'outline' }),
       }),
     ),
 });
@@ -116,26 +116,26 @@ const DropdownDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(layout.stack).className).children(
       h.div.class(stylex.props(layout.row).className).children(
-        IxDropdown(h, {
+        ixDropdown(h, {
           key: 'plan',
           label: 'Floor plan',
           items: plans,
           value: model.plan,
           onChange: (value) => DropdownDemoMessage.PlanChanged({ value }),
         }),
-        IxDropdown(h, {
+        ixDropdown(h, {
           key: 'parking',
           label: 'Parking',
           items: parking,
           defaultValue: 'covered',
           onChange: (value) => DropdownDemoMessage.ParkingChanged({ value }),
         }),
-        IxDropdown(h, { key: 'pets', label: 'Pets', items: parking, disabled: true }),
+        ixDropdown(h, { key: 'pets', label: 'Pets', items: parking, disabled: true }),
       ),
       h.p
         .class(stylex.props(layout.muted).className)
         .children(`plan ${model.plan}, parking ${model.parking}`),
-      IxDropdown(h, {
+      ixDropdown(h, {
         key: 'amenities',
         label: 'Amenities',
         items: [],
@@ -149,7 +149,7 @@ export function galleryIxPopups<M>(h: Html.H<M>) {
     'ix-popover': () =>
       h.div.class(stylex.props(layout.stack).className).children(
         h.div.class(stylex.props(layout.row).className).children(
-          IxPopover(h, {
+          ixPopover(h, {
             key: 'unit',
             label: 'Unit details',
             trigger: h.text('Unit 204'),
@@ -160,10 +160,10 @@ export function galleryIxPopups<M>(h: Html.H<M>) {
                 h.p
                   .class(stylex.props(layout.muted).className)
                   .children('Two bedrooms, 940 sq ft, available August 1.'),
-                Button(h, { label: 'Save to shortlist', variant: 'outline', size: 'sm' }),
+                button(h, { label: 'Save to shortlist', variant: 'outline', size: 'sm' }),
               ),
           }),
-          IxPopover(h, {
+          ixPopover(h, {
             key: 'parking',
             label: 'Parking',
             side: 'top',
@@ -175,7 +175,7 @@ export function galleryIxPopups<M>(h: Html.H<M>) {
                 'This opens above its trigger when there is room, and below when there is not.',
               ),
           }),
-          IxPopover(h, {
+          ixPopover(h, {
             key: 'pets',
             label: 'Pets',
             side: 'right',
@@ -185,7 +185,7 @@ export function galleryIxPopups<M>(h: Html.H<M>) {
               .class(stylex.props(layout.muted).className)
               .children('Cats and dogs under 50 lbs are welcome.'),
           }),
-          IxPopover(h, {
+          ixPopover(h, {
             key: 'hours',
             label: 'Hours',
             side: 'left',

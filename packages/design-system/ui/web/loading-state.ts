@@ -13,7 +13,7 @@ import type { Html } from 'effect/ui/html';
  * LoadingState(h, { label: 'Reading files', variant: 'Orbit', elapsed: model.seconds });
  * ```
  */
-export function LoadingState<M>(h: Html.H<M>, options: LoadingStateOptions) {
+export function loadingState<M>(h: Html.H<M>, options: LoadingStateOptions) {
   const { label, elapsed, className } = options;
   const variant = options.variant ?? 'Drive';
   const { delays, round } = patterns[variant];

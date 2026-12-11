@@ -263,6 +263,6 @@ const Chart = Html.component(scatterSpec).make({
  * point tooltip inspection, keyboard navigation, and series legend dimming.
  * @public
  */
-export function ScatterChart<M>(h: Html.H<M>, options: ScatterChartOptions) {
+export function scatterChart<M>(h: Html.H<M>, options: ScatterChartOptions) {
   return Chart(h, { key: options.title, props: scatterProps(options) });
 }

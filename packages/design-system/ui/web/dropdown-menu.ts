@@ -11,7 +11,7 @@ type Trigger<M> = ReturnType<Html.H<M>['button']['attr']>;
  * keys, Home, End and typing move the highlight, Enter picks, and Escape
  * closes it and gives focus back to the button.
  */
-export function DropdownMenu<M>(h: Html.H<M>, options: DropdownMenuOptions<M, Trigger<M>>) {
+export function dropdownMenu<M>(h: Html.H<M>, options: DropdownMenuOptions<M, Trigger<M>>) {
   const { key, open, defaultOpen, onOpenChange, modal, trigger, nodes, ...content } = options;
   return renderMenu(h, {
     key,

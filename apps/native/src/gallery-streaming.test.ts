@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { StreamingCode } from '@repo/design-system/ui/native/streaming-code';
-import { StreamingText } from '@repo/design-system/ui/native/streaming-text';
+import { streamingCode } from '@repo/design-system/ui/native/streaming-code';
+import { streamingText } from '@repo/design-system/ui/native/streaming-text';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
@@ -72,16 +72,16 @@ const press = (play: Played, label: string) =>
   });
 
 const Code = Root('NativeStreamingCode', (h) =>
-  StreamingCode(h, { key: 'code', autoplay: false, reducedMotion: false, writeText }),
+  streamingCode(h, { key: 'code', autoplay: false, reducedMotion: false, writeText }),
 );
 const CodeAuto = Root('NativeStreamingCodeAuto', (h) =>
-  StreamingCode(h, { key: 'auto', startMs: 15, lineMs: 15, holdMs: 15, loop: false }),
+  streamingCode(h, { key: 'auto', startMs: 15, lineMs: 15, holdMs: 15, loop: false }),
 );
 const CodeReduced = Root('NativeStreamingCodeReduced', (h) =>
-  StreamingCode(h, { key: 'reduced', reducedMotion: true, writeText }),
+  streamingCode(h, { key: 'reduced', reducedMotion: true, writeText }),
 );
 const Text = Root('NativeStreamingText', (h) =>
-  StreamingText(h, {
+  streamingText(h, {
     key: 'text',
     autoplay: false,
     text: 'Pistachio is **fastest** growing in `retail` now.',

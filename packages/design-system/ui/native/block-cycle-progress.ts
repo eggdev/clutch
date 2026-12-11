@@ -1,10 +1,10 @@
 import { cycleProgressView } from '@repo/design-system/ui/block-cycle-progress-options';
 import type { BlockCycleProgressOptions } from '@repo/design-system/ui/block-cycle-progress-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Progress } from '@repo/design-system/ui/native/progress';
+import { progress } from '@repo/design-system/ui/native/progress';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export function BlockCycleProgress<M>(h: ThemedH<M>, options: BlockCycleProgressOptions = {}) {
+export function blockCycleProgress<M>(h: ThemedH<M>, options: BlockCycleProgressOptions = {}) {
   const { theme } = h.reads;
   const { name, percent, summary } = cycleProgressView(options);
   const root = h.view.style({ gap: 8, width: '100%' });
@@ -37,7 +37,7 @@ export function BlockCycleProgress<M>(h: ThemedH<M>, options: BlockCycleProgress
           })
           .children(`${percent}%`),
       ),
-    Progress(h, { value: percent, size: 'sm', label: `${name} progress` }),
+    progress(h, { value: percent, size: 'sm', label: `${name} progress` }),
     h.text
       .style({
         fontFamily: nativeMetrics.fontFamily,

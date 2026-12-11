@@ -94,7 +94,7 @@ const Control = Html.component(onboardingSpec).make({
   }),
 });
 
-export function OnboardingStepper<M, R = never>(
+export function onboardingStepper<M, R = never>(
   h: Html.H<M>,
   options: OnboardingStepperOptions<M, View.Input<M, R>>,
 ) {

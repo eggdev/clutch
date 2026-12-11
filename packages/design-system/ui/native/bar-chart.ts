@@ -69,7 +69,7 @@ const BarControl = Native.component({ ...cartesianSpec, reads: nativeThemeReads 
  * or along the categories. The caller owns the data, the hover and the
  * chosen series; the chart draws its loading, error and empty states.
  */
-export function BarChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
+export function barChart<M>(h: ThemedH<M>, options: BarChartOptions<M>) {
   const t = h.reads.theme;
   const frame = chartFrame(options);
   const props = barChartProps(options, t.reducedMotion ?? false);

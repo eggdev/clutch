@@ -16,7 +16,7 @@ import {
   settleLikeBurst,
 } from '@repo/design-system/ui/ix-like-burst-state';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { ixLikeBurst } from '@repo/design-system/ui/native/styles/ix-like-burst';
+import { ixLikeBurst as ixLikeBurstStyles } from '@repo/design-system/ui/native/styles/ix-like-burst';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -129,14 +129,14 @@ const IxLikeBurstControl = Native.component({
   },
 });
 
-export function IxLikeBurst<M>(h: ThemedH<M>, options: IxLikeBurstOptions<M>) {
+export function ixLikeBurst<M>(h: ThemedH<M>, options: IxLikeBurstOptions<M>) {
   registerLikeBurstCallbacks(options.key, {
     onCommit: options.onCommit,
     onError: options.onError,
     format: options.format ?? defaultFormatLikeCount,
   });
 
-  const styles = ixLikeBurst(h.reads.theme);
+  const styles = ixLikeBurstStyles(h.reads.theme);
   const label = options.label ?? 'Like';
   const activeLabel = options.activeLabel ?? 'Liked';
 

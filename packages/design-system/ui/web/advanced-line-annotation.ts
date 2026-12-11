@@ -50,7 +50,7 @@ function keyMsg(key: string) {
   return null;
 }
 
-export function AdvancedLineAnnotationLoading<M>(
+export function advancedLineAnnotationLoading<M>(
   h: Html.H<M>,
   options: AdvancedLineLoadingOptions,
 ) {
@@ -103,7 +103,7 @@ const Chart = Html.component({
   view: (h, model) => {
     const dim = dims(h.props.aspectRatio);
     if (h.props.status === 'loading') {
-      return AdvancedLineAnnotationLoading(h, {
+      return advancedLineAnnotationLoading(h, {
         title: h.props.title,
         loadingStyle: h.props.loadingStyle,
         label: h.props.loadingLabel,
@@ -214,14 +214,14 @@ const Chart = Html.component({
   },
 });
 
-export function AdvancedLineAnnotationChart<M>(
+export function advancedLineAnnotationChart<M>(
   h: Html.H<M>,
   options: AdvancedLineAnnotationOptions,
 ) {
   return Chart(h, { key: options.title, props: options });
 }
 
-export function AdvancedLinePatternSwatches<M>(
+export function advancedLinePatternSwatches<M>(
   h: Html.H<M>,
   options: AdvancedLinePatternSwatchesOptions,
 ) {

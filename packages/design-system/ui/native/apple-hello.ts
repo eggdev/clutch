@@ -67,7 +67,7 @@ const Control = Native.component({
 });
 
 /** A cursive "hello" that writes itself. Pass a new `replay` to draw again. */
-export function AppleHello<M>(h: ThemedH<M>, options: AppleHelloOptions = {}) {
+export function appleHello<M>(h: ThemedH<M>, options: AppleHelloOptions = {}) {
   return Control(h, {
     key: `${options.key ?? 'apple-hello'}-${options.replay ?? 0}`,
     props: { duration: options.duration ?? 0.9, label: options.label ?? 'hello' },

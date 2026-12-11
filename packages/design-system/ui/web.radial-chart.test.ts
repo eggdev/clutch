@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { RadialChartName } from '@repo/design-system/ui/radial-chart';
-import { RadialChart } from '@repo/design-system/ui/web/radial-chart';
+import { radialChart } from '@repo/design-system/ui/web/radial-chart';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlPlay } from 'effect/ui/html/testing';
@@ -15,7 +15,7 @@ const Root = (name: RadialChartName) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => RadialChart(h, { name }),
+    view: (h) => radialChart(h, { name }),
   });
 
 const plot = Locator.make('radial plot', (root) =>

@@ -15,16 +15,16 @@ import {
   deltaOf,
 } from '@repo/design-system/ui/block-metrics-dashboard-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   dashboardSparklineSvg,
   dashboardTrendSvg,
 } from '@repo/design-system/ui/native/internal/block-metrics-dashboard-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
@@ -142,7 +142,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                       color: theme.fg,
                     })
                     .children(
-                      RollingNumber(h, {
+                      rollingNumber(h, {
                         key: `${m.id}-value`,
                         text: v.totalOf(m, win.total),
                       }),
@@ -150,7 +150,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                     ),
                   h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
                     !delta.neutral &&
-                      Icon(h, {
+                      icon(h, {
                         icon: up ? ArrowUp : ArrowDown,
                         size: 12,
                         color: deltaColor,
@@ -182,7 +182,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
               })
               .children(
                 h.text.style(mutedText).children(v.compareText),
-                Switch(h, {
+                switchControl(h, {
                   key: 'metrics-dashboard-compare',
                   checked: model.compare,
                   onCheckedChange: (on) => Message.ToggledCompare({ on }),
@@ -279,7 +279,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                 p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
               ),
             p.ranges.length > 1 &&
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'metrics-dashboard-range',
                 label: labels.range,
                 options: p.ranges,
@@ -287,7 +287,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
                 onChange: (r) => Message.PickedRange({ range: r }),
               }),
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -305,7 +305,7 @@ const Control = Native.component({ ...blockMetricsDashboardSpec, reads: nativeTh
  * Metrics dashboard: pick a range and a figure, read its trend against the
  * period before, and see where it came from.
  */
-export function BlockMetricsDashboard<M>(h: ThemedH<M>, options: BlockMetricsDashboardOptions<M>) {
+export function blockMetricsDashboard<M>(h: ThemedH<M>, options: BlockMetricsDashboardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMetricsDashboardProps(options),

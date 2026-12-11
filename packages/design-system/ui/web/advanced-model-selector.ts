@@ -9,7 +9,7 @@ import {
   settingKey,
 } from '@repo/design-system/ui/advanced-model-selector-state';
 import { advancedPickers as styles } from '@repo/design-system/ui/styles/advanced-pickers';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { advancedPickersWeb as web } from '@repo/design-system/ui/web/internal/advanced-pickers.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
@@ -235,7 +235,7 @@ const Control = Html.component(modelSelectorSpec).make({
       )
       .children(
         h.label.class(css(styles.amsSearch, web.searchFrame)).children(
-          Icon(h, { icon: Search, size: 14 }),
+          icon(h, { icon: Search, size: 14 }),
           h.input
             .attrs({
               type: 'search',
@@ -314,7 +314,7 @@ const Control = Html.component(modelSelectorSpec).make({
         letter(current.provider),
         h.span.class(css(web.srOnly)).children('Select model, current model '),
         h.span.class(css(styles.label)).children(current.name),
-        Icon(h, { icon: ChevronsUpDown, size: 14 }),
+        icon(h, { icon: ChevronsUpDown, size: 14 }),
       );
 
     const sendOff = model.prompt.trim() === '';
@@ -368,7 +368,7 @@ const Control = Html.component(modelSelectorSpec).make({
  * category chips, a model list and the highlighted model's ratings and
  * settings; Send emits the prompt with the model and its settings.
  */
-export function AdvancedModelSelector<M>(
+export function advancedModelSelector<M>(
   h: Html.H<M>,
   options: AdvancedModelSelectorOptions<M> = {},
 ) {

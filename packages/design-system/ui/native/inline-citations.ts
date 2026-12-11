@@ -9,14 +9,14 @@ import {
   defaultCitationText,
   words,
 } from '@repo/design-system/ui/inline-citations-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Item, ItemList } from '@repo/design-system/ui/native/item';
-import { Popover } from '@repo/design-system/ui/native/popover';
-import { inlineCitations } from '@repo/design-system/ui/native/styles/inline-citations';
+import { button } from '@repo/design-system/ui/native/button';
+import { item, itemList } from '@repo/design-system/ui/native/item';
+import { popover } from '@repo/design-system/ui/native/popover';
+import { inlineCitations as inlineCitationsStyles } from '@repo/design-system/ui/native/styles/inline-citations';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { Component, View } from 'effect/ui';
 
-type Styles = ReturnType<typeof inlineCitations>;
+type Styles = ReturnType<typeof inlineCitationsStyles>;
 
 const badgeText = <M>(h: ThemedH<M>, s: Styles, n: number) =>
   h.text.style(s.badgeText.text).children(String(n));
@@ -32,7 +32,7 @@ function card<M>(h: ThemedH<M>, s: Styles, ref: CitationRef, options: InlineCita
       open !== undefined &&
         h.view
           .style(s.cardAction.view)
-          .children(Button(h, { variant: 'outline', label: 'Open source', onPress: open })),
+          .children(button(h, { variant: 'outline', label: 'Open source', onPress: open })),
     );
 }
 
@@ -44,7 +44,7 @@ function cite<M>(
   key: string,
   options: InlineCitationsOptions<M>,
 ) {
-  return Popover(h, {
+  return popover(h, {
     key,
     view: (p) =>
       h.view.children(
@@ -63,8 +63,8 @@ function cite<M>(
  * Text whose `[n]` markers become numbered badges. A press on a badge opens a card with the
  * source, and the references are listed below.
  */
-export const InlineCitations = <M>(h: ThemedH<M>, options: InlineCitationsOptions<M> = {}) => {
-  const s = inlineCitations(h.reads.theme);
+export const inlineCitations = <M>(h: ThemedH<M>, options: InlineCitationsOptions<M> = {}) => {
+  const s = inlineCitationsStyles(h.reads.theme);
   const refs = options.refs ?? defaultCitationRefs;
   const parts = citationParts(options.text ?? defaultCitationText, refs);
   const root = options.key === undefined ? h.view : h.view.key(options.key);
@@ -95,9 +95,9 @@ export const InlineCitations = <M>(h: ThemedH<M>, options: InlineCitationsOption
       ),
     ),
     h.view.style(s.footer.view).children(
-      ItemList(h).children(
+      itemList(h).children(
         refs.map((ref) =>
-          Item(h, {
+          item(h, {
             title: ref.label,
             subtitle: ref.host,
             leading: h.view.style(s.badge.view).children(badgeText(h, s, ref.n)),

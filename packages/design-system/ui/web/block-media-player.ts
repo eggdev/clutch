@@ -12,16 +12,16 @@ import {
   blockMediaPlayerState,
 } from '@repo/design-system/ui/block-media-player-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { mediaPlayerKeys } from '@repo/design-system/ui/web/internal/block-media-player-mount';
 import {
-  MediaCoverSvg,
+  mediaCoverSvg,
   mediaKeyHint,
 } from '@repo/design-system/ui/web/internal/block-media-player-parts';
 import { blockMediaPlayerWeb as web } from '@repo/design-system/ui/web/internal/block-media-player.stylex';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide';
@@ -56,7 +56,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
           ),
         h.div.class(css(web.bodyGrid)).children(
           h.div.class(css(web.playerPane)).children(
-            h.div.class(css(web.coverBox)).children(MediaCoverSvg(h, track)),
+            h.div.class(css(web.coverBox)).children(mediaCoverSvg(h, track)),
             h.div
               .class(css(web.trackTitleWrap))
               .children(
@@ -68,7 +68,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
               .class(css(blockChromeWeb.srOnly))
               .children(`${model.playing ? 'Playing' : 'Paused,'} ${track.title}`),
             h.div.class(css(web.seekWrap)).children(
-              Slider(h, {
+              slider(h, {
                 key: 'media-player-seek',
                 value: [second],
                 min: 0,
@@ -89,27 +89,27 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                 ),
             ),
             h.div.class(css(web.transportRow)).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'icon',
                 onPress: Message.Skipped({ by: -1 }),
               })
                 .attr('aria-label', 'Previous track')
-                .children(Icon(h, { icon: SkipBack, size: 18 })),
-              Button(h, {
+                .children(icon(h, { icon: SkipBack, size: 18 })),
+              button(h, {
                 size: 'icon',
                 onPress: Message.Toggled(),
                 className: css(web.playBtn),
               })
                 .attr('aria-label', model.playing ? 'Pause' : 'Play')
-                .children(Icon(h, { icon: model.playing ? Pause : Play, size: 20 })),
-              Button(h, {
+                .children(icon(h, { icon: model.playing ? Pause : Play, size: 20 })),
+              button(h, {
                 variant: 'ghost',
                 size: 'icon',
                 onPress: Message.Skipped({ by: 1 }),
               })
                 .attr('aria-label', 'Next track')
-                .children(Icon(h, { icon: SkipForward, size: 18 })),
+                .children(icon(h, { icon: SkipForward, size: 18 })),
             ),
             h.ul
               .attr('aria-label', 'Keyboard shortcuts')
@@ -132,17 +132,17 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                 .attr('data-volume', '')
                 .class(css(web.volRow))
                 .children(
-                  Button(h, {
+                  button(h, {
                     variant: 'ghost',
                     size: 'icon-sm',
                     onPress: Message.Muted(),
                   })
                     .attr('aria-label', model.muted ? 'Unmute' : 'Mute')
                     .attr('aria-pressed', model.muted ? 'true' : 'false')
-                    .children(Icon(h, { icon: model.muted ? VolumeX : Volume2, size: 16 })),
+                    .children(icon(h, { icon: model.muted ? VolumeX : Volume2, size: 16 })),
                   (() => {
                     const volCls = css(web.volSlider);
-                    return Slider(h, {
+                    return slider(h, {
                       key: 'media-player-volume',
                       ...(volCls === undefined ? {} : { className: volCls }),
                       value: [shown],
@@ -179,7 +179,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
                             .class(css(web.trackActiveBg))
                             .children(h.span.class(css(web.trackActiveBar)))
                         : '',
-                      Button(h, {
+                      button(h, {
                         variant: 'ghost',
                         onPress: Message.Picked({ index: i }),
                         className: css(web.trackBtn),
@@ -234,7 +234,7 @@ const Control = Html.component(blockMediaPlayerSpec).make({
   },
 });
 
-export function BlockMediaPlayer<M>(h: Html.H<M>, options: BlockMediaPlayerOptions = {}) {
+export function blockMediaPlayer<M>(h: Html.H<M>, options: BlockMediaPlayerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

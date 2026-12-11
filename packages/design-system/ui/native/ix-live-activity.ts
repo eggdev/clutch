@@ -18,8 +18,8 @@ import {
   ixLiveActivityMessage,
   ixLiveActivitySpec,
 } from '@repo/design-system/ui/ix-live-activity-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixLiveActivity } from '@repo/design-system/ui/native/styles/ix-live-activity';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixLiveActivity as ixLiveActivityStyles } from '@repo/design-system/ui/native/styles/ix-live-activity';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -85,7 +85,7 @@ const IxLiveActivityControl = Native.component({
 function phaseGlyph<M>(
   h: ThemedH<M>,
   phase: IxActivityPhase,
-  styles: ReturnType<typeof ixLiveActivity>,
+  styles: ReturnType<typeof ixLiveActivityStyles>,
 ) {
   const colors = {
     running: h.reads.theme.accentText,
@@ -100,15 +100,15 @@ function phaseGlyph<M>(
   return h.view
     .prop('accessibilityElementsHidden', true)
     .style(styles.glyphBox.view)
-    .children(Icon(h, { icon: icons[phase], size: 13, strokeWidth: 2, color: colors[phase] }));
+    .children(icon(h, { icon: icons[phase], size: 13, strokeWidth: 2, color: colors[phase] }));
 }
 
-export function IxLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<M>) {
+export function ixLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<M>) {
   const width = options.width ?? 300;
   const dismissLabel = options.dismissLabel ?? 'Dismiss activity';
   const label = options.label ?? 'Activity';
   const dismissible = options.onDismiss !== undefined;
-  const styles = ixLiveActivity(h.reads.theme);
+  const styles = ixLiveActivityStyles(h.reads.theme);
 
   return IxLiveActivityControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -158,7 +158,7 @@ export function IxLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
                                 transform: [{ rotate: '180deg' }],
                               })
                               .children(
-                                Icon(h, {
+                                icon(h, {
                                   icon: ixActivityChevronIcon,
                                   size: 12,
                                   strokeWidth: 2,
@@ -181,7 +181,7 @@ export function IxLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
                             .dismiss(h.view, dismissLabel)
                             .style(styles.dismissButton.view)
                             .children(
-                              Icon(h, {
+                              icon(h, {
                                 icon: ixActivityCloseIcon,
                                 size: 11,
                                 strokeWidth: 2,
@@ -224,7 +224,7 @@ export function IxLiveActivity<M>(h: ThemedH<M>, options: IxLiveActivityOptions<
                           )
                           .children(activityCompactLabel(activity)),
                         h.view.style(styles.caret.view).children(
-                          Icon(h, {
+                          icon(h, {
                             icon: ixActivityChevronIcon,
                             size: 12,
                             strokeWidth: 2,

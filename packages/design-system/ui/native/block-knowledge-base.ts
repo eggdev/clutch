@@ -9,8 +9,8 @@ import {
   blockKnowledgeBaseView,
 } from '@repo/design-system/ui/block-knowledge-base-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   nativeKbSourcesTab,
   nativeKbTestTab,
@@ -50,21 +50,21 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
                 ),
             ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'icon-sm',
               onPress: Message.ToggleMenu({ menu: 'settings' }),
             })
               .prop('accessibilityLabel', 'Knowledge base settings')
-              .children(Icon(h, { icon: Settings, size: 16, color: theme.fgMuted })),
-            Button(h, {
+              .children(icon(h, { icon: Settings, size: 16, color: theme.fgMuted })),
+            button(h, {
               variant: 'outline',
               size: 'sm',
               onPress: Message.ToggleMenu({ menu: 'add' }),
             }).children(
-              Icon(h, { icon: Plus, size: 14, color: theme.fg }),
+              icon(h, { icon: Plus, size: 14, color: theme.fg }),
               'Add source',
-              Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+              icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
             ),
           ),
         ),
@@ -108,7 +108,7 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
                         color: theme.fg,
                       })
                       .children(embed),
-                    model.embed === embed && Icon(h, { icon: Check, size: 14, color: theme.fg }),
+                    model.embed === embed && icon(h, { icon: Check, size: 14, color: theme.fg }),
                   ),
               ),
             ),
@@ -198,7 +198,7 @@ const Control = Native.component({ ...blockKnowledgeBaseSpec, reads: nativeTheme
   },
 });
 
-export function BlockKnowledgeBase<M>(h: ThemedH<M>, options: BlockKnowledgeBaseOptions = {}) {
+export function blockKnowledgeBase<M>(h: ThemedH<M>, options: BlockKnowledgeBaseOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

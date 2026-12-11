@@ -9,7 +9,7 @@ import {
 } from '@repo/design-system/ui/command-search-state';
 import { commandSearch as styles } from '@repo/design-system/ui/styles/command-search';
 import { field } from '@repo/design-system/ui/styles/field';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { fadeIn } from '@repo/design-system/ui/web/internal/command-search-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -25,7 +25,7 @@ const Control = Html.component(commandSearchSpec).make({
       h.div.attr('aria-hidden', 'true').class(stylex.props(field.label).className).children(label),
       h.div.class(stylex.props(styles.card).className).children(
         h.div.class(stylex.props(styles.row).className).children(
-          Icon(h, {
+          icon(h, {
             icon: commandSearchGlyph,
             size: 14,
             className: stylex.props(styles.glyph).className,
@@ -40,7 +40,7 @@ const Control = Html.component(commandSearchSpec).make({
               .attrs({ type: 'button', 'aria-label': h.props.clearLabel })
               .class(stylex.props(styles.clear, fadeIn.clear).className)
               .on('click', commandSearchMessage.Cleared())
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2.2 })),
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2.2 })),
         ),
         empty
           ? h.div
@@ -49,7 +49,7 @@ const Control = Html.component(commandSearchSpec).make({
               .children(
                 h.span
                   .class(stylex.props(styles.emptyIcon).className)
-                  .children(Icon(h, { icon: commandSearchGlyph, size: 15, strokeWidth: 1.8 })),
+                  .children(icon(h, { icon: commandSearchGlyph, size: 15, strokeWidth: 1.8 })),
                 h.span.class(stylex.props(styles.title).className).children(h.props.noResults),
                 h.span.class(stylex.props(styles.hint).className).children(h.props.noResultsHint),
               )
@@ -80,6 +80,6 @@ const Control = Html.component(commandSearchSpec).make({
  * CommandSearch(h, { label: 'Search suppliers', suggestions: model.suggestions, onSelect: (s) => Message.Ran({ s }) })
  * ```
  */
-export function CommandSearch<M>(h: Html.H<M>, options: CommandSearchOptions<M>) {
+export function commandSearch<M>(h: Html.H<M>, options: CommandSearchOptions<M>) {
   return Control(h, commandSearchBindings(options));
 }

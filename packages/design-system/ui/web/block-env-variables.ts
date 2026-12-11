@@ -14,11 +14,11 @@ import {
 } from '@repo/design-system/ui/block-env-variables-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import { PillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import { pillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
@@ -58,7 +58,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
         .attr('for', id)
         .class(css(web.envCheckLabel))
         .children(
-          Checkbox(h, {
+          checkbox(h, {
             key: id,
             id,
             checked: on,
@@ -93,7 +93,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
           ),
         )
         .on('click', msg)
-        .children(Icon(h, { icon, size: 14 }));
+        .children(uiIcon(h, { icon, size: 14 }));
     };
 
     const variableRow = (v: EnvVariable) => {
@@ -113,7 +113,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                     v.key,
                     v.sensitive
                       ? [
-                          Icon(h, { icon: Lock, size: 12, className: css(ui.lock) }),
+                          uiIcon(h, { icon: Lock, size: 12, className: css(ui.lock) }),
                           h.span
                             .class(css(blockChromeWeb.srOnly))
                             .children(', sensitive, write-only'),
@@ -148,7 +148,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                       Message.Revealed({ key: v.key }),
                       shownValue,
                     ),
-                    CopyButton(h, {
+                    copyButton(h, {
                       key: `env-copy-${v.key}`,
                       value: envFirstValue(v),
                       label: `Copy ${v.key}`,
@@ -182,7 +182,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                           ? 'New value, saved write-only in every environment it is set in'
                           : 'Value in every environment it is set in',
                       ),
-                    Input(h, { className: css(web.monoInput) })
+                    input(h, { className: css(web.monoInput) })
                       .attrs({
                         id: 'env-vars-edit',
                         type: v.sensitive ? 'password' : 'text',
@@ -254,20 +254,20 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                 ),
               )
               .on('click', Message.OpenedImport())
-              .children(Icon(h, { icon: Upload, size: 14 }), 'Import .env'),
+              .children(uiIcon(h, { icon: Upload, size: 14 }), 'Import .env'),
             h.button
               .attr('type', 'button')
               .disabled(model.adding)
               .class(button(blockChrome.primary, ui.h10, model.adding && blockChrome.disabled))
               .on('click', Message.OpenedAdd())
-              .children(Icon(h, { icon: Plus, size: 14 }), 'Add variable'),
+              .children(uiIcon(h, { icon: Plus, size: 14 }), 'Add variable'),
           ),
         ),
         model.adding ? renderEnvAddForm(h, model) : '',
         model.importing ? renderEnvImportForm(h, model) : '',
         h.div.class(css(web.toolbar)).children(
           h.div.class(css(web.searchWrap)).children(
-            h.span.class(css(web.searchIcon)).children(Icon(h, { icon: Search, size: 14 })),
+            h.span.class(css(web.searchIcon)).children(uiIcon(h, { icon: Search, size: 14 })),
             h.input
               .class(
                 stylex.props(textField.field, textField.regular, ui.searchInput).className ?? '',
@@ -281,7 +281,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
               .value(model.query)
               .on('input', ({ value }: { readonly value: string }) => Message.Searched({ value })),
           ),
-          PillTabs(h, {
+          pillTabs(h, {
             key: 'env-vars-tab',
             label: 'View',
             raised: true,
@@ -301,7 +301,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
   },
 });
 
-export function BlockEnvVariables<M>(h: Html.H<M>, options: BlockEnvVariablesOptions = {}) {
+export function blockEnvVariables<M>(h: Html.H<M>, options: BlockEnvVariablesOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

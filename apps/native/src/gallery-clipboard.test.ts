@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { InputCopy } from '@repo/design-system/ui/native/input-copy';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { inputCopy } from '@repo/design-system/ui/native/input-copy';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -18,7 +18,7 @@ const RootSample = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    CopyButton(h, {
+    copyButton(h, {
       key: 'clipboard',
       value: 'native copied text',
       timeout: 70,
@@ -43,7 +43,7 @@ const InputRootSample = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    InputCopy(h, {
+    inputCopy(h, {
       key: 'endpoint',
       label: 'Endpoint',
       value: 'https://example.test',

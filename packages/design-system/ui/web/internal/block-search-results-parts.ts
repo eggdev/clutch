@@ -7,8 +7,8 @@ import {
   searchAge,
 } from '@repo/design-system/ui/block-search-results-state';
 import type { SearchItem, SearchKind } from '@repo/design-system/ui/block-search-results-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockSearchResultsWeb as web } from '@repo/design-system/ui/web/internal/block-search-results.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Stream } from 'effect';
@@ -59,12 +59,12 @@ export const SlashFocus = Mount.make(
 
 export const searchKindIcon = (h: Html.H<M>, k: SearchKind, size = 16) => {
   if (k === 'doc') {
-    return Icon(h, { icon: FileText, size, color: '#38bdf8' });
+    return icon(h, { icon: FileText, size, color: '#38bdf8' });
   }
   if (k === 'person') {
-    return Icon(h, { icon: Users, size, color: '#34d399' });
+    return icon(h, { icon: Users, size, color: '#34d399' });
   }
-  return Icon(h, { icon: Folder, size, color: '#a78bfa' });
+  return icon(h, { icon: Folder, size, color: '#a78bfa' });
 };
 
 export const renderHighlight = (h: Html.H<M>, text: string, query: string, keyPrefix: string) =>
@@ -101,7 +101,7 @@ export function renderWebSearchPreview(
             .class(css(web.mutedXs))
             .children(`${active.team}. Edited by ${active.editor} ${searchAge(active.days)}.`),
           h.div.class(css(web.previewActions)).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               className: css(web.openBtn),
@@ -132,7 +132,7 @@ export function renderWebSuggestions(h: Html.H<M>, suggest: number) {
           .class(css(web.suggestionItem, suggest === i && web.suggestionOn))
           .on('mousedown', Message.PickedSuggestion({ text: s.text }), { preventDefault: true })
           .children(
-            Icon(h, {
+            icon(h, {
               icon: i < SEARCH_RECENT.length ? Clock : Search,
               size: 16,
               className: css(web.mutedIcon),

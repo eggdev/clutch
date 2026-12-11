@@ -9,7 +9,7 @@ import {
   ixFilterGridSpec,
   partitionIxFilterGridItems,
 } from '@repo/design-system/ui/ix-filter-grid-state';
-import { ixFilterGrid } from '@repo/design-system/ui/native/styles/ix-filter-grid';
+import { ixFilterGrid as ixFilterGridStyles } from '@repo/design-system/ui/native/styles/ix-filter-grid';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -55,7 +55,7 @@ const IxFilterGridControl = Native.component({
   },
 });
 
-export function IxFilterGrid<M, T, R = never>(
+export function ixFilterGrid<M, T, R = never>(
   h: ThemedH<M>,
   options: IxFilterGridOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -65,7 +65,7 @@ export function IxFilterGrid<M, T, R = never>(
   const emptyLabel = options.emptyLabel ?? 'Nothing matches this filter';
   const total = options.items.length;
   const { counts, visibleByFilter } = partitionIxFilterGridItems(options.items, options.filters);
-  const styles = ixFilterGrid(h.reads.theme);
+  const styles = ixFilterGridStyles(h.reads.theme);
 
   return IxFilterGridControl(h, {
     key: options.key,

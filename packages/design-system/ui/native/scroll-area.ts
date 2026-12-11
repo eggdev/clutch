@@ -1,5 +1,5 @@
 import type * as Native from '@effect/ui-native/Native';
-import { scrollArea } from '@repo/design-system/ui/native/styles/scroll-area';
+import { scrollArea as scrollAreaStyles } from '@repo/design-system/ui/native/styles/scroll-area';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ScrollAreaOptions } from '@repo/design-system/ui/scroll-area-options';
 import { View } from 'effect/ui';
@@ -10,8 +10,8 @@ import { View } from 'effect/ui';
  * have no native counterpart. It returns the content element, so chain the
  * children on it. A `both` area scrolls sideways inside a vertical scroll.
  */
-export function ScrollArea<M>(h: ThemedH<M>, options: ScrollAreaOptions<Native.ViewStyle> = {}) {
-  const styles = scrollArea(h.reads.theme);
+export function scrollArea<M>(h: ThemedH<M>, options: ScrollAreaOptions<Native.ViewStyle> = {}) {
+  const styles = scrollAreaStyles(h.reads.theme);
   const orientation = options.orientation ?? 'vertical';
   return h.view.style(styles.content.view).forward((content) => {
     const node = View.build(content, []);

@@ -14,7 +14,7 @@ import {
   isBusy,
 } from '@repo/design-system/ui/agent-chat-state';
 import type { ChatEntry } from '@repo/design-system/ui/agent-chat-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { agentChat as styles } from '@repo/design-system/ui/native/styles/agent-chat';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -98,7 +98,7 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
               .prop('accessibilityLabel', action.label)
               .style(s.actionButton.view)
               .children(
-                Icon(h, { icon: action.icon, size: 15, strokeWidth: 1.75, color: theme.fgMuted }),
+                icon(h, { icon: action.icon, size: 15, strokeWidth: 1.75, color: theme.fgMuted }),
               ),
           ),
         ),
@@ -153,7 +153,7 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
               .prop('accessibilityState', { disabled: !ready })
               .style({ ...s.send.view, ...(!ready && s.sendDisabled.view) })
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: ArrowUp,
                   size: 15,
                   strokeWidth: 2,
@@ -171,7 +171,7 @@ const Control = Native.component({ ...agentChatSpec, reads: nativeThemeReads }).
  * Interactive agent chat panel with header tabs, a live message thread with
  * tool-step replies, prompt suggestions, and a composer.
  */
-export function AgentChat<M>(h: ThemedH<M>, options: AgentChatOptions<M> = {}) {
+export function agentChat<M>(h: ThemedH<M>, options: AgentChatOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -15,13 +15,13 @@ import {
   routinesSpec,
   routinesState,
 } from '@repo/design-system/ui/block-agent-routines-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { AppTile, StopGlyph, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { appTile, stopGlyph, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { routineEditor } from '@repo/design-system/ui/native/internal/block-routines-editor';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentRoutines } from '@repo/design-system/ui/native/styles/block-agent-routines';
 import { button } from '@repo/design-system/ui/native/styles/button';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronUp, CircleCheck, Play, Plus } from 'lucide';
@@ -51,9 +51,9 @@ const apps = (h: H, r: Routine) => {
     .prop('accessible', true)
     .style({ ...s.apps.view, flexWrap: 'wrap' })
     .children(
-      r.reads.map((a) => AppTile(h, app(a), 5).key(`read-${r.id}-${a}`)),
+      r.reads.map((a) => appTile(h, app(a), 5).key(`read-${r.id}-${a}`)),
       h.text.style(s.apps.text).children('to'),
-      AppTile(h, app(r.posts), 5).key(`post-${r.id}`),
+      appTile(h, app(r.posts), 5).key(`post-${r.id}`),
       h.text.style(s.apps.text).children(r.dest),
     );
 };
@@ -93,7 +93,7 @@ const stopButton = (h: H, r: Routine) => {
     .prop('accessibilityLabel', `Stop: ${r.name}`)
     .style({ ...styles.base.view, ...styles.outline.view, ...styles.regular.view })
     .children(
-      StopGlyph(h, theme.fg, 10),
+      stopGlyph(h, theme.fg, 10),
       h.text
         .style({ ...styles.base.text, ...styles.outline.text, ...styles.regular.text })
         .children('Stop'),
@@ -120,7 +120,7 @@ const routineRow = (h: H, r: Routine, open: boolean, first: boolean) => {
             .style(s.nameButton.view)
             .children(
               h.text.style(s.nameButton.text).children(r.name),
-              Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
+              icon(h, { icon: open ? ChevronUp : ChevronDown, size: 14, color: theme.fgMuted }),
             ),
           status(h, r),
           apps(h, r),
@@ -129,14 +129,14 @@ const routineRow = (h: H, r: Routine, open: boolean, first: boolean) => {
           h.view.style(s.actions.view).children(
             r.step > 0
               ? stopButton(h, r)
-              : TextButton(h, {
+              : textButton(h, {
                   label: `Run now: ${r.name}`,
                   text: 'Run now',
                   variant: 'outline',
                   icon: Play,
                   onPress: Message.RunNow({ id: r.id }),
                 }).key(`run-${r.id}`),
-            Switch(h, {
+            switchControl(h, {
               key: `routine-switch-${r.id}`,
               checked: r.on,
               onCheckedChange: (on) => Message.Toggle({ id: r.id, on }),
@@ -149,7 +149,7 @@ const routineRow = (h: H, r: Routine, open: boolean, first: boolean) => {
               r.last === ''
                 ? h.text.style(s.last.text).children('Never run')
                 : [
-                    Icon(h, { icon: CircleCheck, size: 14, color: theme.successFg }),
+                    icon(h, { icon: CircleCheck, size: 14, color: theme.successFg }),
                     h.text.style(s.last.text).children(`Last run ${r.last}`),
                   ],
             ),
@@ -177,7 +177,7 @@ const Control = Native.component({ ...routinesSpec, reads: nativeThemeReads }).m
               h.text.prop('accessibilityRole', 'header').style(kit.title.text).children('Routines'),
               h.text.style(kit.sub.text).children(`${active} of ${routines.length} on schedule`),
             ),
-          TextButton(h, {
+          textButton(h, {
             label: 'New routine',
             variant: 'outline',
             icon: Plus,
@@ -201,7 +201,7 @@ const Control = Native.component({ ...routinesSpec, reads: nativeThemeReads }).m
  * so each next run is arithmetic on its schedule and reads the same every day.
  * A run by hand steps through four canned actions on Effect sleeps, not timers.
  */
-export function AgentRoutines<M>(h: ThemedH<M>, options: AgentRoutinesOptions = {}) {
+export function agentRoutines<M>(h: ThemedH<M>, options: AgentRoutinesOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

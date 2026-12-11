@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
-import { BlockLogin } from '@repo/design-system/ui/native/block-login';
+import { blockLogin } from '@repo/design-system/ui/native/block-login';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -22,7 +22,7 @@ const caller = (name: string, options: BlockLoginOptions<typeof Heard.Type>) => 
     update: { Heard: ($, { what }) => $.evolve({ heard: [...$.model.heard, what] }) },
     view: (h, model) =>
       h.view.children(
-        BlockLogin(h, {
+        blockLogin(h, {
           key: 'login',
           ...options,
           onSubmitEmail: (email) => Heard.Heard({ what: `email ${email}` }),

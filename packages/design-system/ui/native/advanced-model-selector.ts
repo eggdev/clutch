@@ -10,7 +10,7 @@ import {
   modelSelectorState,
   settingKey,
 } from '@repo/design-system/ui/advanced-model-selector-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { advancedPickers } from '@repo/design-system/ui/native/styles/advanced-pickers';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -139,7 +139,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
       .style(s.amsPanel.view)
       .children(
         h.view.style(s.amsSearch.view).children(
-          Icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
+          icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
           h.input
             .key('search')
             .value(model.query)
@@ -234,7 +234,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
               .children(
                 letter(current.provider),
                 h.text.style(s.label.text).children(current.name),
-                Icon(h, { icon: ChevronsUpDown, size: 14, color: theme.fgMuted }),
+                icon(h, { icon: ChevronsUpDown, size: 14, color: theme.fgMuted }),
               ),
             Pressable(h, {
               onPress: modelSelectorMessage.Submitted(),
@@ -264,7 +264,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
  * category chips, a model list and the highlighted model's ratings and
  * settings; Send emits the prompt with the model and its settings.
  */
-export function AdvancedModelSelector<M>(
+export function advancedModelSelector<M>(
   h: ThemedH<M>,
   options: AdvancedModelSelectorOptions<M> = {},
 ) {

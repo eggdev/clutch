@@ -6,7 +6,7 @@ import {
 import type { GanttRow, GanttScene } from '@repo/design-system/ui/gantt-chart-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { cls, fill, flag } from '@repo/design-system/ui/web/internal/scheduling-parts';
 import { schedulingWeb as w } from '@repo/design-system/ui/web/internal/scheduling.stylex';
 import type { Html } from 'effect/ui/html';
@@ -33,7 +33,7 @@ function treeRow(h: H, row: GanttRow, labels: GanttScene['labels']) {
             )
             .class(cls(s.toggle, w.control))
             .on('click', message.Toggled({ id: row.id }))
-            .children(Icon(h, { icon: row.collapsed ? ChevronRight : ChevronDown, size: 16 }))
+            .children(icon(h, { icon: row.collapsed ? ChevronRight : ChevronDown, size: 16 }))
         : h.span.attr('aria-hidden', 'true').class(cls(s.toggle)),
       h.button
         .attr('type', 'button')

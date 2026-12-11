@@ -8,8 +8,8 @@ import {
 } from '@repo/application/ui/gallery-choice-groups';
 import { checks } from '@repo/design-system/ui/styles/checkbox';
 import { choice } from '@repo/design-system/ui/styles/choice-group';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -23,7 +23,7 @@ const Demo = Html.component(choiceGallerySpec).make({
       return root.children(
         ...(['density', 'plan'] as const).map((key) => {
           const plan = key === 'plan';
-          return RadioGroup(h, {
+          return radioGroup(h, {
             key,
             ...(plan
               ? {
@@ -53,7 +53,7 @@ const Demo = Html.component(choiceGallerySpec).make({
     }
     return root.children(
       ...demoToggles(model.range).map(({ labels, ...props }) =>
-        ToggleGroup(h, {
+        toggleGroup(h, {
           ...props,
           view: (g) =>
             g

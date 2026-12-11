@@ -55,7 +55,7 @@ const Control = Html.component(timePickerSpec).make({
  * An `HH:MM` field with an AM/PM toggle. A caller that passes `value` and
  * `onChange` owns the time; with `value` alone it seeds the picker's own.
  */
-export function TimePicker<M>(h: Html.H<M>, options: TimePickerOptions<M>) {
+export function timePicker<M>(h: Html.H<M>, options: TimePickerOptions<M>) {
   return Control(h, {
     key: options.key,
     props: timePickerProps(options),

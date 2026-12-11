@@ -1,5 +1,5 @@
-import { AdvancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
-import { Button } from '@repo/design-system/ui/native/button';
+import { advancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
+import { button } from '@repo/design-system/ui/native/button';
 import {
   chartPath,
   chartSurface,
@@ -20,7 +20,7 @@ import { sunburstScene } from '@repo/design-system/ui/sunburst-chart-scene';
  * Public native adapter for the shared sunburst geometry. A first touch inspects an arc, a second
  * touch on the same arc zooms into it, and a touch on the center zooms out.
  */
-export function SunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) {
+export function sunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) {
   const t = h.reads.theme;
   const s = chartsSpecialty(t);
   const scene = sunburstScene(props);
@@ -70,7 +70,7 @@ export function SunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
       .style(s.center.view)
       .prop('pointerEvents', 'none')
       .children(
-        AdvancedPieCenter(h, {
+        advancedPieCenter(h, {
           innerRadius: scene.holeRadius,
           label: center.label,
           value: center.value,
@@ -118,7 +118,7 @@ export function SunburstChart<M>(h: ThemedH<M>, props: SunburstChartOptions<M>) 
             ...(index > 0
               ? [h.text.key(`sep-${item.id}`).style(s.crumbSep.text).children('/')]
               : []),
-            Button(h, {
+            button(h, {
               label: item.label,
               variant: item.current ? 'secondary' : 'ghost',
               size: 'sm',

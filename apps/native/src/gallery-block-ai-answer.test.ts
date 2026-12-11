@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { BlockAiAnswer } from '@repo/design-system/ui/native/block-ai-answer';
+import { blockAiAnswer } from '@repo/design-system/ui/native/block-ai-answer';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -18,7 +18,7 @@ const Inner = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockAiAnswer(h, {
+    blockAiAnswer(h, {
       key: 'answer',
       wordMs: 0,
       writeText: (value: string) => {

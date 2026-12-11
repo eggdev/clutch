@@ -8,15 +8,15 @@ import {
 } from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/web/note-row';
 import { SpacesPanel } from '@features/notes/web/spaces-panel';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { List, ListItem } from '@repo/design-system/ui/web/list';
-import { Screen } from '@repo/design-system/ui/web/screen';
-import { TextField } from '@repo/design-system/ui/web/text-field';
-import { H1 } from '@repo/design-system/ui/web/typography';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button } from '@repo/design-system/ui/web/button';
+import { card } from '@repo/design-system/ui/web/card';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import { list as uiList, listItem } from '@repo/design-system/ui/web/list';
+import { screen } from '@repo/design-system/ui/web/screen';
+import { textField } from '@repo/design-system/ui/web/text-field';
+import { h1 } from '@repo/design-system/ui/web/typography';
 import { maxTitleLength } from '@repo/notes/contract/notes';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -27,7 +27,7 @@ export const NotesScreen = Html.component(notesDefinition)
     ...notesLogic,
     view: (h, model) => {
       const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
-      return Screen(h)
+      return screen(h)
         .class('@container')
         .children(
           h.div
@@ -35,9 +35,9 @@ export const NotesScreen = Html.component(notesDefinition)
             .children(
               h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
                 h.div.class('flex items-baseline justify-between gap-3').children(
-                  H1(h).children(space?.name ?? 'General'),
+                  h1(h).children(space?.name ?? 'General'),
                   count !== undefined &&
-                    Badge(h, {
+                    badge(h, {
                       label: count === 1 ? '1 note' : `${count} notes`,
                       variant: 'outline',
                       size: 'sm',
@@ -45,14 +45,14 @@ export const NotesScreen = Html.component(notesDefinition)
                     }),
                 ),
                 !member &&
-                  Alert(h, {
+                  alert(h, {
                     size: 'sm',
                     description: 'You are not in this space. Join it in Spaces to see its notes.',
                   }),
-                Card(h, { layout: 'row', size: 'sm' })
+                card(h, { layout: 'row', size: 'sm' })
                   .attr('aria-label', 'Note creation')
                   .children(
-                    TextField(h, {
+                    textField(h, {
                       label: 'New note',
                       value: model.title,
                       maxLength: maxTitleLength,
@@ -60,7 +60,7 @@ export const NotesScreen = Html.component(notesDefinition)
                     }).on('keydown', ({ key }) =>
                       key === 'Enter' ? NotesMessage.SubmittedNote() : undefined,
                     ),
-                    Button(h, {
+                    button(h, {
                       label: 'Add',
                       variant: 'primary',
                       size: 'sm',
@@ -68,7 +68,7 @@ export const NotesScreen = Html.component(notesDefinition)
                     }),
                   ),
                 rejection &&
-                  Alert(h, {
+                  alert(h, {
                     variant: 'destructive',
                     size: 'sm',
                     description: rejection.reason,
@@ -80,19 +80,19 @@ export const NotesScreen = Html.component(notesDefinition)
                           props: { keys: ids, itemSize: 56, initialCount: 10 },
                           view: (list) =>
                             list.viewport(h.div.class('max-h-96 overflow-auto')).children(
-                              list.list(List(h).attr('aria-label', 'Notes')).children(
+                              list.list(uiList(h).attr('aria-label', 'Notes')).children(
                                 list.items.map((index) => {
                                   const id = ids[index];
                                   return id === undefined
                                     ? null
                                     : list
-                                        .item({ element: ListItem(h).key(id), index })
+                                        .item({ element: listItem(h).key(id), index })
                                         .children(NoteRow(h, { key: id, props: { id } }));
                                 }),
                               ),
                             ),
                         })
-                      : EmptyState(h, {
+                      : emptyState(h, {
                           title: 'Start writing',
                           description: 'No notes yet. Type a title above, then press Add.',
                         }),

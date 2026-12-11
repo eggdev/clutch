@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { horizonOptions } from '@repo/application/ui/gallery-horizon-chart';
-import { BlockHorizonChart } from '@repo/design-system/ui/web/block-horizon-chart';
+import { blockHorizonChart } from '@repo/design-system/ui/web/block-horizon-chart';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const bookings = loadSimulator('GalleryBlockHorizonChart');
 const Failing = Html.component(bookings.spec).make({
   ...bookings.state,
   view: (h, model) =>
-    BlockHorizonChart(h, {
+    blockHorizonChart(h, {
       key: 'horizon-chart',
       ...horizonOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,10 +31,10 @@ export function galleryBlockHorizonChart<M>(h: Html.H<M>) {
     'block-horizon-chart': () =>
       blockStates(
         h,
-        BlockHorizonChart(h, { key: 'horizon-chart', ...horizonOptions() }),
-        BlockHorizonChart(h, { key: 'loading', ...horizonOptions(false), status: 'loading' }),
+        blockHorizonChart(h, { key: 'horizon-chart', ...horizonOptions() }),
+        blockHorizonChart(h, { key: 'loading', ...horizonOptions(false), status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('bookings', 'error') }),
-        BlockHorizonChart(h, { key: 'empty', ...horizonOptions(false) }),
+        blockHorizonChart(h, { key: 'empty', ...horizonOptions(false) }),
       ),
   };
 }

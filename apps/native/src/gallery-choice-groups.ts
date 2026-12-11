@@ -7,12 +7,12 @@ import {
   planChoices,
   demoToggles,
 } from '@repo/application/ui/gallery-choice-groups';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 
 const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads }).make({
   ...choiceGalleryState,
@@ -27,7 +27,7 @@ const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads })
       return root.children(
         ...(['density', 'plan'] as const).map((key) => {
           const plan = key === 'plan';
-          return RadioGroup(h, {
+          return radioGroup(h, {
             key,
             ...(plan
               ? {
@@ -52,7 +52,7 @@ const Demo = Native.component({ ...choiceGallerySpec, reads: nativeThemeReads })
     }
     return root.children(
       ...demoToggles(model.range).map(({ labels, ...props }) =>
-        ToggleGroup(h, {
+        toggleGroup(h, {
           ...props,
           view: (g) =>
             g

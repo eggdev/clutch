@@ -20,7 +20,7 @@ import {
 } from '@repo/design-system/ui/chart-chrome-scene';
 import { chartsChrome as styles } from '@repo/design-system/ui/styles/charts-chrome';
 import { chromeMotion as motion } from '@repo/design-system/ui/web/internal/charts-chrome.stylex';
-import { MiniChart } from '@repo/design-system/ui/web/internal/mini-chart';
+import { miniChart } from '@repo/design-system/ui/web/internal/mini-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -62,7 +62,7 @@ function progress(h: Html.H<Msg>, item: ChartLegendItem) {
 }
 
 /** The rows of a legend: hovering or focusing one dims the others, and a bar can show how far each figure reaches. */
-function ChromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
+function chromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
   const { hovered, onHover } = options;
   return h.div
     .key(options.label)
@@ -218,18 +218,18 @@ function hoverCard(h: Html.H<Msg>, model: Model) {
   const series = legendHoverChart.series[model.hovered];
   const scene = miniChartScene(legendHoverChart, { ...idleMiniState, active: series?.key ?? '' });
   return h.div.class(cx(styles.root)).children(
-    MiniChart(h, { scene }),
+    miniChart(h, { scene }),
     h.div
       .key('legends')
       .class(cx(styles.chromeColumns))
       .children(
-        ChromeLegend(h, {
+        chromeLegend(h, {
           items: hoverLegendItems,
           label: 'Chart legend',
           hovered: model.hovered,
           onHover: (index) => ChartChromeMessage.Hovered({ index }),
         }),
-        ChromeLegend(h, {
+        chromeLegend(h, {
           items: hoverLegendItems,
           label: 'Uncontrolled legend',
           hovered: model.local,
@@ -241,7 +241,7 @@ function hoverCard(h: Html.H<Msg>, model: Model) {
 
 function progressCard(h: Html.H<Msg>, model: Model) {
   return h.div.class(cx(styles.chromeStack)).children(
-    ChromeLegend(h, {
+    chromeLegend(h, {
       items: progressLegendItems,
       label: 'Uncontrolled legend',
       title: 'Uncontrolled legend',
@@ -250,7 +250,7 @@ function progressCard(h: Html.H<Msg>, model: Model) {
       showProgress: true,
       onHover: (index) => ChartChromeMessage.Localized({ index }),
     }),
-    ChromeLegend(h, {
+    chromeLegend(h, {
       items: progressLegendItems,
       label: 'Chart legend',
       title: 'Chart legend',
@@ -276,6 +276,6 @@ const Card = Html.component(chartChromeSpec).make({
  * The chart chrome demos: a tooltip that follows the cursor over a grid, and the hover and progress
  * legends, whose rows dim the others.
  */
-export function ChartChromeCard<M>(h: Html.H<M>, options: ChartChromeCardOptions) {
+export function chartChromeCard<M>(h: Html.H<M>, options: ChartChromeCardOptions) {
   return Card(h, { key: options.name, props: { name: options.name } });
 }

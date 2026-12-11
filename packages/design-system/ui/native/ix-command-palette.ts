@@ -8,8 +8,8 @@ import {
   rankCommandItems,
   resolveActiveCommandId,
 } from '@repo/design-system/ui/ix-command-palette-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixCommandPalette } from '@repo/design-system/ui/native/styles/ix-command-palette';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixCommandPalette as ixCommandPaletteStyles } from '@repo/design-system/ui/native/styles/ix-command-palette';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { constUndefined } from 'effect/Function';
@@ -50,8 +50,8 @@ const Control = Native.component({ ...ixCommandPaletteSpec, reads: nativeThemeRe
  * A searchable command palette on native, supporting both inline and modal
  * overlay modes with live subsequence filtering and press selection.
  */
-export function IxCommandPalette<M>(h: ThemedH<M>, options: IxCommandPaletteOptions<M>) {
-  const styles = ixCommandPalette(h.reads.theme);
+export function ixCommandPalette<M>(h: ThemedH<M>, options: IxCommandPaletteOptions<M>) {
+  const styles = ixCommandPaletteStyles(h.reads.theme);
   const overlaid = options.open !== undefined;
   const isOpen = overlaid ? options.open === true : true;
   const label = options.label ?? 'Command palette';
@@ -92,7 +92,7 @@ export function IxCommandPalette<M>(h: ThemedH<M>, options: IxCommandPaletteOpti
         })
         .children(
           h.view.style(styles.header.view).children(
-            Icon(h, { icon: Search, size: 15, color: h.reads.theme.fgMuted }),
+            icon(h, { icon: Search, size: 15, color: h.reads.theme.fgMuted }),
             parts.input(
               h.input
                 .prop('accessibilityLabel', label)

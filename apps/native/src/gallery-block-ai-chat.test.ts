@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { BlockAiChat } from '@repo/design-system/ui/native/block-ai-chat';
+import { blockAiChat } from '@repo/design-system/ui/native/block-ai-chat';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -18,7 +18,7 @@ const Inner = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockAiChat(h, {
+    blockAiChat(h, {
       key: 'chat',
       writeText: (value) => {
         copied.push(value);

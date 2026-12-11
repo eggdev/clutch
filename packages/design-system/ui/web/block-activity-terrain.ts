@@ -9,18 +9,18 @@ import {
 } from '@repo/design-system/ui/block-activity-terrain-state';
 import { blockActivityTerrainView } from '@repo/design-system/ui/block-activity-terrain-view';
 import {
-  blockActivityTerrain,
+  blockActivityTerrain as blockActivityTerrainStyles,
   terrainDelta,
   terrainScale,
 } from '@repo/design-system/ui/styles/block-activity-terrain';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { blockActivityTerrainWeb as web } from '@repo/design-system/ui/web/internal/block-activity-terrain.stylex';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { terrainCanvas } from '@repo/design-system/ui/web/internal/block-terrain-mount';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowUp, Maximize, Minus, Plus } from 'lucide';
@@ -46,28 +46,30 @@ const Control = Html.component(blockActivityTerrainSpec).make({
             blockChrome.button,
             blockChrome.outline,
             blockChrome.roundedLg,
-            blockActivityTerrain.square,
+            blockActivityTerrainStyles.square,
             blockChromeWeb.interactive,
             blockChromeWeb.hoverFill,
           ),
         )
         .on('click', message)
-        .children(Icon(h, { icon, size: 16 }));
+        .children(uiIcon(h, { icon, size: 16 }));
 
     const stat = (id: string, last: boolean) =>
-      h.div.key(id).class(css(blockActivityTerrain.stat, !last && blockActivityTerrain.statRule));
-    const label = (text: string) =>
-      h.span.class(css(blockActivityTerrain.statLabel)).children(text);
-    const line = () => h.div.class(css(blockActivityTerrain.statLine));
-
-    const header = h.header.class(css(blockActivityTerrain.top)).children(
       h.div
-        .class(css(blockActivityTerrain.lead))
+        .key(id)
+        .class(css(blockActivityTerrainStyles.stat, !last && blockActivityTerrainStyles.statRule));
+    const label = (text: string) =>
+      h.span.class(css(blockActivityTerrainStyles.statLabel)).children(text);
+    const line = () => h.div.class(css(blockActivityTerrainStyles.statLine));
+
+    const header = h.header.class(css(blockActivityTerrainStyles.top)).children(
+      h.div
+        .class(css(blockActivityTerrainStyles.lead))
         .children(
           h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
           p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
         ),
-      BlockRangePicker(h, {
+      blockRangePicker(h, {
         key: 'activity-terrain-view',
         label: words.view,
         options: v.modeOptions,
@@ -85,7 +87,7 @@ const Control = Html.component(blockActivityTerrainSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -103,8 +105,8 @@ const Control = Html.component(blockActivityTerrainSpec).make({
       .class(css(blockChrome.card), p.className)
       .children(
         header,
-        h.div.class(css(blockActivityTerrain.controls)).children(
-          BlockRangePicker(h, {
+        h.div.class(css(blockActivityTerrainStyles.controls)).children(
+          blockRangePicker(h, {
             key: 'activity-terrain-figure',
             label: words.figure,
             options: v.figureOptions,
@@ -113,7 +115,7 @@ const Control = Html.component(blockActivityTerrainSpec).make({
           }),
           h.div
             .attr('aria-hidden', 'true')
-            .class(css(blockActivityTerrain.legend))
+            .class(css(blockActivityTerrainStyles.legend))
             .children(
               words.fewer,
               [
@@ -123,12 +125,12 @@ const Control = Html.component(blockActivityTerrainSpec).make({
                 terrainScale.s4,
                 terrainScale.s5,
               ].map((scale, i) =>
-                h.span.key(`legend-${i}`).class(css(blockActivityTerrain.swatch, scale)),
+                h.span.key(`legend-${i}`).class(css(blockActivityTerrainStyles.swatch, scale)),
               ),
               words.more,
             ),
         ),
-        h.div.class(css(blockActivityTerrain.stage)).children(
+        h.div.class(css(blockActivityTerrainStyles.stage)).children(
           h.canvas
             .attrs({
               role: 'application',
@@ -155,17 +157,17 @@ const Control = Html.component(blockActivityTerrainSpec).make({
                 y: view.y,
               }),
             ),
-          h.p.class(css(blockActivityTerrain.hint, web.hint)).children(words.hint),
+          h.p.class(css(blockActivityTerrainStyles.hint, web.hint)).children(words.hint),
           h.div
             .attrs({ role: 'group', 'aria-label': words.view })
-            .class(css(blockActivityTerrain.zoom))
+            .class(css(blockActivityTerrainStyles.zoom))
             .children(
               square('zoom-out', words.zoomOut, Message.ZoomBy({ factor: 1 / 1.3 }), Minus),
               square('zoom-in', words.zoomIn, Message.ZoomBy({ factor: 1.3 }), Plus),
               square('fit', words.fit, Message.Reset(), Maximize),
             ),
         ),
-        h.p.attr('role', 'status').class(css(blockActivityTerrain.status)).children(status),
+        h.p.attr('role', 'status').class(css(blockActivityTerrainStyles.status)).children(status),
         h.div.children(
           h.table
             .class(css(blockChromeWeb.srOnly))
@@ -192,24 +194,24 @@ const Control = Html.component(blockActivityTerrainSpec).make({
             ),
         ),
         h.div
-          .class(css(blockActivityTerrain.stats))
+          .class(css(blockActivityTerrainStyles.stats))
           .children(
             stat('total', false).children(
               label(v.thisWeek),
               line().children(
                 h.span
-                  .class(css(blockActivityTerrain.big))
-                  .children(RollingNumber(h, { key: 'terrain-total', text: total })),
+                  .class(css(blockActivityTerrainStyles.big))
+                  .children(rollingNumber(h, { key: 'terrain-total', text: total })),
                 h.span
                   .class(
                     css(
-                      blockActivityTerrain.delta,
+                      blockActivityTerrainStyles.delta,
                       blockChromeWeb.tabular,
                       up ? terrainDelta.up : terrainDelta.down,
                     ),
                   )
                   .children(
-                    Icon(h, { icon: ArrowUp, size: 12, className: css(!up && web.flipped) }),
+                    uiIcon(h, { icon: ArrowUp, size: 12, className: css(!up && web.flipped) }),
                     h.span.class(css(blockChromeWeb.srOnly)).children(up ? words.up : words.down),
                     delta,
                   ),
@@ -219,16 +221,16 @@ const Control = Html.component(blockActivityTerrainSpec).make({
               label(words.peakHour),
               line().children(
                 h.span
-                  .class(css(blockActivityTerrain.mid))
-                  .children(RollingNumber(h, { key: 'terrain-peak', text: peak })),
+                  .class(css(blockActivityTerrainStyles.mid))
+                  .children(rollingNumber(h, { key: 'terrain-peak', text: peak })),
               ),
             ),
             stat('busiest', true).children(
               label(words.busiestDay),
               line().children(
-                h.span.class(css(blockActivityTerrain.mid)).children(day),
+                h.span.class(css(blockActivityTerrainStyles.mid)).children(day),
                 h.span
-                  .class(css(blockActivityTerrain.statSub))
+                  .class(css(blockActivityTerrainStyles.statSub))
                   .children(`${dayTotal} ${figure.noun}`),
               ),
             ),
@@ -243,7 +245,7 @@ const Control = Html.component(blockActivityTerrainSpec).make({
  * column to fly in to that hour, or flatten the terrain into a heatmap. The
  * table under the canvas is the plain-text version of the same numbers.
  */
-export function BlockActivityTerrain<M>(h: Html.H<M>, options: BlockActivityTerrainOptions<M>) {
+export function blockActivityTerrain<M>(h: Html.H<M>, options: BlockActivityTerrainOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockActivityTerrainProps(

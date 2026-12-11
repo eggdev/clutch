@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { revenueOptions } from '@repo/application/ui/gallery-revenue-explorer';
-import { BlockRevenueExplorer } from '@repo/design-system/ui/web/block-revenue-explorer';
+import { blockRevenueExplorer } from '@repo/design-system/ui/web/block-revenue-explorer';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -83,7 +83,7 @@ const ShortHistory = Html.component({
   update: {},
   view: (h) => {
     const options = revenueOptions();
-    return BlockRevenueExplorer(h, {
+    return blockRevenueExplorer(h, {
       key: 'short',
       ...options,
       months: options.months.slice(0, 2),

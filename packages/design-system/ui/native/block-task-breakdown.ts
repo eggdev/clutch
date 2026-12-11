@@ -18,9 +18,9 @@ import {
 } from '@repo/design-system/ui/block-task-breakdown-state';
 import type { BreakdownTask } from '@repo/design-system/ui/block-task-breakdown-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -66,7 +66,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
           .key('status')
           .style({ flexDirection: 'row', alignItems: 'center', gap: sp })
           .children(
-            Icon(h, { icon: CircleCheck, size: 14, color: theme.successFg }),
+            icon(h, { icon: CircleCheck, size: 14, color: theme.successFg }),
             h.text
               .style({ ...metaText, color: theme.successFg })
               .children(`Created FH-${301 + index}`),
@@ -87,7 +87,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
               .key('dep')
               .style({ flexDirection: 'row', alignItems: 'center', gap: sp })
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: CornerDownRight,
                   size: 14,
                   color: later ? theme.warningFg : theme.fgMuted,
@@ -134,25 +134,25 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Move task ${index + 1} up`)
           .style({ padding: sp })
-          .children(Icon(h, { icon: ArrowUp, size: 14, color: theme.fgMuted })),
+          .children(icon(h, { icon: ArrowUp, size: 14, color: theme.fgMuted })),
         Pressable(h, { onPress: Message.Stepped({ id: task.id, delta: 1 }) })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Move task ${index + 1} down`)
           .style({ padding: sp })
-          .children(Icon(h, { icon: ArrowDown, size: 14, color: theme.fgMuted })),
+          .children(icon(h, { icon: ArrowDown, size: 14, color: theme.fgMuted })),
         Pressable(h, { onPress: Message.EditStarted({ id: task.id }) })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Edit task ${index + 1}, ${task.title}`)
           .style({ padding: sp })
-          .children(Icon(h, { icon: Pencil, size: 14, color: theme.fg })),
+          .children(icon(h, { icon: Pencil, size: 14, color: theme.fg })),
         Pressable(h, { onPress: Message.Redrafted({ id: task.id }) })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Draft task ${index + 1} again`)
           .style({ padding: sp })
-          .children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
+          .children(icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
       );
 
     const row = (
@@ -189,7 +189,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
           h.view.style({ flex: 1, minWidth: 0, gap: sp * 1.5 }).children(
             editing && model.editing !== null
               ? h.view.style({ gap: sp * 1.5 }).children(
-                  Input(h, { size: 'sm' })
+                  input(h, { size: 'sm' })
                     .prop('accessibilityLabel', `Task ${index + 1} title`)
                     .value(model.editing.draft)
                     .on('input', ({ value }: { readonly value: string }) =>
@@ -197,8 +197,8 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                     )
                     .on('blur', Message.EditCommitted()),
                   h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
-                    Button(h, { size: 'sm', label: 'Save', onPress: Message.EditCommitted() }),
-                    Button(h, {
+                    button(h, { size: 'sm', label: 'Save', onPress: Message.EditCommitted() }),
+                    button(h, {
                       variant: 'outline',
                       size: 'sm',
                       label: 'Cancel',
@@ -237,7 +237,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
             h.text.style(chrome.title.text).children('Plan a goal'),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
               h.view.style({ flex: 1 }).children(
-                Input(h, { disabled: streaming })
+                input(h, { disabled: streaming })
                   .prop('accessibilityLabel', 'Goal')
                   .value(model.goal)
                   .on('input', ({ value }: { readonly value: string }) =>
@@ -245,8 +245,8 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                   ),
               ),
               streaming
-                ? Button(h, { variant: 'outline', label: 'Stop', onPress: Message.Stopped() })
-                : Button(h, { label: 'Break it down', onPress: Message.Submitted() }),
+                ? button(h, { variant: 'outline', label: 'Stop', onPress: Message.Stopped() })
+                : button(h, { label: 'Break it down', onPress: Message.Submitted() }),
             ),
           ),
         hasPlan
@@ -345,7 +345,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                     h.view
                       .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
                       .children(
-                        Icon(h, { icon: Sparkles, size: 14, color: theme.fgMuted }),
+                        icon(h, { icon: Sparkles, size: 14, color: theme.fgMuted }),
                         h.text
                           .style({
                             fontFamily: nativeMetrics.fontFamily,
@@ -354,7 +354,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
                           })
                           .children('Drafted by Fernhill Planner 2'),
                       ),
-                    Button(h, {
+                    button(h, {
                       variant: 'outline',
                       label: 'Send to tracker',
                       disabled: busy || sentAll || model.tasks.length === 0,
@@ -377,7 +377,7 @@ const Control = Native.component({ ...blockTaskBreakdownSpec, reads: nativeTheme
 });
 
 /** Goal-to-task planner with streamed plan drafting, task reordering, inline editing, redrafting and tracker export. */
-export function BlockTaskBreakdown<M>(h: ThemedH<M>, options: BlockTaskBreakdownOptions = {}) {
+export function blockTaskBreakdown<M>(h: ThemedH<M>, options: BlockTaskBreakdownOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

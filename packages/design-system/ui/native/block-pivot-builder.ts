@@ -13,13 +13,13 @@ import {
 } from '@repo/design-system/ui/block-pivot-builder-state';
 import { blockPivotBuilderState } from '@repo/design-system/ui/block-pivot-builder-update';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { renderPivotTableNative } from '@repo/design-system/ui/native/internal/block-pivot-builder-table';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { IconNode } from 'lucide';
@@ -60,7 +60,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
       }
       const triggerLabel = suffix === '' ? info.label : `${info.label} (${suffix})`;
 
-      return DropdownMenu(h, {
+      return dropdownMenu(h, {
         key: `pivot-menu-${where}-${field}`,
         trigger: { label: triggerLabel, variant: 'outline' },
         nodes: pivotMenuNodes(p, zones, hidden, field),
@@ -73,14 +73,14 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
       icon: IconNode,
       message: typeof Message.Type,
     ) =>
-      Button(h, {
+      button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: message,
       })
         .prop('accessibilityLabel', `${label} ${note}`)
         .children(
-          Icon(h, { icon, size: 14, color: theme.fg }),
+          uiIcon(h, { icon, size: 14, color: theme.fg }),
           h.text.style({ ...bodyText, fontWeight: '500' }).children(label),
         );
 
@@ -96,7 +96,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           h.view.style(chrome.header.view).children(lead),
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -188,7 +188,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
             h.text.style({ ...mutedText, flexShrink: 1 }).children(view.summary),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
               h.text.style(mutedText).children(words.shade),
-              Switch(h, {
+              switchControl(h, {
                 key: 'pivot-shade',
                 checked: model.shade,
                 onCheckedChange: (on) => Message.Shaded({ on }),
@@ -222,7 +222,7 @@ const Control = Native.component({ ...blockPivotBuilderSpec, reads: nativeThemeR
  * Interactive pivot table builder: place fields into Filters, Columns, Rows,
  * and Values, fold subtotals, and toggle cell shading.
  */
-export function BlockPivotBuilder<M>(h: ThemedH<M>, options: BlockPivotBuilderOptions<M>) {
+export function blockPivotBuilder<M>(h: ThemedH<M>, options: BlockPivotBuilderOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockPivotBuilderProps(options),

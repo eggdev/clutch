@@ -1,7 +1,7 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Label } from '@repo/design-system/ui/native/label';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { label } from '@repo/design-system/ui/native/label';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import { selectInput } from '@repo/design-system/ui/native/styles/select-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -103,7 +103,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                 })
                 .children(
                   elements(h, ...children),
-                  Icon(h, {
+                  icon(h, {
                     icon: selectChevron,
                     size: 16,
                     color: options.disabled ? h.reads.theme.disabledFg : h.reads.theme.fgMuted,
@@ -176,7 +176,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                   selected &&
                     h.view
                       .style(s.itemMark.view)
-                      .children(Icon(h, { icon: selectCheck, size: 16 })),
+                      .children(icon(h, { icon: selectCheck, size: 16 })),
                   h.text
                     .style({ ...s.item.text, ...(item?.disabled && s.dim.text) })
                     .children(...(children.length ? children : [item?.label ?? o.value])),
@@ -191,7 +191,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
     },
   });
 }
-export function Select<M, R = never>(
+export function select<M, R = never>(
   h: ThemedH<M>,
   options: SelectOptions<M, Parts<M, R>, View.Input<M, R>>,
 ) {
@@ -207,7 +207,7 @@ export function Select<M, R = never>(
       h.view
         .style(f.item.view)
         .children(
-          Label(h, { htmlFor: id, disabled: options.disabled })
+          label(h, { htmlFor: id, disabled: options.disabled })
             .prop('accessibilityElementsHidden', true)
             .prop('importantForAccessibility', 'no')
             .children(options.label),

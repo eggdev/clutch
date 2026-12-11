@@ -10,17 +10,17 @@ import {
   blockConnectedScatterView,
 } from '@repo/design-system/ui/block-connected-scatter-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath,
   chartSurface,
   chartText,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -88,7 +88,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
               fontWeight: '600',
               color: theme.fg,
             })
-            .children(RollingNumber(h, { key: `${key}-value`, text: value })),
+            .children(rollingNumber(h, { key: `${key}-value`, text: value })),
         );
 
     const currentSvg = svgPoints[index] ?? svgPoints[0] ?? { x: PAD_L, y: PAD_T };
@@ -109,7 +109,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
             p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
           ),
         p.channels.length > 1 &&
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'connected-scatter-channel',
             label: words.channel,
             options: v.channelOptions,
@@ -125,7 +125,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -217,14 +217,14 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                 ),
             ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               onPress: Message.TogglePlay(),
             })
               .prop('accessibilityLabel', model.playing ? words.pause : words.play)
               .children(
-                Icon(h, { icon: model.playing ? Pause : Play, size: 14, color: theme.fg }),
+                icon(h, { icon: model.playing ? Pause : Play, size: 14, color: theme.fg }),
                 ` ${model.playing ? words.pause : words.play}`,
               ),
             h.view.style({ flex: 1, gap: 6 }).children(
@@ -239,7 +239,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
                   .children(words.period),
                 h.text.style(muted12).children(monthLabel),
               ),
-              Slider(h, {
+              slider(h, {
                 key: 'connected-scatter-month',
                 value: [index],
                 min: 0,
@@ -302,7 +302,7 @@ const Control = Native.component({ ...blockConnectedScatterSpec, reads: nativeTh
  * Each channel's cost to win a customer against the months to earn it back,
  * period by period, as a connected scatter with a target zone.
  */
-export function BlockConnectedScatter<M>(h: ThemedH<M>, options: BlockConnectedScatterOptions<M>) {
+export function blockConnectedScatter<M>(h: ThemedH<M>, options: BlockConnectedScatterOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockConnectedScatterProps(options),

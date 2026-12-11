@@ -10,8 +10,8 @@ import {
   ixAccordionSpec,
   toggleIxAccordion,
 } from '@repo/design-system/ui/ix-accordion-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixAccordion } from '@repo/design-system/ui/native/styles/ix-accordion';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixAccordion as ixAccordionStyles } from '@repo/design-system/ui/native/styles/ix-accordion';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -55,14 +55,14 @@ const IxAccordionControl = Native.component({
   },
 });
 
-export function IxAccordion<M, R = never>(
+export function ixAccordion<M, R = never>(
   h: ThemedH<M>,
   options: IxAccordionOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
   const type = options.type ?? 'single';
   const maxPanelHeight = options.maxPanelHeight ?? 220;
   const collapsible = options.collapsible ?? true;
-  const styles = ixAccordion(h.reads.theme);
+  const styles = ixAccordionStyles(h.reads.theme);
 
   const renderTextOrNode = (
     content: Exclude<View.Content<M, R>, View.Text> | string,
@@ -114,7 +114,7 @@ export function IxAccordion<M, R = never>(
                       transform: [{ rotate: open ? '180deg' : '0deg' }],
                     })
                     .children(
-                      Icon(h, {
+                      icon(h, {
                         icon: disclosureChevron,
                         size: 14,
                         strokeWidth: 1.75,

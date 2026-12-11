@@ -1,11 +1,11 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { RatingOptions } from '@repo/design-system/ui/choice-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { range } from '@repo/design-system/ui/native/styles/range';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ratingProps, starIcon } from '@repo/design-system/ui/rating';
 
-export function Rating<M>(h: ThemedH<M>, o: RatingOptions<M> = {}) {
+export function rating<M>(h: ThemedH<M>, o: RatingOptions<M> = {}) {
   const { props } = ratingProps(o);
   const styles = range(h.reads.theme);
   return h.view
@@ -27,7 +27,7 @@ export function Rating<M>(h: ThemedH<M>, o: RatingOptions<M> = {}) {
           .prop('accessibilityState', { checked: value === props.value, disabled: props.readonly })
           .style(styles.star.view)
           .children(
-            Icon(h, {
+            icon(h, {
               size: props.size,
               icon: starIcon(filled),
               color: filled ? h.reads.theme.ratingStar : h.reads.theme.line,

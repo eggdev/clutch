@@ -22,14 +22,14 @@ import {
   blockSeatMapState,
 } from '@repo/design-system/ui/block-seat-map-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import {
   MapPointer,
   renderWebSeatMapSvg,
 } from '@repo/design-system/ui/web/internal/block-seat-map-svg';
 import { blockSeatMapWeb as web } from '@repo/design-system/ui/web/internal/block-seat-map.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Calendar, Clock, Maximize, Minus, Plus, X } from 'lucide';
@@ -49,14 +49,14 @@ const Control = Html.component(blockSeatMapSpec).make({
 
     const zoomButton = (
       label: string,
-      icon: Parameters<typeof Icon>[1]['icon'],
+      icon: Parameters<typeof uiIcon>[1]['icon'],
       message: typeof Message.Type,
       disabled = false,
     ) =>
-      Button(h, { variant: 'outline', size: 'icon-sm', disabled, onPress: message })
+      button(h, { variant: 'outline', size: 'icon-sm', disabled, onPress: message })
         .key(label)
         .attr('aria-label', label)
-        .children(Icon(h, { icon, size: 16 }));
+        .children(uiIcon(h, { icon, size: 16 }));
 
     const mapBox = h.div
       .class(css(web.mapBox))
@@ -163,14 +163,14 @@ const Control = Html.component(blockSeatMapSpec).make({
               .children(seatName(s), h.span.class(css(web.pickTier)).children(`, ${tier.name}`)),
             h.span.class(css(web.pickRight)).children(
               h.span.children(usd(tier.price)),
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
                 className: css(web.removeBtn),
                 onPress: Message.RemovedSeat({ id }),
               })
                 .attr('aria-label', `Remove ${seatName(s).toLowerCase()}`)
-                .children(Icon(h, { icon: X, size: 14 })),
+                .children(uiIcon(h, { icon: X, size: 14 })),
             ),
           ),
       ];
@@ -203,7 +203,7 @@ const Control = Html.component(blockSeatMapSpec).make({
                 .attr('role', 'timer')
                 .class(css(web.holdTimer))
                 .children(
-                  Icon(h, { icon: Clock, size: 16 }),
+                  uiIcon(h, { icon: Clock, size: 16 }),
                   `Held for ${formatMinutes(remaining)}`,
                 ),
         ),
@@ -222,7 +222,7 @@ const Control = Html.component(blockSeatMapSpec).make({
               h.dt.class(css(web.feeLabel)).children(`Booking fee, ${usd(FEE)} a seat`),
               h.dd
                 .class(css(web.ddReset))
-                .children(RollingNumber(h, { key: 'seat-map-fee', text: usd(fee) })),
+                .children(rollingNumber(h, { key: 'seat-map-fee', text: usd(fee) })),
             ),
           h.div
             .key('total')
@@ -230,7 +230,7 @@ const Control = Html.component(blockSeatMapSpec).make({
             .children(
               h.dt.class(css(web.totalLabel)).children('Total'),
               h.dd.class(css(web.ddReset)).children(
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'seat-map-total',
                   text: usd(cents(subtotal + fee)),
                   className: css(web.totalAmount),
@@ -239,7 +239,7 @@ const Control = Html.component(blockSeatMapSpec).make({
             ),
         ),
         h.p.attr('role', 'status').class(css(web.statusText)).children(model.status),
-        Button(h, {
+        button(h, {
           className: css(web.bookBtn),
           disabled: model.picks.length === 0,
           onPress: Message.Booked(),
@@ -259,7 +259,7 @@ const Control = Html.component(blockSeatMapSpec).make({
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.calendarBadge))
-            .children(Icon(h, { icon: Calendar, size: 20 })),
+            .children(uiIcon(h, { icon: Calendar, size: 20 })),
           h.div
             .class(css(blockChrome.headerLead))
             .children(
@@ -278,7 +278,7 @@ const Control = Html.component(blockSeatMapSpec).make({
           .class(css(web.tiersBar))
           .children(
             TIERS.map((t) =>
-              Button(h, {
+              button(h, {
                 variant: model.tier === t.id ? 'secondary' : 'outline',
                 size: 'sm',
                 className: css(web.tierButton),
@@ -304,7 +304,7 @@ const Control = Html.component(blockSeatMapSpec).make({
   },
 });
 
-export function BlockSeatMap<M>(h: Html.H<M>, options: BlockSeatMapOptions = {}) {
+export function blockSeatMap<M>(h: Html.H<M>, options: BlockSeatMapOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

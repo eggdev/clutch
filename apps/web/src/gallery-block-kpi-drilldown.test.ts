@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { kpiMetricsFor, kpiRanges } from '@repo/design-system/fixtures/kpi-drilldown';
-import { BlockKpiDrilldown } from '@repo/design-system/ui/web/block-kpi-drilldown';
+import { blockKpiDrilldown } from '@repo/design-system/ui/web/block-kpi-drilldown';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -94,7 +94,7 @@ const FirstPeriod = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockKpiDrilldown(h, {
+    blockKpiDrilldown(h, {
       key: 'first',
       title: 'Clinic activity',
       locale: 'en-US',

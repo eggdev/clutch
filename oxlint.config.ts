@@ -172,6 +172,7 @@ export default defineConfig({
     'repo-effect/render-optional-children-with-and': 'error',
     'repo-effect/prefer-union-variant-guards': 'error',
     'repo-effect/prefer-effect-array-helpers': 'error',
+    'repo-effect/pascal-case-components-only': 'error',
 
     'repo-classes/no-arbitrary-values': 'error',
     'repo-classes/speed-tokens-only': 'error',

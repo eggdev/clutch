@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AgentRun } from '@repo/design-system/ui/native/block-agent-run';
+import { agentRun } from '@repo/design-system/ui/native/block-agent-run';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -15,7 +15,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentRun(h, { key: 'run', beatMs: 0 }),
+  view: (h) => agentRun(h, { key: 'run', beatMs: 0 }),
 });
 const Root = Native.component({
   name: 'NativeRunTest',

@@ -7,12 +7,12 @@ import type {
   panelView,
 } from '@repo/design-system/ui/block-ai-side-panel-state';
 import { wordDiff } from '@repo/design-system/ui/block-prompt-studio-data';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
-  Caret,
-  IconButton,
-  StopGlyph,
-  TextButton,
+  caret,
+  iconButton,
+  stopGlyph,
+  textButton,
 } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockAiSidePanel } from '@repo/design-system/ui/native/styles/block-ai-side-panel';
@@ -62,7 +62,7 @@ const decision = (h: H, t: PanelTurn) => {
   const s = blockAiSidePanel(h.reads.theme);
   if (t.state === 'pending') {
     return h.view.style(s.decide.view).children(
-      TextButton(h, {
+      textButton(h, {
         label: `Apply the edit to paragraph ${t.edit + 1}`,
         text: 'Apply',
         variant: 'primary',
@@ -70,7 +70,7 @@ const decision = (h: H, t: PanelTurn) => {
         iconColor: h.reads.theme.onAccent,
         onPress: Message.Applied({ id: t.id }),
       }).key(`apply-${t.id}`),
-      TextButton(h, {
+      textButton(h, {
         label: `Dismiss the edit to paragraph ${t.edit + 1}`,
         text: 'Dismiss',
         variant: 'outline',
@@ -87,10 +87,10 @@ const decision = (h: H, t: PanelTurn) => {
         h.view
           .style(s.appliedText.view)
           .children(
-            Icon(h, { icon: Check, size: 14, color: nativeColor(DIFF.applied) }),
+            icon(h, { icon: Check, size: 14, color: nativeColor(DIFF.applied) }),
             h.text.style(textOf(s.applied)).children('Applied to the page.'),
           ),
-        TextButton(h, {
+        textButton(h, {
           label: `Undo the edit to paragraph ${t.edit + 1}`,
           text: 'Undo',
           variant: 'ghost',
@@ -127,12 +127,12 @@ const turnView = (h: H, t: PanelTurn, v: View, model: PanelModel) => {
             .prop('accessibilityLiveRegion', 'polite')
             .style(s.thinking.view)
             .children(
-              Icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }),
+              icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }),
               h.text.style(textOf(s.thinking)).children('Reading the page'),
             )
         : h.text
             .style(textOf(s.reply))
-            .children(replyWords(t.reply).slice(0, count).join(''), ...(live ? [Caret(h)] : [])),
+            .children(replyWords(t.reply).slice(0, count).join(''), ...(live ? [caret(h)] : [])),
       done && t.edit >= 0 && editCard(h, t),
       !live && t.shown >= 0 && h.text.style(textOf(s.stopped)).children('Stopped.'),
     );
@@ -186,12 +186,12 @@ export const composer = (h: H, model: PanelModel) => {
           .prop('numberOfLines', 1)
           .style({ ...s.contextText.view, ...s.context.text })
           .children(`About: “${model.context}”`),
-        IconButton(h, {
+        iconButton(h, {
           variant: 'ghost',
           px: 6,
           label: 'Clear the selected passage',
           onPress: Message.ClearContext(),
-        }).children(Icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
+        }).children(icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
       ),
     h.view.style(s.form.view).children(
       h.input
@@ -209,7 +209,7 @@ export const composer = (h: H, model: PanelModel) => {
         .style({ ...tf.field.view, ...tf.field.text, ...s.field.view, ...s.field.text })
         .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
         .on('submit', () => Message.Submitted()),
-      IconButton(h, {
+      iconButton(h, {
         variant: 'primary',
         px: 10,
         label: model.live ? 'Stop the reply' : 'Send',
@@ -219,8 +219,8 @@ export const composer = (h: H, model: PanelModel) => {
         .key('send')
         .children(
           model.live
-            ? StopGlyph(h, h.reads.theme.onAccent)
-            : Icon(h, { icon: ArrowUp, size: 16, color: h.reads.theme.onAccent }),
+            ? stopGlyph(h, h.reads.theme.onAccent)
+            : icon(h, { icon: ArrowUp, size: 16, color: h.reads.theme.onAccent }),
         ),
     ),
   );

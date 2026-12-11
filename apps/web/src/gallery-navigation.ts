@@ -15,9 +15,9 @@ import {
 import type { NavigationEntry } from '@repo/application/ui/gallery-navigation';
 import { navigationLink, navigationPanel } from '@repo/design-system/ui/navigation-menu-nodes';
 import type { NavigationMenuParts } from '@repo/design-system/ui/navigation-menu-options';
-import { Button } from '@repo/design-system/ui/web/button';
-import { MegaMenu } from '@repo/design-system/ui/web/mega-menu';
-import { NavigationMenu } from '@repo/design-system/ui/web/navigation-menu';
+import { button } from '@repo/design-system/ui/web/button';
+import { megaMenu } from '@repo/design-system/ui/web/mega-menu';
+import { navigationMenu } from '@repo/design-system/ui/web/navigation-menu';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -73,7 +73,7 @@ const featured = <M>(h: Html.H<M>, parts: Parts<M>) =>
 
 const main = <M>(h: Html.H<M>) =>
   h.div.class(cls(navigationDemo.tall)).children(
-    NavigationMenu(h, {
+    navigationMenu(h, {
       key: 'main',
       indicator: true,
       items: [
@@ -101,17 +101,17 @@ const controlled = <M>(h: Html.H<M>, value: string, set: (next: string) => M) =>
     .class(cls(navigationDemo.controlled))
     .children(
       h.div.class(cls(navigationDemo.buttons)).children(
-        Button(h, { variant: 'outline', size: 'sm', label: 'Open guides', onPress: set('guides') }),
-        Button(h, {
+        button(h, { variant: 'outline', size: 'sm', label: 'Open guides', onPress: set('guides') }),
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Open reference',
           onPress: set('reference'),
         }),
-        Button(h, { variant: 'outline', size: 'sm', label: 'Close', onPress: set('') }),
+        button(h, { variant: 'outline', size: 'sm', label: 'Close', onPress: set('') }),
       ),
       h.p.class(cls(navigationDemo.note)).children(controlledLabel(value)),
-      NavigationMenu(h, {
+      navigationMenu(h, {
         key: 'ctl',
         value,
         onValueChange: set,
@@ -132,7 +132,7 @@ const subMenu = <M>(h: Html.H<M>) =>
     .key('sub')
     .class(cls(navigationDemo.cell))
     .children(
-      NavigationMenu(h, {
+      navigationMenu(h, {
         key: 'sub-root',
         items: [
           navigationPanel<M, Anchor<M>, Content<M>>('products', 'Products', (parts) =>
@@ -170,7 +170,7 @@ const direction = <M>(h: Html.H<M>, key: 'rtl' | 'vertical') =>
     .key(key)
     .class(cls(navigationDemo.cell))
     .children(
-      NavigationMenu(h, {
+      navigationMenu(h, {
         key: `${key}-root`,
         ...(key === 'rtl'
           ? { dir: 'rtl' as const }
@@ -205,6 +205,6 @@ export function galleryNavigation<M>(h: Html.H<M>) {
     'mega-menu': () =>
       h.div
         .class(cls(navigationDemo.mega))
-        .children(MegaMenu(h, { key: 'gallery-mega-menu', items: megaMenuItems })),
+        .children(megaMenu(h, { key: 'gallery-mega-menu', items: megaMenuItems })),
   };
 }

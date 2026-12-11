@@ -6,7 +6,7 @@ Colors are in [color tokens](./tokens.md).
 ## Typography
 
 Fonts: **Inter** (`font-sans`) for UI, and **Geist Mono** (`font-mono`) for code, IDs and shortcuts.
-A screen's title is `H1`, or `Heading(h, 1)`, from [Typography](../../packages/design-system/ui/web/typography.ts). A section title is `H2`, or `SectionHeader` when it has an action.
+A screen's title is `h1`, or `heading(h, 1)`, from [Typography](../../packages/design-system/ui/web/typography.ts). A section title is `h2`, or `sectionHeader` when it has an action.
 Never write a raw `h.h1` to `h.h4` in product code. Because: a raw heading restyles itself, so two screens drift to two heading sizes.
 `features/notes/web/notes-screen.ts` still writes a raw `h.h1`. Do not copy it.
 Body copy, labels and captions take the role classes below on `h.p` or `h.span`.
@@ -23,15 +23,15 @@ Only these five sizes exist. Tailwind defaults such as `text-xs`, `text-sm`, `te
 
 ```ts
 // Correct: from apps/web/src/gallery-typography.ts
-Typography.H1(h).children('The Great Gatsby');
+Typography.h1(h).children('The Great Gatsby');
 
 // Incorrect: a raw heading with a Tailwind default size and weight that the theme does not define
 h.h1.class('text-2xl font-bold').children('Notes');
 ```
 
 - Use at most 2 weights in one view: `font-normal` plus `font-medium` or `font-semibold`. Because: each extra weight is another level the eye must sort.
-- `H1`, `H2` and `SectionHeader` set their own tracking. `tracking-card-title` and `tracking-badge-small` belong to `Card` and `Badge`, and `tracking-sidebar-label` only to uppercase group labels.
-- Never set visible text below `12px`. Because: smaller text fails on a phone held at arm's length. `Badge` `sm` draws `10px` text, so never use it for a count.
+- `h1`, `h2` and `sectionHeader` set their own tracking. `tracking-card-title` and `tracking-badge-small` belong to `card` and `badge`, and `tracking-sidebar-label` only to uppercase group labels.
+- Never set visible text below `12px`. Because: smaller text fails on a phone held at arm's length. `badge` `sm` draws `10px` text, so never use it for a count.
 - Cap prose near `65ch` with `max-w-xl`. `max-w-prose` compiles to nothing. Because: long lines tire the eye.
 - Set `tabular-nums` on every count, price, metric and numeric column. Because: proportional digits make a changing number jitter.
 - Write `…`, not `...`. Use sentence case in every title, label and button.

@@ -14,12 +14,12 @@ import {
 } from '@repo/design-system/ui/pipeline-board-state';
 import type { PipelineCardProps } from '@repo/design-system/ui/pipeline-board-state';
 import { workspaceViews as styles } from '@repo/design-system/ui/styles/workspace-views';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { dataError, dataLoading } from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { workspaceViewsWeb as web } from '@repo/design-system/ui/web/internal/workspace-views.stylex';
-import { Kanban } from '@repo/design-system/ui/web/kanban';
-import { SearchInput } from '@repo/design-system/ui/web/search-input';
+import { kanban } from '@repo/design-system/ui/web/kanban';
+import { searchInput } from '@repo/design-system/ui/web/search-input';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowLeft, ArrowRight } from 'lucide';
@@ -57,7 +57,7 @@ const Control = Html.component(pipelineBoardSpec).make({
         })
         .class(css(styles.moveButton, web.control))
         .on('click', Message.Stepped({ id: card.id, delta }))
-        .children(Icon(h, { icon, size: 14 }));
+        .children(uiIcon(h, { icon, size: 14 }));
 
     const stages = () =>
       columns.map((column, index) =>
@@ -113,7 +113,7 @@ const Control = Html.component(pipelineBoardSpec).make({
       if (list) {
         return stages();
       }
-      return Kanban(h, {
+      return kanban(h, {
         key: `${id}-board`,
         label: title,
         status: h.props.status === 'loading' ? 'loading' : 'ready',
@@ -144,7 +144,7 @@ const Control = Html.component(pipelineBoardSpec).make({
           ),
           h.div.class(css(styles.boardControls)).children(
             h.div.class(css(styles.boardSearch)).children(
-              SearchInput(h, {
+              searchInput(h, {
                 value: model.query,
                 attrs: { 'aria-label': labels.filter, placeholder: `${labels.filter}…` },
                 onInput: (value) => Message.Searched({ query: value }),
@@ -193,7 +193,7 @@ const Control = Html.component(pipelineBoardSpec).make({
  * filter box narrows the cards by name, detail or note. The caller owns the
  * cards: each move arrives as `onMove`, and `applyPipelineMove` applies it.
  */
-export function PipelineBoard<M>(h: Html.H<M>, options: PipelineBoardOptions<M>) {
+export function pipelineBoard<M>(h: Html.H<M>, options: PipelineBoardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: pipelineBoardProps(options),

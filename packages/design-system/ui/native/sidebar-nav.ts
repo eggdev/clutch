@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { accentTint } from '@repo/design-system/ui/native/internal/accent-tint';
 import { sidebarNav as styles } from '@repo/design-system/ui/native/styles/sidebar-nav';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -27,7 +27,7 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
       size: number,
       strokeWidth: number,
       color: string,
-    ) => Icon(h, { icon, size, strokeWidth, color });
+    ) => uiIcon(h, { icon, size, strokeWidth, color });
     const button = (label: string, onPress?: typeof sidebarNavMessage.Type) =>
       (onPress === undefined ? Pressable(h, {}) : Pressable(h, { onPress }))
         .prop('accessible', true)
@@ -151,6 +151,6 @@ const Control = Native.component({ ...sidebarNavSpec, reads: nativeThemeReads })
 });
 
 /** A compact app navigation: the workspace switcher, a quick search, one primary action and the sections of destinations. */
-export function SidebarNav<M>(h: ThemedH<M>, options: SidebarNavOptions<M>) {
+export function sidebarNav<M>(h: ThemedH<M>, options: SidebarNavOptions<M>) {
   return Control(h, sidebarNavBindings(options));
 }

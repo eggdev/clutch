@@ -223,6 +223,6 @@ const Chart = Native.component({
  * tooltip inspection, screen reader stepping, and interactive series legend.
  * @public
  */
-export function ScatterChart<M>(h: ThemedH<M>, options: ScatterChartOptions) {
+export function scatterChart<M>(h: ThemedH<M>, options: ScatterChartOptions) {
   return Chart(h, { key: options.title, props: scatterProps(options) });
 }

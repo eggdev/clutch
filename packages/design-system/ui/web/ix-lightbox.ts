@@ -12,8 +12,8 @@ import {
   stepLightboxIndex,
   toggleLightboxScale,
 } from '@repo/design-system/ui/ix-lightbox-state';
-import { ixLightbox } from '@repo/design-system/ui/styles/ix-lightbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixLightbox as ixLightboxStyles } from '@repo/design-system/ui/styles/ix-lightbox';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixOverlaysWeb } from '@repo/design-system/ui/web/internal/ix-overlays.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { constUndefined } from 'effect/Function';
@@ -113,7 +113,7 @@ const Control = Html.component(ixLightboxSpec).make({
   },
 });
 
-export function IxLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View.Content<M> {
+export function ixLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View.Content<M> {
   const items = ixLightboxItems(options);
   const defaults = ixLightboxDefaults(options);
   const hintId = h.id('ix-lightbox-hint', options.key ?? '');
@@ -144,8 +144,11 @@ export function IxLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View
       const popup = kit
         .popup(
           h.div.class(
-            stylex.props(ixLightbox.root, ixOverlaysWeb.fixedViewport, ixOverlaysWeb.pointerAuto)
-              .className,
+            stylex.props(
+              ixLightboxStyles.root,
+              ixOverlaysWeb.fixedViewport,
+              ixOverlaysWeb.pointerAuto,
+            ).className,
             options.className,
           ),
         )
@@ -159,9 +162,9 @@ export function IxLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View
         .children(
           stage(h.div)
             .attrs({ tabindex: '0', role: 'group' })
-            .class(stylex.props(ixLightbox.stage, ixOverlaysWeb.lightboxStageWeb).className)
+            .class(stylex.props(ixLightboxStyles.stage, ixOverlaysWeb.lightboxStageWeb).className)
             .children(
-              h.div.class(stylex.props(ixLightbox.imageFrame).className).children(
+              h.div.class(stylex.props(ixLightboxStyles.imageFrame).className).children(
                 h.img
                   .attr('decoding', 'async')
                   .attrs({
@@ -176,21 +179,21 @@ export function IxLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View
               ),
             ),
           h.div
-            .class(stylex.props(ixLightbox.chrome, ixOverlaysWeb.pointerNone).className)
+            .class(stylex.props(ixLightboxStyles.chrome, ixOverlaysWeb.pointerNone).className)
             .children(
               h.div
-                .class(stylex.props(ixLightbox.caption, ixOverlaysWeb.pointerAuto).className)
+                .class(stylex.props(ixLightboxStyles.caption, ixOverlaysWeb.pointerAuto).className)
                 .children(
                   kit
-                    .title(h.h2.class(stylex.props(ixLightbox.captionText).className))
+                    .title(h.h2.class(stylex.props(ixLightboxStyles.captionText).className))
                     .children(item.caption ?? item.alt),
                   multiple &&
                     h.span
-                      .class(stylex.props(ixLightbox.counterText).className)
+                      .class(stylex.props(ixLightboxStyles.counterText).className)
                       .children(`${activeIndex + 1} / ${items.length}`),
                 ),
               h.div
-                .class(stylex.props(ixLightbox.controls, ixOverlaysWeb.pointerAuto).className)
+                .class(stylex.props(ixLightboxStyles.controls, ixOverlaysWeb.pointerAuto).className)
                 .children(
                   multiple &&
                     prevButton(h.button)
@@ -198,42 +201,42 @@ export function IxLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View
                       .disabled(!canPrev)
                       .class(
                         stylex.props(
-                          ixLightbox.chromeButton,
+                          ixLightboxStyles.chromeButton,
                           ixOverlaysWeb.chromeButtonWeb,
-                          !canPrev && ixLightbox.chromeButtonDisabled,
+                          !canPrev && ixLightboxStyles.chromeButtonDisabled,
                         ).className,
                       )
-                      .children(Icon(h, { icon: ChevronLeft, size: 15 })),
+                      .children(icon(h, { icon: ChevronLeft, size: 15 })),
                   multiple &&
                     nextButton(h.button)
                       .attrs({ type: 'button', 'aria-label': defaults.nextLabel })
                       .disabled(!canNext)
                       .class(
                         stylex.props(
-                          ixLightbox.chromeButton,
+                          ixLightboxStyles.chromeButton,
                           ixOverlaysWeb.chromeButtonWeb,
-                          !canNext && ixLightbox.chromeButtonDisabled,
+                          !canNext && ixLightboxStyles.chromeButtonDisabled,
                         ).className,
                       )
-                      .children(Icon(h, { icon: ChevronRight, size: 15 })),
+                      .children(icon(h, { icon: ChevronRight, size: 15 })),
                   zoom(h.button)
                     .attrs({
                       type: 'button',
                       'aria-label': zoomed ? 'Zoom out' : 'Zoom in',
                     })
                     .class(
-                      stylex.props(ixLightbox.chromeButton, ixOverlaysWeb.chromeButtonWeb)
+                      stylex.props(ixLightboxStyles.chromeButton, ixOverlaysWeb.chromeButtonWeb)
                         .className,
                     )
-                    .children(Icon(h, { icon: zoomed ? ZoomOut : ZoomIn, size: 15 })),
+                    .children(icon(h, { icon: zoomed ? ZoomOut : ZoomIn, size: 15 })),
                   kit
                     .close(h.button)
                     .attrs({ type: 'button', 'aria-label': defaults.closeLabel })
                     .class(
-                      stylex.props(ixLightbox.chromeButton, ixOverlaysWeb.chromeButtonWeb)
+                      stylex.props(ixLightboxStyles.chromeButton, ixOverlaysWeb.chromeButtonWeb)
                         .className,
                     )
-                    .children(Icon(h, { icon: X, size: 15 })),
+                    .children(icon(h, { icon: X, size: 15 })),
                 ),
             ),
           h.p
@@ -252,7 +255,7 @@ export function IxLightbox<M>(h: Html.H<M>, options: IxLightboxOptions<M>): View
           kit.backdrop(
             h.div
               .attr('aria-hidden', 'true')
-              .class(stylex.props(ixLightbox.backdrop, ixOverlaysWeb.backdropWeb).className),
+              .class(stylex.props(ixLightboxStyles.backdrop, ixOverlaysWeb.backdropWeb).className),
           ),
           kit.viewport(h.div).children(popup),
         ),

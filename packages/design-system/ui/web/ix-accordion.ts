@@ -9,8 +9,8 @@ import {
   nextIxAccordionFocusIndex,
   toggleIxAccordion,
 } from '@repo/design-system/ui/ix-accordion-state';
-import { ixAccordion } from '@repo/design-system/ui/styles/ix-accordion';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixAccordion as ixAccordionStyles } from '@repo/design-system/ui/styles/ix-accordion';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDisclosureWeb } from '@repo/design-system/ui/web/internal/ix-disclosure.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -99,7 +99,7 @@ const IxAccordionControl = Html.component(ixAccordionSpec).make({
   },
 });
 
-export function IxAccordion<M, R = never>(
+export function ixAccordion<M, R = never>(
   h: Html.H<M>,
   options: IxAccordionOptions<M, View.Content<M, R>>,
 ) {
@@ -123,7 +123,7 @@ export function IxAccordion<M, R = never>(
       parts
         .root(
           h.div.class(
-            stylex.props(ixAccordion.root, ixDisclosureWeb.cardShadow).className,
+            stylex.props(ixAccordionStyles.root, ixDisclosureWeb.cardShadow).className,
             options.className,
           ),
         )
@@ -134,7 +134,10 @@ export function IxAccordion<M, R = never>(
             const panelId = parts.panelId(item.id);
             return h.div
               .key(item.id)
-              .class(stylex.props(ixAccordion.row, index > 0 && ixAccordion.rowDivided).className)
+              .class(
+                stylex.props(ixAccordionStyles.row, index > 0 && ixAccordionStyles.rowDivided)
+                  .className,
+              )
               .children(
                 h.div.attrs({ role: 'heading', 'aria-level': String(headingLevel) }).children(
                   parts
@@ -151,7 +154,7 @@ export function IxAccordion<M, R = never>(
                         })
                         .class(
                           stylex.props(
-                            ixAccordion.header,
+                            ixAccordionStyles.header,
                             ixDisclosureWeb.interactive,
                             ixDisclosureWeb.accordionHeader,
                           ).className,
@@ -162,22 +165,24 @@ export function IxAccordion<M, R = never>(
                       h.span
                         .class(
                           stylex.props(
-                            ixAccordion.title,
-                            open && ixAccordion.titleOpen,
+                            ixAccordionStyles.title,
+                            open && ixAccordionStyles.titleOpen,
                             ixDisclosureWeb.truncate,
                           ).className,
                         )
                         .children(item.title),
                       item.meta !== undefined &&
                         h.span
-                          .class(stylex.props(ixAccordion.meta, ixDisclosureWeb.tabular).className)
+                          .class(
+                            stylex.props(ixAccordionStyles.meta, ixDisclosureWeb.tabular).className,
+                          )
                           .children(item.meta),
-                      Icon(h, {
+                      icon(h, {
                         icon: disclosureChevron,
                         size: 14,
                         strokeWidth: 1.75,
                         className: stylex.props(
-                          ixAccordion.chevron,
+                          ixAccordionStyles.chevron,
                           ixDisclosureWeb.chevron,
                           open && ixDisclosureWeb.chevronOpen,
                         ).className,
@@ -204,15 +209,17 @@ export function IxAccordion<M, R = never>(
                           'data-state': open ? 'open' : 'closed',
                         })
                         .class(
-                          stylex.props(ixAccordion.panel, ixDisclosureWeb.accordionPanelScroll)
-                            .className,
+                          stylex.props(
+                            ixAccordionStyles.panel,
+                            ixDisclosureWeb.accordionPanelScroll,
+                          ).className,
                         )
                         .style({ maxHeight: `${maxPanelHeight}px` })
                         .children(
                           h.div
                             .class(
                               stylex.props(
-                                ixAccordion.panelContent,
+                                ixAccordionStyles.panelContent,
                                 ixDisclosureWeb.panelFade,
                                 open && ixDisclosureWeb.panelFadeOpen,
                               ).className,

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { SUMMARY } from '@repo/design-system/ui/block-call-insights-data';
-import { BlockCallInsights } from '@repo/design-system/ui/web/block-call-insights';
+import { blockCallInsights } from '@repo/design-system/ui/web/block-call-insights';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -28,7 +28,7 @@ const Fast = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockCallInsights(h, { key: 'fast', beatMs: 0, writeMs: 0 }),
+  view: (h) => blockCallInsights(h, { key: 'fast', beatMs: 0, writeMs: 0 }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

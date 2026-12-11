@@ -8,7 +8,7 @@ import {
   eventCalendarSpec,
 } from '@repo/design-system/ui/event-calendar-state';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { calendarBody } from '@repo/design-system/ui/web/internal/event-calendar-views';
 import {
@@ -41,7 +41,7 @@ const Control = Html.component(eventCalendarSpec).make({
           })),
           extra: h.props.canCreate
             ? [
-                Button(h, {
+                button(h, {
                   variant: 'primary',
                   size: 'sm',
                   label: scene.labels.newEvent,
@@ -80,6 +80,6 @@ const Control = Html.component(eventCalendarSpec).make({
  * Day and Agenda switch and a New event button over the days of the range.
  * Selecting an event opens its details under the calendar.
  */
-export function EventCalendar<M>(h: Html.H<M>, options: EventCalendarOptions<M>) {
+export function eventCalendar<M>(h: Html.H<M>, options: EventCalendarOptions<M>) {
   return Control(h, eventCalendarBindings(options));
 }

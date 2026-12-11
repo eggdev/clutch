@@ -13,20 +13,20 @@ import {
   blockCheckoutLiveState,
   blockCheckoutLiveView,
 } from '@repo/design-system/ui/block-checkout-live-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import {
   receiptCard,
   summaryAside,
 } from '@repo/design-system/ui/web/internal/block-checkout-live-parts';
 import { blockCheckoutLiveWeb as web } from '@repo/design-system/ui/web/internal/block-checkout-live.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { NumberInput } from '@repo/design-system/ui/web/number-input';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Separator } from '@repo/design-system/ui/web/separator';
+import { numberInput } from '@repo/design-system/ui/web/number-input';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { separator } from '@repo/design-system/ui/web/separator';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CreditCard, Lock } from 'lucide';
@@ -46,7 +46,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
     const seatsId = h.id('live-seats');
     const emailId = h.id('live-email');
     const periodButton = (value: Period, label: string, badge?: string) =>
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         className: css(web.periodBtn, model.period === value && web.periodBtnOn),
       })
@@ -60,11 +60,11 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
       h.div.class(css(web.mainCol)).children(
         h.div.class(css(web.sectionGap4)).children(
           h.div.class(css(web.payTop)).children(
-            Button(h, { variant: 'outline', className: css(web.payTopBtn) })
+            button(h, { variant: 'outline', className: css(web.payTopBtn) })
               .attr('type', 'button')
               .on('click', Message.Paid({ method: 'wallet' }))
               .children('Pay with your wallet'),
-            Button(h, { variant: 'outline', className: css(web.payTopBtn) })
+            button(h, { variant: 'outline', className: css(web.payTopBtn) })
               .attr('type', 'button')
               .on('click', Message.Paid({ method: 'bank account' }))
               .children('Pay from your bank'),
@@ -72,12 +72,12 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
           h.div
             .class(css(web.divider))
             .children(
-              Separator(
+              separator(
                 h,
                 css(web.dividerLine) === undefined ? {} : { className: css(web.dividerLine) },
               ),
               h.span.class(css(web.dividerText)).children('Or pay with a saved card'),
-              Separator(
+              separator(
                 h,
                 css(web.dividerLine) === undefined ? {} : { className: css(web.dividerLine) },
               ),
@@ -95,7 +95,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
                 periodButton('yearly', 'Yearly', 'Save 20%'),
               ),
           ),
-          RadioGroup(h, {
+          radioGroup(h, {
             key: 'checkout-live-plan',
             value: model.plan,
             onValueChange: (plan) => Message.PickedPlan({ plan }),
@@ -117,7 +117,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
                       h.span.class(css(web.planName)).children(p.name),
                       h.span.class(css(web.planPriceRow)).children(
                         h.span.class(css(web.planPrice)).children(
-                          RollingNumber(h, {
+                          rollingNumber(h, {
                             key: `plan-price-${p.id}-${price}`,
                             text: usd(price),
                           }),
@@ -143,7 +143,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
                 .class(css(web.seatsNote))
                 .children(`${order.plan.name} holds up to ${order.plan.maxSeats}`),
             ),
-            NumberInput(h, {
+            numberInput(h, {
               value: model.seats,
               min: 1,
               max: order.plan.maxSeats,
@@ -162,7 +162,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
                 .key(a.id)
                 .class(css(web.addonRow, i > 0 && web.addonRowBorder))
                 .children(
-                  Checkbox(h, {
+                  checkbox(h, {
                     key: a.id,
                     id,
                     checked: model.addons.includes(a.id),
@@ -188,7 +188,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
         h.div.class(css(web.section)).children(
           h.h3.class(css(web.sectionTitle)).children('Payment'),
           h.div.class(css(web.paymentCard)).children(
-            Icon(h, {
+            icon(h, {
               icon: CreditCard,
               size: 18,
               className: css(web.paymentIcon) ?? '',
@@ -205,7 +205,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
               .attr('for', emailId)
               .class(css(web.sectionTitle))
               .children('Send the receipt to'),
-            Input(h, { className: css(web.emailInput) })
+            input(h, { className: css(web.emailInput) })
               .attr('id', emailId)
               .attr('type', 'email')
               .attr('autocomplete', 'off')
@@ -218,10 +218,10 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
                 .attr('role', 'alert')
                 .children('Enter a valid email address.'),
           ),
-          Button(h, { size: 'lg', className: css(web.payBtn) })
+          button(h, { size: 'lg', className: css(web.payBtn) })
             .attr('type', 'button')
             .on('click', Message.Paid({ method: 'Visa ending 4242' }))
-            .children(Icon(h, { icon: Lock, size: 14 }), `Pay ${usd(order.total)}`),
+            .children(icon(h, { icon: Lock, size: 14 }), `Pay ${usd(order.total)}`),
         ),
       ),
       summaryAside(h, model, order),
@@ -230,7 +230,7 @@ const Control = Html.component(blockCheckoutLiveSpec).make({
 });
 
 /** Live checkout with plan, seat, add-on, coupon, and instant order summary. */
-export function BlockCheckoutLive<M>(h: Html.H<M>, options: BlockCheckoutLiveOptions = {}) {
+export function blockCheckoutLive<M>(h: Html.H<M>, options: BlockCheckoutLiveOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

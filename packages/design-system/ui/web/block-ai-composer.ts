@@ -11,7 +11,7 @@ import { SUCCESS } from '@repo/design-system/ui/block-reply-data';
 import { agentKit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAiComposer as styles } from '@repo/design-system/ui/styles/block-ai-composer';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { replyPanel } from '@repo/design-system/ui/web/internal/block-ai-composer-reply';
 import {
@@ -79,7 +79,7 @@ const Control = Html.component(composerSpec).make({
         h.h2
           .class(css(styles.title, web.tight))
           .children(
-            Icon(h, { icon: Sparkles, size: 20, color: SUCCESS }),
+            icon(h, { icon: Sparkles, size: 20, color: SUCCESS }),
             'What should Fern help with today?',
           ),
         h.form
@@ -147,7 +147,7 @@ const Control = Html.component(composerSpec).make({
  * model and an effort, and send it. There is no model behind it: a sent request
  * gets a canned reply that streams word by word, and Stop or Escape ends it.
  */
-export function BlockAiComposer<M>(h: Html.H<M>, options: BlockAiComposerOptions = {}) {
+export function blockAiComposer<M>(h: Html.H<M>, options: BlockAiComposerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

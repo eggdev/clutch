@@ -14,8 +14,8 @@ import {
   ixValidationAlertIcon,
   ixValidationCheckIcon,
 } from '@repo/design-system/ui/ix-inline-validation-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixInlineValidation } from '@repo/design-system/ui/native/styles/ix-inline-validation';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixInlineValidation as ixInlineValidationStyles } from '@repo/design-system/ui/native/styles/ix-inline-validation';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -82,7 +82,7 @@ const IxInlineValidationControl = Native.component({
   },
 });
 
-export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidationOptions<M>) {
+export function ixInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidationOptions<M>) {
   const {
     key,
     label,
@@ -97,7 +97,7 @@ export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidation
     reserveLines = 1,
     disabled = false,
   } = options;
-  const styles = ixInlineValidation(h.reads.theme);
+  const styles = ixInlineValidationStyles(h.reads.theme);
 
   return IxInlineValidationControl(h, {
     key,
@@ -121,14 +121,14 @@ export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidation
       }
       let statusIcon = null;
       if (valid) {
-        statusIcon = Icon(h, {
+        statusIcon = icon(h, {
           icon: ixValidationCheckIcon,
           size: 14,
           strokeWidth: 2,
           color: h.reads.theme.successFg,
         });
       } else if (invalid) {
-        statusIcon = Icon(h, {
+        statusIcon = icon(h, {
           icon: ixValidationAlertIcon,
           size: 14,
           strokeWidth: 2.2,

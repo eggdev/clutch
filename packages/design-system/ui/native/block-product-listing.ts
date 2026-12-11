@@ -9,14 +9,14 @@ import {
 } from '@repo/design-system/ui/block-product-listing-state';
 import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   nativeFilterPanel,
   nativeProductCard,
 } from '@repo/design-system/ui/native/internal/block-product-listing-views';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -65,19 +65,19 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
                   color: theme.fgMuted,
                 })
                 .children(
-                  RollingNumber(h, { key: 'product-listing-count', text: String(shown.length) }),
+                  rollingNumber(h, { key: 'product-listing-count', text: String(shown.length) }),
                   shown.length === 1 ? ' item' : ' items',
                 ),
             ),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 onPress: Message.ToggledFilterPanel(),
               })
                 .prop('accessibilityLabel', 'Filters')
-                .children(Icon(h, { icon: Funnel, size: 16, color: theme.fg }), 'Filters'),
-              DropdownMenu(h, {
+                .children(icon(h, { icon: Funnel, size: 16, color: theme.fg }), 'Filters'),
+              dropdownMenu(h, {
                 key: 'product-listing-sort',
                 trigger: { label: sortLabel, variant: 'outline' },
                 nodes: [
@@ -90,11 +90,11 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
                   ),
                 ],
               }),
-              Button(h, { variant: 'ghost', size: 'sm' })
+              button(h, { variant: 'ghost', size: 'sm' })
                 .prop('accessibilityLabel', `Bag, ${plural(model.bag, 'item')}`)
                 .children(
-                  Icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
-                  RollingNumber(h, { key: 'product-listing-bag', text: String(model.bag) }),
+                  icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
+                  rollingNumber(h, { key: 'product-listing-bag', text: String(model.bag) }),
                 ),
             ),
           ),
@@ -115,7 +115,7 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
                     color: theme.fgMuted,
                   })
                   .children('Nothing matches these filters.'),
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   disabled: !dirty,
@@ -131,7 +131,7 @@ const Control = Native.component({ ...blockProductListingSpec, reads: nativeThem
   },
 });
 
-export function BlockProductListing<M>(h: ThemedH<M>, options: BlockProductListingOptions = {}) {
+export function blockProductListing<M>(h: ThemedH<M>, options: BlockProductListingOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

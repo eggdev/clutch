@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { AiAgentInput, PromptInput } from '@repo/design-system/ui/web/ai-agent-input';
+import { aiAgentInput, promptInput } from '@repo/design-system/ui/web/ai-agent-input';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -32,7 +32,7 @@ const FastEnhanceRoot = Html.component({
   },
   view: (h, model) =>
     h.div.children(
-      PromptInput(h, {
+      promptInput(h, {
         key: 'fast-agent-input',
         enhanceDelayMs: 40,
         onSubmit: ({ value }) => ({ _tag: 'Submitted' as const, value }),
@@ -155,5 +155,5 @@ test('web ai-agent-input-failing shows error alert, retries on Try again, and cl
   ));
 
 test('web AiAgentInput and PromptInput are identical exports', () => {
-  expect(PromptInput).toBe(AiAgentInput);
+  expect(promptInput).toBe(aiAgentInput);
 });

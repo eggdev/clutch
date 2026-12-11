@@ -1,4 +1,4 @@
-import { Select } from '@repo/design-system/ui/native/select';
+import { select } from '@repo/design-system/ui/native/select';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { NativeSelectOptions, SelectOption } from '@repo/design-system/ui/select-options';
 import type { View } from 'effect/ui';
@@ -15,7 +15,7 @@ function isSelectOption<M, R>(child: SelectOption | View.Content<M, R>): child i
 }
 
 /** Native adapter for the web NativeSelect API. */
-export function NativeSelect<M, R = never>(h: ThemedH<M>, options: NativeSelectOptions<M, R>) {
+export function nativeSelect<M, R = never>(h: ThemedH<M>, options: NativeSelectOptions<M, R>) {
   // Native selects receive data, rather than HTML <option> nodes. Keep the
   // public children shape shared with the web peer and consume its option data.
   const items = options.children.filter(isSelectOption);
@@ -24,7 +24,7 @@ export function NativeSelect<M, R = never>(h: ThemedH<M>, options: NativeSelectO
   const label = attrs['aria-label'];
   const invalid = options.error === true;
 
-  return Select(h, {
+  return select(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     ...(attrs['id'] === undefined ? {} : { id: attrs['id'] }),
     items,

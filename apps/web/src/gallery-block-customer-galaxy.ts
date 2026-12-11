@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { galaxyOptions } from '@repo/application/ui/gallery-customer-galaxy';
-import { BlockCustomerGalaxy } from '@repo/design-system/ui/web/block-customer-galaxy';
+import { blockCustomerGalaxy } from '@repo/design-system/ui/web/block-customer-galaxy';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const book = loadSimulator('GalleryBlockCustomerGalaxy');
 const Failing = Html.component(book.spec).make({
   ...book.state,
   view: (h, model) =>
-    BlockCustomerGalaxy(h, {
+    blockCustomerGalaxy(h, {
       key: 'customer-galaxy',
       ...galaxyOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockCustomerGalaxy<M>(h: Html.H<M>) {
     'block-customer-galaxy': () =>
       blockStates(
         h,
-        BlockCustomerGalaxy(h, { key: 'customer-galaxy', ...galaxyOptions() }),
-        BlockCustomerGalaxy(h, {
+        blockCustomerGalaxy(h, { key: 'customer-galaxy', ...galaxyOptions() }),
+        blockCustomerGalaxy(h, {
           key: 'loading',
           ...galaxyOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('accounts', 'error') }),
-        BlockCustomerGalaxy(h, { key: 'empty', ...galaxyOptions(false) }),
+        blockCustomerGalaxy(h, { key: 'empty', ...galaxyOptions(false) }),
       ),
   };
 }

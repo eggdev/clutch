@@ -15,7 +15,7 @@ import {
 } from '@repo/design-system/ui/filter-builder-state';
 import type { FilterRuleModel } from '@repo/design-system/ui/filter-builder-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   filterIcon,
   nativeToneDot,
@@ -62,7 +62,7 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
             h.view
               .style({ ...s.segment.view, ...s.segmentFirst.view })
               .children(
-                Icon(h, { icon: filterIcon(filterIconKey(field)), size: 16, color: theme.fg }),
+                icon(h, { icon: filterIcon(filterIconKey(field)), size: 16, color: theme.fg }),
                 h.text.style(s.segment.text).children(field.label),
               ),
             toggle(
@@ -92,7 +92,7 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
                 ...s.segmentLast.view,
                 ...s.moreButton.view,
               })
-              .children(Icon(h, { icon: EllipsisVertical, size: 16, color: theme.fgMuted })),
+              .children(icon(h, { icon: EllipsisVertical, size: 16, color: theme.fgMuted })),
           ),
           panel('op', rule.uid),
           panel('val', rule.uid),
@@ -109,7 +109,7 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
           ...model.rules.map(chip),
           toggle('add', 0, h.props.labels.addFilter, model.openKind === 'add')
             .style(s.addButton.view)
-            .children(Icon(h, { icon: ListFilterPlus, size: 16, color: theme.fg })),
+            .children(icon(h, { icon: ListFilterPlus, size: 16, color: theme.fg })),
           model.rules.length > 0 &&
             Pressable(h, { onPress: Message.Cleared() })
               .key('clear')
@@ -133,7 +133,7 @@ const Control = Native.component({ ...filterBuilderSpec, reads: nativeThemeReads
  * and the value each open a picker, and the menu duplicates, negates or
  * removes it. The add button lists the fields, and Clear drops every chip.
  */
-export function FilterBuilder<M>(h: ThemedH<M>, options: FilterBuilderOptions<M>) {
+export function filterBuilder<M>(h: ThemedH<M>, options: FilterBuilderOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: filterBuilderProps(options),

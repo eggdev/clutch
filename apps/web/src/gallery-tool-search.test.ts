@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { WebSearch } from '@repo/design-system/ui/web/web-search';
+import { webSearch } from '@repo/design-system/ui/web/web-search';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -27,7 +27,7 @@ const Settled = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => WebSearch(h, { key: 'settled', autoplay: false }),
+  view: (h) => webSearch(h, { key: 'settled', autoplay: false }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

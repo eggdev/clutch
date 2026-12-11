@@ -11,14 +11,14 @@ import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-
 import type { UptimeService } from '@repo/design-system/ui/block-uptime-status-options';
 import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   uptimeChartTrack,
   uptimeFocusOn,
 } from '@repo/design-system/ui/web/internal/block-uptime-status-mount';
 import { blockUptimeStatusWeb as web } from '@repo/design-system/ui/web/internal/block-uptime-status.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ArrowLeft, CircleCheck, CircleX, TriangleAlert } from 'lucide';
@@ -49,7 +49,7 @@ export function statusMark<M>(
   return h.span
     .attr('aria-hidden', 'true')
     .class(css(web.statusMark, STATUS_INK[status], extra))
-    .children(Icon(h, { icon: STATUS_ICONS[status], size }));
+    .children(icon(h, { icon: STATUS_ICONS[status], size }));
 }
 
 type H = Html.H<typeof Message.Type>;
@@ -82,7 +82,7 @@ export function renderResponsePane(
         .class(css(web.avgLine))
         .children(
           ...averagedParts(d.labels.averaged, service.name).map((part) =>
-            part === '{ms}' ? RollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
+            part === '{ms}' ? rollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
           ),
         ),
       h.div.class(css(web.chartRow)).children(
@@ -286,7 +286,7 @@ export function renderIncidentsPane(
               )
               .onMount(uptimeFocusOn({ seq: 1 }))
               .on('click', Message.ClosedIncident())
-              .children(Icon(h, { icon: ArrowLeft, size: 16 }), d.labels.allIncidents),
+              .children(icon(h, { icon: ArrowLeft, size: 16 }), d.labels.allIncidents),
             h.h3
               .class(css(web.detailTitle))
               .children(statusMark(h, opened.status, 16), opened.title),

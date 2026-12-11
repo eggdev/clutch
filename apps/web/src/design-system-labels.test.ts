@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { Combobox } from '@repo/design-system/ui/web/combobox';
-import { CommandSearch } from '@repo/design-system/ui/web/command-search';
-import { Field } from '@repo/design-system/ui/web/field';
-import { InlineEdit } from '@repo/design-system/ui/web/inline-edit';
-import { Input } from '@repo/design-system/ui/web/input';
-import { InputCopy } from '@repo/design-system/ui/web/input-copy';
-import { Notification } from '@repo/design-system/ui/web/notification';
+import { combobox } from '@repo/design-system/ui/web/combobox';
+import { commandSearch } from '@repo/design-system/ui/web/command-search';
+import { field } from '@repo/design-system/ui/web/field';
+import { inlineEdit } from '@repo/design-system/ui/web/inline-edit';
+import { input } from '@repo/design-system/ui/web/input';
+import { inputCopy } from '@repo/design-system/ui/web/input-copy';
+import { notification } from '@repo/design-system/ui/web/notification';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -37,7 +37,7 @@ const Root = Html.component({
   },
   view: (h, model) =>
     h.div.children(
-      Combobox(h, {
+      combobox(h, {
         key: 'wood',
         label: 'Holz',
         options,
@@ -46,7 +46,7 @@ const Root = Html.component({
         onChange: (value) => Message.Picked({ value }),
       }),
       h.p.children(`Picked: ${model.wood || 'none'}`),
-      CommandSearch(h, {
+      commandSearch(h, {
         key: 'search',
         label: 'Aufgaben suchen',
         suggestions: ['Lieferanten finden'],
@@ -57,24 +57,24 @@ const Root = Html.component({
           noResultsHint: 'Andere Wörter versuchen',
         },
       }),
-      Notification(h, {
+      notification(h, {
         title: 'Sync failed',
         onDismiss: () => Message.Dismissed(),
         labels: { dismiss: 'Schließen' },
       }),
-      Field(h, {
+      field(h, {
         label: 'Spitzname',
         optional: true,
         labels: { optional: '(freiwillig)' },
-        children: Input(h),
+        children: input(h),
       }),
-      InlineEdit(h, {
+      inlineEdit(h, {
         key: 'title',
         value: 'Plan',
         onConfirm: (value) => Message.Renamed({ value }),
         labels: { confirm: 'Bestätigen', cancel: 'Abbrechen' },
       }),
-      InputCopy(h, {
+      inputCopy(h, {
         key: 'key',
         label: 'API-Schlüssel',
         value: 'sk_1',

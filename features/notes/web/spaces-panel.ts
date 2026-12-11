@@ -8,10 +8,10 @@ import {
 } from '@features/notes/model/spaces';
 import { SpaceRow } from '@features/notes/web/space-row';
 import { generalSpaceId, maxSpaceNameLength } from '@repo/access/contract/access';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
-import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
-import { TextField } from '@repo/design-system/ui/web/text-field';
+import { button } from '@repo/design-system/ui/web/button';
+import { card } from '@repo/design-system/ui/web/card';
+import { sidebarGroup, sidebarGroupLabel, sidebarItem } from '@repo/design-system/ui/web/sidebar';
+import { textField } from '@repo/design-system/ui/web/text-field';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -28,9 +28,9 @@ export const SpacesPanel = Html.component(spacesDefinition)
         .class('flex flex-col gap-3')
         .children(
           h.div.class('flex items-center justify-between gap-2').children(
-            SidebarGroupLabel(h).children('Spaces'),
+            sidebarGroupLabel(h).children('Spaces'),
             !model.naming &&
-              Button(h, {
+              button(h, {
                 label: pending ? 'Creating…' : 'New space',
                 variant: 'secondary',
                 size: 'sm',
@@ -38,14 +38,14 @@ export const SpacesPanel = Html.component(spacesDefinition)
                 onPress: SpacesMessage.ClickedNewSpace(),
               }),
           ),
-          SidebarGroup(h)
+          sidebarGroup(h)
             .attr('role', 'list')
             .children(
               h.div
                 .attr('role', 'listitem')
                 .class('flex pointer-coarse:min-h-11')
                 .children(
-                  SidebarItem(h, {
+                  sidebarItem(h, {
                     label: 'General',
                     active: h.props.spaceId === generalSpaceId,
                     className: 'flex-1',
@@ -64,9 +64,9 @@ export const SpacesPanel = Html.component(spacesDefinition)
                 ),
             ),
           model.naming &&
-            Card(h, { size: 'sm' }).children(
+            card(h, { size: 'sm' }).children(
               h.div.class('flex flex-col gap-3').children(
-                TextField(h, {
+                textField(h, {
                   label: 'Space name',
                   value: model.name,
                   maxLength: maxSpaceNameLength,
@@ -80,13 +80,13 @@ export const SpacesPanel = Html.component(spacesDefinition)
                     return key === 'Enter' ? SpacesMessage.SubmittedSpace() : undefined;
                   }),
                 h.div.class('flex justify-end gap-2').children(
-                  Button(h, {
+                  button(h, {
                     label: 'Cancel',
                     variant: 'ghost',
                     size: 'sm',
                     onPress: SpacesMessage.CancelledNaming(),
                   }),
-                  Button(h, {
+                  button(h, {
                     label: 'Create',
                     variant: 'secondary',
                     size: 'sm',

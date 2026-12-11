@@ -15,8 +15,8 @@ import {
   slideToUnlockMessage,
   slideToUnlockSpec,
 } from '@repo/design-system/ui/slide-to-unlock-state';
-import { slideToUnlock } from '@repo/design-system/ui/styles/micro-craft';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { slideToUnlock as slideToUnlockStyles } from '@repo/design-system/ui/styles/micro-craft';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { microCraftWeb } from '@repo/design-system/ui/web/internal/micro-craft.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -153,7 +153,7 @@ const SlideToUnlockControl = Html.component(slideToUnlockSpec).make({
   },
 });
 
-export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>) {
+export function slideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>) {
   const label = options.label ?? 'Slide to unlock';
   const unlockedLabel = options.unlockedLabel ?? 'Unlocked';
   return SlideToUnlockControl(h, {
@@ -172,19 +172,19 @@ export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>)
       h.div
         .attr('data-slot', 'slide-to-unlock')
         .attr('data-state', parts.unlocked ? 'unlocked' : 'locked')
-        .class(stylex.props(slideToUnlock.root).className, options.className)
+        .class(stylex.props(slideToUnlockStyles.root).className, options.className)
         .children(
           h.div
             .key('track')
             .attr('data-slot', 'track')
-            .class(stylex.props(slideToUnlock.track).className)
+            .class(stylex.props(slideToUnlockStyles.track).className)
             .children(
               h.span
                 .key('label')
                 .attr('aria-hidden', 'true')
                 .class(
                   stylex.props(
-                    slideToUnlock.label,
+                    slideToUnlockStyles.label,
                     microCraftWeb.slideText,
                     microCraftWeb.slideShimmer,
                   ).className,
@@ -194,7 +194,7 @@ export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>)
               h.span
                 .key('done')
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(slideToUnlock.done, microCraftWeb.slideText).className)
+                .class(stylex.props(slideToUnlockStyles.done, microCraftWeb.slideText).className)
                 .style({ opacity: String(parts.doneOpacity) })
                 .children(unlockedLabel),
               h.div
@@ -228,14 +228,14 @@ export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>)
                         })
                         .class(
                           stylex.props(
-                            slideToUnlock.handle,
+                            slideToUnlockStyles.handle,
                             microCraftWeb.slideHandle,
                             parts.dragging && microCraftWeb.slideGrabbing,
                             parts.disabled && microCraftWeb.slideDisabled,
                           ).className,
                         )
                         .children(
-                          Icon(h, {
+                          icon(h, {
                             icon: parts.unlocked ? Check : ChevronsRight,
                             size: 20,
                             className: stylex.props(microCraftWeb.pointerNone).className,

@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { ImageGeneration } from '@repo/design-system/ui/native/image-generation';
+import { imageGeneration } from '@repo/design-system/ui/native/image-generation';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -38,7 +38,7 @@ const SingleImageInner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => ImageGeneration(h, { key: 'native-single-image' }),
+  view: (h) => imageGeneration(h, { key: 'native-single-image' }),
 });
 
 const SingleImageRoot = Native.component({

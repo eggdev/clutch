@@ -7,7 +7,7 @@ import {
   ixHideOnScrollSpec,
   stepIxHideOnScroll,
 } from '@repo/design-system/ui/ix-hide-on-scroll-state';
-import { ixHideOnScroll } from '@repo/design-system/ui/native/styles/ix-hide-on-scroll';
+import { ixHideOnScroll as ixHideOnScrollStyles } from '@repo/design-system/ui/native/styles/ix-hide-on-scroll';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -66,11 +66,11 @@ const IxHideOnScrollControl = Native.component({
   }),
 });
 
-export function IxHideOnScroll<M, R = never>(
+export function ixHideOnScroll<M, R = never>(
   h: ThemedH<M>,
   options: IxHideOnScrollOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = ixHideOnScroll(h.reads.theme);
+  const styles = ixHideOnScrollStyles(h.reads.theme);
   const barHeight = options.barHeight ?? 44;
   const maxHeight = options.maxHeight ?? 320;
   const label = options.label ?? 'Scrollable content';

@@ -1,11 +1,11 @@
 import { codeLines } from '@repo/design-system/ui/aicss-code-block-options';
 import type { AiCssCodeBlockOptions } from '@repo/design-system/ui/aicss-code-block-options';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
 import { aicssCodeBlock } from '@repo/design-system/ui/native/styles/aicss-code-block';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** A code listing with line numbers, its language, and a button that copies the code. */
-export const AiCssCodeBlock = <M>(h: ThemedH<M>, options: AiCssCodeBlockOptions) => {
+export const aiCssCodeBlock = <M>(h: ThemedH<M>, options: AiCssCodeBlockOptions) => {
   const s = aicssCodeBlock(h.reads.theme);
   const root = h.view.style(s.root.view);
   return (
@@ -13,7 +13,7 @@ export const AiCssCodeBlock = <M>(h: ThemedH<M>, options: AiCssCodeBlockOptions)
   ).children(
     h.view.style(s.head.view).children(
       h.text.style(s.lang.text).children(options.lang),
-      CopyButton(h, {
+      copyButton(h, {
         key: `${options.key ?? 'code'}-copy`,
         value: options.code,
         label: 'Copy code',

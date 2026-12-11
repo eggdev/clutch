@@ -286,6 +286,6 @@ const Chart = Html.component(heatmapSpec).make({
  * separators, intensity legend filtering, and loading skeleton state.
  * @public
  */
-export function HeatmapChart<M>(h: Html.H<M>, options: HeatmapChartOptions) {
+export function heatmapChart<M>(h: Html.H<M>, options: HeatmapChartOptions) {
   return Chart(h, { key: options.title, props: heatmapProps(options) });
 }

@@ -1,10 +1,10 @@
 import { statCardLabels, statCardValue } from '@repo/design-system/ui/stat-card-options';
 import type { StatCardOptions } from '@repo/design-system/ui/stat-card-options';
-import { statCard } from '@repo/design-system/ui/styles/stat-card';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { statCard as statCardStyles } from '@repo/design-system/ui/styles/stat-card';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide';
@@ -17,14 +17,14 @@ const trendIcons = { up: ArrowUpRight, down: ArrowDownRight, neutral: Minus } as
  * prints in `locale`; `loading` holds the value's place with a placeholder,
  * and `error` says why the value is missing, with Retry when `onRetry` is passed.
  */
-export function StatCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
+export function statCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
   const labels = { ...statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
   const failed = options.status === 'error';
   const value = () => {
     if (loading) {
       return h.span.children(
-        Skeleton(h, { className: stylex.props(statCard.valueSkeleton).className }),
+        skeleton(h, { className: stylex.props(statCardStyles.valueSkeleton).className }),
         h.span.class(stylex.props(a11y.hidden).className).children(labels.loading),
       );
     }
@@ -35,41 +35,46 @@ export function StatCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
           onRetry: options.onRetry?.(),
         })
       : h.span
-          .class(stylex.props(statCard.value).className)
+          .class(stylex.props(statCardStyles.value).className)
           .children(statCardValue(options.value, options.locale));
   };
   return h.div
     .attr('aria-busy', loading ? 'true' : undefined)
-    .class(stylex.props(statCard.root).className, options.className)
+    .class(stylex.props(statCardStyles.root).className, options.className)
     .children(
       h.div
-        .class(stylex.props(statCard.content).className)
+        .class(stylex.props(statCardStyles.content).className)
         .children(
           h.div
-            .class(stylex.props(statCard.row).className)
+            .class(stylex.props(statCardStyles.row).className)
             .children(
               h.div
-                .class(stylex.props(statCard.text).className)
+                .class(stylex.props(statCardStyles.text).className)
                 .children(
-                  h.span.class(stylex.props(statCard.label).className).children(options.label),
+                  h.span
+                    .class(stylex.props(statCardStyles.label).className)
+                    .children(options.label),
                   value(),
                 ),
               options.icon &&
                 h.div
-                  .class(stylex.props(statCard.icon).className)
-                  .children(Icon(h, { icon: options.icon, size: 16 })),
+                  .class(stylex.props(statCardStyles.icon).className)
+                  .children(icon(h, { icon: options.icon, size: 16 })),
             ),
           !loading &&
             !failed &&
             (options.change || options.description) &&
             h.div
-              .class(stylex.props(statCard.details).className)
+              .class(stylex.props(statCardStyles.details).className)
               .children(
                 options.change &&
                   h.span
-                    .class(stylex.props(statCard.change, statCard[options.change.trend]).className)
+                    .class(
+                      stylex.props(statCardStyles.change, statCardStyles[options.change.trend])
+                        .className,
+                    )
                     .children(
-                      Icon(h, { icon: trendIcons[options.change.trend], size: 12 }),
+                      icon(h, { icon: trendIcons[options.change.trend], size: 12 }),
                       h.span
                         .class(stylex.props(a11y.hidden).className)
                         .children(`${labels[options.change.trend]} `),
@@ -77,7 +82,7 @@ export function StatCard<M>(h: Html.H<M>, options: StatCardOptions<M>) {
                     ),
                 options.description &&
                   h.span
-                    .class(stylex.props(statCard.description).className)
+                    .class(stylex.props(statCardStyles.description).className)
                     .children(options.description),
               ),
         ),

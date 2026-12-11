@@ -11,9 +11,9 @@ import type { BoardPerson, BoardTask } from '@repo/design-system/ui/block-projec
 import { BlockProjectBoardMessage as Message } from '@repo/design-system/ui/block-project-board-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowLeft, ArrowRight, Calendar, MessageSquare } from 'lucide';
@@ -156,7 +156,7 @@ function nativeMoveButton(
   if (disabled) {
     label = dir < 0 ? 'Already in the first stage' : 'Already done';
   }
-  return Button(h, {
+  return button(h, {
     variant: 'ghost',
     size: 'icon-sm',
     disabled,
@@ -165,7 +165,7 @@ function nativeMoveButton(
     .key(`${task.id}-${dir}`)
     .prop('accessibilityLabel', label)
     .children(
-      Icon(h, {
+      icon(h, {
         icon: dir < 0 ? ArrowLeft : ArrowRight,
         size: 16,
         color: disabled ? theme.fgMuted : theme.fg,
@@ -211,7 +211,7 @@ export function nativeTaskCard(h: ThemedH<BoardMessage>, theme: NativePalette, t
               .children(task.tag),
           ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
-            Icon(h, { icon: Calendar, size: 14, color: theme.fgMuted }),
+            icon(h, { icon: Calendar, size: 14, color: theme.fgMuted }),
             h.text
               .style({
                 fontFamily: nativeMetrics.fontFamily,
@@ -233,7 +233,7 @@ export function nativeTaskCard(h: ThemedH<BoardMessage>, theme: NativePalette, t
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
         owner && nativeInitials(h, theme, owner),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
-          Icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
+          icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -263,18 +263,18 @@ export function nativeAddForm(h: ThemedH<BoardMessage>, theme: NativePalette, dr
       padding: sp * 2,
     })
     .children(
-      Input(h, {})
+      input(h, {})
         .prop('accessibilityLabel', 'New task title')
         .prop('placeholder', 'What needs doing?')
         .value(draft)
         .on('input', ({ value }) => Message.EditedDraft({ value })),
       h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 }).children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'sm',
           onPress: Message.ClosedAdd(),
         }).children('Done'),
-        Button(h, {
+        button(h, {
           size: 'sm',
           disabled: draft.trim() === '',
           onPress: Message.Added(),

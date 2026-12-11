@@ -19,14 +19,14 @@ import {
 } from '@repo/design-system/ui/block-agent-builder-state';
 import type { BuilderModel } from '@repo/design-system/ui/block-agent-builder-state';
 import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { AppTile, IconButton, PillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { appTile, iconButton, pillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
 import { chat, field } from '@repo/design-system/ui/native/internal/block-agent-builder-chat';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentBuilder } from '@repo/design-system/ui/native/styles/block-agent-builder';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, File, Pencil, Upload, X } from 'lucide';
@@ -57,14 +57,14 @@ const header = (h: H, model: Model) => {
             .prop('accessibilityRole', 'header')
             .style(kit.title.text)
             .children(model.config.name),
-          IconButton(h, {
+          iconButton(h, {
             variant: 'ghost',
             px: 6,
             label: 'Rename the agent',
             onPress: Message.EditName(),
           })
             .key('rename')
-            .children(Icon(h, { icon: Pencil, size: 14, color: theme.fgMuted })),
+            .children(icon(h, { icon: Pencil, size: 14, color: theme.fgMuted })),
         );
   return h.view.style(s.header.view).children(
     h.view
@@ -73,7 +73,7 @@ const header = (h: H, model: Model) => {
         title,
         h.text.style(s.teamLine.text).children(`Front desk team, version ${model.version}`),
       ),
-    PillTabs(h, {
+    pillTabs(h, {
       key: 'builder-tabs',
       label: 'Configure or test',
       value: model.tab,
@@ -95,14 +95,14 @@ const toolRow = (h: H, model: Model, t: ToolDef, i: number) => {
     .key(`tool-${t.id}`)
     .style({ ...s.row.view, ...s.toolRow.view, ...(i === TOOLS.length - 1 && s.toolRowLast.view) })
     .children(
-      AppTile(h, app(t.app), 5, !on),
+      appTile(h, app(t.app), 5, !on),
       h.view
         .style(s.rowCopy.view)
         .children(
           h.text.style(s.rowName.text).children(t.name),
           h.text.style(s.hint.text).children(t.desc),
         ),
-      Switch(h, {
+      switchControl(h, {
         key: `builder-tool-${t.id}`,
         checked: on,
         onCheckedChange: (v) => Message.Tool({ index: i, on: v }),
@@ -118,17 +118,17 @@ const fileRow = (h: H, f: FileRef, i: number) => {
     .key(`file-${f.name}`)
     .style(s.row.view)
     .children(
-      Icon(h, { icon: File, size: 16, color: theme.fgMuted }),
+      icon(h, { icon: File, size: 16, color: theme.fgMuted }),
       h.text.style(s.fileName.text).children(f.name),
       h.text.style(s.fileSize.text).children(kb(f.size)),
-      IconButton(h, {
+      iconButton(h, {
         variant: 'ghost',
         px: 8,
         label: `Remove ${f.name}`,
         onPress: Message.RemoveFile({ index: i }),
       })
         .key(`remove-${f.name}`)
-        .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+        .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
     );
 };
 
@@ -136,14 +136,14 @@ const fileRow = (h: H, f: FileRef, i: number) => {
 const addFile = (h: H, model: Model) => {
   const have = new Set(model.config.files.map((f) => f.name));
   const next = SAMPLE_FILES.find((f) => !have.has(f.name));
-  return Button(h, {
+  return button(h, {
     variant: 'outline',
     disabled: next === undefined,
     onPress: next === undefined ? undefined : Message.Files({ files: [next] }),
     label: 'Add file',
   })
     .prop('accessibilityHint', 'Adds a sample knowledge file')
-    .children(Icon(h, { icon: Upload, size: 16, color: h.reads.theme.fg }));
+    .children(icon(h, { icon: Upload, size: 16, color: h.reads.theme.fg }));
 };
 
 const configure = (h: H, model: Model) => {
@@ -160,7 +160,7 @@ const configure = (h: H, model: Model) => {
           h.text.style(s.label.text).children('Model'),
           h.text.style(s.hint.text).children(MODELS.find((m) => m.value === cfg.model)?.hint ?? ''),
         ),
-        DropdownMenu(h, {
+        dropdownMenu(h, {
           key: 'builder-model',
           trigger: { label: cfg.model, variant: 'outline' },
           nodes: [
@@ -228,19 +228,19 @@ const footer = (h: H, model: Model) => {
     return dirty
       ? [dot('amber'), h.text.style(s.status.text).children('Unpublished changes')]
       : [
-          Icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid }),
+          icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid }),
           h.text.style(s.status.text).children(`Version ${model.version} is live`),
         ];
   };
   return h.view.style(s.footer.view).children(
     h.view.prop('accessibilityLiveRegion', 'polite').style(s.status.view).children(state()),
     publishing
-      ? Button(h, {
+      ? button(h, {
           variant: 'outline',
           onPress: Message.CancelPublish(),
           label: 'Publishing',
         }).key('publish')
-      : Button(h, {
+      : button(h, {
           variant: 'primary',
           disabled: !dirty,
           onPress: dirty ? Message.Publish() : undefined,
@@ -275,7 +275,7 @@ const Control = Native.component({ ...builderSpec, reads: nativeThemeReads }).ma
  * is no model: a reply is picked by the question and by what is switched on, and
  * it is written on Effect sleeps until Stop ends it.
  */
-export function AgentBuilder<M>(h: ThemedH<M>, options: AgentBuilderOptions = {}) {
+export function agentBuilder<M>(h: ThemedH<M>, options: AgentBuilderOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

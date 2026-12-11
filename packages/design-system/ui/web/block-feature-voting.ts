@@ -14,14 +14,14 @@ import {
   blockFeatureVotingView,
 } from '@repo/design-system/ui/block-feature-voting-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { featureVotingFocusMover } from '@repo/design-system/ui/web/internal/block-feature-voting-mount';
 import { blockFeatureVotingWeb as web } from '@repo/design-system/ui/web/internal/block-feature-voting.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { tabs as uiTabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronUp, MessageSquare, Plus } from 'lucide';
@@ -64,9 +64,9 @@ const Control = Html.component(blockFeatureVotingSpec).make({
         .children(
           h.span
             .class(css(web.voteChevron, idea.voted && web.voteChevronOn))
-            .children(Icon(h, { icon: ChevronUp, size: 16 })),
+            .children(icon(h, { icon: ChevronUp, size: 16 })),
           h.span.class(css(web.voteNum, blockChromeWeb.tabular)).children(
-            RollingNumber(h, {
+            rollingNumber(h, {
               key: `votes-${compact ? 's-' : ''}${idea.id}`,
               text: String(idea.votes),
             }),
@@ -94,8 +94,8 @@ const Control = Html.component(blockFeatureVotingSpec).make({
               h.span
                 .class(css(web.metaInline, blockChromeWeb.tabular))
                 .children(
-                  Icon(h, { icon: MessageSquare, size: 14 }),
-                  RollingNumber(h, { key: `comments-${idea.id}`, text: String(idea.comments) }),
+                  icon(h, { icon: MessageSquare, size: 14 }),
+                  rollingNumber(h, { key: `comments-${idea.id}`, text: String(idea.comments) }),
                   h.span.class(css(blockChromeWeb.srOnly)).children('comments'),
                 ),
             ),
@@ -126,7 +126,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                 .attr('for', 'feature-voting-idea')
                 .class(css(web.fieldLabel))
                 .children('Your idea'),
-              Input(h, {})
+              input(h, {})
                 .attrs({
                   id: 'feature-voting-idea',
                   'data-focus': 'idea',
@@ -216,8 +216,8 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                 ),
             ),
             h.div.class(css(web.formActions)).children(
-              Button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
-              Button(h, { disabled: !typedEnough, onPress: Message.Posted() })
+              button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
+              button(h, { disabled: !typedEnough, onPress: Message.Posted() })
                 .attr('type', 'submit')
                 .children(similar.length > 0 ? 'Post anyway' : 'Post idea'),
             ),
@@ -241,16 +241,16 @@ const Control = Html.component(blockFeatureVotingSpec).make({
                 .class(css(blockChrome.subtitle))
                 .children('Vote on what we build next. The team reads every idea.'),
             ),
-          Button(h, { onPress: Message.FormToggled() })
+          button(h, { onPress: Message.FormToggled() })
             .attrs({
               'data-focus': 'suggest',
               'aria-expanded': model.composing ? 'true' : 'false',
             })
-            .children(Icon(h, { icon: Plus, size: 16 }), 'Suggest an idea'),
+            .children(icon(h, { icon: Plus, size: 16 }), 'Suggest an idea'),
         ),
         form,
         h.div.class(css(web.sortBar)).children(
-          Tabs(h, {
+          uiTabs(h, {
             key: 'feature-voting-sort',
             value: model.sort,
             onValueChange: (value) => Message.Sorted({ value }),
@@ -265,7 +265,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
           }),
           h.p.class(css(web.totalVotes)).children(
             h.span.class(css(web.totalVotesStrong, blockChromeWeb.tabular)).children(
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'feature-voting-total',
                 text: total.toLocaleString('en-US'),
               }),
@@ -292,7 +292,7 @@ const Control = Html.component(blockFeatureVotingSpec).make({
   },
 });
 
-export function BlockFeatureVoting<M>(h: Html.H<M>, options: BlockFeatureVotingOptions = {}) {
+export function blockFeatureVoting<M>(h: Html.H<M>, options: BlockFeatureVotingOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

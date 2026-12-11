@@ -13,8 +13,8 @@ import {
   blockSidebarView,
 } from '@repo/design-system/ui/block-sidebar-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   BracketKey,
@@ -26,8 +26,8 @@ import {
   renderSidebarStatsPage,
 } from '@repo/design-system/ui/web/internal/block-sidebar-pages';
 import { blockSidebarWeb as web } from '@repo/design-system/ui/web/internal/block-sidebar.stylex';
-import { Sidebar } from '@repo/design-system/ui/web/sidebar';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { sidebar } from '@repo/design-system/ui/web/sidebar';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronsUpDown, Menu, PanelLeft, X } from 'lucide';
@@ -49,7 +49,7 @@ const Control = Html.component(blockSidebarSpec).make({
         .children(letter);
 
     const switcher = (folded: boolean) =>
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: `clinic-switcher-${folded ? 'folded' : 'full'}`,
         align: 'start',
         trigger: h.button
@@ -80,7 +80,7 @@ const Control = Html.component(blockSidebarSpec).make({
                       .class(css(web.switcherDetail, blockChromeWeb.truncate))
                       .children(clinic?.detail ?? ''),
                   ),
-            folded ? '' : Icon(h, { icon: ChevronsUpDown, size: 16 }),
+            folded ? '' : icon(h, { icon: ChevronsUpDown, size: 16 }),
           ),
         nodes: [
           {
@@ -117,7 +117,7 @@ const Control = Html.component(blockSidebarSpec).make({
                 ),
         );
 
-    const aside = Sidebar(h, {
+    const aside = sidebar(h, {
       collapsed: model.folded,
       className: css(web.aside, model.folded && web.asideFolded),
     })
@@ -155,7 +155,7 @@ const Control = Html.component(blockSidebarSpec).make({
                     ),
                   )
                   .on('click', Message.ClosedSheet())
-                  .children(Icon(h, { icon: X, size: 16 })),
+                  .children(icon(h, { icon: X, size: 16 })),
               ),
               header(false),
               renderSidebarNav(h, model, sections, current, false, `${brandTitle} navigation`),
@@ -180,7 +180,7 @@ const Control = Html.component(blockSidebarSpec).make({
           ),
         )
         .on('click', Message.ToggledFold())
-        .children(Icon(h, { icon: PanelLeft, size: 16 })),
+        .children(icon(h, { icon: PanelLeft, size: 16 })),
       h.button
         .attr('type', 'button')
         .attr('aria-label', 'Open navigation')
@@ -196,7 +196,7 @@ const Control = Html.component(blockSidebarSpec).make({
           ),
         )
         .on('click', Message.ToggledSheet())
-        .children(Icon(h, { icon: Menu, size: 16 })),
+        .children(icon(h, { icon: Menu, size: 16 })),
       h.nav
         .attr('aria-label', 'Breadcrumb')
         .class(css(web.breadcrumbNav))
@@ -267,7 +267,7 @@ const Control = Html.component(blockSidebarSpec).make({
       .class(css(blockChrome.card, web.card), h.props.className)
       .onMount(BracketKey({}))
       .children(
-        Tabs(h, {
+        tabs(h, {
           key: 'sidebar-layouts',
           value: layout,
           onValueChange: (value) => Message.SetLayout({ layout: value }),
@@ -299,6 +299,6 @@ const Control = Html.component(blockSidebarSpec).make({
   },
 });
 
-export function BlockSidebar<M>(h: Html.H<M>, options: BlockSidebarOptions = {}) {
+export function blockSidebar<M>(h: Html.H<M>, options: BlockSidebarOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

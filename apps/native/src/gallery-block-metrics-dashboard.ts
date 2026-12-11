@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { dashboardOptions } from '@repo/application/ui/gallery-metrics-dashboard';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockMetricsDashboard } from '@repo/design-system/ui/native/block-metrics-dashboard';
+import { blockMetricsDashboard } from '@repo/design-system/ui/native/block-metrics-dashboard';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -16,7 +16,7 @@ const figures = loadSimulator('NativeGalleryBlockMetricsDashboard');
 const Live = Native.component({ ...figures.spec, reads: nativeThemeReads }).make({
   ...figures.state,
   view: (h, model) =>
-    BlockMetricsDashboard(h, {
+    blockMetricsDashboard(h, {
       key: 'metrics-dashboard',
       ...dashboardOptions(model.data.view),
       status: loadStatus(model.data.status),
@@ -32,13 +32,13 @@ export function galleryBlockMetricsDashboard<M>(h: ThemedH<M>) {
     'block-metrics-dashboard': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
         Live(h, { key: 'live', props: loadInitial('30') }),
-        BlockMetricsDashboard(h, {
+        blockMetricsDashboard(h, {
           key: 'loading',
           ...dashboardOptions('30', false),
           status: 'loading',
         }),
         Live(h, { key: 'error', props: loadInitial('30', 'error') }),
-        BlockMetricsDashboard(h, { key: 'empty', ...dashboardOptions('30', false) }),
+        blockMetricsDashboard(h, { key: 'empty', ...dashboardOptions('30', false) }),
       ),
   };
 }

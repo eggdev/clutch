@@ -5,10 +5,10 @@ import {
   funnelGradientStages,
 } from '@repo/design-system/ui/funnel-chart-options';
 import { heatmapDemoDatasets } from '@repo/design-system/ui/heatmap-chart-options';
-import { Button } from '@repo/design-system/ui/native/button';
-import { FunnelChart } from '@repo/design-system/ui/native/funnel-chart';
-import { HeatmapChart } from '@repo/design-system/ui/native/heatmap-chart';
-import { ScatterChart } from '@repo/design-system/ui/native/scatter-chart';
+import { button } from '@repo/design-system/ui/native/button';
+import { funnelChart } from '@repo/design-system/ui/native/funnel-chart';
+import { heatmapChart } from '@repo/design-system/ui/native/heatmap-chart';
+import { scatterChart } from '@repo/design-system/ui/native/scatter-chart';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import {
@@ -41,14 +41,14 @@ const ChartsHeatmapDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Next data',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap',
         data: heatmapDemoDatasets[model.seed] ?? heatmapDemoDatasets[0],
         showLegend: true,
@@ -67,14 +67,14 @@ const ChartsHeatmapHoverDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: model.quarters ? 'primary' : 'outline',
           label: 'Toggle quarters',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap hover',
         data: heatmapDemoDatasets[0],
         showLegend: true,
@@ -105,7 +105,7 @@ const ChartsHeatmapLoadingDemo = Native.component({
             ['loading', 'Loading'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.status === id ? 'primary' : 'outline',
             label,
@@ -113,7 +113,7 @@ const ChartsHeatmapLoadingDemo = Native.component({
           }).key(id),
         ),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap loading',
         data: heatmapDemoDatasets[0],
         loadingLabel: 'Loading',
@@ -140,7 +140,7 @@ const ChartsScatterDemo = Native.component({
             ['rescale', 'Rescale'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -148,7 +148,7 @@ const ChartsScatterDemo = Native.component({
           }).key(id),
         ),
       ),
-      ScatterChart(h, {
+      scatterChart(h, {
         title: 'Scatter plot',
         aspectRatio: 3,
         data: scatterDemoDatasets[model.key],
@@ -169,7 +169,7 @@ const ChartsScatterJitterDemo = Native.component({
   update: {},
   view: (h) =>
     h.view.style(rootStyle).children(
-      ScatterChart(h, {
+      scatterChart(h, {
         title: 'Jitter scatter plot',
         aspectRatio: 3,
         data: scatterJitterData,
@@ -199,7 +199,7 @@ const ChartsFunnelDemo = Native.component({
             ['shuffle', 'Shuffle'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -207,12 +207,12 @@ const ChartsFunnelDemo = Native.component({
           }).key(id),
         ),
       ),
-      FunnelChart(h, {
+      funnelChart(h, {
         title: 'Conversion funnel',
         data,
         edges: 'curved',
       }),
-      FunnelChart(h, {
+      funnelChart(h, {
         title: 'Pipeline funnel',
         data: funnelGradientStages,
         edges: 'straight',
@@ -221,7 +221,7 @@ const ChartsFunnelDemo = Native.component({
         labelAlign: 'start',
         labelLayout: 'grouped',
       }),
-      FunnelChart(h, {
+      funnelChart(h, {
         title: 'Vertical funnel',
         data,
         orientation: 'vertical',

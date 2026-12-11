@@ -7,7 +7,7 @@ import {
   copySubscriptions,
 } from '@repo/design-system/ui/copy-state';
 import { copy } from '@repo/design-system/ui/styles/copy.stylex';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { copyPlain } from '@repo/design-system/ui/web/internal/copy-plain.stylex';
 import { inputCopy } from '@repo/design-system/ui/web/internal/input-copy.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
@@ -65,7 +65,7 @@ const Control = Html.component({
     for (const [name, value] of Object.entries(h.props.attrs)) {
       button = button.attr(name, value);
     }
-    const icon = Icon(h, { icon: model.copied ? Check : Copy, size: 14 });
+    const icon = uiIcon(h, { icon: model.copied ? Check : Copy, size: 14 });
     return h.props.variant === 'inline'
       ? button.children(icon)
       : button.children(
@@ -76,7 +76,7 @@ const Control = Html.component({
         );
   },
 });
-export const CopyButton = <M>(h: Html.H<M>, options: CopyButtonOptions<M>) =>
+export const copyButton = <M>(h: Html.H<M>, options: CopyButtonOptions<M>) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

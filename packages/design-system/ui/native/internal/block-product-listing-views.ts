@@ -13,12 +13,12 @@ import { BlockProductListingMessage as Message } from '@repo/design-system/ui/bl
 import type { BlockProductListingModel } from '@repo/design-system/ui/block-product-listing-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { garmentArtNative } from '@repo/design-system/ui/native/internal/block-product-listing-art';
-import { Slider } from '@repo/design-system/ui/native/slider';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { slider } from '@repo/design-system/ui/native/slider';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Plus } from 'lucide';
 
@@ -62,7 +62,7 @@ export function nativeFilterPanel(
               })
               .children(`${usd0(model.lo)} to ${usd0(model.hi)}`),
           ),
-        Slider(h, {
+        slider(h, {
           key: 'price',
           value: [model.lo, model.hi],
           min: PRICE_MIN,
@@ -120,7 +120,7 @@ export function nativeFilterPanel(
           .children('Size'),
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
           SIZE_ORDER.map((size) =>
-            Button(h, {
+            button(h, {
               variant: model.sizes.includes(size) ? 'primary' : 'outline',
               size: 'sm',
               onPress: Message.ToggledSize({ size }),
@@ -142,14 +142,14 @@ export function nativeFilterPanel(
               color: theme.fg,
             })
             .children('In stock only'),
-          Switch(h, {
+          switchControl(h, {
             key: 'product-listing-stock',
             label: 'In stock only',
             checked: model.inStock,
             onCheckedChange: (on) => Message.ToggledStock({ on }),
           }),
         ),
-      Button(h, {
+      button(h, {
         variant: 'outline',
         size: 'sm',
         disabled: !dirty,
@@ -233,7 +233,7 @@ export function nativeProductCard(
                 .children(
                   picking
                     ? picker
-                    : Button(h, {
+                    : button(h, {
                         variant: 'secondary',
                         size: 'sm',
                         onPress: Message.ToggledQuick({ id: product.id }),
@@ -241,7 +241,7 @@ export function nativeProductCard(
                         .key('quick')
                         .prop('accessibilityLabel', `Quick add ${product.name}`)
                         .children(
-                          Icon(h, {
+                          icon(h, {
                             icon: flashing ? Check : Plus,
                             size: 16,
                             color: theme.secondaryFg,

@@ -15,10 +15,10 @@ import {
 } from '@repo/design-system/ui/block-agent-routines-state';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentRoutines as styles } from '@repo/design-system/ui/styles/block-agent-routines';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  AppTile,
-  StopGlyph,
+  appTile,
+  stopGlyph,
   agentButton,
   css,
   srOnly,
@@ -26,7 +26,7 @@ import {
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import { blockAgentRoutinesWeb as web } from '@repo/design-system/ui/web/internal/block-agent-routines.stylex';
 import { routineEditor } from '@repo/design-system/ui/web/internal/block-routines-editor';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, ChevronUp, CircleCheck, Play, Plus } from 'lucide';
 
@@ -49,9 +49,9 @@ const apps = (h: H, r: Routine) =>
     h.span
       .class(srOnly)
       .children(`Reads from ${r.reads.map((a) => app(a).name).join(' and ')}, posts to `),
-    r.reads.map((a) => AppTile(h, app(a), 5).key(`read-${r.id}-${a}`)),
+    r.reads.map((a) => appTile(h, app(a), 5).key(`read-${r.id}-${a}`)),
     h.span.attr('aria-hidden', 'true').class(css(styles.to)).children('to'),
-    AppTile(h, app(r.posts), 5).key(`post-${r.id}`),
+    appTile(h, app(r.posts), 5).key(`post-${r.id}`),
     h.span.children(r.dest),
   );
 
@@ -78,12 +78,12 @@ const runButton = (h: H, r: Routine) =>
         .attr('aria-label', `Stop: ${r.name}`)
         .attr('title', 'Stop')
         .on('click', Message.Stop({ id: r.id }))
-        .children(StopGlyph(h, 10), 'Stop')
+        .children(stopGlyph(h, 10), 'Stop')
     : agentButton(h, { variant: 'outline', height: 9, pad: 3.5, ink: true })
         .key(`run-${r.id}`)
         .attr('aria-label', `Run now: ${r.name}`)
         .on('click', Message.RunNow({ id: r.id }))
-        .children(Icon(h, { icon: Play, size: 14 }), 'Run now');
+        .children(icon(h, { icon: Play, size: 14 }), 'Run now');
 
 const routineRow = (h: H, r: Routine, open: boolean) =>
   h.li
@@ -99,7 +99,7 @@ const routineRow = (h: H, r: Routine, open: boolean) =>
             .on('click', Message.Open({ id: r.id }))
             .children(
               r.name,
-              Icon(h, {
+              icon(h, {
                 icon: open ? ChevronUp : ChevronDown,
                 size: 14,
                 color: 'var(--fg-muted)',
@@ -111,7 +111,7 @@ const routineRow = (h: H, r: Routine, open: boolean) =>
         h.div.class(css(styles.right)).children(
           h.div.class(css(styles.actions)).children(
             runButton(h, r),
-            Switch(h, {
+            switchControl(h, {
               key: `routine-switch-${r.id}`,
               checked: r.on,
               onCheckedChange: (on) => Message.Toggle({ id: r.id, on }),
@@ -124,7 +124,7 @@ const routineRow = (h: H, r: Routine, open: boolean) =>
               r.last === ''
                 ? 'Never run'
                 : [
-                    Icon(h, { icon: CircleCheck, size: 14, color: 'var(--success-fg)' }),
+                    icon(h, { icon: CircleCheck, size: 14, color: 'var(--success-fg)' }),
                     `Last run ${r.last}`,
                   ],
             ),
@@ -160,7 +160,7 @@ const Control = Html.component(routinesSpec).make({
           agentButton(h, { variant: 'outline', height: 9, pad: 3, ink: true })
             .key('new')
             .on('click', Message.Add())
-            .children(Icon(h, { icon: Plus, size: 16 }), 'New routine'),
+            .children(icon(h, { icon: Plus, size: 16 }), 'New routine'),
         ),
         h.ul
           .class(css(styles.list))
@@ -176,7 +176,7 @@ const Control = Html.component(routinesSpec).make({
  * so each next run is arithmetic on its schedule and reads the same every day.
  * A run by hand steps through four canned actions on Effect sleeps, not timers.
  */
-export function AgentRoutines<M>(h: Html.H<M>, options: AgentRoutinesOptions = {}) {
+export function agentRoutines<M>(h: Html.H<M>, options: AgentRoutinesOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -17,12 +17,12 @@ import { sparklineDemoDatasets } from '@repo/design-system/ui/sparkline-chart-op
 import { statFlowDemoDatasets } from '@repo/design-system/ui/stat-flow-chart-options';
 import { chartsFinance as financeStyles } from '@repo/design-system/ui/styles/charts-finance';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { CandlestickChart } from '@repo/design-system/ui/web/candlestick-chart';
-import { ComposedChart } from '@repo/design-system/ui/web/composed-chart';
-import { LiveLineChart } from '@repo/design-system/ui/web/live-line-chart';
-import { SparklineChart } from '@repo/design-system/ui/web/sparkline-chart';
-import { StatFlowChart } from '@repo/design-system/ui/web/stat-flow-chart';
+import { button } from '@repo/design-system/ui/web/button';
+import { candlestickChart } from '@repo/design-system/ui/web/candlestick-chart';
+import { composedChart } from '@repo/design-system/ui/web/composed-chart';
+import { liveLineChart } from '@repo/design-system/ui/web/live-line-chart';
+import { sparklineChart } from '@repo/design-system/ui/web/sparkline-chart';
+import { statFlowChart } from '@repo/design-system/ui/web/stat-flow-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -52,7 +52,7 @@ const layout = stylex.create({
   },
 });
 
-function FinanceLegend<M>(
+function financeLegend<M>(
   h: Html.H<M>,
   items: ReadonlyArray<{ readonly label: string; readonly value: number; readonly color: string }>,
   hoveredIndex: number | null,
@@ -109,7 +109,7 @@ function modeButtons<M>(
 ) {
   return h.div.class(stylex.props(layout.controls).className).children(
     items.map(([id, label]) =>
-      Button(h, {
+      button(h, {
         size: 'sm',
         variant: activeKey === id ? 'primary' : 'outline',
         label,
@@ -146,14 +146,14 @@ const CandlestickDemo = Html.component({
         ],
         (key) => SelectHoverMsg.Selected({ key }),
       ),
-      CandlestickChart(h, {
+      candlestickChart(h, {
         title: 'Daily OHLC price action',
         data:
           model.key === 'shuffle' ? candlestickDemoDatasets.shuffle : candlestickDemoDatasets.base,
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      FinanceLegend(h, candlestickDemoLegend, model.hovered, (index) =>
+      financeLegend(h, candlestickDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -186,7 +186,7 @@ const ComposedDemo = Html.component({
         ],
         (key) => SelectHoverMsg.Selected({ key }),
       ),
-      ComposedChart(h, {
+      composedChart(h, {
         title: 'Desktop, mobile, and trend traffic',
         data: composedDemoData,
         bars: composedDemoBars,
@@ -196,7 +196,7 @@ const ComposedDemo = Html.component({
         revealSignature: String(model.replay),
         legendHoveredIndex: model.hovered,
       }),
-      FinanceLegend(h, composedDemoLegend, model.hovered, (index) =>
+      financeLegend(h, composedDemoLegend, model.hovered, (index) =>
         SelectHoverMsg.Hovered({ index }),
       ),
     ),
@@ -231,20 +231,20 @@ const LiveLineDemo = Html.component({
     const data = makeLiveLineSeries(model.ticks, model.spikes);
     return h.div.class(stylex.props(layout.root).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, { size: 'sm', variant: 'outline', label: 'Tick', onPress: LiveMsg.Tick() }).key(
+        button(h, { size: 'sm', variant: 'outline', label: 'Tick', onPress: LiveMsg.Tick() }).key(
           'tick',
         ),
-        Button(h, { size: 'sm', variant: 'outline', label: 'Burst', onPress: LiveMsg.Burst() }).key(
+        button(h, { size: 'sm', variant: 'outline', label: 'Burst', onPress: LiveMsg.Burst() }).key(
           'burst',
         ),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: model.paused ? 'primary' : 'outline',
           label: model.paused ? 'Resume' : 'Pause',
           onPress: LiveMsg.Toggled(),
         }).key('toggle'),
         ...liveLineWindows.map((seconds) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.windowSeconds === seconds ? 'primary' : 'outline',
             label: `${seconds}s`,
@@ -252,7 +252,7 @@ const LiveLineDemo = Html.component({
           }).key(`win-${seconds}`),
         ),
       ),
-      LiveLineChart(h, {
+      liveLineChart(h, {
         title: 'Live request throughput',
         data,
         value: data.at(-1)?.value ?? 0,
@@ -301,7 +301,7 @@ const SparklineDemo = Html.component({
         .children(active ? `${active.label}: ${active.value}` : 'Hover a sparkline'),
       h.div.class(stylex.props(layout.sparkGrid).className).children(
         sparkCards.map((card) =>
-          SparklineChart(h, {
+          sparklineChart(h, {
             ...card,
             data,
             hoveredIndex: model.hovered,
@@ -335,7 +335,7 @@ const StatFlowDemo = Html.component({
         (key) => StatFlowMsg.Selected({ key }),
       ),
       h.div.class(stylex.props(layout.statRow).className).children(
-        StatFlowChart(h, {
+        statFlowChart(h, {
           label: 'Revenue',
           value: snap.revenue,
           previousValue: snap.previousRevenue,
@@ -343,7 +343,7 @@ const StatFlowDemo = Html.component({
           sparkline: snap.revenueSparkline,
           tone: snap.revenue >= snap.previousRevenue ? 'positive' : 'negative',
         }),
-        StatFlowChart(h, {
+        statFlowChart(h, {
           label: 'Visitors',
           value: snap.visitors,
           previousValue: snap.previousVisitors,
@@ -352,7 +352,7 @@ const StatFlowDemo = Html.component({
           sparkline: snap.visitorsSparkline,
           tone: 'accent',
         }),
-        StatFlowChart(h, {
+        statFlowChart(h, {
           label: 'Rating',
           value: snap.rating,
           previousValue: snap.previousRating,

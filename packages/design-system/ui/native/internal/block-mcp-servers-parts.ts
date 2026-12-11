@@ -9,12 +9,12 @@ import {
 import type { McpServer } from '@repo/design-system/ui/block-mcp-servers-data';
 import { BlockMcpServersMessage as Message } from '@repo/design-system/ui/block-mcp-servers-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
   ChevronDown,
@@ -40,7 +40,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: CircleCheck, size: 13, color: theme.successFg }),
+        icon(h, { icon: CircleCheck, size: 13, color: theme.successFg }),
         h.text.style({ ...sub, color: theme.successFg }).children('Connected'),
         h.text.style(sub).children(s.host),
       );
@@ -49,7 +49,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: TriangleAlert, size: 13, color: theme.warningFg }),
+        icon(h, { icon: TriangleAlert, size: 13, color: theme.warningFg }),
         h.text.style({ ...sub, color: theme.warningFg }).children('Needs sign in'),
         h.text.style(sub).children(s.host),
       );
@@ -58,7 +58,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: CircleX, size: 13, color: theme.errorFg }),
+        icon(h, { icon: CircleX, size: 13, color: theme.errorFg }),
         h.text.style({ ...sub, color: theme.errorFg }).children('Could not connect'),
         h.text.style(sub).children(s.host),
       );
@@ -67,7 +67,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: RotateCw, size: 13, color: theme.fgMuted }),
+        icon(h, { icon: RotateCw, size: 13, color: theme.fgMuted }),
         h.text.style(sub).children('Connecting'),
         h.text.style(sub).children(s.host),
       );
@@ -142,7 +142,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                   alignItems: 'center',
                   justifyContent: 'center',
                 })
-                .children(Icon(h, { icon: mcpAppIcon(s.appId), size: 15, color: toneHex })),
+                .children(icon(h, { icon: mcpAppIcon(s.appId), size: 15, color: toneHex })),
               h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
                 h.text
                   .prop('numberOfLines', 1)
@@ -161,11 +161,11 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                       fontVariant: ['tabular-nums'],
                     })
                     .children(
-                      RollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
+                      rollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
                       ' tokens',
                     ),
                 ),
-              Icon(h, {
+              icon(h, {
                 icon: open ? ChevronUp : ChevronDown,
                 size: 16,
                 color: theme.fgMuted,
@@ -186,7 +186,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                 .prop('accessibilityLabel', `${label}: ${s.name}`)
                 .style({ ...chrome.button.view, ...chrome.h9.view, ...chrome.outline.view })
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: s.status === 'connecting' || s.status === 'failed' ? RotateCw : Plug,
                     size: 15,
                     color: theme.fg,
@@ -253,7 +253,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                           h.text
                             .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
                             .children(String(t.tokens)),
-                          Switch(h, {
+                          switchControl(h, {
                             key: `tool-switch-${s.id}-${i}`,
                             checked: t.on,
                             disabled: blocked,
@@ -299,7 +299,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
     .children(
       h.view.style({ gap: 6 }).children(
         h.text.style(labelStyle).children('Server name'),
-        Input(h, {})
+        input(h, {})
           .prop('placeholder', 'Lab results')
           .prop('accessibilityLabel', 'Server name')
           .prop('value', draft)

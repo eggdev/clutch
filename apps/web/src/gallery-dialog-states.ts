@@ -4,9 +4,9 @@ import {
   dialogSampleSpec,
   dialogSampleState,
 } from '@repo/application/ui/gallery-dialog';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Dialog, DialogFooter } from '@repo/design-system/ui/web/dialog';
-import { Text } from '@repo/design-system/ui/web/text';
+import { button } from '@repo/design-system/ui/web/button';
+import { dialog, dialogFooter } from '@repo/design-system/ui/web/dialog';
+import { text } from '@repo/design-system/ui/web/text';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -19,18 +19,18 @@ export const DialogStates = Html.component(dialogSampleSpec).make({
   ...dialogSampleState,
   view: (h, model) =>
     h.div.class(stylex.props(layout.row).className).children(
-      Button(h, {
+      button(h, {
         variant: 'outline',
         label: copy.deleteTrigger,
         onPress: Message.Opened({ dialog: 'delete' }),
       }),
-      Button(h, {
+      button(h, {
         variant: 'outline',
         label: copy.renameTrigger,
         onPress: Message.Opened({ dialog: 'rename' }),
       }),
-      model.note !== '' && Text(h).attr('role', 'status').children(model.note),
-      Dialog(h, {
+      model.note !== '' && text(h).attr('role', 'status').children(model.note),
+      dialog(h, {
         key: 'delete-draft',
         open: model.open === 'delete',
         size: 'sm',
@@ -43,7 +43,7 @@ export const DialogStates = Html.component(dialogSampleSpec).make({
         pending: model.pending,
         ...(model.pending
           ? {
-              content: Button(h, {
+              content: button(h, {
                 variant: 'ghost',
                 label: copy.answer,
                 onPress: Message.Answered(),
@@ -53,7 +53,7 @@ export const DialogStates = Html.component(dialogSampleSpec).make({
         onClose: Message.Closed(),
         onConfirm: Message.Confirmed(),
       }),
-      Dialog(h, {
+      dialog(h, {
         key: 'rename-project',
         open: model.open === 'rename',
         size: 'lg',
@@ -61,9 +61,9 @@ export const DialogStates = Html.component(dialogSampleSpec).make({
         title: copy.renameTitle,
         description: copy.renameText,
         onClose: Message.Closed(),
-        footer: DialogFooter(h).children(
-          Button(h, { variant: 'secondary', label: copy.keep, onPress: Message.Closed() }),
-          Button(h, { variant: 'primary', label: copy.save, onPress: Message.Confirmed() }),
+        footer: dialogFooter(h).children(
+          button(h, { variant: 'secondary', label: copy.keep, onPress: Message.Closed() }),
+          button(h, { variant: 'primary', label: copy.save, onPress: Message.Confirmed() }),
         ),
       }),
     ),

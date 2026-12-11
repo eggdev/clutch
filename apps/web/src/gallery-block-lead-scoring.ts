@@ -5,7 +5,7 @@ import {
   leadSample as sample,
 } from '@repo/application/ui/gallery-block-lead-scoring';
 import { retryInitial, retrySample, retryState } from '@repo/application/ui/gallery-block-retry';
-import { BlockLeadScoring } from '@repo/design-system/ui/web/block-lead-scoring';
+import { blockLeadScoring } from '@repo/design-system/ui/web/block-lead-scoring';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -13,7 +13,7 @@ import { blockStates } from '@/src/gallery-block-states';
 const Live = Html.component(sample.spec).make({
   ...sample.state,
   view: (h, model) =>
-    BlockLeadScoring(h, {
+    blockLeadScoring(h, {
       key: 'lead-scoring',
       ...data,
       leads: model.data.leads,
@@ -34,7 +34,7 @@ const failing = retrySample('GalleryBlockLeadScoringRetry');
 const Failing = Html.component(failing.spec).make({
   ...failing.state,
   view: (h, model) =>
-    BlockLeadScoring(h, {
+    blockLeadScoring(h, {
       ...data,
       ...retryState(failing, model, 'The leads did not load. Check your connection and try again.'),
     }),
@@ -46,9 +46,9 @@ export function galleryBlockLeadScoring<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'lead-scoring-live', props: leadInitial }),
-        BlockLeadScoring(h, { key: 'lead-scoring-loading', ...data, status: 'loading' }),
+        blockLeadScoring(h, { key: 'lead-scoring-loading', ...data, status: 'loading' }),
         Failing(h, { key: 'lead-scoring-error', props: retryInitial }),
-        BlockLeadScoring(h, { key: 'lead-scoring-empty', ...data, leads: [] }),
+        blockLeadScoring(h, { key: 'lead-scoring-empty', ...data, leads: [] }),
       ),
   };
 }

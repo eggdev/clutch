@@ -9,8 +9,8 @@ import {
   ixNewItemsPillMessage,
   ixNewItemsPillSpec,
 } from '@repo/design-system/ui/ix-new-items-pill-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixNewItemsPill } from '@repo/design-system/ui/native/styles/ix-new-items-pill';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixNewItemsPill as ixNewItemsPillStyles } from '@repo/design-system/ui/native/styles/ix-new-items-pill';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxNewItemsPillControl = Native.component(ixNewItemsPillSpec).make({
@@ -28,13 +28,13 @@ const IxNewItemsPillControl = Native.component(ixNewItemsPillSpec).make({
   }),
 });
 
-export function IxNewItemsPill<M>(h: ThemedH<M>, options: IxNewItemsPillOptions<M>) {
+export function ixNewItemsPill<M>(h: ThemedH<M>, options: IxNewItemsPillOptions<M>) {
   const anchor = options.anchor ?? 'top';
   const max = options.max ?? 99;
   const present = options.count > 0;
   const phrase = formatNewItemsPhrase(options.count, max, options.label);
   const bottom = isNewItemsAnchorBottom(anchor);
-  const styles = ixNewItemsPill(h.reads.theme);
+  const styles = ixNewItemsPillStyles(h.reads.theme);
 
   return IxNewItemsPillControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -62,7 +62,7 @@ export function IxNewItemsPill<M>(h: ThemedH<M>, options: IxNewItemsPillOptions<
                     ...(bottom ? { transform: [{ rotate: '180deg' }] } : {}),
                   })
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: ixNewItemsArrowIcon,
                       size: 14,
                       strokeWidth: 2,

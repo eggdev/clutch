@@ -2,14 +2,14 @@ import * as Native from '@effect/ui-native/Native';
 import type { RadarChartOptions } from '@repo/design-system/ui/chart-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  card,
+  cardContent,
+  cardDescription,
+  cardFooter,
+  cardHeader,
+  cardTitle,
 } from '@repo/design-system/ui/native/card';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { chartSurface as surface } from '@repo/design-system/ui/native/internal/chart-svg';
 import {
   chartTouchSurface,
@@ -108,17 +108,17 @@ const Chart = Native.component({ ...radarSpec, message: Message, reads: nativeTh
     const scene = radarChartGeometry(h.props.name, h.props);
     const { variant } = scene;
     const t = h.reads.theme;
-    return Card(h).children(
-      CardHeader(h)
+    return card(h).children(
+      cardHeader(h)
         .style({ alignItems: 'center', ...(variant.headerGap && { paddingBottom: 16 }) })
         .children(
-          CardTitle(h).children(scene.title),
-          CardDescription(h).children('Showing total visitors for the last 6 months'),
+          cardTitle(h).children(scene.title),
+          cardDescription(h).children('Showing total visitors for the last 6 months'),
         ),
-      CardContent(h)
+      cardContent(h)
         .style(variant.flush ? { paddingBottom: 0 } : {})
         .children(plot(h, scene, model)),
-      CardFooter(h)
+      cardFooter(h)
         .style({
           flexDirection: 'column',
           alignItems: 'center',
@@ -132,7 +132,7 @@ const Chart = Native.component({ ...radarSpec, message: Message, reads: nativeTh
               h.text
                 .style({ ...text, lineHeight: 14, fontWeight: '500', color: t.fg })
                 .children('Trending up by 5.2% this month'),
-              variant.trendIcon && Icon(h, { icon: TrendingUp, size: 16 }),
+              variant.trendIcon && icon(h, { icon: TrendingUp, size: 16 }),
             ),
           h.text
             .style({ ...text, lineHeight: 14, color: t.fgMuted })
@@ -141,6 +141,6 @@ const Chart = Native.component({ ...radarSpec, message: Message, reads: nativeTh
     );
   },
 });
-export function RadarChart<M>(h: ThemedH<M>, options: RadarChartOptions) {
+export function radarChart<M>(h: ThemedH<M>, options: RadarChartOptions) {
   return Chart(h, { key: options.name, props: options });
 }

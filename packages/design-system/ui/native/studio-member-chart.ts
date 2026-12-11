@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   chartPath,
   chartSurface,
@@ -119,7 +119,7 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
                 h.view
                   .style(s.titleLeft.view)
                   .children(
-                    Icon(h, { icon: Users, size: 14, color: t.fgMuted }),
+                    icon(h, { icon: Users, size: 14, color: t.fgMuted }),
                     h.text.style(s.title.text).children(title),
                   ),
                 h.text.style(s.caption.text).children(scene.range),
@@ -219,7 +219,7 @@ const Control = Native.component({ ...memberSpec, reads: nativeThemeReads }).mak
  * total and its change, the plot, and a range switch. Press or drag across the
  * plot, or use the adjustable actions, to inspect a day.
  */
-export function StudioMemberChart<M = never>(h: ThemedH<M>, options: StudioMemberChartOptions<M>) {
+export function studioMemberChart<M = never>(h: ThemedH<M>, options: StudioMemberChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: memberProps(options),

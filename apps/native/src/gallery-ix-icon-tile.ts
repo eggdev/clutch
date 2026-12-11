@@ -1,5 +1,5 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconTile } from '@repo/design-system/ui/native/icon-tile';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconTile } from '@repo/design-system/ui/native/icon-tile';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Search, Star } from 'lucide';
 
@@ -22,29 +22,29 @@ export function galleryIxIconTile<M>(h: ThemedH<M>) {
             .style({ flexDirection: 'row', alignItems: 'center', gap: 16 })
             .children(
               ...sizes.map((size) =>
-                IconTile(h, { variant, size })
+                iconTile(h, { variant, size })
                   .key(size)
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: Star,
                       size: glyph[size],
                       color: glyphColor(h, variant),
                     }),
                   ),
               ),
-              IconTile(h, { variant, radius: 'full' })
+              iconTile(h, { variant, radius: 'full' })
                 .key('full')
-                .children(Icon(h, { icon: Search, size: 18, color: glyphColor(h, variant) })),
-              IconTile(h, { variant, color: h.reads.theme.danger })
+                .children(icon(h, { icon: Search, size: 18, color: glyphColor(h, variant) })),
+              iconTile(h, { variant, color: h.reads.theme.danger })
                 .key('tinted')
-                .children(Icon(h, { icon: Star, size: 18, color: h.reads.theme.danger })),
+                .children(icon(h, { icon: Star, size: 18, color: h.reads.theme.danger })),
             ),
         ),
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 16 })
           .children(
-            IconTile(h, { variant: 'soft', size: 'lg' }).children(
-              Icon(h, { icon: Search, size: 22, color: h.reads.theme.accent }),
+            iconTile(h, { variant: 'soft', size: 'lg' }).children(
+              icon(h, { icon: Search, size: 22, color: h.reads.theme.accent }),
             ),
           ),
       ),

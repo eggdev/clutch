@@ -1,7 +1,7 @@
 import { ActivityIndicator, Animation, Pan, Pressable } from '@effect/ui-native/kit';
 import type { Gesture } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { sonner as sonnerStyles } from '@repo/design-system/ui/native/styles/sonner';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
@@ -129,7 +129,7 @@ function iconBlock(h: Host, entry: SonnerEntry, scene: SonnerScene, styles: Styl
     const loader = icons.loading === undefined ? null : drawn(h, icons.loading, tone);
     lead = own ?? loader ?? ActivityIndicator(h, { props: { size: 16, color, animating: true } });
   } else if (named === null && isMark(toast.type)) {
-    lead = Icon(h, { icon: marks[toast.type], size: 16, color });
+    lead = icon(h, { icon: marks[toast.type], size: 16, color });
   }
   return h.view.key('icon').style(styles.icon.view).children(lead);
 }
@@ -211,7 +211,7 @@ function closeBlock(h: Host, entry: SonnerEntry, scene: SonnerScene, styles: Sty
     .style({ ...styles.close.view, transform: [{ translateX: -7 }, { translateY: -7 }] })
     .children(
       mark === undefined
-        ? Icon(h, { icon: X, size: 12, color: h.reads.theme.bg })
+        ? icon(h, { icon: X, size: 12, color: h.reads.theme.bg })
         : drawn(h, mark, styles.close.text),
     );
 }

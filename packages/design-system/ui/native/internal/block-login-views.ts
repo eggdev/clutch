@@ -10,10 +10,10 @@ import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login
 import type { LoginFlagField, LoginTextField } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { alert } from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { input as uiInput } from '@repo/design-system/ui/native/input';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -34,7 +34,7 @@ export function loginNativeLogoTile(theme: NativePalette, h: LoginNativeH, small
       alignItems: 'center',
       justifyContent: 'center',
     })
-    .children(Icon(h, { icon: Sprout, size: small ? 14 : 18, color: theme.onAccent }));
+    .children(uiIcon(h, { icon: Sprout, size: small ? 14 : 18, color: theme.onAccent }));
 }
 
 export function loginNativeField(
@@ -88,7 +88,7 @@ export function loginNativeTextInput(
   value: string,
   placeholder?: string,
 ) {
-  let input = Input(h, {})
+  let input = uiInput(h, {})
     .value(value)
     .on('input', ({ value: next }) => Message.Edited({ field, value: next }));
   if (placeholder !== undefined) {
@@ -109,7 +109,7 @@ export function loginNativePasswordInput(
   const chrome = blockChrome(theme);
   return h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
     h.view.style({ flex: 1 }).children(
-      Input(h, {})
+      uiInput(h, {})
         .prop('secureTextEntry', !shown)
         .value(value)
         .on('input', ({ value: next }) => Message.Edited({ field, value: next })),
@@ -128,7 +128,7 @@ export function loginNativePasswordInput(
         width: nativeMetrics.spacing * 11,
         height: nativeMetrics.spacing * 11,
       })
-      .children(Icon(h, { icon: shown ? EyeOff : Eye, size: 16, color: theme.fg })),
+      .children(uiIcon(h, { icon: shown ? EyeOff : Eye, size: 16, color: theme.fg })),
   );
 }
 
@@ -144,7 +144,7 @@ export function loginNativeMethodBtn(
   return h.view
     .key(key)
     .children(
-      Button(h, { variant: quiet ? 'secondary' : 'outline', icon, label, loading, onPress }),
+      button(h, { variant: quiet ? 'secondary' : 'outline', icon, label, loading, onPress }),
     );
 }
 
@@ -160,7 +160,7 @@ export function loginNativePrimaryBtn(
   return h.view
     .key(key)
     .style({ marginTop })
-    .children(Button(h, { variant: 'primary', icon, label, loading, onPress }));
+    .children(button(h, { variant: 'primary', icon, label, loading, onPress }));
 }
 
 /**
@@ -178,7 +178,7 @@ export function loginNativeServerNote(
       ? null
       : h.view
           .style({ marginTop: 10 })
-          .children(Alert(h, { variant: 'destructive', icon: CircleAlert, description: error })),
+          .children(alert(h, { variant: 'destructive', icon: CircleAlert, description: error })),
     notice === ''
       ? null
       : h.text
@@ -214,7 +214,7 @@ export function loginNativeDoneView(
           alignItems: 'center',
           justifyContent: 'center',
         })
-        .children(Icon(h, { icon: CircleCheck, size: 20, color: theme.successFg })),
+        .children(uiIcon(h, { icon: CircleCheck, size: 20, color: theme.successFg })),
       h.text
         .style({
           fontFamily: nativeMetrics.fontFamily,

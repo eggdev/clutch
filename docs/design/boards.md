@@ -30,7 +30,7 @@ Each card also has buttons that move it one column left or right. On a phone the
 
 ```ts
 // Correct: from apps/web/src/gallery-ix-lists.ts, with the card body shortened.
-Kanban(h, {
+kanban(h, {
   key: 'gallery-kanban',
   label: 'Sprint tasks',
   columns: model.columns,
@@ -55,7 +55,7 @@ A titled sales board of `stages` and `cards`, with a Kanban view, a List view an
 
 ```ts
 // Correct: from apps/web/src/gallery-pipeline-board.ts
-PipelineBoard(h, {
+pipelineBoard(h, {
   key,
   title: 'Sales pipeline',
   stages: samplePipelineStages,

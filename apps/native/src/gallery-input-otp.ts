@@ -9,12 +9,12 @@ import {
 } from '@repo/application/ui/gallery-input-otp';
 import type { InputOTPContext } from '@repo/design-system/ui/input-otp-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
+  inputOTP,
+  inputOTPGroup,
+  inputOTPSeparator,
+  inputOTPSlot,
 } from '@repo/design-system/ui/native/input-otp';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -35,23 +35,23 @@ const Demo = Native.component({ ...otpSampleSpec, reads: nativeThemeReads }).mak
         })
         .children(text);
     const slots = (otp: InputOTPContext, from: number, to: number) =>
-      InputOTPGroup(h).children(
+      inputOTPGroup(h).children(
         digits(to - from).map((offset) =>
-          InputOTPSlot(h, otp, from + offset).key(`s${from + offset}`),
+          inputOTPSlot(h, otp, from + offset).key(`s${from + offset}`),
         ),
       );
     return h.view.style({ flexDirection: 'column', gap: 24 }).children(
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'code',
         maxLength: 6,
         value: model.value,
         onChange: (value) => otpSampleMessage.Changed({ value }),
         onComplete: (value) => otpSampleMessage.Completed({ value }),
         attrs: { 'aria-label': 'Verification code' },
-        view: (otp) => [slots(otp, 0, 3), InputOTPSeparator(h), slots(otp, 3, 6)],
+        view: (otp) => [slots(otp, 0, 3), inputOTPSeparator(h), slots(otp, 3, 6)],
       }),
       caption(lines.value),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'sign-in',
         maxLength: 6,
         label: otpSignInCopy.label,
@@ -64,7 +64,7 @@ const Demo = Native.component({ ...otpSampleSpec, reads: nativeThemeReads }).mak
         onChange: (value) => otpSampleMessage.SignInChanged({ value }),
         onComplete: (value) => otpSampleMessage.SignInCompleted({ value }),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'recovery',
         maxLength: 8,
         mode: 'alphanumeric',
@@ -73,28 +73,28 @@ const Demo = Native.component({ ...otpSampleSpec, reads: nativeThemeReads }).mak
         groupEvery: 4,
         fill: true,
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'pin',
         maxLength: 4,
         pattern: '^[0-9]+$',
         attrs: { 'aria-label': 'PIN' },
         view: (otp) => slots(otp, 0, 4),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'paste',
         maxLength: 6,
         pasteTransformer: (text) => text.replaceAll(/\D/gu, ''),
         attrs: { 'aria-label': 'Pasted code' },
         view: (otp) => [slots(otp, 0, 3), slots(otp, 3, 6)],
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'plain',
         maxLength: 4,
         pushPasswordManagerStrategy: 'none',
         attrs: { 'aria-label': 'Plain code' },
         view: (otp) => slots(otp, 0, 4),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'locked',
         maxLength: 4,
         value: '12',
@@ -102,14 +102,14 @@ const Demo = Native.component({ ...otpSampleSpec, reads: nativeThemeReads }).mak
         attrs: { 'aria-label': 'Locked code' },
         view: (otp) => slots(otp, 0, 4),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'checking',
         maxLength: 6,
         value: otpSampleCode,
         label: 'Code under check',
         pending: true,
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'digits',
         maxLength: 6,
         value: model.digits,
@@ -119,13 +119,13 @@ const Demo = Native.component({ ...otpSampleSpec, reads: nativeThemeReads }).mak
       }),
       caption(lines.digits),
       h.view.style({ flexDirection: 'row', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           label: 'Fill digits',
           variant: 'outline',
           size: 'sm',
           onPress: otpSampleMessage.FilledDigits(),
         }).key('fill'),
-        Button(h, {
+        button(h, {
           label: 'Clear digits',
           variant: 'outline',
           size: 'sm',

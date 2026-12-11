@@ -14,7 +14,7 @@ const vector = Native.defineView(() => new Native.Element<never, never>('iconPat
   props: svgPaints,
 });
 
-export function Icon<M>(h: ThemedH<M>, options: IconOptions) {
+export function icon<M>(h: ThemedH<M>, options: IconOptions) {
   const { size, strokeWidth } = iconMetrics(options);
   const color = options.color ?? h.reads.theme.fg;
   return canvas

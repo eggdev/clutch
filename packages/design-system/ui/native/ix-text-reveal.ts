@@ -7,8 +7,8 @@ import {
   ixTextRevealSubscriptions,
   textRevealGroups,
 } from '@repo/design-system/ui/ix-text-reveal-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { ixTextReveal } from '@repo/design-system/ui/native/styles/ix-text-reveal';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixTextReveal as ixTextRevealStyles } from '@repo/design-system/ui/native/styles/ix-text-reveal';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -37,7 +37,7 @@ const IxTextRevealControl = Native.component({
   subscriptions: ({ model, props }) => ixTextRevealSubscriptions(model, props),
   view: (h, model) => {
     const { props } = h;
-    const s = ixTextReveal(h.reads.theme);
+    const s = ixTextRevealStyles(h.reads.theme);
     const { groups, count } = textRevealGroups(props);
     const started = props.play && (!props.startOnView || model.inView);
     let shown = 0;
@@ -73,7 +73,7 @@ const IxTextRevealControl = Native.component({
         ),
         props.showReplay &&
           h.view.style(s.footer.view).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: props.replayLabel,
@@ -85,7 +85,7 @@ const IxTextRevealControl = Native.component({
 });
 
 /** Staggered reveal of words or characters with optional replay. */
-export function IxTextReveal<M>(h: ThemedH<M>, options: IxTextRevealOptions) {
+export function ixTextReveal<M>(h: ThemedH<M>, options: IxTextRevealOptions) {
   return IxTextRevealControl(h, {
     key: options.key,
     props: {

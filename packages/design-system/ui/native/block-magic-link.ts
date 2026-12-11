@@ -11,10 +11,10 @@ import {
   magicLinkView,
 } from '@repo/design-system/ui/block-magic-link-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { alert } from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -32,7 +32,7 @@ import {
 } from 'lucide';
 import type { IconNode } from 'lucide';
 
-function EnvelopeNative(surface: string, warningColor: string, infoColor: string) {
+function envelopeNative(surface: string, warningColor: string, infoColor: string) {
   return chartSurface
     .style({ width: 96, height: 72 })
     .prop('vbWidth', 96)
@@ -98,7 +98,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
       icon: IconNode,
       onPress: typeof Message.Type,
       loading = false,
-    ) => h.view.key(key).children(Button(h, { variant: 'outline', icon, label, loading, onPress }));
+    ) => h.view.key(key).children(button(h, { variant: 'outline', icon, label, loading, onPress }));
 
     const { copyWord, error, serverError } = magicLinkView(model, props, l);
     const hasError = error !== null;
@@ -117,7 +117,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: Sprout, size: 18, color: theme.onAccent })),
+          .children(uiIcon(h, { icon: Sprout, size: 18, color: theme.onAccent })),
         h.text.style({ ...titleText, marginTop: 12 }).children(l.title),
         h.text.style({ ...ledeText, marginTop: 4 }).children(l.lede),
         h.view
@@ -149,7 +149,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
               marginBottom: 8,
             })
             .children(l.workEmail),
-          Input(h, {})
+          input(h, {})
             .prop('placeholder', l.emailPlaceholder)
             .prop('keyboardType', 'email-address')
             .prop('autoCapitalize', 'none')
@@ -222,7 +222,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
         ),
         serverError !== '' &&
           h.view.style({ marginTop: 8 }).children(
-            Alert(h, {
+            alert(h, {
               variant: 'destructive',
               size: 'sm',
               icon: CircleAlert,
@@ -230,7 +230,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             }),
           ),
         h.view.style({ marginTop: 14 }).children(
-          Button(h, {
+          button(h, {
             variant: 'primary',
             icon: Mail,
             label: l.submit,
@@ -262,7 +262,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
       .children(
         h.view
           .style({ alignItems: 'center', paddingTop: 12 })
-          .children(EnvelopeNative(theme.surface, theme.warningFill, theme.infoFg)),
+          .children(envelopeNative(theme.surface, theme.warningFill, theme.infoFg)),
         h.text.style({ ...titleText, marginTop: 24, textAlign: 'center' }).children(l.sentTitle),
         h.text
           .style({ ...ledeText, marginTop: 4, textAlign: 'center' })
@@ -274,7 +274,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             .key('sent-error')
             .style({ marginTop: 16 })
             .children(
-              Alert(h, {
+              alert(h, {
                 variant: 'destructive',
                 size: 'sm',
                 icon: CircleAlert,
@@ -302,7 +302,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             gap: 12,
           })
           .children(
-            Button(h, {
+            button(h, {
               variant: 'link',
               label: l.changeEmail,
               onPress: Message.ChangedEmail(),
@@ -313,7 +313,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
                   .style({ ...ledeText, fontVariant: ['tabular-nums'] })
                   .children(`${l.resendIn} ${props.resendInSeconds} ${l.seconds}`)
               : h.view.key('resend').children(
-                  Button(h, {
+                  button(h, {
                     variant: 'link',
                     label: l.resend,
                     loading: props.pending === 'resend',
@@ -336,7 +336,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: CircleCheck, size: 20, color: theme.successFg })),
+          .children(uiIcon(h, { icon: CircleCheck, size: 20, color: theme.successFg })),
         h.text.style({ ...titleText, marginTop: 16 }).children(l.doneTitle),
         h.text
           .style({ ...ledeText, marginTop: 4, textAlign: 'center', maxWidth: 280 })
@@ -367,7 +367,7 @@ const Control = Native.component({ ...blockMagicLinkSpec, reads: nativeThemeRead
  * inbox. The block checks the address and offers a fix for a mistyped domain;
  * the caller sends the link and answers each intent.
  */
-export function BlockMagicLink<M>(h: ThemedH<M>, options: BlockMagicLinkOptions<M> = {}) {
+export function blockMagicLink<M>(h: ThemedH<M>, options: BlockMagicLinkOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMagicLinkProps(options, {

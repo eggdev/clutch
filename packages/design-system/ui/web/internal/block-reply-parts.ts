@@ -3,8 +3,8 @@ import { SOURCE_COLORS, SUCCESS } from '@repo/design-system/ui/block-reply-data'
 import type { Source } from '@repo/design-system/ui/block-reply-data';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { blockReply as styles } from '@repo/design-system/ui/styles/block-reply';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StopGlyph, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { stopGlyph, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockReplyWeb as web } from '@repo/design-system/ui/web/internal/block-reply.stylex';
 import type { Html } from 'effect/ui/html';
 import { ArrowUp, Check, ChevronDown, Copy, Database, Lightbulb } from 'lucide';
@@ -19,7 +19,7 @@ export type CopyActionOptions<M> = {
 };
 
 /** An icon button that copies a reply, shows a check for a moment and says so to a screen reader. */
-export const CopyAction = <M>(h: Html.H<M>, o: CopyActionOptions<M>) =>
+export const copyAction = <M>(h: Html.H<M>, o: CopyActionOptions<M>) =>
   h.button
     .key(o.key)
     .attr('type', 'button')
@@ -34,7 +34,7 @@ export const CopyAction = <M>(h: Html.H<M>, o: CopyActionOptions<M>) =>
     )
     .on('click', o.onPress)
     .children(
-      Icon(h, { icon: o.copied ? Check : Copy, size: 14 }),
+      uiIcon(h, { icon: o.copied ? Check : Copy, size: 14 }),
       o.labelled === true && h.span.children(o.copied ? 'Copied' : 'Copy'),
       h.span
         .attr('role', 'status')
@@ -59,7 +59,7 @@ const pressedValue = (pressed: boolean | undefined): 'true' | 'false' | undefine
 };
 
 /** A 28px icon button under a reply. */
-export const IconAction = <M>(h: Html.H<M>, o: IconActionOptions<M>) =>
+export const iconAction = <M>(h: Html.H<M>, o: IconActionOptions<M>) =>
   h.button
     .key(o.key)
     .attr('type', 'button')
@@ -69,15 +69,15 @@ export const IconAction = <M>(h: Html.H<M>, o: IconActionOptions<M>) =>
     .attr('disabled', o.disabled === true ? '' : undefined)
     .class(css(styles.action, web.hoverIcon, o.pressed === true ? web.ink : web.muted))
     .on('click', o.onPress)
-    .children(Icon(h, { icon: o.icon, size: 14 }));
+    .children(uiIcon(h, { icon: o.icon, size: 14 }));
 
 /** The sparkle disc beside an assistant message. */
-export const AssistantDisc = <M>(h: Html.H<M>, icon: IconOptions['icon']) =>
+export const assistantDisc = <M>(h: Html.H<M>, icon: IconOptions['icon']) =>
   h.span
     .attr('aria-hidden', 'true')
     .class(css(styles.disc))
     .style({ backgroundColor: withAlpha(SUCCESS, 0.15) })
-    .children(Icon(h, { icon, size: 14, color: SUCCESS }));
+    .children(uiIcon(h, { icon, size: 14, color: SUCCESS }));
 
 /** Overlapped discs, one for each source, as in the answer's source stack. */
 const stack = <M>(h: Html.H<M>, sources: ReadonlyArray<Source>) =>
@@ -105,7 +105,7 @@ export type SourceStripOptions<M> = {
 };
 
 /** The "n sources" toggle and the cards it opens. */
-export const SourceStrip = <M>(h: Html.H<M>, o: SourceStripOptions<M>) => {
+export const sourceStrip = <M>(h: Html.H<M>, o: SourceStripOptions<M>) => {
   const id = `${o.key}-cards`;
   const cards = h.div
     .key(`${o.key}-panel`)
@@ -145,11 +145,11 @@ export const SourceStrip = <M>(h: Html.H<M>, o: SourceStripOptions<M>) => {
         .class(css(styles.sourceToggle, o.open && styles.sourceToggleOpen, web.hover))
         .on('click', o.onToggle)
         .children(
-          Icon(h, { icon: Database, size: 14, color: SUCCESS }),
+          uiIcon(h, { icon: Database, size: 14, color: SUCCESS }),
           h.span.class(css(styles.sourceLabel)).children(o.label),
           stack(h, o.sources),
           h.span.class(css(styles.sourceCount)).children(`${o.sources.length} sources`),
-          Icon(h, {
+          uiIcon(h, {
             icon: ChevronDown,
             size: 14,
             color: 'var(--fg-muted)',
@@ -171,7 +171,7 @@ export type ThoughtOptions<M> = {
 };
 
 /** The "Thought for" disclosure. */
-export const Thought = <M>(h: Html.H<M>, o: ThoughtOptions<M>) => {
+export const thought = <M>(h: Html.H<M>, o: ThoughtOptions<M>) => {
   const id = `${o.key}-text`;
   return h.div
     .key(o.key)
@@ -181,7 +181,7 @@ export const Thought = <M>(h: Html.H<M>, o: ThoughtOptions<M>) => {
         ? h.div
             .attr('role', 'status')
             .class(css(styles.thoughtPending))
-            .children(Icon(h, { icon: Lightbulb, size: 14, className: css(web.pulse) }), o.label)
+            .children(uiIcon(h, { icon: Lightbulb, size: 14, className: css(web.pulse) }), o.label)
         : h.button
             .attr('type', 'button')
             .attr('aria-expanded', o.open ? 'true' : 'false')
@@ -189,9 +189,9 @@ export const Thought = <M>(h: Html.H<M>, o: ThoughtOptions<M>) => {
             .class(css(styles.thoughtButton, web.hover, o.open ? web.ink : web.muted))
             .on('click', o.onToggle)
             .children(
-              Icon(h, { icon: Lightbulb, size: 14 }),
+              uiIcon(h, { icon: Lightbulb, size: 14 }),
               o.label,
-              Icon(h, {
+              uiIcon(h, {
                 icon: ChevronDown,
                 size: 12,
                 className: css(web.turn, !o.open && web.closed),
@@ -215,7 +215,7 @@ export type SendButtonOptions<M> = {
 };
 
 /** The arrow that sends, which becomes the stop square while a reply streams. */
-export const SendButton = <M>(h: Html.H<M>, o: SendButtonOptions<M>) =>
+export const sendButton = <M>(h: Html.H<M>, o: SendButtonOptions<M>) =>
   o.busy
     ? h.button
         .key(`${o.key}-stop`)
@@ -224,7 +224,7 @@ export const SendButton = <M>(h: Html.H<M>, o: SendButtonOptions<M>) =>
         .attr('title', 'Stop (Escape)')
         .class(css(styles.send, styles.sendStop, web.sendStop, o.small === true && styles.small))
         .on('click', o.onStop)
-        .children(StopGlyph(h, 10))
+        .children(stopGlyph(h, 10))
     : h.button
         .key(`${o.key}-send`)
         .attr('type', 'submit')
@@ -232,4 +232,4 @@ export const SendButton = <M>(h: Html.H<M>, o: SendButtonOptions<M>) =>
         .attr('disabled', o.disabled ? '' : undefined)
         .class(css(styles.send, web.sendOn, o.small === true && styles.small))
         .on('click', o.onSend)
-        .children(Icon(h, { icon: ArrowUp, size: 16 }));
+        .children(uiIcon(h, { icon: ArrowUp, size: 16 }));

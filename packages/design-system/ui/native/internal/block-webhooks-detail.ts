@@ -13,8 +13,8 @@ import {
 import type { Delivery, Endpoint } from '@repo/design-system/ui/block-webhooks-data';
 import { BlockWebhooksMessage as Message } from '@repo/design-system/ui/block-webhooks-state';
 import type { BlockWebhooksModel } from '@repo/design-system/ui/block-webhooks-state';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { blockWebhooks } from '@repo/design-system/ui/native/styles/block-webhooks';
@@ -22,7 +22,7 @@ import {
   blockWebhooksDetail,
   blockWebhooksDetailNative,
 } from '@repo/design-system/ui/native/styles/block-webhooks-detail';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 import { LoaderCircle, RotateCw } from 'lucide';
@@ -141,7 +141,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
   };
   const retryText = { ...chrome.button.text, ...chrome.semibold.text, ...chrome.outline.text };
 
-  return Tabs(h, {
+  return tabs(h, {
     key: 'webhooks-tabs',
     variant: 'underline',
     value: model.tab,
@@ -175,7 +175,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
                 .prop('accessibilityState', { disabled: retrying, busy: retrying })
                 .style(retryView)
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: retrying ? LoaderCircle : RotateCw,
                     size: 14,
                     color: theme.fg,
@@ -183,7 +183,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
                   h.text.style(retryText).children(retrying ? 'Retrying' : 'Retry'),
                 ),
             d !== undefined &&
-              CopyButton(h, {
+              copyButton(h, {
                 key: 'webhooks-copy-body',
                 value: copyText,
                 label: model.tab === 'headers' ? 'Copy headers' : 'Copy payload',
@@ -268,7 +268,7 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
           h.view.style(d.secretGroup.view).children(
             h.text.style(d.metaText.text).children('Secret'),
             h.text.style(d.secretValue.text).children(maskSecret(ep.secret)),
-            CopyButton(h, {
+            copyButton(h, {
               key: `webhooks-copy-secret-${ep.id}`,
               value: ep.secret,
               label: 'Copy signing secret',

@@ -8,12 +8,12 @@ import {
   blockCheckoutSummaryView,
 } from '@repo/design-system/ui/block-checkout-summary-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
-import { Separator } from '@repo/design-system/ui/native/separator';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
+import { separator } from '@repo/design-system/ui/native/separator';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -73,7 +73,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: Calendar, size: 20, color: '#ffffff' })),
+          .children(icon(h, { icon: Calendar, size: 20, color: '#ffffff' })),
         h.view
           .style({ flex: 1, minWidth: 0 })
           .children(
@@ -107,7 +107,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
                 alignItems: 'center',
                 justifyContent: 'center',
               })
-              .children(Icon(h, { icon: CircleCheck, size: 24, color: theme.successFg })),
+              .children(icon(h, { icon: CircleCheck, size: 24, color: theme.successFg })),
             h.text
               .style({ ...bodyText, fontSize: 18, lineHeight: 24, fontWeight: '600' })
               .children('Payment received'),
@@ -118,7 +118,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
               ),
           ),
         planLine,
-        Separator(h),
+        separator(h),
         h.view
           .style({ gap: 8 })
           .children(
@@ -126,7 +126,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
             amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`),
             row('Sales tax, 8.875%', usd(amounts.tax)),
           ),
-        Separator(h),
+        separator(h),
         h.view
           .style({
             flexDirection: 'row',
@@ -162,12 +162,12 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
             h.view
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
               .children(
-                Icon(h, { icon: Check, size: 14, color: theme.successFg }),
+                icon(h, { icon: Check, size: 14, color: theme.successFg }),
                 h.text
                   .style({ ...smallMuted, color: theme.successFg })
                   .children(`${model.applied} applied, ${appliedPromo.label}.`),
               ),
-            Button(h, {
+            button(h, {
               variant: 'link',
               label: 'Remove',
               onPress: Message.RemovedCode(),
@@ -188,14 +188,14 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
       h.view.style({ gap: 8 }).children(
         h.view.style({ flexDirection: 'row', gap: 8, alignItems: 'center' }).children(
           h.view.style({ flex: 1, minWidth: 0 }).children(
-            Input(h, {})
+            input(h, {})
               .prop('value', model.draft)
               .prop('placeholder', 'Promo code')
               .prop('accessibilityLabel', 'Promo code')
               .prop('autoCapitalize', 'characters')
               .on('input', ({ value }) => Message.EditedCode({ value })),
           ),
-          Button(h, {
+          button(h, {
             variant: 'secondary',
             label: 'Apply',
             onPress: Message.AppliedCode(),
@@ -203,7 +203,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
         ),
         promoFeedback,
       ),
-      Separator(h),
+      separator(h),
       h.view
         .style({ gap: 10 })
         .children(
@@ -211,7 +211,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
           amounts.discount > 0 && row(`Promo ${model.applied}`, `-${usd(amounts.discount)}`, true),
           row('Sales tax, 8.875%', usd(amounts.tax)),
         ),
-      Separator(h),
+      separator(h),
       h.view
         .style({
           flexDirection: 'row',
@@ -232,7 +232,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
         ),
       h.view.style({ gap: 10 }).children(
         h.text.style({ ...bodyText, fontWeight: '500' }).children('Pay with'),
-        RadioGroup(h, {
+        radioGroup(h, {
           key: 'checkout-summary-card',
           variant: 'card',
           value: model.card,
@@ -251,15 +251,15 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
         }),
       ),
       h.view.style({ alignItems: 'center', gap: 10 }).children(
-        Button(h, {
+        button(h, {
           size: 'lg',
           label: `Pay ${usd(amounts.total)}`,
           onPress: Message.Paid(),
-        }).children(Icon(h, { icon: Lock, size: 14, color: theme.onAccent })),
+        }).children(icon(h, { icon: Lock, size: 14, color: theme.onAccent })),
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
           .children(
-            Icon(h, { icon: ShieldCheck, size: 14, color: theme.fgMuted }),
+            icon(h, { icon: ShieldCheck, size: 14, color: theme.fgMuted }),
             h.text
               .style(smallMuted)
               .children('Payments are encrypted. Fernhill never stores card numbers.'),
@@ -270,7 +270,7 @@ const Control = Native.component({ ...blockCheckoutSummarySpec, reads: nativeThe
 });
 
 /** Order summary with promo code, tax breakdown, saved card picker, and receipt state. */
-export function BlockCheckoutSummary<M>(h: ThemedH<M>, options: BlockCheckoutSummaryOptions = {}) {
+export function blockCheckoutSummary<M>(h: ThemedH<M>, options: BlockCheckoutSummaryOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

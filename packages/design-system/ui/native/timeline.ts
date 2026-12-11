@@ -1,5 +1,5 @@
 import type * as Native from '@effect/ui-native/Native';
-import { timeline } from '@repo/design-system/ui/native/styles/timeline';
+import { timeline as timelineStyles } from '@repo/design-system/ui/native/styles/timeline';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TimelineItem, TimelineOptions } from '@repo/design-system/ui/timeline-options';
 
@@ -10,11 +10,11 @@ const variantStyle = {
   destructive: 'markerDestructive',
 } as const;
 
-export function Timeline<M, R = never>(
+export function timeline<M, R = never>(
   h: ThemedH<M>,
   options: TimelineOptions<M, Native.NoTextInput<M, R>>,
 ) {
-  const s = timeline(h.reads.theme);
+  const s = timelineStyles(h.reads.theme);
   return h.view
     .style(s.root.view)
     .prop('accessibilityRole', 'list')

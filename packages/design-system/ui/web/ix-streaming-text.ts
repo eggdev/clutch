@@ -7,7 +7,7 @@ import {
   ixStreamingSpec,
   ixStreamingSubscriptions,
 } from '@repo/design-system/ui/ix-streaming-text-state';
-import { ixStreamingText } from '@repo/design-system/ui/styles/ix-streaming-text';
+import { ixStreamingText as ixStreamingTextStyles } from '@repo/design-system/ui/styles/ix-streaming-text';
 import { ixTextWeb } from '@repo/design-system/ui/web/internal/ix-text.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -57,11 +57,11 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
         'aria-label': props.label,
         'aria-busy': `${status === 'streaming'}`,
       })
-      .class(stylex.props(ixStreamingText.root).className, props.className)
+      .class(stylex.props(ixStreamingTextStyles.root).className, props.className)
       .children(
         h.p
           .attr('aria-hidden', 'true')
-          .class(stylex.props(ixStreamingText.body, ixTextWeb.streamBody).className)
+          .class(stylex.props(ixStreamingTextStyles.body, ixTextWeb.streamBody).className)
           .children(
             h.span
               .key('ghost')
@@ -79,7 +79,7 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
                   .children(
                     h.span.class(
                       stylex.props(
-                        ixStreamingText.caret,
+                        ixStreamingTextStyles.caret,
                         ixTextWeb.caretBar,
                         blink && ixTextWeb.caretBlink,
                         done && ixTextWeb.caretHidden,
@@ -96,7 +96,7 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
         props.showSkip &&
           h.div
             .key('actions')
-            .class(stylex.props(ixStreamingText.footer).className)
+            .class(stylex.props(ixStreamingTextStyles.footer).className)
             .children(
               h.button
                 .attrs({
@@ -105,7 +105,7 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
                 })
                 .class(
                   stylex.props(
-                    ixStreamingText.action,
+                    ixStreamingTextStyles.action,
                     ixTextWeb.interactive,
                     ixTextWeb.streamAction,
                   ).className,
@@ -118,7 +118,7 @@ const IxStreamingTextControl = Html.component(ixStreamingSpec).make({
 });
 
 /** Incrementally streams text with a caret and a Skip/Replay control. */
-export function IxStreamingText<M>(h: Html.H<M>, options: IxStreamingTextOptions<M>) {
+export function ixStreamingText<M>(h: Html.H<M>, options: IxStreamingTextOptions<M>) {
   return IxStreamingTextControl(h, {
     key: options.key,
     props: {

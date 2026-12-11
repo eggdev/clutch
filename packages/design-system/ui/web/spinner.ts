@@ -1,15 +1,18 @@
 import type { SpinnerOptions } from '@repo/design-system/ui/options';
 import { spinnerSize } from '@repo/design-system/ui/options';
-import { spinner } from '@repo/design-system/ui/styles/spinner';
+import { spinner as spinnerStyles } from '@repo/design-system/ui/styles/spinner';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-export function Spinner<M>(h: Html.H<M>, options: SpinnerOptions = {}) {
+export function spinner<M>(h: Html.H<M>, options: SpinnerOptions = {}) {
   return h.div
     .attr('role', 'status')
     .attr('aria-label', options.label ?? 'Loading')
-    .class(stylex.props(spinner.root, spinner[spinnerSize(options)]).className, options.className)
+    .class(
+      stylex.props(spinnerStyles.root, spinnerStyles[spinnerSize(options)]).className,
+      options.className,
+    )
     .children(
       h.span.class(stylex.props(a11y.hidden).className).children(options.label ?? 'Loading...'),
     );

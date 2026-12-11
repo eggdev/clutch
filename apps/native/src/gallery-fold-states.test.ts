@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -98,7 +98,7 @@ const States = Native.component({
   view: (h) =>
     h.view.children(
       ...buttonStates(h, undefined as never),
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         size: 'icon',
         icon: Upload,

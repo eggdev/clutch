@@ -9,7 +9,7 @@ import {
   commandSearchSpec,
   commandSearchState,
 } from '@repo/design-system/ui/command-search-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { commandSearch as styles } from '@repo/design-system/ui/native/styles/command-search';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -27,7 +27,7 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
       h.text.prop('accessible', false).style(field(h.reads.theme).label.text).children(label),
       h.view.style(s.card.view).children(
         h.view.style(s.row.view).children(
-          Icon(h, { icon: commandSearchGlyph, size: 14, color: s.glyph.text.color }),
+          icon(h, { icon: commandSearchGlyph, size: 14, color: s.glyph.text.color }),
           h.input
             .prop('placeholder', placeholder || undefined)
             .prop('placeholderTextColor', s.input.placeholderTextColor)
@@ -45,7 +45,7 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
               .prop('accessibilityLabel', h.props.clearLabel)
               .style(s.clear.view)
               .children(
-                Icon(h, { icon: X, size: 11, strokeWidth: 2.2, color: s.clear.text.color }),
+                icon(h, { icon: X, size: 11, strokeWidth: 2.2, color: s.clear.text.color }),
               ),
         ),
         empty
@@ -54,7 +54,7 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
               .style(s.empty.view)
               .children(
                 h.view.style(s.emptyIcon.view).children(
-                  Icon(h, {
+                  icon(h, {
                     icon: commandSearchGlyph,
                     size: 15,
                     strokeWidth: 1.8,
@@ -93,6 +93,6 @@ const Control = Native.component({ ...commandSearchSpec, reads: nativeThemeReads
  * CommandSearch(h, { label: 'Search suppliers', suggestions: model.suggestions, onSelect: (s) => Message.Ran({ s }) })
  * ```
  */
-export function CommandSearch<M>(h: ThemedH<M>, options: CommandSearchOptions<M>) {
+export function commandSearch<M>(h: ThemedH<M>, options: CommandSearchOptions<M>) {
   return Control(h, commandSearchBindings(options));
 }

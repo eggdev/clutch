@@ -8,7 +8,7 @@ import {
   eventCalendarScene,
   eventCalendarSpec,
 } from '@repo/design-system/ui/event-calendar-state';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
 import { calendarBody } from '@repo/design-system/ui/native/internal/event-calendar-views';
 import {
@@ -42,7 +42,7 @@ const Control = Native.component({ ...eventCalendarSpec, reads: nativeThemeReads
           })),
           extra: h.props.canCreate
             ? [
-                Button(h, {
+                button(h, {
                   variant: 'primary',
                   size: 'sm',
                   label: scene.labels.newEvent,
@@ -81,6 +81,6 @@ const Control = Native.component({ ...eventCalendarSpec, reads: nativeThemeReads
  * Day and Agenda switch and a New event button over the days of the range.
  * Selecting an event opens its details under the calendar.
  */
-export function EventCalendar<M>(h: ThemedH<M>, options: EventCalendarOptions<M>) {
+export function eventCalendar<M>(h: ThemedH<M>, options: EventCalendarOptions<M>) {
   return Control(h, eventCalendarBindings(options));
 }

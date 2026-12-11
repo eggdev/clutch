@@ -3,7 +3,7 @@ import { defaultCancelHoldMs } from '@repo/design-system/ui/block-cancel-flow-op
 import type { BlockCancelFlowOptions } from '@repo/design-system/ui/block-cancel-flow-options';
 import { cancelSpec, cancelState } from '@repo/design-system/ui/block-cancel-flow-state';
 import { blockCancelFlow as styles } from '@repo/design-system/ui/styles/block-cancel-flow';
-import { Card } from '@repo/design-system/ui/web/card';
+import { card } from '@repo/design-system/ui/web/card';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import {
   confirmStep,
@@ -26,7 +26,7 @@ const Control = Html.component(cancelSpec).make({
     } else {
       step = confirmStep(h, model);
     }
-    return Card(h, { className: h.props.className })
+    return card(h, { className: h.props.className })
       .attr('aria-label', 'Cancel your plan')
       .children(
         h.div
@@ -54,7 +54,7 @@ const Control = Html.component(cancelSpec).make({
  * Back, and a closing state that can be undone. The hold is one Effect sleep
  * that ends when the press does.
  */
-export function BlockCancelFlow<M>(h: Html.H<M>, options: BlockCancelFlowOptions = {}) {
+export function blockCancelFlow<M>(h: Html.H<M>, options: BlockCancelFlowOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

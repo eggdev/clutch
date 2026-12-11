@@ -9,8 +9,8 @@ import {
   ixSearchClearIcon,
   ixSearchMagnifierIcon,
 } from '@repo/design-system/ui/ix-expanding-search-state';
-import { ixExpandingSearch } from '@repo/design-system/ui/styles/ix-expanding-search';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixExpandingSearch as ixExpandingSearchStyles } from '@repo/design-system/ui/styles/ix-expanding-search';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixInputsAWeb } from '@repo/design-system/ui/web/internal/ix-inputs-a.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -163,7 +163,7 @@ const IxExpandingSearchControl = Html.component(ixExpandingSearchSpec).make({
   },
 });
 
-export function IxExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOptions<M> = {}) {
+export function ixExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOptions<M> = {}) {
   const {
     label = 'Search',
     placeholder = 'Search',
@@ -204,10 +204,10 @@ export function IxExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
             })
             .class(
               stylex.props(
-                ixExpandingSearch.root,
+                ixExpandingSearchStyles.root,
                 align === 'left'
-                  ? ixExpandingSearch.rootAlignLeft
-                  : ixExpandingSearch.rootAlignRight,
+                  ? ixExpandingSearchStyles.rootAlignLeft
+                  : ixExpandingSearchStyles.rootAlignRight,
               ).className,
               className,
             ),
@@ -217,10 +217,14 @@ export function IxExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
             .shell(
               h.div.class(
                 stylex.props(
-                  ixExpandingSearch.shell,
-                  parts.open ? ixExpandingSearch.shellExpanded : ixExpandingSearch.shellCollapsed,
-                  parts.focused ? ixExpandingSearch.shellFocused : ixExpandingSearch.shellIdle,
-                  disabled && ixExpandingSearch.disabled,
+                  ixExpandingSearchStyles.shell,
+                  parts.open
+                    ? ixExpandingSearchStyles.shellExpanded
+                    : ixExpandingSearchStyles.shellCollapsed,
+                  parts.focused
+                    ? ixExpandingSearchStyles.shellFocused
+                    : ixExpandingSearchStyles.shellIdle,
+                  disabled && ixExpandingSearchStyles.disabled,
                   ixInputsAWeb.searchShell,
                 ).className,
               ),
@@ -239,13 +243,13 @@ export function IxExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
                     })
                     .class(
                       stylex.props(
-                        ixExpandingSearch.trigger,
+                        ixExpandingSearchStyles.trigger,
                         ixInputsAWeb.searchButton,
                         parts.open && ixInputsAWeb.searchTriggerInactive,
                       ).className,
                     ),
                 )
-                .children(Icon(h, { icon: ixSearchMagnifierIcon, size: 15, strokeWidth: 1.75 })),
+                .children(icon(h, { icon: ixSearchMagnifierIcon, size: 15, strokeWidth: 1.75 })),
               parts.input(
                 h.input
                   .attrs({
@@ -263,20 +267,20 @@ export function IxExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
                   .value(parts.query)
                   .class(
                     stylex.props(
-                      ixExpandingSearch.input,
+                      ixExpandingSearchStyles.input,
                       ixInputsAWeb.searchInput,
                       parts.open ? ixInputsAWeb.searchInputVisible : ixInputsAWeb.searchInputHidden,
                     ).className,
                   ),
               ),
               parts.open &&
-                h.div.class(stylex.props(ixExpandingSearch.tools).className).children(
+                h.div.class(stylex.props(ixExpandingSearchStyles.tools).className).children(
                   resultCount !== undefined &&
                     h.span
                       .attr('aria-hidden', 'true')
                       .class(
                         stylex.props(
-                          ixExpandingSearch.count,
+                          ixExpandingSearchStyles.count,
                           ixInputsAWeb.tabular,
                           ixInputsAWeb.truncate,
                         ).className,
@@ -294,13 +298,13 @@ export function IxExpandingSearch<M>(h: Html.H<M>, options: IxExpandingSearchOpt
                         })
                         .class(
                           stylex.props(
-                            ixExpandingSearch.clearButton,
+                            ixExpandingSearchStyles.clearButton,
                             ixInputsAWeb.searchButton,
                             showClear ? ixInputsAWeb.clearVisible : ixInputsAWeb.clearHidden,
                           ).className,
                         ),
                     )
-                    .children(Icon(h, { icon: ixSearchClearIcon, size: 12, strokeWidth: 2 })),
+                    .children(icon(h, { icon: ixSearchClearIcon, size: 12, strokeWidth: 2 })),
                 ),
             ),
           h.span

@@ -1,9 +1,9 @@
 import type { AuthMode } from '@features/auth/model/auth';
 import { AppRoute } from '@repo/application/ui/routes';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card, CardContent, CardDescription, CardHeader } from '@repo/design-system/ui/web/card';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
-import { H1 } from '@repo/design-system/ui/web/typography';
+import { button } from '@repo/design-system/ui/web/button';
+import { card, cardContent, cardDescription, cardHeader } from '@repo/design-system/ui/web/card';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import { h1 } from '@repo/design-system/ui/web/typography';
 import type { Html } from 'effect/ui/html';
 
 /** The title of an auth screen. */
@@ -19,7 +19,7 @@ export const authDescription = (mode: AuthMode) =>
 export const authSwitch = <M>(h: Html.H<M>, mode: AuthMode) =>
   h.div.class('flex items-center gap-1 text-caption text-fg-muted').children(
     mode === 'sign-up' ? 'Already have an account?' : 'Need an account?',
-    Button(h, {
+    button(h, {
       label: mode === 'sign-up' ? 'Sign in' : 'Sign up',
       variant: 'link',
       size: 'sm',
@@ -58,23 +58,23 @@ export const authLoading = <M>(h: Html.H<M>, mode: AuthMode) =>
       .children(
         h.span.attr('role', 'status').class('sr-only').children('Loading…'),
         brandMark(h),
-        Card(h, { className: 'w-full' }).children(
-          CardHeader(h).children(
-            H1(h).children(authTitle(mode)),
-            CardDescription(h).children(authDescription(mode)),
+        card(h, { className: 'w-full' }).children(
+          cardHeader(h).children(
+            h1(h).children(authTitle(mode)),
+            cardDescription(h).children(authDescription(mode)),
           ),
-          CardContent(h).children(
+          cardContent(h).children(
             h.div
               .class('flex flex-col gap-4')
               .children(
-                mode === 'sign-up' && Skeleton(h, { height: 14 }),
-                Skeleton(h, { height: 14 }),
+                mode === 'sign-up' && skeleton(h, { height: 14 }),
+                skeleton(h, { height: 14 }),
                 mode === 'sign-up'
                   ? h.div
                       .class('flex flex-col gap-2')
-                      .children(Skeleton(h, { height: 14 }), Skeleton(h, { height: 4, width: 40 }))
-                  : Skeleton(h, { height: 14 }),
-                Skeleton(h, { height: 9 }),
+                      .children(skeleton(h, { height: 14 }), skeleton(h, { height: 4, width: 40 }))
+                  : skeleton(h, { height: 14 }),
+                skeleton(h, { height: 9 }),
               ),
           ),
         ),

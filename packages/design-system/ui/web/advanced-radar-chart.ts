@@ -8,7 +8,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Public web adapter for the shared radar geometry: grid, labeled axes and one inspectable polygon per series. */
-export function AdvancedRadarChart<M>(h: Html.H<M>, props: AdvancedRadarChartOptions<M>) {
+export function advancedRadarChart<M>(h: Html.H<M>, props: AdvancedRadarChartOptions<M>) {
   const scene = advancedRadarScene(props);
   const hovered =
     props.hoveredIndex !== undefined && props.hoveredIndex !== null && props.hoveredIndex >= 0

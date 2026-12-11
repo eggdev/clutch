@@ -20,10 +20,10 @@ import {
   blockAvailabilityPickerView,
 } from '@repo/design-system/ui/block-availability-picker-state';
 import { radioProps } from '@repo/design-system/ui/choice-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { ChoiceControl } from '@repo/design-system/ui/native/internal/choice-control';
 import {
-  blockAvailabilityPicker,
+  blockAvailabilityPicker as blockAvailabilityPickerStyles,
   blockAvailabilityPickerNative,
 } from '@repo/design-system/ui/native/styles/block-availability-picker';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -35,7 +35,7 @@ const Control = Native.component({ ...blockAvailabilityPickerSpec, reads: native
   ...blockAvailabilityPickerState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockAvailabilityPicker(theme);
+    const own = blockAvailabilityPickerStyles(theme);
     const over = blockAvailabilityPickerNative(theme);
     const chrome = blockChrome(theme);
     const { day, busy, people, chosen } = blockAvailabilityPickerView(model);
@@ -180,13 +180,13 @@ const Control = Native.component({ ...blockAvailabilityPickerSpec, reads: native
                     h.view
                       .style(own.fact.view)
                       .children(
-                        Icon(h, { icon: Clock, size: 16, color: theme.fgMuted }),
+                        icon(h, { icon: Clock, size: 16, color: theme.fgMuted }),
                         h.text.style(own.fact.text).children(`${MINUTES} minutes`),
                       ),
                     h.view
                       .style(own.fact.view)
                       .children(
-                        Icon(h, { icon: Globe, size: 16, color: theme.fgMuted }),
+                        icon(h, { icon: Globe, size: 16, color: theme.fgMuted }),
                         h.text.style(own.fact.text).children('London time'),
                       ),
                   ),
@@ -238,7 +238,7 @@ const Control = Native.component({ ...blockAvailabilityPickerSpec, reads: native
             .prop('accessibilityLiveRegion', 'polite')
             .style(own.status.view)
             .children(
-              model.confirmed && Icon(h, { icon: CircleCheck, size: 16, color: green }),
+              model.confirmed && icon(h, { icon: CircleCheck, size: 16, color: green }),
               h.view
                 .style(own.statusText.view)
                 .children(
@@ -278,7 +278,7 @@ const Control = Native.component({ ...blockAvailabilityPickerSpec, reads: native
  * Meeting time picker: pick a day and a time slot that suits everyone invited,
  * then confirm it. Each slot shows who is free as one bar per invitee.
  */
-export function BlockAvailabilityPicker<M>(
+export function blockAvailabilityPicker<M>(
   h: ThemedH<M>,
   options: BlockAvailabilityPickerOptions = {},
 ) {

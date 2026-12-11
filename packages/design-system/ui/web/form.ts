@@ -8,7 +8,7 @@ import {
 } from '@repo/design-system/ui/form-state';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
 import { field } from '@repo/design-system/ui/styles/field';
-import { Label } from '@repo/design-system/ui/web/label';
+import { label } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -107,7 +107,7 @@ function context<M>(h: Html.H<M>, p: Parts) {
         item: (o: SurfacePartOptions = {}) =>
           h.div.class(stylex.props(field.item).className, o.className),
         label: (o: SurfacePartOptions = {}) =>
-          Label(h, { htmlFor: ids.formItemId, className: o.className }).class(
+          label(h, { htmlFor: ids.formItemId, className: o.className }).class(
             stylex.props(Boolean(error) && field.error).className,
           ),
         slot: <B extends { attrs: (attrs: typeof attributes) => B }>(element: B) =>
@@ -135,7 +135,7 @@ function context<M>(h: Html.H<M>, p: Parts) {
     },
   };
 }
-export function Form<M, V extends FormValues, R = never>(
+export function form<M, V extends FormValues, R = never>(
   h: Html.H<M>,
   options: FormOptions<M, V, ReturnType<typeof context<M>>, View.Content<M, R>>,
 ) {

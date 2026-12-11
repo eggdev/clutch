@@ -6,7 +6,7 @@ import {
 } from '@repo/design-system/ui/multi-select-state';
 import type { MultiSelectOptions } from '@repo/design-system/ui/select-options';
 import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -104,7 +104,7 @@ const Control = Html.component(multiSelectSpec).make({
                   .attrs({ type: 'button', 'aria-label': `Remove ${o.label}` })
                   .class(stylex.props(s.chipButton).className)
                   .on('click', multiSelectMessage.Remove({ value: o.value }))
-                  .children(Icon(h, { icon: X, size: 12, className: 'lucide-x' })),
+                  .children(icon(h, { icon: X, size: 12, className: 'lucide-x' })),
             ),
         )
       : h.label
@@ -141,7 +141,7 @@ const Control = Html.component(multiSelectSpec).make({
             h.span.class(stylex.props(s.chipList, s.multiContents).className).children(chips),
             h.span
               .class(stylex.props(s.multiContents, model.open && s.chevronUp).className)
-              .children(Icon(h, { icon: ChevronDown, size: 16 })),
+              .children(icon(h, { icon: ChevronDown, size: 16 })),
           ),
         model.open &&
           h.div
@@ -171,7 +171,7 @@ const Control = Html.component(multiSelectSpec).make({
                   .children(
                     h.span
                       .class(stylex.props(s.markBox, checked && s.marked).className)
-                      .children(checked && Icon(h, { icon: Check, size: 12 })),
+                      .children(checked && icon(h, { icon: Check, size: 12 })),
                     o.label,
                   );
               }),
@@ -180,6 +180,6 @@ const Control = Html.component(multiSelectSpec).make({
   },
 });
 
-export function MultiSelect<M>(h: Html.H<M>, options: MultiSelectOptions<M>) {
+export function multiSelect<M>(h: Html.H<M>, options: MultiSelectOptions<M>) {
   return Control(h, multiSelectBindings(options));
 }

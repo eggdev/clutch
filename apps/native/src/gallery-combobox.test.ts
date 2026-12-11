@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Combobox as NativeCombobox } from '@repo/design-system/ui/native/combobox';
+import { combobox as nativeCombobox } from '@repo/design-system/ui/native/combobox';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -18,7 +18,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeCombobox(h, { label: 'Framework', options }),
+  view: (h) => nativeCombobox(h, { label: 'Framework', options }),
 });
 const Root = Native.component({
   name: 'NativeComboTest',
@@ -65,8 +65,8 @@ const States = Native.component({
   update: {},
   view: (h) =>
     h.view.children(
-      NativeCombobox(h, { key: 'starter', label: 'Starter', error: 'Choose a starter.', options }),
-      NativeCombobox(h, {
+      nativeCombobox(h, { key: 'starter', label: 'Starter', error: 'Choose a starter.', options }),
+      nativeCombobox(h, {
         key: 'team',
         label: 'Team',
         defaultValue: 'next',

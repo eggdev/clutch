@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-account-health';
 import { loadStatus } from '@repo/application/ui/gallery-analytics';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockAccountHealth } from '@repo/design-system/ui/native/block-account-health';
+import { blockAccountHealth } from '@repo/design-system/ui/native/block-account-health';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const crm = accountSimulator('NativeGalleryBlockAccountHealth');
 const Live = Native.component({ ...crm.spec, reads: nativeThemeReads }).make({
   ...crm.state,
   view: (h, model) =>
-    BlockAccountHealth(h, {
+    blockAccountHealth(h, {
       key: 'account-health',
       ...accountOptions(model.data),
       status: loadStatus(model.data.status),
@@ -35,14 +35,14 @@ export function galleryBlockAccountHealth<M>(h: ThemedH<M>) {
     'block-account-health': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
         Live(h, { key: 'live', props: accountInitial() }),
-        BlockAccountHealth(h, {
+        blockAccountHealth(h, {
           key: 'loading',
           ...accountOptions(),
           signals: [],
           status: 'loading',
         }),
         Live(h, { key: 'error', props: accountInitial('error') }),
-        BlockAccountHealth(h, { key: 'empty', ...accountOptions(), signals: [] }),
+        blockAccountHealth(h, { key: 'empty', ...accountOptions(), signals: [] }),
       ),
   };
 }

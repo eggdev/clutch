@@ -6,9 +6,9 @@ import type { TasksModel } from '@repo/design-system/ui/block-agent-tasks-state'
 import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
 import { blockAgentTasks as styles } from '@repo/design-system/ui/styles/block-agent-tasks';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Spinner, agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { spinner, agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import { blockAgentTasksWeb as web } from '@repo/design-system/ui/web/internal/block-agent-tasks.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -42,7 +42,7 @@ const chip = (
     readonly width: stylex.StyleXStyles;
   },
 ) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: o.key,
     className: css(o.width),
     trigger: h.button
@@ -50,9 +50,9 @@ const chip = (
       .attr('aria-label', `${o.label}: ${o.current}`)
       .class(css(web.chip))
       .children(
-        Icon(h, { icon: o.icon, size: 14, color: 'var(--fg-muted)' }),
+        icon(h, { icon: o.icon, size: 14, color: 'var(--fg-muted)' }),
         o.current,
-        Icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
+        icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
       ),
     nodes: [
       menuLabel({}, o.label),
@@ -140,7 +140,7 @@ export const composer = (h: H, model: TasksModel, lists: Lists) => {
           .attr('disabled', model.draft.trim() === '' ? '' : undefined)
           .attr('aria-keyshortcuts', 'Control+Enter Meta+Enter')
           .on('click', Message.Start())
-          .children(Icon(h, { icon: Play, size: 14 }), 'Start'),
+          .children(icon(h, { icon: Play, size: 14 }), 'Start'),
       ),
     ),
   );
@@ -153,12 +153,12 @@ const statusLine = (h: H, t: Task) => {
   if (t.op === 'opening') {
     return h.p
       .class(css(styles.status))
-      .children(Spinner(h, 14, 'muted'), 'Opening a pull request');
+      .children(spinner(h, 14, 'muted'), 'Opening a pull request');
   }
   if (t.op === 'merging') {
     return h.p
       .class(css(styles.status))
-      .children(Spinner(h, 14, 'muted'), `Merging pull request ${t.pr}`);
+      .children(spinner(h, 14, 'muted'), `Merging pull request ${t.pr}`);
   }
   if (t.state === 'running') {
     return h.p
@@ -172,7 +172,7 @@ const statusLine = (h: H, t: Task) => {
   if (t.state === 'merged') {
     return line(
       h,
-      Icon(h, { icon: GitMerge, size: 14, color: DIFF.pr }),
+      icon(h, { icon: GitMerge, size: 14, color: DIFF.pr }),
       `Merged as pull request ${t.pr}`,
     );
   }
@@ -183,7 +183,7 @@ const statusLine = (h: H, t: Task) => {
       h.span
         .class(css(styles.readyMark))
         .children(
-          Icon(h, { icon: opened ? GitPullRequest : CircleCheck, size: 14 }),
+          icon(h, { icon: opened ? GitPullRequest : CircleCheck, size: 14 }),
           opened ? `Pull request ${t.pr} open` : 'Ready for review',
         ),
       h.span
@@ -223,7 +223,7 @@ const action = (h: H, t: Task) => {
       .attr('disabled', t.op === '' ? undefined : '')
       .attr('aria-label', `Create pull request: ${t.title}`)
       .on('click', Message.OpenPr({ id: t.id }))
-      .children(Icon(h, { icon: GitPullRequest, size: 16 }), 'Create pull request');
+      .children(icon(h, { icon: GitPullRequest, size: 16 }), 'Create pull request');
   }
   if (t.state === 'pr') {
     return agentButton(h, {
@@ -238,7 +238,7 @@ const action = (h: H, t: Task) => {
       .attr('disabled', t.op === '' ? undefined : '')
       .attr('aria-label', `Merge pull request ${t.pr}`)
       .on('click', Message.Merge({ id: t.id }))
-      .children(Icon(h, { icon: GitMerge, size: 16 }), 'Merge');
+      .children(icon(h, { icon: GitMerge, size: 16 }), 'Merge');
   }
   return null;
 };
@@ -252,9 +252,9 @@ const steps = (h: H, t: Task) =>
         const { done, current, todo } = stepStatus(t, i);
         let mark;
         if (done && t.state !== 'canceled') {
-          mark = Icon(h, { icon: Check, size: 14, color: 'var(--success-fg)' });
+          mark = icon(h, { icon: Check, size: 14, color: 'var(--success-fg)' });
         } else if (current) {
-          mark = Spinner(h, 14);
+          mark = spinner(h, 14);
         } else {
           mark = h.span.attr('aria-hidden', 'true').class(css(styles.stepDot)).children('·');
         }
@@ -283,7 +283,7 @@ export const taskRow = (h: H, t: Task, expanded: boolean) =>
           .attr('aria-label', `Steps for ${t.title}`)
           .class(css(styles.toggle, web.toggle))
           .on('click', Message.Toggle({ id: t.id }))
-          .children(Icon(h, { icon: expanded ? ChevronDown : ChevronRight, size: 16 })),
+          .children(icon(h, { icon: expanded ? ChevronDown : ChevronRight, size: 16 })),
         h.div
           .class(css(styles.copy))
           .children(
@@ -294,7 +294,7 @@ export const taskRow = (h: H, t: Task, expanded: boolean) =>
                 h.span.class(css(styles.mono)).children(t.repo),
                 h.span
                   .class(css(styles.branch))
-                  .children(Icon(h, { icon: GitBranch, size: 12 }), t.branch),
+                  .children(icon(h, { icon: GitBranch, size: 12 }), t.branch),
                 h.span.children(t.model),
                 h.span.class(css(kitWeb.tabular)).children(`${t.age}s`),
               ),

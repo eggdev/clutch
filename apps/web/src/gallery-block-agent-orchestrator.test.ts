@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { AgentOrchestrator } from '@repo/design-system/ui/web/block-agent-orchestrator';
+import { agentOrchestrator } from '@repo/design-system/ui/web/block-agent-orchestrator';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -27,7 +27,7 @@ const Fast = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentOrchestrator(h, { key: 'fast', beatMs: 0 }),
+  view: (h) => agentOrchestrator(h, { key: 'fast', beatMs: 0 }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

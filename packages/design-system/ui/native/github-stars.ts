@@ -11,8 +11,8 @@ import {
   starIcon,
   toggleGithubStars,
 } from '@repo/design-system/ui/github-stars-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { githubStars } from '@repo/design-system/ui/native/styles/micro-craft';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { githubStars as githubStarsStyles } from '@repo/design-system/ui/native/styles/micro-craft';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const GithubStarsControl = Native.component(githubStarsSpec).make({
@@ -34,9 +34,9 @@ const GithubStarsControl = Native.component(githubStarsSpec).make({
   }),
 });
 
-export function GithubStars<M>(h: ThemedH<M>, options: GithubStarsOptions<M>) {
+export function githubStars<M>(h: ThemedH<M>, options: GithubStarsOptions<M>) {
   const { theme } = h.reads;
-  const styles = githubStars(theme);
+  const styles = githubStarsStyles(theme);
   return GithubStarsControl(h, {
     key: options.key,
     props: {
@@ -60,9 +60,9 @@ export function GithubStars<M>(h: ThemedH<M>, options: GithubStarsOptions<M>) {
           .prop('accessibilityState', { selected: parts.starred })
           .style({ ...styles.button.view, ...(parts.starred && styles.buttonStarred.view) })
           .children(
-            Icon(h, { icon: githubMarkIcon, size: 16, color: theme.fg }),
+            icon(h, { icon: githubMarkIcon, size: 16, color: theme.fg }),
             h.text.style(styles.label.text).children(parts.visibleLabel),
-            Icon(h, {
+            icon(h, {
               icon: starIcon(parts.starred),
               size: 16,
               color: parts.starred ? theme.ratingStar : theme.fgMuted,

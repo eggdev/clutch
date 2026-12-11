@@ -113,7 +113,7 @@ const Control = Html.component(recommendationCardSpec).make({
  * options and picking one promotes it; the primary action accepts and
  * "Dismiss" turns the suggestion down.
  */
-export function RecommendationCard<M>(h: Html.H<M>, options: RecommendationCardOptions<M> = {}) {
+export function recommendationCard<M>(h: Html.H<M>, options: RecommendationCardOptions<M> = {}) {
   const list = options.options ?? defaultRecommendationOptions;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

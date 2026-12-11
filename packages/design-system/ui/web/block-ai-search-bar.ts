@@ -18,9 +18,9 @@ import {
 import { blockAiSearchBar as styles } from '@repo/design-system/ui/styles/block-ai-search-bar';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Caret, StopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { caret, stopGlyph, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { searchFocusMover } from '@repo/design-system/ui/web/internal/block-ai-search-bar-mount';
 import { blockAiSearchBarWeb as web } from '@repo/design-system/ui/web/internal/block-ai-search-bar.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -70,7 +70,7 @@ const rowBody = (h: H, e: Entry, query: string) =>
       ];
     }),
     Match.discriminator('type')('ask', () => [
-      Icon(h, {
+      icon(h, {
         icon: Sparkles,
         size: 16,
         color: 'var(--accent)',
@@ -82,7 +82,7 @@ const rowBody = (h: H, e: Entry, query: string) =>
       h.kbd.class(css(styles.kbd)).children('Enter'),
     ]),
     Match.orElse((entry) => [
-      Icon(h, {
+      icon(h, {
         icon: entry.type === 'recent' ? Clock : Search,
         size: 16,
         color: 'var(--fg-muted)',
@@ -171,7 +171,7 @@ const answerBody = (h: H, v: View) => {
     }
   }
   if (v.running && v.shown.length > 0) {
-    body.push(Caret(h));
+    body.push(caret(h));
   }
   return body;
 };
@@ -183,7 +183,7 @@ const answerCard = (h: H, v: View, model: { answer: string }) =>
         .key('answer')
         .class(css(styles.answer, web.answer))
         .children(
-          Icon(h, {
+          icon(h, {
             icon: Sparkles,
             size: 16,
             color: 'var(--accent)',
@@ -203,8 +203,8 @@ const answerCard = (h: H, v: View, model: { answer: string }) =>
                   .key('stop')
                   .attr('aria-label', 'Stop the answer')
                   .on('click', Message.Stopped())
-                  .children(StopGlyph(h))
-              : CopyButton(h, {
+                  .children(stopGlyph(h))
+              : copyButton(h, {
                   key: 'copy-answer',
                   value: plainAnswer(v.pieces),
                   label: 'Copy the answer',
@@ -214,7 +214,7 @@ const answerCard = (h: H, v: View, model: { answer: string }) =>
               .key('dismiss')
               .attr('aria-label', 'Dismiss the answer')
               .on('click', Message.Dismissed())
-              .children(Icon(h, { icon: X, size: 14 })),
+              .children(icon(h, { icon: X, size: 14 })),
           ),
         );
 
@@ -234,7 +234,7 @@ const Control = Html.component(searchSpec).make({
           .class(css(styles.header))
           .onMount(searchFocusMover({ seq: model.focusSeq, target: 'input' }))
           .children(
-            Icon(h, {
+            icon(h, {
               icon: Search,
               size: 16,
               color: 'var(--fg-muted)',
@@ -260,7 +260,7 @@ const Control = Html.component(searchSpec).make({
                   .key('clear')
                   .attr('aria-label', 'Clear the search')
                   .on('click', Message.Cleared())
-                  .children(Icon(h, { icon: X, size: 14 }))
+                  .children(icon(h, { icon: X, size: 14 }))
               : '',
           ),
         h.div.class(css(styles.body)).children(
@@ -284,7 +284,7 @@ const Control = Html.component(searchSpec).make({
  * then clears the search. The box is a combobox: the arrows move, Enter
  * opens, Escape clears.
  */
-export function BlockAiSearchBar<M>(h: Html.H<M>, options: BlockAiSearchBarOptions = {}) {
+export function blockAiSearchBar<M>(h: Html.H<M>, options: BlockAiSearchBarOptions = {}) {
   const reducedMotion =
     options.reducedMotion ??
     (typeof window !== 'undefined' &&

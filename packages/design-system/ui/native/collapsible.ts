@@ -8,7 +8,7 @@ import {
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-export function Collapsible<M, R = never>(
+export function collapsible<M, R = never>(
   h: ThemedH<M>,
   options: CollapsibleOptions<M, Box<M>, Box<M>, View.Content<M, R>>,
 ) {

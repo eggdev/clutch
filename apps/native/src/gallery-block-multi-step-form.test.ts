@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { BlockMultiStepForm } from '@repo/design-system/ui/native/block-multi-step-form';
+import { blockMultiStepForm } from '@repo/design-system/ui/native/block-multi-step-form';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -28,7 +28,7 @@ const FastInner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockMultiStepForm(h, { key: 'multi-step-form-fast', createMs: 50 }),
+  view: (h) => blockMultiStepForm(h, { key: 'multi-step-form-fast', createMs: 50 }),
 });
 
 const wrap = (inner: typeof Inner | typeof FastInner) =>

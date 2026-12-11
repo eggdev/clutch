@@ -1,4 +1,4 @@
-import { BlockAiFeatureLaunch } from '@repo/design-system/ui/web/block-ai-feature-launch';
+import { blockAiFeatureLaunch } from '@repo/design-system/ui/web/block-ai-feature-launch';
 import type { Html } from 'effect/ui/html';
 
 import { blockFrame } from '@/src/gallery-block-frame-core';
@@ -11,7 +11,7 @@ export function galleryBlockAiFeatureLaunch<M>(h: Html.H<M>) {
   return {
     'block-ai-feature-launch': () =>
       blockFrame(h).children(
-        BlockAiFeatureLaunch(h, { key: 'ai-feature-launch', reducedMotion: reduced() }),
+        blockAiFeatureLaunch(h, { key: 'ai-feature-launch', reducedMotion: reduced() }),
       ),
   };
 }

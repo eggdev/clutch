@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { streamingCode } from '@repo/design-system/ui/native/styles/streaming-code';
+import { button } from '@repo/design-system/ui/native/button';
+import { streamingCode as streamingCodeStyles } from '@repo/design-system/ui/native/styles/streaming-code';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { StreamingCodeOptions } from '@repo/design-system/ui/streaming-code-options';
@@ -49,12 +49,12 @@ const Control = Native.component({
   },
   subscriptions: ({ model, props }) => codeSubscriptions(model, props),
   view: (h, model) => {
-    const s = streamingCode(h.reads.theme);
+    const s = streamingCodeStyles(h.reads.theme);
     const { lines, reducedMotion } = h.props;
     const shown = visibleLines(model, h.props);
     const streaming = shown < lines.length;
     const control = (label: string, onPress: typeof StreamingCodeMessage.Type) =>
-      Button(h, { label, variant: 'ghost', size: 'sm', onPress });
+      button(h, { label, variant: 'ghost', size: 'sm', onPress });
     const root = h.view
       .prop('accessibilityRole', 'summary')
       .prop('accessibilityLabel', h.props.filename)
@@ -112,7 +112,7 @@ const Control = Native.component({
   },
 });
 
-export const StreamingCode = <M>(h: ThemedH<M>, options: StreamingCodeOptions<M> = {}) => {
+export const streamingCode = <M>(h: ThemedH<M>, options: StreamingCodeOptions<M> = {}) => {
   const lines = options.lines ?? DEFAULT_CODE_LINES;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

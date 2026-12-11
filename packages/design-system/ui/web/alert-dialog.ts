@@ -5,15 +5,15 @@ import { renderOverlay, header, footer } from '@repo/design-system/ui/web/intern
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function AlertDialog<M, R = never>(
+export function alertDialog<M, R = never>(
   h: Html.H<M>,
   options: OverlayOptions<M, Parts<M>, View.Content<M, R>>,
 ) {
   return renderOverlay(h, 'alert', options);
 }
-export function AlertDialogHeader<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+export function alertDialogHeader<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return header(h, options, true);
 }
-export function AlertDialogFooter<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
+export function alertDialogFooter<M>(h: Html.H<M>, options: SurfacePartOptions = {}) {
   return footer(h, options);
 }

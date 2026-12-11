@@ -6,7 +6,7 @@ import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-export function ToggleGroup<M, R = never>(
+export function toggleGroup<M, R = never>(
   h: ThemedH<M>,
   options: ToggleGroupOptions<
     M,

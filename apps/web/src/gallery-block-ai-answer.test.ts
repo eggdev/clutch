@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { BlockAiAnswer } from '@repo/design-system/ui/web/block-ai-answer';
+import { blockAiAnswer } from '@repo/design-system/ui/web/block-ai-answer';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -30,7 +30,7 @@ const Fast = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockAiAnswer(h, {
+    blockAiAnswer(h, {
       key: 'fast',
       wordMs: 0,
       writeText: (value: string) => {

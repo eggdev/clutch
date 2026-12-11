@@ -10,14 +10,14 @@ import {
 import type { Delta } from '@repo/design-system/ui/block-kpi-drilldown-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockKpiDrilldownWeb as web } from '@repo/design-system/ui/web/internal/block-kpi-drilldown.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowDown, ArrowUp, Maximize2, X } from 'lucide';
@@ -39,7 +39,7 @@ function toneOf(d: Delta) {
 function deltaBadge(h: Html.H<typeof Message.Type>, d: Delta) {
   return h.span
     .class(css(web.deltaBadge, blockChromeWeb.tabular, toneOf(d)))
-    .children(d.comparable && Icon(h, { icon: d.up ? ArrowUp : ArrowDown, size: 12 }), d.text);
+    .children(d.comparable && icon(h, { icon: d.up ? ArrowUp : ArrowDown, size: 12 }), d.text);
 }
 
 type Row = {
@@ -101,7 +101,7 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
               h.p.class(css(web.detailLabel)).children(d.metric.label),
               h.p
                 .class(css(web.detailVal, blockChromeWeb.tabular))
-                .children(RollingNumber(h, { key: 'kpi-detail-value', text: d.totalText })),
+                .children(rollingNumber(h, { key: 'kpi-detail-value', text: d.totalText })),
               h.p
                 .class(css(web.detailDelta))
                 .children(
@@ -109,13 +109,13 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
                   `${labels.vs} ${beforeText(d.totalBefore)} ${labels.before}`,
                 ),
             ),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               onPress: Message.Closed(),
               className: css(web.closeBtn),
             })
               .attr('autofocus', '')
-              .children(Icon(h, { icon: X, size: 14 }), labels.close),
+              .children(icon(h, { icon: X, size: 14 }), labels.close),
           ),
           h.p.class(css(web.peakText)).attr('aria-live', 'polite').children(d.peakText),
           h.div.class(css(web.chartBox)).children(
@@ -212,11 +212,11 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
                 h.span
                   .key('top')
                   .class(css(web.tileTop))
-                  .children(t.metric.label, Icon(h, { icon: Maximize2, size: 14 })),
+                  .children(t.metric.label, icon(h, { icon: Maximize2, size: 14 })),
                 h.span
                   .key('value')
                   .class(css(web.tileVal, blockChromeWeb.tabular))
-                  .children(RollingNumber(h, { key: `${t.metric.id}-value`, text: t.totalText })),
+                  .children(rollingNumber(h, { key: `${t.metric.id}-value`, text: t.totalText })),
                 h.span
                   .key('delta')
                   .class(css(web.tileDelta))
@@ -261,14 +261,14 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
           h.div.class(css(web.headerControls)).children(
             h.label.class(css(web.switchLabel)).children(
               labels.showBefore,
-              Switch(h, {
+              switchControl(h, {
                 key: 'kpi-drilldown-before',
                 checked: model.before,
                 onCheckedChange: (on) => Message.ToggledBefore({ on }),
               }),
             ),
             p.ranges.length > 1 &&
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'kpi-drilldown-range',
                 label: labels.range,
                 options: p.ranges,
@@ -277,7 +277,7 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
               }),
           ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -296,7 +296,7 @@ const Control = Html.component(blockKpiDrilldownSpec).make({
  * against the period before and a sparkline. A tile opens its chart against
  * the period before and a table of its parts; Escape or Close goes back.
  */
-export function BlockKpiDrilldown<M>(h: Html.H<M>, options: BlockKpiDrilldownOptions<M>) {
+export function blockKpiDrilldown<M>(h: Html.H<M>, options: BlockKpiDrilldownOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockKpiDrilldownProps(options),

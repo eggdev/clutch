@@ -1,5 +1,5 @@
-import { DiffTable } from '@repo/design-system/ui/web/diff-table';
-import { FileDiff } from '@repo/design-system/ui/web/file-diff';
+import { diffTable } from '@repo/design-system/ui/web/diff-table';
+import { fileDiff } from '@repo/design-system/ui/web/file-diff';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -54,11 +54,11 @@ export function galleryDiffs<M>(h: Html.H<M>) {
       h.div
         .class(stylex.props(styles.table).className)
         .children(
-          DiffTable(h, { title: 'Proposed menu cleanup', columns: diffColumns, rows: diffRows }),
+          diffTable(h, { title: 'Proposed menu cleanup', columns: diffColumns, rows: diffRows }),
         ),
     'file-diff': () =>
       h.div
         .class(stylex.props(styles.file).className)
-        .children(FileDiff(h, { file: 'src/auth.ts', rows: fileRows })),
+        .children(fileDiff(h, { file: 'src/auth.ts', rows: fileRows })),
   };
 }

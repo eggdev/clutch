@@ -1,5 +1,5 @@
-import { Card, CardContent } from '@repo/design-system/ui/web/card';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { card, cardContent } from '@repo/design-system/ui/web/card';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -74,12 +74,12 @@ const HorizontalGallery = Html.component({
   update: {},
   view: (h) => {
     const row = (icon: typeof Cloud, title: string, description: string) =>
-      Card(h, { layout: 'row', flat: true })
+      card(h, { layout: 'row', flat: true })
         .key(title)
         .children(
           h.div
             .class(stylex.props(layout.tile).className)
-            .children(Icon(h, { icon, size: 16, strokeWidth: 1.5 })),
+            .children(uiIcon(h, { icon, size: 16, strokeWidth: 1.5 })),
           h.div
             .class(stylex.props(layout.copy).className)
             .children(
@@ -148,7 +148,7 @@ const bars = (palette: Palette, dense: boolean) => {
   }).flat();
 };
 
-const Media = <M>(
+const media = <M>(
   h: Html.H<M>,
   title: string,
   chip: string,
@@ -156,7 +156,7 @@ const Media = <M>(
   palette: Palette,
   dense: boolean,
 ) =>
-  Card(h)
+  card(h)
     .key(title)
     .children(
       h.div.class(stylex.props(layout.media).className).children(
@@ -183,7 +183,7 @@ const Media = <M>(
           ),
         h.span.class(stylex.props(layout.chip).className).children(chip),
       ),
-      CardContent(h, { size: 'sm' }).children(
+      cardContent(h, { size: 'sm' }).children(
         h.div.class(stylex.props(layout.mediaTitle).className).children(title),
         h.div.class(stylex.props(layout.readTime).className).children(readTime),
       ),
@@ -203,8 +203,8 @@ const MediaGallery = Html.component({
         h.div
           .class(stylex.props(layout.grid).className)
           .children(
-            Media(h, 'Getting Started', 'Tutorial', '5 min read', 'blue', false),
-            Media(h, 'Production Tips', 'Case Study', '8 min read', 'green', true),
+            media(h, 'Getting Started', 'Tutorial', '5 min read', 'blue', false),
+            media(h, 'Production Tips', 'Case Study', '8 min read', 'green', true),
           ),
       ),
 });
@@ -219,7 +219,7 @@ const StatsGallery = Html.component({
   update: {},
   view: (h) => {
     const stat = (label: string, value: string, change: string) =>
-      Card(h, { flat: true, size: 'sm' })
+      card(h, { flat: true, size: 'sm' })
         .key(label)
         .children(
           h.div.class(stylex.props(layout.caption).className).children(label),

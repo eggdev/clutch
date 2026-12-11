@@ -291,7 +291,7 @@ const InnerComposed = Native.component({
 });
 
 /** Native Fabric-safe composed bar + line chart supporting grouped and stacked layouts. */
-export function ComposedChart<M>(h: ThemedH<M>, options: ComposedChartOptions) {
+export function composedChart<M>(h: ThemedH<M>, options: ComposedChartOptions) {
   return InnerComposed(h, {
     key: `composed-${options.title}-${options.revealSignature ?? '0'}`,
     props: {

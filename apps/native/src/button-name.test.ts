@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -22,11 +22,11 @@ const Row = Native.component({
   update: {},
   view: (h) =>
     h.view.children(
-      Button(h, { label: 'Install', accessibleName: 'Install Linear' }),
-      Button(h, { label: 'Install', accessibleName: 'Install Figma' }),
-      Button(h, { label: 'Open' }),
-      Button(h, { label: 'Add', icon: Plus, variant: 'outline' }),
-      Button(h, { label: 'Saving', icon: Plus, loading: true }),
+      button(h, { label: 'Install', accessibleName: 'Install Linear' }),
+      button(h, { label: 'Install', accessibleName: 'Install Figma' }),
+      button(h, { label: 'Open' }),
+      button(h, { label: 'Add', icon: Plus, variant: 'outline' }),
+      button(h, { label: 'Saving', icon: Plus, loading: true }),
     ),
 });
 const Root = Native.component({

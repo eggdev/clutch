@@ -12,8 +12,8 @@ import {
   text,
   weight,
 } from '@repo/design-system/ui/tokens.stylex';
-import { IxLoadMore } from '@repo/design-system/ui/web/ix-load-more';
-import { IxReorderList } from '@repo/design-system/ui/web/ix-reorder-list';
+import { ixLoadMore as uiIxLoadMore } from '@repo/design-system/ui/web/ix-load-more';
+import { ixReorderList } from '@repo/design-system/ui/web/ix-reorder-list';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
 import { Command, UiSchema } from 'effect/ui';
@@ -155,7 +155,7 @@ const ReorderDemo = Html.component({
       }
     }
     return h.div.class(stylex.props(layout.reorderWrap).className).children(
-      IxReorderList(h, {
+      ixReorderList(h, {
         key: 'schedule',
         label: 'Move-in schedule',
         items,
@@ -260,7 +260,7 @@ const LoadMoreDemo = Html.component({
       h.section.class(stylex.props(layout.loadMoreSection).className).children(
         h.h2.class(stylex.props(layout.sectionHeading).className).children('Manual'),
         h.div.class(stylex.props(layout.feedBox).className).children(rows(model.manual)),
-        IxLoadMore(h, {
+        uiIxLoadMore(h, {
           key: 'manual',
           status: ixLoadMore.status(model.manualHook),
           auto: false,
@@ -276,7 +276,7 @@ const LoadMoreDemo = Html.component({
           .class(stylex.props(layout.feedBox, layout.feedScroll).className)
           .children(
             rows(model.feed),
-            IxLoadMore(h, {
+            uiIxLoadMore(h, {
               key: 'feed',
               status: ixLoadMore.status(model.feedHook),
               rootId: 'ix-load-more-feed',

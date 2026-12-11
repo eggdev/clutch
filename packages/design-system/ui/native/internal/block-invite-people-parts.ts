@@ -2,8 +2,8 @@ import { Pressable } from '@effect/ui-native/kit';
 import { avatarFillAt, pendingInitials } from '@repo/design-system/ui/block-invite-people-data';
 import { BlockInvitePeopleMessage as Message } from '@repo/design-system/ui/block-invite-people-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { X } from 'lucide';
@@ -154,7 +154,7 @@ export function renderNativeInvitePendingSection(
             h.text.style(bodyText).children(inv.email),
             h.text.style(smallMuted).children(`${inv.role}, sent ${inv.when}`),
           ),
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           onPress: Message.Resent({ id: inv.id }),
           label: 'Resend',
@@ -165,7 +165,7 @@ export function renderNativeInvitePendingSection(
         })
           .prop('accessible', true)
           .prop('accessibilityLabel', `Revoke the invite to ${inv.email}`)
-          .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+          .children(icon(h, { icon: X, size: 16, color: theme.fgMuted })),
       );
 
   return h.view

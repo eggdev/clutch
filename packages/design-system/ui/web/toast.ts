@@ -11,11 +11,11 @@ import {
   nothing,
   ToastMessage,
   toastOpen,
-  toastProvider,
+  toastProvider as toastProviderConfig,
   toastSpec,
   toastState,
 } from '@repo/design-system/ui/toast-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { toastMarker, toastWeb } from '@repo/design-system/ui/web/internal/toast-motion.stylex';
 import { toastMount } from '@repo/design-system/ui/web/internal/toast-mount';
 import { toastViewportMount } from '@repo/design-system/ui/web/internal/toast-viewport-mount';
@@ -25,8 +25,8 @@ import { Html } from 'effect/ui/html';
 import { X } from 'lucide';
 
 /** Radix's `ToastProvider`: the options the viewport and the toasts share. */
-export function ToastProvider(options: ToastProviderOptions = {}) {
-  return toastProvider(options);
+export function toastProvider(options: ToastProviderOptions = {}) {
+  return toastProviderConfig(options);
 }
 
 type Div<M> = ReturnType<Html.H<M>['div']['attr']>;
@@ -39,7 +39,7 @@ type Content<M> = View.Children<M, never>;
  * toasts, with the F8 hotkey, the pause on hover and focus, and the tab order
  * through the toasts.
  */
-export function ToastViewport<M>(h: Html.H<M>, options: ToastViewportOptions<Content<M>>) {
+export function toastViewport<M>(h: Html.H<M>, options: ToastViewportOptions<Content<M>>) {
   const hotkey = options.hotkey ?? ['F8'];
   const name = hotkey.join('+').replaceAll('Key', '').replaceAll('Digit', '');
   const label = (options.label ?? 'Notifications ({hotkey})').replace('{hotkey}', name);
@@ -102,7 +102,7 @@ function swipeStyle(swipe: { readonly phase: string; readonly x: number; readonl
  * animation and announcement are Radix's. A toast that finished its exit
  * animation reports `onExited`, and whoever draws it stops.
  */
-export function Toast<M>(
+export function toast<M>(
   h: Html.H<M>,
   provider: ToastProviderConfig,
   options: ToastOptions<M, Content<M>, Parts<M>>,
@@ -170,7 +170,7 @@ export function Toast<M>(
               ).className,
               o.className,
             )
-            .children(Icon(h, { icon: X, size: 16 })),
+            .children(icon(h, { icon: X, size: 16 })),
       };
       return kit
         .root(

@@ -1,6 +1,6 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { statCard } from '@repo/design-system/ui/native/styles/stat-card';
+import { statCard as statCardStyles } from '@repo/design-system/ui/native/styles/stat-card';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { statCardLabels, statCardValue } from '@repo/design-system/ui/stat-card-options';
 import type { StatCardOptions } from '@repo/design-system/ui/stat-card-options';
@@ -14,8 +14,8 @@ const trendIcons = { up: ArrowUpRight, down: ArrowDownRight, neutral: Minus } as
  * place with a placeholder, and `error` says why the value is missing, with
  * Retry when `onRetry` is passed.
  */
-export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
-  const s = statCard(h.reads.theme);
+export function statCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
+  const s = statCardStyles(h.reads.theme);
   const labels = { ...statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
   const failed = options.status === 'error';
@@ -49,7 +49,7 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
             .style(s.text.view)
             .children(h.text.style(s.label.text).children(options.label), value()),
           options.icon &&
-            h.view.style(s.icon.view).children(Icon(h, { icon: options.icon, size: 16 })),
+            h.view.style(s.icon.view).children(icon(h, { icon: options.icon, size: 16 })),
         ),
       Boolean(!loading && !failed && (change || options.description)) &&
         h.view.style(s.details.view).children(
@@ -62,7 +62,7 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
               )
               .style({ ...s.change.view, ...trend.view })
               .children(
-                Icon(h, { icon: trendIcons[change.trend], size: 12, color: trend.text.color }),
+                icon(h, { icon: trendIcons[change.trend], size: 12, color: trend.text.color }),
                 h.text
                   .style({ ...s.change.text, ...trend.text })
                   .children(statCardValue(change.value, options.locale)),

@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AiCssCodeBlock } from '@repo/design-system/ui/native/aicss-code-block';
+import { aiCssCodeBlock } from '@repo/design-system/ui/native/aicss-code-block';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -24,7 +24,7 @@ const Sample = (name: Name | 'copy') =>
     update: {},
     view: (h) =>
       name === 'copy'
-        ? AiCssCodeBlock(h, {
+        ? aiCssCodeBlock(h, {
             key: 'sample',
             lang: 'ts',
             code,

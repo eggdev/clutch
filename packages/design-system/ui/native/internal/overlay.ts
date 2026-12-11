@@ -1,7 +1,7 @@
 import { AccessibilityInfo, Modal, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { OverlayOptions, OverlayParts } from '@repo/design-system/ui/disclosure-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { overlay } from '@repo/design-system/ui/native/styles/overlay';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -153,7 +153,7 @@ export function renderOverlay<M, R>(
                             .press(h.view, false)
                             .prop('accessibilityLabel', 'Close')
                             .style(styles.close.view)
-                            .children(Icon(h, { icon: X, size: 16 })),
+                            .children(icon(h, { icon: X, size: 16 })),
                       ),
                     ),
                 ),

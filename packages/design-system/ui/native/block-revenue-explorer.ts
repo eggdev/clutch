@@ -15,8 +15,8 @@ import {
   blockRevenueExplorerView,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   nativeDeltaBadge,
   nativeExplorerPlot,
@@ -24,7 +24,7 @@ import {
 } from '@repo/design-system/ui/native/internal/block-revenue-explorer-parts';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -68,7 +68,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
           v.windowText !== '' && h.text.style(chrome.subtitle.text).children(v.windowText),
         ),
       ready &&
-        BlockRangePicker(h, {
+        blockRangePicker(h, {
           key: 'revenue-explorer-range',
           label: words.range,
           options: v.rangeOptions,
@@ -84,7 +84,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -187,7 +187,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
                     color: theme.fgMuted,
                   })
                   .children(words.earlier),
-                Switch(h, {
+                switchControl(h, {
                   key: 'revenue-explorer-earlier',
                   checked: model.earlier,
                   onCheckedChange: (on) => Message.ToggledEarlier({ on }),
@@ -301,7 +301,7 @@ const Control = Native.component({ ...blockRevenueExplorerSpec, reads: nativeThe
  * Recurring revenue month by month as new, upgrade and lost flows, with
  * figures for the months picked and a strip to drag through the history.
  */
-export function BlockRevenueExplorer<M>(h: ThemedH<M>, options: BlockRevenueExplorerOptions<M>) {
+export function blockRevenueExplorer<M>(h: ThemedH<M>, options: BlockRevenueExplorerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockRevenueExplorerProps(options),

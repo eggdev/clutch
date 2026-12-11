@@ -4,8 +4,8 @@ import {
   uptimeOptions,
   uptimeSimulator,
 } from '@repo/application/ui/gallery-uptime-status';
-import { BlockUptimeStatus } from '@repo/design-system/ui/web/block-uptime-status';
-import { Button } from '@repo/design-system/ui/web/button';
+import { blockUptimeStatus } from '@repo/design-system/ui/web/block-uptime-status';
+import { button } from '@repo/design-system/ui/web/button';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -17,14 +17,14 @@ const Live = Html.component(status.spec).make({
   ...status.state,
   view: (h, model) =>
     h.div.children(
-      Button(h, {
+      button(h, {
         label: model.data.simulating ? 'End simulation' : 'Simulate incident',
         variant: 'secondary',
         small: true,
         loading: status.pending(model, (i) => i._tag === 'Toggled'),
         onPress: status.ask(UptimeIntent.Toggled()),
       }),
-      BlockUptimeStatus(h, {
+      blockUptimeStatus(h, {
         key: `uptime-${String(model.data.simulating)}`,
         ...uptimeOptions(model.data.simulating, model.data.status === 'ready'),
         status: model.data.status === 'ready' ? 'ready' : 'loading',
@@ -36,7 +36,7 @@ const Live = Html.component(status.spec).make({
 const Failing = Html.component(status.spec).make({
   ...status.state,
   view: (h, model) =>
-    BlockUptimeStatus(h, {
+    blockUptimeStatus(h, {
       key: 'uptime-error',
       ...uptimeOptions(false, model.data.status === 'ready'),
       ...(model.data.status === 'error'
@@ -56,9 +56,9 @@ export function galleryBlockUptimeStatus<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: uptimeInitial('ready') }),
-        BlockUptimeStatus(h, { key: 'loading', ...uptimeOptions(false, false), status: 'loading' }),
+        blockUptimeStatus(h, { key: 'loading', ...uptimeOptions(false, false), status: 'loading' }),
         Failing(h, { key: 'error', props: uptimeInitial('error') }),
-        BlockUptimeStatus(h, { key: 'empty', ...uptimeOptions(false, false) }),
+        blockUptimeStatus(h, { key: 'empty', ...uptimeOptions(false, false) }),
       ),
   };
 }

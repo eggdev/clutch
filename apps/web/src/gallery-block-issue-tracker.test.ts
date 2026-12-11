@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { sampleIssues } from '@repo/design-system/fixtures/issue-tracker';
-import { BlockIssueTracker } from '@repo/design-system/ui/web/block-issue-tracker';
+import { blockIssueTracker } from '@repo/design-system/ui/web/block-issue-tracker';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -104,7 +104,7 @@ const Failed = Html.component({
   update: { Retried: ($) => $.evolve({ retries: $.model.retries + 1 }) },
   view: (h, model) =>
     h.div.children(
-      BlockIssueTracker(h, {
+      blockIssueTracker(h, {
         label: 'Cycle 24 issues',
         issues: sampleIssues,
         emptyMessage: 'No issues in this cycle yet.',
@@ -134,7 +134,7 @@ const Offline = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockIssueTracker(h, {
+    blockIssueTracker(h, {
       label: 'Cycle 24 issues',
       issues: sampleIssues,
       emptyMessage: 'No issues in this cycle yet.',

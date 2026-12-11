@@ -9,8 +9,8 @@ import {
 } from '@repo/design-system/ui/block-semantic-zoom-state';
 import { WORLD_H, WORLD_W, mapPercent } from '@repo/design-system/ui/block-semantic-zoom-world';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { SemanticZoomCamera } from '@repo/design-system/ui/web/internal/block-semantic-zoom-camera';
 import { setSemanticWorld } from '@repo/design-system/ui/web/internal/block-semantic-zoom-registry';
@@ -56,7 +56,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
             .key(`sep-${n.id}`)
             .attr('aria-hidden', 'true')
             .class(css(web.crumbSep))
-            .children(Icon(h, { icon: ChevronRight, size: 14 })),
+            .children(icon(h, { icon: ChevronRight, size: 14 })),
         );
       }
       crumbEls.push(
@@ -117,7 +117,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
                 p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
               ),
             ),
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -156,7 +156,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
             )
             .on('click', Message.ToggleTour())
             .children(
-              Icon(h, { icon: model.touring ? Square : Play, size: 14 }),
+              icon(h, { icon: model.touring ? Square : Play, size: 14 }),
               model.touring ? words.stopTour : words.tour,
             ),
         ),
@@ -213,7 +213,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
                           web.zoomBtn,
                         ),
                       )
-                      .children(Icon(h, { icon: Minus, size: 16 })),
+                      .children(icon(h, { icon: Minus, size: 16 })),
                     h.span
                       .attr('data-zoom-label', '')
                       .attr('aria-hidden', 'true')
@@ -236,7 +236,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
                           web.zoomBtn,
                         ),
                       )
-                      .children(Icon(h, { icon: Plus, size: 16 })),
+                      .children(icon(h, { icon: Plus, size: 16 })),
                   ),
               ),
             h.p
@@ -304,7 +304,7 @@ const Control = Html.component(blockSemanticZoomSpec).make({
  * A company's work as a map that shows more as you zoom: teams, then
  * projects, then tasks. Arrow keys move between items, Enter zooms in.
  */
-export function BlockSemanticZoom<M>(h: Html.H<M>, options: BlockSemanticZoomOptions<M>) {
+export function blockSemanticZoom<M>(h: Html.H<M>, options: BlockSemanticZoomOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockSemanticZoomProps(options),

@@ -24,10 +24,10 @@ import {
   orchestratorSpec,
   orchestratorState,
 } from '@repo/design-system/ui/block-agent-orchestrator-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { PillTabs, StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { pillTabs, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentOrchestrator } from '@repo/design-system/ui/native/styles/block-agent-orchestrator';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -36,9 +36,9 @@ import { Check, ChevronDown, LoaderCircle, Play, RotateCw, Sparkles } from 'luci
 
 const statusMark = <M>(h: ThemedH<M>, state: Work['state'], color: string) => {
   if (state === 'done') {
-    return Icon(h, { icon: Check, size: 16, color });
+    return icon(h, { icon: Check, size: 16, color });
   }
-  return state === 'working' ? Icon(h, { icon: RotateCw, size: 16, color }) : null;
+  return state === 'working' ? icon(h, { icon: RotateCw, size: 16, color }) : null;
 };
 
 const stepMark = <M>(
@@ -49,10 +49,10 @@ const stepMark = <M>(
   ring: Parameters<ThemedH<M>['view']['style']>[0],
 ) => {
   if (state === 'done') {
-    return Icon(h, { icon: Check, size: 14, color });
+    return icon(h, { icon: Check, size: 14, color });
   }
   return state === 'now'
-    ? Icon(h, { icon: LoaderCircle, size: 14, color: muted })
+    ? icon(h, { icon: LoaderCircle, size: 14, color: muted })
     : h.view.style(ring);
 };
 
@@ -73,9 +73,9 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
       const label = leadStatus(phase, works, t);
       const color = phase === 'done' ? theme.fg : theme.fgMuted;
       const spinner = phase === 'merging' ? LoaderCircle : RotateCw;
-      const live = running ? Icon(h, { icon: spinner, size: 16, color: theme.fgMuted }) : null;
+      const live = running ? icon(h, { icon: spinner, size: 16, color: theme.fgMuted }) : null;
       const mark =
-        phase === 'done' ? Icon(h, { icon: Check, size: 16, color: theme.successFg }) : live;
+        phase === 'done' ? icon(h, { icon: Check, size: 16, color: theme.successFg }) : live;
       return h.view
         .style(s.status.view)
         .children(mark, text({ ...s.statusText.text, color }, label));
@@ -110,7 +110,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                   backgroundColor: waiting ? tone.dim : tone.solid,
                 })
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: def.icon,
                     size: 16,
                     color: waiting ? theme.fgMuted : '#000000b3',
@@ -122,17 +122,17 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                 h.view.style({ flexDirection: 'row', gap: 4, marginTop: 2 }).children(
                   text(s.sub.text, 'Larch 2 mini'),
                   text(s.sub.text, '·'),
-                  RollingNumber(h, { key: `w${i}-tok`, text: `${fmt(st.tokens)} tokens` }).style(
+                  rollingNumber(h, { key: `w${i}-tok`, text: `${fmt(st.tokens)} tokens` }).style(
                     s.sub.text,
                   ),
-                  RollingNumber(h, {
+                  rollingNumber(h, {
                     key: `w${i}-cost`,
                     text: usd(st.tokens * WORKER_RATE),
                   }).style(s.sub.text),
                 ),
               ),
               statusMark(h, st.state, tone.solid),
-              Icon(h, {
+              icon(h, {
                 icon: ChevronDown,
                 size: 16,
                 color: theme.fgMuted,
@@ -177,7 +177,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
           h.view.style(s.controls.view).children(
             h.view.style(s.limit.view).children(
               text(s.limitLabel.text, 'Workers'),
-              PillTabs(h, {
+              pillTabs(h, {
                 key: 'orchestrator-workers',
                 label: 'Workers at once',
                 value: String(model.limit),
@@ -188,17 +188,17 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
               }),
             ),
             running
-              ? Button(h, { variant: 'outline', onPress: Message.Stop(), label: 'Stop' })
+              ? button(h, { variant: 'outline', onPress: Message.Stop(), label: 'Stop' })
                   .key('action')
                   .prop('accessibilityHint', 'Stops the run')
-                  .children(StopGlyph(h, theme.fg))
-              : Button(h, {
+                  .children(stopGlyph(h, theme.fg))
+              : button(h, {
                   variant: 'primary',
                   onPress: Message.Start(),
                   label: phase === 'idle' ? 'Run' : 'Run again',
                 })
                   .key('action')
-                  .children(Icon(h, { icon: Play, size: 14, color: theme.onAccent })),
+                  .children(icon(h, { icon: Play, size: 14, color: theme.onAccent })),
           ),
         ),
         h.view.style(s.body.view).children(
@@ -210,7 +210,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                 .children(
                   h.view
                     .style(s.leadTile.view)
-                    .children(Icon(h, { icon: Sparkles, size: 16, color: theme.bg })),
+                    .children(icon(h, { icon: Sparkles, size: 16, color: theme.bg })),
                   text(s.leadName.text, 'Lead agent'),
                   h.view.style(s.chip.view).children(text(s.chip.text, 'Larch 2')),
                   status(),
@@ -246,7 +246,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                         }),
                         text({ ...s.planRow.text, flexShrink: 1 }, w.name),
                         works[i]?.state === 'done' &&
-                          Icon(h, { icon: Check, size: 14, color: toneColors[w.tone].solid }),
+                          icon(h, { icon: Check, size: 14, color: toneColors[w.tone].solid }),
                       ),
                   ),
                 ),
@@ -262,7 +262,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
                 h.view
                   .style(s.summaryTitle.view)
                   .children(
-                    Icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
+                    icon(h, { icon: Sparkles, size: 16, color: theme.accent }),
                     text(s.summaryTitle.text, 'Merged summary'),
                   ),
                 text(
@@ -285,7 +285,7 @@ const Control = Native.component({ ...orchestratorSpec, reads: nativeThemeReads 
  * workers at once and merges what they return. Every plan, step, token count
  * and the merged summary are canned and advance on Effect sleeps, not timers.
  */
-export function AgentOrchestrator<M>(h: ThemedH<M>, options: AgentOrchestratorOptions = {}) {
+export function agentOrchestrator<M>(h: ThemedH<M>, options: AgentOrchestratorOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

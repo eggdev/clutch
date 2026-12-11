@@ -1,6 +1,6 @@
 import type { ResizableCommand } from '@repo/design-system/ui/resizable-options';
-import { Button } from '@repo/design-system/ui/web/button';
-import { ResizablePanelGroup } from '@repo/design-system/ui/web/resizable';
+import { button as uiButton } from '@repo/design-system/ui/web/button';
+import { resizablePanelGroup } from '@repo/design-system/ui/web/resizable';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -67,7 +67,7 @@ const Demo = Html.component({
       h.div.class(css(demo.label)).children(h.span.class(css(demo.strong)).children(text));
     const small = (text: string) => h.div.class(css(demo.small)).children(text);
     const button = (text: string, onPress: typeof Message.Type, fit = false) =>
-      Button(h, {
+      uiButton(h, {
         variant: 'outline',
         size: 'sm',
         label: text,
@@ -85,7 +85,7 @@ const Demo = Html.component({
             size: model.action === 'resize' ? 40 : undefined,
           };
     return h.div.class(css(demo.stack)).children(
-      ResizablePanelGroup(h, {
+      resizablePanelGroup(h, {
         key: 'main',
         direction: 'horizontal',
         className: css(demo.tall, demo.framed),
@@ -93,7 +93,7 @@ const Demo = Html.component({
           g.panel({ defaultSize: 50 }).children(label('One')),
           g.handle({ withHandle: true }),
           g.panel({ defaultSize: 50 }).children(
-            ResizablePanelGroup(h, {
+            resizablePanelGroup(h, {
               key: 'nested',
               direction: 'vertical',
               view: (n) => [
@@ -105,7 +105,7 @@ const Demo = Html.component({
           ),
         ],
       }),
-      ResizablePanelGroup(h, {
+      resizablePanelGroup(h, {
         key: 'split',
         direction: 'horizontal',
         className: css(demo.short, demo.framed),
@@ -127,7 +127,7 @@ const Demo = Html.component({
             button(model.show ? 'Hide group' : 'Show group', Message.ToggleShow()),
           ),
         model.show
-          ? ResizablePanelGroup(h, {
+          ? resizablePanelGroup(h, {
               key: 'persist',
               direction: 'horizontal',
               autoSaveId: 'demo-persist',
@@ -172,7 +172,7 @@ const Demo = Html.component({
       // `order`: a panel that comes and goes, with a layout saved for each set of panels, and `tagName`.
       h.div.class(css(demo.column)).children(
         button(model.middle ? 'Hide middle' : 'Show middle', Message.ToggleMiddle(), true),
-        ResizablePanelGroup(h, {
+        resizablePanelGroup(h, {
           key: 'dynamic',
           direction: 'horizontal',
           autoSaveId: 'demo-dynamic',

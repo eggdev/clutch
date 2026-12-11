@@ -1,4 +1,4 @@
-import { thinkingReasoning } from '@repo/design-system/ui/styles/thinking-reasoning';
+import { thinkingReasoning as thinkingReasoningStyles } from '@repo/design-system/ui/styles/thinking-reasoning';
 import type { ThinkingReasoningOptions } from '@repo/design-system/ui/thinking-reasoning-options';
 import {
   advance,
@@ -39,10 +39,10 @@ const Control = Html.component({
         type: 'button',
         'aria-expanded': expanded ? 'true' : 'false',
       })
-      .class(stylex.props(thinkingReasoning.header, !model.done && motion.waiting).className);
+      .class(stylex.props(thinkingReasoningStyles.header, !model.done && motion.waiting).className);
 
     return h.div
-      .class(stylex.props(thinkingReasoning.root, motion.reasoningRoot).className)
+      .class(stylex.props(thinkingReasoningStyles.root, motion.reasoningRoot).className)
       .children(
         (model.done ? header.on('click', ThinkingReasoningMessage.Toggled()) : header).children(
           model.done
@@ -81,7 +81,7 @@ const Control = Html.component({
         expanded &&
           h.div
             .key(model.done ? 'history' : 'stream')
-            .class(stylex.props(thinkingReasoning.viewport, motion.viewport).className)
+            .class(stylex.props(thinkingReasoningStyles.viewport, motion.viewport).className)
             .style({
               height: `${viewport.height}px`,
               overflowY: viewport.scrollable ? 'auto' : 'hidden',
@@ -89,13 +89,15 @@ const Control = Html.component({
             .onMount(viewportFade({ capped: viewport.capped, scrollable: viewport.scrollable }))
             .children(
               h.div
-                .class(stylex.props(thinkingReasoning.sentences, motion.stream).className)
+                .class(stylex.props(thinkingReasoningStyles.sentences, motion.stream).className)
                 .style({ transform: `translateY(${viewport.offset}px)` })
                 .children(
                   lines.map((line, index) =>
                     h.p
                       .key(String(index))
-                      .class(stylex.props(thinkingReasoning.sentence, motion.sentence).className)
+                      .class(
+                        stylex.props(thinkingReasoningStyles.sentence, motion.sentence).className,
+                      )
                       .children(line),
                   ),
                 ),
@@ -105,7 +107,7 @@ const Control = Html.component({
 });
 
 /** Reasoning sentences that stream in over time and fold into a toggleable "Thought for 5s" summary. */
-export const ThinkingReasoning = <M>(h: Html.H<M>, options: ThinkingReasoningOptions = {}) =>
+export const thinkingReasoning = <M>(h: Html.H<M>, options: ThinkingReasoningOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

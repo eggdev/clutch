@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Drawer } from '@repo/design-system/ui/native/drawer';
+import { drawer } from '@repo/design-system/ui/native/drawer';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -104,7 +104,7 @@ const LockedSample = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    Drawer(h, {
+    drawer(h, {
       key: 'locked',
       dismissible: false,
       defaultOpen: true,

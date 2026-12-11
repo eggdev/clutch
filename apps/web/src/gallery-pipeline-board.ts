@@ -9,7 +9,7 @@ import type {
   PipelineMove,
 } from '@repo/design-system/ui/pipeline-board-options';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
-import { PipelineBoard } from '@repo/design-system/ui/web/pipeline-board';
+import { pipelineBoard } from '@repo/design-system/ui/web/pipeline-board';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -69,7 +69,7 @@ const PipelineDemo = Html.component({
       > = {},
       cards: ReadonlyArray<(typeof model.cards)[number]> = model.cards,
     ) =>
-      PipelineBoard(h, {
+      pipelineBoard(h, {
         key,
         title: 'Sales pipeline',
         stages: samplePipelineStages,

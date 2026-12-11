@@ -13,12 +13,12 @@ import {
 } from '@repo/design-system/ui/block-usage-forecast-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { renderForecastChart } from '@repo/design-system/ui/web/internal/block-usage-forecast-chart';
 import { blockUsageForecastWeb as web } from '@repo/design-system/ui/web/internal/block-usage-forecast.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleAlert } from 'lucide';
@@ -50,7 +50,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
           h.span
             .class(css(web.statValue))
             .children(
-              RollingNumber(h, { key: `usage-${id}`, text: value }),
+              rollingNumber(h, { key: `usage-${id}`, text: value }),
               unit !== '' && h.span.key('unit').children(` ${unit}`),
             ),
           h.span.class(css(web.statSub)).children(sub),
@@ -101,7 +101,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
             .attr('id', errorId)
             .attr('role', 'alert')
             .class(css(web.budgetError))
-            .children(Icon(h, { icon: CircleAlert, size: 14 }), p.budgetError),
+            .children(icon(h, { icon: CircleAlert, size: 14 }), p.budgetError),
       );
     };
 
@@ -118,7 +118,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
               p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
             ),
           p.meters.length > 1 &&
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'usage-forecast-tabs',
               label: labels.meter,
               options: p.meters.map((m) => ({ value: m.id, label: m.label })),
@@ -126,7 +126,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
               onChange: (value) => Message.PickedTab({ tab: value }),
             }),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -145,7 +145,7 @@ const Control = Html.component(blockUsageForecastSpec).make({
  * and a draggable budget line. The caller owns each budget and answers
  * `onBudgetChange`; the crossing date and extra cost follow it.
  */
-export function BlockUsageForecast<M>(h: Html.H<M>, options: BlockUsageForecastOptions<M>) {
+export function blockUsageForecast<M>(h: Html.H<M>, options: BlockUsageForecastOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockUsageForecastProps(options),

@@ -9,14 +9,14 @@ import {
   strengthOf,
 } from '@repo/design-system/ui/block-security-settings-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import {
   chartPath as svgPath,
   chartSurface as svgSurface,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check } from 'lucide';
 
@@ -73,7 +73,7 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
           })
           .children(
             done
-              ? Icon(h, { icon: Check, size: 12, color: t.onAccent })
+              ? icon(h, { icon: Check, size: 12, color: t.onAccent })
               : h.text
                   .style({
                     fontFamily: nativeMetrics.fontFamily,
@@ -107,7 +107,7 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
               color: t.fg,
             })
             .children('How should codes reach you?'),
-          RadioGroup(h, {
+          radioGroup(h, {
             key: 'sec-method',
             variant: 'card',
             value: model.method,
@@ -128,8 +128,8 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
           h.view
             .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
             .children(
-              Button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedSetup() }),
-              Button(h, { label: 'Continue', onPress: Message.Continued() }),
+              button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedSetup() }),
+              button(h, { label: 'Continue', onPress: Message.Continued() }),
             ),
         );
     }
@@ -178,7 +178,7 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
             })
             .children('6-digit code'),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 }).children(
-            Input(h)
+            input(h)
               .style({ width: 128, fontFamily: nativeMetrics.monoFamily })
               .prop('accessibilityLabel', '6-digit code')
               .prop('keyboardType', 'number-pad')
@@ -186,7 +186,7 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
               .value(model.code)
               .on('input', ({ value }: { readonly value: string }) => Message.TypedCode({ value }))
               .on('submit', () => Message.ConfirmedCode()),
-            Button(h, { label: 'Confirm', onPress: Message.ConfirmedCode() }),
+            button(h, { label: 'Confirm', onPress: Message.ConfirmedCode() }),
           ),
           model.codeError !== null &&
             h.text
@@ -199,7 +199,7 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
               .children(model.codeError),
           h.view
             .style({ flexDirection: 'row' })
-            .children(Button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() })),
+            .children(button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() })),
         );
     }
     return h.view
@@ -228,14 +228,14 @@ export function renderNativeSecuritySetup(h: ThemedH<M>, model: NativeSecurityMo
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
           .children(
-            Button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() }),
+            button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() }),
             h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 label: model.copied ? 'Copied' : 'Copy codes',
                 onPress: Message.CopiedCodes(),
               }),
-              Button(h, { label: 'Turn on', onPress: Message.TurnedOn() }),
+              button(h, { label: 'Turn on', onPress: Message.TurnedOn() }),
             ),
           ),
       );
@@ -282,7 +282,7 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
             color: t.fg,
           })
           .children('Current password'),
-        Input(h)
+        input(h)
           .prop('accessibilityLabel', 'Current password')
           .prop('secureTextEntry', true)
           .value(model.current)
@@ -297,7 +297,7 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
             color: t.fg,
           })
           .children('New password'),
-        Input(h)
+        input(h)
           .prop('accessibilityLabel', 'New password')
           .prop('secureTextEntry', true)
           .value(model.next)
@@ -342,8 +342,8 @@ export function renderNativePasswordForm(h: ThemedH<M>, model: NativeSecurityMod
       h.view
         .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
         .children(
-          Button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.TogglePassword() }),
-          Button(h, { label: 'Save password', onPress: Message.SavedPassword() }),
+          button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.TogglePassword() }),
+          button(h, { label: 'Save password', onPress: Message.SavedPassword() }),
         ),
     );
 }

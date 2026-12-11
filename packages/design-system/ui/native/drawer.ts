@@ -8,7 +8,7 @@ import {
   drawerPresentation,
   drawerSpec,
 } from '@repo/design-system/ui/drawer-state';
-import { drawer } from '@repo/design-system/ui/native/styles/drawer';
+import { drawer as drawerStyles } from '@repo/design-system/ui/native/styles/drawer';
 import { overlay } from '@repo/design-system/ui/native/styles/overlay';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
@@ -103,11 +103,11 @@ const Control = def.make({
     };
   },
 });
-export function Drawer<M, R = never>(
+export function drawer<M, R = never>(
   h: ThemedH<M>,
   options: DrawerOptions<M, Parts<M, R>, View.Content<M, R>>,
 ): View.Child<M, R> {
-  const styles = drawer(h.reads.theme);
+  const styles = drawerStyles(h.reads.theme);
   const surface = overlay(h.reads.theme);
   const side = options.direction ?? 'bottom';
   return Control(h, {
@@ -128,7 +128,7 @@ export function Drawer<M, R = never>(
         description: () => h.text.style(surface.description.text),
         handle: (o = {}) =>
           p.gesture(p.handle(h.view.style(styles.handle.view), !o.preventCycle), true),
-        nested: (o) => Drawer(h, o),
+        nested: (o) => drawer(h, o),
         content: () => {
           if (!p.open) {
             return;
@@ -178,9 +178,9 @@ export function Drawer<M, R = never>(
       }),
   });
 }
-export function DrawerHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  return h.view.style(drawer(h.reads.theme).header.view);
+export function drawerHeader<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+  return h.view.style(drawerStyles(h.reads.theme).header.view);
 }
-export function DrawerFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  return h.view.style(drawer(h.reads.theme).footer.view);
+export function drawerFooter<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+  return h.view.style(drawerStyles(h.reads.theme).footer.view);
 }

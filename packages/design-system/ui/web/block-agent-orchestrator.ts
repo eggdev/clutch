@@ -24,17 +24,17 @@ import {
 } from '@repo/design-system/ui/block-agent-orchestrator-state';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentOrchestrator as styles } from '@repo/design-system/ui/styles/block-agent-orchestrator';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  PillTabs,
-  StopGlyph,
+  pillTabs,
+  stopGlyph,
   agentButton,
   css,
   srOnly,
 } from '@repo/design-system/ui/web/internal/agent-kit';
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import { blockAgentOrchestratorWeb as web } from '@repo/design-system/ui/web/internal/block-agent-orchestrator.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, LoaderCircle, Play, RotateCw, Sparkles } from 'lucide';
 
@@ -42,19 +42,19 @@ const spinClass = css(kitWeb.spin);
 
 const statusMark = <M>(h: Html.H<M>, state: Work['state'], color: string) => {
   if (state === 'done') {
-    return Icon(h, { icon: Check, size: 16, color });
+    return icon(h, { icon: Check, size: 16, color });
   }
   return state === 'working'
-    ? Icon(h, { icon: RotateCw, size: 16, color, className: spinClass })
+    ? icon(h, { icon: RotateCw, size: 16, color, className: spinClass })
     : null;
 };
 
 const stepMark = <M>(h: Html.H<M>, state: StepState, color: string) => {
   if (state === 'done') {
-    return Icon(h, { icon: Check, size: 14, color });
+    return icon(h, { icon: Check, size: 14, color });
   }
   return state === 'now'
-    ? Icon(h, { icon: LoaderCircle, size: 14, color: 'var(--fg-muted)', className: spinClass })
+    ? icon(h, { icon: LoaderCircle, size: 14, color: 'var(--fg-muted)', className: spinClass })
     : h.span.attr('aria-hidden', 'true').class(css(styles.stepRing));
 };
 
@@ -76,10 +76,10 @@ const Control = Html.component(orchestratorSpec).make({
       if (phase === 'done') {
         return h.span
           .class(css(styles.status, styles.statusText, styles.statusDone))
-          .children(Icon(h, { icon: Check, size: 16, color: 'var(--success-fg)' }), label);
+          .children(icon(h, { icon: Check, size: 16, color: 'var(--success-fg)' }), label);
       }
       return h.span.class(css(styles.status, styles.statusText)).children(
-        Icon(h, {
+        icon(h, {
           icon: phase === 'merging' ? LoaderCircle : RotateCw,
           size: 16,
           color: 'currentColor',
@@ -110,7 +110,7 @@ const Control = Html.component(orchestratorSpec).make({
                 .style({ backgroundColor: toneColors[w.tone].solid }),
               h.span.class(css(styles.planName, kitWeb.truncate)).children(w.name),
               st?.state === 'done' &&
-                Icon(h, {
+                icon(h, {
                   icon: Check,
                   size: 14,
                   color: toneColors[w.tone].solid,
@@ -176,7 +176,7 @@ const Control = Html.component(orchestratorSpec).make({
                     backgroundColor: waiting ? tone.dim : tone.solid,
                     ...(waiting ? {} : { color: '#000000b3' }),
                   })
-                  .children(Icon(h, { icon: def.icon, size: 16 })),
+                  .children(icon(h, { icon: def.icon, size: 16 })),
                 h.span
                   .class(css(styles.copy))
                   .children(
@@ -192,16 +192,16 @@ const Control = Html.component(orchestratorSpec).make({
                     h.span
                       .class(css(web.block, styles.figureGap))
                       .children(
-                        RollingNumber(h, { key: `w${i}-tok`, text: fmt(st.tokens) }),
+                        rollingNumber(h, { key: `w${i}-tok`, text: fmt(st.tokens) }),
                         ' tokens, ',
-                        RollingNumber(h, { key: `w${i}-cost`, text: usd(st.tokens * WORKER_RATE) }),
+                        rollingNumber(h, { key: `w${i}-cost`, text: usd(st.tokens * WORKER_RATE) }),
                       ),
                   ),
                 h.span
                   .attr('aria-hidden', 'true')
                   .class(css(styles.mark))
                   .children(statusMark(h, st.state, tone.solid)),
-                Icon(h, {
+                icon(h, {
                   icon: ChevronDown,
                   size: 16,
                   color: 'var(--fg-muted)',
@@ -240,7 +240,7 @@ const Control = Html.component(orchestratorSpec).make({
               h.h3
                 .class(css(styles.summaryTitle))
                 .children(
-                  Icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
+                  icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }),
                   'Merged summary',
                 ),
               h.p
@@ -275,7 +275,7 @@ const Control = Html.component(orchestratorSpec).make({
           h.div.class(css(styles.controls)).children(
             h.div.class(css(styles.limit)).children(
               h.span.class(css(styles.limitLabel)).children('Workers'),
-              PillTabs(h, {
+              pillTabs(h, {
                 key: 'orchestrator-workers',
                 label: 'Workers at once',
                 value: String(model.limit),
@@ -292,12 +292,12 @@ const Control = Html.component(orchestratorSpec).make({
                   .attr('title', 'Stop (Escape)')
                   .on('click', Message.Stop())
                   .on('keydown', escape, { preventDefault: false })
-                  .children(StopGlyph(h, 10), 'Stop')
+                  .children(stopGlyph(h, 10), 'Stop')
               : agentButton(h, { variant: 'primary', height: 9, pad: 4 })
                   .key('action')
                   .on('click', Message.Start())
                   .children(
-                    Icon(h, { icon: Play, size: 14 }),
+                    icon(h, { icon: Play, size: 14 }),
                     phase === 'idle' ? 'Run' : 'Run again',
                   ),
           ),
@@ -308,7 +308,7 @@ const Control = Html.component(orchestratorSpec).make({
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(styles.leadTile))
-                .children(Icon(h, { icon: Sparkles, size: 16 })),
+                .children(icon(h, { icon: Sparkles, size: 16 })),
               h.span.class(css(styles.leadName)).children('Lead agent'),
               h.span.class(css(styles.chip)).children('Larch 2'),
               status(),
@@ -320,13 +320,13 @@ const Control = Html.component(orchestratorSpec).make({
                 h.span
                   .class(css(styles.meter, styles.meterTokens))
                   .children(
-                    RollingNumber(h, { key: 'lead-tok', text: fmt(model.leadTokens) }),
+                    rollingNumber(h, { key: 'lead-tok', text: fmt(model.leadTokens) }),
                     ' tokens',
                   ),
                 h.span
                   .class(css(styles.meter))
                   .children(
-                    RollingNumber(h, { key: 'lead-cost', text: usd(model.leadTokens * LEAD_RATE) }),
+                    rollingNumber(h, { key: 'lead-cost', text: usd(model.leadTokens * LEAD_RATE) }),
                   ),
               ),
           ),
@@ -354,7 +354,7 @@ const Control = Html.component(orchestratorSpec).make({
  * workers at once and merges what they return. Every plan, step, token count
  * and the merged summary are canned and advance on Effect sleeps, not timers.
  */
-export function AgentOrchestrator<M>(h: Html.H<M>, options: AgentOrchestratorOptions = {}) {
+export function agentOrchestrator<M>(h: Html.H<M>, options: AgentOrchestratorOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

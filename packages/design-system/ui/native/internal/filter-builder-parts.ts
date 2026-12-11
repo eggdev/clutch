@@ -5,7 +5,7 @@ import type {
   FilterTone,
 } from '@repo/design-system/ui/filter-builder-options';
 import type { FilterPicker, FilterPickItem } from '@repo/design-system/ui/filter-builder-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeInput } from '@repo/design-system/ui/native/internal/specialty-input';
 import { workspaceViews } from '@repo/design-system/ui/native/styles/workspace-views';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -50,9 +50,9 @@ const row = (h: ThemedH<FilterBuilderMessage>, item: FilterPickItem) => {
     .style(s.row.view)
     .children(
       item.tone !== undefined && nativeToneDot(h, item.tone),
-      item.icon !== undefined && Icon(h, { icon: filterIcon(item.icon), size: 16, color }),
+      item.icon !== undefined && icon(h, { icon: filterIcon(item.icon), size: 16, color }),
       h.text.style({ ...s.row.text, ...s.rowLabel.text, color }).children(item.label),
-      item.checked && Icon(h, { icon: Check, size: 16, color }),
+      item.checked && icon(h, { icon: Check, size: 16, color }),
     );
 };
 
@@ -84,7 +84,7 @@ export function renderPicker(
     .children(
       search !== undefined &&
         h.view.style(s.panelSearch.view).children(
-          Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+          icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
           nativeInput(h, { 'aria-label': picker.label, placeholder: search.placeholder })
             .prop('placeholderTextColor', theme.fgMuted)
             .prop('returnKeyType', 'done')

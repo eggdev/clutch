@@ -15,7 +15,7 @@ import {
   usageInitial,
 } from '@repo/application/ui/gallery-usage-forecast';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockUsageForecast } from '@repo/design-system/ui/native/block-usage-forecast';
+import { blockUsageForecast } from '@repo/design-system/ui/native/block-usage-forecast';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -24,7 +24,7 @@ const billing = budgetSimulator('NativeGalleryBlockUsageForecast');
 const Live = Native.component({ ...billing.spec, reads: nativeThemeReads }).make({
   ...billing.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
       ...usageCopy,
       meters: metersWith(model.data.budgets),
@@ -39,7 +39,7 @@ const meters = loadSimulator('NativeGalleryBlockUsageForecastLoad');
 const Failing = Native.component({ ...meters.spec, reads: nativeThemeReads }).make({
   ...meters.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
       ...usageCopy,
       meters: model.data.status === 'ready' ? metersWith({}) : [],
@@ -55,10 +55,10 @@ export function galleryBlockUsageForecast<M>(h: ThemedH<M>) {
     'block-usage-forecast': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
         Live(h, { key: 'live', props: usageInitial }),
-        BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
+        blockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
-        BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
-        BlockUsageForecast(h, {
+        blockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
+        blockUsageForecast(h, {
           key: 'save-failed',
           ...usageCopy,
           meters: metersWith(usageInitial.initial.budgets),

@@ -13,7 +13,7 @@ import {
   blockUptimeStatusView,
 } from '@repo/design-system/ui/block-uptime-status-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   nativeStatusMark,
   renderNativeIncidentsPane,
@@ -22,7 +22,7 @@ import {
   uptimeResponseSvg,
   uptimeStripSvg,
 } from '@repo/design-system/ui/native/internal/block-uptime-status-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -135,7 +135,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
               h.text
                 .style({ ...bodyText, fontVariant: ['tabular-nums'] })
                 .children(
-                  RollingNumber(h, { key: `uptime-${i}`, text: d.uptimeText(uptimeOf(i)) }),
+                  rollingNumber(h, { key: `uptime-${i}`, text: d.uptimeText(uptimeOf(i)) }),
                 ),
             ),
           h.view
@@ -202,7 +202,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -250,7 +250,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
             .style(mutedText)
             .children(
               ...averagedParts(labels.averaged, service.name).map((part) =>
-                part === '{ms}' ? RollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
+                part === '{ms}' ? rollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
               ),
             ),
           h.view.style({ flexDirection: 'row', gap: 8 }).children(
@@ -321,7 +321,7 @@ const Control = Native.component({ ...blockUptimeStatusSpec, reads: nativeThemeR
  * service's response times, and incidents with a detail view. The caller
  * owns the services and incidents; a live outage is a change to them.
  */
-export function BlockUptimeStatus<M>(h: ThemedH<M>, options: BlockUptimeStatusOptions<M>) {
+export function blockUptimeStatus<M>(h: ThemedH<M>, options: BlockUptimeStatusOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockUptimeStatusProps(options),

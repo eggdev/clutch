@@ -51,7 +51,7 @@ const Control = Html.component({
 });
 
 /** Reveals a reply two characters at a time behind a caret that blinks once the stream is done. */
-export const AiCssStreamingText = <M>(h: Html.H<M>, options: AiCssStreamingTextOptions) =>
+export const aiCssStreamingText = <M>(h: Html.H<M>, options: AiCssStreamingTextOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

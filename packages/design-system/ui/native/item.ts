@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
 import type { ItemListOptions, ItemOptions } from '@repo/design-system/ui/item-options';
-import { item } from '@repo/design-system/ui/native/styles/item';
+import { item as itemStyles } from '@repo/design-system/ui/native/styles/item';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type Target<M> = ReturnType<ThemedH<M>['view']['style']>;
@@ -10,11 +10,11 @@ type Target<M> = ReturnType<ThemedH<M>['view']['style']>;
  * A settings row, menu item or list item: a tile for an icon, a title with a subtitle,
  * and an action at the end.
  */
-export function Item<M, R = never>(
+export function item<M, R = never>(
   h: ThemedH<M>,
   options: ItemOptions<M, Native.NoTextInput<M, R>, Target<M>>,
 ) {
-  const s = item(h.reads.theme);
+  const s = itemStyles(h.reads.theme);
   const interactive = options.interactive ?? true;
   const disabled = options.disabled === true;
   const base = options.element ?? h.view;
@@ -54,7 +54,7 @@ export function Item<M, R = never>(
 }
 
 /** Groups items. Native items draw their own `divider`, so `divided` has no effect here. */
-export function ItemList<M>(h: ThemedH<M>, options: ItemListOptions = {}) {
-  const builder = h.view.style(item(h.reads.theme).list.view);
+export function itemList<M>(h: ThemedH<M>, options: ItemListOptions = {}) {
+  const builder = h.view.style(itemStyles(h.reads.theme).list.view);
   return options.className ? builder.prop('className', options.className) : builder;
 }

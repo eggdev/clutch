@@ -13,8 +13,8 @@ import {
   loginPending,
 } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { InputOTP } from '@repo/design-system/ui/native/input-otp';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { inputOTP } from '@repo/design-system/ui/native/input-otp';
 import { loginNativeSignupFlow } from '@repo/design-system/ui/native/internal/block-login-signup';
 import {
   loginNativeCalendarArt,
@@ -28,7 +28,7 @@ import {
   loginNativeServerNote,
   loginNativeTextInput,
 } from '@repo/design-system/ui/native/internal/block-login-views';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -82,7 +82,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
           minHeight: nativeMetrics.spacing * 11,
         })
         .children(
-          busy && Spinner(h, { size: 'sm', label }),
+          busy && spinner(h, { size: 'sm', label }),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -174,7 +174,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
             .style({ ...ledeText, marginTop: 4 })
             .children(`${l.checkLede} ${props.codeSentTo ?? ''}. ${l.checkLedeEnd}`),
           h.view.style({ marginTop: 16 }).children(
-            InputOTP(h, {
+            inputOTP(h, {
               key: 'login-otp',
               maxLength: LOGIN_CODE_LENGTH,
               mode: 'numeric',
@@ -261,7 +261,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                   marginTop: 8,
                 })
                 .children(
-                  Checkbox(h, {
+                  checkbox(h, {
                     key: 'login-keep',
                     label: l.keepSignedIn,
                     checked: model.keep,
@@ -339,7 +339,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
  * art, or over art), a password, and sign up. The block checks an address's
  * shape and a password's length, and sends each intent for the caller to answer.
  */
-export function BlockLogin<M>(h: ThemedH<M>, options: BlockLoginOptions<M> = {}) {
+export function blockLogin<M>(h: ThemedH<M>, options: BlockLoginOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockLoginProps(options),

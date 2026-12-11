@@ -15,18 +15,18 @@ import {
   blockCheckoutLiveView,
 } from '@repo/design-system/ui/block-checkout-live-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import {
   receiptView,
   summaryCard,
 } from '@repo/design-system/ui/native/internal/block-checkout-live-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { NumberInput } from '@repo/design-system/ui/native/number-input';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
-import { Separator } from '@repo/design-system/ui/native/separator';
+import { numberInput } from '@repo/design-system/ui/native/number-input';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
+import { separator } from '@repo/design-system/ui/native/separator';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -58,7 +58,7 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
     };
 
     const periodButton = (value: Period, label: string) =>
-      Button(h, {
+      button(h, {
         variant: model.period === value ? 'secondary' : 'ghost',
         size: 'sm',
         label,
@@ -69,14 +69,14 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
       h.view.style({ gap: 12 }).children(
         h.view.style({ flexDirection: 'row', gap: 8 }).children(
           h.view.style({ flex: 1 }).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               label: 'Pay with your wallet',
               onPress: Message.Paid({ method: 'wallet' }),
             }),
           ),
           h.view.style({ flex: 1 }).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               label: 'Pay from your bank',
               onPress: Message.Paid({ method: 'bank account' }),
@@ -86,9 +86,9 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
           .children(
-            h.view.style({ flex: 1 }).children(Separator(h)),
+            h.view.style({ flex: 1 }).children(separator(h)),
             h.text.style(mutedSmall).children('Or pay with a saved card'),
-            h.view.style({ flex: 1 }).children(Separator(h)),
+            h.view.style({ flex: 1 }).children(separator(h)),
           ),
       ),
       h.view.style({ gap: 12 }).children(
@@ -115,7 +115,7 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
                 periodButton('yearly', 'Yearly Save 20%'),
               ),
           ),
-        RadioGroup(h, {
+        radioGroup(h, {
           key: 'checkout-live-plan',
           variant: 'card',
           value: model.plan,
@@ -153,7 +153,7 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
                   .style(mutedSmall)
                   .children(`${order.plan.name} holds up to ${order.plan.maxSeats}`),
               ),
-            NumberInput(h, {
+            numberInput(h, {
               value: model.seats,
               min: 1,
               max: order.plan.maxSeats,
@@ -178,7 +178,7 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
                   : {}),
               })
               .children(
-                Checkbox(h, {
+                checkbox(h, {
                   key: a.id,
                   checked: model.addons.includes(a.id),
                   onCheckedChange: (on) => Message.ToggledAddon({ id: a.id, on }),
@@ -208,7 +208,7 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
             padding: 12,
           })
           .children(
-            Icon(h, { icon: CreditCard, size: 18, color: blue }),
+            icon(h, { icon: CreditCard, size: 18, color: blue }),
             h.view.children(
               h.text.style(sectionTitle).children('Visa ending 4242'),
               h.text.style(mutedSmall).children('Saved on this account, expires 08/28'),
@@ -217,7 +217,7 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
       ),
       h.view.style({ gap: 8 }).children(
         h.text.style(sectionTitle).children('Send the receipt to'),
-        Input(h, {})
+        input(h, {})
           .prop('value', model.email)
           .prop('accessibilityLabel', 'Send the receipt to')
           .prop('keyboardType', 'email-address')
@@ -226,11 +226,11 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
           h.text
             .style({ ...mutedSmall, color: theme.errorFg })
             .children('Enter a valid email address.'),
-        Button(h, {
+        button(h, {
           size: 'lg',
           label: `Pay ${usd(order.total)}`,
           onPress: Message.Paid({ method: 'Visa ending 4242' }),
-        }).children(Icon(h, { icon: Lock, size: 14, color: theme.onAccent })),
+        }).children(icon(h, { icon: Lock, size: 14, color: theme.onAccent })),
       ),
       summaryCard(h, model, order),
     );
@@ -238,7 +238,7 @@ const Control = Native.component({ ...blockCheckoutLiveSpec, reads: nativeThemeR
 });
 
 /** Live checkout with plan, seat, add-on, coupon, and instant order summary. */
-export function BlockCheckoutLive<M>(h: ThemedH<M>, options: BlockCheckoutLiveOptions = {}) {
+export function blockCheckoutLive<M>(h: ThemedH<M>, options: BlockCheckoutLiveOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

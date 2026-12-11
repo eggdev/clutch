@@ -9,7 +9,7 @@ import type { Routine } from '@repo/design-system/ui/block-agent-routines-data';
 import { RoutinesMessage as Message } from '@repo/design-system/ui/block-agent-routines-state';
 import { blockAgentRoutines as styles } from '@repo/design-system/ui/styles/block-agent-routines';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { PillTabs, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { pillTabs, agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -49,7 +49,7 @@ export const routineEditor = (h: H, r: Routine) => {
       ),
       h.div.class(css(styles.field)).children(
         h.p.class(css(styles.fieldLabel)).children('Repeats'),
-        PillTabs(h, {
+        pillTabs(h, {
           key: `routine-repeat-${r.id}`,
           label: 'Repeats',
           value: s.repeat,
@@ -62,7 +62,7 @@ export const routineEditor = (h: H, r: Routine) => {
       s.repeat === 'weekly' &&
         h.div.class(css(styles.field)).children(
           h.p.class(css(styles.fieldLabel)).children('Day'),
-          PillTabs(h, {
+          pillTabs(h, {
             key: `routine-day-${r.id}`,
             label: 'Day',
             value: String(s.day),

@@ -22,7 +22,7 @@ const nativeOnlyFiles = new Set<string>(['theme.ts', 'option-sheet.ts']);
 
 /** Documented platform-only value exports inside shared modules. */
 const webOnlyExports = new Set<string>();
-const nativeOnlyExports = new Set<string>(['ListRow']);
+const nativeOnlyExports = new Set<string>(['listRow']);
 
 type ParamInfo = {
   readonly optional: boolean;

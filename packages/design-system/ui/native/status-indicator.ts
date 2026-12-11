@@ -3,7 +3,7 @@ import type {
   AvatarStatusOptions,
   StatusIndicatorOptions,
 } from '@repo/design-system/ui/avatar-options';
-import { statusIndicator } from '@repo/design-system/ui/native/styles/status-indicator';
+import { statusIndicator as statusIndicatorStyles } from '@repo/design-system/ui/native/styles/status-indicator';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const ping = {
@@ -21,8 +21,8 @@ const labels = {
   idle: 'Idle',
 } as const;
 
-export function StatusIndicator<M>(h: ThemedH<M>, options: StatusIndicatorOptions) {
-  const s = statusIndicator(h.reads.theme);
+export function statusIndicator<M>(h: ThemedH<M>, options: StatusIndicatorOptions) {
+  const s = statusIndicatorStyles(h.reads.theme);
   const size = options.size ?? 'md';
   const pulse = options.pulse && options.status === 'online' && !h.reads.theme.reducedMotion;
   return h.view.style(s.root.view).children(
@@ -51,7 +51,7 @@ export function StatusIndicator<M>(h: ThemedH<M>, options: StatusIndicatorOption
   );
 }
 
-export function AvatarStatus<M>(h: ThemedH<M>, options: AvatarStatusOptions) {
-  const s = statusIndicator(h.reads.theme);
+export function avatarStatus<M>(h: ThemedH<M>, options: AvatarStatusOptions) {
+  const s = statusIndicatorStyles(h.reads.theme);
   return h.view.style({ ...s.avatar.view, ...s[options.status].view });
 }

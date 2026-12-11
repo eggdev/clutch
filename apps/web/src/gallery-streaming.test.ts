@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { StreamingCode } from '@repo/design-system/ui/web/streaming-code';
-import { StreamingText } from '@repo/design-system/ui/web/streaming-text';
+import { streamingCode } from '@repo/design-system/ui/web/streaming-code';
+import { streamingText } from '@repo/design-system/ui/web/streaming-text';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { View } from 'effect/ui';
@@ -48,10 +48,10 @@ const has = (play: Play, name: string, value: string) =>
 const button = (name: string) => HtmlLocator.role('button', { name });
 
 const Code = make('StreamingCodeTest', (h) =>
-  StreamingCode(h, { key: 'code', autoplay: false, reducedMotion: false, writeText }),
+  streamingCode(h, { key: 'code', autoplay: false, reducedMotion: false, writeText }),
 );
 const CodeAuto = make('StreamingCodeAutoTest', (h) =>
-  StreamingCode(h, {
+  streamingCode(h, {
     key: 'auto',
     startMs: 15,
     lineMs: 15,
@@ -61,10 +61,10 @@ const CodeAuto = make('StreamingCodeAutoTest', (h) =>
   }),
 );
 const CodeReduced = make('StreamingCodeReducedTest', (h) =>
-  StreamingCode(h, { key: 'reduced', reducedMotion: true, writeText }),
+  streamingCode(h, { key: 'reduced', reducedMotion: true, writeText }),
 );
 const Text = make('StreamingTextTest', (h) =>
-  StreamingText(h, {
+  streamingText(h, {
     key: 'text',
     autoplay: false,
     reducedMotion: false,
@@ -75,7 +75,7 @@ const Text = make('StreamingTextTest', (h) =>
   }),
 );
 const TextReduced = make('StreamingTextReducedTest', (h) =>
-  StreamingText(h, {
+  streamingText(h, {
     key: 'reduced',
     reducedMotion: true,
     text: 'One two three.',

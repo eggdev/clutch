@@ -11,9 +11,9 @@ import {
 import { menuItem, menuLabel } from '@repo/design-system/ui/menu-nodes';
 import { blockAgentApprovals as styles } from '@repo/design-system/ui/styles/block-agent-approvals';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockAgentApprovalsWeb as web } from '@repo/design-system/ui/web/internal/block-agent-approvals.stylex';
 import { focusFollows, focusSelf } from '@repo/design-system/ui/web/internal/block-approvals-focus';
 import {
@@ -59,20 +59,20 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
             h.span
               .class(css(styles.pill, styles.pillText))
               .style({ backgroundColor: risk.pill, borderColor: risk.ring, color: risk.ink })
-              .children(Icon(h, { icon: risk.icon, size: 12 }), risk.label),
+              .children(icon(h, { icon: risk.icon, size: 12 }), risk.label),
           ),
           h.h3.class(css(styles.request, web.tight)).children(r.title),
           h.p
             .class(css(styles.tool))
             .children(
-              Icon(h, { icon: SquareTerminal, size: 14, className: css(styles.count) }),
+              icon(h, { icon: SquareTerminal, size: 14, className: css(styles.count) }),
               h.span.class(css(blockChromeWeb.srOnly)).children('Tool: '),
               h.span.class(css(styles.toolText)).children(r.tool),
             ),
           h.p
             .class(css(styles.why))
             .children(
-              Icon(h, { icon: Sparkles, size: 14, className: css(styles.sparkle) }),
+              icon(h, { icon: Sparkles, size: 14, className: css(styles.sparkle) }),
               h.span
                 .class(css(styles.whyText))
                 .children(
@@ -94,7 +94,7 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
                     h.dt.class(css(styles.argLabel)).children(a.label),
                     model.editing === key
                       ? h.dd.class(css(styles.field)).children(
-                          Input(h, { size: 'sm', className: css(styles.input) })
+                          input(h, { size: 'sm', className: css(styles.input) })
                             .key(`input-${key}`)
                             .attr('aria-label', `${a.label} for ${r.tool}`)
                             .attr('autocomplete', 'off')
@@ -131,7 +131,7 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
                                 .attr('aria-label', `Edit ${a.label.toLowerCase()}`)
                                 .class(css(web.press, styles.smallButton))
                                 .on('click', Message.Edit({ key, value }))
-                                .children(Icon(h, { icon: Pencil, size: 14 }), 'Edit')
+                                .children(icon(h, { icon: Pencil, size: 14 }), 'Edit')
                             : '',
                         ),
                   );
@@ -154,7 +154,7 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
               .on('click', Message.Answer({ decision: 'denied' }))
               .children('Deny', kbd(h, 'D', true)),
             h.div.class(css(styles.group)).children(
-              DropdownMenu(h, {
+              dropdownMenu(h, {
                 key: 'approvals-always',
                 align: 'end',
                 className: css(styles.menu),
@@ -173,7 +173,7 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
                   )
                   .children(
                     'Always allow',
-                    Icon(h, { icon: ChevronDown, size: 14, className: css(styles.count) }),
+                    icon(h, { icon: ChevronDown, size: 14, className: css(styles.count) }),
                   ),
                 nodes: [
                   menuLabel({}, `Approve and stop asking about ${r.tool}`),
@@ -203,7 +203,7 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
                 )
                 .on('click', Message.Answer({ decision: 'approved' }))
                 .children(
-                  Icon(h, { icon: Check, size: 16 }),
+                  icon(h, { icon: Check, size: 16 }),
                   'Approve',
                   kbd(h, 'A', true, KBD_ON_ACCENT_WEB),
                 ),
@@ -218,7 +218,7 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
       .attr('tabindex', '-1')
       .class(css(styles.empty, web.empty))
       .children(
-        Icon(h, { icon: CircleCheck, size: 24, className: css(styles.shield) }),
+        icon(h, { icon: CircleCheck, size: 24, className: css(styles.shield) }),
         h.p.class(css(styles.emptyTitle)).children('Nothing is waiting'),
         h.p
           .class(css(styles.emptyText))
@@ -277,7 +277,7 @@ const Control = Html.component(blockAgentApprovalsSpec).make({
  * queue, A approves and D denies. Undo takes an answer back, even while it is
  * still being sent, and the request returns to its place in the queue.
  */
-export function BlockAgentApprovals<M>(h: Html.H<M>, options: BlockAgentApprovalsOptions = {}) {
+export function blockAgentApprovals<M>(h: Html.H<M>, options: BlockAgentApprovalsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

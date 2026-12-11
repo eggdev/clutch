@@ -5,8 +5,8 @@ import type { MeasureId, RowNode } from '@repo/design-system/ui/block-pivot-buil
 import type { BlockPivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
 import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronRight } from 'lucide';
 
@@ -65,7 +65,7 @@ export function renderPivotTableNative(
         h.text
           .style({ ...mutedText, textAlign: 'center' })
           .children(data.values.length === 0 ? data.labels.touchHint : data.labels.nothing),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           onPress: Message.Restored(),
@@ -170,7 +170,7 @@ export function renderPivotTableNative(
             paddingVertical: 8,
           })
           .children(
-            Icon(h, {
+            icon(h, {
               icon: isFolded ? ChevronRight : ChevronDown,
               size: 14,
               color: theme.fgMuted,

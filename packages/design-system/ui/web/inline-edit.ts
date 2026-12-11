@@ -4,8 +4,8 @@ import {
   inlineEditSpec,
   inlineEditState,
 } from '@repo/design-system/ui/inline-edit-state';
-import { inlineEdit } from '@repo/design-system/ui/styles/inline-edit';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { inlineEdit as inlineEditStyles } from '@repo/design-system/ui/styles/inline-edit';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
 import {
   inlineEditMarker,
@@ -28,12 +28,12 @@ const Control = Html.component(inlineEditSpec).make({
   view: (h, model) => {
     const { value, placeholder, disabled, className, inputClassName, renderValue } = h.props;
     if (model.editing) {
-      return h.div.class(stylex.props(inlineEdit.editing).className, className).children(
+      return h.div.class(stylex.props(inlineEditStyles.editing).className, className).children(
         h.input
           .value(model.draft)
           .attr('placeholder', placeholder)
           .attr('aria-label', placeholder)
-          .class(stylex.props(inlineEdit.input).className, inputClassName)
+          .class(stylex.props(inlineEditStyles.input).className, inputClassName)
           .on('input', ({ value: next }) => EditMessage.Typed({ value: next }))
           .on('keydown', ({ key }) => {
             if (key === 'Enter') {
@@ -44,18 +44,18 @@ const Control = Html.component(inlineEditSpec).make({
           .onMount(FocusOnMount({})),
         h.button
           .attr('type', 'button')
-          .class(stylex.props(inlineEdit.action, inlineEdit.confirm).className)
+          .class(stylex.props(inlineEditStyles.action, inlineEditStyles.confirm).className)
           .on('click', EditMessage.Confirmed())
           .children(
-            Icon(h, { icon: Check, size: 14 }),
+            icon(h, { icon: Check, size: 14 }),
             h.span.class(stylex.props(a11y.hidden).className).children(h.props.confirmLabel),
           ),
         h.button
           .attr('type', 'button')
-          .class(stylex.props(inlineEdit.action, inlineEdit.cancel).className)
+          .class(stylex.props(inlineEditStyles.action, inlineEditStyles.cancel).className)
           .on('click', EditMessage.Cancelled())
           .children(
-            Icon(h, { icon: X, size: 14 }),
+            icon(h, { icon: X, size: 14 }),
             h.span.class(stylex.props(a11y.hidden).className).children(h.props.cancelLabel),
           ),
       );
@@ -65,22 +65,22 @@ const Control = Html.component(inlineEditSpec).make({
       .disabled(disabled)
       .class(
         stylex.props(
-          inlineEdit.display,
+          inlineEditStyles.display,
           inlineEditMarker,
-          disabled && inlineEdit.locked,
-          !value && inlineEdit.empty,
+          disabled && inlineEditStyles.locked,
+          !value && inlineEditStyles.empty,
         ).className,
         className,
       )
       .on('click', EditMessage.Edited())
       .children(
         h.span
-          .class(stylex.props(inlineEdit.value, inlineEditWeb.value).className)
+          .class(stylex.props(inlineEditStyles.value, inlineEditWeb.value).className)
           .children(renderValue ? shown(renderValue, h, value) : value || placeholder),
         !disabled &&
           h.span
-            .class(stylex.props(inlineEdit.pencil, inlineEditWeb.pencil).className)
-            .children(Icon(h, { icon: Pencil, size: 14 })),
+            .class(stylex.props(inlineEditStyles.pencil, inlineEditWeb.pencil).className)
+            .children(icon(h, { icon: Pencil, size: 14 })),
       );
   },
 });
@@ -93,7 +93,7 @@ const Control = Html.component(inlineEditSpec).make({
  * InlineEdit(h, { key: 'title', value: model.title, onConfirm: (value) => Message.Renamed({ value }) })
  * ```
  */
-export function InlineEdit<M>(h: Html.H<M>, options: InlineEditOptions<M, Host, Content>) {
+export function inlineEdit<M>(h: Html.H<M>, options: InlineEditOptions<M, Host, Content>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

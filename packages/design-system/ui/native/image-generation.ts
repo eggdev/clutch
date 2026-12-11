@@ -109,7 +109,7 @@ const Control = Native.component({ ...imageGenerationSpec, reads: nativeThemeRea
  * Image generation preview with shimmer, progress, and reveal states, a
  * resolution badge, and accessible stage transitions.
  */
-export function ImageGeneration<M>(h: ThemedH<M>, options: ImageGenerationOptions = {}) {
+export function imageGeneration<M>(h: ThemedH<M>, options: ImageGenerationOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: imageGenerationProps(options),

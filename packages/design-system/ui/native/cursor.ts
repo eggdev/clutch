@@ -11,11 +11,11 @@ import {
   initialCursorModel,
   showCursorCard,
 } from '@repo/design-system/ui/cursor-state';
-import { cursor } from '@repo/design-system/ui/native/styles/cursor';
+import { cursor as cursorStyles } from '@repo/design-system/ui/native/styles/cursor';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-function caretStyle(s: ReturnType<typeof cursor>, variant: CursorVariant) {
+function caretStyle(s: ReturnType<typeof cursorStyles>, variant: CursorVariant) {
   if (variant === 'block') {
     return s.caretBlock.view;
   }
@@ -56,7 +56,7 @@ const Control = Native.component({
   },
   subscriptions: ({ model, props }) => [...cursorSubscriptions(model, props)],
   view: (h, model) => {
-    const s = cursor(h.reads.theme);
+    const s = cursorStyles(h.reads.theme);
     const { label, color, variant } = h.props;
     const text = displayedCursorText(model, h.props);
     const showCard = showCursorCard(model, h.props);
@@ -94,7 +94,7 @@ const Control = Native.component({
 });
 
 /** A card where an agent's text types itself out with a caret and optional label. */
-export const Cursor = <M>(h: ThemedH<M>, options: CursorOptions) =>
+export const cursor = <M>(h: ThemedH<M>, options: CursorOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

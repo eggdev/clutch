@@ -4,14 +4,14 @@ import {
   ixReadingProgressProps,
   stepFromReadingRatio,
 } from '@repo/design-system/ui/ix-reading-progress-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixReadingProgress } from '@repo/design-system/ui/native/styles/ix-reading-progress';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixReadingProgress as ixReadingProgressStyles } from '@repo/design-system/ui/native/styles/ix-reading-progress';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check } from 'lucide';
 
-export function IxReadingProgress<M>(h: ThemedH<M>, options: IxReadingProgressOptions = {}) {
+export function ixReadingProgress<M>(h: ThemedH<M>, options: IxReadingProgressOptions = {}) {
   const props = ixReadingProgressProps(options);
-  const styles = ixReadingProgress(h.reads.theme);
+  const styles = ixReadingProgressStyles(h.reads.theme);
   const step = stepFromReadingRatio(props.progress ?? 0, props.steps);
   const derived = deriveIxReadingProgress({
     step,
@@ -51,7 +51,7 @@ export function IxReadingProgress<M>(h: ThemedH<M>, options: IxReadingProgressOp
             ? h.view
                 .style(styles.finish.view)
                 .children(
-                  Icon(h, { icon: Check, size: 12, color: h.reads.theme.fg }),
+                  icon(h, { icon: Check, size: 12, color: h.reads.theme.fg }),
                   h.text
                     .style({ ...styles.finishText.text, fontVariant: ['tabular-nums'] })
                     .children(derived.finish),

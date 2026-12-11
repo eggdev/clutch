@@ -15,7 +15,7 @@ import {
   blockOnboardingIllustrationView,
 } from '@repo/design-system/ui/block-onboarding-illustration-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -69,7 +69,7 @@ const Control = Native.component({
           })
           .children(
             h.view.style({ position: 'absolute', top: 8, right: 8 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 disabled: model.step === LAST_SCENE_INDEX,
@@ -160,7 +160,7 @@ const Control = Native.component({
                 }),
               ),
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   disabled: model.step === 0 && !model.done,
@@ -169,7 +169,7 @@ const Control = Native.component({
                   .key('back')
                   .prop('accessibilityLabel', 'Back')
                   .children(h.text.style(bodyText).children('Back')),
-                Button(h, {
+                button(h, {
                   variant: 'primary',
                   size: 'sm',
                   onPress: Message.Next(),
@@ -192,7 +192,7 @@ const Control = Native.component({
  * Four-screen onboarding illustration tour: shapes transition across clinic
  * setup scenes with dot navigation, Back/Next, and Skip.
  */
-export function BlockOnboardingIllustration<M>(
+export function blockOnboardingIllustration<M>(
   h: ThemedH<M>,
   options: BlockOnboardingIllustrationOptions = {},
 ) {

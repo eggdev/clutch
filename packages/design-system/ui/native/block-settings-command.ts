@@ -13,15 +13,15 @@ import {
   blockSettingsCommandState,
 } from '@repo/design-system/ui/block-settings-command-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { CommandDialog } from '@repo/design-system/ui/native/command';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { Select } from '@repo/design-system/ui/native/select';
+import { commandDialog } from '@repo/design-system/ui/native/command';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { select } from '@repo/design-system/ui/native/select';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 import { Match } from 'effect';
 import { Search } from 'lucide';
 
@@ -38,12 +38,12 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
       Match.value(s.control).pipe(
         Match.discriminatorsExhaustive('kind')({
           text: () =>
-            Input(h)
+            input(h)
               .prop('accessibilityLabel', s.title)
               .prop('value', v(s.id))
               .on('input', ({ value }) => Message.SetValue({ id: s.id, value })),
           select: (c) =>
-            Select(h, {
+            select(h, {
               key: `sc-${s.id}`,
               value: v(s.id),
               onValueChange: (value) => Message.SetValue({ id: s.id, value }),
@@ -54,7 +54,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
               ],
             }),
           segment: (c) =>
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: `sc-${s.id}`,
               type: 'single',
               value: v(s.id),
@@ -66,7 +66,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
               view: (g) => g.root().children(c.options.map((o) => g.item(o).children(o))),
             }),
           switch: () =>
-            Switch(h, {
+            switchControl(h, {
               key: `sc-${s.id}`,
               id: `sc-${s.id}`,
               checked: v(s.id) === '1',
@@ -143,7 +143,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
               backgroundColor: theme.press,
             })
             .children(
-              Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
@@ -214,7 +214,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
               ),
           ),
         ),
-        CommandDialog(h, {
+        commandDialog(h, {
           key: 'settings-command-dialog',
           open: model.open,
           onOpenChange: (open) => Message.SetOpen({ open }),
@@ -253,6 +253,6 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
   },
 });
 
-export function BlockSettingsCommand<M>(h: ThemedH<M>, options: BlockSettingsCommandOptions = {}) {
+export function blockSettingsCommand<M>(h: ThemedH<M>, options: BlockSettingsCommandOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

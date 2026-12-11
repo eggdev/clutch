@@ -18,7 +18,7 @@ import {
 } from '@repo/design-system/ui/shadcn-chart-showcase-scene';
 import { chartsChrome as styles } from '@repo/design-system/ui/styles/charts-chrome';
 import { chromeMotion as motion } from '@repo/design-system/ui/web/internal/charts-chrome.stylex';
-import { LegendGlyph, MiniChart } from '@repo/design-system/ui/web/internal/mini-chart';
+import { legendGlyph, miniChart } from '@repo/design-system/ui/web/internal/mini-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -103,7 +103,7 @@ function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
           (faded || row.off) && styles.legendOff,
         );
         const content = [
-          LegendGlyph(h, row.icon, row.color),
+          legendGlyph(h, row.icon, row.color),
           h.span.class(cx(styles.legendLabel, row.off && styles.legendOffText)).children(row.name),
         ];
         if (!interactive) {
@@ -131,7 +131,7 @@ function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
   const scene = cellScene(cell, model);
   const tip = cellTooltip(cell, model);
   const inspected = model.cell === cell.id ? model.index : -1;
-  const chart = MiniChart(h, {
+  const chart = miniChart(h, {
     scene,
     hovered: inspected,
     inspect: (index) => ShadcnShowcaseMessage.Inspected({ cell: cell.id, index }),
@@ -166,6 +166,6 @@ const Showcase = Html.component(shadcnShowcaseSpec).make({
  * The four shadcn chart pages as cards of mini charts: axis labels, the default legend, the default
  * tooltip, and a title with a description for assistive technology.
  */
-export function ShadcnChartShowcase<M>(h: Html.H<M>, options: ShadcnChartShowcaseOptions) {
+export function shadcnChartShowcase<M>(h: Html.H<M>, options: ShadcnChartShowcaseOptions) {
   return Showcase(h, { key: options.name, props: { name: options.name } });
 }

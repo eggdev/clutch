@@ -1,7 +1,7 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { phoneInput } from '@repo/design-system/ui/native/styles/phone-input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { phoneInput as phoneInputStyles } from '@repo/design-system/ui/native/styles/phone-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { PhoneInputOptions } from '@repo/design-system/ui/phone-input-options';
@@ -18,7 +18,7 @@ const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads })
   ...phoneInputState,
   view: (h, model) => {
     const { value, placeholder, disabled, className } = h.props;
-    const styles = phoneInput(h.reads.theme);
+    const styles = phoneInputStyles(h.reads.theme);
     const country = countryOf(model.country);
     const dim = disabled ? styles.disabled.view : {};
     return h.view
@@ -35,7 +35,7 @@ const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads })
             h.text
               .style({ ...styles.selector.text, ...(disabled && styles.disabled.text) })
               .children(country.dial),
-            Icon(h, {
+            icon(h, {
               icon: ChevronDown,
               size: 14,
               color: disabled ? h.reads.theme.disabledFg : h.reads.theme.fgMuted,
@@ -103,7 +103,7 @@ const Control = Native.component({ ...phoneInputSpec, reads: nativeThemeReads })
  * component only reports `onChange`. On native the country list opens as a
  * modal that a press outside it, or the back request, closes.
  */
-export function PhoneInput<M>(h: ThemedH<M>, options: PhoneInputOptions<M> = {}) {
+export function phoneInput<M>(h: ThemedH<M>, options: PhoneInputOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

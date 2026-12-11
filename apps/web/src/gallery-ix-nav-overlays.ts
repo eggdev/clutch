@@ -2,10 +2,10 @@ import type { IxCommandItem } from '@repo/design-system/ui/ix-command-palette-op
 import type { IxContextMenuItem } from '@repo/design-system/ui/ix-context-menu-options';
 import type { IxTabItem } from '@repo/design-system/ui/ix-tabs-options';
 import { color, leading, radius, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxCommandPalette } from '@repo/design-system/ui/web/ix-command-palette';
-import { IxContextMenu } from '@repo/design-system/ui/web/ix-context-menu';
-import { IxTabs } from '@repo/design-system/ui/web/ix-tabs';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixCommandPalette } from '@repo/design-system/ui/web/ix-command-palette';
+import { ixContextMenu } from '@repo/design-system/ui/web/ix-context-menu';
+import { ixTabs } from '@repo/design-system/ui/web/ix-tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -137,7 +137,7 @@ const ContextMenuDemo = Html.component({
       { id: 'delete', label: 'Delete', shortcut: 'Del' },
     ];
     return h.div.class(stylex.props(layout.stack).className).children(
-      IxContextMenu(h, {
+      ixContextMenu(h, {
         key: 'files',
         items,
         label: 'File actions',
@@ -148,7 +148,7 @@ const ContextMenuDemo = Html.component({
       h.p
         .class(stylex.props(layout.muted).className)
         .children(`last action ${model.last}, shared ${model.shared}`),
-      IxContextMenu(h, {
+      ixContextMenu(h, {
         key: 'locked',
         items,
         label: 'Locked actions',
@@ -181,21 +181,21 @@ const CommandPaletteDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.stack).className).children(
-      IxCommandPalette(h, {
+      ixCommandPalette(h, {
         key: 'inline',
         items: commandItems,
         label: 'Command palette',
         onSelect: (item) => PaletteMessage.Ran({ id: item.id }),
       }),
       h.div.class(stylex.props(layout.row).className).children(
-        Button(h, {
+        button(h, {
           label: 'Open palette',
           variant: 'outline',
           onPress: PaletteMessage.Opened(),
         }),
         h.p.class(stylex.props(layout.muted).className).children(`last command ${model.last}`),
       ),
-      IxCommandPalette(h, {
+      ixCommandPalette(h, {
         key: 'layer',
         items: commandItems,
         open: model.open,
@@ -222,14 +222,14 @@ const TabsDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.stack).className).children(
-      IxTabs(h, {
+      ixTabs(h, {
         key: 'account',
         items: tabItems,
         label: 'Account sections',
         defaultValue: 'overview',
         renderPanel: (v) => h.div.children(`Panel for ${v}`),
       }),
-      IxTabs(h, {
+      ixTabs(h, {
         key: 'manual',
         items: tabItems,
         label: 'Manual sections',

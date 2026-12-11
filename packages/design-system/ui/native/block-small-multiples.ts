@@ -13,13 +13,13 @@ import {
 } from '@repo/design-system/ui/block-small-multiples-state';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from 'lucide';
@@ -93,12 +93,12 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                   fontVariant: ['tabular-nums'],
                   color: theme.fg,
                 })
-                .children(RollingNumber(h, { key: `${c.id}-v`, text: v.int(value) })),
+                .children(rollingNumber(h, { key: `${c.id}-v`, text: v.int(value) })),
             ),
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: sp, marginTop: 2 })
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: up ? ArrowUp : ArrowDown,
                 size: 12,
                 color: up ? goodColor : badColor,
@@ -224,14 +224,14 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
             borderColor: theme.line,
           })
           .children(
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'small-multiples-sort',
               label: labels.sortBy,
               options: v.sorts,
               value: model.sort,
               onChange: (sort) => Message.PickedSort({ sort }),
             }),
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'small-multiples-scale',
               label: labels.scale,
               options: v.scales,
@@ -252,7 +252,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                     color: theme.fgMuted,
                   })
                   .children(labels.dimFlat),
-                Switch(h, {
+                switchControl(h, {
                   key: 'small-multiples-dim',
                   label: labels.dimFlat,
                   checked: model.dim,
@@ -260,7 +260,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                 }),
               ),
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -308,7 +308,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                           color: theme.fg,
                         })
                         .children(
-                          RollingNumber(h, { key: 'small-multiples-total', text: v.int(total) }),
+                          rollingNumber(h, { key: 'small-multiples-total', text: v.int(total) }),
                         ),
                     ),
                   h.view.style({ flexDirection: 'row', gap: sp * 1.5 }).children(
@@ -317,13 +317,13 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', labels.previous)
                       .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
-                      .children(Icon(h, { icon: ChevronLeft, size: 14, color: theme.fg })),
+                      .children(icon(h, { icon: ChevronLeft, size: 14, color: theme.fg })),
                     Pressable(h, { onPress: Message.Nudged({ delta: 1 }) })
                       .prop('accessible', true)
                       .prop('accessibilityRole', 'button')
                       .prop('accessibilityLabel', labels.next)
                       .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
-                      .children(Icon(h, { icon: ChevronRight, size: 14, color: theme.fg })),
+                      .children(icon(h, { icon: ChevronRight, size: 14, color: theme.fg })),
                   ),
                 ),
               h.view
@@ -355,7 +355,7 @@ const Control = Native.component({ ...blockSmallMultiplesSpec, reads: nativeThem
  * Small multiples: one small chart per series that share one crosshair, a
  * sort, an own or shared scale, and flat-trend dimming.
  */
-export function BlockSmallMultiples<M>(h: ThemedH<M>, options: BlockSmallMultiplesOptions<M>) {
+export function blockSmallMultiples<M>(h: ThemedH<M>, options: BlockSmallMultiplesOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockSmallMultiplesProps(options),

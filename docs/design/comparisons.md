@@ -13,7 +13,7 @@ Changed lines of one file?
  └── FileDiff
 ```
 
-Each one draws data the caller already holds. Show a `Skeleton` while the data loads and an `Alert` when it fails, never an empty table.
+Each one draws data the caller already holds. Show a `skeleton` while the data loads and an `alert` when it fails, never an empty table.
 
 ## ComparisonTable
 
@@ -22,7 +22,7 @@ Each mark is spoken as Included or Not included, so a check is not told by its c
 
 ```ts
 // Correct: from apps/web/src/gallery-records-comparison.ts
-ComparisonTable(h, {
+comparisonTable(h, {
   label: 'Plan features',
   tiers: ['Personal', 'Enterprise'],
   features: [{ label: 'Team-wide usage', values: [false, true] }],
@@ -42,5 +42,5 @@ It shows a unified or a split view, `defaultMode` picks the first, and `onLineSe
 
 ```ts
 // Correct: from apps/web/src/gallery-diffs.ts
-FileDiff(h, { file: 'src/auth.ts', rows: fileRows });
+fileDiff(h, { file: 'src/auth.ts', rows: fileRows });
 ```

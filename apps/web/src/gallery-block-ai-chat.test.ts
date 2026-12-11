@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { BlockAiChat } from '@repo/design-system/ui/web/block-ai-chat';
+import { blockAiChat } from '@repo/design-system/ui/web/block-ai-chat';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -19,7 +19,7 @@ const Demo = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockAiChat(h, {
+    blockAiChat(h, {
       key: 'chat',
       writeText: (value) => {
         copied.push(value);

@@ -1,19 +1,19 @@
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
+  breadcrumb,
+  breadcrumbItem,
+  breadcrumbLink,
+  breadcrumbList,
+  breadcrumbPage,
+  breadcrumbSeparator,
 } from '@repo/design-system/ui/web/breadcrumb';
 /**
  * Direction C of the notes-list proposal: spaces are the unit of sharing, so
  * the screen starts from an overview of them, and a space holds its notes.
  */
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Item, ItemList } from '@repo/design-system/ui/web/item';
-import { Screen } from '@repo/design-system/ui/web/screen';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { item, itemList } from '@repo/design-system/ui/web/item';
+import { screen } from '@repo/design-system/ui/web/screen';
 import { ChevronRight, Plus } from 'lucide';
 
 import { notJoined } from '@/src/proposals/notes-list-outside';
@@ -41,26 +41,26 @@ import {
 function spaceItem(h: ProposalH, candidate: Space) {
   if (candidate.member && candidate.opened === false) {
     // The device holds none of this space's notes, so it shows no size it cannot prove.
-    return Item(h, {
+    return item(h, {
       title: candidate.name,
       wrap: true,
       subtitle: 'Open it to see its notes',
-      trailing: Icon(h, { icon: ChevronRight, size: 16 }),
+      trailing: icon(h, { icon: ChevronRight, size: 16 }),
       element: h.a.attr('href', `#space-${candidate.id}`),
     }).key(candidate.id);
   }
   return candidate.member
-    ? Item(h, {
+    ? item(h, {
         title: candidate.name,
         wrap: true,
         subtitle: candidate.notes === 0 ? 'No notes yet' : candidate.latest,
         trailing: h.span
           .class('flex items-center gap-2 text-caption text-fg-muted tabular-nums')
-          .children(countLabel(candidate.notes), Icon(h, { icon: ChevronRight, size: 16 })),
+          .children(countLabel(candidate.notes), icon(h, { icon: ChevronRight, size: 16 })),
         // The space level is its own route, so the row is a link a member can share.
         element: h.a.attr('href', `#space-${candidate.id}`),
       }).key(candidate.id)
-    : Item(h, {
+    : item(h, {
         title: candidate.name,
         wrap: true,
         subtitle: 'You are not in this space',
@@ -83,7 +83,7 @@ export type OverviewFrame =
 function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
   const body = {
     list: () =>
-      ItemList(h, { className: '-mx-4' }).children(
+      itemList(h, { className: '-mx-4' }).children(
         spaces.map((candidate) => spaceItem(h, candidate)),
       ),
     loading: () => loadingRows(h, 'items', 'Loading spaces'),
@@ -93,16 +93,16 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
         .class('flex flex-col gap-4')
         .children(
           failure(h, 'spaces'),
-          ItemList(h, { className: '-mx-4' }).children(
+          itemList(h, { className: '-mx-4' }).children(
             spaces.map((candidate) => spaceItem(h, candidate)),
           ),
         ),
   }[frame]();
-  return Screen(h).children(
+  return screen(h).children(
     titleRow(
       h,
       title(h, 'Spaces'),
-      Button(h, {
+      button(h, {
         label: 'Create space',
         variant: 'primary',
         size: 'sm',
@@ -115,21 +115,21 @@ function overview(h: ProposalH, frame: 'list' | 'loading' | 'error') {
 }
 
 function spaceScreen(h: ProposalH, width: Width, state: State, rejected = false) {
-  return Screen(h).children(
-    Breadcrumb(h).children(
-      BreadcrumbList(h).children(
-        BreadcrumbItem(h).children(
-          BreadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
+  return screen(h).children(
+    breadcrumb(h).children(
+      breadcrumbList(h).children(
+        breadcrumbItem(h).children(
+          breadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
         ),
-        BreadcrumbSeparator(h),
-        BreadcrumbItem(h).children(BreadcrumbPage(h).children(current.name)),
+        breadcrumbSeparator(h),
+        breadcrumbItem(h).children(breadcrumbPage(h).children(current.name)),
       ),
     ),
     titleRow(
       h,
       title(h, current.name, state),
       canLeave(current) &&
-        Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
+        button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
     ),
     composer(h, `c-${width}-${state}-${String(rejected)}`, rejected),
     notesBody(h, state),
@@ -138,14 +138,14 @@ function spaceScreen(h: ProposalH, width: Width, state: State, rejected = false)
 
 /** C's space level for a space the member has not joined, under the same breadcrumb. */
 function outsideScreen(h: ProposalH) {
-  return Screen(h).children(
-    Breadcrumb(h).children(
-      BreadcrumbList(h).children(
-        BreadcrumbItem(h).children(
-          BreadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
+  return screen(h).children(
+    breadcrumb(h).children(
+      breadcrumbList(h).children(
+        breadcrumbItem(h).children(
+          breadcrumbLink(h, { href: '#spaces', onPress: press }).children('Spaces'),
         ),
-        BreadcrumbSeparator(h),
-        BreadcrumbItem(h).children(BreadcrumbPage(h).children(outside.name)),
+        breadcrumbSeparator(h),
+        breadcrumbItem(h).children(breadcrumbPage(h).children(outside.name)),
       ),
     ),
     ...notJoined(h, outside),

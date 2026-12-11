@@ -15,11 +15,11 @@ import type { BlockWebhooksModel } from '@repo/design-system/ui/block-webhooks-s
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhooks as s } from '@repo/design-system/ui/styles/block-webhooks';
 import { blockWebhooksDetail as dStyles } from '@repo/design-system/ui/styles/block-webhooks-detail';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockWebhooksWeb as web } from '@repo/design-system/ui/web/internal/block-webhooks.stylex';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
@@ -137,7 +137,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
   }
   const retrying = d?.state === 'retrying';
 
-  return Tabs(h, {
+  return tabs(h, {
     key: 'webhooks-tabs',
     variant: 'underline',
     value: model.tab,
@@ -173,7 +173,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
                   )
                   .on('click', Message.Retried({ id: d.id }))
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: retrying ? LoaderCircle : RotateCw,
                       size: 14,
                       className: css(retrying && web.spin),
@@ -183,7 +183,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
               : '',
             d === undefined
               ? ''
-              : CopyButton(h, {
+              : copyButton(h, {
                   key: 'webhooks-copy-body',
                   value: copyText,
                   label: model.tab === 'headers' ? 'Copy headers' : 'Copy payload',
@@ -271,7 +271,7 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
           h.span.class(css(dStyles.secretGroup, dStyles.metaText)).children(
             'Secret',
             h.span.class(css(dStyles.secretValue)).children(maskSecret(ep.secret)),
-            CopyButton(h, {
+            copyButton(h, {
               key: `webhooks-copy-secret-${ep.id}`,
               value: ep.secret,
               label: 'Copy signing secret',

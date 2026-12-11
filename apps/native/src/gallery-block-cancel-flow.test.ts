@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { BlockCancelFlow } from '@repo/design-system/ui/native/block-cancel-flow';
+import { blockCancelFlow } from '@repo/design-system/ui/native/block-cancel-flow';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -16,7 +16,7 @@ const flow = (holdMs: number) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => BlockCancelFlow(h, { key: 'cancel', holdMs }),
+    view: (h) => blockCancelFlow(h, { key: 'cancel', holdMs }),
   });
   return Native.component({
     name: 'NativeCancelFlowTest',

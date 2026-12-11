@@ -1,5 +1,5 @@
 import * as Native from '@effect/ui-native/Native';
-import { thinkingIndicator } from '@repo/design-system/ui/native/styles/thinking-indicator';
+import { thinkingIndicator as thinkingIndicatorStyles } from '@repo/design-system/ui/native/styles/thinking-indicator';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ThinkingIndicatorOptions } from '@repo/design-system/ui/thinking-indicator-options';
@@ -26,7 +26,7 @@ const Control = Native.component({
   },
   subscriptions: ({ model, props }) => indicatorSubscriptions(model, props),
   view: (h, model) => {
-    const s = thinkingIndicator(h.reads.theme);
+    const s = thinkingIndicatorStyles(h.reads.theme);
     return h.view
       .prop('accessible', true)
       .prop('role', 'status')
@@ -42,7 +42,7 @@ const Control = Native.component({
 });
 
 /** A status glyph and a label that rotates through `words`. */
-export const ThinkingIndicator = <M>(h: ThemedH<M>, options: ThinkingIndicatorOptions = {}) =>
+export const thinkingIndicator = <M>(h: ThemedH<M>, options: ThinkingIndicatorOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Toaster } from '@repo/design-system/ui/native/toaster';
+import { toaster } from '@repo/design-system/ui/native/toaster';
 import type { ToasterHost, ToasterParts } from '@repo/design-system/ui/native/toaster';
 import { dismissToast, toast } from '@repo/design-system/ui/toast-store';
 import { Effect, Schema } from 'effect';
@@ -118,7 +118,7 @@ const Demo = Native.component({
         .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
         .children(
           labels.map(([kind, label]) =>
-            Button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }).key(
+            button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }).key(
               `raise-${kind}`,
             ),
           ),
@@ -134,7 +134,7 @@ const Demo = Native.component({
           borderColor: h.reads.theme.line,
           borderRadius: 8,
         })
-        .children(Toaster(h, { visibleToasts: 3 })),
+        .children(toaster(h, { visibleToasts: 3 })),
     ),
 });
 

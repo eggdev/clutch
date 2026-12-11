@@ -10,12 +10,12 @@ import {
   blockReleaseReadinessView,
 } from '@repo/design-system/ui/block-release-readiness-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockReleaseReadinessWeb as web } from '@repo/design-system/ui/web/internal/block-release-readiness.stylex';
-import { Progress } from '@repo/design-system/ui/web/progress';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { progress } from '@repo/design-system/ui/web/progress';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, Lock, Rocket } from 'lucide';
@@ -56,7 +56,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
           .class(css(web.rowLabel, locked ? web.rowLocked : web.rowPointer))
           .children(
             h.span.class(css(web.checkboxWrap)).children(
-              Checkbox(h, {
+              checkbox(h, {
                 key: id,
                 id,
                 checked,
@@ -78,21 +78,21 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
 
     const action = () => {
       if (model.phase === 'done') {
-        return Button(h, {
+        return button(h, {
           variant: 'outline',
           onPress: Message.Reset(),
         }).children('Plan the next release');
       }
       if (model.phase === 'rolling') {
-        return Button(h, { loading: true }).attr('type', 'button').children('Rolling out');
+        return button(h, { loading: true }).attr('type', 'button').children('Rolling out');
       }
-      return Button(h, {
+      return button(h, {
         disabled: !complete,
         onPress: Message.Started(),
       })
         .attr('type', 'button')
         .attr('aria-describedby', complete ? undefined : 'release-readiness-hint')
-        .children(Icon(h, { icon: complete ? Rocket : Lock, size: 16 }), 'Start release');
+        .children(icon(h, { icon: complete ? Rocket : Lock, size: 16 }), 'Start release');
     };
 
     return h.section
@@ -128,7 +128,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
               h.span.class(css(web.progressTitle)).attr('aria-live', 'polite').children(summary),
               h.span.class(css(web.progressCount)).children(`${doneCount} of ${total}`),
             ),
-          Progress(h, {
+          progress(h, {
             value: (doneCount / total) * 100,
             label: 'Checks done',
             className: css(web.progressBar) ?? '',
@@ -148,7 +148,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
                     .class(css(web.notifySub))
                     .children('Posts when the rollout starts and when it ends'),
                 ),
-              Switch(h, {
+              switchControl(h, {
                 key: 'release-notify',
                 id: 'release-notify',
                 checked: model.notify,
@@ -164,7 +164,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
                   .attr('role', 'status')
                   .children(
                     model.phase === 'done' &&
-                      Icon(h, {
+                      icon(h, {
                         icon: CircleCheck,
                         size: 16,
                         className: css(web.doneIcon),
@@ -175,7 +175,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
                   .class(css(web.progressCount))
                   .children(`${model.waves} of ${WAVES.length} waves`),
               ),
-              Progress(h, {
+              progress(h, {
                 value: rolloutPct,
                 label: 'Rollout',
                 className: css(web.progressBar) ?? '',
@@ -188,7 +188,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
               .children(
                 model.phase === 'idle' &&
                   !complete &&
-                  Icon(h, { icon: Lock, size: 14, className: css(web.lockIcon) }),
+                  icon(h, { icon: Lock, size: 14, className: css(web.lockIcon) }),
                 hintText,
               ),
             action(),
@@ -198,7 +198,7 @@ const Control = Html.component(blockReleaseReadinessSpec).make({
   },
 });
 
-export function BlockReleaseReadiness<M>(h: Html.H<M>, options: BlockReleaseReadinessOptions = {}) {
+export function blockReleaseReadiness<M>(h: Html.H<M>, options: BlockReleaseReadinessOptions = {}) {
   const props = options.className === undefined ? {} : { className: options.className };
   return Control(h, { key: options.key, props });
 }

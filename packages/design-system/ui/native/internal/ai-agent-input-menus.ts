@@ -7,7 +7,7 @@ import type {
 } from '@repo/design-system/ui/ai-agent-input-options';
 import type { AiAgentInputModel } from '@repo/design-system/ui/ai-agent-input-state';
 import { AiAgentInputMessage } from '@repo/design-system/ui/ai-agent-input-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { aiAgentInput as styles } from '@repo/design-system/ui/native/styles/ai-agent-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
@@ -53,7 +53,7 @@ export function renderNativeAttachmentChips(
           .key(`att-${att.id}`)
           .style(s.chip.view)
           .children(
-            Icon(h, {
+            icon(h, {
               icon: att.kind === 'image' ? ImageIcon : Paperclip,
               size: 13,
               strokeWidth: 1.75,
@@ -68,7 +68,7 @@ export function renderNativeAttachmentChips(
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', `Remove ${att.name}`)
               .style(s.chipRemove.view)
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.fgMuted })),
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.fgMuted })),
           ),
       ),
     );
@@ -103,7 +103,7 @@ export function renderNativeSkillPills(
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', `Remove ${name}`)
               .style(s.skillPillRemove.view)
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.infoFg })),
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.infoFg })),
           );
       }),
     );
@@ -178,7 +178,7 @@ export function renderNativePlusMenu(
         .prop('accessibilityLabel', 'Add photos')
         .style(s.menuItem.view)
         .children(
-          Icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+          icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
           h.text.style(s.menuName.text).children('Add photos'),
         ),
       Pressable(h, {
@@ -194,7 +194,7 @@ export function renderNativePlusMenu(
         .prop('accessibilityLabel', 'Attach files')
         .style(s.menuItem.view)
         .children(
-          Icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+          icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
           h.text.style(s.menuName.text).children('Attach files'),
         ),
       h.view.key('divider-1').style(s.menuDivider.view),
@@ -212,9 +212,9 @@ export function renderNativePlusMenu(
             .prop('accessibilityState', { expanded: model.skillsOpen })
             .style(s.menuItem.view)
             .children(
-              Icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+              icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
               h.text.style(s.menuName.text).children('Skills'),
-              Icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+              icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
             ),
           model.skillsOpen &&
             h.view
@@ -250,9 +250,9 @@ export function renderNativePlusMenu(
           .prop('accessibilityState', { checked: selected })
           .style(s.menuItem.view)
           .children(
-            Icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75, color: theme.fg }),
+            icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75, color: theme.fg }),
             h.text.style(s.menuName.text).prop('numberOfLines', 1).children(item.name),
-            selected && Icon(h, { icon: Check, size: 14, strokeWidth: 2, color: theme.fg }),
+            selected && icon(h, { icon: Check, size: 14, strokeWidth: 2, color: theme.fg }),
           );
       }),
       activeModel !== undefined &&

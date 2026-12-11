@@ -1,7 +1,7 @@
 import { Animation } from '@effect/ui-native/kit';
 import type { IxProgressBarOptions } from '@repo/design-system/ui/ix-progress-bar-options';
 import { deriveIxProgressBar } from '@repo/design-system/ui/ix-progress-bar-state';
-import { ixProgressBar } from '@repo/design-system/ui/native/styles/ix-progress-bar';
+import { ixProgressBar as ixProgressBarStyles } from '@repo/design-system/ui/native/styles/ix-progress-bar';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const sweepFrames = [
@@ -10,9 +10,9 @@ const sweepFrames = [
   { at: 1, value: { opacity: 0.35 } },
 ];
 
-export function IxProgressBar<M>(h: ThemedH<M>, options: IxProgressBarOptions) {
+export function ixProgressBar<M>(h: ThemedH<M>, options: IxProgressBarOptions) {
   const { indeterminate, max, percent, now, label, readout } = deriveIxProgressBar(options);
-  const styles = ixProgressBar(h.reads.theme);
+  const styles = ixProgressBarStyles(h.reads.theme);
   const reduced = h.reads.theme.reducedMotion === true;
 
   const sweepView = h.view.key('sweep').style({

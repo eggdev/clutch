@@ -89,7 +89,7 @@ const Control = Html.component(imageGenerationSpec).make({
  * Image generation preview with shimmer, progress, and reveal states, a
  * resolution badge, and keyboard-accessible stage transitions.
  */
-export function ImageGeneration<M>(h: Html.H<M>, options: ImageGenerationOptions = {}) {
+export function imageGeneration<M>(h: Html.H<M>, options: ImageGenerationOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: imageGenerationProps(options),

@@ -177,12 +177,12 @@ const Chart = Native.component({
  * A time-series line or area chart. A tap or a drag inspects the nearest day,
  * and a screen reader steps through the days with swipes.
  */
-export function AdvancedSeriesChart<M>(h: ThemedH<M>, options: AdvancedSeriesChartOptions) {
+export function advancedSeriesChart<M>(h: ThemedH<M>, options: AdvancedSeriesChartOptions) {
   return Chart(h, { key: options.title, props: advancedSeriesProps(options) });
 }
 
 /** The rows under the chart: pressing one dims the other series and rows, pressing it again clears. */
-export function AdvancedSeriesLegend<M>(h: ThemedH<M>, options: AdvancedSeriesLegendOptions<M>) {
+export function advancedSeriesLegend<M>(h: ThemedH<M>, options: AdvancedSeriesLegendOptions<M>) {
   const s = advancedSeries(h.reads.theme);
   const hovered = options.hoveredIndex ?? null;
   return h.view.style(s.legend.view).children(

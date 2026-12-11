@@ -88,7 +88,7 @@ const Control = Native.component({
 });
 
 /** A band of light that sweeps across the letters of a line; it holds still under reduced motion. */
-export const ShimmeringText = <M>(h: ThemedH<M>, options: ShimmeringTextOptions) =>
+export const shimmeringText = <M>(h: ThemedH<M>, options: ShimmeringTextOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

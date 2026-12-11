@@ -5,10 +5,10 @@ import type { Agent } from '@repo/design-system/ui/block-agent-gallery-data';
 import { GalleryMessage as Message } from '@repo/design-system/ui/block-agent-gallery-state';
 import type { Flow, Preview } from '@repo/design-system/ui/block-agent-gallery-state';
 import { blockAgentGallery as styles } from '@repo/design-system/ui/styles/block-agent-gallery';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  AppTile,
-  Spinner,
+  appTile,
+  spinner,
   agentButton,
   css,
   srOnly,
@@ -32,7 +32,7 @@ export const previewPanel = (h: H, a: Agent, p: Preview, escape: Escape) =>
   frame(h, a).children(
     h.p
       .class(css(styles.panelTitle))
-      .children(Icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }), 'Sample run'),
+      .children(icon(h, { icon: Sparkles, size: 16, color: 'var(--accent)' }), 'Sample run'),
     h.ol
       .attr('aria-label', 'Sample run')
       .class(css(styles.steps))
@@ -47,8 +47,8 @@ export const previewPanel = (h: H, a: Agent, p: Preview, escape: Escape) =>
             .class(css(styles.step))
             .children(
               done
-                ? Icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid })
-                : Spinner(h, 16, 'muted'),
+                ? icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid })
+                : spinner(h, 16, 'muted'),
               h.span.children(line),
               h.span.class(srOnly).children(done ? ', done' : ', running'),
             );
@@ -131,12 +131,12 @@ const allowRow = (h: H, f: Flow, id: string, escape: Escape) => {
     .key(`allow-${id}`)
     .class(css(styles.option, styles.allowRow))
     .children(
-      AppTile(h, ap, 5),
+      appTile(h, ap, 5),
       h.span.class(css(styles.allowName, web.clip)).children(ap.name),
       allowed
         ? h.span
             .class(css(styles.allowed))
-            .children(Icon(h, { icon: Check, size: 16, color: toneColors.green.solid }), 'Allowed')
+            .children(icon(h, { icon: Check, size: 16, color: toneColors.green.solid }), 'Allowed')
         : agentButton(h, {
             variant: 'outline',
             height: 9,
@@ -149,7 +149,7 @@ const allowRow = (h: H, f: Flow, id: string, escape: Escape) => {
             .attr('aria-disabled', busy ? 'true' : undefined)
             .on('click', Message.Allow({ app: id }))
             .on('keydown', escape, { preventDefault: false })
-            .children(allowing ? [Spinner(h, 14, 'fg'), 'Allowing'] : 'Allow'),
+            .children(allowing ? [spinner(h, 14, 'fg'), 'Allowing'] : 'Allow'),
     );
 };
 
@@ -182,7 +182,7 @@ export const allowPanel = (h: H, a: Agent, f: Flow, escape: Escape) => {
         .attr('aria-disabled', installing ? 'true' : undefined)
         .on('click', Message.DoInstall())
         .on('keydown', escape, { preventDefault: false })
-        .children(installing ? [Spinner(h, 16, 'onAccent'), 'Installing'] : 'Install'),
+        .children(installing ? [spinner(h, 16, 'onAccent'), 'Installing'] : 'Install'),
     ),
   );
 };

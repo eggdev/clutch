@@ -9,7 +9,7 @@ import {
   resolveIconMorph,
   toIconMorphIndex,
 } from '@repo/design-system/ui/ix-icon-morph-state';
-import { ixIconMorph } from '@repo/design-system/ui/styles/ix-icon-morph';
+import { ixIconMorph as ixIconMorphStyles } from '@repo/design-system/ui/styles/ix-icon-morph';
 import { ixTextWeb } from '@repo/design-system/ui/web/internal/ix-text.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -67,10 +67,10 @@ const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
       })
       .class(
         stylex.props(
-          ixIconMorph.button,
-          props.showLabel ? ixIconMorph.withLabel : ixIconMorph.iconOnly,
+          ixIconMorphStyles.button,
+          props.showLabel ? ixIconMorphStyles.withLabel : ixIconMorphStyles.iconOnly,
           ixTextWeb.interactive,
-          props.disabled && ixIconMorph.disabled,
+          props.disabled && ixIconMorphStyles.disabled,
           props.disabled && ixTextWeb.disabled,
         ).className,
         props.className,
@@ -79,7 +79,7 @@ const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
       .children(
         h.span
           .attr('aria-hidden', 'true')
-          .class(stylex.props(ixIconMorph.iconFrame, ixTextWeb.iconSpin).className)
+          .class(stylex.props(ixIconMorphStyles.iconFrame, ixTextWeb.iconSpin).className)
           .style({
             width: `${props.size}px`,
             height: `${props.size}px`,
@@ -116,7 +116,10 @@ const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
                 const slotMotion = labelSlotMotion(i, index);
                 return h.span
                   .key(String(i))
-                  .class(stylex.props(ixIconMorph.label, ixTextWeb.labelSlot, slotMotion).className)
+                  .class(
+                    stylex.props(ixIconMorphStyles.label, ixTextWeb.labelSlot, slotMotion)
+                      .className,
+                  )
                   .children(text);
               }),
             ),
@@ -125,7 +128,7 @@ const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
 });
 
 /** A toggle button whose icon morphs between SVG glyph states. */
-export function IxIconMorph<M>(h: Html.H<M>, options: IxIconMorphOptions<M>) {
+export function ixIconMorph<M>(h: Html.H<M>, options: IxIconMorphOptions<M>) {
   return IxIconMorphControl(h, {
     key: options.key,
     props: {

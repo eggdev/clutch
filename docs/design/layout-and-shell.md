@@ -6,9 +6,9 @@ Source of truth: [app.ts](../../apps/web/src/app.ts), [sidebar-options.ts](../..
 
 `apps/web/src/app.ts` owns the shell. A feature renders its screen into it, and never builds its own header or sidebar.
 
-- **Desktop, `64rem` and wider:** a `240px` `Sidebar` on `bg-bg` with a `border-line` hairline, beside the main canvas. A sticky `h-14` header shows the section name and the account actions.
+- **Desktop, `64rem` and wider:** a `240px` `sidebar` on `bg-bg` with a `border-line` hairline, beside the main canvas. A sticky `h-14` header shows the section name and the account actions.
 - **Below `64rem`:** the sidebar hides. The sticky header shows the brand and the account actions. The floating tab bar in [mobile navigation](./mobile-navigation.md) is planned, not built.
-- **Focused flows** (sign in, sign up, onboarding): no sidebar and no header. A `max-w-md` `Card` sits centered under the brand mark.
+- **Focused flows** (sign in, sign up, onboarding): no sidebar and no header. A `max-w-md` `card` sits centered under the brand mark.
 
 Only `apps/web/src/app.ts` and `apps/native/src/app.ts` read the viewport width.
 `repo-layout/no-viewport-reads` enforces it. A screen responds to its container with `@container` classes.
@@ -34,11 +34,11 @@ Is it a break between two sections of a screen?
 ## Screen
 
 A `<main>` capped at `56rem` (`--container-4xl`), centered, with `gap-6` between its children and `px-4 py-6` padding. It has no options.
-Every routed screen starts with `Screen(h)`.
+Every routed screen starts with `screen(h)`.
 
 ```ts
 // Correct: from features/notes/web/notes-screen.ts. A container query sets the two-column layout.
-Screen(h)
+screen(h)
   .class('@container')
   .children(
     h.div
@@ -54,41 +54,41 @@ h.main.class('mx-auto max-w-5xl p-8').children(/* ... */);
 
 An `h2` title with an optional `description` and one `action` on the right.
 `size` is `sm` (`18px`), `md` (`20px`, the default) or `lg` (`24px`). Use `md`, and never `lg`.
-Never use `SectionHeader` as the screen's title. It renders an `h2`, so the screen would have no `h1`.
-The screen's title is `H1`, as in [type, space and motion](./type-space-motion.md#typography).
+Never use `sectionHeader` as the screen's title. It renders an `h2`, so the screen would have no `h1`.
+The screen's title is `h1`, as in [type, space and motion](./type-space-motion.md#typography).
 Omit `description` unless a user would misunderstand the section without it.
 
 ```ts
 // Correct: from apps/web/src/gallery-samples.ts, with an explicit variant.
-SectionHeader(h, {
+sectionHeader(h, {
   title: 'Residents',
   size: 'md',
-  action: Button(h, { label: 'Add resident', variant: 'secondary', size: 'sm', onPress: press }),
+  action: button(h, { label: 'Add resident', variant: 'secondary', size: 'sm', onPress: press }),
 });
 ```
 
 ## Card
 
-Use `Card` for a group a user reads as one thing. Use `List` for rows, and no surface for a single line.
+Use `card` for a group a user reads as one thing. Use `list` for rows, and no surface for a single line.
 
-- `size`: `default` or `sm`. `sm` pads `12px`. Pass `size: 'sm'` to `CardContent` too, because it does not inherit.
+- `size`: `default` or `sm`. `sm` pads `12px`. Pass `size: 'sm'` to `cardContent` too, because it does not inherit.
 - `layout`: `stack` (the default) or `row`. `row` lays the children in one line, as the "New note" bar does.
 - `flat: true` keeps the border and drops the shadow. Use it for a card inside a card.
 - `raised` has no effect. Never pass it.
-- Parts: `CardHeader`, `CardTitle` (an `h3`), `CardDescription`, `CardContent` and `CardFooter`.
+- Parts: `cardHeader`, `cardTitle` (an `h3`), `cardDescription`, `cardContent` and `cardFooter`.
 
 ```ts
 // Correct: from features/notes/web/notes-screen.ts. A row card holds the quick-add bar.
-Card(h, { layout: 'row', size: 'sm' })
+card(h, { layout: 'row', size: 'sm' })
   .attr('aria-label', 'Note creation')
   .children(
-    TextField(h, {
+    textField(h, {
       label: 'New note',
       value: model.title,
       maxLength: maxTitleLength,
       onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
     }),
-    Button(h, {
+    button(h, {
       label: 'Add',
       variant: 'primary',
       size: 'sm',
@@ -97,7 +97,7 @@ Card(h, { layout: 'row', size: 'sm' })
   );
 
 // Incorrect: a whole card wrapped in a link. The user cannot select its text, and a screen reader reads it as one long link.
-h.a.attr('href', '/notes').children(Card(h).children(/* ... */));
+h.a.attr('href', '/notes').children(card(h).children(/* ... */));
 ```
 
 ## Spacing and width
@@ -105,7 +105,7 @@ h.a.attr('href', '/notes').children(Card(h).children(/* ... */));
 - `gap-6` between major sections, `gap-4` between cards or fields, `gap-2` between paired controls.
 - Write phone classes first, then add `@md:` or `@xl:` container classes for wider space. Because: the phone layout is the one most often forgotten.
 - Cap reading copy near `65ch` with `max-w-xl`.
-- Never nest a `Card` in a `Card` without `flat: true`. Because: two shadows read as a mistake.
+- Never nest a `card` in a `card` without `flat: true`. Because: two shadows read as a mistake.
 
 ## Separator
 

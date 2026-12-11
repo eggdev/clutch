@@ -6,7 +6,7 @@ import {
   loginPendingOf,
   loginSample as sample,
 } from '@repo/application/ui/gallery-block-login';
-import { BlockLogin } from '@repo/design-system/ui/web/block-login';
+import { blockLogin } from '@repo/design-system/ui/web/block-login';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -15,7 +15,7 @@ const Live = Html.component(sample.spec).make({
   ...sample.state,
   view: (h, model) => {
     const { data } = model;
-    return BlockLogin(h, {
+    return blockLogin(h, {
       key: `login-${data.layout}`,
       layout: data.layout,
       ...loginBrand,

@@ -14,12 +14,12 @@ import {
   blockEnvVariablesView,
 } from '@repo/design-system/ui/block-env-variables-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { PillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { pillTabs } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
   renderNativeEnvAddForm,
   renderNativeEnvCompare,
@@ -87,13 +87,13 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                       color: theme.fg,
                     })
                     .children(v.key),
-                  v.sensitive && Icon(h, { icon: Lock, size: 12, color: '#fbbf24' }),
+                  v.sensitive && icon(h, { icon: Lock, size: 12, color: '#fbbf24' }),
                 ),
                 h.text.style(smallMuted).children(`${v.owner}, ${envRelativeTime(v.updated)}`),
               ),
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
                 !v.sensitive && [
-                  Button(h, {
+                  button(h, {
                     variant: 'ghost',
                     size: 'icon-sm',
                     accessibleName: `${shownValue ? 'Hide' : 'Reveal'} ${v.key}`,
@@ -101,22 +101,22 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                   })
                     .key(`rev-${v.key}`)
                     .children(
-                      Icon(h, { icon: shownValue ? EyeOff : Eye, size: 14, color: theme.fg }),
+                      icon(h, { icon: shownValue ? EyeOff : Eye, size: 14, color: theme.fg }),
                     ),
-                  CopyButton(h, {
+                  copyButton(h, {
                     key: `env-copy-${v.key}`,
                     value: envFirstValue(v),
                     label: `Copy ${v.key}`,
                   }),
                 ],
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   size: 'icon-sm',
                   accessibleName: `Edit ${v.key}`,
                   onPress: Message.OpenedEdit({ key: v.key }),
                 })
                   .key(`edit-${v.key}`)
-                  .children(Icon(h, { icon: Pencil, size: 14, color: theme.fg })),
+                  .children(icon(h, { icon: Pencil, size: 14, color: theme.fg })),
               ),
             ),
           h.text.prop('numberOfLines', 1).style(monoText).children(displayValue),
@@ -127,7 +127,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 .key(`${v.key}-${e.id}`)
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                 .children(
-                  Checkbox(h, {
+                  checkbox(h, {
                     key: `env-vars-${v.key}-${e.id}`,
                     checked: on,
                     attrs: { 'aria-label': `${v.key} in ${e.label}` },
@@ -149,7 +149,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                     ? 'New value, saved write-only in every environment it is set in'
                     : 'Value in every environment it is set in',
                 ),
-              Input(h, {})
+              input(h, {})
                 .prop('accessibilityLabel', `Edit ${v.key}`)
                 .prop('placeholder', v.sensitive ? 'Enter a new value' : '')
                 .prop(
@@ -160,8 +160,8 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                   Message.TypedEdit({ value }),
                 ),
               h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
-                Button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedEdit() }),
-                Button(h, {
+                button(h, { variant: 'ghost', label: 'Cancel', onPress: Message.ClosedEdit() }),
+                button(h, {
                   label: 'Save',
                   disabled: v.sensitive && model.editValue === '',
                   onPress: Message.SavedEdit(),
@@ -211,21 +211,21 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                 ),
             ),
             h.view.style({ flexDirection: 'row', gap: 8 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 disabled: model.importing,
                 onPress: Message.OpenedImport(),
               })
                 .prop('accessibilityLabel', 'Import .env')
-                .children(Icon(h, { icon: Upload, size: 14, color: theme.fg }), 'Import .env'),
-              Button(h, {
+                .children(icon(h, { icon: Upload, size: 14, color: theme.fg }), 'Import .env'),
+              button(h, {
                 size: 'sm',
                 disabled: model.adding,
                 onPress: Message.OpenedAdd(),
               })
                 .prop('accessibilityLabel', 'Add variable')
-                .children(Icon(h, { icon: Plus, size: 14, color: theme.onAccent }), 'Add variable'),
+                .children(icon(h, { icon: Plus, size: 14, color: theme.onAccent }), 'Add variable'),
             ),
           ),
         model.adding && renderNativeEnvAddForm(h, model),
@@ -243,9 +243,9 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
             h.view
               .style({ flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 160 })
               .children(
-                Icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
+                icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
                 h.view.style({ flex: 1 }).children(
-                  Input(h, { size: 'sm' })
+                  input(h, { size: 'sm' })
                     .prop('accessibilityLabel', 'Search keys')
                     .prop('placeholder', 'Search keys')
                     .prop('value', model.query)
@@ -254,7 +254,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
                     ),
                 ),
               ),
-            PillTabs(h, {
+            pillTabs(h, {
               key: 'env-vars-tab',
               label: 'View',
               value: model.tab,
@@ -274,7 +274,7 @@ const Control = Native.component({ ...blockEnvVariablesSpec, reads: nativeThemeR
   },
 });
 
-export function BlockEnvVariables<M>(h: ThemedH<M>, options: BlockEnvVariablesOptions = {}) {
+export function blockEnvVariables<M>(h: ThemedH<M>, options: BlockEnvVariablesOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

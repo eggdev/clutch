@@ -22,19 +22,19 @@ import {
   blockGanttTimelineView,
 } from '@repo/design-system/ui/block-gantt-timeline-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   nativeGanttGroupBar,
   nativeGanttNamesCol,
 } from '@repo/design-system/ui/native/internal/block-gantt-timeline-parts';
 import { ganttArrowsSvg } from '@repo/design-system/ui/native/internal/block-gantt-timeline-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 import { RotateCcw, Undo2 } from 'lucide';
 
 const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeThemeReads }).make({
@@ -236,11 +236,11 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
             .style({ flexDirection: 'row', alignItems: 'baseline', gap: sp * 2 })
             .children(
               h.text.style(chrome.title.text).children('Evening hours launch'),
-              RollingNumber(h, { key: 'overall-pct', text: `${overall}%` }),
+              rollingNumber(h, { key: 'overall-pct', text: `${overall}%` }),
               h.text.style(chrome.subtitle.text).children('done'),
             ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: 'gantt-zoom',
               type: 'single',
               value: model.zoom,
@@ -260,7 +260,7 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
                     ),
                   ),
             }),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: 'Today',
@@ -288,27 +288,27 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
           .children(
             h.text.style(mutedSmall).children('Drag a bar to move it, or tap a group to fold it.'),
             h.view.style({ flexDirection: 'row', gap: sp }).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 label: 'Undo',
                 disabled: model.past.length === 0,
                 onPress: Message.Undone(),
-              }).children(Icon(h, { icon: Undo2, size: 16 }), 'Undo'),
-              Button(h, {
+              }).children(icon(h, { icon: Undo2, size: 16 }), 'Undo'),
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 label: 'Reset',
                 disabled: !canReset,
                 onPress: Message.Reset(),
-              }).children(Icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
+              }).children(icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
             ),
           ),
       );
   },
 });
 
-export function BlockGanttTimeline<M>(h: ThemedH<M>, options: BlockGanttTimelineOptions = {}) {
+export function blockGanttTimeline<M>(h: ThemedH<M>, options: BlockGanttTimelineOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

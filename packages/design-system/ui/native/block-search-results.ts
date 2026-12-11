@@ -20,20 +20,20 @@ import type {
   SearchTeam,
 } from '@repo/design-system/ui/block-search-results-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import {
   nativeSearchKindIcon,
   renderNativeHighlight,
   renderNativeSearchPreview,
   renderNativeSuggestions,
 } from '@repo/design-system/ui/native/internal/block-search-results-parts';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 import { Search, X } from 'lucide';
 
 const sp = nativeMetrics.spacing;
@@ -74,7 +74,7 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
           paddingHorizontal: sp * 2,
         })
         .children(
-          Checkbox(h, {
+          checkbox(h, {
             key: id,
             id,
             checked,
@@ -163,8 +163,8 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
         .children(
           h.text.style(chrome.title.text).children('Search Fernhill'),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-            Icon(h, { icon: Search, size: 16, color: t.fgMuted }),
-            Input(h)
+            icon(h, { icon: Search, size: 16, color: t.fgMuted }),
+            input(h)
               .style({ flex: 1, backgroundColor: t.bg })
               .prop('accessibilityLabel', 'Search documents, people and files')
               .prop('placeholder', 'Search documents, people and files')
@@ -182,7 +182,7 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
                 .prop('accessibilityRole', 'button')
                 .prop('accessibilityLabel', 'Clear search')
                 .style({ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' })
-                .children(Icon(h, { icon: X, size: 16, color: t.fgMuted })),
+                .children(icon(h, { icon: X, size: 16, color: t.fgMuted })),
           ),
           suggesting && renderNativeSuggestions(h),
         ),
@@ -244,7 +244,7 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
           })
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-              RollingNumber(h, { key: 'result-count', text: String(results.length) }),
+              rollingNumber(h, { key: 'result-count', text: String(results.length) }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
@@ -253,7 +253,7 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
                 })
                 .children(results.length === 1 ? 'result' : 'results'),
             ),
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: 'search-sort',
               type: 'single',
               value: model.sort,
@@ -292,7 +292,7 @@ const Control = Native.component({ ...blockSearchResultsSpec, reads: nativeTheme
   },
 });
 
-export function BlockSearchResults<M>(h: ThemedH<M>, options: BlockSearchResultsOptions = {}) {
+export function blockSearchResults<M>(h: ThemedH<M>, options: BlockSearchResultsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

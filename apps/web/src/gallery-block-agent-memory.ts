@@ -1,4 +1,4 @@
-import { AgentMemory } from '@repo/design-system/ui/web/block-agent-memory';
+import { agentMemory } from '@repo/design-system/ui/web/block-agent-memory';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -18,6 +18,6 @@ export function galleryBlockAgentMemory<M>(h: Html.H<M>) {
     'block-agent-memory': () =>
       h.div
         .class(stylex.props(stage.sheet).className)
-        .children(AgentMemory(h, { key: 'agent-memory' })),
+        .children(agentMemory(h, { key: 'agent-memory' })),
   };
 }

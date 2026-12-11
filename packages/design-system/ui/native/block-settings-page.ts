@@ -16,14 +16,14 @@ import {
   blockSettingsPageView,
 } from '@repo/design-system/ui/block-settings-page-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { renderNativeSettingsSaveBar } from '@repo/design-system/ui/native/internal/block-settings-page-parts';
-import { Select } from '@repo/design-system/ui/native/select';
+import { select } from '@repo/design-system/ui/native/select';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { switchControl } from '@repo/design-system/ui/native/switch';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
@@ -73,7 +73,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
               color: theme.fg,
             })
             .children(label),
-          Input(h)
+          input(h)
             .prop('accessibilityLabel', label)
             .prop('value', v(key))
             .on('input', ({ value }) => Message.Typed({ key, value })),
@@ -118,7 +118,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                   })
                   .children(row.hint),
               ),
-              Switch(h, {
+              switchControl(h, {
                 key: `settings-page-${row.key}`,
                 id: `settings-page-${row.key}`,
                 checked: v(row.key) === '1',
@@ -167,7 +167,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                 alignItems: 'center',
                 justifyContent: 'center',
               })
-              .children(Icon(h, { icon: User, size: 20, color: theme.fgMuted })),
+              .children(icon(h, { icon: User, size: 20, color: theme.fgMuted })),
         h.view.style({ flex: 1, gap: sp * 2 }).children(
           h.text
             .style({
@@ -238,7 +238,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                 color: theme.fg,
               })
               .children('Time zone'),
-            Select(h, {
+            select(h, {
               key: 'settings-page-tz',
               value: v('tz'),
               onValueChange: (value) => Message.Typed({ key: 'tz', value }),
@@ -317,7 +317,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                 h.text.style(chrome.subtitle.text).children('Harbour Street Physio, on Fernhill'),
               ),
           ),
-        Tabs(h, {
+        tabs(h, {
           key: 'settings-page-tabs',
           value: model.section,
           onSelect: (id) => Message.SelectedSection({ id }),
@@ -332,6 +332,6 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
   },
 });
 
-export function BlockSettingsPage<M>(h: ThemedH<M>, options: BlockSettingsPageOptions = {}) {
+export function blockSettingsPage<M>(h: ThemedH<M>, options: BlockSettingsPageOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

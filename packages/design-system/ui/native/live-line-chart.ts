@@ -295,7 +295,7 @@ const InnerLiveLine = Native.component({
 });
 
 /** Native Fabric-safe live-streaming line chart with pause state, window, and reduced-motion awareness. */
-export function LiveLineChart<M>(h: ThemedH<M>, options: LiveLineChartOptions) {
+export function liveLineChart<M>(h: ThemedH<M>, options: LiveLineChartOptions) {
   return InnerLiveLine(h, {
     key: `live-line-${options.title}`,
     props: {

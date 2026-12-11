@@ -1,7 +1,7 @@
 import { SonnerMessage } from '@repo/design-system/ui/sonner-state';
 import { toast } from '@repo/design-system/ui/sonner-store';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Sonner } from '@repo/design-system/ui/web/sonner';
+import { button } from '@repo/design-system/ui/web/button';
+import { sonner } from '@repo/design-system/ui/web/sonner';
 import type { SonnerHost } from '@repo/design-system/ui/web/sonner';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
@@ -129,7 +129,7 @@ const raiseByKind: globalThis.Record<(typeof kinds)[number], () => unknown> = {
       (id) => (h: SonnerHost) =>
         h.div.class(stylex.props(styles.custom).className).children(
           h.span.children('Custom toast'),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Dismiss custom',
@@ -143,14 +143,14 @@ const raiseByKind: globalThis.Record<(typeof kinds)[number], () => unknown> = {
       description: 'Both drawn by the caller.',
       ...PINNED,
       action: (h: SonnerHost) =>
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Retry',
           className: stylex.props(styles.auto).className,
           onPress: SonnerMessage.Dismissed({ id: undefined }),
         }).style(primary),
       cancel: (h: SonnerHost) =>
-        Button(h, { variant: 'outline', size: 'sm', label: 'Skip' }).style(mini),
+        button(h, { variant: 'outline', size: 'sm', label: 'Skip' }).style(mini),
     }),
   warning: () => toast.warning('Careful', PINNED),
   close: () => toast('With close', { closeButton: true, ...PINNED }),
@@ -193,11 +193,11 @@ const Demo = Html.component({
         .class(stylex.props(styles.row).className)
         .children(
           labels.map(([kind, label]) =>
-            Button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }),
+            button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }),
           ),
         ),
       h.p.class(stylex.props(styles.note).className).children('Toasts appear in the corner.'),
-      Sonner(h, {
+      sonner(h, {
         icons: {
           info: (host: SonnerHost) =>
             host.span.class(stylex.props(styles.small).className).children('i'),

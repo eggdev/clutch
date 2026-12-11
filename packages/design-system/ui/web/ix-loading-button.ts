@@ -11,7 +11,7 @@ import {
   resetLoadingButtonAfter,
   runLoadingButtonAction,
 } from '@repo/design-system/ui/ix-loading-button-state';
-import { ixLoadingButton } from '@repo/design-system/ui/styles/ix-loading-button';
+import { ixLoadingButton as ixLoadingButtonStyles } from '@repo/design-system/ui/styles/ix-loading-button';
 import { ixActionsWeb } from '@repo/design-system/ui/web/internal/ix-actions.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -130,7 +130,7 @@ function statusIcon<M>(h: Html.H<M>, key: IxLoadingButtonStatus) {
   return null;
 }
 
-export function IxLoadingButton<M>(h: Html.H<M>, options: IxLoadingButtonOptions<M>) {
+export function ixLoadingButton<M>(h: Html.H<M>, options: IxLoadingButtonOptions<M>) {
   registerLoadingButtonAction(options.key, options.action);
   const loadingLabel = options.loadingLabel ?? options.label;
   const successLabel = options.successLabel ?? 'Done';
@@ -153,62 +153,64 @@ export function IxLoadingButton<M>(h: Html.H<M>, options: IxLoadingButtonOptions
     },
     view: (parts) => {
       const faces = [
-        { key: 'idle' as const, text: options.label, style: ixLoadingButton.labelIdle },
-        { key: 'loading' as const, text: loadingLabel, style: ixLoadingButton.labelLoading },
-        { key: 'success' as const, text: successLabel, style: ixLoadingButton.labelSuccess },
-        { key: 'error' as const, text: errorLabel, style: ixLoadingButton.labelError },
+        { key: 'idle' as const, text: options.label, style: ixLoadingButtonStyles.labelIdle },
+        { key: 'loading' as const, text: loadingLabel, style: ixLoadingButtonStyles.labelLoading },
+        { key: 'success' as const, text: successLabel, style: ixLoadingButtonStyles.labelSuccess },
+        { key: 'error' as const, text: errorLabel, style: ixLoadingButtonStyles.labelError },
       ];
 
-      return h.span.class(stylex.props(ixLoadingButton.root).className, options.className).children(
-        parts
-          .button(
-            h.button
-              .attrs({
-                type: 'button',
-                disabled: parts.disabled ? '' : undefined,
-                'aria-label': parts.activeLabel,
-                'aria-busy': parts.loading ? 'true' : undefined,
-                'aria-disabled': parts.disabled ? 'true' : undefined,
-                'data-status': parts.status,
-              })
-              .class(
-                stylex.props(
-                  ixLoadingButton.button,
-                  ixActionsWeb.interactive,
-                  parts.status === 'loading' && ixLoadingButton.buttonLoading,
-                  parts.status === 'success' && ixLoadingButton.buttonSuccess,
-                  parts.status === 'error' && ixLoadingButton.buttonError,
-                  parts.disabled && ixLoadingButton.buttonDisabled,
-                  parts.disabled && ixActionsWeb.disabled,
-                ).className,
-              ),
-          )
-          .children(
-            h.span
-              .attr('aria-hidden', 'true')
-              .class(stylex.props(ixActionsWeb.faceGrid).className)
-              .children(
-                faces.map((face) => {
-                  const active = face.key === parts.status;
-                  return h.span
-                    .key(face.key)
-                    .class(
-                      stylex.props(
-                        ixLoadingButton.face,
-                        face.style,
-                        ixActionsWeb.faceSlot,
-                        active ? ixActionsWeb.faceVisible : ixActionsWeb.faceHidden,
-                      ).className,
-                    )
-                    .children(statusIcon(h, face.key), face.text);
-                }),
-              ),
-          ),
-        h.span
-          .attrs({ role: 'status', 'aria-live': 'polite' })
-          .class(stylex.props(ixActionsWeb.srOnly).className)
-          .children(parts.announcement),
-      );
+      return h.span
+        .class(stylex.props(ixLoadingButtonStyles.root).className, options.className)
+        .children(
+          parts
+            .button(
+              h.button
+                .attrs({
+                  type: 'button',
+                  disabled: parts.disabled ? '' : undefined,
+                  'aria-label': parts.activeLabel,
+                  'aria-busy': parts.loading ? 'true' : undefined,
+                  'aria-disabled': parts.disabled ? 'true' : undefined,
+                  'data-status': parts.status,
+                })
+                .class(
+                  stylex.props(
+                    ixLoadingButtonStyles.button,
+                    ixActionsWeb.interactive,
+                    parts.status === 'loading' && ixLoadingButtonStyles.buttonLoading,
+                    parts.status === 'success' && ixLoadingButtonStyles.buttonSuccess,
+                    parts.status === 'error' && ixLoadingButtonStyles.buttonError,
+                    parts.disabled && ixLoadingButtonStyles.buttonDisabled,
+                    parts.disabled && ixActionsWeb.disabled,
+                  ).className,
+                ),
+            )
+            .children(
+              h.span
+                .attr('aria-hidden', 'true')
+                .class(stylex.props(ixActionsWeb.faceGrid).className)
+                .children(
+                  faces.map((face) => {
+                    const active = face.key === parts.status;
+                    return h.span
+                      .key(face.key)
+                      .class(
+                        stylex.props(
+                          ixLoadingButtonStyles.face,
+                          face.style,
+                          ixActionsWeb.faceSlot,
+                          active ? ixActionsWeb.faceVisible : ixActionsWeb.faceHidden,
+                        ).className,
+                      )
+                      .children(statusIcon(h, face.key), face.text);
+                  }),
+                ),
+            ),
+          h.span
+            .attrs({ role: 'status', 'aria-live': 'polite' })
+            .class(stylex.props(ixActionsWeb.srOnly).className)
+            .children(parts.announcement),
+        );
     },
   });
 }

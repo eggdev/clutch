@@ -5,11 +5,11 @@ import type {
   MarketOrder,
 } from '@repo/design-system/ui/block-market-terminal-options';
 import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { input } from '@repo/design-system/ui/web/input';
 import { marketPillPicker } from '@repo/design-system/ui/web/internal/block-market-terminal-parts';
 import { blockMarketTerminalWeb as web } from '@repo/design-system/ui/web/internal/block-market-terminal.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -72,7 +72,7 @@ export function renderOrderTicket(
         h.div.class(css(web.orderGrid)).children(
           h.div.class(css(web.fieldCol)).children(
             h.label.attr('for', sharesId).class(css(web.fieldLabel)).children(words.shares),
-            Input(h, { className: css(web.orderInput) })
+            input(h, { className: css(web.orderInput) })
               .attrs({
                 id: sharesId,
                 type: 'text',
@@ -89,7 +89,7 @@ export function renderOrderTicket(
               .class(css(web.fieldLabel))
               .children(args.kind === 'limit' ? words.limitPrice : words.marketPrice),
             args.kind === 'limit'
-              ? Input(h, { className: css(web.orderInput) })
+              ? input(h, { className: css(web.orderInput) })
                   .attrs({
                     id: priceId,
                     type: 'text',
@@ -103,7 +103,7 @@ export function renderOrderTicket(
                   .attr('id', priceId)
                   .class(css(web.marketOut))
                   .children(
-                    RollingNumber(h, {
+                    rollingNumber(h, {
                       key: 'mt-market-price',
                       text: args.f.money(args.price),
                     }),
@@ -130,9 +130,9 @@ export function renderOrderTicket(
             h.span.class(css(web.totalLabel)).children(words.estimatedTotal),
             h.span
               .class(css(web.totalVal))
-              .children(RollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
+              .children(rollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
           ),
-        Button(h, {
+        button(h, {
           disabled: !args.valid,
           loading: args.pending,
           onPress: Message.Placed(),

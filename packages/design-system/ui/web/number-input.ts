@@ -1,7 +1,7 @@
 import type { NumberInputOptions } from '@repo/design-system/ui/field-options';
 import { numberActions } from '@repo/design-system/ui/specialty-input';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Effect } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -47,7 +47,7 @@ function roller<M>(h: Html.H<M>, value: number) {
       }),
     );
 }
-export function NumberInput<M>(h: Html.H<M>, options: NumberInputOptions<M> = {}) {
+export function numberInput<M>(h: Html.H<M>, options: NumberInputOptions<M> = {}) {
   const a = numberActions(options);
   const step = (decrease: boolean) => {
     const side = decrease ? specialty.minus : specialty.plus;
@@ -59,7 +59,7 @@ export function NumberInput<M>(h: Html.H<M>, options: NumberInputOptions<M> = {}
       .disabled(decrease ? a.atMin : a.atMax)
       .class(stylex.props(specialty.step, a.pill ? specialty.roundStep : side).className)
       .on('click', () => a.stepBy(decrease ? -1 : 1))
-      .children(Icon(h, { icon: decrease ? Minus : Plus, size: a.pill ? 16 : 14 }));
+      .children(icon(h, { icon: decrease ? Minus : Plus, size: a.pill ? 16 : 14 }));
   };
   const input = h.input
     .attrs(options.attrs ?? {})

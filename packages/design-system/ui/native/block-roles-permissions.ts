@@ -10,13 +10,13 @@ import {
   blockRolesPermissionsState,
 } from '@repo/design-system/ui/block-roles-permissions-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   renderNativeGridCell,
   renderNativeRoleHead,
 } from '@repo/design-system/ui/native/internal/block-roles-permissions-parts';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -153,7 +153,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
                     minHeight: 41,
                   })
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: open ? ChevronDown : ChevronRight,
                       size: 14,
                       color: t.fgMuted,
@@ -259,7 +259,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
           })
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-              RollingNumber(h, { key: 'changes', text: String(changedRoles) }),
+              rollingNumber(h, { key: 'changes', text: String(changedRoles) }),
               h.text
                 .style({
                   fontFamily: nativeMetrics.fontFamily,
@@ -271,8 +271,8 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
             h.view
               .style({ flexDirection: 'row', gap: sp * 2 })
               .children(
-                Button(h, { variant: 'outline', label: 'Discard', onPress: Message.Discarded() }),
-                Button(h, { label: 'Save changes', onPress: Message.Saved() }),
+                button(h, { variant: 'outline', label: 'Discard', onPress: Message.Discarded() }),
+                button(h, { label: 'Save changes', onPress: Message.Saved() }),
               ),
           ),
       model.notice !== '' &&
@@ -289,7 +289,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
           })
           .children(
             model.notice === 'Permissions saved.' &&
-              Icon(h, { icon: CircleCheck, size: 16, color: t.successFg }),
+              icon(h, { icon: CircleCheck, size: 16, color: t.successFg }),
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fg })
               .children(model.notice),
@@ -298,7 +298,7 @@ const Control = Native.component({ ...blockRolesPermissionsSpec, reads: nativeTh
   },
 });
 
-export function BlockRolesPermissions<M>(
+export function blockRolesPermissions<M>(
   h: ThemedH<M>,
   options: BlockRolesPermissionsOptions = {},
 ) {

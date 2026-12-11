@@ -8,11 +8,11 @@ import {
   blockSelectionToolbarView,
 } from '@repo/design-system/ui/block-selection-toolbar-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { checkbox } from '@repo/design-system/ui/web/checkbox';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSelectionToolbarWeb as web } from '@repo/design-system/ui/web/internal/block-selection-toolbar.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -58,7 +58,7 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
           .attr('for', id)
           .class(css(web.rowLabel, on && web.rowLabelSelected))
           .children(
-            Checkbox(h, {
+            checkbox(h, {
               key: id,
               id,
               checked: on,
@@ -97,7 +97,7 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
           ),
         )
         .on('click', msg)
-        .children(Icon(h, { icon, size: 16 }), label);
+        .children(uiIcon(h, { icon, size: 16 }), label);
 
     const bar =
       count === 0
@@ -114,7 +114,7 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
                   h.span
                     .class(css(web.barCount, blockChromeWeb.tabular))
                     .children(
-                      RollingNumber(h, { key: 'selected-count', text: String(count) }),
+                      rollingNumber(h, { key: 'selected-count', text: String(count) }),
                       ` ${count === 1 ? 'request' : 'requests'} selected`,
                     ),
                   action('Offer slot', Check, Message.Offered()),
@@ -135,7 +135,7 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
                       ),
                     )
                     .on('click', Message.Cleared())
-                    .children(Icon(h, { icon: X, size: 16 })),
+                    .children(uiIcon(h, { icon: X, size: 16 })),
                 ),
             );
 
@@ -192,7 +192,7 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
                 ),
         ),
         h.div.class(css(web.selectAllBar)).children(
-          Checkbox(h, {
+          checkbox(h, {
             key: 'waiting-all',
             id: 'waiting-all',
             checked: allState,
@@ -214,6 +214,6 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
   },
 });
 
-export function BlockSelectionToolbar<M>(h: Html.H<M>, options: BlockSelectionToolbarOptions = {}) {
+export function blockSelectionToolbar<M>(h: Html.H<M>, options: BlockSelectionToolbarOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

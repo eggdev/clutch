@@ -14,10 +14,10 @@ import {
   toasterState,
   toneKind,
 } from '@repo/design-system/ui/toast-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { toastWeb } from '@repo/design-system/ui/web/internal/toast-motion.stylex';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
-import { Toast, ToastProvider, ToastViewport } from '@repo/design-system/ui/web/toast';
+import { spinner } from '@repo/design-system/ui/web/spinner';
+import { toast as uiToast, toastProvider, toastViewport } from '@repo/design-system/ui/web/toast';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -29,7 +29,7 @@ type Div = ReturnType<Host['div']['attr']>;
 type Button = ReturnType<Host['button']['attr']>;
 type Parts = ToastParts<Div, Button>;
 
-const provider = ToastProvider();
+const provider = toastProvider();
 
 const isContent = (fn: (h: never) => unknown): fn is (h: Host) => Content =>
   typeof fn === 'function';
@@ -66,8 +66,8 @@ function toneIcon(h: Host, toast: ToasterToast) {
     .class(stylex.props(styles.icon, styles[tone]).className)
     .children(
       tone === 'loading'
-        ? Spinner(h, { size: 'sm' })
-        : Icon(h, { icon: toneIcons[tone], size: 16 }),
+        ? spinner(h, { size: 'sm' })
+        : icon(h, { icon: toneIcons[tone], size: 16 }),
     );
 }
 
@@ -123,14 +123,14 @@ const Control = Html.component(toasterSpec).make({
     const toasts = shownToasts(model, h.props.visibleToasts);
     const stacked = !expand && !model.expanded && toasts.length > 1;
     const top = position?.startsWith('top') === true;
-    return ToastViewport(h, {
+    return toastViewport(h, {
       className: stylex.props(
         position !== undefined && toastWeb[position],
         stacked && toastWeb.stacked,
         stacked && top && toastWeb.stackedTop,
       ).className,
       children: toasts.map((toast, index) =>
-        Toast(h, provider, {
+        uiToast(h, provider, {
           key: h.id('toast', toast.id),
           variant: toast.variant,
           className: [toast.className, stacked ? stackClass(index, top) : undefined]
@@ -154,7 +154,7 @@ const Control = Html.component(toasterSpec).make({
 });
 
 /** shadcn's `<Toaster />`: it draws the toasts of the store in a viewport, and drops a closed one once its exit ends. */
-export function Toaster<M>(h: Html.H<M>, options: ToasterOptions = {}) {
+export function toaster<M>(h: Html.H<M>, options: ToasterOptions = {}) {
   return Control(h, {
     key: options.key,
     props: {

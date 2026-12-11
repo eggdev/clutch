@@ -14,10 +14,10 @@ import {
   blockResearchRunView,
 } from '@repo/design-system/ui/block-research-run-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockResearchRunWeb as web } from '@repo/design-system/ui/web/internal/block-research-run.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -39,7 +39,7 @@ function sourceTile<M>(h: Html.H<M>, n: number, active: boolean) {
 
 function stepIconChild<M>(h: Html.H<M>, isDone: boolean, isActive: boolean) {
   if (isDone) {
-    return Icon(h, { icon: Check, size: 12 });
+    return icon(h, { icon: Check, size: 12 });
   }
   return isActive ? h.span.class(css(web.stepDot)) : null;
 }
@@ -81,7 +81,7 @@ function stepRowView<M>(
 
 function statusIconView<M>(h: Html.H<M>, done: boolean, running: boolean) {
   return done
-    ? Icon(h, { icon: Check, size: 14 })
+    ? icon(h, { icon: Check, size: 14 })
     : h.span.attr('aria-hidden', 'true').class(css(web.statusDot, running && web.statusDotRunning));
 }
 
@@ -225,7 +225,7 @@ const Control = Html.component(blockResearchRunSpec).make({
         (num) => Message.Pinned({ n: num }),
       );
 
-    const sendBtn = Button(h, {
+    const sendBtn = button(h, {
       variant: running ? 'outline' : 'primary',
       size: 'icon',
       disabled: !running && !hasDraft,
@@ -234,7 +234,7 @@ const Control = Html.component(blockResearchRunSpec).make({
       .key('send')
       .attr('type', 'button')
       .attr('aria-label', running ? 'Stop the research' : 'Send the question')
-      .children(Icon(h, { icon: running ? Square : ArrowUp, size: running ? 12 : 16 }));
+      .children(icon(h, { icon: running ? Square : ArrowUp, size: running ? 12 : 16 }));
 
     return h.section
       .class(css(blockChrome.card, web.card), h.props.className)
@@ -256,7 +256,7 @@ const Control = Html.component(blockResearchRunSpec).make({
               h.span.class(css(blockChromeWeb.truncate)).children(statusText),
             ),
           h.div.class(css(web.statusControls)).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               onPress: Message.ToggledSteps(),
@@ -267,10 +267,10 @@ const Control = Html.component(blockResearchRunSpec).make({
               .attr('aria-controls', 'research-steps')
               .children(
                 model.stepsOpen ? 'Hide steps' : 'Show steps',
-                Icon(h, { icon: model.stepsOpen ? ChevronUp : ChevronDown, size: 14 }),
+                icon(h, { icon: model.stepsOpen ? ChevronUp : ChevronDown, size: 14 }),
               ),
             running &&
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 onPress: Message.Stopped(),
@@ -278,7 +278,7 @@ const Control = Html.component(blockResearchRunSpec).make({
                 .key('stop')
                 .attr('type', 'button')
                 .attr('aria-label', 'Stop')
-                .children(Icon(h, { icon: Square, size: 12 }), 'Stop'),
+                .children(icon(h, { icon: Square, size: 12 }), 'Stop'),
           ),
         ),
         model.stepsOpen && stepsPanel,
@@ -289,31 +289,31 @@ const Control = Html.component(blockResearchRunSpec).make({
               .key('again')
               .class(css(web.actionsRow))
               .children(
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   onPress: Message.Restarted(),
                 })
                   .attr('type', 'button')
-                  .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Start again'),
+                  .children(icon(h, { icon: RotateCcw, size: 14 }), 'Start again'),
               ),
           done &&
             h.div
               .key('actions')
               .class(css(web.actionsRow))
               .children(
-                CopyButton(h, {
+                copyButton(h, {
                   key: 'copy-answer',
                   value: plainAnswer(run),
                   label: 'Copy the answer',
                 }),
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   onPress: Message.Restarted(),
                 })
                   .attr('type', 'button')
-                  .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Research again'),
+                  .children(icon(h, { icon: RotateCcw, size: 14 }), 'Research again'),
               ),
           done &&
             h.div
@@ -331,7 +331,7 @@ const Control = Html.component(blockResearchRunSpec).make({
                 FOLLOW_UPS.map((f, i) => ({ f, i }))
                   .filter(({ i }) => i !== model.which)
                   .map(({ f, i }) =>
-                    Button(h, {
+                    button(h, {
                       variant: 'secondary',
                       size: 'sm',
                       onPress: Message.Asked({ index: i }),
@@ -343,7 +343,7 @@ const Control = Html.component(blockResearchRunSpec).make({
               ),
         ),
         h.div.class(css(web.boxRow)).children(
-          Input(h, { className: css(web.boxInput) })
+          input(h, { className: css(web.boxInput) })
             .attr('aria-label', 'Ask a follow-up')
             .attr('aria-describedby', 'research-hint')
             .attr('placeholder', 'Ask a follow-up')
@@ -370,7 +370,7 @@ const Control = Html.component(blockResearchRunSpec).make({
   },
 });
 
-export function BlockResearchRun<M>(h: Html.H<M>, options: BlockResearchRunOptions = {}) {
+export function blockResearchRun<M>(h: Html.H<M>, options: BlockResearchRunOptions = {}) {
   const props = options.className === undefined ? {} : { className: options.className };
   return Control(h, { key: options.key, props });
 }

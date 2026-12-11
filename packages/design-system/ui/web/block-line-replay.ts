@@ -10,13 +10,13 @@ import {
   blockLineReplayView,
 } from '@repo/design-system/ui/block-line-replay-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLineReplayWeb as web } from '@repo/design-system/ui/web/internal/block-line-replay.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -74,7 +74,7 @@ const Control = Html.component(blockLineReplaySpec).make({
         .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -95,17 +95,17 @@ const Control = Html.component(blockLineReplaySpec).make({
         h.div
           .class(css(web.statGrid))
           .children(
-            statCell(words.time, false, RollingNumber(h, { key: 'lr-time', text: timeAt(step) })),
-            statCell(words.now, false, RollingNumber(h, { key: 'lr-now', text: int(now) })),
+            statCell(words.time, false, rollingNumber(h, { key: 'lr-time', text: timeAt(step) })),
+            statCell(words.now, false, rollingNumber(h, { key: 'lr-now', text: int(now) })),
             statCell(
               words.against,
               false,
-              RollingNumber(h, { key: 'lr-against', text: v.signed(against) }),
+              rollingNumber(h, { key: 'lr-against', text: v.signed(against) }),
             ),
             statCell(
               words.peak,
               true,
-              RollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
+              rollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
               h.span.class(css(web.statSub)).children(fill(words.peakAt, { time: timeAt(peak) })),
             ),
           ),
@@ -219,15 +219,15 @@ const Control = Html.component(blockLineReplaySpec).make({
                 h.span.children(timeAt(v.last)),
               ),
             h.div.class(css(web.controlsRow)).children(
-              Button(h, {
+              button(h, {
                 size: 'icon',
                 onPress: Message.Toggled(),
                 className: css(web.playBtn),
               })
                 .attr('aria-label', model.playing ? words.pause : words.play)
-                .children(Icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
+                .children(icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
               h.div.class(css(web.sliderWrap)).children(
-                Slider(h, {
+                slider(h, {
                   key: 'line-replay-scrub',
                   value: [step],
                   min: 0,
@@ -314,7 +314,7 @@ const Control = Html.component(blockLineReplaySpec).make({
  * A day's series against a typical day, replayed point by point. Playback
  * stops at each key moment; the scrubber and the moment list jump.
  */
-export function BlockLineReplay<M>(h: Html.H<M>, options: BlockLineReplayOptions<M>) {
+export function blockLineReplay<M>(h: Html.H<M>, options: BlockLineReplayOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockLineReplayProps(options),

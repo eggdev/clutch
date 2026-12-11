@@ -13,10 +13,10 @@ import {
   onboardingTypeLines,
 } from '@repo/application/ui/gallery-onboarding';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { renderOnboardingLabels } from '@repo/design-system/ui/native/internal/onboarding-labels';
 import { renderOnboardingMarkers } from '@repo/design-system/ui/native/internal/onboarding-markers';
-import { OnboardingStepper } from '@repo/design-system/ui/native/onboarding-stepper';
+import { onboardingStepper } from '@repo/design-system/ui/native/onboarding-stepper';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -63,20 +63,20 @@ function card(h: Host, gap = 0) {
 function backNext(h: Host, model: Model, last: boolean) {
   const lastStep = onboardingDemoSteps.length - 1;
   return h.view.style({ flexDirection: 'row', gap: 8, marginTop: 16 }).children(
-    Button(h, {
+    button(h, {
       label: 'Back',
       variant: 'outline',
       small: true,
       onPress: message.Went({ index: Math.max(0, model.index - 1) }),
     }),
-    Button(h, {
+    button(h, {
       label: 'Next',
       variant: 'outline',
       small: true,
       onPress: message.Went({ index: Math.min(lastStep, model.index + 1) }),
     }),
     last &&
-      Button(h, {
+      button(h, {
         label: 'Last',
         variant: 'outline',
         small: true,
@@ -106,7 +106,7 @@ function navigation(h: Host, model: Model) {
     h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
       onboardingDemoSteps.map((step, stepIndex) =>
         stepIndex <= onboardingNavigationFurthest
-          ? Button(h, {
+          ? button(h, {
               label: step.label,
               variant: 'outline',
               onPress: message.Went({ index: stepIndex }),
@@ -137,7 +137,7 @@ function progress(h: Host, model: Model) {
     backNext(h, model, false),
     h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
       onboardingProgressStyles.map((item) =>
-        Button(h, {
+        button(h, {
           label: item,
           variant: style === item ? 'primary' : 'outline',
           small: true,
@@ -204,7 +204,7 @@ function demo<M>(h: ThemedH<M>, route: Route) {
 }
 
 function main<M>(h: ThemedH<M>) {
-  return OnboardingStepper<M, never>(h, {
+  return onboardingStepper<M, never>(h, {
     key: 'main',
     progressStyle: 'segments',
     labelMode: 'all',

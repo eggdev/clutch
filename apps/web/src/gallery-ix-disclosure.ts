@@ -1,9 +1,9 @@
 import { ixBannerStateSchema } from '@repo/design-system/ui/ix-collapsible-banner-state';
 import { color, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxAccordion } from '@repo/design-system/ui/web/ix-accordion';
-import { IxCollapsibleBanner } from '@repo/design-system/ui/web/ix-collapsible-banner';
-import { IxShowMore } from '@repo/design-system/ui/web/ix-show-more';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixAccordion } from '@repo/design-system/ui/web/ix-accordion';
+import { ixCollapsibleBanner } from '@repo/design-system/ui/web/ix-collapsible-banner';
+import { ixShowMore } from '@repo/design-system/ui/web/ix-show-more';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -113,7 +113,7 @@ const BannerDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(layout.bannerColumn).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Restore',
@@ -121,23 +121,23 @@ const BannerDemo = Html.component({
         }),
         h.span.class(stylex.props(layout.stateText).className).children(`state ${model.state}`),
       ),
-      IxCollapsibleBanner(h, {
+      ixCollapsibleBanner(h, {
         key: 'maintenance',
         title: h.text('Scheduled maintenance on Friday'),
         description: h.text(
           'Water service to the east building pauses from 9am to noon. Plan around it for showers and laundry.',
         ),
-        action: Button(h, { variant: 'outline', size: 'sm', label: 'View schedule' }),
+        action: button(h, { variant: 'outline', size: 'sm', label: 'View schedule' }),
         state: model.state,
         onStateChange: (state) => BannerDemoMessage.StateChanged({ state }),
       }),
-      IxCollapsibleBanner(h, {
+      ixCollapsibleBanner(h, {
         key: 'parking',
         title: h.text('New guest parking policy'),
         description: h.text('Guest passes are now issued at the front desk and last 24 hours.'),
         defaultState: 'folded',
       }),
-      IxCollapsibleBanner(h, {
+      ixCollapsibleBanner(h, {
         key: 'quiet',
         title: h.text('Quiet hours start at 10pm'),
         dismissible: false,
@@ -165,8 +165,8 @@ const accordionItems = <M>(h: Html.H<M>, sources: ReadonlyArray<AccordionSource>
 
 function accordionDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.accordionColumn).className).children(
-    IxAccordion(h, { key: 'faq', items: accordionItems(h, faq), defaultOpen: ['deposit'] }),
-    IxAccordion(h, {
+    ixAccordion(h, { key: 'faq', items: accordionItems(h, faq), defaultOpen: ['deposit'] }),
+    ixAccordion(h, {
       key: 'specs',
       items: accordionItems(h, specs),
       type: 'multiple',
@@ -179,19 +179,19 @@ function accordionDemo<M>(h: Html.H<M>) {
 
 function showMoreDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.showMoreColumn).className).children(
-    IxShowMore(h, {
+    ixShowMore(h, {
       key: 'guide',
       label: 'Community guide',
       children: h.p.class(stylex.props(layout.paragraph).className).children(sectionParagraph(1)),
     }),
-    IxShowMore(h, {
+    ixShowMore(h, {
       key: 'short',
       label: 'Short note',
       children: h.p
         .class(stylex.props(layout.paragraph).className)
         .children('Quiet hours begin at ten.'),
     }),
-    IxShowMore(h, {
+    ixShowMore(h, {
       key: 'handbook',
       label: 'Full handbook',
       lines: 2,

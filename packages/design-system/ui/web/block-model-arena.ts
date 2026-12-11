@@ -12,15 +12,15 @@ import {
   blockModelArenaView,
 } from '@repo/design-system/ui/block-model-arena-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Field } from '@repo/design-system/ui/web/field';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { field } from '@repo/design-system/ui/web/field';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockModelArenaWeb as web } from '@repo/design-system/ui/web/internal/block-model-arena.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Play, RotateCcw, Scale, Square } from 'lucide';
@@ -84,7 +84,7 @@ const Control = Html.component(blockModelArenaSpec).make({
 
     const voteButton = (vote: 'a' | 'b' | 'tie', label: string) => {
       const loading = props.votePending && model.pressed === vote;
-      return Button(h, {
+      return button(h, {
         variant: 'secondary',
         label,
         disabled: !v.canVote && !loading,
@@ -127,7 +127,7 @@ const Control = Html.component(blockModelArenaSpec).make({
                   .attr('aria-hidden', 'true')
                   .class(css(web.rankScore, blockChromeWeb.tabular))
                   .children(
-                    RollingNumber(h, { key: `rating-${s.modelId}`, text: v.rating(s.rating) }),
+                    rollingNumber(h, { key: `rating-${s.modelId}`, text: v.rating(s.rating) }),
                   ),
               ),
           ),
@@ -138,10 +138,10 @@ const Control = Html.component(blockModelArenaSpec).make({
         h.h2
           .attr('id', h.id('arena-title'))
           .class(css(web.asideTitle))
-          .children(Icon(h, { icon: Scale, size: 16, color: 'var(--accent)' }), props.title),
+          .children(icon(h, { icon: Scale, size: 16, color: 'var(--accent)' }), props.title),
         props.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(props.subtitle),
       ),
-      StatusBody(h, {
+      statusBody(h, {
         status: props.status,
         errorMessage: props.errorMessage,
         retry: props.canRetry ? Message.Retried() : undefined,
@@ -153,7 +153,7 @@ const Control = Html.component(blockModelArenaSpec).make({
       }),
       h.label.class(css(web.hideRow)).children(
         l.hideNames,
-        Switch(h, {
+        switchControl(h, {
           key: 'arena-hide',
           checked: model.hide,
           onCheckedChange: (hide) => Message.HideChanged({ hide }),
@@ -166,10 +166,10 @@ const Control = Html.component(blockModelArenaSpec).make({
         .class(css(web.form))
         .on('submit', Message.Ran(), { preventDefault: true })
         .children(
-          Field(h, {
+          field(h, {
             label: l.prompt,
             className: css(web.inputWrap),
-            children: Input(h)
+            children: input(h)
               .attrs({
                 autocomplete: 'off',
                 placeholder: l.placeholder,
@@ -178,7 +178,7 @@ const Control = Html.component(blockModelArenaSpec).make({
               .value(model.prompt)
               .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value })),
           }),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             icon: live ? Square : Play,
             label: live ? l.stop : l.run,
@@ -216,7 +216,7 @@ const Control = Html.component(blockModelArenaSpec).make({
           ),
       h.div.class(css(web.cardsGrid)).children(card('a'), card('b')),
       h.div.class(css(web.actionsRow)).children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           icon: RotateCcw,
           label: l.runAgain,
@@ -232,7 +232,7 @@ const Control = Html.component(blockModelArenaSpec).make({
                 voteButton('tie', l.tie),
                 voteButton('b', l.bBetter),
               )
-          : Button(h, {
+          : button(h, {
               variant: 'secondary',
               label: l.nextRound,
               onPress: Message.NextRound(),
@@ -261,7 +261,7 @@ const Control = Html.component(blockModelArenaSpec).make({
  * answer, then see who wrote each. The caller runs the round and keeps the
  * leaderboard.
  */
-export function BlockModelArena<M>(h: Html.H<M>, options: BlockModelArenaOptions<M>) {
+export function blockModelArena<M>(h: Html.H<M>, options: BlockModelArenaOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockModelArenaProps(options),

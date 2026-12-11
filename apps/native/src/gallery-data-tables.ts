@@ -1,6 +1,6 @@
-import { Badge } from '@repo/design-system/ui/native/badge';
-import { DataTable } from '@repo/design-system/ui/native/data-table';
-import { FilterTable } from '@repo/design-system/ui/native/filter-table';
+import { badge } from '@repo/design-system/ui/native/badge';
+import { dataTable } from '@repo/design-system/ui/native/data-table';
+import { filterTable } from '@repo/design-system/ui/native/filter-table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type Row = {
@@ -68,7 +68,7 @@ export function galleryDataTables<M>(h: ThemedH<M>) {
   return {
     'data-table': () =>
       h.view.style({ gap: 24 }).children(
-        DataTable(h, {
+        dataTable(h, {
           key: 'properties',
           label: 'Properties',
           data: rows,
@@ -83,20 +83,20 @@ export function galleryDataTables<M>(h: ThemedH<M>) {
               key: 'status',
               header: 'Status',
               render: (value) =>
-                Badge(h, { variant: value === 'Active' ? 'success-light' : 'default' }).children(
+                badge(h, { variant: value === 'Active' ? 'success-light' : 'default' }).children(
                   String(value),
                 ),
             },
           ],
         }),
-        DataTable(h, {
+        dataTable(h, {
           key: 'properties-loading',
           label: 'Properties loading',
           data: [],
           columns: propertyColumns,
           status: 'loading',
         }),
-        DataTable(h, {
+        dataTable(h, {
           key: 'properties-error',
           label: 'Properties error',
           data: [],
@@ -106,7 +106,7 @@ export function galleryDataTables<M>(h: ThemedH<M>) {
         }),
       ),
     'filter-table': () =>
-      FilterTable(h, {
+      filterTable(h, {
         key: 'tasks',
         label: 'Tasks',
         columns: taskColumns,

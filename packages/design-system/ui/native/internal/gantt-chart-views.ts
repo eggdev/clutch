@@ -5,7 +5,7 @@ import {
 } from '@repo/design-system/ui/gantt-chart-state';
 import type { GanttRow, GanttScene } from '@repo/design-system/ui/gantt-chart-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { fills, press, textStyle } from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -35,7 +35,7 @@ function treeRow(h: H, row: GanttRow, labels: GanttScene['labels']) {
             .prop('accessibilityState', { expanded: !row.collapsed })
             .style(st.toggle.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: row.collapsed ? ChevronRight : ChevronDown,
                 size: 16,
                 color: h.reads.theme.fgMuted,

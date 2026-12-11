@@ -7,8 +7,8 @@ import {
   ixReorderListSpec,
   moveReorderItem,
 } from '@repo/design-system/ui/ix-reorder-list-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixReorderList } from '@repo/design-system/ui/native/styles/ix-reorder-list';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixReorderList as ixReorderListStyles } from '@repo/design-system/ui/native/styles/ix-reorder-list';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -58,11 +58,11 @@ const IxReorderListControl = Native.component({
   }),
 });
 
-export function IxReorderList<M, T, R = never>(
+export function ixReorderList<M, T, R = never>(
   h: ThemedH<M>,
   options: IxReorderListOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = ixReorderList(h.reads.theme);
+  const styles = ixReorderListStyles(h.reads.theme);
   const disabled = options.disabled === true;
   const ids = options.items.map(options.getId);
   const labels = options.items.map(options.getLabel);
@@ -105,7 +105,7 @@ export function IxReorderList<M, T, R = never>(
                 })
                 .children(
                   h.view.style(styles.grip.view).children(
-                    Icon(h, {
+                    icon(h, {
                       icon: GripVertical,
                       size: 14,
                       color: h.reads.theme.fgMuted,
@@ -120,7 +120,7 @@ export function IxReorderList<M, T, R = never>(
                         ...(!canUp && styles.stepButtonDisabled.view),
                       })
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: ArrowUp,
                           size: 12,
                           color: h.reads.theme.fgMuted,
@@ -133,7 +133,7 @@ export function IxReorderList<M, T, R = never>(
                         ...(!canDown && styles.stepButtonDisabled.view),
                       })
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: ArrowDown,
                           size: 12,
                           color: h.reads.theme.fgMuted,

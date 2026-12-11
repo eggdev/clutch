@@ -1,5 +1,5 @@
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Timeline } from '@repo/design-system/ui/web/timeline';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { timeline } from '@repo/design-system/ui/web/timeline';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, Upload } from 'lucide';
@@ -10,7 +10,7 @@ export function galleryTimeline<M>(h: Html.H<M>) {
   return {
     timeline: () =>
       h.div.class(stylex.props(layout.root).className).children(
-        Timeline(h, {
+        timeline(h, {
           label: 'Order history',
           items: [
             {
@@ -19,7 +19,7 @@ export function galleryTimeline<M>(h: Html.H<M>) {
               description: 'Your order was received.',
               variant: 'success',
             },
-            { title: 'Upload started', date: '9:12 AM', icon: Icon(h, { icon: Upload, size: 14 }) },
+            { title: 'Upload started', date: '9:12 AM', icon: icon(h, { icon: Upload, size: 14 }) },
             {
               title: 'Review needed',
               date: '9:40 AM',
@@ -31,7 +31,7 @@ export function galleryTimeline<M>(h: Html.H<M>) {
               description: 'The file could not be read.',
               variant: 'destructive',
             },
-            { title: 'Approved', date: 'Today', icon: Icon(h, { icon: Check, size: 14 }) },
+            { title: 'Approved', date: 'Today', icon: icon(h, { icon: Check, size: 14 }) },
           ],
         }),
       ),

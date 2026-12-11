@@ -5,10 +5,10 @@ import {
   ixLiveActivityActions,
   makeIxActivityLingerCommand,
 } from '@repo/design-system/ui/ix-live-activity-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxLiveActivity } from '@repo/design-system/ui/native/ix-live-activity';
-import { IxNewItemsPill } from '@repo/design-system/ui/native/ix-new-items-pill';
-import { IxPresenceAvatars } from '@repo/design-system/ui/native/ix-presence-avatars';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixLiveActivity } from '@repo/design-system/ui/native/ix-live-activity';
+import { ixNewItemsPill } from '@repo/design-system/ui/native/ix-new-items-pill';
+import { ixPresenceAvatars } from '@repo/design-system/ui/native/ix-presence-avatars';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -71,31 +71,31 @@ const NativeLiveActivityDemo = Native.component({
   view: (h, model) =>
     h.view.style({ gap: 16 }).children(
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Start',
           onPress: LiveActivityMessage.ClickedStart(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Progress',
           onPress: LiveActivityMessage.ClickedProgress(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Succeed',
           onPress: LiveActivityMessage.ClickedSucceed(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Fail',
           onPress: LiveActivityMessage.ClickedFail(),
         }),
       ),
-      IxLiveActivity(h, {
+      ixLiveActivity(h, {
         key: 'activity',
         activity: model.hook.activity,
         onDismiss: () => LiveActivityMessage.Dismissed(),
@@ -137,12 +137,12 @@ const NativeNewItemsPillDemo = Native.component({
     const { theme } = h.reads;
     return h.view.style({ gap: 12 }).children(
       h.view.style({ flexDirection: 'row', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Add item',
           onPress: NewItemsMessage.ClickedAddItem(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Flush',
@@ -174,7 +174,7 @@ const NativeNewItemsPillDemo = Native.component({
                 ),
             ),
           ),
-        IxNewItemsPill(h, {
+        ixNewItemsPill(h, {
           key: 'feed-pill',
           count: model.pending,
           onFlush: (caught) => NewItemsMessage.Flushed({ caught }),
@@ -230,7 +230,7 @@ const NativePresenceAvatarsDemo = Native.component({
       .map((id) => everyone.find((person) => person.id === id))
       .filter((person): person is (typeof everyone)[number] => person !== undefined);
     return h.view.style({ gap: 16 }).children(
-      IxPresenceAvatars(h, {
+      ixPresenceAvatars(h, {
         key: 'here',
         people,
         max: 4,
@@ -239,13 +239,13 @@ const NativePresenceAvatarsDemo = Native.component({
           PresenceMessage.Picked({ names: hidden.map((person) => person.name).join(', ') }),
       }),
       h.view.style({ flexDirection: 'row', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Join',
           onPress: PresenceMessage.Joined(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Leave',

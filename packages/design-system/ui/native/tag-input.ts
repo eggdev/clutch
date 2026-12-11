@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { TagInputOptions } from '@repo/design-system/ui/field-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeInput } from '@repo/design-system/ui/native/internal/specialty-input';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -50,7 +50,7 @@ const Control = Native.component({ ...tagSpec, reads: nativeThemeReads }).make({
                   .prop('accessible', true)
                   .prop('accessibilityRole', 'button')
                   .prop('accessibilityLabel', `Remove ${tag}`)
-                  .children(Icon(h, { icon: X, size: 12, color: h.reads.theme.accentText })),
+                  .children(icon(h, { icon: X, size: 12, color: h.reads.theme.accentText })),
             ),
         ),
         nativeInput(h, attrs)
@@ -76,6 +76,6 @@ const Control = Native.component({ ...tagSpec, reads: nativeThemeReads }).make({
       );
   },
 });
-export function TagInput<M>(h: ThemedH<M>, options: TagInputOptions<M> = {}) {
+export function tagInput<M>(h: ThemedH<M>, options: TagInputOptions<M> = {}) {
   return Control(h, tagBindings(options));
 }

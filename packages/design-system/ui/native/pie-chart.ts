@@ -3,14 +3,14 @@ import * as Native from '@effect/ui-native/Native';
 import type { PieChartOptions } from '@repo/design-system/ui/chart-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  card,
+  cardContent,
+  cardDescription,
+  cardFooter,
+  cardHeader,
+  cardTitle,
 } from '@repo/design-system/ui/native/card';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   chartSurface as surface,
   chartPath as path,
@@ -257,12 +257,12 @@ const Chart = Native.component({ ...pieSpec, message: Message, reads: nativeThem
     const scene = pieScene(h.props.name, model);
     const t = h.reads.theme;
     const selectedMonth = monthOption(model.month);
-    const title = CardTitle(h).children(scene.title);
-    const description = CardDescription(h).children(pieDescription);
-    return Card(h)
+    const title = cardTitle(h).children(scene.title);
+    const description = cardDescription(h).children(pieDescription);
+    return card(h)
       .style({ width: '100%' })
       .children(
-        CardHeader(h)
+        cardHeader(h)
           .style({
             paddingBottom: 0,
             ...(scene.interactive
@@ -307,12 +307,12 @@ const Chart = Native.component({ ...pieSpec, message: Message, reads: nativeThem
                       fontSize: 12,
                     })
                     .children(selectedMonth.label),
-                  Icon(h, { icon: ChevronDown, size: 14 }),
+                  icon(h, { icon: ChevronDown, size: 14 }),
                 ),
           ),
-        CardContent(h).style({ paddingBottom: 0 }).children(plot(h, scene)),
+        cardContent(h).style({ paddingBottom: 0 }).children(plot(h, scene)),
         scene.footer &&
-          CardFooter(h)
+          cardFooter(h)
             .style({ flexDirection: 'column', gap: 8 })
             .children(
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
@@ -325,7 +325,7 @@ const Chart = Native.component({ ...pieSpec, message: Message, reads: nativeThem
                     fontWeight: '500',
                   })
                   .children(pieTrend),
-                scene.trendIcon && Icon(h, { icon: TrendingUp, size: 16 }),
+                scene.trendIcon && icon(h, { icon: TrendingUp, size: 16 }),
               ),
               h.text
                 .style({
@@ -347,6 +347,6 @@ const Chart = Native.component({ ...pieSpec, message: Message, reads: nativeThem
       );
   },
 });
-export function PieChart<M>(h: ThemedH<M>, { name }: PieChartOptions) {
+export function pieChart<M>(h: ThemedH<M>, { name }: PieChartOptions) {
   return Chart(h, { key: name, props: { name } });
 }

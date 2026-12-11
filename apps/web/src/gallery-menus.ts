@@ -9,10 +9,10 @@ import {
   menuSub,
   menubarMenu,
 } from '@repo/design-system/ui/menu-nodes';
-import { Button } from '@repo/design-system/ui/web/button';
-import { ContextMenu } from '@repo/design-system/ui/web/context-menu';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Menubar } from '@repo/design-system/ui/web/menubar';
+import { button } from '@repo/design-system/ui/web/button';
+import { contextMenu } from '@repo/design-system/ui/web/context-menu';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { menubar } from '@repo/design-system/ui/web/menubar';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -70,9 +70,9 @@ const DropdownDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(view.dropdown).className).children(
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'open',
-        trigger: Button(h, { variant: 'outline', label: 'Open' }),
+        trigger: button(h, { variant: 'outline', label: 'Open' }),
         className: width('w56'),
         nodes: [
           menuLabel({}, 'My Account'),
@@ -102,9 +102,9 @@ const DropdownDemo = Html.component({
           menuItem({ value: 'logout', shortcut: '⇧⌘Q' }, 'Log out'),
         ],
       }),
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'view',
-        trigger: Button(h, { variant: 'outline', label: 'View' }),
+        trigger: button(h, { variant: 'outline', label: 'View' }),
         className: width('w56'),
         nodes: [
           menuLabel({}, 'Appearance'),
@@ -134,7 +134,7 @@ const DropdownDemo = Html.component({
           ),
         ],
       }),
-      Button(h, { variant: 'secondary', label: 'Outside' }),
+      button(h, { variant: 'secondary', label: 'Outside' }),
     ),
 });
 
@@ -151,7 +151,7 @@ const ContextDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(view.context).className).children(
-      ContextMenu(h, {
+      contextMenu(h, {
         key: 'page',
         trigger: h.div.class(stylex.props(view.area).className).children('Right click here'),
         className: width('w64'),
@@ -218,7 +218,7 @@ const MenubarDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(view.menubar).className).children(
-      Menubar(h, {
+      menubar(h, {
         key: 'bar',
         menus: [
           menubarMenu(
@@ -314,7 +314,7 @@ const KeysDemo = Html.component({
   update: {},
   view: (h) =>
     h.div.class(stylex.props(view.keys).className).children(
-      Menubar(h, {
+      menubar(h, {
         key: 'bar',
         menus: [
           menubarMenu(

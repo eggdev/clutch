@@ -7,8 +7,8 @@ import {
   ixPollResultsSpec,
   ixPollRows,
 } from '@repo/design-system/ui/ix-poll-results-state';
-import { ixPollResults } from '@repo/design-system/ui/styles/ix-poll-results';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixPollResults as ixPollResultsStyles } from '@repo/design-system/ui/styles/ix-poll-results';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixCardsWeb } from '@repo/design-system/ui/web/internal/ix-cards.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -40,7 +40,7 @@ const IxPollResultsControl = Html.component(ixPollResultsSpec).make({
 });
 
 /** `<IxPollResults>`: a poll that reveals animated percentage bars and tabular vote counts after voting. */
-export function IxPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>) {
+export function ixPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>) {
   return IxPollResultsControl(h, {
     key: options.key,
     props: {
@@ -55,10 +55,10 @@ export function IxPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>)
     view: ({ poll, announcement, option }) =>
       h.div
         .attrs({ role: 'group', 'aria-label': options.label })
-        .class(stylex.props(ixPollResults.root).className, options.className)
+        .class(stylex.props(ixPollResultsStyles.root).className, options.className)
         .children(
-          h.p.class(stylex.props(ixPollResults.question).className).children(options.label),
-          h.div.class(stylex.props(ixPollResults.list).className).children(
+          h.p.class(stylex.props(ixPollResultsStyles.question).className).children(options.label),
+          h.div.class(stylex.props(ixPollResultsStyles.list).className).children(
             poll.rows.map((row) =>
               option(
                 h.button
@@ -71,9 +71,9 @@ export function IxPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>)
                   })
                   .class(
                     stylex.props(
-                      ixPollResults.optionButton,
+                      ixPollResultsStyles.optionButton,
                       poll.revealed
-                        ? ixPollResults.optionButtonRevealed
+                        ? ixPollResultsStyles.optionButtonRevealed
                         : ixCardsWeb.pollOptionInteractive,
                       poll.revealed && ixCardsWeb.pollOptionRevealed,
                       ixCardsWeb.focusRing,
@@ -84,14 +84,14 @@ export function IxPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>)
                 h.span
                   .key('bar-track')
                   .attr('aria-hidden', 'true')
-                  .class(stylex.props(ixPollResults.barTrack).className)
+                  .class(stylex.props(ixPollResultsStyles.barTrack).className)
                   .children(
                     h.span
                       .key('bar-fill')
                       .class(
                         stylex.props(
-                          ixPollResults.barFill,
-                          row.mine && ixPollResults.barFillMine,
+                          ixPollResultsStyles.barFill,
+                          row.mine && ixPollResultsStyles.barFillMine,
                           ixCardsWeb.pollBarFill,
                         ).className,
                       )
@@ -101,29 +101,29 @@ export function IxPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>)
                   ),
                 h.span
                   .key('body')
-                  .class(stylex.props(ixPollResults.rowBody).className)
+                  .class(stylex.props(ixPollResultsStyles.rowBody).className)
                   .children(
                     h.span
                       .class(
                         stylex.props(
-                          ixPollResults.optionLabel,
+                          ixPollResultsStyles.optionLabel,
                           ixCardsWeb.truncate,
-                          poll.revealed && row.winner && ixPollResults.optionLabelWinner,
+                          poll.revealed && row.winner && ixPollResultsStyles.optionLabelWinner,
                         ).className,
                       )
                       .children(row.label),
                     h.span
                       .attr('aria-hidden', 'true')
-                      .class(stylex.props(ixPollResults.winnerIcon).className)
-                      .children(poll.revealed && row.winner && Icon(h, { icon: Check, size: 12 })),
+                      .class(stylex.props(ixPollResultsStyles.winnerIcon).className)
+                      .children(poll.revealed && row.winner && icon(h, { icon: Check, size: 12 })),
                     h.span
                       .attr('aria-hidden', 'true')
                       .class(
                         stylex.props(
-                          ixPollResults.percent,
+                          ixPollResultsStyles.percent,
                           ixCardsWeb.tabular,
                           ixCardsWeb.pollReadout,
-                          !poll.revealed && ixPollResults.percentHidden,
+                          !poll.revealed && ixPollResultsStyles.percentHidden,
                         ).className,
                       )
                       .children(`${row.percent}%`),
@@ -134,10 +134,10 @@ export function IxPollResults<M>(h: Html.H<M>, options: IxPollResultsOptions<M>)
           h.p
             .class(
               stylex.props(
-                ixPollResults.total,
+                ixPollResultsStyles.total,
                 ixCardsWeb.tabular,
                 ixCardsWeb.pollReadout,
-                !poll.revealed && ixPollResults.totalHidden,
+                !poll.revealed && ixPollResultsStyles.totalHidden,
               ).className,
             )
             .children(`${poll.total.toLocaleString('en-US')} votes`),

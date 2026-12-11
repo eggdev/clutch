@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { horizonOptions } from '@repo/application/ui/gallery-horizon-chart';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockHorizonChart } from '@repo/design-system/ui/native/block-horizon-chart';
+import { blockHorizonChart } from '@repo/design-system/ui/native/block-horizon-chart';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const bookings = loadSimulator('NativeGalleryBlockHorizonChart');
 const Failing = Native.component({ ...bookings.spec, reads: nativeThemeReads }).make({
   ...bookings.state,
   view: (h, model) =>
-    BlockHorizonChart(h, {
+    blockHorizonChart(h, {
       key: 'horizon-chart',
       ...horizonOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockHorizonChart<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockHorizonChart(h, { key: 'horizon-chart', ...horizonOptions() }),
-          BlockHorizonChart(h, { key: 'loading', ...horizonOptions(false), status: 'loading' }),
+          blockHorizonChart(h, { key: 'horizon-chart', ...horizonOptions() }),
+          blockHorizonChart(h, { key: 'loading', ...horizonOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('bookings', 'error') }),
-          BlockHorizonChart(h, { key: 'empty', ...horizonOptions(false) }),
+          blockHorizonChart(h, { key: 'empty', ...horizonOptions(false) }),
         ),
   };
 }

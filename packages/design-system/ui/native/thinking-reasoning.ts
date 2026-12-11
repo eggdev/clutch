@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { thinkingReasoning } from '@repo/design-system/ui/native/styles/thinking-reasoning';
+import { thinkingReasoning as thinkingReasoningStyles } from '@repo/design-system/ui/native/styles/thinking-reasoning';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ThinkingReasoningOptions } from '@repo/design-system/ui/thinking-reasoning-options';
@@ -33,7 +33,7 @@ const Control = Native.component({
     const expanded = !model.done || model.open;
     const viewport = reasoningViewport(model.count, model.done, model.open);
     const lines = h.props.sentences.slice(0, model.count);
-    const s = thinkingReasoning(h.reads.theme);
+    const s = thinkingReasoningStyles(h.reads.theme);
     const header = model.done
       ? Pressable(h, { onPress: ThinkingReasoningMessage.Toggled() })
       : h.view;
@@ -70,7 +70,7 @@ const Control = Native.component({
 });
 
 /** Reasoning sentences that stream in over time and fold into a toggleable "Thought for 5s" summary. */
-export const ThinkingReasoning = <M>(h: ThemedH<M>, options: ThinkingReasoningOptions = {}) =>
+export const thinkingReasoning = <M>(h: ThemedH<M>, options: ThinkingReasoningOptions = {}) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

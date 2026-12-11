@@ -5,7 +5,7 @@ import {
   accountHealthPeriods,
   accountSignalsFor,
 } from '@repo/design-system/fixtures/account-health';
-import { BlockAccountHealth } from '@repo/design-system/ui/web/block-account-health';
+import { blockAccountHealth } from '@repo/design-system/ui/web/block-account-health';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -126,7 +126,7 @@ const Localized = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockAccountHealth(h, {
+    blockAccountHealth(h, {
       ...accountHealthAccount,
       locale: 'de-DE',
       scoreChange: -4,

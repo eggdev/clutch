@@ -20,10 +20,10 @@ import {
 } from '@repo/design-system/ui/block-ai-insight-card-state';
 import { blockAiInsightCard as styles } from '@repo/design-system/ui/styles/block-ai-insight-card';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  Caret,
-  StopGlyph,
+  caret,
+  stopGlyph,
   agentButton,
   css,
   srOnly,
@@ -34,7 +34,7 @@ import {
   percent,
 } from '@repo/design-system/ui/web/internal/block-ai-insight-card-chart';
 import { blockAiInsightCardWeb as web } from '@repo/design-system/ui/web/internal/block-ai-insight-card.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import { Html } from 'effect/ui/html';
 import { ArrowUp, RotateCcw, Sparkles } from 'lucide';
 
@@ -47,18 +47,18 @@ const action = (h: H, v: View) => {
       .key('act')
       .attr('aria-label', 'Stop explaining')
       .on('click', Message.Stopped())
-      .children(StopGlyph(h), 'Stop');
+      .children(stopGlyph(h), 'Stop');
   }
   return v.open
     ? agentButton(h, { variant: 'outline', height: 8, pad: 3 })
         .key('act')
         .on('click', Message.Hidden())
-        .children(Icon(h, { icon: Sparkles, size: 16 }), 'Hide')
+        .children(icon(h, { icon: Sparkles, size: 16 }), 'Hide')
     : agentButton(h, { variant: 'primary', height: 8, pad: 3 })
         .key('act')
         .attr('aria-label', 'Explain why booked visits moved')
         .on('click', Message.Explained())
-        .children(Icon(h, { icon: Sparkles, size: 16 }), 'Explain');
+        .children(icon(h, { icon: Sparkles, size: 16 }), 'Explain');
 };
 
 const driver = (h: H, i: number, tick: number, v: View) => {
@@ -111,7 +111,7 @@ const explanation = (h: H, v: View, model: { tick: number; follow: number; follo
     .class(css(styles.explanation))
     .children(
       h.div.class(css(styles.lead)).children(
-        Icon(h, {
+        icon(h, {
           icon: Sparkles,
           size: 16,
           color: 'var(--accent)',
@@ -121,7 +121,7 @@ const explanation = (h: H, v: View, model: { tick: number; follow: number; follo
           .class(css(styles.summary))
           .children(
             shown(model.tick, 0),
-            v.streaming && wordsOf(model.tick, 0) < (SEGMENTS[0]?.length ?? 0) ? Caret(h) : '',
+            v.streaming && wordsOf(model.tick, 0) < (SEGMENTS[0]?.length ?? 0) ? caret(h) : '',
           ),
       ),
       h.div
@@ -151,7 +151,7 @@ const explanation = (h: H, v: View, model: { tick: number; follow: number; follo
           agentButton(h, { variant: 'ghost', height: 9, pad: 3 })
             .attr('aria-disabled', v.streaming ? 'true' : undefined)
             .on('click', Message.Explained())
-            .children(Icon(h, { icon: RotateCcw, size: 16 }), 'Retry'),
+            .children(icon(h, { icon: RotateCcw, size: 16 }), 'Retry'),
         ),
       ),
       model.follow >= 0
@@ -159,7 +159,7 @@ const explanation = (h: H, v: View, model: { tick: number; follow: number; follo
             .key(`answer-${model.follow}`)
             .attr('aria-live', 'polite')
             .class(css(styles.answer))
-            .children(v.followText, model.followOn ? Caret(h) : '')
+            .children(v.followText, model.followOn ? caret(h) : '')
         : '',
     );
 
@@ -179,7 +179,7 @@ const Control = Html.component(insightSpec).make({
             h.div.children(
               h.p.class(css(styles.label)).children('Booked visits this week'),
               h.div.class(css(styles.figures)).children(
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'total',
                   text: new Intl.NumberFormat('en-US').format(TOTAL),
                   className: css(styles.total),
@@ -188,7 +188,7 @@ const Control = Html.component(insightSpec).make({
                   .class(css(styles.change))
                   .style({ color: toneColors.green.solid })
                   .children(
-                    Icon(h, { icon: ArrowUp, size: 14 }),
+                    icon(h, { icon: ArrowUp, size: 14 }),
                     h.span.class(srOnly).children('Up'),
                     `${CHANGE.toFixed(1)}%`,
                   ),
@@ -214,7 +214,7 @@ const Control = Html.component(insightSpec).make({
  * its bar as its words arrive, and three follow-up questions have answers of
  * their own. Arrow keys read each day of the chart.
  */
-export function BlockAiInsightCard<M>(h: Html.H<M>, options: BlockAiInsightCardOptions = {}) {
+export function blockAiInsightCard<M>(h: Html.H<M>, options: BlockAiInsightCardOptions = {}) {
   const reducedMotion =
     options.reducedMotion ??
     (typeof window !== 'undefined' &&

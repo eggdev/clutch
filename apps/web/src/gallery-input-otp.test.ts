@@ -9,10 +9,10 @@ import {
   otpSignInCopy,
 } from '@repo/application/ui/gallery-input-otp';
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
+  inputOTP,
+  inputOTPGroup,
+  inputOTPSeparator,
+  inputOTPSlot,
 } from '@repo/design-system/ui/web/input-otp';
 import { OtpInput } from '@repo/design-system/ui/web/internal/input-otp-input';
 import { Effect, Schema } from 'effect';
@@ -45,23 +45,23 @@ const Root = Html.component({
   },
   view: (h, model) =>
     h.div.children(
-      InputOTP(h, {
+      inputOTP(h, {
         maxLength: 6,
         value: model.value,
         onChange: (value) => Message.Changed({ value }),
         onComplete: (value) => Message.Completed({ value }),
         attrs: { 'aria-label': 'Verification code' },
         view: (otp) => [
-          InputOTPGroup(h).children(
-            InputOTPSlot(h, otp, 0),
-            InputOTPSlot(h, otp, 1),
-            InputOTPSlot(h, otp, 2),
+          inputOTPGroup(h).children(
+            inputOTPSlot(h, otp, 0),
+            inputOTPSlot(h, otp, 1),
+            inputOTPSlot(h, otp, 2),
           ),
-          InputOTPSeparator(h),
-          InputOTPGroup(h).children(
-            InputOTPSlot(h, otp, 3),
-            InputOTPSlot(h, otp, 4),
-            InputOTPSlot(h, otp, 5),
+          inputOTPSeparator(h),
+          inputOTPGroup(h).children(
+            inputOTPSlot(h, otp, 3),
+            inputOTPSlot(h, otp, 4),
+            inputOTPSlot(h, otp, 5),
           ),
         ],
       }),
@@ -195,13 +195,13 @@ const Digits = Html.component(otpSampleSpec).make({
   ...otpSampleState,
   view: (h, model) =>
     h.div.children(
-      InputOTP(h, {
+      inputOTP(h, {
         maxLength: 6,
         value: model.digits,
         onChange: (value) => otpSampleMessage.TriedDigits({ value }),
         attrs: { 'aria-label': 'Digits only' },
         view: (otp) =>
-          InputOTPGroup(h).children(otp.slots.map((_, index) => InputOTPSlot(h, otp, index))),
+          inputOTPGroup(h).children(otp.slots.map((_, index) => inputOTPSlot(h, otp, index))),
       }),
       h.p.children(otpSampleLines(model).digits),
     ),
@@ -227,7 +227,7 @@ test('web input-otp controlled by a digits-only parent shows the parent value af
 const SignIn = Html.component(otpSampleSpec).make({
   ...otpSampleState,
   view: (h, model) =>
-    InputOTP(h, {
+    inputOTP(h, {
       key: 'sign-in',
       maxLength: 6,
       label: otpSignInCopy.label,
@@ -303,7 +303,7 @@ const Checking = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    InputOTP(h, { maxLength: 6, label: 'Code', value: '123456', status: 'error', pending: true }),
+    inputOTP(h, { maxLength: 6, label: 'Code', value: '123456', status: 'error', pending: true }),
 });
 
 test('web input-otp says it is busy and takes no edit while its code is checked', () =>

@@ -1,8 +1,8 @@
-import { BlockAiComposer } from '@repo/design-system/ui/native/block-ai-composer';
+import { blockAiComposer } from '@repo/design-system/ui/native/block-ai-composer';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function galleryBlockAiComposer<M>(h: ThemedH<M>) {
   return {
-    'block-ai-composer': () => BlockAiComposer(h, { key: 'ai-composer' }),
+    'block-ai-composer': () => blockAiComposer(h, { key: 'ai-composer' }),
   };
 }

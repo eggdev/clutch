@@ -1,8 +1,8 @@
 import { color, radius, space } from '@repo/design-system/ui/tokens.stylex';
-import { AnimatedSignature } from '@repo/design-system/ui/web/animated-signature';
-import { AppleHello } from '@repo/design-system/ui/web/apple-hello';
-import { Button } from '@repo/design-system/ui/web/button';
-import { LogoTraceLoader } from '@repo/design-system/ui/web/logo-trace-loader';
+import { animatedSignature } from '@repo/design-system/ui/web/animated-signature';
+import { appleHello } from '@repo/design-system/ui/web/apple-hello';
+import { button } from '@repo/design-system/ui/web/button';
+import { logoTraceLoader } from '@repo/design-system/ui/web/logo-trace-loader';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -56,8 +56,8 @@ const SignatureDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(layout.stage).className).children(
       h.div.class(stylex.props(layout.stack).className).children(
-        AnimatedSignature(h, { key: 'signature', replay: model.replay }),
-        Button(h, {
+        animatedSignature(h, { key: 'signature', replay: model.replay }),
+        button(h, {
           label: 'Replay signature',
           variant: 'outline',
           size: 'sm',
@@ -77,8 +77,8 @@ const HelloDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(layout.stage).className).children(
       h.div.class(stylex.props(layout.centered).className).children(
-        AppleHello(h, { key: 'hello', replay: model.replay }),
-        Button(h, {
+        appleHello(h, { key: 'hello', replay: model.replay }),
+        button(h, {
           label: 'Replay hello',
           variant: 'outline',
           size: 'sm',
@@ -103,15 +103,15 @@ const LoaderDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(layout.stage).className).children(
       h.div.class(stylex.props(layout.centered).className).children(
-        LogoTraceLoader(h, { key: 'loader', loading: model.loading }),
+        logoTraceLoader(h, { key: 'loader', loading: model.loading }),
         h.div.class(stylex.props(layout.controls).className).children(
-          Button(h, {
+          button(h, {
             label: 'Finish loading',
             variant: 'outline',
             size: 'sm',
             onPress: LoaderMessage.Finished(),
           }),
-          Button(h, {
+          button(h, {
             label: 'Replay',
             variant: 'outline',
             size: 'sm',

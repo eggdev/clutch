@@ -1,7 +1,7 @@
 import type { InputCopyOptions } from '@repo/design-system/ui/clipboard-options';
 import { copy } from '@repo/design-system/ui/styles/copy.stylex';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { inputCopy } from '@repo/design-system/ui/web/internal/input-copy.stylex';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { inputCopy as inputCopyConfig } from '@repo/design-system/ui/web/internal/input-copy.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -21,7 +21,7 @@ const SelectOnFocus = Mount.make('InputCopySelectOnFocus', { args: {} }, (node: 
   }).pipe(Effect.scoped),
 );
 
-export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
+export function inputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
   const id = options.id ?? `input-copy-${options.key}`;
   let input = h.input
     .attrs({
@@ -32,16 +32,19 @@ export function InputCopy<M>(h: Html.H<M>, options: InputCopyOptions) {
       'aria-label': options.label,
     })
     .disabled(options.disabled === true)
-    .class(stylex.props(inputCopy.input).className)
+    .class(stylex.props(inputCopyConfig.input).className)
     .onMount(SelectOnFocus({}));
   for (const [name, value] of Object.entries(options.attrs ?? {})) {
     input = input.attr(name, value);
   }
-  return h.div.class(stylex.props(inputCopy.root).className, options.className).children(
-    h.label.attr('for', id).class(stylex.props(inputCopy.label).className).children(options.label),
+  return h.div.class(stylex.props(inputCopyConfig.root).className, options.className).children(
+    h.label
+      .attr('for', id)
+      .class(stylex.props(inputCopyConfig.label).className)
+      .children(options.label),
     h.div.class(stylex.props(copy.field).className).children(
       input,
-      CopyButton(h, {
+      copyButton(h, {
         key: `${options.key}-copy`,
         value: options.value,
         timeout: options.copiedTimeoutMs ?? 1800,

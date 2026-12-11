@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxHideOnScroll } from '@repo/design-system/ui/native/ix-hide-on-scroll';
-import { IxScrollSpy } from '@repo/design-system/ui/native/ix-scroll-spy';
-import { IxStickyHeader } from '@repo/design-system/ui/native/ix-sticky-header';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixHideOnScroll } from '@repo/design-system/ui/native/ix-hide-on-scroll';
+import { ixScrollSpy } from '@repo/design-system/ui/native/ix-scroll-spy';
+import { ixStickyHeader } from '@repo/design-system/ui/native/ix-sticky-header';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -45,7 +45,7 @@ const NativeScrollSpyDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ gap: 16 }).children(
-      IxScrollSpy(h, {
+      ixScrollSpy(h, {
         key: 'spy',
         sections: spySections,
         activeId: model.active,
@@ -90,7 +90,7 @@ export function galleryIxScroll<M>(h: ThemedH<M>) {
   return {
     'ix-scroll-spy': () => NativeScrollSpyDemo(h, { key: 'native-gallery-ix-scroll-spy' }),
     'ix-sticky-header': () =>
-      IxStickyHeader(h, {
+      ixStickyHeader(h, {
         key: 'notes',
         title: 'Inspection notes',
         subtitle: 'Building A, level 3',
@@ -107,7 +107,7 @@ export function galleryIxScroll<M>(h: ThemedH<M>) {
           ),
       }),
     'ix-hide-on-scroll': () =>
-      IxHideOnScroll(h, {
+      ixHideOnScroll(h, {
         key: 'notes',
         maxHeight: 240,
         label: 'Inspection notes',
@@ -122,7 +122,7 @@ export function galleryIxScroll<M>(h: ThemedH<M>) {
             h.text
               .style({ color: h.reads.theme.fg, fontSize: 14, fontWeight: '500' })
               .children('Inspections'),
-            Button(h, { variant: 'outline', size: 'sm', label: 'Filter' }),
+            button(h, { variant: 'outline', size: 'sm', label: 'Filter' }),
           ),
         children: h.view
           .style({ gap: 8, paddingHorizontal: 12, paddingBottom: 12 })

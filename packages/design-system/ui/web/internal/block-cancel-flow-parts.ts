@@ -17,21 +17,21 @@ import { defaultCancelHoldMs } from '@repo/design-system/ui/block-cancel-flow-op
 import { CancelMessage as Message } from '@repo/design-system/ui/block-cancel-flow-state';
 import type { CancelModel } from '@repo/design-system/ui/block-cancel-flow-state';
 import { blockCancelFlow as styles } from '@repo/design-system/ui/styles/block-cancel-flow';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockCancelFlowWeb as web } from '@repo/design-system/ui/web/internal/block-cancel-flow.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { textarea } from '@repo/design-system/ui/web/textarea';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import type { Html } from 'effect/ui/html';
 import { Check, CircleCheck, Info, Tag } from 'lucide';
 
 type H = Html.H<typeof Message.Type>;
 
 const ok = (h: H, px: 16 | 20) =>
-  Icon(h, {
+  icon(h, {
     icon: CircleCheck,
     size: px,
     color: 'var(--success-fg)',
@@ -64,7 +64,7 @@ export const stepHeader = (h: H, model: CancelModel) =>
                   web.tabular,
                 ),
               )
-              .children(done ? Icon(h, { icon: Check, size: 12, strokeWidth: 3 }) : String(i + 1)),
+              .children(done ? icon(h, { icon: Check, size: 12, strokeWidth: 3 }) : String(i + 1)),
             h.span.class(css(styles.stepName, active && styles.stepNameOn)).children(name),
             done ? h.span.class(css(blockChromeWeb.srOnly)).children('done') : '',
           );
@@ -104,7 +104,7 @@ export const reasonStep = (h: H, model: CancelModel) =>
       ),
     h.p
       .class(css(styles.hint))
-      .children(Icon(h, { icon: Info, size: 14 }), 'Nothing changes until the last step.'),
+      .children(icon(h, { icon: Info, size: 14 }), 'Nothing changes until the last step.'),
   );
 
 const accepted = (h: H, r: Reason, model: CancelModel) =>
@@ -126,11 +126,11 @@ const offering = (h: H, r: Reason, model: CancelModel) => {
   return h.div.children(
     h.h3
       .class(css(styles.offerTitle))
-      .children(Icon(h, { icon: Tag, size: 16, color: 'var(--accent)' }), offer.title),
+      .children(icon(h, { icon: Tag, size: 16, color: 'var(--accent)' }), offer.title),
     offer.kind === 'note'
       ? h.div.class(css(styles.note)).children(
           h.label.attr('for', NOTE_ID).class(css(styles.noteLabel)).children(offer.body),
-          Textarea(h)
+          textarea(h)
             .attr('id', NOTE_ID)
             .attr('rows', '3')
             .attr('aria-label', 'What is missing')
@@ -140,7 +140,7 @@ const offering = (h: H, r: Reason, model: CancelModel) => {
       : h.p.class(css(styles.offerBody)).children(fill(offer.body, model.pauseMonths)),
     offer.kind === 'pause'
       ? h.div.class(css(styles.pause)).children(
-          ToggleGroup(h, {
+          toggleGroup(h, {
             key: 'cancel-flow-pause',
             type: 'single',
             variant: 'pill',
@@ -169,7 +169,7 @@ const offering = (h: H, r: Reason, model: CancelModel) => {
             `${offer.price.label} `,
             h.span
               .class(css(styles.priceValue))
-              .children(RollingNumber(h, { key: 'offer-price', text: offer.price.value })),
+              .children(rollingNumber(h, { key: 'offer-price', text: offer.price.value })),
             ` ${offer.price.suffix}`,
           ),
     offer.kind === 'export' && model.exported
@@ -211,7 +211,7 @@ export const confirmStep = (h: H, model: CancelModel) =>
 const holdKey = ({ key }: { readonly key: string }) => key === 'Enter' || key === ' ';
 
 const holdButton = (h: H, model: CancelModel, holdMs: number) =>
-  Button(h, { variant: 'destructive', className: css(web.hold) })
+  button(h, { variant: 'destructive', className: css(web.hold) })
     .attr('aria-label', HOLD_NAME)
     .attr('aria-pressed', model.holding ? 'true' : 'false')
     .on('pointerdown', Message.HoldStarted())
@@ -255,38 +255,38 @@ export const footer = (h: H, model: CancelModel, holdMs = defaultCancelHoldMs) =
   if (model.cancelled) {
     left = h.span.attr('aria-hidden', 'true');
   } else if (model.step === 0) {
-    left = Button(h, { variant: 'ghost', disabled: true, label: 'Back' });
+    left = button(h, { variant: 'ghost', disabled: true, label: 'Back' });
   } else {
-    left = Button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() }).style(ink);
+    left = button(h, { variant: 'ghost', label: 'Back', onPress: Message.WentBack() }).style(ink);
   }
   let right;
   if (model.cancelled) {
-    right = Button(h, {
+    right = button(h, {
       variant: 'secondary',
       label: 'Keep my plan',
       onPress: Message.Restarted(),
     });
   } else if (model.step === 0) {
-    right = Button(h, {
+    right = button(h, {
       disabled: model.reason === '',
       label: 'Continue',
       onPress: Message.Continued(),
     });
   } else if (model.step === 1) {
     if (model.accepted) {
-      right = Button(h, { variant: 'secondary', label: 'Done', onPress: Message.Restarted() });
+      right = button(h, { variant: 'secondary', label: 'Done', onPress: Message.Restarted() });
     } else {
       const kind = reason?.offer.kind;
       const accept =
         kind === 'export'
-          ? Button(h, { label: reason?.offer.accept ?? 'Accept', onPress: Message.Exported() })
-          : Button(h, {
+          ? button(h, { label: reason?.offer.accept ?? 'Accept', onPress: Message.Exported() })
+          : button(h, {
               disabled: kind === 'note' && model.note.trim() === '',
               label: fill(reason?.offer.accept ?? 'Accept', model.pauseMonths),
               onPress: Message.AcceptedOffer(),
             });
       right = h.div.class(css(styles.actions)).children(
-        Button(h, {
+        button(h, {
           variant: 'secondary',
           label: 'Continue to cancel',
           onPress: Message.Continued(),

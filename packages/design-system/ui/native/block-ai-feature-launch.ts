@@ -18,11 +18,11 @@ import {
   launchView,
 } from '@repo/design-system/ui/block-ai-feature-launch-state';
 import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { blockAiFeatureLaunch } from '@repo/design-system/ui/native/styles/block-ai-feature-launch';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { blockAiFeatureLaunch as blockAiFeatureLaunchStyles } from '@repo/design-system/ui/native/styles/block-ai-feature-launch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Sparkles } from 'lucide';
@@ -31,7 +31,7 @@ type H = ThemedH<typeof Message.Type>;
 type View = ReturnType<typeof launchView>;
 
 const cell = (h: H, kind: string, r: number, c: number, v: View) => {
-  const s = blockAiFeatureLaunch(h.reads.theme);
+  const s = blockAiFeatureLaunchStyles(h.reads.theme);
   const free = kind === 'f';
   const node = h.view.key(`cell-${r}-${c}`);
   if (!free) {
@@ -53,13 +53,13 @@ const cell = (h: H, kind: string, r: number, c: number, v: View) => {
     })
     .children(
       v.filled
-        ? Icon(h, { icon: Check, size: 14, color: nativeColor(CELL.filledInk) })
+        ? icon(h, { icon: Check, size: 14, color: nativeColor(CELL.filledInk) })
         : h.text.style({ ...s.cellText.text, color: nativeColor(CELL.freeInk) }).children('Free'),
     );
 };
 
 const schedule = (h: H, v: View) => {
-  const s = blockAiFeatureLaunch(h.reads.theme);
+  const s = blockAiFeatureLaunchStyles(h.reads.theme);
   return h.view
     .prop('accessibilityElementsHidden', true)
     .prop('importantForAccessibility', 'no-hide-descendants')
@@ -90,7 +90,7 @@ const schedule = (h: H, v: View) => {
 };
 
 const waitlist = (h: H, v: View) => {
-  const s = blockAiFeatureLaunch(h.reads.theme);
+  const s = blockAiFeatureLaunchStyles(h.reads.theme);
   return h.view
     .key('waitlist')
     .prop('accessibilityElementsHidden', true)
@@ -127,7 +127,7 @@ const waitlist = (h: H, v: View) => {
 };
 
 const dots = (h: H, v: View) => {
-  const s = blockAiFeatureLaunch(h.reads.theme);
+  const s = blockAiFeatureLaunchStyles(h.reads.theme);
   return h.view.style(s.dots.view).children(
     STAGES.map((stage, i) => ({ stage, i }))
       .filter(({ i }) => v.seen(i))
@@ -154,7 +154,7 @@ const dots = (h: H, v: View) => {
 const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).make({
   ...launchState,
   view: (h, model) => {
-    const s = blockAiFeatureLaunch(h.reads.theme);
+    const s = blockAiFeatureLaunchStyles(h.reads.theme);
     const v = launchView(model);
     const { theme } = h.reads;
     return h.view
@@ -174,7 +174,7 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
             h.view
               .style(s.stepTitle.view)
               .children(
-                Icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
+                icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
                 h.text.style(s.stepTitle.text).children(STAGES[v.stage]?.title ?? ''),
               ),
             h.text.style(s.stepText.text).children(STAGES[v.stage]?.text ?? ''),
@@ -196,7 +196,7 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
               .children(
                 h.view
                   .style({ ...s.benefitTile.view, backgroundColor: nativeColor(b.wash) })
-                  .children(Icon(h, { icon: b.icon, size: 14, color: nativeColor(b.ink) })),
+                  .children(icon(h, { icon: b.icon, size: 14, color: nativeColor(b.ink) })),
                 h.text.style(s.benefit.text).children(b.text),
               ),
           ),
@@ -208,7 +208,7 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
               h.text.style(s.switchTitle.text).children('Turn on for my workspace'),
               h.text.style(s.switchHint.text).children('Only admins see this switch'),
             ),
-          Switch(h, {
+          switchControl(h, {
             key: 'launch',
             checked: model.enabled,
             onCheckedChange: (on) => Message.Switched({ on }),
@@ -222,12 +222,12 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
               .prop('accessibilityLiveRegion', 'polite')
               .style({ ...s.note.view, ...s.note.text })
               .children(model.note),
-          TextButton(h, {
+          textButton(h, {
             label: 'Learn more',
             variant: 'outline',
             onPress: Message.Learned(),
           }).key('learn'),
-          TextButton(h, { label: 'Try it now', variant: 'primary', onPress: Message.Tried() }).key(
+          textButton(h, { label: 'Try it now', variant: 'primary', onPress: Message.Tried() }).key(
             'try',
           ),
         ),
@@ -240,7 +240,7 @@ const Control = Native.component({ ...launchSpec, reads: nativeThemeReads }).mak
  * fills a freed slot, three benefits, a switch to turn the feature on and a
  * button to try it. Nothing is sent anywhere.
  */
-export function BlockAiFeatureLaunch<M>(h: ThemedH<M>, options: BlockAiFeatureLaunchOptions = {}) {
+export function blockAiFeatureLaunch<M>(h: ThemedH<M>, options: BlockAiFeatureLaunchOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

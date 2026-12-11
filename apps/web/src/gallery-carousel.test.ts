@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { Carousel } from '@repo/design-system/ui/web/carousel';
+import { carousel } from '@repo/design-system/ui/web/carousel';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -19,7 +19,7 @@ const Root = Html.component({
   update: { Selected: ($, { index, count }) => $.evolve({ index, count }) },
   view: (h, model) =>
     h.div.children(
-      Carousel(h, {
+      carousel(h, {
         key: 'test',
         count: 3,
         label: 'Photos',

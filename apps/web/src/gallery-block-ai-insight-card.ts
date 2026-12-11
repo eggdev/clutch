@@ -1,5 +1,5 @@
 import { color } from '@repo/design-system/ui/tokens.stylex';
-import { BlockAiInsightCard } from '@repo/design-system/ui/web/block-ai-insight-card';
+import { blockAiInsightCard } from '@repo/design-system/ui/web/block-ai-insight-card';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -26,7 +26,7 @@ export function galleryBlockAiInsightCard<M>(h: Html.H<M>) {
       blockFrame(h).children(
         h.div
           .class(stylex.props(wrap.well).className)
-          .children(BlockAiInsightCard(h, { key: 'ai-insight-card', reducedMotion: reduced() })),
+          .children(blockAiInsightCard(h, { key: 'ai-insight-card', reducedMotion: reduced() })),
       ),
   };
 }

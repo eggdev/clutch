@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { AppRoute } from '@repo/application/ui/routes';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { WebSearch } from '@repo/design-system/ui/native/web-search';
+import { webSearch } from '@repo/design-system/ui/native/web-search';
 import { Effect, Layer, Schema } from 'effect';
 import { Router } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -20,7 +20,7 @@ function root(name: 'tool-chips' | 'web-search' | 'settled') {
     init: () => null,
     update: {},
     view: (h) =>
-      name === 'settled' ? WebSearch(h, { autoplay: false }) : galleryToolSearch(h)[name](),
+      name === 'settled' ? webSearch(h, { autoplay: false }) : galleryToolSearch(h)[name](),
   });
   return Native.component({
     name: `ToolSearch-${name}`,

@@ -2,15 +2,15 @@ import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
 import { chartsSpecialty as s } from '@repo/design-system/ui/styles/charts-specialty';
 import type { SunburstChartOptions } from '@repo/design-system/ui/sunburst-chart-options';
 import { sunburstScene } from '@repo/design-system/ui/sunburst-chart-scene';
-import { AdvancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
-import { Button } from '@repo/design-system/ui/web/button';
+import { advancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
+import { button } from '@repo/design-system/ui/web/button';
 import { specialtyWeb as web } from '@repo/design-system/ui/web/internal/charts-specialty.stylex';
 import { specialtyHint, specialtyTip } from '@repo/design-system/ui/web/internal/specialty-tip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Public web adapter for the shared sunburst geometry: arcs that inspect on hover and focus and zoom on press. */
-export function SunburstChart<M>(h: Html.H<M>, props: SunburstChartOptions<M>) {
+export function sunburstChart<M>(h: Html.H<M>, props: SunburstChartOptions<M>) {
   const scene = sunburstScene(props);
   const hovered =
     props.hoveredIndex !== undefined && props.hoveredIndex !== null && props.hoveredIndex >= 0
@@ -98,7 +98,7 @@ export function SunburstChart<M>(h: Html.H<M>, props: SunburstChartOptions<M>) {
               ),
         ),
       h.div.class(stylex.props(s.center, web.center).className).children(
-        AdvancedPieCenter(h, {
+        advancedPieCenter(h, {
           innerRadius: scene.holeRadius,
           label: center.label,
           value: center.value,
@@ -123,7 +123,7 @@ export function SunburstChart<M>(h: Html.H<M>, props: SunburstChartOptions<M>) {
                     .children('/'),
                 ]
               : []),
-            Button(h, {
+            button(h, {
               label: item.label,
               variant: item.current ? 'secondary' : 'ghost',
               size: 'sm',

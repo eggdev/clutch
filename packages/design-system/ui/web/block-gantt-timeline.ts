@@ -21,16 +21,16 @@ import {
   blockGanttTimelineView,
 } from '@repo/design-system/ui/block-gantt-timeline-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   ganttScrollToToday,
   ganttTimelineGestures,
 } from '@repo/design-system/ui/web/internal/block-gantt-timeline-mount';
 import { blockGanttTimelineWeb as web } from '@repo/design-system/ui/web/internal/block-gantt-timeline.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, RotateCcw, Undo2 } from 'lucide';
@@ -131,7 +131,7 @@ const Control = Html.component(blockGanttTimelineSpec).make({
                 .children(
                   h.span
                     .class(css(web.chevron, !shown && web.chevronCollapsed))
-                    .children(Icon(h, { icon: ChevronDown, size: 16 })),
+                    .children(icon(h, { icon: ChevronDown, size: 16 })),
                   h.span
                     .class(css(web.groupLabel, blockChromeWeb.truncate))
                     .children(row.group.name),
@@ -311,10 +311,10 @@ const Control = Html.component(blockGanttTimelineSpec).make({
               'Evening hours launch',
               h.span
                 .class(css(web.overallPct, blockChromeWeb.tabular))
-                .children(RollingNumber(h, { key: 'overall-pct', text: `${overall}%` }), ' done'),
+                .children(rollingNumber(h, { key: 'overall-pct', text: `${overall}%` }), ' done'),
             ),
           h.div.class(css(web.controls)).children(
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: 'gantt-zoom',
               type: 'single',
               value: model.zoom,
@@ -330,7 +330,7 @@ const Control = Html.component(blockGanttTimelineSpec).make({
                     GANTT_ZOOMS.map((zoom) => g.item(zoom).children(GANTT_ZOOM_LABEL[zoom])),
                   ),
             }),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               onPress: Message.WentToday(),
@@ -350,25 +350,25 @@ const Control = Html.component(blockGanttTimelineSpec).make({
             .class(css(web.footerHint))
             .children('Drag a bar to move it, or pull an edge to change its dates.'),
           h.div.class(css(web.footerBtns)).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               disabled: model.past.length === 0,
               onPress: Message.Undone(),
-            }).children(Icon(h, { icon: Undo2, size: 16 }), 'Undo'),
-            Button(h, {
+            }).children(icon(h, { icon: Undo2, size: 16 }), 'Undo'),
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               disabled: !canReset,
               onPress: Message.Reset(),
-            }).children(Icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
+            }).children(icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
           ),
         ),
       );
   },
 });
 
-export function BlockGanttTimeline<M>(h: Html.H<M>, options: BlockGanttTimelineOptions = {}) {
+export function blockGanttTimeline<M>(h: Html.H<M>, options: BlockGanttTimelineOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

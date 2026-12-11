@@ -25,7 +25,7 @@ import {
   renderBillingMeter,
 } from '@repo/design-system/ui/web/internal/block-usage-billing-parts';
 import { blockUsageBillingWeb as web } from '@repo/design-system/ui/web/internal/block-usage-billing.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -47,7 +47,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
           h.span.class(css(web.statLabel)).children(label),
           h.span
             .class(css(web.statValue))
-            .children(RollingNumber(h, { key: `stat-${label}`, text: value })),
+            .children(rollingNumber(h, { key: `stat-${label}`, text: value })),
           h.span
             .class(css(web.statCaption))
             .style(warn ? { color: BILLING_ORANGE } : {})
@@ -174,7 +174,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
                   h.span.children(
                     h.span
                       .class(css(web.planTitle))
-                      .children(RollingNumber(h, { key: 'plan-price', text: fmtUsd0(plan.price) })),
+                      .children(rollingNumber(h, { key: 'plan-price', text: fmtUsd0(plan.price) })),
                     h.span.class(css(web.planUnit)).children(' a month'),
                   ),
                 ),
@@ -233,7 +233,7 @@ const Control = Html.component(blockUsageBillingSpec).make({
  * Usage and spend: cumulative spend vs. budget with projection line, editable
  * spend alerts, plan upgrade card with usage meters, and past invoices.
  */
-export function BlockUsageBilling<M>(h: Html.H<M>, options: BlockUsageBillingOptions = {}) {
+export function blockUsageBilling<M>(h: Html.H<M>, options: BlockUsageBillingOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

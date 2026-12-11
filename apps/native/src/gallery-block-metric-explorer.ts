@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { explorerOptions } from '@repo/application/ui/gallery-metric-explorer';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockMetricExplorer } from '@repo/design-system/ui/native/block-metric-explorer';
+import { blockMetricExplorer } from '@repo/design-system/ui/native/block-metric-explorer';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const weeks = loadSimulator('NativeGalleryBlockMetricExplorer');
 const Failing = Native.component({ ...weeks.spec, reads: nativeThemeReads }).make({
   ...weeks.state,
   view: (h, model) =>
-    BlockMetricExplorer(h, {
+    blockMetricExplorer(h, {
       key: 'metric-explorer',
       ...explorerOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockMetricExplorer<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockMetricExplorer(h, { key: 'metric-explorer', ...explorerOptions() }),
-          BlockMetricExplorer(h, { key: 'loading', ...explorerOptions(false), status: 'loading' }),
+          blockMetricExplorer(h, { key: 'metric-explorer', ...explorerOptions() }),
+          blockMetricExplorer(h, { key: 'loading', ...explorerOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('weeks', 'error') }),
-          BlockMetricExplorer(h, { key: 'empty', ...explorerOptions(false) }),
+          blockMetricExplorer(h, { key: 'empty', ...explorerOptions(false) }),
         ),
   };
 }

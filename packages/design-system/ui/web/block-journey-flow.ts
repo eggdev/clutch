@@ -10,11 +10,11 @@ import {
   blockJourneyFlowView,
 } from '@repo/design-system/ui/block-journey-flow-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockJourneyFlowWeb as web } from '@repo/design-system/ui/web/internal/block-journey-flow.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -219,7 +219,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
           h.p.class(css(web.kpiLabel)).children(label),
           h.p
             .class(css(web.kpiValue, blockChromeWeb.tabular))
-            .children(RollingNumber(h, { key: `kpi-${key}`, text })),
+            .children(rollingNumber(h, { key: `kpi-${key}`, text })),
         );
 
     const header = h.header.class(css(blockChrome.header)).children(
@@ -230,7 +230,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
           p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
         ),
       p.channels.length > 1 &&
-        BlockRangePicker(h, {
+        blockRangePicker(h, {
           key: 'journey-channel',
           label: words.channel,
           options: v.channelOptions,
@@ -246,7 +246,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -340,7 +340,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
  * A booking or sign-up funnel as a flow: people from each channel through
  * each step, with the drop before each step. Arrow keys trace a node.
  */
-export function BlockJourneyFlow<M>(h: Html.H<M>, options: BlockJourneyFlowOptions<M>) {
+export function blockJourneyFlow<M>(h: Html.H<M>, options: BlockJourneyFlowOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockJourneyFlowProps(options),

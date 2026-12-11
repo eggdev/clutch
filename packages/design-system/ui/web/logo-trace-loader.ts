@@ -17,7 +17,7 @@ import type { Html } from 'effect/ui/html';
  * fades in (360 ms). It is `role="status"`, named "Loading" and then "Loading complete". Under
  * `prefers-reduced-motion: reduce` the arc stays a still, faint outline.
  */
-export function LogoTraceLoader<M>(h: Html.H<M>, options: LogoTraceLoaderOptions) {
+export function logoTraceLoader<M>(h: Html.H<M>, options: LogoTraceLoaderOptions) {
   const { loading } = options;
   const size = options.size ?? LOGO_DEFAULT_SIZE;
   return h.span

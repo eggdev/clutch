@@ -13,16 +13,16 @@ import {
 } from '@repo/design-system/ui/block-customer-galaxy-state';
 import { STATUSES } from '@repo/design-system/ui/block-customer-galaxy-world';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   customerGalaxyCanvas,
   setGalaxyWorld,
 } from '@repo/design-system/ui/web/internal/block-customer-galaxy-mount';
 import { blockCustomerGalaxyWeb as web } from '@repo/design-system/ui/web/internal/block-customer-galaxy.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Maximize, Minus, Plus } from 'lucide';
@@ -116,7 +116,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
           ),
         )
         .on('click', message)
-        .children(Icon(h, { icon, size: 16 }));
+        .children(uiIcon(h, { icon, size: 16 }));
 
     const header = h.header.class(css(web.header)).children(
       h.div
@@ -125,7 +125,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
           h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
           p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
         ),
-      BlockRangePicker(h, {
+      blockRangePicker(h, {
         key: 'customer-galaxy-group',
         label: words.groupBy,
         options: v.groupOptions,
@@ -140,7 +140,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -221,7 +221,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
                   h.p
                     .class(css(web.kpiValue))
                     .children(
-                      RollingNumber(h, { key: 'cg-revenue', text: fmtMoney(v.totalRevenue) }),
+                      rollingNumber(h, { key: 'cg-revenue', text: fmtMoney(v.totalRevenue) }),
                     ),
                 ),
                 h.div.children(
@@ -229,11 +229,11 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
                   h.p
                     .class(css(web.kpiValue))
                     .children(
-                      RollingNumber(h, { key: 'cg-accounts', text: fmtCount(p.accounts.length) }),
+                      rollingNumber(h, { key: 'cg-accounts', text: fmtCount(p.accounts.length) }),
                     ),
                 ),
               ),
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'customer-galaxy-rank',
               label: words.rankBy,
               options: [
@@ -269,7 +269,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
                             .class(css(web.rankLabel, active && web.rankLabelActive))
                             .children(r.c.label),
                           h.span.class(css(web.rankVal)).children(
-                            RollingNumber(h, {
+                            rollingNumber(h, {
                               key: `cg-rank-${r.c.key}`,
                               text: model.rank === 'revenue' ? fmtMoney(value) : fmtCount(value),
                             }),
@@ -322,7 +322,7 @@ const Control = Html.component(blockCustomerGalaxySpec).make({
  * clustered by the grouping picked. Fly into a cluster, then step through
  * its largest accounts.
  */
-export function BlockCustomerGalaxy<M>(h: Html.H<M>, options: BlockCustomerGalaxyOptions<M>) {
+export function blockCustomerGalaxy<M>(h: Html.H<M>, options: BlockCustomerGalaxyOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockCustomerGalaxyProps(options),

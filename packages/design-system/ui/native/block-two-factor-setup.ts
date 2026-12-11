@@ -11,11 +11,11 @@ import {
   twoFactorView,
 } from '@repo/design-system/ui/block-two-factor-setup-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { InputOTP } from '@repo/design-system/ui/native/input-otp';
+import { alert } from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { inputOTP } from '@repo/design-system/ui/native/input-otp';
 import { blockErrorState } from '@repo/design-system/ui/native/internal/block-states';
 import {
   twoFactorLoading,
@@ -53,7 +53,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
           ...chrome.outline.view,
         })
         .children(
-          Icon(h, { icon, size: 14, color: theme.fg }),
+          uiIcon(h, { icon, size: 14, color: theme.fg }),
           h.text
             .style({ ...chrome.button.text, ...chrome.semibold.text, ...chrome.outline.text })
             .children(label),
@@ -128,7 +128,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
                 .key(tip)
                 .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
                 .children(
-                  Icon(h, { icon: Smartphone, size: 16, color: theme.infoFg }),
+                  uiIcon(h, { icon: Smartphone, size: 16, color: theme.infoFg }),
                   h.text
                     .style({
                       fontFamily: nativeMetrics.fontFamily,
@@ -180,7 +180,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
               ),
           ),
         h.view.style({ marginTop: sp * 5 }).children(
-          Button(h, {
+          button(h, {
             variant: 'primary',
             label: l.continue,
             onPress: Message.Continued(),
@@ -195,7 +195,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
         heading(l.confirmTitle),
         lede(l.confirmLede),
         h.view.style({ marginTop: sp * 5 }).children(
-          InputOTP(h, {
+          inputOTP(h, {
             key: 'two-factor-otp',
             maxLength: TWO_FACTOR_CODE_LENGTH,
             mode: 'numeric',
@@ -222,8 +222,8 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
             gap: sp * 3,
           })
           .children(
-            Button(h, { variant: 'outline', label: l.back, onPress: Message.WentBack() }),
-            Button(h, {
+            button(h, { variant: 'outline', label: l.back, onPress: Message.WentBack() }),
+            button(h, {
               variant: 'primary',
               label: l.confirm,
               loading: props.verifyPending,
@@ -283,7 +283,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
         h.view
           .style({ marginTop: sp * 6, flexDirection: 'row', alignItems: 'center', gap: sp * 2.5 })
           .children(
-            Checkbox(h, {
+            checkbox(h, {
               key: 'two-factor-saved',
               label: l.saved,
               checked: model.saved,
@@ -299,8 +299,8 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
             gap: sp * 3,
           })
           .children(
-            Button(h, { variant: 'outline', label: l.back, onPress: Message.WentBack() }),
-            Button(h, {
+            button(h, { variant: 'outline', label: l.back, onPress: Message.WentBack() }),
+            button(h, {
               variant: 'primary',
               disabled: !model.saved,
               loading: props.enablePending,
@@ -310,7 +310,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
           ),
         props.enableError !== '' &&
           h.view.style({ marginTop: sp * 3 }).children(
-            Alert(h, {
+            alert(h, {
               variant: 'destructive',
               size: 'sm',
               icon: CircleAlert,
@@ -334,7 +334,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: CircleCheck, size: 20, color: theme.successFg })),
+          .children(uiIcon(h, { icon: CircleCheck, size: 20, color: theme.successFg })),
         heading(l.doneTitle),
         doneText(l.doneLede),
         doneText(
@@ -380,7 +380,7 @@ const Control = Native.component({ ...blockTwoFactorSetupSpec, reads: nativeThem
  * from the app, save the backup codes, then turn two-factor on. The caller
  * owns the secret and answers `onVerify` and `onEnable`.
  */
-export function BlockTwoFactorSetup<M>(h: ThemedH<M>, options: BlockTwoFactorSetupOptions<M>) {
+export function blockTwoFactorSetup<M>(h: ThemedH<M>, options: BlockTwoFactorSetupOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockTwoFactorSetupProps(options),

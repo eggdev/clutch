@@ -1,4 +1,4 @@
-import { Select } from '@repo/design-system/ui/web/select';
+import { select } from '@repo/design-system/ui/web/select';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -46,7 +46,7 @@ const Demo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(layout.fixture).className).children(
       h.div.class(stylex.props(layout.row).className).children(
-        Select(h, {
+        select(h, {
           key: 'fruit',
           items: [...fruits, ...vegetables],
           placeholder: 'Select a fruit',
@@ -71,7 +71,7 @@ const Demo = Html.component({
             ),
           ],
         }),
-        Select(h, {
+        select(h, {
           key: 'priority',
           defaultValue: 'medium',
           items: priorities,
@@ -88,7 +88,7 @@ const Demo = Html.component({
             s.content({}, ...priorities.map((p) => s.item({ value: p.value }))),
           ],
         }),
-        Select(h, {
+        select(h, {
           key: 'locked',
           disabled: true,
           items: [{ value: 'never', label: 'Never' }],
@@ -106,7 +106,7 @@ const Demo = Html.component({
         }),
       ),
       h.div.class(stylex.props(layout.summaryRow).className).children(
-        Select(h, {
+        select(h, {
           key: 'size',
           value: model.size,
           onValueChange: (value) => Message.ChangedSize({ value }),
@@ -126,8 +126,8 @@ const Demo = Html.component({
         h.p.class(stylex.props(layout.caption).className).children(`Size: ${model.size}`),
       ),
       h.div.class(stylex.props(layout.summaryRow).className).children(
-        Select(h, { key: 'plan', label: 'Plan', defaultValue: 'team', options: plans }),
-        Select(h, {
+        select(h, { key: 'plan', label: 'Plan', defaultValue: 'team', options: plans }),
+        select(h, {
           key: 'workspace',
           label: 'Workspace',
           options: [],

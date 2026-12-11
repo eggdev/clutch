@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { horizonOptions } from '@repo/application/ui/gallery-horizon-chart';
-import { BlockHorizonChart } from '@repo/design-system/ui/web/block-horizon-chart';
+import { blockHorizonChart } from '@repo/design-system/ui/web/block-horizon-chart';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -74,7 +74,7 @@ const LongName = Html.component({
   update: {},
   view: (h) => {
     const options = horizonOptions();
-    return BlockHorizonChart(h, {
+    return blockHorizonChart(h, {
       key: 'long',
       ...options,
       series: options.series.map((s, i) => (i === 0 ? { ...s, name: LONG } : s)),

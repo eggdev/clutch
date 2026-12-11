@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { cohortOptions } from '@repo/application/ui/gallery-cohort-retention';
-import { BlockCohortRetention } from '@repo/design-system/ui/web/block-cohort-retention';
+import { blockCohortRetention } from '@repo/design-system/ui/web/block-cohort-retention';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -15,7 +15,7 @@ const retention = loadSimulator('GalleryBlockCohortRetention');
 const Live = Html.component(retention.spec).make({
   ...retention.state,
   view: (h, model) =>
-    BlockCohortRetention(h, {
+    blockCohortRetention(h, {
       key: 'cohort-retention',
       ...cohortOptions(model.data.view),
       status: loadStatus(model.data.status),
@@ -32,13 +32,13 @@ export function galleryBlockCohortRetention<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: loadInitial('all') }),
-        BlockCohortRetention(h, {
+        blockCohortRetention(h, {
           key: 'loading',
           ...cohortOptions('all', false),
           status: 'loading',
         }),
         Live(h, { key: 'error', props: loadInitial('all', 'error') }),
-        BlockCohortRetention(h, { key: 'empty', ...cohortOptions('all', false) }),
+        blockCohortRetention(h, { key: 'empty', ...cohortOptions('all', false) }),
       ),
   };
 }

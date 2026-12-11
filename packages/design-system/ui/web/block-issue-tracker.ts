@@ -9,16 +9,16 @@ import type {
 } from '@repo/design-system/ui/block-issue-tracker-options';
 import { withLabels } from '@repo/design-system/ui/block-labels';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Avatar } from '@repo/design-system/ui/web/avatar';
-import { Button } from '@repo/design-system/ui/web/button';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { avatar } from '@repo/design-system/ui/web/avatar';
+import { button } from '@repo/design-system/ui/web/button';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockIssueTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-issue-tracker.stylex';
 import { blockOpenTarget } from '@repo/design-system/ui/web/internal/block-open';
 import { blockEmptyState } from '@repo/design-system/ui/web/internal/block-states';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
-import { Table, TableBody, TableCell, TableRow } from '@repo/design-system/ui/web/table';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import { table, tableBody, tableCell, tableRow } from '@repo/design-system/ui/web/table';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -31,7 +31,7 @@ const SKELETON_ROWS = 4;
  * A cycle's issues: priority, key, title, status and assignee, one row each.
  * The caller owns the list; `onOpen` makes each title open its issue.
  */
-export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOptions<M>) {
+export function blockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOptions<M>) {
   const l = withLabels(blockIssueTrackerLabels, options.labels);
   const status = options.status ?? 'ready';
   const root = h.div.class(css(web.root), options.className);
@@ -39,13 +39,13 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
 
   if (status === 'error') {
     return keyed.children(
-      EmptyState(h, {
+      emptyState(h, {
         title: issueErrorTitle(options, l),
         tone: 'error',
         action:
           options.onRetry === undefined
             ? undefined
-            : Button(h, { variant: 'outline', label: l.retry, onPress: options.onRetry }),
+            : button(h, { variant: 'outline', label: l.retry, onPress: options.onRetry }),
       }),
     );
   }
@@ -74,26 +74,26 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
   };
 
   const row = (issue: Issue) =>
-    TableRow(h, { className: css(web.row) })
+    tableRow(h, { className: css(web.row) })
       .key(issue.id)
       .children(
-        TableCell(h, { className: css(web.keyCell) }).children(
+        tableCell(h, { className: css(web.keyCell) }).children(
           h.div
             .class(css(web.keyWrap))
             .children(
               h.span
                 .class(css(web.priority, web[issue.priority]))
-                .children(Icon(h, { icon: ISSUE_PRIORITY_ICON[issue.priority], size: 14 })),
+                .children(icon(h, { icon: ISSUE_PRIORITY_ICON[issue.priority], size: 14 })),
               h.span.class(css(blockChromeWeb.srOnly)).children(l[issue.priority]),
               h.span.class(css(web.keyText)).children(issue.id),
             ),
         ),
-        TableCell(h, { className: css(web.titleCell) }).children(title(issue)),
-        TableCell(h, { className: css(web.statusCell) }).children(issue.status),
-        TableCell(h, { className: css(web.avatarCell) }).children(
+        tableCell(h, { className: css(web.titleCell) }).children(title(issue)),
+        tableCell(h, { className: css(web.statusCell) }).children(issue.status),
+        tableCell(h, { className: css(web.avatarCell) }).children(
           issue.assignee === undefined
             ? h.span.class(css(blockChromeWeb.srOnly)).children(l.unassigned)
-            : Avatar(h, {
+            : avatar(h, {
                 key: `${options.key ?? 'issue'}-avatar-${issue.id}`,
                 view: (a) =>
                   a
@@ -111,28 +111,28 @@ export function BlockIssueTracker<M>(h: Html.H<M>, options: BlockIssueTrackerOpt
       );
 
   const loadingRow = (i: number) =>
-    TableRow(h, { className: css(web.row) })
+    tableRow(h, { className: css(web.row) })
       .key(`skeleton-${i}`)
       .children(
-        TableCell(h, { className: css(web.keyCell) }).children(
-          Skeleton(h, { className: css(web.skeletonKey) }),
+        tableCell(h, { className: css(web.keyCell) }).children(
+          skeleton(h, { className: css(web.skeletonKey) }),
         ),
-        TableCell(h, { className: css(web.titleCell) }).children(
-          Skeleton(h, { className: css(web.skeletonTitle) }),
+        tableCell(h, { className: css(web.titleCell) }).children(
+          skeleton(h, { className: css(web.skeletonTitle) }),
         ),
-        TableCell(h, { className: css(web.statusCell) }).children(
-          Skeleton(h, { className: css(web.skeletonKey) }),
+        tableCell(h, { className: css(web.statusCell) }).children(
+          skeleton(h, { className: css(web.skeletonKey) }),
         ),
-        TableCell(h, { className: css(web.avatarCell) }).children(
-          Skeleton(h, { round: true, className: css(web.avatarRoot) }),
+        tableCell(h, { className: css(web.avatarCell) }).children(
+          skeleton(h, { round: true, className: css(web.avatarRoot) }),
         ),
       );
 
   return keyed.children(
-    Table(h, { className: css(web.table), label: status === 'loading' ? l.loading : options.label })
+    table(h, { className: css(web.table), label: status === 'loading' ? l.loading : options.label })
       .attr('aria-busy', status === 'loading' ? 'true' : undefined)
       .children(
-        TableBody(h).children(
+        tableBody(h).children(
           status === 'loading'
             ? globalThis.Array.from({ length: SKELETON_ROWS }, (_, i) => loadingRow(i))
             : options.issues.map(row),

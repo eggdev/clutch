@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { workOptions } from '@repo/application/ui/gallery-semantic-zoom';
-import { BlockSemanticZoom } from '@repo/design-system/ui/web/block-semantic-zoom';
+import { blockSemanticZoom } from '@repo/design-system/ui/web/block-semantic-zoom';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const work = loadSimulator('GalleryBlockSemanticZoom');
 const Failing = Html.component(work.spec).make({
   ...work.state,
   view: (h, model) =>
-    BlockSemanticZoom(h, {
+    blockSemanticZoom(h, {
       key: 'semantic-zoom',
       ...workOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockSemanticZoom<M>(h: Html.H<M>) {
     'block-semantic-zoom': () =>
       blockStates(
         h,
-        BlockSemanticZoom(h, { key: 'semantic-zoom', ...workOptions() }),
-        BlockSemanticZoom(h, {
+        blockSemanticZoom(h, { key: 'semantic-zoom', ...workOptions() }),
+        blockSemanticZoom(h, {
           key: 'loading',
           ...workOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('work', 'error') }),
-        BlockSemanticZoom(h, { key: 'empty', ...workOptions(false) }),
+        blockSemanticZoom(h, { key: 'empty', ...workOptions(false) }),
       ),
   };
 }

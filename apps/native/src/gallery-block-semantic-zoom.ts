@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { workOptions } from '@repo/application/ui/gallery-semantic-zoom';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockSemanticZoom } from '@repo/design-system/ui/native/block-semantic-zoom';
+import { blockSemanticZoom } from '@repo/design-system/ui/native/block-semantic-zoom';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const work = loadSimulator('NativeGalleryBlockSemanticZoom');
 const Failing = Native.component({ ...work.spec, reads: nativeThemeReads }).make({
   ...work.state,
   view: (h, model) =>
-    BlockSemanticZoom(h, {
+    blockSemanticZoom(h, {
       key: 'semantic-zoom',
       ...workOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,14 +31,14 @@ export function galleryBlockSemanticZoom<M>(h: ThemedH<M>) {
   return {
     'block-semantic-zoom': () =>
       h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
-        BlockSemanticZoom(h, { key: 'semantic-zoom', ...workOptions() }),
-        BlockSemanticZoom(h, {
+        blockSemanticZoom(h, { key: 'semantic-zoom', ...workOptions() }),
+        blockSemanticZoom(h, {
           key: 'loading',
           ...workOptions(false),
           status: 'loading',
         }),
         Failing(h, { key: 'error', props: loadInitial('work', 'error') }),
-        BlockSemanticZoom(h, { key: 'empty', ...workOptions(false) }),
+        blockSemanticZoom(h, { key: 'empty', ...workOptions(false) }),
       ),
   };
 }

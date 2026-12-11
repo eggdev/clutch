@@ -15,14 +15,14 @@ import {
   blockFeedbackBoardView,
 } from '@repo/design-system/ui/block-feedback-board-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { feedbackFocusMover } from '@repo/design-system/ui/web/internal/block-feedback-board-mount';
 import { blockFeedbackBoardWeb as web } from '@repo/design-system/ui/web/internal/block-feedback-board.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronUp, MessageSquare, Plus } from 'lucide';
@@ -47,12 +47,12 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
             .class(css(blockChrome.subtitle))
             .children('What front desks and practitioners asked for, and where each one stands.'),
         ),
-      Button(h, { size: 'sm', onPress: Message.FormToggled() })
+      button(h, { size: 'sm', onPress: Message.FormToggled() })
         .attrs({
           'data-focus': 'new-request',
           'aria-expanded': model.composing ? 'true' : 'false',
         })
-        .children(Icon(h, { icon: Plus, size: 16 }), 'New request'),
+        .children(icon(h, { icon: Plus, size: 16 }), 'New request'),
     );
 
     const form = model.composing
@@ -78,7 +78,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                 .attr('for', 'feedback-board-idea')
                 .class(css(web.fieldLabel))
                 .children('Your idea'),
-              Input(h, {})
+              input(h, {})
                 .attrs({
                   id: 'feedback-board-idea',
                   'data-focus': 'idea',
@@ -138,8 +138,8 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                 ),
             ),
             h.div.class(css(web.formActions)).children(
-              Button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
-              Button(h, {
+              button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
+              button(h, {
                 disabled: model.idea.trim() === '',
                 onPress: Message.Posted(),
               })
@@ -151,7 +151,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
 
     const controls = h.div.class(css(web.controls)).children(
       h.div.class(css(web.filterScroll)).children(
-        ToggleGroup(h, {
+        toggleGroup(h, {
           key: 'feedback-filter',
           type: 'single',
           value: model.filter,
@@ -181,7 +181,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
               ),
         }),
       ),
-      ToggleGroup(h, {
+      toggleGroup(h, {
         key: 'feedback-sort',
         type: 'single',
         value: model.sort,
@@ -218,11 +218,11 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                 .children(
                   h.span
                     .class(css(web.voteChevron, item.voted && web.voteChevronOn))
-                    .children(Icon(h, { icon: ChevronUp, size: 16 })),
+                    .children(icon(h, { icon: ChevronUp, size: 16 })),
                   h.span
                     .class(css(web.voteNum, blockChromeWeb.tabular))
                     .children(
-                      RollingNumber(h, { key: `votes-${item.id}`, text: String(item.votes) }),
+                      rollingNumber(h, { key: `votes-${item.id}`, text: String(item.votes) }),
                     ),
                 ),
             ),
@@ -261,12 +261,12 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                 h.span
                   .class(css(web.metaInline, blockChromeWeb.tabular))
                   .children(
-                    Icon(h, { icon: MessageSquare, size: 14 }),
-                    RollingNumber(h, { key: `comments-${item.id}`, text: String(item.comments) }),
+                    icon(h, { icon: MessageSquare, size: 14 }),
+                    rollingNumber(h, { key: `comments-${item.id}`, text: String(item.comments) }),
                     h.span.class(css(blockChromeWeb.srOnly)).children('comments'),
                   ),
                 h.span.children(`${item.author}, ${item.when}`),
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   size: 'sm',
                   onPress: Message.ThreadToggled({ id: item.id }),
@@ -314,7 +314,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                     .class(css(web.commentForm))
                     .on('submit', Message.CommentPosted({ id: item.id }), { preventDefault: true })
                     .children(
-                      Input(h, { className: css(web.commentInput) })
+                      input(h, { className: css(web.commentInput) })
                         .attrs({
                           'aria-label': `Add a comment on ${item.title}`,
                           placeholder: 'Add a comment',
@@ -324,7 +324,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
                         .on('input', ({ value }: { readonly value: string }) =>
                           Message.CommentTyped({ id: item.id, value }),
                         ),
-                      Button(h, {
+                      button(h, {
                         variant: 'outline',
                         disabled: draft.trim() === '',
                         onPress: Message.CommentPosted({ id: item.id }),
@@ -355,7 +355,7 @@ const Control = Html.component(blockFeedbackBoardSpec).make({
   },
 });
 
-export function BlockFeedbackBoard<M>(h: Html.H<M>, options: BlockFeedbackBoardOptions = {}) {
+export function blockFeedbackBoard<M>(h: Html.H<M>, options: BlockFeedbackBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

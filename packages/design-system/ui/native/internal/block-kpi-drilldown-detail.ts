@@ -7,9 +7,9 @@ import type {
 } from '@repo/design-system/ui/block-kpi-drilldown-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, X } from 'lucide';
@@ -37,7 +37,7 @@ export function kpiNativeDeltaBadge(
       backgroundColor: bg,
     })
     .children(
-      comparable && Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: fg }),
+      comparable && icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12, color: fg }),
       h.text
         .style({
           fontFamily: nativeMetrics.fontFamily,
@@ -155,7 +155,7 @@ export function kpiNativeDetailView(
                 color: theme.fgMuted,
               })
               .children(d.metric.label),
-            RollingNumber(h, { key: 'kpi-detail-value', text: d.totalText }),
+            rollingNumber(h, { key: 'kpi-detail-value', text: d.totalText }),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
               kpiNativeDeltaBadge(h, theme, d.delta),
               h.text
@@ -177,7 +177,7 @@ export function kpiNativeDetailView(
             .prop('accessibilityLabel', labels.close)
             .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
             .children(
-              Icon(h, { icon: X, size: 14, color: theme.fg }),
+              icon(h, { icon: X, size: 14, color: theme.fg }),
               h.text
                 .style({ ...chrome.button.text, ...chrome.outline.text })
                 .children(labels.close),

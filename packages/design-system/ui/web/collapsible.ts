@@ -5,7 +5,7 @@ import { DisclosureControl, panel } from '@repo/design-system/ui/web/internal/di
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function Collapsible<M, R = never>(
+export function collapsible<M, R = never>(
   h: Html.H<M>,
   options: CollapsibleOptions<M, Box<M>, Trigger<M>, View.Content<M, R>>,
 ) {

@@ -13,10 +13,10 @@ import {
   blockJourneyFlowView,
 } from '@repo/design-system/ui/block-journey-flow-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -110,7 +110,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
           h.text
             .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
             .children(label),
-          RollingNumber(h, {
+          rollingNumber(h, {
             key: `kpi-${key}`,
             text,
           }).style({
@@ -129,7 +129,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
           p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
         ),
       p.channels.length > 1 &&
-        BlockRangePicker(h, {
+        blockRangePicker(h, {
           key: 'journey-channel',
           label: words.channel,
           options: v.channelOptions,
@@ -145,7 +145,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -229,7 +229,7 @@ const Control = Native.component({ ...blockJourneyFlowSpec, reads: nativeThemeRe
  * A booking or sign-up funnel as a flow: people from each channel through
  * each step, with the drop before each step. A step chip traces its node.
  */
-export function BlockJourneyFlow<M>(h: ThemedH<M>, options: BlockJourneyFlowOptions<M>) {
+export function blockJourneyFlow<M>(h: ThemedH<M>, options: BlockJourneyFlowOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockJourneyFlowProps(options),

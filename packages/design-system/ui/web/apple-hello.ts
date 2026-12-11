@@ -11,7 +11,7 @@ import type { Html } from 'effect/ui/html';
  * tall h loop, then "ello". Pass a new `replay` to draw again. Under `prefers-reduced-motion:
  * reduce` the whole word shows at once.
  */
-export function AppleHello<M>(h: Html.H<M>, options: AppleHelloOptions = {}) {
+export function appleHello<M>(h: Html.H<M>, options: AppleHelloOptions = {}) {
   const replay = options.replay ?? 0;
   return h.svg
     .attrs({

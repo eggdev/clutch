@@ -1,7 +1,7 @@
 import { dataState } from '@repo/design-system/ui/styles/data-state';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { CircleAlert, RotateCw } from 'lucide';
@@ -19,9 +19,9 @@ export function dataError<M>(
     .attr('data-slot', 'data-error')
     .class(stylex.props(dataState.error).className)
     .children(
-      Alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
+      alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
       options.onRetry !== undefined &&
-        Button(h, {
+        button(h, {
           label: options.retryLabel,
           variant: 'secondary',
           size: 'sm',
@@ -42,7 +42,7 @@ export function dataLoading<M>(
     .class(stylex.props(dataState.loading).className)
     .children(
       globalThis.Array.from({ length: options.rows }, (_, index) =>
-        Skeleton(h, { className: stylex.props(dataState.bar).className }).key(`row-${index}`),
+        skeleton(h, { className: stylex.props(dataState.bar).className }).key(`row-${index}`),
       ),
     );
 }

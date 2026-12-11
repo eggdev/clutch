@@ -14,14 +14,14 @@ import {
   blockSettingsPageView,
 } from '@repo/design-system/ui/block-settings-page-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSettingsPageWeb as web } from '@repo/design-system/ui/web/internal/block-settings-page.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Select } from '@repo/design-system/ui/web/select';
-import { Switch } from '@repo/design-system/ui/web/switch';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { select } from '@repo/design-system/ui/web/select';
+import { switchControl } from '@repo/design-system/ui/web/switch';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
 import { Effect, Match, Queue, Stream } from 'effect';
@@ -86,7 +86,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
         .class(css(web.field))
         .children(
           h.label.attr('for', id).class(css(web.fieldLabel)).children(label),
-          Input(h)
+          input(h)
             .attr('id', id)
             .attr('type', extra['type'] ?? 'text')
             .attrs(extra)
@@ -123,7 +123,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                     .class(css(web.fieldHint))
                     .children(row.hint),
                 ),
-              Switch(h, {
+              switchControl(h, {
                 key: `settings-page-${row.key}`,
                 id: `settings-page-${row.key}`,
                 checked: v(row.key) === '1',
@@ -149,7 +149,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                 .key('photo-none')
                 .attr('aria-hidden', 'true')
                 .class(css(web.avatarNone))
-                .children(Icon(h, { icon: User, size: 20 })),
+                .children(icon(h, { icon: User, size: 20 })),
           h.div.class(css(web.photoActions)).children(
             h.p
               .class(css(web.headingBlurb))
@@ -193,7 +193,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                 .attr('for', 'settings-page-tz')
                 .class(css(web.fieldLabel))
                 .children('Time zone'),
-              Select(h, {
+              select(h, {
                 key: 'settings-page-tz',
                 value: v('tz'),
                 onValueChange: (value) => Message.Typed({ key: 'tz', value }),
@@ -253,7 +253,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
             .children(
               h.span
                 .class(css(web.saveCount))
-                .children(RollingNumber(h, { key: 'pending', text: String(pending) })),
+                .children(rollingNumber(h, { key: 'pending', text: String(pending) })),
               pending === 1 ? ' unsaved change' : ' unsaved changes',
             ),
           h.div
@@ -277,7 +277,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
         .key('saved')
         .class(css(web.savedNotice))
         .children(
-          Icon(h, { icon: CircleCheck, size: 16, className: css(web.successIcon) }),
+          icon(h, { icon: CircleCheck, size: 16, className: css(web.successIcon) }),
           model.notice,
         );
     }
@@ -298,7 +298,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
               h.p.class(css(blockChrome.subtitle)).children('Harbour Street Physio, on Fernhill'),
             ),
           ),
-        Tabs(h, {
+        tabs(h, {
           key: 'settings-page-tabs',
           value: model.section,
           onValueChange: (id) => Message.SelectedSection({ id }),
@@ -318,7 +318,7 @@ const Control = Html.component(blockSettingsPageSpec).make({
                           .children(
                             h.span
                               .class(css(web.navLabel))
-                              .children(Icon(h, { icon: s.icon, size: 16 }), s.label),
+                              .children(icon(h, { icon: s.icon, size: 16 }), s.label),
                           ),
                       ),
                     ),
@@ -342,6 +342,6 @@ const Control = Html.component(blockSettingsPageSpec).make({
   },
 });
 
-export function BlockSettingsPage<M>(h: Html.H<M>, options: BlockSettingsPageOptions = {}) {
+export function blockSettingsPage<M>(h: Html.H<M>, options: BlockSettingsPageOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

@@ -16,9 +16,9 @@ import {
 } from '@repo/design-system/ui/block-usage-billing-state';
 import type { BillingAlert } from '@repo/design-system/ui/block-usage-billing-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Download, Plus, Trash2, TriangleAlert } from 'lucide';
@@ -87,7 +87,7 @@ export function renderNativeBillingMeter(h: H, m: MeterItem) {
                 backgroundColor: theme.warningTint,
               })
               .children(
-                Icon(h, { icon: TriangleAlert, size: 12, color: theme.warningFg }),
+                icon(h, { icon: TriangleAlert, size: 12, color: theme.warningFg }),
                 h.text
                   .style({ ...smallMuted, fontWeight: '500', color: theme.warningFg })
                   .children(m.tone === 'over' ? 'Over the limit' : 'Near the limit'),
@@ -178,7 +178,7 @@ export function renderNativeBillingAlerts(h: H, alerts: ReadonlyArray<BillingAle
                         gap: 6,
                       })
                       .children(
-                        Icon(h, { icon: c.icon, size: 14, color: theme.fg }),
+                        icon(h, { icon: c.icon, size: 14, color: theme.fg }),
                         h.text.style({ ...bodyText, fontWeight: '500' }).children(c.label),
                       );
                   }),
@@ -191,7 +191,7 @@ export function renderNativeBillingAlerts(h: H, alerts: ReadonlyArray<BillingAle
                   .prop('accessibilityRole', 'button')
                   .prop('accessibilityLabel', `Remove the ${fmtUsd0(value)} alert`)
                   .style({ ...chrome.button.view, ...chrome.ghost.view, width: 32, height: 32 })
-                  .children(Icon(h, { icon: Trash2, size: 14, color: theme.fg })),
+                  .children(icon(h, { icon: Trash2, size: 14, color: theme.fg })),
               ),
             h.text
               .style(smallMuted)
@@ -219,7 +219,7 @@ export function renderNativeBillingAlerts(h: H, alerts: ReadonlyArray<BillingAle
           ...(atMaxAlerts && chrome.disabled.view),
         })
         .children(
-          Icon(h, { icon: Plus, size: 14, color: theme.fg }),
+          icon(h, { icon: Plus, size: 14, color: theme.fg }),
           h.text.style({ ...bodyText, fontWeight: '500' }).children('Add an alert'),
         ),
     );
@@ -260,12 +260,12 @@ export function renderNativeBillingInvoices(h: H, notice: string) {
               h.text
                 .style({ ...bodyText, fontWeight: '500' })
                 .children(
-                  RollingNumber(h, { key: `invoice-${inv.date}`, text: fmtUsd0(inv.amount) }),
+                  rollingNumber(h, { key: `invoice-${inv.date}`, text: fmtUsd0(inv.amount) }),
                 ),
               h.view
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
                 .children(
-                  Icon(h, { icon: Check, size: 12, color: theme.successFg }),
+                  icon(h, { icon: Check, size: 12, color: theme.successFg }),
                   h.text.style({ ...smallMuted, color: theme.successFg }).children('Paid'),
                 ),
             ),
@@ -277,7 +277,7 @@ export function renderNativeBillingInvoices(h: H, notice: string) {
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', `Download invoice, ${inv.date}`)
             .style({ ...chrome.button.view, ...chrome.ghost.view, width: 32, height: 32 })
-            .children(Icon(h, { icon: Download, size: 14, color: theme.fg })),
+            .children(icon(h, { icon: Download, size: 14, color: theme.fg })),
         ),
     ),
     h.text.prop('accessibilityLiveRegion', 'polite').style(smallMuted).children(notice),

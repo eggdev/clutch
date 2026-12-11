@@ -10,17 +10,17 @@ import {
   blockKpiDrilldownView,
 } from '@repo/design-system/ui/block-kpi-drilldown-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   kpiNativeDeltaBadge,
   kpiNativeDetailView,
 } from '@repo/design-system/ui/native/internal/block-kpi-drilldown-detail';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Maximize2 } from 'lucide';
@@ -65,14 +65,14 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                 width: '100%',
               })
               .children(
-                Switch(h, {
+                switchControl(h, {
                   key: 'kpi-drilldown-before',
                   label: labels.showBefore,
                   checked: model.before,
                   onCheckedChange: (on) => Message.ToggledBefore({ on }),
                 }),
                 p.ranges.length > 1 &&
-                  BlockRangePicker(h, {
+                  blockRangePicker(h, {
                     key: 'kpi-drilldown-range',
                     label: labels.range,
                     options: p.ranges,
@@ -81,7 +81,7 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                   }),
               ),
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -134,9 +134,9 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                                   color: theme.fgMuted,
                                 })
                                 .children(k.label),
-                              Icon(h, { icon: Maximize2, size: 14, color: theme.fgMuted }),
+                              icon(h, { icon: Maximize2, size: 14, color: theme.fgMuted }),
                             ),
-                          RollingNumber(h, { key: `${k.id}-value`, text: t.totalText }),
+                          rollingNumber(h, { key: `${k.id}-value`, text: t.totalText }),
                           h.view
                             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
                             .children(
@@ -179,7 +179,7 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
  * against the period before and a sparkline. A tile opens its chart against
  * the period before and a list of its parts; Close goes back.
  */
-export function BlockKpiDrilldown<M>(h: ThemedH<M>, options: BlockKpiDrilldownOptions<M>) {
+export function blockKpiDrilldown<M>(h: ThemedH<M>, options: BlockKpiDrilldownOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockKpiDrilldownProps(options),

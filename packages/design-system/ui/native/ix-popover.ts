@@ -6,7 +6,7 @@ import {
   ixPopoverSpec,
   ixPopoverState,
 } from '@repo/design-system/ui/ix-popover-state';
-import { ixPopover } from '@repo/design-system/ui/native/styles/ix-popover';
+import { ixPopover as ixPopoverStyles } from '@repo/design-system/ui/native/styles/ix-popover';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -37,11 +37,11 @@ const Control = Native.component({ ...ixPopoverSpec, reads: nativeThemeReads }).
  * A button that opens a floating panel on native inside a modal. A tap outside
  * the panel or the hardware back request dismisses it.
  */
-export function IxPopover<M, R = never>(
+export function ixPopover<M, R = never>(
   h: ThemedH<M>,
   options: IxPopoverOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = ixPopover(h.reads.theme);
+  const styles = ixPopoverStyles(h.reads.theme);
   const triggerLabel =
     options.triggerLabel ?? (typeof options.trigger === 'string' ? options.trigger : options.label);
   return Control(h, {

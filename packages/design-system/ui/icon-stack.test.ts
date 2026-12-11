@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { IconStack } from '@repo/design-system/ui/web/icon-stack';
+import { iconStack } from '@repo/design-system/ui/web/icon-stack';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlPlay } from 'effect/ui/html/testing';
@@ -13,7 +13,7 @@ const Fixture = Html.component({
 }).make({
   init: () => {},
   update: {},
-  view: (h) => h.div.children(IconStack(h), IconStack(h, { icon: [['path', { d: 'M0 0' }]] })),
+  view: (h) => h.div.children(iconStack(h), iconStack(h, { icon: [['path', { d: 'M0 0' }]] })),
 });
 
 test('icon stack exposes its decorative layers and optional, non-interactive icon overlay', async () => {

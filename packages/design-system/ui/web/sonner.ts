@@ -1,4 +1,4 @@
-import { sonner, sonnerInsets } from '@repo/design-system/ui/sonner-geometry';
+import { sonner as sonnerConfig, sonnerInsets } from '@repo/design-system/ui/sonner-geometry';
 import type { SonnerToasterProps } from '@repo/design-system/ui/sonner-options';
 import { sonnerSpec, sonnerState } from '@repo/design-system/ui/sonner-state';
 import type { SonnerMessage } from '@repo/design-system/ui/sonner-state';
@@ -23,7 +23,7 @@ function placed(offset: SonnerToasterProps['offset'], top: boolean, edge: string
   if (offset === undefined) {
     return {};
   }
-  const insets = sonnerInsets(offset, sonner.viewportOffset);
+  const insets = sonnerInsets(offset, sonnerConfig.viewportOffset);
   return {
     [top ? 'top' : 'bottom']: css(top ? insets.top : insets.bottom),
     ...(edge === 'right' && { right: css(insets.right) }),
@@ -40,8 +40,8 @@ const Control = Html.component(sonnerSpec).make({
     const position = options.position ?? DEFAULT_POSITION;
     const hotkey = options.hotkey ?? DEFAULT_HOTKEY;
     const hotkeyLabel = hotkey.join('+').replaceAll('Key', '').replaceAll('Digit', '');
-    const visible = options.visibleToasts ?? sonner.visibleToasts;
-    const gap = options.gap ?? sonner.gap;
+    const visible = options.visibleToasts ?? sonnerConfig.visibleToasts;
+    const gap = options.gap ?? sonnerConfig.gap;
     // A toaster with an id takes the toasts for that id; one without takes the rest.
     const mine = model.entries.filter(({ toast }) =>
       options.id === undefined ? toast.toasterId === undefined : toast.toasterId === options.id,
@@ -121,7 +121,7 @@ const Control = Html.component(sonnerSpec).make({
  * after four seconds unless the stack is open or a toast is pressed, and
  * dismisses a toast that is swiped or closed. Mount one of it per view.
  */
-export function Sonner<M>(h: Html.H<M>, props: SonnerToasterProps<SonnerHost> = {}) {
+export function sonner<M>(h: Html.H<M>, props: SonnerToasterProps<SonnerHost> = {}) {
   const { key, ...options } = props;
   return Control(h, { ...(key === undefined ? {} : { key }), props: { options } });
 }

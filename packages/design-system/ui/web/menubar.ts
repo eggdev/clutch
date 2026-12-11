@@ -1,5 +1,5 @@
 import type { MenubarOptions } from '@repo/design-system/ui/menu-options';
-import { menubar } from '@repo/design-system/ui/styles/menubar';
+import { menubar as menubarStyles } from '@repo/design-system/ui/styles/menubar';
 import { menubarFamily } from '@repo/design-system/ui/web/internal/menu-family';
 import { renderMenu } from '@repo/design-system/ui/web/internal/menu-view';
 import * as stylex from '@stylexjs/stylex';
@@ -12,13 +12,13 @@ import { Menubar as KitMenubar } from 'effect/ui/kit';
  * Hovering a trigger opens its menu once one is open. The menus are not modal
  * and close at once.
  */
-export function Menubar<M>(h: Html.H<M>, options: MenubarOptions<M>) {
+export function menubar<M>(h: Html.H<M>, options: MenubarOptions<M>) {
   const { key, className, menus, ...defaults } = options;
   return KitMenubar(h, {
     ...(key === undefined ? {} : { key }),
     props: { modal: false },
     view: (bar) =>
-      bar.root(h.div.class(stylex.props(menubar.bar).className, className)).children(
+      bar.root(h.div.class(stylex.props(menubarStyles.bar).className, className)).children(
         ...menus.map(({ kind: _kind, value, trigger, triggerClassName, nodes, ...own }) =>
           renderMenu(h, {
             key: `${key ?? 'menubar'}-${value}`,
@@ -37,7 +37,7 @@ export function Menubar<M>(h: Html.H<M>, options: MenubarOptions<M>) {
                 element: h.button
                   .attr('type', 'button')
                   .class(
-                    stylex.props(menubar.trigger, parts.open && menubar.open).className,
+                    stylex.props(menubarStyles.trigger, parts.open && menubarStyles.open).className,
                     triggerClassName,
                   )
                   .children(trigger),

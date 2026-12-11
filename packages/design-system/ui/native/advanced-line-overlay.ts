@@ -14,7 +14,7 @@ import {
   buildOverlayScene,
   overlayIndexAt,
 } from '@repo/design-system/ui/advanced-line-overlay-scene';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import {
   renderOverlayShapes,
   strokePath,
@@ -182,14 +182,14 @@ const ChartImpl = Native.component({
   },
 });
 
-export function AdvancedLineOverlayChart<M>(
+export function advancedLineOverlayChart<M>(
   h: ThemedH<M>,
   options: AdvancedLineOverlayChartOptions,
 ) {
   return ChartImpl(h, { key: options.title, props: options });
 }
 
-export function AdvancedLineOverlayLoading<M>(
+export function advancedLineOverlayLoading<M>(
   h: ThemedH<M>,
   options: AdvancedLineOverlayLoadingOptions = {},
 ) {
@@ -283,7 +283,7 @@ const BrushImpl = Native.component({
       ? `${stripScene.brush.startLabel} – ${stripScene.brush.endLabel}`
       : '';
     return h.view.style(s.stack.view).children(
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'line',
         title: h.props.title,
         data: h.props.data,
@@ -295,25 +295,25 @@ const BrushImpl = Native.component({
       h.view.style(s.brushBar.view).children(
         h.text.style(s.brushRangeLabel.text).children(`Range: ${rangeText}`),
         h.view.style(s.brushActions.view).children(
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Earlier',
             onPress: BrushMessage.Shift({ delta: -8 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Later',
             onPress: BrushMessage.Shift({ delta: 8 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Zoom in',
             onPress: BrushMessage.Zoom({ delta: 5 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'ghost',
             label: 'Reset',
@@ -321,7 +321,7 @@ const BrushImpl = Native.component({
           }),
         ),
       ),
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'area',
         title: `${h.props.title} brush strip`,
         data: h.props.data,
@@ -337,7 +337,7 @@ const BrushImpl = Native.component({
   },
 });
 
-export function AdvancedLineOverlayBrush<M>(
+export function advancedLineOverlayBrush<M>(
   h: ThemedH<M>,
   options: AdvancedLineOverlayBrushOptions,
 ) {

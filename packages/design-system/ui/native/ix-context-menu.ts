@@ -6,7 +6,7 @@ import {
   ixContextMenuSpec,
   ixContextMenuState,
 } from '@repo/design-system/ui/ix-context-menu-state';
-import { ixContextMenu } from '@repo/design-system/ui/native/styles/ix-context-menu';
+import { ixContextMenu as ixContextMenuStyles } from '@repo/design-system/ui/native/styles/ix-context-menu';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { constUndefined } from 'effect/Function';
@@ -57,11 +57,11 @@ const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads
  * A context menu on native. Long-pressing the trigger area opens a modal list
  * of actions; tapping an item runs its handler and closes the menu.
  */
-export function IxContextMenu<M, R = never>(
+export function ixContextMenu<M, R = never>(
   h: ThemedH<M>,
   options: IxContextMenuOptions<M, Native.NoTextInput<M, R>>,
 ) {
-  const styles = ixContextMenu(h.reads.theme);
+  const styles = ixContextMenuStyles(h.reads.theme);
   const label = options.label ?? 'Context menu';
   const disabled = options.disabled === true;
   return Control(h, {

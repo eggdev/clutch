@@ -7,9 +7,9 @@ import {
   suggestionWords,
 } from '@repo/design-system/ui/block-agent-memory-state';
 import type { MemoryModel } from '@repo/design-system/ui/block-agent-memory-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Caret } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { caret } from '@repo/design-system/ui/native/internal/agent-kit';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentMemory } from '@repo/design-system/ui/native/styles/block-agent-memory';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
@@ -48,7 +48,7 @@ const iconButton = (h: H, label: string, on: typeof Message.Type, glyph: typeof 
     .prop('accessibilityRole', 'button')
     .prop('accessibilityLabel', label)
     .style(s.iconButton.view)
-    .children(Icon(h, { icon: glyph, size: 14, color: h.reads.theme.fgMuted }));
+    .children(icon(h, { icon: glyph, size: 14, color: h.reads.theme.fgMuted }));
 };
 
 const editRow = (h: H, model: MemoryModel, n: Note) => {
@@ -66,8 +66,8 @@ const editRow = (h: H, model: MemoryModel, n: Note) => {
         .value(model.editText)
         .on('input', ({ value }: { readonly value: string }) => Message.EditTyped({ value }))
         .on('submit', () => Message.EditSaved()),
-      Button(h, { variant: 'primary', size: 'sm', onPress: Message.EditSaved(), label: 'Save' }),
-      Button(h, {
+      button(h, { variant: 'primary', size: 'sm', onPress: Message.EditSaved(), label: 'Save' }),
+      button(h, {
         variant: 'ghost',
         size: 'sm',
         onPress: Message.EditCancelled(),
@@ -111,7 +111,7 @@ const writingRow = (h: H, model: MemoryModel, tone: (typeof CATEGORIES)[number][
       dot(h, tone, true),
       h.text
         .style({ ...s.note.text, ...s.noteWriting.text })
-        .children(revealed(suggestionWords, model.tick - LEAD), Caret(h)),
+        .children(revealed(suggestionWords, model.tick - LEAD), caret(h)),
     );
 };
 

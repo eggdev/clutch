@@ -9,6 +9,6 @@ import type { Html } from 'effect/ui/html';
  * shares of each category's total. The caller owns the data, the hover, the
  * chosen series and the period; the chart draws its loading, error and empty states.
  */
-export function AreaChart<M>(h: Html.H<M>, options: AreaChartOptions<M>) {
+export function areaChart<M>(h: Html.H<M>, options: AreaChartOptions<M>) {
   return traceChart(h, options, areaChartProps(options, prefersReducedMotion()), 'Area chart');
 }

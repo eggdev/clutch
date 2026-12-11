@@ -4,7 +4,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { pieCenterMetrics } from '@repo/design-system/ui/pie-geometry';
 
 /** The value and label inside a donut hole, sized from the hole as the web's container units size them. */
-export function AdvancedPieCenter<M>(h: ThemedH<M>, options: AdvancedPieCenterOptions) {
+export function advancedPieCenter<M>(h: ThemedH<M>, options: AdvancedPieCenterOptions) {
   const t = h.reads.theme;
   const metrics = pieCenterMetrics(options.innerRadius);
   const stacked = options.variant === 'stacked';

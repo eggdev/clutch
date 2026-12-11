@@ -13,7 +13,7 @@ import {
 import type { OverlayKind } from '@repo/design-system/ui/overlay-state';
 import { button } from '@repo/design-system/ui/styles/button';
 import { overlay } from '@repo/design-system/ui/styles/overlay';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { overlayFocus } from '@repo/design-system/ui/web/internal/overlay-focus';
 import { overlaySelection } from '@repo/design-system/ui/web/internal/overlay-selection.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -150,7 +150,7 @@ export function renderOverlay<M, R>(
                         .close(h.button)
                         .attrs({ type: 'button', 'aria-label': 'Close' })
                         .class(stylex.props(overlay.close).className)
-                        .children(Icon(h, { icon: X, size: 16 })),
+                        .children(icon(h, { icon: X, size: 16 })),
                   ),
                 ),
             ),

@@ -5,7 +5,7 @@ import {
   ixFloatingLabelMessage,
   ixFloatingLabelSpec,
 } from '@repo/design-system/ui/ix-floating-label-state';
-import { ixFloatingLabel } from '@repo/design-system/ui/styles/ix-floating-label';
+import { ixFloatingLabel as ixFloatingLabelStyles } from '@repo/design-system/ui/styles/ix-floating-label';
 import { ixInputsAWeb } from '@repo/design-system/ui/web/internal/ix-inputs-a.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -38,19 +38,19 @@ const IxFloatingLabelControl = Html.component(ixFloatingLabelSpec).make({
 
 function boxToneStyle(invalid: boolean, focused: boolean) {
   if (invalid) {
-    return ixFloatingLabel.boxInvalid;
+    return ixFloatingLabelStyles.boxInvalid;
   }
-  return focused ? ixFloatingLabel.boxFocused : ixFloatingLabel.boxIdle;
+  return focused ? ixFloatingLabelStyles.boxFocused : ixFloatingLabelStyles.boxIdle;
 }
 
 function labelToneStyle(invalid: boolean, raised: boolean) {
   if (invalid) {
-    return ixFloatingLabel.labelInvalid;
+    return ixFloatingLabelStyles.labelInvalid;
   }
-  return raised ? ixFloatingLabel.labelRaised : ixFloatingLabel.labelResting;
+  return raised ? ixFloatingLabelStyles.labelRaised : ixFloatingLabelStyles.labelResting;
 }
 
-export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions<M>) {
+export function ixFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions<M>) {
   const {
     label,
     hint,
@@ -96,15 +96,15 @@ export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions
       const boxTone = boxToneStyle(invalid, parts.focused);
       const labelTone = labelToneStyle(invalid, parts.raised);
 
-      return h.div.class(stylex.props(ixFloatingLabel.root).className, className).children(
-        h.div.class(stylex.props(ixFloatingLabel.fieldWrap).className).children(
+      return h.div.class(stylex.props(ixFloatingLabelStyles.root).className, className).children(
+        h.div.class(stylex.props(ixFloatingLabelStyles.fieldWrap).className).children(
           h.div
             .attrs({ 'data-state': parts.raised ? 'raised' : 'resting' })
             .class(
               stylex.props(
-                ixFloatingLabel.box,
+                ixFloatingLabelStyles.box,
                 boxTone,
-                disabled && ixFloatingLabel.disabled,
+                disabled && ixFloatingLabelStyles.disabled,
                 ixInputsAWeb.fieldTransition,
               ).className,
             )
@@ -117,7 +117,9 @@ export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions
                     'aria-describedby': hint ? parts.hintId : undefined,
                   })
                   .value(parts.text)
-                  .class(stylex.props(ixFloatingLabel.input, ixInputsAWeb.inputBase).className),
+                  .class(
+                    stylex.props(ixFloatingLabelStyles.input, ixInputsAWeb.inputBase).className,
+                  ),
               ),
             ),
           h.label
@@ -127,7 +129,7 @@ export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions
             })
             .class(
               stylex.props(
-                ixFloatingLabel.label,
+                ixFloatingLabelStyles.label,
                 labelTone,
                 ixInputsAWeb.floatingLabel,
                 parts.raised && ixInputsAWeb.floatingLabelRaised,
@@ -138,17 +140,17 @@ export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions
               required &&
                 h.span
                   .attr('aria-hidden', 'true')
-                  .class(stylex.props(ixFloatingLabel.requiredMark).className)
+                  .class(stylex.props(ixFloatingLabelStyles.requiredMark).className)
                   .children('*'),
             ),
         ),
-        h.div.class(stylex.props(ixFloatingLabel.footer).className).children(
+        h.div.class(stylex.props(ixFloatingLabelStyles.footer).className).children(
           h.p
             .attr('aria-hidden', 'true')
             .class(
               stylex.props(
-                ixFloatingLabel.hint,
-                invalid && ixFloatingLabel.hintInvalid,
+                ixFloatingLabelStyles.hint,
+                invalid && ixFloatingLabelStyles.hintInvalid,
                 ixInputsAWeb.truncate,
               ).className,
             )
@@ -156,7 +158,7 @@ export function IxFloatingLabel<M>(h: Html.H<M>, options: IxFloatingLabelOptions
           maxLength !== undefined &&
             h.span
               .attr('aria-hidden', 'true')
-              .class(stylex.props(ixFloatingLabel.counter, ixInputsAWeb.tabular).className)
+              .class(stylex.props(ixFloatingLabelStyles.counter, ixInputsAWeb.tabular).className)
               .children(`${parts.length} / ${maxLength}`),
           hint &&
             h.span

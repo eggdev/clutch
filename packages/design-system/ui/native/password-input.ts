@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { PasswordInputOptions } from '@repo/design-system/ui/field-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeInput } from '@repo/design-system/ui/native/internal/specialty-input';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -35,11 +35,11 @@ const Control = Native.component({ ...passwordSpec, reads: nativeThemeReads }).m
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', show ? 'Hide password' : 'Show password')
         .style({ ...style.adorn.view, ...style.right.view })
-        .children(Icon(h, { icon: show ? EyeOff : Eye, size: 16, color: h.reads.theme.fgMuted })),
+        .children(icon(h, { icon: show ? EyeOff : Eye, size: 16, color: h.reads.theme.fgMuted })),
     );
   },
 });
-export function PasswordInput<M>(h: ThemedH<M>, options: PasswordInputOptions = {}) {
+export function passwordInput<M>(h: ThemedH<M>, options: PasswordInputOptions = {}) {
   return Control(h, {
     key: options.key,
     props: { className: options.className, attrs: options.attrs ?? {} },

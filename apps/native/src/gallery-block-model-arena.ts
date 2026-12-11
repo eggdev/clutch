@@ -6,7 +6,7 @@ import {
   arenaSample as sample,
 } from '@repo/application/ui/gallery-block-model-arena';
 import { retryInitial, retrySample, retryState } from '@repo/application/ui/gallery-block-retry';
-import { BlockModelArena } from '@repo/design-system/ui/native/block-model-arena';
+import { blockModelArena } from '@repo/design-system/ui/native/block-model-arena';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -15,7 +15,7 @@ import { blockStates } from '@/src/gallery-block-states';
 const Live = Native.component({ ...sample.spec, reads: nativeThemeReads }).make({
   ...sample.state,
   view: (h, model) =>
-    BlockModelArena(h, {
+    blockModelArena(h, {
       key: 'model-arena',
       ...data,
       standings: model.data.standings,
@@ -35,7 +35,7 @@ const failing = retrySample('NativeGalleryBlockModelArenaRetry');
 const Failing = Native.component({ ...failing.spec, reads: nativeThemeReads }).make({
   ...failing.state,
   view: (h, model) =>
-    BlockModelArena(h, {
+    blockModelArena(h, {
       ...data,
       ...retryState(
         failing,
@@ -51,9 +51,9 @@ export function galleryBlockModelArena<M>(h: ThemedH<M>) {
       blockStates(
         h,
         Live(h, { key: 'model-arena-live', props: arenaInitial }),
-        BlockModelArena(h, { key: 'model-arena-loading', ...data, status: 'loading' }),
+        blockModelArena(h, { key: 'model-arena-loading', ...data, status: 'loading' }),
         Failing(h, { key: 'model-arena-error', props: retryInitial }),
-        BlockModelArena(h, { key: 'model-arena-empty', ...data, standings: [] }),
+        blockModelArena(h, { key: 'model-arena-empty', ...data, standings: [] }),
       ),
   };
 }

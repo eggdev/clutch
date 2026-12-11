@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { CheckboxGroup } from '@repo/design-system/ui/native/checkbox-group';
+import { checkboxGroup } from '@repo/design-system/ui/native/checkbox-group';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -116,7 +116,7 @@ const Both = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    CheckboxGroup(h, {
+    checkboxGroup(h, {
       key: 'days',
       label: 'Days',
       attrs: { 'aria-label': 'Weekdays' },

@@ -13,10 +13,10 @@ import {
   barStackedOptions,
 } from '@repo/design-system/ui/advanced-bar-demos';
 import {
-  AdvancedBarChart,
-  AdvancedBarLegend,
+  advancedBarChart,
+  advancedBarLegend,
 } from '@repo/design-system/ui/native/advanced-bar-chart';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -61,7 +61,7 @@ const ChartsBarDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -69,8 +69,8 @@ const ChartsBarDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barBasicOptions(basicKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
+      advancedBarChart(h, barBasicOptions(basicKey(model.key), model.replay, model.hovered)),
+      advancedBarLegend(h, {
         items: barBasicLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),
@@ -89,15 +89,15 @@ const ChartsBarAnnotationsDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Change data',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barAnnotationsVerticalOptions(model.dataset)),
-      AdvancedBarChart(h, barAnnotationsHorizontalOptions(model.dataset)),
+      advancedBarChart(h, barAnnotationsVerticalOptions(model.dataset)),
+      advancedBarChart(h, barAnnotationsHorizontalOptions(model.dataset)),
     ),
 });
 
@@ -123,7 +123,7 @@ const ChartsBarDepthDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -131,7 +131,7 @@ const ChartsBarDepthDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(
+      advancedBarChart(
         h,
         barDepthOptions(model.key === 'stacked' ? 'stacked' : 'single', model.replay),
       ),
@@ -164,7 +164,7 @@ const ChartsBarHorizontalDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -172,8 +172,8 @@ const ChartsBarHorizontalDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barHorizontalOptions(dualKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
+      advancedBarChart(h, barHorizontalOptions(dualKey(model.key), model.replay, model.hovered)),
+      advancedBarLegend(h, {
         items: barBasicLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),
@@ -192,14 +192,14 @@ const ChartsBarLoadingDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: model.loaded ? 'Unload' : 'Load',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barLoadingOptions(model.loaded)),
+      advancedBarChart(h, barLoadingOptions(model.loaded)),
     ),
 });
 
@@ -214,14 +214,14 @@ const ChartsBarPulseDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: model.running ? 'Pause pulse' : 'Run pulse',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barPulseOptions(model.running)),
+      advancedBarChart(h, barPulseOptions(model.running)),
     ),
 });
 
@@ -247,7 +247,7 @@ const ChartsBarSquaresDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -255,7 +255,7 @@ const ChartsBarSquaresDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barSquaresOptions(dualKey(model.key), model.replay)),
+      advancedBarChart(h, barSquaresOptions(dualKey(model.key), model.replay)),
     ),
 });
 
@@ -285,7 +285,7 @@ const ChartsBarStackedDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -293,8 +293,8 @@ const ChartsBarStackedDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barStackedOptions(dualKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
+      advancedBarChart(h, barStackedOptions(dualKey(model.key), model.replay, model.hovered)),
+      advancedBarLegend(h, {
         items: barStackedLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),

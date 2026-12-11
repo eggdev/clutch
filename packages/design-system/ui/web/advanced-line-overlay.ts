@@ -13,7 +13,7 @@ import {
   buildOverlayScene,
 } from '@repo/design-system/ui/advanced-line-overlay-scene';
 import { advancedLineOverlay as styles } from '@repo/design-system/ui/styles/advanced-line-overlay';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import {
   OverlayChartMessage,
   renderSvgPlot,
@@ -151,14 +151,14 @@ const ChartImpl = Html.component({
   },
 });
 
-export function AdvancedLineOverlayChart<M>(
+export function advancedLineOverlayChart<M>(
   h: Html.H<M>,
   options: AdvancedLineOverlayChartOptions,
 ) {
   return ChartImpl(h, { key: options.title, props: options });
 }
 
-export function AdvancedLineOverlayLoading<M>(
+export function advancedLineOverlayLoading<M>(
   h: Html.H<M>,
   options: AdvancedLineOverlayLoadingOptions = {},
 ) {
@@ -259,7 +259,7 @@ const BrushImpl = Html.component({
       ? `${stripScene.brush.startLabel} – ${stripScene.brush.endLabel}`
       : '';
     return h.div.class(stylex.props(styles.stack).className).children(
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'line',
         title: h.props.title,
         data: h.props.data,
@@ -273,25 +273,25 @@ const BrushImpl = Html.component({
           .class(stylex.props(styles.brushRangeLabel).className)
           .children(`Range: ${rangeText}`),
         h.div.class(stylex.props(styles.brushActions).className).children(
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Earlier',
             onPress: BrushMessage.Shift({ delta: -8 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Later',
             onPress: BrushMessage.Shift({ delta: 8 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Zoom in',
             onPress: BrushMessage.Zoom({ delta: 5 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'ghost',
             label: 'Reset',
@@ -299,7 +299,7 @@ const BrushImpl = Html.component({
           }),
         ),
       ),
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'area',
         title: `${h.props.title} brush strip`,
         data: h.props.data,
@@ -315,7 +315,7 @@ const BrushImpl = Html.component({
   },
 });
 
-export function AdvancedLineOverlayBrush<M>(
+export function advancedLineOverlayBrush<M>(
   h: Html.H<M>,
   options: AdvancedLineOverlayBrushOptions,
 ) {

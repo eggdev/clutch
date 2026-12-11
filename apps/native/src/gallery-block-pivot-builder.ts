@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { pivotOptions } from '@repo/application/ui/gallery-pivot-builder';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockPivotBuilder } from '@repo/design-system/ui/native/block-pivot-builder';
+import { blockPivotBuilder } from '@repo/design-system/ui/native/block-pivot-builder';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const bookings = loadSimulator('NativeGalleryBlockPivotBuilder');
 const Failing = Native.component({ ...bookings.spec, reads: nativeThemeReads }).make({
   ...bookings.state,
   view: (h, model) =>
-    BlockPivotBuilder(h, {
+    blockPivotBuilder(h, {
       key: 'pivot-builder',
       ...pivotOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockPivotBuilder<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockPivotBuilder(h, { key: 'pivot-builder', ...pivotOptions() }),
-          BlockPivotBuilder(h, { key: 'loading', ...pivotOptions(false), status: 'loading' }),
+          blockPivotBuilder(h, { key: 'pivot-builder', ...pivotOptions() }),
+          blockPivotBuilder(h, { key: 'loading', ...pivotOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('bookings', 'error') }),
-          BlockPivotBuilder(h, { key: 'empty', ...pivotOptions(false) }),
+          blockPivotBuilder(h, { key: 'empty', ...pivotOptions(false) }),
         ),
   };
 }

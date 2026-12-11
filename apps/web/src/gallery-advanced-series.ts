@@ -4,8 +4,8 @@ import {
 } from '@repo/design-system/ui/advanced-cartesian/advanced-series-options';
 import { space } from '@repo/design-system/ui/tokens.stylex';
 import {
-  AdvancedSeriesChart,
-  AdvancedSeriesLegend,
+  advancedSeriesChart,
+  advancedSeriesLegend,
 } from '@repo/design-system/ui/web/advanced-series-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
@@ -33,14 +33,14 @@ const Demo = Html.component({
   view: (h, model) => {
     const demo = advancedSeriesDemos[h.props.name];
     return h.div.class(stylex.props(styles.root).className).children(
-      AdvancedSeriesChart(h, {
+      advancedSeriesChart(h, {
         kind: demo.kind,
         title: demo.title,
         data: demo.data,
         series: demo.series,
         legendHoveredIndex: model.hovered,
       }),
-      AdvancedSeriesLegend(h, {
+      advancedSeriesLegend(h, {
         items: demo.legend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => Message.Hovered({ index }),

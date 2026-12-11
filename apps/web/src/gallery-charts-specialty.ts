@@ -6,13 +6,13 @@ import { choroplethDataset } from '@repo/design-system/ui/choropleth-chart-optio
 import { ringData, ringShuffleData } from '@repo/design-system/ui/ring-chart-options';
 import { sankeyData, sankeyShuffleData } from '@repo/design-system/ui/sankey-chart-options';
 import { sunburstData, sunburstShuffleData } from '@repo/design-system/ui/sunburst-chart-options';
-import { AdvancedPieLegend } from '@repo/design-system/ui/web/advanced-pie-legend';
-import { AdvancedRadarChart } from '@repo/design-system/ui/web/advanced-radar-chart';
-import { Button } from '@repo/design-system/ui/web/button';
-import { ChoroplethChart } from '@repo/design-system/ui/web/choropleth-chart';
-import { RingChart } from '@repo/design-system/ui/web/ring-chart';
-import { SankeyChart } from '@repo/design-system/ui/web/sankey-chart';
-import { SunburstChart } from '@repo/design-system/ui/web/sunburst-chart';
+import { advancedPieLegend } from '@repo/design-system/ui/web/advanced-pie-legend';
+import { advancedRadarChart } from '@repo/design-system/ui/web/advanced-radar-chart';
+import { button } from '@repo/design-system/ui/web/button';
+import { choroplethChart } from '@repo/design-system/ui/web/choropleth-chart';
+import { ringChart } from '@repo/design-system/ui/web/ring-chart';
+import { sankeyChart } from '@repo/design-system/ui/web/sankey-chart';
+import { sunburstChart } from '@repo/design-system/ui/web/sunburst-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -33,7 +33,7 @@ const actions = <M>(h: Html.H<M>, items: ReadonlyArray<{ label: string; onPress:
     .class(stylex.props(styles.actions).className)
     .children(
       items.map((item) =>
-        Button(h, { label: item.label, variant: 'outline', size: 'sm', onPress: item.onPress }).key(
+        button(h, { label: item.label, variant: 'outline', size: 'sm', onPress: item.onPress }).key(
           item.label,
         ),
       ),
@@ -64,14 +64,14 @@ const Radar = Html.component({
     return h.div.class(stylex.props(styles.root).className).children(
       datasetActions(h, (key) => RadarMessage.Selected({ key })),
       h.div.class(stylex.props(styles.row).className).children(
-        AdvancedRadarChart(h, {
+        advancedRadarChart(h, {
           data,
           size: 320,
           hoveredIndex: model.hovered,
           onHoverChange: hoverRadar,
           ariaLabel: 'Vehicle comparison',
         }),
-        AdvancedRadarChart(h, {
+        advancedRadarChart(h, {
           data,
           size: 200,
           levels: 3,
@@ -81,7 +81,7 @@ const Radar = Html.component({
           onHoverChange: hoverRadar,
           ariaLabel: 'Mini vehicle radar',
         }),
-        AdvancedPieLegend(h, {
+        advancedPieLegend(h, {
           items: data.map((item) => ({
             label: item.label,
             value: Math.round(
@@ -121,7 +121,7 @@ const Ring = Html.component({
     return h.div.class(stylex.props(styles.root).className).children(
       datasetActions(h, (key) => RingMessage.Selected({ key })),
       h.div.class(stylex.props(styles.row).className).children(
-        RingChart(h, {
+        ringChart(h, {
           ...shared,
           size: 260,
           baseInnerRadius: 60,
@@ -134,7 +134,7 @@ const Ring = Html.component({
             strong: active !== undefined,
           },
         }),
-        RingChart(h, {
+        ringChart(h, {
           ...shared,
           size: 160,
           baseInnerRadius: 30,
@@ -143,7 +143,7 @@ const Ring = Html.component({
           lineCap: 'butt',
           ariaLabel: 'Flat-cap activity rings',
         }),
-        RingChart(h, {
+        ringChart(h, {
           ...shared,
           size: 120,
           baseInnerRadius: 24,
@@ -151,7 +151,7 @@ const Ring = Html.component({
           strokeWidth: 8,
           ariaLabel: 'Mini activity rings',
         }),
-        AdvancedPieLegend(h, {
+        advancedPieLegend(h, {
           items: data.map((item) => ({
             label: item.label,
             value: item.value,
@@ -186,7 +186,7 @@ const Sankey = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       datasetActions(h, (key) => SankeyMessage.Selected({ key })),
-      SankeyChart(h, {
+      sankeyChart(h, {
         data: model.key === 'base' ? sankeyData : sankeyShuffleData,
         highlight: model.highlight,
         onHighlightChange: (highlight) => SankeyMessage.Highlighted({ highlight }),
@@ -222,8 +222,8 @@ const Sunburst = Html.component({
     return h.div.class(stylex.props(styles.root).className).children(
       datasetActions(h, (key) => SunburstMessage.Selected({ key })),
       h.div.class(stylex.props(styles.top).className).children(
-        SunburstChart(h, { ...shared, size: 420, ariaLabel: 'Revenue breakdown' }),
-        SunburstChart(h, {
+        sunburstChart(h, { ...shared, size: 420, ariaLabel: 'Revenue breakdown' }),
+        sunburstChart(h, {
           ...shared,
           size: 240,
           showLabels: false,
@@ -265,7 +265,7 @@ const Choropleth = Html.component({
         { label: 'Next data', onPress: ChoroplethMessage.Next() },
         { label: 'Reset zoom', onPress: ChoroplethMessage.Reset() },
       ]),
-      ChoroplethChart(h, {
+      choroplethChart(h, {
         data: choroplethDataset(model.set),
         width: 880,
         valueLabel: 'Value',

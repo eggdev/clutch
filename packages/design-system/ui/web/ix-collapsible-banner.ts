@@ -9,8 +9,8 @@ import {
   ixCollapsibleBannerSpec,
   nextIxBannerToggleState,
 } from '@repo/design-system/ui/ix-collapsible-banner-state';
-import { ixCollapsibleBanner } from '@repo/design-system/ui/styles/ix-collapsible-banner';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixCollapsibleBanner as ixCollapsibleBannerStyles } from '@repo/design-system/ui/styles/ix-collapsible-banner';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDisclosureWeb } from '@repo/design-system/ui/web/internal/ix-disclosure.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -88,7 +88,7 @@ const IxBannerControl = Html.component(ixCollapsibleBannerSpec).make({
   },
 });
 
-export function IxCollapsibleBanner<M, R = never>(
+export function ixCollapsibleBanner<M, R = never>(
   h: Html.H<M>,
   options: IxCollapsibleBannerOptions<M, View.Content<M, R>>,
 ) {
@@ -112,7 +112,7 @@ export function IxCollapsibleBanner<M, R = never>(
       const dismissed = parts.state === 'dismissed';
       const titleNode = h.span
         .id(parts.titleId)
-        .class(stylex.props(ixCollapsibleBanner.title, ixDisclosureWeb.truncate).className)
+        .class(stylex.props(ixCollapsibleBannerStyles.title, ixDisclosureWeb.truncate).className)
         .children(options.title);
 
       return h.div.children(
@@ -133,17 +133,18 @@ export function IxCollapsibleBanner<M, R = never>(
               h.div
                 .attrs({ role: 'region', 'aria-labelledby': parts.titleId })
                 .class(
-                  stylex.props(ixCollapsibleBanner.card, ixDisclosureWeb.cardShadow).className,
+                  stylex.props(ixCollapsibleBannerStyles.card, ixDisclosureWeb.cardShadow)
+                    .className,
                   options.className,
                 )
                 .children(
-                  h.div.class(stylex.props(ixCollapsibleBanner.header).className).children(
+                  h.div.class(stylex.props(ixCollapsibleBannerStyles.header).className).children(
                     h.span
                       .attr('aria-hidden', 'true')
-                      .class(stylex.props(ixCollapsibleBanner.iconBadge).className)
+                      .class(stylex.props(ixCollapsibleBannerStyles.iconBadge).className)
                       .children(
                         options.icon ??
-                          Icon(h, { icon: ixBannerNoticeIcon, size: 15, strokeWidth: 1.75 }),
+                          icon(h, { icon: ixBannerNoticeIcon, size: 15, strokeWidth: 1.75 }),
                       ),
                     hasBody
                       ? parts
@@ -156,7 +157,7 @@ export function IxCollapsibleBanner<M, R = never>(
                               })
                               .class(
                                 stylex.props(
-                                  ixCollapsibleBanner.toggle,
+                                  ixCollapsibleBannerStyles.toggle,
                                   ixDisclosureWeb.interactive,
                                   ixDisclosureWeb.bannerToggle,
                                 ).className,
@@ -168,13 +169,13 @@ export function IxCollapsibleBanner<M, R = never>(
                               .attr('aria-hidden', 'true')
                               .class(
                                 stylex.props(
-                                  ixCollapsibleBanner.caret,
+                                  ixCollapsibleBannerStyles.caret,
                                   ixDisclosureWeb.chevron,
                                   open && ixDisclosureWeb.chevronOpen,
                                 ).className,
                               )
                               .children(
-                                Icon(h, {
+                                icon(h, {
                                   icon: disclosureChevron,
                                   size: 14,
                                   strokeWidth: 1.75,
@@ -189,14 +190,14 @@ export function IxCollapsibleBanner<M, R = never>(
                             .attrs({ type: 'button', 'aria-label': dismissLabel })
                             .class(
                               stylex.props(
-                                ixCollapsibleBanner.dismiss,
+                                ixCollapsibleBannerStyles.dismiss,
                                 ixDisclosureWeb.interactive,
                                 ixDisclosureWeb.bannerDismiss,
                               ).className,
                             ),
                         )
                         .children(
-                          Icon(h, { icon: ixBannerCloseIcon, size: 13, strokeWidth: 1.75 }),
+                          icon(h, { icon: ixBannerCloseIcon, size: 13, strokeWidth: 1.75 }),
                         ),
                   ),
                   hasBody &&
@@ -219,7 +220,7 @@ export function IxCollapsibleBanner<M, R = never>(
                             h.div
                               .class(
                                 stylex.props(
-                                  ixCollapsibleBanner.bodyInner,
+                                  ixCollapsibleBannerStyles.bodyInner,
                                   ixDisclosureWeb.bannerNudge,
                                   open && ixDisclosureWeb.bannerNudgeOpen,
                                 ).className,
@@ -227,12 +228,14 @@ export function IxCollapsibleBanner<M, R = never>(
                               .children(
                                 options.description !== undefined &&
                                   h.p
-                                    .class(stylex.props(ixCollapsibleBanner.description).className)
+                                    .class(
+                                      stylex.props(ixCollapsibleBannerStyles.description).className,
+                                    )
                                     .children(options.description),
                                 options.children ?? null,
                                 options.action !== undefined &&
                                   h.div
-                                    .class(stylex.props(ixCollapsibleBanner.action).className)
+                                    .class(stylex.props(ixCollapsibleBannerStyles.action).className)
                                     .children(options.action),
                               ),
                           ),

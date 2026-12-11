@@ -4,8 +4,8 @@ import {
   ixLoadMoreHookInit,
   ixLoadMoreHookSchema,
 } from '@repo/design-system/ui/ix-load-more-state';
-import { IxLoadMore } from '@repo/design-system/ui/native/ix-load-more';
-import { IxReorderList } from '@repo/design-system/ui/native/ix-reorder-list';
+import { ixLoadMore as uiIxLoadMore } from '@repo/design-system/ui/native/ix-load-more';
+import { ixReorderList } from '@repo/design-system/ui/native/ix-reorder-list';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Schema } from 'effect';
@@ -52,7 +52,7 @@ const NativeReorderDemo = Native.component({
       }
     }
     return h.view.style({ gap: 12, width: '100%' }).children(
-      IxReorderList(h, {
+      ixReorderList(h, {
         key: 'schedule',
         label: 'Move-in schedule',
         items,
@@ -174,7 +174,7 @@ const NativeLoadMoreDemo = Native.component({
       h.view.style({ gap: 8 }).children(
         h.text.style({ color: h.reads.theme.fg, fontWeight: '500' }).children('Manual'),
         rows(model.manual),
-        IxLoadMore(h, {
+        uiIxLoadMore(h, {
           key: 'manual',
           status: ixLoadMore.status(model.manualHook),
           auto: false,
@@ -185,7 +185,7 @@ const NativeLoadMoreDemo = Native.component({
       h.view.style({ gap: 8 }).children(
         h.text.style({ color: h.reads.theme.fg, fontWeight: '500' }).children('Auto'),
         rows(model.feed),
-        IxLoadMore(h, {
+        uiIxLoadMore(h, {
           key: 'feed',
           status: ixLoadMore.status(model.feedHook),
           onLoad: (manual) => LoadMoreDemoMessage.RequestedFeed({ manual }),

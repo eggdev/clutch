@@ -19,15 +19,15 @@ import {
 } from '@repo/design-system/ui/block-agent-memory-state';
 import type { MemoryModel } from '@repo/design-system/ui/block-agent-memory-state';
 import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
 import { field, groups } from '@repo/design-system/ui/native/internal/block-agent-memory-notes';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentMemory } from '@repo/design-system/ui/native/styles/block-agent-memory';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Plus, Search, Sparkles, Undo2, X } from 'lucide';
@@ -50,7 +50,7 @@ const header = (h: H, model: MemoryModel, used: number) => {
         .style(s.gaugeRow.view)
         .children(
           h.text.style(s.gaugeLabel.text).children('Memory used'),
-          RollingNumber(h, { key: 'memory-used', text: `${used}%` }).style(s.gaugeValue.text),
+          rollingNumber(h, { key: 'memory-used', text: `${used}%` }).style(s.gaugeValue.text),
         ),
       h.view
         .prop('accessibilityElementsHidden', true)
@@ -93,7 +93,7 @@ const toggles = (h: H, model: MemoryModel) => {
   return h.view.style(s.toggles.view).children(
     h.view.style(s.toggle.view).children(
       h.text.style(s.toggle.text).children('Use saved memories'),
-      Switch(h, {
+      switchControl(h, {
         key: 'memory-saved',
         checked: model.useMemories,
         onCheckedChange: (on) => Message.UseMemories({ on }),
@@ -102,7 +102,7 @@ const toggles = (h: H, model: MemoryModel) => {
     ),
     h.view.style(s.toggle.view).children(
       h.text.style(s.toggle.text).children('Use chat history'),
-      Switch(h, {
+      switchControl(h, {
         key: 'memory-history',
         checked: model.useHistory,
         onCheckedChange: (on) => Message.UseHistory({ on }),
@@ -149,7 +149,7 @@ const filters = (h: H, model: MemoryModel) => {
     .style(s.filters.view)
     .children(
       ['All', ...CATEGORIES.map((c) => c.id)].map((id) => filterButton(h, model, id)),
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         size: 'sm',
         onPress: Message.SearchToggled(),
@@ -157,7 +157,7 @@ const filters = (h: H, model: MemoryModel) => {
       })
         .key('memory-search-toggle')
         .prop('accessibilityState', { expanded: model.searching })
-        .children(Icon(h, { icon: model.searching ? X : Search, size: 14, color: theme.fgMuted })),
+        .children(icon(h, { icon: model.searching ? X : Search, size: 14, color: theme.fgMuted })),
     );
 };
 
@@ -199,7 +199,7 @@ const suggestion = (h: H, model: MemoryModel, suggested: boolean) => {
     .prop('accessibilityLabel', saving ? `${label}, Stop` : label)
     .style(s.suggestion.view)
     .children(
-      Icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
+      icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
       saving
         ? h.text.style(s.suggestionText.text).children(label)
         : h.text
@@ -212,7 +212,7 @@ const suggestion = (h: H, model: MemoryModel, suggested: boolean) => {
         h.view
           .style(s.suggestionStop.view)
           .children(
-            StopGlyph(h, theme.fg, 8),
+            stopGlyph(h, theme.fg, 8),
             h.text.style(s.suggestionStop.text).children('Stop'),
           ),
     );
@@ -237,14 +237,14 @@ const list = (h: H, model: MemoryModel, visible: ReturnType<typeof visibleNotes>
         .children(
           h.text.style(s.status.text).children(model.status),
           model.forgotten !== null &&
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               onPress: Message.Restored(),
               label: 'Undo',
             })
               .key('memory-undo')
-              .children(Icon(h, { icon: Undo2, size: 14, color: theme.fg })),
+              .children(icon(h, { icon: Undo2, size: 14, color: theme.fg })),
         ),
     );
 };
@@ -263,7 +263,7 @@ const adder = (h: H, model: MemoryModel) => {
       .value(model.draft)
       .on('input', ({ value }: { readonly value: string }) => Message.DraftTyped({ value }))
       .on('submit', () => Message.Added()),
-    DropdownMenu(h, {
+    dropdownMenu(h, {
       key: 'memory-category',
       trigger: { label: chosen.add, variant: 'outline' },
       nodes: [
@@ -273,12 +273,12 @@ const adder = (h: H, model: MemoryModel) => {
         ),
       ],
     }),
-    Button(h, {
+    button(h, {
       variant: 'primary',
       onPress: Message.Added(),
       label: 'Add',
       disabled: empty,
-    }).children(Icon(h, { icon: Plus, size: 14, color: theme.onAccent })),
+    }).children(icon(h, { icon: Plus, size: 14, color: theme.onAccent })),
   );
 };
 
@@ -310,7 +310,7 @@ const Control = Native.component({ ...memorySpec, reads: nativeThemeReads }).mak
  * with Undo, or add, two switches for what Fern may use, and a suggested note
  * that is written word by word from an Effect stream until Stop.
  */
-export function AgentMemory<M>(h: ThemedH<M>, options: AgentMemoryOptions = {}) {
+export function agentMemory<M>(h: ThemedH<M>, options: AgentMemoryOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

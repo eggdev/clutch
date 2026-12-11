@@ -3,7 +3,7 @@ import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The legend of an advanced pie: a marker, a name and a value per slice. Pressing a row highlights its slice. */
-export function AdvancedPieLegend<M>(h: ThemedH<M>, options: AdvancedPieLegendOptions<M>) {
+export function advancedPieLegend<M>(h: ThemedH<M>, options: AdvancedPieLegendOptions<M>) {
   const t = h.reads.theme;
   const hovered = options.hoveredIndex ?? null;
   return h.view.style({ gap: 8, alignSelf: 'stretch' }).children(

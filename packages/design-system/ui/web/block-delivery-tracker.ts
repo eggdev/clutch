@@ -13,16 +13,16 @@ import {
   blockDeliveryTrackerState,
   blockDeliveryTrackerView,
 } from '@repo/design-system/ui/block-delivery-tracker-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   ContactFocus,
-  SupplyArt,
+  supplyArt,
 } from '@repo/design-system/ui/web/internal/block-delivery-tracker-art';
 import { blockDeliveryTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-delivery-tracker.stylex';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, MapPin, MessageSquare, Phone, RefreshCw, Truck, X } from 'lucide';
@@ -57,7 +57,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
         ),
       h.div.class(css(web.etaWrap)).children(
         h.p.class(css(web.subtitle)).children(stage.label),
-        RollingNumber(h, {
+        rollingNumber(h, {
           key: 'delivery-tracker-eta',
           text: stage.eta,
           className: css(web.etaNum),
@@ -89,7 +89,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
                         ? { backgroundColor: DELIVERY_GREEN, color: '#ffffff' }
                         : {}),
                     })
-                    .children(i < model.stage ? Icon(h, { icon: Check, size: 12 }) : ''),
+                    .children(i < model.stage ? icon(h, { icon: Check, size: 12 }) : ''),
             ),
             h.span
               .key('marker')
@@ -99,7 +99,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
                 borderColor: DELIVERY_GREEN_BORDER,
                 color: DELIVERY_GREEN,
               })
-              .children(Icon(h, { icon: Truck, size: 16 })),
+              .children(icon(h, { icon: Truck, size: 16 })),
           ),
         h.ol.class(css(web.stepsList)).children(
           DELIVERY_STEPS.map((name, i) =>
@@ -125,12 +125,12 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
             .attr('id', 'delivery-tracker-updates')
             .class(css(web.sectionTitle))
             .children('Updates'),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             onPress: Message.PlayedNext(),
           }).children(
-            Icon(h, { icon: RefreshCw, size: 16 }),
+            icon(h, { icon: RefreshCw, size: 16 }),
             model.stage >= LAST_DELIVERY_STAGE ? 'Replay from the order' : 'Play the next update',
           ),
         ),
@@ -180,37 +180,37 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
             h.p.class(css(web.sectionTitle)).children('Dani Hartwell, Swiftway Couriers'),
             h.p.class(css(web.etaWindow)).children('Van 7, Whitby depot'),
           ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'icon-sm',
             onPress: Message.ClosedContact(),
           })
             .attr('aria-label', 'Close contact options')
-            .children(Icon(h, { icon: X, size: 16 })),
+            .children(icon(h, { icon: X, size: 16 })),
         ),
         h.div.class(css(web.contactActions)).children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             onPress: Message.Called(),
           })
             .key('call')
             .attr('data-first', '')
-            .children(Icon(h, { icon: Phone, size: 16 }), 'Call'),
-          Button(h, {
+            .children(icon(h, { icon: Phone, size: 16 }), 'Call'),
+          button(h, {
             variant: 'outline',
             size: 'sm',
             onPress: Message.Messaged(),
           })
             .key('message')
-            .children(Icon(h, { icon: MessageSquare, size: 16 }), 'Message'),
+            .children(icon(h, { icon: MessageSquare, size: 16 }), 'Message'),
         ),
         h.div.class(css(web.notesGroup)).children(
           h.p
             .attr('id', 'delivery-tracker-note')
             .class(css(web.etaWindow))
             .children('Note for the driver'),
-          RadioGroup(h, {
+          radioGroup(h, {
             key: 'delivery-tracker-note',
             value: model.note,
             attrs: { 'aria-labelledby': 'delivery-tracker-note' },
@@ -227,7 +227,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
         ),
         h.div.class(css(web.contactFooter)).children(
           h.p.attr('role', 'status').class(css(web.etaWindow)).children(model.status),
-          Button(h, {
+          button(h, {
             size: 'sm',
             disabled: model.sent,
             onPress: Message.SentNote(),
@@ -247,7 +247,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
                 .key(item.name)
                 .class(css(web.itemRow))
                 .children(
-                  h.span.class(css(web.itemThumb)).children(SupplyArt(h, item.kind)),
+                  h.span.class(css(web.itemThumb)).children(supplyArt(h, item.kind)),
                   h.span
                     .class(css(web.itemText))
                     .children(
@@ -263,7 +263,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
         h.div
           .class(css(web.addressRow))
           .children(
-            Icon(h, { icon: MapPin, size: 16 }),
+            icon(h, { icon: MapPin, size: 16 }),
             h.address
               .class(css(web.address))
               .children(
@@ -279,14 +279,14 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
           .children(
             model.contact
               ? contactPanel
-              : Button(h, {
+              : button(h, {
                   variant: 'ghost',
                   className: css(web.fullBtn),
                   onPress: Message.OpenedContact(),
                 })
                   .key('contact-open')
                   .attrs({ 'data-open-contact': '', 'aria-expanded': 'false' })
-                  .children(Icon(h, { icon: Phone, size: 16 }), 'Contact the courier'),
+                  .children(icon(h, { icon: Phone, size: 16 }), 'Contact the courier'),
           ),
       );
 
@@ -297,7 +297,7 @@ const Control = Html.component(blockDeliveryTrackerSpec).make({
   },
 });
 
-export function BlockDeliveryTracker<M>(h: Html.H<M>, options: BlockDeliveryTrackerOptions = {}) {
+export function blockDeliveryTracker<M>(h: Html.H<M>, options: BlockDeliveryTrackerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

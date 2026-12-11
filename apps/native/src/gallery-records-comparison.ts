@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { ComparisonTable } from '@repo/design-system/ui/native/comparison-table';
-import { RecordsTable } from '@repo/design-system/ui/native/records-table';
+import { comparisonTable } from '@repo/design-system/ui/native/comparison-table';
+import { recordsTable } from '@repo/design-system/ui/native/records-table';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -69,7 +69,7 @@ const RecordsDemo = Native.component({
       }),
   },
   view: (h, model) =>
-    RecordsTable(h, {
+    recordsTable(h, {
       label: 'Companies',
       noun: { one: 'company', many: 'companies' },
       records: sampleRecords,
@@ -87,7 +87,7 @@ export const galleryRecordsComparison = <M>(h: ThemedH<M>) => ({
     galleryStates(h, RecordsDemo(h, { key: 'gallery-records-table' }), [
       {
         label: 'Loading',
-        view: RecordsTable(h, {
+        view: recordsTable(h, {
           label: 'Companies',
           noun: { one: 'company', many: 'companies' },
           records: [],
@@ -96,7 +96,7 @@ export const galleryRecordsComparison = <M>(h: ThemedH<M>) => ({
       },
       {
         label: 'Error',
-        view: RecordsTable(h, {
+        view: recordsTable(h, {
           label: 'Companies',
           noun: { one: 'company', many: 'companies' },
           records: [],
@@ -106,7 +106,7 @@ export const galleryRecordsComparison = <M>(h: ThemedH<M>) => ({
       },
     ]),
   'comparison-table': () =>
-    ComparisonTable(h, {
+    comparisonTable(h, {
       label: 'Plan features',
       tiers: ['Personal', 'Enterprise'],
       features: [

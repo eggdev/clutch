@@ -9,8 +9,8 @@ import { recordsTable as s } from '@repo/design-system/ui/styles/records-table';
 import { dataError } from '@repo/design-system/ui/web/internal/data-state';
 import { recordsTableWeb } from '@repo/design-system/ui/web/internal/records-table.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { SearchInput } from '@repo/design-system/ui/web/search-input';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { searchInput } from '@repo/design-system/ui/web/search-input';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -25,7 +25,7 @@ const isFilter = (value: string): value is RecordStrength | 'all' =>
  * action, a sticky header, selectable rows and a count. The caller owns the
  * records, the search, the filter and the selection.
  */
-export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) => {
+export const recordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) => {
   const labels = recordsTableWords(options);
   const selected = options.selected ?? [];
   const filter = options.filter ?? 'all';
@@ -51,7 +51,7 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
   return h.div.class(cls(s.root), options.className).children(
     h.div.class(cls(s.toolbar)).children(
       h.div.class(cls(s.search)).children(
-        SearchInput(h, {
+        searchInput(h, {
           value: options.search ?? '',
           attrs: { 'aria-label': labels.search, placeholder: labels.search },
           ...(options.onSearch === undefined
@@ -107,7 +107,7 @@ export const RecordsTable = <M>(h: Html.H<M>, options: RecordsTableOptions<M>) =
                       .attr('colspan', String(columns.length))
                       .class(cls(s.cell))
                       .children(
-                        Skeleton(h, { className: cls(s.skeleton) }),
+                        skeleton(h, { className: cls(s.skeleton) }),
                         index === 0 && h.span.class(cls(a11y.hidden)).children(labels.loading),
                       ),
                   ),

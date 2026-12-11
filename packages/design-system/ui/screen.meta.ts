@@ -1,9 +1,9 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const screenMeta = {
-  component: 'Screen',
+  component: 'screen',
   whenNotToUse: [],
   aliases: ['page', 'main'],
   example:
-    "Screen(h).children(EmptyState(h, { title: 'Page not found', description: 'This link no longer works.', action: Button(h, { label: 'Go to notes', variant: 'primary', element: h.a.attr('href', '/notes') }) }))",
+    "screen(h).children(emptyState(h, { title: 'Page not found', description: 'This link no longer works.', action: button(h, { label: 'Go to notes', variant: 'primary', element: h.a.attr('href', '/notes') }) }))",
 } satisfies ComponentMeta;

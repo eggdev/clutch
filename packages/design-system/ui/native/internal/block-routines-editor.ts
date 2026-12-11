@@ -7,7 +7,7 @@ import {
 } from '@repo/design-system/ui/block-agent-routines-data';
 import type { Routine } from '@repo/design-system/ui/block-agent-routines-data';
 import { RoutinesMessage as Message } from '@repo/design-system/ui/block-agent-routines-state';
-import { PillTabs, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { pillTabs, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAgentRoutines } from '@repo/design-system/ui/native/styles/block-agent-routines';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -50,7 +50,7 @@ export const routineEditor = (h: H, r: Routine) => {
       ),
       h.view.style(s.field.view).children(
         label('Repeats'),
-        PillTabs(h, {
+        pillTabs(h, {
           key: `routine-repeat-${r.id}`,
           label: 'Repeats',
           value: sched.repeat,
@@ -62,7 +62,7 @@ export const routineEditor = (h: H, r: Routine) => {
       sched.repeat === 'weekly' &&
         h.view.style(s.field.view).children(
           label('Day'),
-          PillTabs(h, {
+          pillTabs(h, {
             key: `routine-day-${r.id}`,
             label: 'Day',
             value: String(sched.day),
@@ -90,7 +90,7 @@ export const routineEditor = (h: H, r: Routine) => {
       ),
       h.view.style(s.editorFoot.view).children(
         h.text.style(s.nextRun.text).children(nextRunText(r)),
-        TextButton(h, {
+        textButton(h, {
           label: `Done editing ${r.name}`,
           text: 'Done',
           variant: 'primary',

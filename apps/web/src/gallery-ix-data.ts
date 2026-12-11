@@ -2,9 +2,9 @@ import type { IxFilterDefinition } from '@repo/design-system/ui/ix-filter-grid-o
 import type { IxSortableColumn } from '@repo/design-system/ui/ix-sortable-table-options';
 import type { IxTreeNode } from '@repo/design-system/ui/ix-tree-view-options';
 import { color, font, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
-import { IxFilterGrid } from '@repo/design-system/ui/web/ix-filter-grid';
-import { IxSortableTable } from '@repo/design-system/ui/web/ix-sortable-table';
-import { IxTreeView } from '@repo/design-system/ui/web/ix-tree-view';
+import { ixFilterGrid } from '@repo/design-system/ui/web/ix-filter-grid';
+import { ixSortableTable } from '@repo/design-system/ui/web/ix-sortable-table';
+import { ixTreeView } from '@repo/design-system/ui/web/ix-tree-view';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -195,7 +195,7 @@ const fileNodes: ReadonlyArray<IxTreeNode> = [
 
 function filterGridDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.filterWrap).className).children(
-    IxFilterGrid(h, {
+    ixFilterGrid(h, {
       key: 'projects',
       label: 'Filter projects',
       items: projects,
@@ -214,7 +214,7 @@ function filterGridDemo<M>(h: Html.H<M>) {
 function sortableTableDemo<M>(h: Html.H<M>) {
   const columns = propertyColumns(h);
   return h.div.class(stylex.props(layout.tableStack).className).children(
-    IxSortableTable(h, {
+    ixSortableTable(h, {
       key: 'portfolio',
       label: 'Portfolio',
       rows: properties,
@@ -222,7 +222,7 @@ function sortableTableDemo<M>(h: Html.H<M>) {
       getRowId: (row) => row.id,
       markable: true,
     }),
-    IxSortableTable(h, {
+    ixSortableTable(h, {
       key: 'largest',
       label: 'Largest first',
       rows: properties.slice(0, 5),
@@ -248,7 +248,7 @@ const TreeDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.treeStack).className).children(
-      IxTreeView(h, {
+      ixTreeView(h, {
         key: 'tree',
         label: 'Project files',
         nodes: fileNodes,

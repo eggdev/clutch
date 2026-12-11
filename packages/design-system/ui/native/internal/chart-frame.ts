@@ -4,19 +4,19 @@ import { dataRole } from '@repo/design-system/ui/cartesian-state';
 import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
+import { alert } from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
+  card,
+  cardContent,
+  cardDescription,
+  cardFooter,
+  cardHeader,
+  cardTitle,
 } from '@repo/design-system/ui/native/card';
-import { EmptyState } from '@repo/design-system/ui/native/empty-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Skeleton } from '@repo/design-system/ui/native/skeleton';
+import { emptyState } from '@repo/design-system/ui/native/empty-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Match } from 'effect';
 import type { View } from 'effect/ui';
@@ -63,7 +63,7 @@ function body<M, R>(
         .style({ flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingHorizontal: 8 })
         .children(
           BONES.map((part, i) =>
-            Skeleton(h)
+            skeleton(h)
               .key(String(i))
               .style({ flexGrow: 1, flexBasis: 0, height: `${part * 100}%` }),
           ),
@@ -73,9 +73,9 @@ function body<M, R>(
       plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center', gap: 12 })
         .children(
-          Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
+          alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
           options.onRetry !== undefined &&
-            Button(h, {
+            button(h, {
               label: frame.labels.retry,
               variant: 'secondary',
               onPress: options.onRetry,
@@ -86,11 +86,11 @@ function body<M, R>(
       plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center' })
         .children(
-          EmptyState(h, {
+          emptyState(h, {
             title: options.emptyMessage,
             action:
               options.emptyAction &&
-              Button(h, {
+              button(h, {
                 label: options.emptyAction.label,
                 variant: 'secondary',
                 onPress: options.emptyAction.onPress,
@@ -238,25 +238,25 @@ export function chartCard<M, R>(
     return h.view.style({ gap: 12 }).children(picker(h, frame), body(h, options, frame, plot));
   }
   const { footer } = options;
-  return Card(h)
+  return card(h)
     .style({ width: '100%' })
     .children(
-      CardHeader(h).children(
-        CardTitle(h).children(options.title),
-        options.description !== undefined && CardDescription(h).children(options.description),
+      cardHeader(h).children(
+        cardTitle(h).children(options.title),
+        options.description !== undefined && cardDescription(h).children(options.description),
         picker(h, frame),
       ),
-      CardContent(h).children(body(h, options, frame, plot)),
+      cardContent(h).children(body(h, options, frame, plot)),
       footer !== undefined &&
         frame.state === 'ready' &&
-        CardFooter(h)
+        cardFooter(h)
           .style({ flexDirection: 'column', alignItems: 'flex-start', gap: 8 })
           .children(
             footer.trend !== undefined &&
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
                 chartLabel(h, footer.trend, t.fg, 14).style({ fontWeight: '500' }),
                 footer.trendDirection !== undefined &&
-                  Icon(h, {
+                  icon(h, {
                     icon: footer.trendDirection === 'down' ? TrendingDown : TrendingUp,
                     size: 16,
                   }),

@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { nativeSonnerToast } from '@repo/design-system/ui/native/internal/sonner-toast';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { sonner, sonnerInsets } from '@repo/design-system/ui/sonner-geometry';
+import { sonner as sonnerConfig, sonnerInsets } from '@repo/design-system/ui/sonner-geometry';
 import type { SonnerToasterProps } from '@repo/design-system/ui/sonner-options';
 import { sonnerSpec, sonnerState } from '@repo/design-system/ui/sonner-state';
 import type { SonnerMessage } from '@repo/design-system/ui/sonner-state';
@@ -27,11 +27,11 @@ const Control = Native.component({ ...sonnerSpec, reads: nativeThemeReads }).mak
   view: (h, model) => {
     const { options } = h.props;
     const position = options.position ?? DEFAULT_POSITION;
-    const visible = options.visibleToasts ?? sonner.visibleToasts;
-    const gap = options.gap ?? sonner.gap;
+    const visible = options.visibleToasts ?? sonnerConfig.visibleToasts;
+    const gap = options.gap ?? sonnerConfig.gap;
     const insets = sonnerInsets(
-      options.mobileOffset ?? options.offset ?? sonner.mobileOffset,
-      sonner.mobileOffset,
+      options.mobileOffset ?? options.offset ?? sonnerConfig.mobileOffset,
+      sonnerConfig.mobileOffset,
     );
     // A toaster with an id takes the toasts for that id; one without takes the rest.
     const mine = model.entries.filter(({ toast }) =>
@@ -61,11 +61,11 @@ const Control = Native.component({ ...sonnerSpec, reads: nativeThemeReads }).mak
             .style({
               position: 'absolute',
               height: 0,
-              left: points(insets.left, sonner.mobileOffset),
-              right: points(insets.right, sonner.mobileOffset),
+              left: points(insets.left, sonnerConfig.mobileOffset),
+              right: points(insets.right, sonnerConfig.mobileOffset),
               [top ? 'top' : 'bottom']: points(
                 top ? insets.top : insets.bottom,
-                sonner.mobileOffset,
+                sonnerConfig.mobileOffset,
               ),
               alignItems: align[edge === 'left' || edge === 'center' ? edge : 'right'],
             })
@@ -100,7 +100,7 @@ const Control = Native.component({ ...sonnerSpec, reads: nativeThemeReads }).mak
  * open or pressed, and a swipe or the close button dismisses it. Mount one
  * of it per screen, last in the root view so it draws above the rest.
  */
-export function Sonner<M>(h: ThemedH<M>, props: SonnerToasterProps<SonnerHost> = {}) {
+export function sonner<M>(h: ThemedH<M>, props: SonnerToasterProps<SonnerHost> = {}) {
   const { key, ...options } = props;
   return Control(h, { ...(key === undefined ? {} : { key }), props: { options } });
 }

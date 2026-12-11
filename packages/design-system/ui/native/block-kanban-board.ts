@@ -9,17 +9,17 @@ import {
   blockKanbanBoardView,
 } from '@repo/design-system/ui/block-kanban-board-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Dialog } from '@repo/design-system/ui/native/dialog';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { dialog } from '@repo/design-system/ui/native/dialog';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import {
   nativeKanbanCard,
   nativeKanbanDialogContent,
   nativeKanbanModeSwitch,
 } from '@repo/design-system/ui/native/internal/block-kanban-board-views';
-import { Kanban } from '@repo/design-system/ui/native/kanban';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { kanban } from '@repo/design-system/ui/native/kanban';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -47,7 +47,7 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
       });
 
     const renderBoard = (keySuffix: string, urgentFilter: boolean | null) =>
-      Kanban(h, {
+      kanban(h, {
         key: `kanban-${keySuffix}`,
         label: 'Clinic app board',
         columns: buildColumns(urgentFilter),
@@ -69,7 +69,7 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
       model.addIn === null
         ? h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
             ...KANBAN_COLUMNS.map((col) =>
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 onPress: Message.OpenedAdd({ status: col.id }),
@@ -77,13 +77,13 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
                 .key(`add-btn-${col.id}`)
                 .prop('accessibilityLabel', `Add to ${col.title}`)
                 .children(
-                  Icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
                   `Add to ${col.title}`,
                 ),
             ),
           )
         : h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
-            Input(h, {})
+            input(h, {})
               .prop('accessibilityLabel', 'New card title')
               .prop('placeholder', 'Card title')
               .value(model.draft)
@@ -91,12 +91,12 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
             h.view
               .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
               .children(
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   size: 'sm',
                   onPress: Message.ClosedAdd(),
                 }).children('Close'),
-                Button(h, {
+                button(h, {
                   size: 'sm',
                   disabled: model.draft.trim() === '',
                   onPress: Message.Added(),
@@ -127,7 +127,7 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
               h.text.style(chrome.title.text).children('Clinic app board'),
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'card-count',
                 text: String(model.cards.length),
               }).style(chrome.subtitle.text),
@@ -163,7 +163,7 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
               ])),
           addBar,
         ),
-        Dialog(h, {
+        dialog(h, {
           key: 'kanban-card-dialog',
           open: opened !== undefined,
           onClose: Message.Closed(),
@@ -175,7 +175,7 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockKanbanBoard<M>(h: ThemedH<M>, options: BlockKanbanBoardOptions = {}) {
+export function blockKanbanBoard<M>(h: ThemedH<M>, options: BlockKanbanBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

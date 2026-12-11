@@ -11,7 +11,7 @@ import {
 } from '@repo/design-system/ui/block-uptime-status-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   uptimeBarTrack,
@@ -24,7 +24,7 @@ import {
   tipTransform,
 } from '@repo/design-system/ui/web/internal/block-uptime-status-parts';
 import { blockUptimeStatusWeb as web } from '@repo/design-system/ui/web/internal/block-uptime-status.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -173,7 +173,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
                 .key('uptime')
                 .class(css(web.uptimeVal))
                 .children(
-                  RollingNumber(h, { key: `uptime-${i}`, text: d.uptimeText(uptimeOf(i)) }),
+                  rollingNumber(h, { key: `uptime-${i}`, text: d.uptimeText(uptimeOf(i)) }),
                   h.span
                     .class(css(blockChromeWeb.srOnly))
                     .children(` ${fill(labels.uptimeOver, { days: d.count(d.days) })}`),
@@ -221,7 +221,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -304,7 +304,7 @@ const Control = Html.component(blockUptimeStatusSpec).make({
  * service's response times, and incidents with a detail view. The caller
  * owns the services and incidents; a live outage is a change to them.
  */
-export function BlockUptimeStatus<M>(h: Html.H<M>, options: BlockUptimeStatusOptions<M>) {
+export function blockUptimeStatus<M>(h: Html.H<M>, options: BlockUptimeStatusOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockUptimeStatusProps(options),

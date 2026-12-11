@@ -3,7 +3,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TextareaOptions } from '@repo/design-system/ui/text-area-options';
 
 /** The bare text area; `mono` draws code in the mono face, with no autocorrect or capitals. */
-export function Textarea<M>(h: ThemedH<M>, options: TextareaOptions = {}) {
+export function textarea<M>(h: ThemedH<M>, options: TextareaOptions = {}) {
   const styles = textField(h.reads.theme);
   const mono = options.mono === true;
   return h.input

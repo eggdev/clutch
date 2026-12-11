@@ -2,10 +2,10 @@ import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-opti
 import { fillLabel } from '@repo/design-system/ui/labels';
 import type { LoadingShape } from '@repo/design-system/ui/scheduling-time';
 import { scheduling as s } from '@repo/design-system/ui/styles/scheduling';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { IconButton } from '@repo/design-system/ui/web/icon-button';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { iconButton } from '@repo/design-system/ui/web/icon-button';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight } from 'lucide';
@@ -44,12 +44,12 @@ export function toolbar<M>(
   },
 ) {
   const nav = (direction: number, label: string, icon: typeof ChevronLeft) =>
-    IconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
+    iconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
       .attr('aria-label', label)
-      .children(Icon(h, { icon, size: 16 }));
+      .children(uiIcon(h, { icon, size: 16 }));
   return h.div.class(cls(s.toolbar)).children(
     h.div.class(cls(s.group)).children(
-      Button(h, {
+      button(h, {
         variant: 'secondary',
         size: 'sm',
         label: options.words.today,
@@ -64,7 +64,7 @@ export function toolbar<M>(
       .attrs({ role: 'group', 'aria-label': options.viewsLabel })
       .children(
         options.views.map((view) =>
-          Button(h, {
+          button(h, {
             variant: view.active ? 'secondary' : 'ghost',
             size: 'sm',
             label: view.label,
@@ -98,7 +98,7 @@ export function detail<M>(
       h.div.class(cls(s.detailHead)).children(
         dot(h, options.color),
         h.span.class(cls(s.detailTitle)).children(options.title),
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'sm',
           label: options.words.close,
@@ -116,9 +116,9 @@ export function loadingBody<M>(h: Html.H<M>, label: string, shape: LoadingShape)
     .attrs({ role: 'status', 'aria-busy': 'true', 'aria-label': label })
     .class(cls(s.loading))
     .children(
-      shape.head !== 0 && Skeleton(h, { height: shape.head / 4 }).key('head'),
+      shape.head !== 0 && skeleton(h, { height: shape.head / 4 }).key('head'),
       globalThis.Array.from({ length: shape.rows }, (_, index) =>
-        Skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
+        skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
       ),
     );
 }

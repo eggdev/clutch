@@ -14,11 +14,11 @@ import {
 import type { DataChangeKey } from '@repo/design-system/ui/advanced-line-overlay-demos';
 import { advancedLineOverlay as styles } from '@repo/design-system/ui/styles/advanced-line-overlay';
 import {
-  AdvancedLineOverlayBrush,
-  AdvancedLineOverlayChart,
-  AdvancedLineOverlayLoading,
+  advancedLineOverlayBrush,
+  advancedLineOverlayChart,
+  advancedLineOverlayLoading,
 } from '@repo/design-system/ui/web/advanced-line-overlay';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -46,7 +46,7 @@ const DataChangeDemo = Html.component({
     h.div.class(stylex.props(styles.stack).className).children(
       h.div.class(stylex.props(styles.toolbar).className).children(
         dataChangeButtons.map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'secondary',
             label,
@@ -54,7 +54,7 @@ const DataChangeDemo = Html.component({
           }).key(id),
         ),
       ),
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: h.props.kind,
         title: h.props.title,
         data: dataChangeDatasets[model.key],
@@ -85,7 +85,7 @@ const BackdropDemo = Html.component({
   view: (h, model) => {
     const data = lineBackdropDatasets[model.dataset] ?? lineBackdropDatasets[0];
     return h.div.class(stylex.props(styles.stack).className).children(
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Line chart with radial backdrop above',
         data,
@@ -99,14 +99,14 @@ const BackdropDemo = Html.component({
         },
       }),
       h.div.class(stylex.props(styles.toolbar).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Change data',
           onPress: CycleMessage.Next(),
         }),
       ),
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Line chart with tinted backdrop below',
         data,
@@ -132,7 +132,7 @@ const BandDemo = Html.component({
   update: { Next: ($) => $.evolve({ dataset: ($.model.dataset + 1) % lineBandDatasets.length }) },
   view: (h, model) =>
     h.div.class(stylex.props(styles.stack).className).children(
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Line chart with confidence band',
         data: lineBandDatasets[model.dataset] ?? lineBandDatasets[0],
@@ -149,7 +149,7 @@ const BandDemo = Html.component({
         },
       }),
       h.div.class(stylex.props(styles.toolbar).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Change data',
@@ -170,7 +170,7 @@ const BollingerDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(styles.stack).className).children(
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'line',
         title: 'Price with Bollinger bands',
         data: lineBollingerDatasets[model.dataset] ?? lineBollingerDatasets[0],
@@ -187,7 +187,7 @@ const BollingerDemo = Html.component({
         },
       }),
       h.div.class(stylex.props(styles.toolbar).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Change data',
@@ -206,12 +206,12 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
       }),
     'charts-area-loading': () =>
       h.div.class(stylex.props(styles.stack).className).children(
-        AdvancedLineOverlayLoading(h, {
+        advancedLineOverlayLoading(h, {
           key: 'charts-area-loading-pulse',
           loadingStyle: 'pulse',
           label: 'Loading',
         }),
-        AdvancedLineOverlayLoading(h, {
+        advancedLineOverlayLoading(h, {
           key: 'charts-area-loading-sweep',
           loadingStyle: 'sweep',
           label: 'Fetching',
@@ -219,7 +219,7 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
       ),
     'charts-area-value-labels': () =>
       h.div.class(stylex.props(styles.stack).className).children(
-        AdvancedLineOverlayChart(h, {
+        advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Visitors and signups with value labels',
           aspectRatio: '3 / 1',
@@ -234,7 +234,7 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
             },
           ],
         }),
-        AdvancedLineOverlayChart(h, {
+        advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Visitors with faded compact value labels',
           aspectRatio: '3 / 1',
@@ -255,14 +255,14 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
       ),
     'charts-brush': () =>
       h.div.class(stylex.props(styles.stack).className).children(
-        AdvancedLineOverlayBrush(h, {
+        advancedLineOverlayBrush(h, {
           title: 'Brushed time series',
           data: brushDemoData,
           series: [{ key: 'value', color: overlayPalette.primary }],
           initialStart: brushInitialRange.startIndex,
           initialEnd: brushInitialRange.endIndex,
         }),
-        AdvancedLineOverlayChart(h, {
+        advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Diagonal pattern brush strip',
           aspectRatio: '5 / 1',
@@ -284,7 +284,7 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
     'charts-line-backdrop': () => BackdropDemo(h, { key: 'charts-line-backdrop' }),
     'charts-line-background': () =>
       h.div.class(stylex.props(styles.stack).className).children(
-        AdvancedLineOverlayChart(h, {
+        advancedLineOverlayChart(h, {
           kind: 'line',
           title: 'Revenue with grid background',
           aspectRatio: '3 / 1',
@@ -294,7 +294,7 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
           series: [{ key: 'revenue', color: overlayPalette.primary }],
           background: { pattern: 'grid', fadeVertical: true, opacity: 0.5, scale: 1 },
         }),
-        AdvancedLineOverlayChart(h, {
+        advancedLineOverlayChart(h, {
           kind: 'line',
           title: 'Revenue with dotted background',
           aspectRatio: '3 / 1',
@@ -314,7 +314,7 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
       }),
     'charts-line-dash-tail': () =>
       h.div.class(stylex.props(styles.stack).className).children(
-        AdvancedLineOverlayChart(h, {
+        advancedLineOverlayChart(h, {
           kind: 'line',
           title: 'Revenue and cost with dashed tails',
           aspectRatio: '3 / 1',
@@ -330,7 +330,7 @@ export function galleryChartsSeriesA<M>(h: Html.H<M>) {
             },
           ],
         }),
-        AdvancedLineOverlayChart(h, {
+        advancedLineOverlayChart(h, {
           kind: 'area',
           title: 'Revenue area with dashed tail',
           aspectRatio: '3 / 1',

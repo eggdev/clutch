@@ -13,7 +13,7 @@ import type { SankeyChartOptions } from '@repo/design-system/ui/sankey-chart-opt
 import { sankeyChartScene } from '@repo/design-system/ui/sankey-chart-scene';
 
 /** Public native adapter for the shared Sankey geometry: ribbons and nodes that light the flows they touch. */
-export function SankeyChart<M>(h: ThemedH<M>, props: SankeyChartOptions<M>) {
+export function sankeyChart<M>(h: ThemedH<M>, props: SankeyChartOptions<M>) {
   const t = h.reads.theme;
   const s = chartsSpecialty(t);
   const scene = sankeyChartScene(props);

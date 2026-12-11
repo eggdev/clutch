@@ -10,7 +10,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Public web adapter for the shared Sankey geometry: ribbons and nodes that light the flows they touch. */
-export function SankeyChart<M>(h: Html.H<M>, props: SankeyChartOptions<M>) {
+export function sankeyChart<M>(h: Html.H<M>, props: SankeyChartOptions<M>) {
   const scene = sankeyChartScene(props);
   const tip = scene.tooltip(scene.highlight);
   const mark = (value: SankeyHighlight | null) => () => props.onHighlightChange?.(value);

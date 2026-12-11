@@ -15,7 +15,7 @@ import type { Html } from 'effect/ui/html';
  * span and the painted copy is decorative. `prefers-reduced-motion: reduce` leaves the
  * letters still in the base color.
  */
-export const ShimmeringText = <M>(h: Html.H<M>, options: ShimmeringTextOptions) => {
+export const shimmeringText = <M>(h: Html.H<M>, options: ShimmeringTextOptions) => {
   const { text, stagger = SHIMMER_STAGGER, rise = SHIMMER_RISE, pause = SHIMMER_PAUSE } = options;
   const cycle = shimmerCycle([...text].length, stagger, rise, pause);
   const letters = h.span

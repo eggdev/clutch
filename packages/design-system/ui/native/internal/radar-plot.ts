@@ -1,5 +1,5 @@
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
   chartPath as path,
   chartText as textAt,
@@ -118,7 +118,7 @@ export function radarLegendView<M>(h: ThemedH<M>, scene: RadarChartGeometry) {
             .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
             .children(
               scene.variant.legend === 'icons'
-                ? Icon(h, {
+                ? icon(h, {
                     icon: item.icon === 'ArrowDownFromLine' ? ArrowDownFromLine : ArrowUpFromLine,
                     color: t.fgMuted,
                   })

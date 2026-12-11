@@ -1,10 +1,10 @@
 import type { ScrollFadeItem } from '@repo/design-system/ui/scroll-fade-list-options';
 import { color, space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { GithubStars } from '@repo/design-system/ui/web/github-stars';
-import { HoloSticker } from '@repo/design-system/ui/web/holo-sticker';
-import { ScrollFadeList } from '@repo/design-system/ui/web/scroll-fade-list';
-import { SlideToUnlock } from '@repo/design-system/ui/web/slide-to-unlock';
+import { button } from '@repo/design-system/ui/web/button';
+import { githubStars } from '@repo/design-system/ui/web/github-stars';
+import { holoSticker } from '@repo/design-system/ui/web/holo-sticker';
+import { scrollFadeList } from '@repo/design-system/ui/web/scroll-fade-list';
+import { slideToUnlock } from '@repo/design-system/ui/web/slide-to-unlock';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -53,14 +53,14 @@ const SlideDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.card).className).children(
-      SlideToUnlock(h, {
+      slideToUnlock(h, {
         key: 'gallery-slide-to-unlock',
         locked: model.locked,
         onUnlock: () => Gate.Opened(),
         onReset: () => Gate.Relocked(),
       }),
       !model.locked &&
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'sm',
           label: 'Lock again',
@@ -75,18 +75,18 @@ export function galleryMicroCraft<M>(h: Html.H<M>) {
     // A sample count: the gallery never calls the GitHub API.
     'github-stars': () =>
       card().children(
-        GithubStars(h, { key: 'gallery-github-stars', repo: 'acme/design-system', count: 82_400 }),
+        githubStars(h, { key: 'gallery-github-stars', repo: 'acme/design-system', count: 82_400 }),
       ),
     'holo-sticker': () =>
       card().children(
-        HoloSticker(h, {
+        holoSticker(h, {
           key: 'gallery-holo-sticker',
           label: 'Company mark as a holographic foil sticker',
         }),
       ),
     'scroll-fade-list': () =>
       card().children(
-        ScrollFadeList(h, {
+        scrollFadeList(h, {
           key: 'gallery-scroll-fade-list',
           items: countries,
           label: 'Countries',

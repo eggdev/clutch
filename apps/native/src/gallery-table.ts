@@ -1,33 +1,33 @@
 import { galleryInvoices, invoiceColumns } from '@repo/application/ui/gallery-table';
 import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableFooter,
-  TableRow,
-  TableCell,
-  TableHead,
-  TableCaption,
+  table,
+  tableHeader,
+  tableBody,
+  tableFooter,
+  tableRow,
+  tableCell,
+  tableHead,
+  tableCaption,
 } from '@repo/design-system/ui/native/table';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function galleryTable<M>(h: ThemedH<M>) {
   return {
     table: () =>
-      Table(h).children(
-        TableCaption(h).children('A list of recent invoices.'),
-        TableHeader(h).children(
-          TableRow(h).children(
-            invoiceColumns.map((label) => TableHead(h).key(label).children(label)),
+      table(h).children(
+        tableCaption(h).children('A list of recent invoices.'),
+        tableHeader(h).children(
+          tableRow(h).children(
+            invoiceColumns.map((label) => tableHead(h).key(label).children(label)),
           ),
         ),
-        TableBody(h).children(
+        tableBody(h).children(
           galleryInvoices.map((values) =>
-            TableRow(h)
+            tableRow(h)
               .key(values[0])
               .children(
                 values.map((value, i) =>
-                  TableCell(h)
+                  tableCell(h)
                     .style(i === 0 ? { fontWeight: '500' } : {})
                     .key(String(i))
                     .children(value),
@@ -35,10 +35,10 @@ export function galleryTable<M>(h: ThemedH<M>) {
               ),
           ),
         ),
-        TableFooter(h).children(
-          TableRow(h).children(
-            TableCell(h, { colSpan: 3 }).children('Total'),
-            TableCell(h).children('$750.00'),
+        tableFooter(h).children(
+          tableRow(h).children(
+            tableCell(h, { colSpan: 3 }).children('Total'),
+            tableCell(h).children('$750.00'),
           ),
         ),
       ),

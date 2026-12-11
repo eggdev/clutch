@@ -8,7 +8,7 @@ import {
   ixPresenceAvatarsSpec,
   presenceInitials,
 } from '@repo/design-system/ui/ix-presence-avatars-state';
-import { ixPresenceAvatars } from '@repo/design-system/ui/native/styles/ix-presence-avatars';
+import { ixPresenceAvatars as ixPresenceAvatarsStyles } from '@repo/design-system/ui/native/styles/ix-presence-avatars';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxPresenceAvatarsControl = Native.component(ixPresenceAvatarsSpec).make({
@@ -49,14 +49,14 @@ const IxPresenceAvatarsControl = Native.component(ixPresenceAvatarsSpec).make({
   }),
 });
 
-export function IxPresenceAvatars<M>(h: ThemedH<M>, options: IxPresenceAvatarsOptions<M>) {
+export function ixPresenceAvatars<M>(h: ThemedH<M>, options: IxPresenceAvatarsOptions<M>) {
   const max = options.max ?? 5;
   const size = options.size ?? 28;
   const overlap = options.overlap ?? 9;
   const label = options.label ?? 'People here';
   const selectable = options.onOverflowSelect !== undefined;
   const layout = computePresenceLayout({ people: options.people, max, size, overlap });
-  const styles = ixPresenceAvatars(h.reads.theme);
+  const styles = ixPresenceAvatarsStyles(h.reads.theme);
 
   return IxPresenceAvatarsControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

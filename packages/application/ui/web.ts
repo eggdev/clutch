@@ -5,17 +5,17 @@ import {
   startFailureText,
   StartFailureMessage,
 } from '@repo/application/ui/start-failure';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Screen } from '@repo/design-system/ui/web/screen';
+import { button } from '@repo/design-system/ui/web/button';
+import { screen } from '@repo/design-system/ui/web/screen';
 import { Effect, Layer } from 'effect';
 import { BrowserHost, Html } from 'effect/ui/html';
 
 const StartFailure = Html.component(startFailureDefinition).make({
   ...startFailureLogic,
   view: (h) =>
-    Screen(h).children(
+    screen(h).children(
       h.p.attr('role', 'alert').children(startFailureText(h.props.reason)),
-      Button(h, {
+      button(h, {
         label: 'Try again',
         variant: 'primary',
         onPress: StartFailureMessage.ClickedRetry(),

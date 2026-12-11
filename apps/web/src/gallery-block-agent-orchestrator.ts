@@ -1,4 +1,4 @@
-import { AgentOrchestrator } from '@repo/design-system/ui/web/block-agent-orchestrator';
+import { agentOrchestrator } from '@repo/design-system/ui/web/block-agent-orchestrator';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -18,6 +18,6 @@ export function galleryBlockAgentOrchestrator<M>(h: Html.H<M>) {
     'block-agent-orchestrator': () =>
       h.div
         .class(stylex.props(stage.sheet).className)
-        .children(AgentOrchestrator(h, { key: 'agent-orchestrator' })),
+        .children(agentOrchestrator(h, { key: 'agent-orchestrator' })),
   };
 }

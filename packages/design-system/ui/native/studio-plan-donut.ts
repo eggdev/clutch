@@ -1,6 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
 import {
   chartTouchSurface,
@@ -94,7 +94,7 @@ const Control = Native.component({ ...donutSpec, reads: nativeThemeReads }).make
                   .style(s.titleLeft.view)
                   .children(
                     h.text.style(s.title.text).children(title),
-                    Icon(h, { icon: Users, size: 14, color: t.fgMuted }),
+                    icon(h, { icon: Users, size: 14, color: t.fgMuted }),
                   ),
                 h.text.style(s.caption.text).children(range.caption),
               ),
@@ -202,7 +202,7 @@ const Control = Native.component({ ...donutSpec, reads: nativeThemeReads }).make
  * the ring, one legend row per plan and a range switch. Press a slice or a
  * legend row to light that plan and keep it lit.
  */
-export function StudioPlanDonut<M = never>(h: ThemedH<M>, options: StudioPlanDonutOptions<M>) {
+export function studioPlanDonut<M = never>(h: ThemedH<M>, options: StudioPlanDonutOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: donutProps(options),

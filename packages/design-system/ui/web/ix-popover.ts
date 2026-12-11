@@ -321,7 +321,7 @@ const Control = Html.component(ixPopoverSpec).make({
  * A button that opens a floating panel with an arrow, placed on a side with
  * room, and dismissed by a press outside, Escape, or focus leaving.
  */
-export function IxPopover<M, R = never>(
+export function ixPopover<M, R = never>(
   h: Html.H<M>,
   options: IxPopoverOptions<M, View.Content<M, R>>,
 ) {

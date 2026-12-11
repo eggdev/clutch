@@ -11,7 +11,7 @@ import type { View } from 'effect/ui';
  * A short label for a button. A touch screen has no hover, so a long press on
  * the button shows it in a modal; a tap outside it hides it.
  */
-export function Tooltip<M, R = never>(
+export function tooltip<M, R = never>(
   h: ThemedH<M>,
   options: TooltipOptions<M, PopperParts<M>, View.Content<M, R>>,
 ) {
@@ -19,7 +19,7 @@ export function Tooltip<M, R = never>(
 }
 
 /** Native tooltips have no hover delay to share, so the provider draws only its view. */
-export function TooltipProvider<M, Content>(
+export function tooltipProvider<M, Content>(
   _h: ThemedH<M>,
   options: TooltipProviderOptions<Content>,
 ): Content {

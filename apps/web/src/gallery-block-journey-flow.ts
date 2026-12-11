@@ -5,7 +5,7 @@ import {
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
 import { journeyFlowOptions } from '@repo/application/ui/gallery-journey-flow';
-import { BlockJourneyFlow } from '@repo/design-system/ui/web/block-journey-flow';
+import { blockJourneyFlow } from '@repo/design-system/ui/web/block-journey-flow';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const visits = loadSimulator('GalleryBlockJourneyFlow');
 const Failing = Html.component(visits.spec).make({
   ...visits.state,
   view: (h, model) =>
-    BlockJourneyFlow(h, {
+    blockJourneyFlow(h, {
       key: 'journey-flow',
       ...journeyFlowOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,10 +31,10 @@ export function galleryBlockJourneyFlow<M>(h: Html.H<M>) {
     'block-journey-flow': () =>
       blockStates(
         h,
-        BlockJourneyFlow(h, { key: 'journey-flow', ...journeyFlowOptions() }),
-        BlockJourneyFlow(h, { key: 'loading', ...journeyFlowOptions(false), status: 'loading' }),
+        blockJourneyFlow(h, { key: 'journey-flow', ...journeyFlowOptions() }),
+        blockJourneyFlow(h, { key: 'loading', ...journeyFlowOptions(false), status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('visits', 'error') }),
-        BlockJourneyFlow(h, { key: 'empty', ...journeyFlowOptions(false) }),
+        blockJourneyFlow(h, { key: 'empty', ...journeyFlowOptions(false) }),
       ),
   };
 }

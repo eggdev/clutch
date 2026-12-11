@@ -53,7 +53,7 @@ const Message = UiSchema.TaggedEnum({
   Located: { x: Schema.Number, y: Schema.Number },
 });
 
-export function AdvancedLineAnnotationLoading<M>(
+export function advancedLineAnnotationLoading<M>(
   h: ThemedH<M>,
   options: AdvancedLineLoadingOptions,
 ) {
@@ -118,7 +118,7 @@ const Chart = Native.component({
     const s = advancedLineAnnotation(t);
     const ratio = aspectValue(h.props.aspectRatio);
     if (h.props.status === 'loading') {
-      return AdvancedLineAnnotationLoading(h, {
+      return advancedLineAnnotationLoading(h, {
         title: h.props.title,
         loadingStyle: h.props.loadingStyle,
         label: h.props.loadingLabel,
@@ -262,14 +262,14 @@ const Chart = Native.component({
   },
 });
 
-export function AdvancedLineAnnotationChart<M>(
+export function advancedLineAnnotationChart<M>(
   h: ThemedH<M>,
   options: AdvancedLineAnnotationOptions,
 ) {
   return Chart(h, { key: options.title, props: options });
 }
 
-export function AdvancedLinePatternSwatches<M>(
+export function advancedLinePatternSwatches<M>(
   h: ThemedH<M>,
   options: AdvancedLinePatternSwatchesOptions,
 ) {

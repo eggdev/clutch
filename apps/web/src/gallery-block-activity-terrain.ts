@@ -5,7 +5,7 @@ import {
   loadSimulator,
   loadStatus,
 } from '@repo/application/ui/gallery-analytics';
-import { BlockActivityTerrain } from '@repo/design-system/ui/web/block-activity-terrain';
+import { blockActivityTerrain } from '@repo/design-system/ui/web/block-activity-terrain';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -16,7 +16,7 @@ const activity = loadSimulator('GalleryBlockActivityTerrain');
 const Failing = Html.component(activity.spec).make({
   ...activity.state,
   view: (h, model) =>
-    BlockActivityTerrain(h, {
+    blockActivityTerrain(h, {
       key: 'activity-terrain',
       ...terrainOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -31,10 +31,10 @@ export function galleryBlockActivityTerrain<M>(h: Html.H<M>) {
     'block-activity-terrain': () =>
       blockStates(
         h,
-        BlockActivityTerrain(h, { key: 'activity-terrain', ...terrainOptions() }),
-        BlockActivityTerrain(h, { key: 'loading', ...terrainOptions(false), status: 'loading' }),
+        blockActivityTerrain(h, { key: 'activity-terrain', ...terrainOptions() }),
+        blockActivityTerrain(h, { key: 'loading', ...terrainOptions(false), status: 'loading' }),
         Failing(h, { key: 'error', props: loadInitial('activity', 'error') }),
-        BlockActivityTerrain(h, { key: 'empty', ...terrainOptions(false) }),
+        blockActivityTerrain(h, { key: 'empty', ...terrainOptions(false) }),
       ),
   };
 }

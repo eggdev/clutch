@@ -10,15 +10,15 @@ import {
   domainVerifyProbeClock,
 } from '@repo/design-system/ui/block-domain-verify-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import {
-  CodeRow,
-  StatusPill,
+  codeRow,
+  statusPill,
   pillText,
 } from '@repo/design-system/ui/native/internal/block-api-keys-parts';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -78,7 +78,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
         return h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
           .children(
-            Icon(h, { icon: RotateCw, size: 14, color: theme.fgMuted }),
+            uiIcon(h, { icon: RotateCw, size: 14, color: theme.fgMuted }),
             h.text.style(mutedText).children('Checking'),
           );
       }
@@ -87,7 +87,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
       return h.view
         .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
         .children(
-          Icon(h, { icon, size: 14, color: ink }),
+          uiIcon(h, { icon, size: 14, color: ink }),
           h.text.style({ ...bodyText, color: ink }).children(word),
         );
     };
@@ -118,7 +118,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
       })
       .children(
         h.text.style({ ...bodyText, fontWeight: '500' }).children('Domain'),
-        Input(h, {})
+        input(h, {})
           .prop('accessibilityLabel', 'Domain')
           .prop('placeholder', DEMO_DOMAIN)
           .prop('autoCapitalize', 'none')
@@ -127,7 +127,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
         model.error === ''
           ? h.text.style(smallMuted).children('Use a subdomain you own, without https://.')
           : h.text.style({ ...smallMuted, color: '#f87171' }).children(model.error),
-        Button(h, { label: 'Add domain', onPress: Message.SubmittedDraft() }),
+        button(h, { label: 'Add domain', onPress: Message.SubmittedDraft() }),
       );
 
     const domainRow = h.view
@@ -160,7 +160,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
                 alignItems: 'center',
                 justifyContent: 'center',
               })
-              .children(Icon(h, { icon: Globe, size: 18, color: '#38bdf8' })),
+              .children(uiIcon(h, { icon: Globe, size: 18, color: '#38bdf8' })),
             h.view.style({ flex: 1, minWidth: 0 }).children(
               h.text
                 .prop('numberOfLines', 1)
@@ -170,16 +170,16 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
             ),
           ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-          StatusPill(h, live ? 'success' : 'warning').children(
+          statusPill(h, live ? 'success' : 'warning').children(
             pillText(h, live ? 'success' : 'warning').children(live ? 'Live' : 'Waiting for DNS'),
           ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'icon-sm',
             onPress: Message.Removed(),
           })
             .prop('accessibilityLabel', `Remove ${model.domain}`)
-            .children(Icon(h, { icon: Trash2, size: 14, color: theme.fg })),
+            .children(uiIcon(h, { icon: Trash2, size: 14, color: theme.fg })),
         ),
       );
 
@@ -220,7 +220,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
                     .children(`${record.type}  ${record.name}`),
                   statusCell(finding),
                 ),
-              CodeRow(h, {
+              codeRow(h, {
                 key: `domain-verify-copy-${record.type}`,
                 text: record.value,
                 label: `Copy ${record.type} record value`,
@@ -269,7 +269,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
                 }),
               ),
             h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'domain-verify-resolvers',
                 text: String(resolvers),
               }),
@@ -277,14 +277,14 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
             ),
           ),
         ),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           disabled: checking,
           onPress: Message.CheckStarted(),
         })
           .prop('accessibilityLabel', checking ? 'Checking' : 'Check again')
           .children(
-            Icon(h, { icon: RotateCw, size: 14, color: theme.fg }),
+            uiIcon(h, { icon: RotateCw, size: 14, color: theme.fg }),
             checking ? 'Checking' : 'Check again',
           ),
       );
@@ -297,7 +297,7 @@ const Control = Native.component({ ...blockDomainVerifySpec, reads: nativeThemeR
   },
 });
 
-export function BlockDomainVerify<M>(h: ThemedH<M>, options: BlockDomainVerifyOptions = {}) {
+export function blockDomainVerify<M>(h: ThemedH<M>, options: BlockDomainVerifyOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

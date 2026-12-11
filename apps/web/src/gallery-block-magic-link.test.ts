@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { BlockMagicLink } from '@repo/design-system/ui/web/block-magic-link';
+import { blockMagicLink } from '@repo/design-system/ui/web/block-magic-link';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -138,7 +138,7 @@ test('web magic link shows a refused resend in the inbox step and reports copy f
       },
     },
     view: (h, _model) =>
-      BlockMagicLink(h, {
+      blockMagicLink(h, {
         sentTo: 'limit@acme.test',
         subject: 'Your Fernhill sign-in link',
         onCopySubject: () => ({ _tag: 'Copied' }) as const,

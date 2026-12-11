@@ -19,8 +19,8 @@ import {
   runState,
 } from '@repo/design-system/ui/block-agent-run-state';
 import type { RunModel } from '@repo/design-system/ui/block-agent-run-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton, StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton, stopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
   approval,
   stopped,
@@ -61,7 +61,7 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
       .prop('accessibilityState', { expanded, disabled: !done })
       .style({ ...st.stepButton.view, ...(expanded && st.stepOpen.view) })
       .children(
-        Icon(h, { icon: s.icon, size: 16, color: theme.fgMuted }),
+        icon(h, { icon: s.icon, size: 16, color: theme.fgMuted }),
         h.view
           .style(st.stepBody.view)
           .children(
@@ -71,8 +71,8 @@ const stepRow = (h: H, s: Step, i: number, model: RunModel, live: boolean) => {
         done
           ? h.view.style(st.stepEnd.view).children(
               h.text.style(st.duration.text).children(secs(s.dur)),
-              Icon(h, { icon: Check, size: 16, color: theme.successFg }),
-              Icon(h, {
+              icon(h, { icon: Check, size: 16, color: theme.successFg }),
+              icon(h, {
                 icon: expanded ? ChevronUp : ChevronDown,
                 size: 16,
                 color: theme.fgMuted,
@@ -101,9 +101,9 @@ const recapRow = (h: H, model: RunModel) => {
       .prop('accessibilityState', { expanded: open })
       .style(st.stepButton.view)
       .children(
-        Icon(h, { icon: Check, size: 16, color: theme.successFg }),
+        icon(h, { icon: Check, size: 16, color: theme.successFg }),
         h.text.style(st.doneTitle.text).children('Ran 8 steps in 8s'),
-        Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
+        icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16, color: theme.fgMuted }),
       ),
     open &&
       h.view.style(st.recap.view).children(
@@ -155,7 +155,7 @@ const Control = Native.component({ ...runSpec, reads: nativeThemeReads }).make({
               h.view
                 .style(st.branch.view)
                 .children(
-                  Icon(h, { icon: GitBranch, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: GitBranch, size: 14, color: theme.fgMuted }),
                   h.text
                     .style({ ...st.meta.text, ...st.branch.text })
                     .children('fernhill/booking-web'),
@@ -175,7 +175,7 @@ const Control = Native.component({ ...runSpec, reads: nativeThemeReads }).make({
               h.text.style(st.meta.text).children(`${Math.floor(model.t / 10)}s`),
             ),
           ),
-          IconButton(h, {
+          iconButton(h, {
             label: going ? 'Stop the run' : 'Restart the run',
             variant: 'ghost',
             px: 10,
@@ -184,8 +184,8 @@ const Control = Native.component({ ...runSpec, reads: nativeThemeReads }).make({
             .key('action')
             .children(
               going
-                ? StopGlyph(h, theme.fgMuted, 12)
-                : Icon(h, { icon: RotateCw, size: 16, color: theme.fgMuted }),
+                ? stopGlyph(h, theme.fgMuted, 12)
+                : icon(h, { icon: RotateCw, size: 16, color: theme.fgMuted }),
             ),
         ),
         h.view.style(st.steps.view).children(rows),
@@ -204,7 +204,7 @@ const Control = Native.component({ ...runSpec, reads: nativeThemeReads }).make({
  * timings and the diff are canned, and the clock advances a tenth of a second
  * at a time on Effect sleeps. Waiting for approval and Stop end it.
  */
-export function AgentRun<M>(h: ThemedH<M>, options: AgentRunOptions = {}) {
+export function agentRun<M>(h: ThemedH<M>, options: AgentRunOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

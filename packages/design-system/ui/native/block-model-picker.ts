@@ -11,11 +11,11 @@ import {
   blockModelPickerView,
 } from '@repo/design-system/ui/block-model-picker-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { Popover } from '@repo/design-system/ui/native/popover';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { popover } from '@repo/design-system/ui/native/popover';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -86,7 +86,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
             h.text.prop('numberOfLines', 1).style(caption).children(m.blurb),
           ),
           selected &&
-            Icon(h, { icon: Check, size: 16, color: props.pending ? theme.fgMuted : theme.fg }),
+            icon(h, { icon: Check, size: 16, color: props.pending ? theme.fgMuted : theme.fg }),
         );
     };
 
@@ -147,7 +147,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
           ),
       );
 
-    const picker = Popover(h, {
+    const picker = popover(h, {
       key: 'model-picker-popover',
       open: model.open,
       onOpenChange: (open) => Message.Opened({ open }),
@@ -184,8 +184,8 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 .children(mdl?.name ?? ''),
               h.text.style({ ...label, color: theme.fgMuted }).children(eff?.label ?? ''),
               props.pending
-                ? Spinner(h, { size: 'sm', label: l.saving })
-                : Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+                ? spinner(h, { size: 'sm', label: l.saving })
+                : icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
             ),
           p.content()?.children(
             h.scroll
@@ -219,7 +219,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                   borderColor: theme.line,
                 })
                 .children(
-                  Spinner(h, { size: 'sm' })
+                  spinner(h, { size: 'sm' })
                     .prop('accessible', false)
                     .prop('accessibilityElementsHidden', true),
                   h.text
@@ -263,7 +263,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                       fontVariant: ['tabular-nums'],
                       color: theme.fg,
                     })
-                    .children(RollingNumber(h, { key: `${s.key}-value`, text: s.value })),
+                    .children(rollingNumber(h, { key: `${s.key}-value`, text: s.value })),
                   h.text.style(caption).children(s.sub),
                 ),
             ),
@@ -284,7 +284,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
               .children(props.title),
             props.status === 'ready' && mdl !== undefined && picker,
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: props.status,
           errorMessage: props.errorMessage,
           retry: props.canRetry ? Message.Retried() : undefined,
@@ -303,7 +303,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
  * context window and prices. The caller owns the choice and answers
  * `onModelChange` and `onEffortChange`.
  */
-export function BlockModelPicker<M>(h: ThemedH<M>, options: BlockModelPickerOptions<M>) {
+export function blockModelPicker<M>(h: ThemedH<M>, options: BlockModelPickerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockModelPickerProps(options),

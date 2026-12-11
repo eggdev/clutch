@@ -6,14 +6,14 @@ import { blockBudgetVariance as s } from '@repo/design-system/ui/styles/block-bu
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockBudgetVarianceWeb as web } from '@repo/design-system/ui/web/internal/block-budget-variance.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import type { Html } from 'effect/ui/html';
 
 /**
  * The bar: fill up to the actual in the team's slot, a tick at the budget, and
  * the part past it in the warning fill. The track runs to 125% of the budget.
  */
-export const Bar = <M>(
+export const bar = <M>(
   h: Html.H<M>,
   o: {
     readonly figures: Figures;
@@ -46,18 +46,18 @@ export const Bar = <M>(
 };
 
 /** `$593.6K of $612K`, which the row's own label already says, so a screen reader skips it. */
-export const SubLine = <M>(h: Html.H<M>, id: string, t: FigureText, of: string) =>
+export const subLine = <M>(h: Html.H<M>, id: string, t: FigureText, of: string) =>
   h.span
     .attr('aria-hidden', 'true')
     .class(css(s.subLine, blockChromeWeb.tabular))
     .children(
-      RollingNumber(h, { key: `${id}-actual`, text: t.actual }),
+      rollingNumber(h, { key: `${id}-actual`, text: t.actual }),
       of,
-      RollingNumber(h, { key: `${id}-budget`, text: t.budget }),
+      rollingNumber(h, { key: `${id}-budget`, text: t.budget }),
     );
 
 /** The variance in money and as a share of the budget, in the ink of under or over. */
-export const FigureBlock = <M>(h: Html.H<M>, id: string, f: Figures, t: FigureText) =>
+export const figureBlock = <M>(h: Html.H<M>, id: string, f: Figures, t: FigureText) =>
   h.div
     .key(`${id}-fig`)
     .attr('aria-hidden', 'true')
@@ -65,8 +65,8 @@ export const FigureBlock = <M>(h: Html.H<M>, id: string, f: Figures, t: FigureTe
     .children(
       h.span
         .class(css(s.variance, blockChromeWeb.tabular, f.over ? s.inkOver : s.inkUnder))
-        .children(RollingNumber(h, { key: `${id}-var`, text: t.signed })),
+        .children(rollingNumber(h, { key: `${id}-var`, text: t.signed })),
       h.span
         .class(css(s.share, blockChromeWeb.tabular))
-        .children(RollingNumber(h, { key: `${id}-pct`, text: t.share })),
+        .children(rollingNumber(h, { key: `${id}-pct`, text: t.share })),
     );

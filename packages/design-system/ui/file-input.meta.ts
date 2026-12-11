@@ -1,9 +1,9 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const fileInputMeta = {
-  component: 'FileInput',
+  component: 'fileInput',
   whenNotToUse: [],
   aliases: ['file picker', 'upload input'],
   example:
-    "Field(h, { label: 'Profile photo', children: FileInput(h, { key: 'avatar', attrs: { accept: 'image/*' } }) })",
+    "field(h, { label: 'Profile photo', children: fileInput(h, { key: 'avatar', attrs: { accept: 'image/*' } }) })",
 } satisfies ComponentMeta;

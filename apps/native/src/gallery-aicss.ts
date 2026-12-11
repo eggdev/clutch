@@ -1,6 +1,6 @@
-import { AiCssCodeBlock } from '@repo/design-system/ui/native/aicss-code-block';
-import { AiCssDataTable } from '@repo/design-system/ui/native/aicss-data-table';
-import { AiCssStreamingText } from '@repo/design-system/ui/native/aicss-streaming-text';
+import { aiCssCodeBlock } from '@repo/design-system/ui/native/aicss-code-block';
+import { aiCssDataTable } from '@repo/design-system/ui/native/aicss-data-table';
+import { aiCssStreamingText } from '@repo/design-system/ui/native/aicss-streaming-text';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const aicssSampleCode = `export function getToken() {
@@ -16,7 +16,7 @@ export function galleryAicss<M>(h: ThemedH<M>) {
   return {
     'aicss-code-block': () =>
       h.view.style({ width: 520, maxWidth: '100%' }).children(
-        AiCssCodeBlock(h, {
+        aiCssCodeBlock(h, {
           key: 'code',
           lang: 'typescript',
           code: aicssSampleCode,
@@ -24,10 +24,10 @@ export function galleryAicss<M>(h: ThemedH<M>) {
         }),
       ),
     'aicss-data-table': () =>
-      h.view.style({ width: 480, maxWidth: '100%' }).children(AiCssDataTable(h)),
+      h.view.style({ width: 480, maxWidth: '100%' }).children(aiCssDataTable(h)),
     'aicss-streaming-text': () =>
       h.view
         .style({ width: 420, maxWidth: '100%' })
-        .children(AiCssStreamingText(h, { key: 'stream', text: aicssSampleText })),
+        .children(aiCssStreamingText(h, { key: 'stream', text: aicssSampleText })),
   };
 }

@@ -7,21 +7,21 @@ import {
   blockBillingOverviewState,
   blockBillingOverviewView,
 } from '@repo/design-system/ui/block-billing-overview-state';
-import { Input } from '@repo/design-system/ui/native/input';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { input } from '@repo/design-system/ui/native/input';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
-  CardArt,
-  InvoiceRow,
-  MeterRow,
+  cardArt,
+  invoiceRow,
+  meterRow,
 } from '@repo/design-system/ui/native/internal/block-billing-overview-parts';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
   blockBillingLists,
   blockBillingListsNative,
 } from '@repo/design-system/ui/native/styles/block-billing-lists';
 import {
-  blockBillingOverview,
+  blockBillingOverview as blockBillingOverviewStyles,
   blockBillingOverviewNative,
 } from '@repo/design-system/ui/native/styles/block-billing-overview';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
@@ -32,7 +32,7 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
   ...blockBillingOverviewState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockBillingOverview(theme);
+    const own = blockBillingOverviewStyles(theme);
     const lists = blockBillingLists(theme);
     const listsOver = blockBillingListsNative(theme);
     const over = blockBillingOverviewNative(theme);
@@ -51,7 +51,7 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
         .style(own.field.view)
         .children(
           h.text.style(own.fieldLabel.text).children(label),
-          Input(h, { size: 'sm' })
+          input(h, { size: 'sm' })
             .prop('accessibilityLabel', label)
             .prop('autoCorrect', false)
             .prop('autoCapitalize', 'none')
@@ -68,7 +68,7 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
         .prop('accessibilityRole', 'header')
         .style(own.switchTitle.text)
         .children('Switch plan'),
-      RadioGroup(h, {
+      radioGroup(h, {
         key: 'billing-plan',
         value: model.pick,
         variant: 'card',
@@ -85,13 +85,13 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
           ),
       }),
       h.view.style(own.buttonRow.view).children(
-        TextButton(h, {
+        textButton(h, {
           label: 'Confirm plan',
           variant: 'primary',
           disabled: model.pick === model.plan,
           onPress: Message.ConfirmedPlan(),
         }),
-        TextButton(h, {
+        textButton(h, {
           label: 'Cancel plan change',
           text: 'Cancel',
           variant: 'ghost',
@@ -101,13 +101,13 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
     );
 
     const planActions = h.view.style(own.actions.view).children(
-      TextButton(h, {
+      textButton(h, {
         label: 'Upgrade',
         variant: 'primary',
         disabled: atTop,
         onPress: Message.OpenedPlans({ plan: upgrade.id }),
       }),
-      TextButton(h, {
+      textButton(h, {
         label: 'See all plans',
         variant: 'ghost',
         onPress: Message.OpenedPlans({ plan: plan.id }),
@@ -129,7 +129,7 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
           .children(
             h.text
               .style({ ...own.priceFigure.text, fontVariant: ['tabular-nums'] })
-              .children(RollingNumber(h, { key: 'plan-price', text: usd0(plan.price) })),
+              .children(rollingNumber(h, { key: 'plan-price', text: usd0(plan.price) })),
             ' a month',
           ),
       ),
@@ -182,8 +182,8 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
             .style(own.errorText.text)
             .children(model.cardError),
         h.view.style(own.buttonRow.view).children(
-          TextButton(h, { label: 'Save card', variant: 'primary', onPress: Message.SavedCard() }),
-          TextButton(h, {
+          textButton(h, { label: 'Save card', variant: 'primary', onPress: Message.SavedCard() }),
+          textButton(h, {
             label: 'Cancel card update',
             text: 'Cancel',
             variant: 'ghost',
@@ -200,13 +200,13 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
       model.panel === 'card'
         ? cardForm
         : h.view.style({ ...own.cardRow.view, ...over.cardRow.view }).children(
-            CardArt(h, {
+            cardArt(h, {
               label: cardLabel,
               last4: model.last4,
               holder: model.holder,
               expiry: model.expiry,
             }),
-            TextButton(h, {
+            textButton(h, {
               label: 'Update card',
               variant: 'outline',
               onPress: Message.OpenedCard(),
@@ -226,7 +226,7 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
               .children('Usage this period'),
             h.text.style(lists.usageRange.text).children('Nov 1 to Nov 30'),
           ),
-        meters.map((meter) => MeterRow(h, meter)),
+        meters.map((meter) => meterRow(h, meter)),
       );
 
     const invoiceCell = h.view.style(lists.invoiceCell.view).children(
@@ -237,7 +237,7 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
       h.view
         .prop('accessibilityLabel', 'Invoices')
         .style(lists.invoices.view)
-        .children(INVOICES.map((inv) => InvoiceRow(h, inv))),
+        .children(INVOICES.map((inv) => invoiceRow(h, inv))),
     );
 
     return h.view
@@ -263,7 +263,7 @@ const Control = Native.component({ ...blockBillingOverviewSpec, reads: nativeThe
  * Billing overview: the plan, the card on file, usage against the plan's
  * limits and past invoices, with plan switching and a card update in place.
  */
-export function BlockBillingOverview<M>(h: ThemedH<M>, options: BlockBillingOverviewOptions = {}) {
+export function blockBillingOverview<M>(h: ThemedH<M>, options: BlockBillingOverviewOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

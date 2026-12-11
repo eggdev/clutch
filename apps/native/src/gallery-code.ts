@@ -1,5 +1,5 @@
-import { CodeBlock } from '@repo/design-system/ui/native/code-block';
-import { CodeTabs } from '@repo/design-system/ui/native/code-tabs';
+import { codeBlock } from '@repo/design-system/ui/native/code-block';
+import { codeTabs } from '@repo/design-system/ui/native/code-tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const program = `import { Effect } from 'effect'
@@ -41,8 +41,8 @@ git commit -m "ship it"`,
 export const galleryCode = <M>(h: ThemedH<M>) => ({
   'code-block': () =>
     h.view.children(
-      CodeBlock(h, { key: 'install', code: 'bun add effect' }),
-      CodeBlock(h, {
+      codeBlock(h, { key: 'install', code: 'bun add effect' }),
+      codeBlock(h, {
         key: 'program',
         code: program,
         filename: 'program.ts',
@@ -50,5 +50,5 @@ export const galleryCode = <M>(h: ThemedH<M>) => ({
         showLineNumbers: true,
       }),
     ),
-  'code-tabs': () => CodeTabs(h, { key: 'demo', tabs }),
+  'code-tabs': () => codeTabs(h, { key: 'demo', tabs }),
 });

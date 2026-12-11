@@ -1,12 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { checkboxContent, checkboxSelection } from '@repo/design-system/ui/checkbox-group';
 import type { CheckboxGroupOptions } from '@repo/design-system/ui/choice-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { groupCaption } from '@repo/design-system/ui/native/internal/group-caption';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGroupOptions<M, R>) {
+export function checkboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGroupOptions<M, R>) {
   const styles = checks(h.reads.theme);
   const horizontal = options.orientation === 'horizontal';
   const caption = groupCaption(h, options.key, options);
@@ -43,7 +43,7 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
           .children(
             h.view.style({ ...styles.square.view, ...(checked && styles.squareOn.view) }).children(
               checked &&
-                Icon(h, {
+                icon(h, {
                   size: 10,
                   strokeWidth: 4,
                   color: h.reads.theme.bg,

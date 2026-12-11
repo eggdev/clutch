@@ -47,7 +47,7 @@ export type PickerPopoverParts<M> = {
 };
 
 /** A popover of a picker: its trigger button and its calendar popup. */
-export function PickerPopover<M, R = never>(
+export function pickerPopover<M, R = never>(
   h: Html.H<M>,
   options: {
     readonly key: string;

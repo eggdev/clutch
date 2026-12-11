@@ -13,8 +13,8 @@ import {
   profileInitials,
 } from '@repo/design-system/ui/block-profile-page-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   activityList,
@@ -23,8 +23,8 @@ import {
   projectsGrid,
 } from '@repo/design-system/ui/web/internal/block-profile-page-views';
 import { blockProfilePageWeb as web } from '@repo/design-system/ui/web/internal/block-profile-page.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { tabs as uiTabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -68,14 +68,14 @@ const Control = Html.component(blockProfilePageSpec).make({
         .children(
           h.dt.class(css(web.statLabel)).children(s.label),
           h.dd.class(css(web.statValue, blockChromeWeb.tabular)).children(
-            RollingNumber(h, {
+            rollingNumber(h, {
               key: `stat-${s.id}`,
               text: model.statsReady ? s.text : s.text.replaceAll(/\d/gu, '0'),
             }),
           ),
         );
 
-    const tabs = Tabs(h, {
+    const tabs = uiTabs(h, {
       key: 'profile-tabs',
       value: model.tab,
       variant: 'underline',
@@ -114,8 +114,8 @@ const Control = Html.component(blockProfilePageSpec).make({
               .class(css(web.actions))
               .onMount(LinkCopier({ nonce: model.shareNonce }))
               .children(
-                Button(h, { variant: 'outline', onPress: Message.Shared() }).children(
-                  Icon(h, { icon: Share2, size: 14 }),
+                button(h, { variant: 'outline', onPress: Message.Shared() }).children(
+                  icon(h, { icon: Share2, size: 14 }),
                   'Share',
                 ),
                 editProfileSheet(h, model),
@@ -136,13 +136,13 @@ const Control = Html.component(blockProfilePageSpec).make({
               h.li
                 .class(css(web.metaItem))
                 .children(
-                  Icon(h, { icon: MapPin, size: 14 }),
+                  icon(h, { icon: MapPin, size: 14 }),
                   h.span.children(profile['place'] ?? ''),
                 ),
               h.li
                 .class(css(web.metaItem))
                 .children(
-                  Icon(h, { icon: Globe, size: 14 }),
+                  icon(h, { icon: Globe, size: 14 }),
                   h.a
                     .attr('href', href)
                     .attr('target', '_blank')
@@ -152,7 +152,7 @@ const Control = Html.component(blockProfilePageSpec).make({
                 ),
               h.li
                 .class(css(web.metaItem))
-                .children(Icon(h, { icon: CalendarDays, size: 14 }), 'Joined March 2021'),
+                .children(icon(h, { icon: CalendarDays, size: 14 }), 'Joined March 2021'),
             ),
           h.dl.class(css(web.statsGrid)).children(PROFILE_STATS.map((s, i) => stat(s, i))),
         ),
@@ -162,7 +162,7 @@ const Control = Html.component(blockProfilePageSpec).make({
   },
 });
 
-export function BlockProfilePage<M>(h: Html.H<M>, options: BlockProfilePageOptions = {}) {
+export function blockProfilePage<M>(h: Html.H<M>, options: BlockProfilePageOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

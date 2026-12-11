@@ -8,7 +8,7 @@ import {
   nextIxSegmentedIndex,
   selectIxSegmentedValue,
 } from '@repo/design-system/ui/ix-segmented-control-state';
-import { ixSegmentedControl } from '@repo/design-system/ui/styles/ix-segmented-control';
+import { ixSegmentedControl as ixSegmentedControlStyles } from '@repo/design-system/ui/styles/ix-segmented-control';
 import { ixNavStepsWeb } from '@repo/design-system/ui/web/internal/ix-nav-steps.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -100,7 +100,7 @@ const IxSegmentedControlView = Html.component(ixSegmentedControlSpec).make({
   },
 });
 
-export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlOptions<M>) {
+export function ixSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlOptions<M>) {
   const count = Math.max(1, options.options.length);
   const template = `repeat(${count}, minmax(0, 1fr))`;
 
@@ -125,7 +125,7 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
           'aria-label': options.label,
         })
         .class(
-          stylex.props(ixSegmentedControl.root, ixNavStepsWeb.segmentedRoot).className,
+          stylex.props(ixSegmentedControlStyles.root, ixNavStepsWeb.segmentedRoot).className,
           options.className,
         )
         .children(
@@ -133,7 +133,8 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
             .track(
               h.div
                 .class(
-                  stylex.props(ixSegmentedControl.track, ixNavStepsWeb.segmentedTrack).className,
+                  stylex.props(ixSegmentedControlStyles.track, ixNavStepsWeb.segmentedTrack)
+                    .className,
                 )
                 .style({ gridTemplateColumns: template }),
             )
@@ -141,7 +142,8 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
               h.div
                 .attrs({ 'aria-hidden': 'true' })
                 .class(
-                  stylex.props(ixSegmentedControl.thumb, ixNavStepsWeb.segmentedThumb).className,
+                  stylex.props(ixSegmentedControlStyles.thumb, ixNavStepsWeb.segmentedThumb)
+                    .className,
                 )
                 .style({
                   width: `${100 / count}%`,
@@ -163,11 +165,11 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
                       })
                       .class(
                         stylex.props(
-                          ixSegmentedControl.segment,
+                          ixSegmentedControlStyles.segment,
                           ixNavStepsWeb.segmentedButton,
-                          selected && ixSegmentedControl.segmentActive,
+                          selected && ixSegmentedControlStyles.segmentActive,
                           selected && ixNavStepsWeb.segmentedButtonActive,
-                          disabled && ixSegmentedControl.segmentDisabled,
+                          disabled && ixSegmentedControlStyles.segmentDisabled,
                           disabled && ixNavStepsWeb.segmentedButtonDisabled,
                         ).className,
                       ),

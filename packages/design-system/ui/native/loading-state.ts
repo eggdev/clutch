@@ -14,7 +14,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * LoadingState(h, { label: 'Reading files', variant: 'Orbit', elapsed: model.seconds });
  * ```
  */
-export function LoadingState<M>(h: ThemedH<M>, options: LoadingStateOptions) {
+export function loadingState<M>(h: ThemedH<M>, options: LoadingStateOptions) {
   const s = styles(h.reads.theme);
   const { label, elapsed, className } = options;
   const { delays, duration, round } = patterns[options.variant ?? 'Drive'];

@@ -9,17 +9,17 @@ import {
   blockWebhooksState,
   blockWebhooksView,
 } from '@repo/design-system/ui/block-webhooks-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import {
   pillLook,
   renderEndpointDetail,
 } from '@repo/design-system/ui/native/internal/block-webhooks-detail';
 import type { PillTone } from '@repo/design-system/ui/native/internal/block-webhooks-detail';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import {
-  blockWebhooks,
+  blockWebhooks as blockWebhooksStyles,
   blockWebhooksNative,
 } from '@repo/design-system/ui/native/styles/block-webhooks';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -40,7 +40,7 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
   ...blockWebhooksState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockWebhooks(theme);
+    const own = blockWebhooksStyles(theme);
     const over = blockWebhooksNative(theme);
     const chrome = blockChrome(theme);
     const s = {
@@ -58,7 +58,7 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
       .children(
         h.view.style(s.nameCol.view).children(
           h.text.style(s.fieldLabel.text).children('Name'),
-          Input(h)
+          input(h)
             .prop('accessibilityLabel', 'Name')
             .prop('placeholder', 'Room display')
             .value(model.addName)
@@ -66,7 +66,7 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
         ),
         h.view.style(s.urlCol.view).children(
           h.text.style(s.fieldLabel.text).children('Endpoint address'),
-          Input(h)
+          input(h)
             .prop('accessibilityLabel', 'Endpoint address')
             .prop('keyboardType', 'url')
             .value(model.addUrl)
@@ -136,11 +136,11 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
               : h.text
                   .style(s.rateText.text)
                   .children(
-                    RollingNumber(h, { key: `rate-${e.id}`, text: `${t.rate.toFixed(1)}%` }),
+                    rollingNumber(h, { key: `rate-${e.id}`, text: `${t.rate.toFixed(1)}%` }),
                   ),
             h.view.style({ ...s.pill.view, ...look.view }).children(
               t.rate !== null &&
-                Icon(h, {
+                icon(h, {
                   icon: bad > 0 ? TriangleAlert : CircleCheck,
                   size: 12,
                   color: look.text.color ?? theme.fg,
@@ -195,7 +195,7 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
             .prop('accessibilityState', { disabled: model.adding })
             .style(addBtnView)
             .children(
-              Icon(h, { icon: Plus, size: 14, color: theme.fg }),
+              icon(h, { icon: Plus, size: 14, color: theme.fg }),
               h.text.style(addBtnText).children('Add endpoint'),
             ),
         ),
@@ -213,7 +213,7 @@ const Control = Native.component({ ...blockWebhooksSpec, reads: nativeThemeReads
  * Webhooks monitor: endpoint health, 24-hour delivery bar chart, delivery
  * history, HMAC-SHA-256 signed headers/payload inspection and manual retries.
  */
-export function BlockWebhooks<M>(h: ThemedH<M>, options: BlockWebhooksOptions = {}) {
+export function blockWebhooks<M>(h: ThemedH<M>, options: BlockWebhooksOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

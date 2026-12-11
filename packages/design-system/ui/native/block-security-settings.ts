@@ -8,8 +8,8 @@ import {
 } from '@repo/design-system/ui/block-security-settings-state';
 import type { SecurityDevice } from '@repo/design-system/ui/block-security-settings-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import {
   renderNativePasswordForm,
   renderNativeSecuritySetup,
@@ -52,7 +52,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
           backgroundColor: kind === 'on' ? t.successTint : t.warningTint,
         })
         .children(
-          icon && Icon(h, { icon, size: 12, color: kind === 'on' ? t.successFg : t.warningFg }),
+          icon && uiIcon(h, { icon, size: 12, color: kind === 'on' ? t.successFg : t.warningFg }),
           h.text
             .style({
               fontFamily: nativeMetrics.fontFamily,
@@ -81,7 +81,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               alignItems: 'center',
               justifyContent: 'center',
             })
-            .children(Icon(h, { icon, size: 16, color: t.fg })),
+            .children(uiIcon(h, { icon, size: 16, color: t.fg })),
           h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
             h.view
               .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2, flexWrap: 'wrap' })
@@ -105,12 +105,12 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
 
     const twoFactorAction = () => {
       if (model.twoFactor) {
-        return Button(h, { variant: 'outline', label: 'Turn off', onPress: Message.TurnedOff() });
+        return button(h, { variant: 'outline', label: 'Turn off', onPress: Message.TurnedOff() });
       }
       if (model.step > 0) {
-        return Button(h, { label: 'Close setup', onPress: Message.ClosedSetup() });
+        return button(h, { label: 'Close setup', onPress: Message.ClosedSetup() });
       }
-      return Button(h, { label: 'Enable', onPress: Message.OpenedSetup() });
+      return button(h, { label: 'Enable', onPress: Message.OpenedSetup() });
     };
 
     const deviceFlag = (d: SecurityDevice) => {
@@ -145,7 +145,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               backgroundColor: d.flag === 'new' ? t.warningTint : 'transparent',
             })
             .children(
-              Icon(h, {
+              uiIcon(h, {
                 icon: deviceIcon(d),
                 size: 16,
                 color: d.flag === 'new' ? t.warningFg : t.fg,
@@ -181,7 +181,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                   })
                   .children(d.app),
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
-                  Icon(h, { icon: MapPin, size: 12, color: t.fgMuted }),
+                  uiIcon(h, { icon: MapPin, size: 12, color: t.fgMuted }),
                   h.text
                     .style({
                       fontFamily: nativeMetrics.fontFamily,
@@ -200,7 +200,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
               ),
           ),
           d.flag !== 'this' &&
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: 'Revoke',
@@ -231,7 +231,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
           'Password',
           null,
           `Last changed ${model.changedToday ? 'today' : 'Jul 14, 2026'}`,
-          Button(h, {
+          button(h, {
             variant: 'outline',
             label: model.passwordOpen ? 'Cancel' : 'Change',
             onPress: Message.TogglePassword(),
@@ -264,7 +264,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                 })
                 .children('Sign out any device you do not recognise.'),
             ),
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               disabled: others.length === 0,
               label: 'Sign out all others',
@@ -285,7 +285,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
                 })
                 .children(model.notice),
             model.undo.length > 0 &&
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 label: 'Undo',
@@ -297,7 +297,7 @@ const Control = Native.component({ ...blockSecuritySettingsSpec, reads: nativeTh
   },
 });
 
-export function BlockSecuritySettings<M>(
+export function blockSecuritySettings<M>(
   h: ThemedH<M>,
   options: BlockSecuritySettingsOptions = {},
 ) {

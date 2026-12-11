@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { CheckboxGroup } from '@repo/design-system/ui/web/checkbox-group';
+import { checkboxGroup } from '@repo/design-system/ui/web/checkbox-group';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -52,7 +52,7 @@ const Placed = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    CheckboxGroup(h, {
+    checkboxGroup(h, {
       key: 'days',
       label: 'Days',
       className: 'col-span-2',

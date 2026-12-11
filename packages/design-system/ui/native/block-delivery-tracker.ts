@@ -15,11 +15,11 @@ import {
   blockDeliveryTrackerView,
 } from '@repo/design-system/ui/block-delivery-tracker-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { SupplyArtNative } from '@repo/design-system/ui/native/internal/block-delivery-tracker-art';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { supplyArtNative } from '@repo/design-system/ui/native/internal/block-delivery-tracker-art';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -75,7 +75,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
         ),
         h.view.style({ alignItems: 'flex-start' }).children(
           h.text.style(mutedText).children(stage.label),
-          RollingNumber(h, {
+          rollingNumber(h, {
             key: 'delivery-tracker-eta',
             text: stage.eta,
           }),
@@ -129,7 +129,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                           alignItems: 'center',
                           justifyContent: 'center',
                         })
-                        .children(Icon(h, { icon: Truck, size: 16, color: DELIVERY_GREEN }))
+                        .children(icon(h, { icon: Truck, size: 16, color: DELIVERY_GREEN }))
                     : h.view
                         .style({
                           width: 16,
@@ -142,7 +142,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                           alignItems: 'center',
                           justifyContent: 'center',
                         })
-                        .children(done && Icon(h, { icon: Check, size: 11, color: '#ffffff' })),
+                        .children(done && icon(h, { icon: Check, size: 11, color: '#ffffff' })),
                 );
             }),
           ),
@@ -175,7 +175,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
         })
         .children(
           h.text.style({ ...bodyText, fontWeight: '500' }).children('Updates'),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             onPress: Message.PlayedNext(),
@@ -185,7 +185,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
               model.stage >= LAST_DELIVERY_STAGE ? 'Replay from the order' : 'Play the next update',
             )
             .children(
-              Icon(h, { icon: RefreshCw, size: 16, color: theme.fg }),
+              icon(h, { icon: RefreshCw, size: 16, color: theme.fg }),
               model.stage >= LAST_DELIVERY_STAGE ? 'Replay from the order' : 'Play the next update',
             ),
         ),
@@ -240,33 +240,33 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                   .children('Dani Hartwell, Swiftway Couriers'),
                 h.text.style(smallMuted).children('Van 7, Whitby depot'),
               ),
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'icon-sm',
               onPress: Message.ClosedContact(),
             })
               .prop('accessibilityLabel', 'Close contact options')
-              .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: X, size: 16, color: theme.fg })),
           ),
         h.view.style({ flexDirection: 'row', gap: 8 }).children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             onPress: Message.Called(),
           })
             .key('call')
-            .children(Icon(h, { icon: Phone, size: 16, color: theme.fg }), 'Call'),
-          Button(h, {
+            .children(icon(h, { icon: Phone, size: 16, color: theme.fg }), 'Call'),
+          button(h, {
             variant: 'outline',
             size: 'sm',
             onPress: Message.Messaged(),
           })
             .key('message')
-            .children(Icon(h, { icon: MessageSquare, size: 16, color: theme.fg }), 'Message'),
+            .children(icon(h, { icon: MessageSquare, size: 16, color: theme.fg }), 'Message'),
         ),
         h.view.style({ gap: 6 }).children(
           h.text.style(smallMuted).children('Note for the driver'),
-          RadioGroup(h, {
+          radioGroup(h, {
             key: 'delivery-tracker-note',
             value: model.note,
             onValueChange: (note) => Message.PickedNote({ note }),
@@ -292,7 +292,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
           })
           .children(
             h.text.style({ ...smallMuted, flex: 1 }).children(model.status),
-            Button(h, {
+            button(h, {
               size: 'sm',
               disabled: model.sent,
               onPress: Message.SentNote(),
@@ -332,7 +332,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
                       borderStyle: 'solid',
                       borderColor: theme.line,
                     })
-                    .children(SupplyArtNative(h, item.kind)),
+                    .children(supplyArtNative(h, item.kind)),
                   h.view
                     .style({ flex: 1, minWidth: 0 })
                     .children(
@@ -346,7 +346,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
         h.view
           .style({ flexDirection: 'row', gap: 8 })
           .children(
-            Icon(h, { icon: MapPin, size: 16, color: theme.fgMuted }),
+            icon(h, { icon: MapPin, size: 16, color: theme.fgMuted }),
             h.view
               .style({ flex: 1 })
               .children(
@@ -367,14 +367,14 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
           .children(
             model.contact
               ? contactPanel
-              : Button(h, {
+              : button(h, {
                   variant: 'ghost',
                   onPress: Message.OpenedContact(),
                 })
                   .key('contact-open')
                   .prop('accessibilityLabel', 'Contact the courier')
                   .children(
-                    Icon(h, { icon: Phone, size: 16, color: theme.fg }),
+                    icon(h, { icon: Phone, size: 16, color: theme.fg }),
                     'Contact the courier',
                   ),
           ),
@@ -387,7 +387,7 @@ const Control = Native.component({ ...blockDeliveryTrackerSpec, reads: nativeThe
   },
 });
 
-export function BlockDeliveryTracker<M>(h: ThemedH<M>, options: BlockDeliveryTrackerOptions = {}) {
+export function blockDeliveryTracker<M>(h: ThemedH<M>, options: BlockDeliveryTrackerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

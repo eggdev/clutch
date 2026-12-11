@@ -11,8 +11,8 @@ import {
   ixTagSplitter,
   ixTagState,
 } from '@repo/design-system/ui/ix-tag-input-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixTagInput } from '@repo/design-system/ui/native/styles/ix-tag-input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixTagInput as ixTagInputStyles } from '@repo/design-system/ui/native/styles/ix-tag-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Option } from 'effect';
@@ -52,7 +52,7 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
   },
   view: (h, model) => {
     const { label, placeholder, hint, separators, max } = h.props;
-    const styles = ixTagInput(h.reads.theme);
+    const styles = ixTagInputStyles(h.reads.theme);
     const tags = currentIxTags(h.props, model);
     const armedIndex = armedIxTagIndex(model, tags);
     const rejectionText = ixTagRejectionMessage(model.rejection, max);
@@ -96,7 +96,7 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
                   .prop('accessibilityLabel', `Remove ${tag}`)
                   .style(styles.remove.view)
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: X,
                       size: 12,
                       strokeWidth: 1.75,
@@ -153,7 +153,7 @@ const Control = Native.component({ ...ixTagSpec, reads: nativeThemeReads }).make
   },
 });
 
-export function IxTagInput<M>(h: ThemedH<M>, options: IxTagInputOptions<M> = {}) {
+export function ixTagInput<M>(h: ThemedH<M>, options: IxTagInputOptions<M> = {}) {
   const uid = h.id('ix-tag-input', options.key ?? 'default');
   return Control(h, ixTagBindings(uid, options));
 }

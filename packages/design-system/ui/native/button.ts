@@ -1,8 +1,8 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { buttonFace, buttonLook, buttonState } from '@repo/design-system/ui/button-face';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
-import { button } from '@repo/design-system/ui/native/styles/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { spinner } from '@repo/design-system/ui/native/spinner';
+import { button as buttonStyles } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { buttonParts } from '@repo/design-system/ui/options';
 import type { ButtonOptions, ButtonResult } from '@repo/design-system/ui/options';
@@ -25,7 +25,7 @@ function spokenName(
     ? (options.accessibleName ?? face.label)
     : (face.label ?? options.accessibleName);
 }
-type Styles = ReturnType<typeof button>;
+type Styles = ReturnType<typeof buttonStyles>;
 type Parts = ReturnType<typeof buttonParts>;
 
 /** The control's view style: its variant and size, then its states. */
@@ -46,9 +46,9 @@ function viewStyle(
   };
 }
 
-export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = {}) {
+export function button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = {}) {
   const { variant, size } = buttonParts(options);
-  const styles = button(h.reads.theme);
+  const styles = buttonStyles(h.reads.theme);
   const disabled = options.loading === true || options.disabled === true;
   const look = buttonLook(options, variant);
   const { failed } = look;
@@ -83,9 +83,9 @@ export function Button<M>(h: ThemedH<M>, options: ButtonOptions<M, Target<M>> = 
   const icon = face.lead === 'icon' ? options.icon : face.lead !== 'spinner' && results[face.lead];
   const lead =
     face.lead === 'spinner'
-      ? Spinner(h, { size: 'sm' })
+      ? spinner(h, { size: 'sm' })
       : icon &&
-        Icon(h, { icon, size: 16, color: failed ? h.reads.theme.errorFg : textStyle.color });
+        uiIcon(h, { icon, size: 16, color: failed ? h.reads.theme.errorFg : textStyle.color });
   const label = h.text.style(textStyle).forward((text) => control.children(lead, text));
   return shown === undefined ? label : label.children(shown);
 }

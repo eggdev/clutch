@@ -16,16 +16,16 @@ import {
 } from '@repo/design-system/ui/block-customer-galaxy-state';
 import { STATUSES } from '@repo/design-system/ui/block-customer-galaxy-world';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath,
   chartSurface,
   chartText,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -96,7 +96,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
             h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
             p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
           ),
-        BlockRangePicker(h, {
+        blockRangePicker(h, {
           key: 'customer-galaxy-group',
           label: words.groupBy,
           options: v.groupOptions,
@@ -112,7 +112,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -198,24 +198,24 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
           .children(
             h.text.style(muted12).children(words.touchHint),
             h.view.style({ flexDirection: 'row', gap: 6 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 label: words.zoomOut,
                 onPress: Message.Zoom({ dir: 'out' }),
-              }).children(Icon(h, { icon: Minus, size: 14, color: theme.fg })),
-              Button(h, {
+              }).children(icon(h, { icon: Minus, size: 14, color: theme.fg })),
+              button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 label: words.zoomIn,
                 onPress: Message.Zoom({ dir: 'in' }),
-              }).children(Icon(h, { icon: Plus, size: 14, color: theme.fg })),
-              Button(h, {
+              }).children(icon(h, { icon: Plus, size: 14, color: theme.fg })),
+              button(h, {
                 variant: 'outline',
                 size: 'icon-sm',
                 label: words.fit,
                 onPress: Message.Back(),
-              }).children(Icon(h, { icon: Maximize, size: 14, color: theme.fg })),
+              }).children(icon(h, { icon: Maximize, size: 14, color: theme.fg })),
             ),
           ),
         h.view
@@ -236,7 +236,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
                   fontWeight: '600',
                   color: theme.fg,
                 })
-                .children(RollingNumber(h, { key: 'cg-revenue', text: fmtMoney(v.totalRevenue) })),
+                .children(rollingNumber(h, { key: 'cg-revenue', text: fmtMoney(v.totalRevenue) })),
             ),
             h.view.children(
               h.text.style(muted12).children(words.accounts),
@@ -249,12 +249,12 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
                   color: theme.fg,
                 })
                 .children(
-                  RollingNumber(h, { key: 'cg-accounts', text: fmtCount(p.accounts.length) }),
+                  rollingNumber(h, { key: 'cg-accounts', text: fmtCount(p.accounts.length) }),
                 ),
             ),
           ),
         h.view.style({ paddingHorizontal: 20, paddingTop: 12, gap: 10 }).children(
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'customer-galaxy-rank',
             label: words.rankBy,
             options: [
@@ -359,7 +359,7 @@ const Control = Native.component({ ...blockCustomerGalaxySpec, reads: nativeThem
  * Every account as a dot sized by its revenue and colored by its health,
  * clustered by the grouping picked. Tap a cluster to fly in.
  */
-export function BlockCustomerGalaxy<M>(h: ThemedH<M>, options: BlockCustomerGalaxyOptions<M>) {
+export function blockCustomerGalaxy<M>(h: ThemedH<M>, options: BlockCustomerGalaxyOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockCustomerGalaxyProps(options),

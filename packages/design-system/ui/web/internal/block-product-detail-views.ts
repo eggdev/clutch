@@ -14,8 +14,8 @@ import {
 } from '@repo/design-system/ui/block-product-detail-data';
 import { BlockProductDetailMessage as Message } from '@repo/design-system/ui/block-product-detail-state';
 import type { BlockProductDetailModel } from '@repo/design-system/ui/block-product-detail-state';
-import { Accordion } from '@repo/design-system/ui/web/accordion';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { accordion } from '@repo/design-system/ui/web/accordion';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   starsWeb,
@@ -192,7 +192,7 @@ export function promisesAndReviewsWeb<M>(h: Html.H<M>) {
         .key(p.strong)
         .class(css(web.promiseItem))
         .children(
-          Icon(h, { icon: p.icon, size: 16 }),
+          icon(h, { icon: p.icon, size: 16 }),
           h.span.class(css(web.promiseStrong)).children(p.strong),
           h.span.class(css(web.promiseRest)).children(p.rest),
         ),
@@ -233,7 +233,7 @@ export function promisesAndReviewsWeb<M>(h: Html.H<M>) {
       ),
     );
 
-  const accordionEl = Accordion(h, {
+  const accordionEl = accordion(h, {
     key: 'product-detail-details',
     type: 'single',
     collapsible: true,

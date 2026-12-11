@@ -29,7 +29,7 @@ const Control = Native.component({
   view: (h, model) => renderNativeCalendar(h, h.props.settings, h.props.parts, model),
 });
 
-export function Calendar<M>(
+export function calendar<M>(
   h: ThemedH<M>,
   options: CalendarOptions<
     M,

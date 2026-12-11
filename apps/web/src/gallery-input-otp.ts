@@ -7,12 +7,12 @@ import {
   otpSignInCopy,
 } from '@repo/application/ui/gallery-input-otp';
 import type { InputOTPContext } from '@repo/design-system/ui/input-otp-options';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
+  inputOTP,
+  inputOTPGroup,
+  inputOTPSeparator,
+  inputOTPSlot,
 } from '@repo/design-system/ui/web/input-otp';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -29,23 +29,23 @@ const Demo = Html.component(otpSampleSpec).make({
   view: (h, model) => {
     const lines = otpSampleLines(model);
     const slots = (otp: InputOTPContext, from: number, to: number) =>
-      InputOTPGroup(h).children(
-        digits(to - from).map((offset) => InputOTPSlot(h, otp, from + offset)),
+      inputOTPGroup(h).children(
+        digits(to - from).map((offset) => inputOTPSlot(h, otp, from + offset)),
       );
     const action = (label: string, message: typeof otpSampleMessage.Type) =>
-      Button(h, { label, variant: 'outline', size: 'sm', onPress: message });
+      button(h, { label, variant: 'outline', size: 'sm', onPress: message });
     return h.div.class(stylex.props(layout.stack).className).children(
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'code',
         maxLength: 6,
         value: model.value,
         onChange: (value) => otpSampleMessage.Changed({ value }),
         onComplete: (value) => otpSampleMessage.Completed({ value }),
         attrs: { 'aria-label': 'Verification code' },
-        view: (otp) => [slots(otp, 0, 3), InputOTPSeparator(h), slots(otp, 3, 6)],
+        view: (otp) => [slots(otp, 0, 3), inputOTPSeparator(h), slots(otp, 3, 6)],
       }),
       h.p.class(stylex.props(layout.caption).className).children(lines.value),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'sign-in',
         maxLength: 6,
         label: otpSignInCopy.label,
@@ -58,7 +58,7 @@ const Demo = Html.component(otpSampleSpec).make({
         onChange: (value) => otpSampleMessage.SignInChanged({ value }),
         onComplete: (value) => otpSampleMessage.SignInCompleted({ value }),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'recovery',
         maxLength: 8,
         mode: 'alphanumeric',
@@ -67,21 +67,21 @@ const Demo = Html.component(otpSampleSpec).make({
         groupEvery: 4,
         fill: true,
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'pin',
         maxLength: 4,
         pattern: '^[0-9]+$',
         attrs: { 'aria-label': 'PIN' },
         view: (otp) => slots(otp, 0, 4),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'paste',
         maxLength: 6,
         pasteTransformer: (text) => text.replaceAll(/\D/gu, ''),
         attrs: { 'aria-label': 'Pasted code' },
         view: (otp) => [slots(otp, 0, 3), slots(otp, 3, 6)],
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'plain',
         maxLength: 4,
         pushPasswordManagerStrategy: 'none',
@@ -89,7 +89,7 @@ const Demo = Html.component(otpSampleSpec).make({
         attrs: { 'aria-label': 'Plain code' },
         view: (otp) => slots(otp, 0, 4),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'locked',
         maxLength: 4,
         value: '12',
@@ -97,14 +97,14 @@ const Demo = Html.component(otpSampleSpec).make({
         attrs: { 'aria-label': 'Locked code' },
         view: (otp) => slots(otp, 0, 4),
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'checking',
         maxLength: 6,
         value: otpSampleCode,
         label: 'Code under check',
         pending: true,
       }),
-      InputOTP(h, {
+      inputOTP(h, {
         key: 'digits',
         maxLength: 6,
         value: model.digits,

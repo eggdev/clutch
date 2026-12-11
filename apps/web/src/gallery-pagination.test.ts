@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 
 import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
+  pagination,
+  paginationContent,
+  paginationItem,
+  paginationLink,
+  paginationNext,
+  paginationPrevious,
 } from '@repo/design-system/ui/web/pagination';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -26,18 +26,18 @@ const Root = Html.component({
   update: { Go: ($, { page }) => $.evolve({ page }) },
   view: (h, { page }) =>
     h.div.children(
-      Pagination(h).children(
-        PaginationContent(h).children(
-          PaginationItem(h).children(
-            PaginationPrevious(h, {
+      pagination(h).children(
+        paginationContent(h).children(
+          paginationItem(h).children(
+            paginationPrevious(h, {
               href: '#',
               disabled: page === 1,
               onPress: Message.Go({ page: page - 1 }),
             }),
           ),
           ...[1, 2, 3].map((value) =>
-            PaginationItem(h).children(
-              PaginationLink(h, {
+            paginationItem(h).children(
+              paginationLink(h, {
                 href: '#',
                 label: String(value),
                 isActive: page === value,
@@ -45,8 +45,8 @@ const Root = Html.component({
               }).children(String(value)),
             ),
           ),
-          PaginationItem(h).children(
-            PaginationNext(h, {
+          paginationItem(h).children(
+            paginationNext(h, {
               href: '#',
               disabled: page === 3,
               onPress: Message.Go({ page: page + 1 }),

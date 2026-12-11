@@ -16,14 +16,14 @@ import {
   blockCreditTopupState,
   blockCreditTopupView,
 } from '@repo/design-system/ui/block-credit-topup-state';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockCreditTopupWeb as web } from '@repo/design-system/ui/web/internal/block-credit-topup.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Separator } from '@repo/design-system/ui/web/separator';
-import { Slider } from '@repo/design-system/ui/web/slider';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { separator } from '@repo/design-system/ui/web/separator';
+import { slider } from '@repo/design-system/ui/web/slider';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CreditCard, TriangleAlert } from 'lucide';
@@ -54,7 +54,7 @@ const Control = Html.component(blockCreditTopupSpec).make({
             .children(
               h.span.class(css(web.packCredits)).children(`${int(pack.credits)} credits`),
               pack.bonus > 0 &&
-                Badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` }),
+                badge(h, { variant: 'success-light', label: `+${int(pack.bonus)} bonus` }),
               h.span.class(css(web.packPrice)).children(usd(pack.price).replace('.00', '')),
             );
         }),
@@ -122,16 +122,16 @@ const Control = Html.component(blockCreditTopupSpec).make({
                 .children(
                   h.span
                     .class(css(web.balanceBig))
-                    .children(RollingNumber(h, { key: 'balance', text: int(model.balance) })),
+                    .children(rollingNumber(h, { key: 'balance', text: int(model.balance) })),
                   h.span.class(css(web.muted14)).children('credits'),
                 ),
               low
-                ? Badge(h, {
+                ? badge(h, {
                     variant: 'warning-light',
                     size: 'lg',
                     className: css(web.warnBadge),
-                  }).children(Icon(h, { icon: TriangleAlert, size: 14 }), 'Running low')
-                : Badge(h, { variant: 'success-light', size: 'lg', label: 'Well stocked' }),
+                  }).children(icon(h, { icon: TriangleAlert, size: 14 }), 'Running low')
+                : badge(h, { variant: 'success-light', size: 'lg', label: 'Well stocked' }),
             ),
           ),
           h.p
@@ -166,11 +166,11 @@ const Control = Html.component(blockCreditTopupSpec).make({
                 h.span
                   .class(css(web.sliderVal))
                   .children(
-                    RollingNumber(h, { key: 'custom-amount', text: int(model.custom) }),
+                    rollingNumber(h, { key: 'custom-amount', text: int(model.custom) }),
                     ' credits',
                   ),
               ),
-            Slider(h, {
+            slider(h, {
               key: 'topup-amount',
               value: [model.custom],
               min: SLIDER_MIN,
@@ -191,7 +191,7 @@ const Control = Html.component(blockCreditTopupSpec).make({
                 .class(css(web.muted12))
                 .children('Buy this amount again when the balance runs low.'),
             ),
-            Switch(h, {
+            switchControl(h, {
               key: 'topup-auto',
               id: 'topup-auto',
               checked: model.auto,
@@ -199,15 +199,15 @@ const Control = Html.component(blockCreditTopupSpec).make({
             }),
           ),
           h.div.class(css(web.cardRow)).children(
-            Icon(h, { icon: CreditCard, size: 18 }),
+            icon(h, { icon: CreditCard, size: 18 }),
             h.span.class(css(web.cardName)).children(cardLabel),
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               onPress: Message.ChangedCard(),
               label: 'Change',
             }),
           ),
-          Separator(h),
+          separator(h),
           h.div.class(css(web.totalRow)).children(
             h.div.children(
               h.p.class(css(web.sectionHeading)).children('Total'),
@@ -222,9 +222,9 @@ const Control = Html.component(blockCreditTopupSpec).make({
             h.p
               .class(css(web.totalBig))
               .attr('aria-live', 'polite')
-              .children(RollingNumber(h, { key: 'quote-total', text: usd(currentQuote.total) })),
+              .children(rollingNumber(h, { key: 'quote-total', text: usd(currentQuote.total) })),
           ),
-          Button(h, {
+          button(h, {
             size: 'lg',
             className: css(web.fullBtn),
             onPress: Message.Bought(),
@@ -244,7 +244,7 @@ const Control = Html.component(blockCreditTopupSpec).make({
   },
 });
 
-export function BlockCreditTopup<M>(h: Html.H<M>, options: BlockCreditTopupOptions = {}) {
+export function blockCreditTopup<M>(h: Html.H<M>, options: BlockCreditTopupOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

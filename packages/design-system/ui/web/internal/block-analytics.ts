@@ -4,12 +4,12 @@ import type {
   BlockStatusLabels,
 } from '@repo/design-system/ui/block-analytics';
 import { blockAnalytics as s } from '@repo/design-system/ui/styles/block-analytics';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
+import { alert } from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { CircleAlert, RotateCcw } from 'lucide';
@@ -35,7 +35,7 @@ export type StatusBodyOptions<M> = {
  * error with a retry, the empty copy, or the content. The header stays, so a
  * picker can still change what loads.
  */
-export function StatusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Content<M> {
+export function statusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Content<M> {
   if (o.status === 'loading') {
     return h.div
       .key('loading')
@@ -44,7 +44,7 @@ export function StatusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
       .children(
         h.span.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(o.labels.loading),
         globalThis.Array.from({ length: o.rows ?? 4 }, (_, i) =>
-          Skeleton(h, { height: 12 }).key(`row-${i}`),
+          skeleton(h, { height: 12 }).key(`row-${i}`),
         ),
       );
   }
@@ -53,13 +53,13 @@ export function StatusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
       .key('error')
       .class(css(s.error))
       .children(
-        Alert(h, {
+        alert(h, {
           variant: 'destructive',
           icon: CircleAlert,
           title: o.errorMessage === '' ? o.labels.error : o.errorMessage,
         }),
         o.retry !== undefined &&
-          Button(h, {
+          button(h, {
             label: o.labels.retry,
             icon: RotateCcw,
             variant: 'secondary',
@@ -73,7 +73,7 @@ export function StatusBody<M>(h: Html.H<M>, o: StatusBodyOptions<M>): View.Conte
       .key('empty')
       .class(css(s.body))
       .children(
-        EmptyState(h, {
+        emptyState(h, {
           title: o.empty.title,
           ...(o.empty.description === undefined ? {} : { description: o.empty.description }),
         }),

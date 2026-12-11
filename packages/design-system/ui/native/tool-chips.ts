@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { toolChips } from '@repo/design-system/ui/native/styles/tool-chips';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { toolChips as toolChipsStyles } from '@repo/design-system/ui/native/styles/tool-chips';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
@@ -30,11 +30,11 @@ const Control = Native.component({ ...toolChipsSpec, reads: nativeThemeReads }).
   ...toolChipsState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const s = toolChips(theme);
+    const s = toolChipsStyles(theme);
     const muted = theme.fgMuted;
     const view = toolChipsView(model, h.props);
     const chevron = (open: boolean) =>
-      Icon(h, { icon: ChevronDown, size: 12, color: muted }).style({
+      uiIcon(h, { icon: ChevronDown, size: 12, color: muted }).style({
         transform: [{ rotate: open ? '0deg' : '-90deg' }],
       });
     const rowView = ({ row, open }: { readonly row: ToolRow; readonly open: boolean }) =>
@@ -49,7 +49,7 @@ const Control = Native.component({ ...toolChipsSpec, reads: nativeThemeReads }).
             .prop('accessibilityLabel', `${row.label}, ${row.chip}`)
             .prop('accessibilityState', { expanded: open })
             .children(
-              Icon(h, { icon: iconOf(row.icon), size: 14, color: muted }),
+              uiIcon(h, { icon: iconOf(row.icon), size: 14, color: muted }),
               h.text.style(s.label.text).children(row.label),
               h.view.style(s.chip.view).children(
                 h.text
@@ -121,7 +121,7 @@ const Control = Native.component({ ...toolChipsSpec, reads: nativeThemeReads }).
  * An agent run as compact rows: tool calls with chips, then file-diff chips. Each row
  * expands to show what the tool did.
  */
-export function ToolChips<M>(h: ThemedH<M>, options: ToolChipsOptions = {}) {
+export function toolChips<M>(h: ThemedH<M>, options: ToolChipsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: toolChipsProps(options),
@@ -129,9 +129,9 @@ export function ToolChips<M>(h: ThemedH<M>, options: ToolChipsOptions = {}) {
 }
 
 /** A single tool chip: the tool's icon, its name, a status badge and a duration. */
-export function ToolChip<M>(h: ThemedH<M>, options: ToolChipOptions) {
+export function toolChip<M>(h: ThemedH<M>, options: ToolChipOptions) {
   const { theme } = h.reads;
-  const s = toolChips(theme);
+  const s = toolChipsStyles(theme);
   const status = {
     running: { icon: LoaderCircle, color: theme.infoFg },
     done: { icon: Check, color: theme.successFg },
@@ -146,9 +146,9 @@ export function ToolChip<M>(h: ThemedH<M>, options: ToolChipOptions) {
   return (
     options.className === undefined ? root : root.prop('className', options.className)
   ).children(
-    Icon(h, { icon: iconOf(kindIcon(options.kind)), size: 12, color: theme.fgMuted }),
+    uiIcon(h, { icon: iconOf(kindIcon(options.kind)), size: 12, color: theme.fgMuted }),
     h.text.style(s.standaloneName.text).children(options.label),
     options.meta !== undefined && h.text.style(s.standaloneMeta.text).children(options.meta),
-    badge !== undefined && Icon(h, { icon: badge.icon, size: 12, color: badge.color }),
+    badge !== undefined && uiIcon(h, { icon: badge.icon, size: 12, color: badge.color }),
   );
 }

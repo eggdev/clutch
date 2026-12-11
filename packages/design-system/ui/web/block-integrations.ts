@@ -8,13 +8,13 @@ import {
   blockIntegrationsView,
 } from '@repo/design-system/ui/block-integrations-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockIntegrationsWeb as web } from '@repo/design-system/ui/web/internal/block-integrations.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, LoaderCircle, Search, Settings, X } from 'lucide';
@@ -46,7 +46,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
                 .checked(active)
                 .on('change', () => Message.Filtered({ value })),
               label,
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: `integrations-count-${value}`,
                 text: String(count),
                 className: css(web.filterCount),
@@ -76,7 +76,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
                   backgroundColor: withAlpha(tone.fill, 0.1),
                   color: tone.ink,
                 })
-                .children(Icon(h, { icon: t.icon, size: 16 })),
+                .children(icon(h, { icon: t.icon, size: 16 })),
               h.div
                 .class(css(web.rowText))
                 .children(
@@ -93,23 +93,23 @@ const Control = Html.component(blockIntegrationsSpec).make({
               ? h.div.class(css(web.rowActions)).children(
                   h.span
                     .class(css(web.connectedPill))
-                    .children(Icon(h, { icon: CircleCheck, size: 12 }), 'Connected'),
-                  Button(h, {
+                    .children(icon(h, { icon: CircleCheck, size: 12 }), 'Connected'),
+                  button(h, {
                     variant: 'outline',
                     onPress: Message.Configure({ id: t.id }),
                   })
                     .attr('aria-label', `Configure ${t.name}, connected`)
                     .attr('aria-expanded', s.open ? 'true' : 'false')
                     .attr('aria-controls', panel)
-                    .children(Icon(h, { icon: Settings, size: 14 }), 'Configure'),
+                    .children(icon(h, { icon: Settings, size: 14 }), 'Configure'),
                 )
-              : Button(h, {
+              : button(h, {
                   disabled: s.pending,
                   onPress: Message.Connect({ id: t.id }),
                 })
                   .attr('aria-label', s.pending ? `Connecting ${t.name}` : `Connect ${t.name}`)
                   .children(
-                    s.pending ? Icon(h, { icon: LoaderCircle, size: 14 }) : '',
+                    s.pending ? icon(h, { icon: LoaderCircle, size: 14 }) : '',
                     s.pending ? 'Connecting' : 'Connect',
                   ),
           ),
@@ -122,7 +122,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
                     .attr('for', `integrations-setting-${t.id}`)
                     .class(css(web.settingLabel))
                     .children(
-                      Switch(h, {
+                      switchControl(h, {
                         key: `integrations-setting-${t.id}`,
                         id: `integrations-setting-${t.id}`,
                         checked: s.setting,
@@ -130,7 +130,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
                       }),
                       t.setting,
                     ),
-                  Button(h, {
+                  button(h, {
                     variant: 'ghost',
                     onPress: Message.Disconnect({ id: t.id }),
                     label: 'Disconnect',
@@ -141,8 +141,8 @@ const Control = Html.component(blockIntegrationsSpec).make({
     };
 
     const search = h.div.class(css(web.searchWrap)).children(
-      h.span.class(css(web.searchIcon)).children(Icon(h, { icon: Search, size: 14 })),
-      Input(h, { className: css(web.searchInput) })
+      h.span.class(css(web.searchIcon)).children(icon(h, { icon: Search, size: 14 })),
+      input(h, { className: css(web.searchInput) })
         .attr('type', 'text')
         .attr('aria-label', 'Search tools')
         .attr('placeholder', 'Search tools')
@@ -163,7 +163,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
             .attr('aria-label', 'Clear search')
             .class(css(web.clearBtn, blockChromeWeb.hoverFill))
             .on('click', Message.Cleared())
-            .children(Icon(h, { icon: X, size: 14 })),
+            .children(icon(h, { icon: X, size: 14 })),
     );
 
     return h.section
@@ -206,7 +206,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
  * Integrations catalog: search tools, filter by category or connection status,
  * connect asynchronously, toggle per-tool settings and disconnect.
  */
-export function BlockIntegrations<M>(h: Html.H<M>, options: BlockIntegrationsOptions = {}) {
+export function blockIntegrations<M>(h: Html.H<M>, options: BlockIntegrationsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

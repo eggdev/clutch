@@ -4,11 +4,11 @@ import {
   BlockRevenueExplorerMessage as Message,
   nudgeWindow,
 } from '@repo/design-system/ui/block-revenue-explorer-state';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockRevenueExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-explorer.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -25,7 +25,7 @@ export function deltaBadge<M>(h: Html.H<M>, pctValue: number, good: 'up' | 'down
   const favorable = good === 'up' ? up : !up;
   return h.span
     .class(css(web.deltaBadge, blockChromeWeb.tabular, favorable ? web.favorable : web.unfavorable))
-    .children(Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), text);
+    .children(icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), text);
 }
 
 export function statCell<M>(
@@ -44,7 +44,7 @@ export function statCell<M>(
       h.span.class(css(web.statLabel)).children(label),
       h.span
         .class(css(web.statValue, blockChromeWeb.tabular))
-        .children(RollingNumber(h, { key: `revenue-${id}`, text: value })),
+        .children(rollingNumber(h, { key: `revenue-${id}`, text: value })),
       h.span.class(css(web.statFoot)).children(delta, note),
     );
 }
@@ -191,7 +191,7 @@ export const rangePicker = (
   options: ReturnType<typeof blockRevenueExplorerView>['rangeOptions'],
   value: string,
 ) =>
-  BlockRangePicker(h, {
+  blockRangePicker(h, {
     key: 'revenue-explorer-range',
     label,
     options,

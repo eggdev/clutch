@@ -3,7 +3,7 @@ import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login
 import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
 import {
   loginNativeField,
   loginNativePasswordInput,
@@ -86,7 +86,7 @@ export function loginNativeSignupFlow(
         loginNativePasswordInput(h, theme, 'suPw', model.suPw, model.suShow, 'suShow', l),
       ),
       h.view.style({ marginTop: 6 }).children(
-        Checkbox(h, {
+        checkbox(h, {
           key: 'login-su-accept',
           label: l.accept,
           checked: model.suAccept,

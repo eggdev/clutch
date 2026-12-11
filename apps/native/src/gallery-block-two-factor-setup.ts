@@ -5,14 +5,14 @@ import {
   twoFactorInitial,
   twoFactorSample as sample,
 } from '@repo/application/ui/gallery-block-two-factor-setup';
-import { BlockTwoFactorSetup } from '@repo/design-system/ui/native/block-two-factor-setup';
+import { blockTwoFactorSetup } from '@repo/design-system/ui/native/block-two-factor-setup';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const Live = Native.component({ ...sample.spec, reads: nativeThemeReads }).make({
   ...sample.state,
   view: (h, model) =>
-    BlockTwoFactorSetup(h, {
+    blockTwoFactorSetup(h, {
       key: 'two-factor-setup',
       ...twoFactorData,
       codeStatus: model.data.codeStatus,

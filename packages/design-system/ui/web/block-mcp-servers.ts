@@ -11,15 +11,15 @@ import {
   blockMcpServersState,
 } from '@repo/design-system/ui/block-mcp-servers-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import {
   renderMcpAddForm,
   renderMcpServerRow,
 } from '@repo/design-system/ui/web/internal/block-mcp-servers-parts';
 import { blockMcpServersWeb as web } from '@repo/design-system/ui/web/internal/block-mcp-servers.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Plus } from 'lucide';
@@ -61,7 +61,7 @@ const Control = Html.component(blockMcpServersSpec).make({
                   .class(css(blockChrome.subtitle))
                   .children('What the front desk agent can reach'),
               ),
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               onPress: model.adding ? Message.AddClose() : Message.AddOpen(),
               className: css(blockChrome.h8),
@@ -69,7 +69,7 @@ const Control = Html.component(blockMcpServersSpec).make({
               .key('add')
               .attr('aria-expanded', model.adding ? 'true' : 'false')
               .on('keydown', onEscape, { preventDefault: false })
-              .children(Icon(h, { icon: Plus, size: 16 }), 'Add server'),
+              .children(icon(h, { icon: Plus, size: 16 }), 'Add server'),
           ),
           h.div
             .class(css(web.meterRow))
@@ -79,11 +79,11 @@ const Control = Html.component(blockMcpServersSpec).make({
                 .children(
                   h.span
                     .class(css(web.meterStrong))
-                    .children(RollingNumber(h, { key: 'tools-on', text: String(toolsOn) })),
+                    .children(rollingNumber(h, { key: 'tools-on', text: String(toolsOn) })),
                   ` ${toolsOn === 1 ? 'tool' : 'tools'} in use, `,
                   h.span
                     .class(css(web.meterStrong))
-                    .children(RollingNumber(h, { key: 'tokens-used', text: fmtMcpInt(total) })),
+                    .children(rollingNumber(h, { key: 'tokens-used', text: fmtMcpInt(total) })),
                   ' tokens of context',
                 ),
               h.p
@@ -129,7 +129,7 @@ const Control = Html.component(blockMcpServersSpec).make({
   },
 });
 
-export function BlockMcpServers<M>(h: Html.H<M>, options: BlockMcpServersOptions = {}) {
+export function blockMcpServers<M>(h: Html.H<M>, options: BlockMcpServersOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

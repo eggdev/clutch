@@ -6,8 +6,8 @@ import {
   ixReadingProgressSpec,
   stepFromReadingRatio,
 } from '@repo/design-system/ui/ix-reading-progress-state';
-import { ixReadingProgress } from '@repo/design-system/ui/styles/ix-reading-progress';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixReadingProgress as ixReadingProgressStyles } from '@repo/design-system/ui/styles/ix-reading-progress';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixProgressWeb } from '@repo/design-system/ui/web/internal/ix-progress.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -140,7 +140,7 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
     });
 
     return h.div
-      .class(stylex.props(ixReadingProgress.root).className, className)
+      .class(stylex.props(ixReadingProgressStyles.root).className, className)
       .onMount(
         TrackReading({ target, scroller, steps, controlled }).pipe(
           Mount.map((step) => ixReadingProgressMessage.Read({ step })),
@@ -157,12 +157,14 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
             'aria-valuetext': derived.valueText,
             'data-state': derived.complete ? 'complete' : 'reading',
           })
-          .class(stylex.props(ixReadingProgress.track).className)
+          .class(stylex.props(ixReadingProgressStyles.track).className)
           .children(
-            h.div.class(stylex.props(ixReadingProgress.rail).className).children(
+            h.div.class(stylex.props(ixReadingProgressStyles.rail).className).children(
               h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(ixReadingProgress.fill, ixProgressWeb.fillScale).className)
+                .class(
+                  stylex.props(ixReadingProgressStyles.fill, ixProgressWeb.fillScale).className,
+                )
                 .style({ transform: `scaleX(${derived.progress})` }),
             ),
           ),
@@ -170,19 +172,24 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
           h.div
             .key('estimate')
             .class(
-              stylex.props(ixReadingProgress.estimate, ixProgressWeb.stack, ixProgressWeb.tabular)
-                .className,
+              stylex.props(
+                ixReadingProgressStyles.estimate,
+                ixProgressWeb.stack,
+                ixProgressWeb.tabular,
+              ).className,
             )
             .children(
               h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(ixReadingProgress.finish, ixProgressWeb.stackSizer).className)
-                .children(Icon(h, { icon: Check, size: 12 }), derived.finish),
+                .class(
+                  stylex.props(ixReadingProgressStyles.finish, ixProgressWeb.stackSizer).className,
+                )
+                .children(icon(h, { icon: Check, size: 12 }), derived.finish),
               h.span
                 .attr('aria-hidden', 'true')
                 .class(
                   stylex.props(
-                    ixReadingProgress.readout,
+                    ixReadingProgressStyles.readout,
                     ixProgressWeb.stackSlot,
                     derived.complete
                       ? ixProgressWeb.stackSlotHidden
@@ -194,7 +201,7 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
                 .attr('aria-hidden', 'true')
                 .class(
                   stylex.props(
-                    ixReadingProgress.finish,
+                    ixReadingProgressStyles.finish,
                     ixProgressWeb.stackSlot,
                     derived.complete
                       ? ixProgressWeb.stackSlotVisible
@@ -202,9 +209,9 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
                   ).className,
                 )
                 .children(
-                  Icon(h, { icon: Check, size: 12 }),
+                  icon(h, { icon: Check, size: 12 }),
                   h.span
-                    .class(stylex.props(ixReadingProgress.finishText).className)
+                    .class(stylex.props(ixReadingProgressStyles.finishText).className)
                     .children(derived.finish),
                 ),
             ),
@@ -212,7 +219,7 @@ const IxReadingProgressControl = Html.component(ixReadingProgressSpec).make({
   },
 });
 
-export function IxReadingProgress<M>(h: Html.H<M>, options: IxReadingProgressOptions = {}) {
+export function ixReadingProgress<M>(h: Html.H<M>, options: IxReadingProgressOptions = {}) {
   return IxReadingProgressControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: ixReadingProgressProps(options),

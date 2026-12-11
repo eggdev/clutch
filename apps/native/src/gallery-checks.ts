@@ -6,10 +6,10 @@ import {
   demoGroups,
   demoSwitches,
 } from '@repo/application/ui/gallery-checks';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { CheckboxGroup } from '@repo/design-system/ui/native/checkbox-group';
+import { checkbox } from '@repo/design-system/ui/native/checkbox';
+import { checkboxGroup } from '@repo/design-system/ui/native/checkbox-group';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -22,10 +22,10 @@ const Demo = Native.component({ ...checksGallerySpec, reads: nativeThemeReads })
       ...(h.props.scene === 'checkbox-group' && styles.groupsDemo.view),
     });
     if (h.props.scene === 'checkbox') {
-      return wrapper.children(demoCheckboxes(model).map((row) => Checkbox(h, row)));
+      return wrapper.children(demoCheckboxes(model).map((row) => checkbox(h, row)));
     }
     if (h.props.scene === 'switch') {
-      return wrapper.children(demoSwitches(model).map((row) => Switch(h, row)));
+      return wrapper.children(demoSwitches(model).map((row) => switchControl(h, row)));
     }
     const groups = demoGroups(model, {
       email: h.text.children(h.view.style(styles.dot.view), '  Email'),
@@ -39,7 +39,7 @@ const Demo = Native.component({ ...checksGallerySpec, reads: nativeThemeReads })
       pushDescription: h.text.style(styles.underline.text).children('Needs the app'),
     });
     return wrapper.children(
-      ...groups.map((group) => CheckboxGroup(h, group)),
+      ...groups.map((group) => checkboxGroup(h, group)),
       ...[
         `Selected: ${model.fruit.join(', ') || 'none'}`,
         `Channels: ${model.channels.join(', ') || 'none'}`,

@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const onboardingStepperMeta = {
-  component: 'OnboardingStepper',
+  component: 'onboardingStepper',
   whenNotToUse: [],
   aliases: ['onboarding', 'setup steps', 'wizard'],
   example:

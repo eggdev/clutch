@@ -5,17 +5,17 @@ import {
   sidebarGallerySpec,
   sidebarGalleryState,
 } from '@repo/application/ui/gallery-sidebar';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarItem,
-  SidebarTitle,
+  sidebar,
+  sidebarContent,
+  sidebarFooter,
+  sidebarGroup,
+  sidebarGroupLabel,
+  sidebarHeader,
+  sidebarItem,
+  sidebarTitle,
 } from '@repo/design-system/ui/web/sidebar';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -31,16 +31,16 @@ const Demo = Html.component(sidebarGallerySpec).make({
   ...sidebarGalleryState,
   view: (h, { collapsed, active }) =>
     h.div.class(stylex.props(layout.demo).className).children(
-      Sidebar(h, { collapsed, framed: true }).children(
-        SidebarHeader(h).children(SidebarTitle(h).children('Acme')),
-        SidebarContent(h).children(
+      sidebar(h, { collapsed, framed: true }).children(
+        sidebarHeader(h).children(sidebarTitle(h).children('Acme')),
+        sidebarContent(h).children(
           sidebarGalleryGroups.map((group, index) =>
-            SidebarGroup(h, { spaced: index > 0 })
+            sidebarGroup(h, { spaced: index > 0 })
               .key(group.label)
               .children(
-                !collapsed && SidebarGroupLabel(h).children(group.label),
+                !collapsed && sidebarGroupLabel(h).children(group.label),
                 group.items.map((item) =>
-                  SidebarItem(h, {
+                  sidebarItem(h, {
                     key: item.id,
                     icon: item.icon,
                     label: item.label,
@@ -53,16 +53,16 @@ const Demo = Html.component(sidebarGallerySpec).make({
               ),
           ),
         ),
-        SidebarFooter(h).children(
-          SidebarItem(h, { label: 'Account', icon: sidebarGalleryAccountIcon, collapsed }),
+        sidebarFooter(h).children(
+          sidebarItem(h, { label: 'Account', icon: sidebarGalleryAccountIcon, collapsed }),
         ),
       ),
-      Button(h, {
+      button(h, {
         variant: 'outline',
         size: 'sm',
         onPress: SidebarDemoMessage.ToggledCollapsed(),
       }).children(
-        Icon(h, { icon: collapsed ? ChevronRight : ChevronLeft, size: 16 }),
+        icon(h, { icon: collapsed ? ChevronRight : ChevronLeft, size: 16 }),
         collapsed ? 'Expand' : 'Collapse',
       ),
     ),

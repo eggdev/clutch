@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AgentBuilder } from '@repo/design-system/ui/native/block-agent-builder';
+import { agentBuilder } from '@repo/design-system/ui/native/block-agent-builder';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -15,7 +15,7 @@ const Inner = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentBuilder(h, { key: 'builder', beatMs: 0 }),
+  view: (h) => agentBuilder(h, { key: 'builder', beatMs: 0 }),
 });
 const Root = Native.component({
   name: 'NativeBuilderTest',

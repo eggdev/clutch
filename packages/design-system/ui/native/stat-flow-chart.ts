@@ -16,7 +16,7 @@ import {
 const roundCap = 1;
 
 /** Native Fabric-safe KPI metric card with delta badge and inline mini sparkline. */
-export function StatFlowChart<M>(h: ThemedH<M>, options: StatFlowChartOptions) {
+export function statFlowChart<M>(h: ThemedH<M>, options: StatFlowChartOptions) {
   const s = chartsFinance(h.reads.theme);
   const scene = statFlowScene(options);
   const gradName = `stat-spark-${options.label.replaceAll(/\s+/gu, '-')}`;

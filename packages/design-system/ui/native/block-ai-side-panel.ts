@@ -14,8 +14,8 @@ import {
   panelView,
 } from '@repo/design-system/ui/block-ai-side-panel-state';
 import type { PanelModel } from '@repo/design-system/ui/block-ai-side-panel-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton, textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import {
   composer,
   introView,
@@ -23,7 +23,7 @@ import {
 } from '@repo/design-system/ui/native/internal/block-ai-side-panel-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiSidePanel } from '@repo/design-system/ui/native/styles/block-ai-side-panel';
+import { blockAiSidePanel as blockAiSidePanelStyles } from '@repo/design-system/ui/native/styles/block-ai-side-panel';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { MessageSquare, Sparkles, X } from 'lucide';
@@ -42,7 +42,7 @@ const paraFill = (h: H, picked: boolean, lit: boolean) => {
 };
 
 const paragraph = (h: H, p: string, i: number, model: PanelModel) => {
-  const s = blockAiSidePanel(h.reads.theme);
+  const s = blockAiSidePanelStyles(h.reads.theme);
   const picked = model.selected === p;
   const lit = model.lit === i && p !== PARAGRAPHS[i];
   return Pressable(h, { onPress: Message.Selected({ text: picked ? '' : p }) })
@@ -63,10 +63,10 @@ const paragraph = (h: H, p: string, i: number, model: PanelModel) => {
 };
 
 const page = (h: H, model: PanelModel) => {
-  const s = blockAiSidePanel(h.reads.theme);
+  const s = blockAiSidePanelStyles(h.reads.theme);
   return h.view.style({ ...s.doc.view, height: 300, flexGrow: 0 }).children(
     h.view.style({ ...s.bar.view, height: undefined, minHeight: 53, paddingVertical: 8 }).children(
-      TextButton(h, {
+      textButton(h, {
         label: 'Ask about selection',
         variant: 'ghost',
         icon: MessageSquare,
@@ -75,7 +75,7 @@ const page = (h: H, model: PanelModel) => {
         onPress: Message.AskSelection(),
       }).key('ask-selection'),
       !model.open &&
-        TextButton(h, {
+        textButton(h, {
           label: 'Ask Fern',
           variant: 'ghost',
           icon: Sparkles,
@@ -98,7 +98,7 @@ const page = (h: H, model: PanelModel) => {
 };
 
 const panel = (h: H, model: PanelModel, v: View) => {
-  const s = blockAiSidePanel(h.reads.theme);
+  const s = blockAiSidePanelStyles(h.reads.theme);
   return h.view
     .prop('accessibilityLabel', 'Ask about this page')
     .style({
@@ -113,18 +113,18 @@ const panel = (h: H, model: PanelModel, v: View) => {
         h.view
           .style(s.panelTitle.view)
           .children(
-            Icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
+            icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
             h.text
               .prop('accessibilityRole', 'header')
               .style(textOf(s.panelTitle))
               .children('Ask about this page'),
           ),
-        IconButton(h, {
+        iconButton(h, {
           variant: 'ghost',
           px: 8,
           label: 'Close the assistant',
           onPress: Message.PanelToggled({ open: false }),
-        }).children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
+        }).children(icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
       ),
       h.scroll
         .prop('nestedScrollEnabled', true)
@@ -138,7 +138,7 @@ const panel = (h: H, model: PanelModel, v: View) => {
 const Control = Native.component({ ...panelSpec, reads: nativeThemeReads }).make({
   ...panelState,
   view: (h, model) => {
-    const s = blockAiSidePanel(h.reads.theme);
+    const s = blockAiSidePanelStyles(h.reads.theme);
     const kit = agentKit(h.reads.theme);
     const v = panelView(model);
     return h.view
@@ -154,7 +154,7 @@ const Control = Native.component({ ...panelSpec, reads: nativeThemeReads }).make
  * the panel, a tap on a paragraph selects it where a mouse drag does on the
  * web, and the replies are canned text that arrives word by word until Stop.
  */
-export function BlockAiSidePanel<M>(h: ThemedH<M>, options: BlockAiSidePanelOptions = {}) {
+export function blockAiSidePanel<M>(h: ThemedH<M>, options: BlockAiSidePanelOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

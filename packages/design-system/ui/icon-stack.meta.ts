@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const iconStackMeta = {
-  component: 'IconStack',
+  component: 'iconStack',
   whenNotToUse: [],
   aliases: ['stacked icon'],
-  example: 'IconStack(h, { icon: FileText, iconSize: 24 })',
+  example: 'iconStack(h, { icon: FileText, iconSize: 24 })',
 } satisfies ComponentMeta;

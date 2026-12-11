@@ -19,14 +19,14 @@ import {
   blockGoalTrackerView,
 } from '@repo/design-system/ui/block-goal-tracker-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockGoalTrackerWeb as web } from '@repo/design-system/ui/web/internal/block-goal-tracker.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { textarea } from '@repo/design-system/ui/web/textarea';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight } from 'lucide';
@@ -75,7 +75,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                 .attr('for', `ci-value-${kr.id}`)
                 .class(css(web.fieldLabel))
                 .children(`New value, target ${fmtGoalValue(kr.target)}${kr.unit}`),
-              Input(h, { className: css(web.valueInput) })
+              input(h, { className: css(web.valueInput) })
                 .attrs({
                   id: `ci-value-${kr.id}`,
                   inputmode: 'decimal',
@@ -87,7 +87,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                   Message.EditedValue({ value }),
                 ),
             ),
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: `ci-status-${kr.id}`,
               type: 'single',
               value: d.status,
@@ -107,7 +107,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
               .attr('for', `ci-note-${kr.id}`)
               .class(css(web.fieldLabel))
               .children('Note for the team'),
-            Textarea(h, { className: css(web.noteInput) })
+            textarea(h, { className: css(web.noteInput) })
               .attrs({
                 id: `ci-note-${kr.id}`,
                 placeholder: 'What moved this week, and what is in the way',
@@ -126,8 +126,8 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                 h.span.class(css(web.formPreviewStrong)).children(`${Math.round(next)}%`),
               ),
             h.div.class(css(web.btnGroup)).children(
-              Button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
-              Button(h, {
+              button(h, { variant: 'ghost', onPress: Message.Cancelled() }).children('Cancel'),
+              button(h, {
                 disabled: parsed === null,
                 onPress: Message.Saved(),
               })
@@ -152,7 +152,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
               .class(css(web.krMeta, blockChromeWeb.tabular))
               .children(`${fmtGoalValue(value)}${kr.unit} of ${fmtGoalValue(kr.target)}${kr.unit}`),
             current && !editing
-              ? Button(h, {
+              ? button(h, {
                   variant: 'outline',
                   size: 'sm',
                   onPress: Message.OpenedCheckIn({ id: kr.id }),
@@ -193,7 +193,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                 h.span.class(css(web.objTop)).children(
                   h.span
                     .class(css(web.chevron, open && web.chevronOpen))
-                    .children(Icon(h, { icon: ChevronRight, size: 16 })),
+                    .children(icon(h, { icon: ChevronRight, size: 16 })),
                   h.span.class(css(web.objTitle)).children(o.title),
                   h.span
                     .attrs({ 'aria-hidden': 'true', title: o.owner })
@@ -218,7 +218,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                     h.span
                       .class(css(web.objPct, blockChromeWeb.tabular))
                       .children(
-                        RollingNumber(h, { key: `pct-${o.id}`, text: `${Math.round(objPct(o))}%` }),
+                        rollingNumber(h, { key: `pct-${o.id}`, text: `${Math.round(objPct(o))}%` }),
                       ),
                   ),
               ),
@@ -251,7 +251,7 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                   'Clinic growth goals',
                   h.span
                     .class(css(web.overallPct, blockChromeWeb.tabular))
-                    .children(RollingNumber(h, { key: 'overall-pct', text: `${overall}%` })),
+                    .children(rollingNumber(h, { key: 'overall-pct', text: `${overall}%` })),
                 ),
               h.p.class(css(blockChrome.subtitle)).children(quarter.sub),
             ),
@@ -259,26 +259,26 @@ const Control = Html.component(blockGoalTrackerSpec).make({
             .attrs({ role: 'group', 'aria-label': 'Quarter' })
             .class(css(web.quarterGroup))
             .children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
                 disabled: model.quarter === 0,
                 onPress: Message.Stepped({ delta: -1 }),
               })
                 .attr('aria-label', 'Previous quarter')
-                .children(Icon(h, { icon: ChevronLeft, size: 16 })),
+                .children(icon(h, { icon: ChevronLeft, size: 16 })),
               h.span
                 .class(css(web.quarterLabel, blockChromeWeb.tabular))
                 .attr('aria-live', 'polite')
                 .children(quarter.label),
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'icon-sm',
                 disabled: model.quarter === GOAL_QUARTERS.length - 1,
                 onPress: Message.Stepped({ delta: 1 }),
               })
                 .attr('aria-label', 'Next quarter')
-                .children(Icon(h, { icon: ChevronRight, size: 16 })),
+                .children(icon(h, { icon: ChevronRight, size: 16 })),
             ),
         ),
         quarter.note === null ? '' : h.p.class(css(web.quarterNote)).children(quarter.note),
@@ -297,13 +297,13 @@ const Control = Html.component(blockGoalTrackerSpec).make({
                   ? 'Next check-in Monday, Nov 16'
                   : `${quarter.objectives.length} objectives`,
               ),
-            current ? Button(h, { onPress: Message.OpenedNextCheckIn() }).children('Check in') : '',
+            current ? button(h, { onPress: Message.OpenedNextCheckIn() }).children('Check in') : '',
           ),
       );
   },
 });
 
-export function BlockGoalTracker<M>(h: Html.H<M>, options: BlockGoalTrackerOptions = {}) {
+export function blockGoalTracker<M>(h: Html.H<M>, options: BlockGoalTrackerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

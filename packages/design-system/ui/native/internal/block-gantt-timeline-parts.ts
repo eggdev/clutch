@@ -10,7 +10,7 @@ import { BlockGanttTimelineMessage as Message } from '@repo/design-system/ui/blo
 import type { GanttRow } from '@repo/design-system/ui/block-gantt-timeline-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronRight } from 'lucide';
@@ -120,7 +120,7 @@ export function nativeGanttNamesCol(
             paddingHorizontal: sp * 2,
           })
           .children(
-            Icon(h, {
+            icon(h, {
               icon: shown ? ChevronDown : ChevronRight,
               size: 16,
               color: theme.fgMuted,

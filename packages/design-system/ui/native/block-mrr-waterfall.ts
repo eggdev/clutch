@@ -14,10 +14,10 @@ import {
   blockMrrWaterfallView,
 } from '@repo/design-system/ui/block-mrr-waterfall-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -95,7 +95,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
               fontWeight: '600',
               color: theme.fg,
             })
-            .children(RollingNumber(h, { key: `bridge-${id}`, text: value })),
+            .children(rollingNumber(h, { key: `bridge-${id}`, text: value })),
           extra,
         );
 
@@ -119,7 +119,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
           ),
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
           props.periods.length > 1 &&
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'mrr-waterfall-period',
               label: labels.period,
               options: props.periods,
@@ -128,7 +128,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
             }),
           props.status === 'ready' &&
             p.start > 0 &&
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'mrr-waterfall-unit',
               label: labels.unit,
               options: [
@@ -148,7 +148,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
             retry: props.canRetry ? Message.Retried() : undefined,
@@ -176,7 +176,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
               h.view
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 })
                 .children(
-                  Icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12, color: deltaColor }),
+                  icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12, color: deltaColor }),
                   h.text
                     .style({
                       ...smallMuted,
@@ -338,7 +338,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
  * Revenue bridge: recurring revenue from the start of a period to its end, one
  * bar for each kind of move.
  */
-export function BlockMrrWaterfall<M>(h: ThemedH<M>, options: BlockMrrWaterfallOptions<M>) {
+export function blockMrrWaterfall<M>(h: ThemedH<M>, options: BlockMrrWaterfallOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockMrrWaterfallProps(options),

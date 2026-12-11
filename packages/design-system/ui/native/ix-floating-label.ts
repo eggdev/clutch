@@ -8,7 +8,7 @@ import {
   ixFloatingLabelMessage,
   ixFloatingLabelSpec,
 } from '@repo/design-system/ui/ix-floating-label-state';
-import { ixFloatingLabel } from '@repo/design-system/ui/native/styles/ix-floating-label';
+import { ixFloatingLabel as ixFloatingLabelStyles } from '@repo/design-system/ui/native/styles/ix-floating-label';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -50,7 +50,7 @@ const IxFloatingLabelControl = Native.component({
   },
 });
 
-export function IxFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOptions<M>) {
+export function ixFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOptions<M>) {
   const {
     label,
     hint,
@@ -61,7 +61,7 @@ export function IxFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOption
     disabled = false,
     readOnly = false,
   } = options;
-  const styles = ixFloatingLabel(h.reads.theme);
+  const styles = ixFloatingLabelStyles(h.reads.theme);
 
   return IxFloatingLabelControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

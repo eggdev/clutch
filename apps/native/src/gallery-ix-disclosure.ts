@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import { ixBannerStateSchema } from '@repo/design-system/ui/ix-collapsible-banner-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxAccordion } from '@repo/design-system/ui/native/ix-accordion';
-import { IxCollapsibleBanner } from '@repo/design-system/ui/native/ix-collapsible-banner';
-import { IxShowMore } from '@repo/design-system/ui/native/ix-show-more';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixAccordion } from '@repo/design-system/ui/native/ix-accordion';
+import { ixCollapsibleBanner } from '@repo/design-system/ui/native/ix-collapsible-banner';
+import { ixShowMore } from '@repo/design-system/ui/native/ix-show-more';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -77,7 +77,7 @@ const NativeBannerDemo = Native.component({
   view: (h, model) =>
     h.view.style({ gap: 16 }).children(
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Restore',
@@ -85,24 +85,24 @@ const NativeBannerDemo = Native.component({
         }),
         h.text.style({ color: h.reads.theme.fgMuted }).children(`state ${model.state}`),
       ),
-      IxCollapsibleBanner(h, {
+      ixCollapsibleBanner(h, {
         key: 'maintenance',
         title: copy(h, 'Scheduled maintenance on Friday'),
         description: copy(
           h,
           'Water service to the east building pauses from 9am to noon. Plan around it for showers and laundry.',
         ),
-        action: Button(h, { variant: 'outline', size: 'sm', label: 'View schedule' }),
+        action: button(h, { variant: 'outline', size: 'sm', label: 'View schedule' }),
         state: model.state,
         onStateChange: (state) => BannerDemoMessage.StateChanged({ state }),
       }),
-      IxCollapsibleBanner(h, {
+      ixCollapsibleBanner(h, {
         key: 'parking',
         title: copy(h, 'New guest parking policy'),
         description: copy(h, 'Guest passes are now issued at the front desk and last 24 hours.'),
         defaultState: 'folded',
       }),
-      IxCollapsibleBanner(h, {
+      ixCollapsibleBanner(h, {
         key: 'quiet',
         title: copy(h, 'Quiet hours start at 10pm'),
         dismissible: false,
@@ -117,8 +117,8 @@ export function galleryIxDisclosure<M>(h: ThemedH<M>) {
   return {
     'ix-accordion': () =>
       h.view.style({ gap: 24 }).children(
-        IxAccordion(h, { key: 'faq', items: accordionItems(h, faq), defaultOpen: ['deposit'] }),
-        IxAccordion(h, {
+        ixAccordion(h, { key: 'faq', items: accordionItems(h, faq), defaultOpen: ['deposit'] }),
+        ixAccordion(h, {
           key: 'specs',
           items: accordionItems(h, specs),
           type: 'multiple',
@@ -131,17 +131,17 @@ export function galleryIxDisclosure<M>(h: ThemedH<M>) {
       NativeBannerDemo(h, { key: 'native-gallery-ix-collapsible-banner' }),
     'ix-show-more': () =>
       h.view.style({ gap: 24 }).children(
-        IxShowMore(h, {
+        ixShowMore(h, {
           key: 'guide',
           label: 'Community guide',
           children: copy(h, sectionParagraph(1)),
         }),
-        IxShowMore(h, {
+        ixShowMore(h, {
           key: 'short',
           label: 'Short note',
           children: copy(h, 'Quiet hours begin at ten.'),
         }),
-        IxShowMore(h, {
+        ixShowMore(h, {
           key: 'handbook',
           label: 'Full handbook',
           lines: 2,

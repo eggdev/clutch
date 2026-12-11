@@ -10,7 +10,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** KPI metric card with tabular-nums value, optional delta badge, and inline mini sparkline. */
-export function StatFlowChart<M>(h: Html.H<M>, options: StatFlowChartOptions) {
+export function statFlowChart<M>(h: Html.H<M>, options: StatFlowChartOptions) {
   const scene = statFlowScene(options);
   const gradId = `${h.id(`stat-${options.label}`)}-spark`;
   const ariaLabel = scene.deltaLabel

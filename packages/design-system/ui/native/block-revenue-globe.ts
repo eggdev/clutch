@@ -12,12 +12,12 @@ import {
   buildGlobeScene,
 } from '@repo/design-system/ui/block-revenue-globe-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -67,7 +67,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
             retry: p.canRetry ? Message.Retried() : undefined,
@@ -124,19 +124,19 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
               ),
             h.text
               .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
-              .children(RollingNumber(h, { key: 'rg-clock', text: clock(t) })),
-            Button(h, {
+              .children(rollingNumber(h, { key: 'rg-clock', text: clock(t) })),
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: words.replayToday,
               onPress: Message.Replay(),
-            }).children(Icon(h, { icon: RotateCw, size: 14, color: theme.fg })),
-            Button(h, {
+            }).children(icon(h, { icon: RotateCw, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: model.spin ? words.pause : words.resume,
               onPress: Message.ToggleSpin(),
-            }).children(Icon(h, { icon: model.spin ? Pause : Play, size: 14, color: theme.fg })),
+            }).children(icon(h, { icon: model.spin ? Pause : Play, size: 14, color: theme.fg })),
           ),
         Pan(h, {
           onMove: (g) => Message.Turned({ dyaw: g.dx * 0.01, dpitch: -g.dy * 0.01 }),
@@ -194,24 +194,24 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
             paddingHorizontal: nativeMetrics.spacing * 5,
           })
           .children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: words.zoomOut,
               onPress: Message.Zoom({ dir: 'out' }),
-            }).children(Icon(h, { icon: Minus, size: 14, color: theme.fg })),
-            Button(h, {
+            }).children(icon(h, { icon: Minus, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: words.zoomIn,
               onPress: Message.Zoom({ dir: 'in' }),
-            }).children(Icon(h, { icon: Plus, size: 14, color: theme.fg })),
-            Button(h, {
+            }).children(icon(h, { icon: Plus, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: words.fit,
               onPress: Message.Reset(),
-            }).children(Icon(h, { icon: Maximize, size: 14, color: theme.fg })),
+            }).children(icon(h, { icon: Maximize, size: 14, color: theme.fg })),
           ),
         h.view
           .style({
@@ -237,7 +237,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     color: theme.fg,
                   })
                   .children(
-                    RollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
+                    rollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
                   ),
               ),
               h.view.children(
@@ -255,7 +255,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     fontWeight: '600',
                     color: theme.fg,
                   })
-                  .children(RollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
+                  .children(rollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
               ),
             ),
             top.map((r) =>
@@ -286,7 +286,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                           color: theme.fg,
                         })
                         .children(
-                          RollingNumber(h, { key: `rg-top-${r.c.id}`, text: fmtMoney(r.revenue) }),
+                          rollingNumber(h, { key: `rg-top-${r.c.id}`, text: fmtMoney(r.revenue) }),
                         ),
                     ),
                   h.view.style({
@@ -314,7 +314,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                   }),
                 ),
               ),
-            Slider(h, {
+            slider(h, {
               key: 'revenue-globe-time',
               value: [Math.min(t, 1440)],
               min: 0,
@@ -331,7 +331,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
  * A day of payments arriving at a head office on a turning globe, with the
  * running total, the top cities and revenue by hour. Replay walks the day.
  */
-export function BlockRevenueGlobe<M>(h: ThemedH<M>, options: BlockRevenueGlobeOptions<M>) {
+export function blockRevenueGlobe<M>(h: ThemedH<M>, options: BlockRevenueGlobeOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockRevenueGlobeProps(options),

@@ -4,8 +4,8 @@ import {
   advancedSeriesNames,
 } from '@repo/design-system/ui/advanced-cartesian/advanced-series-options';
 import {
-  AdvancedSeriesChart,
-  AdvancedSeriesLegend,
+  advancedSeriesChart,
+  advancedSeriesLegend,
 } from '@repo/design-system/ui/native/advanced-series-chart';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -31,14 +31,14 @@ const Demo = Native.component({
   view: (h, model) => {
     const demo = advancedSeriesDemos[h.props.name];
     return h.view.style({ gap: 16, width: '100%' }).children(
-      AdvancedSeriesChart(h, {
+      advancedSeriesChart(h, {
         kind: demo.kind,
         title: demo.title,
         data: demo.data,
         series: demo.series,
         legendHoveredIndex: model.hovered,
       }),
-      AdvancedSeriesLegend(h, {
+      advancedSeriesLegend(h, {
         items: demo.legend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => Message.Hovered({ index }),

@@ -16,9 +16,9 @@ import {
   sampleFiles,
   secondPhone,
 } from '@repo/application/ui/gallery-form-inputs';
-import { FileInput } from '@repo/design-system/ui/native/file-input';
-import { InlineEdit } from '@repo/design-system/ui/native/inline-edit';
-import { PhoneInput } from '@repo/design-system/ui/native/phone-input';
+import { fileInput } from '@repo/design-system/ui/native/file-input';
+import { inlineEdit } from '@repo/design-system/ui/native/inline-edit';
+import { phoneInput } from '@repo/design-system/ui/native/phone-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -40,7 +40,7 @@ const FileDemo = Native.component({ ...fileInputSpec, reads: nativeThemeReads })
   ...fileInputState,
   view: (h, model) =>
     h.view.style({ gap: 24, width: 420, maxWidth: '100%' }).children(
-      FileInput(h, {
+      fileInput(h, {
         key: 'images',
         multiple: true,
         ...fileInputLimits,
@@ -49,8 +49,8 @@ const FileDemo = Native.component({ ...fileInputSpec, reads: nativeThemeReads })
         attrs: { 'aria-label': 'Images' },
       }),
       h.text.style(caption(h)).children(fileCountLine(model.count)),
-      FileInput(h, { key: 'single', pickFiles: pickOne, attrs: { 'aria-label': 'Single' } }),
-      FileInput(h, { key: 'disabled', disabled: true, attrs: { 'aria-label': 'Disabled' } }),
+      fileInput(h, { key: 'single', pickFiles: pickOne, attrs: { 'aria-label': 'Single' } }),
+      fileInput(h, { key: 'disabled', disabled: true, attrs: { 'aria-label': 'Disabled' } }),
     ),
 });
 
@@ -58,14 +58,14 @@ const PhoneDemo = Native.component({ ...phoneInputSpec, reads: nativeThemeReads 
   ...phoneInputState,
   view: (h, model) =>
     h.view.style({ gap: 32, width: 360, maxWidth: '100%' }).children(
-      PhoneInput(h, {
+      phoneInput(h, {
         key: 'main',
         value: model.phone,
         onChange: (value) => phoneInputMessage.ChangedPhone({ value }),
       }),
       h.text.style(caption(h)).children(phoneNumberLine(model.phone)),
-      PhoneInput(h, { key: 'gb', value: secondPhone, defaultCountry: 'GB' }),
-      PhoneInput(h, { key: 'off', value: '', disabled: true }),
+      phoneInput(h, { key: 'gb', value: secondPhone, defaultCountry: 'GB' }),
+      phoneInput(h, { key: 'off', value: '', disabled: true }),
     ),
 });
 
@@ -73,19 +73,19 @@ const EditDemo = Native.component({ ...inlineEditSpec, reads: nativeThemeReads }
   ...inlineEditState,
   view: (h, model) =>
     h.view.style({ gap: 16, width: 360, maxWidth: '100%' }).children(
-      InlineEdit(h, {
+      inlineEdit(h, {
         key: 'title',
         value: model.title,
         onConfirm: (value) => inlineEditMessage.Renamed({ value }),
         onCancel: () => inlineEditMessage.Cancelled(),
       }),
-      InlineEdit(h, {
+      inlineEdit(h, {
         key: 'empty',
         value: model.empty,
         onConfirm: (value) => inlineEditMessage.ChangedEmpty({ value }),
         placeholder: 'Add a subtitle',
       }),
-      InlineEdit(h, {
+      inlineEdit(h, {
         key: 'locked',
         value: 'Locked title',
         onConfirm: ignoreConfirm,

@@ -35,45 +35,45 @@ export const baselineFile = '.clutch/design-baseline.json';
  */
 export const wrapped = {
   web: {
-    button: ['Button', 'IconButton'],
-    input: ['TextField', 'Input', 'TextInput'],
-    textarea: ['Textarea', 'TextArea'],
-    select: ['NativeSelect', 'Select'],
-    a: ['Link'],
-    label: ['Label'],
-    ul: ['List'],
-    ol: ['List'],
-    li: ['ListItem'],
-    progress: ['Progress'],
-    h1: ['Heading', 'H1'],
-    h2: ['Heading', 'H2'],
-    h3: ['H3', 'Heading'],
-    h4: ['H4', 'Heading'],
-    h5: ['Heading'],
-    h6: ['Heading'],
-    p: ['Text'],
+    button: ['button', 'iconButton', 'Button', 'IconButton'],
+    input: ['textField', 'input', 'textInput', 'TextField', 'Input', 'TextInput'],
+    textarea: ['textarea', 'textArea', 'Textarea', 'TextArea'],
+    select: ['nativeSelect', 'select', 'NativeSelect', 'Select'],
+    a: ['link', 'Link'],
+    label: ['label', 'Label'],
+    ul: ['list', 'List'],
+    ol: ['list', 'List'],
+    li: ['listItem', 'ListItem'],
+    progress: ['progress', 'Progress'],
+    h1: ['heading', 'h1', 'Heading', 'H1'],
+    h2: ['heading', 'h2', 'Heading', 'H2'],
+    h3: ['h3', 'heading', 'H3', 'Heading'],
+    h4: ['h4', 'heading', 'H4', 'Heading'],
+    h5: ['heading', 'Heading'],
+    h6: ['heading', 'Heading'],
+    p: ['text', 'Text'],
   },
   native: {
-    text: ['Text'],
-    input: ['TextInput', 'Input', 'TextField'],
-    Pressable: ['Button', 'IconButton'],
-    TouchableOpacity: ['Button', 'IconButton'],
-    TouchableHighlight: ['Button', 'IconButton'],
-    TouchableWithoutFeedback: ['Button', 'IconButton'],
-    TouchableNativeFeedback: ['Button', 'IconButton'],
-    TextInput: ['TextInput', 'Input', 'TextField'],
-    Switch: ['Switch'],
-    Text: ['Text'],
-    Input: ['TextField', 'Input', 'TextInput'],
-    Button: ['Button', 'IconButton'],
+    text: ['text', 'Text'],
+    input: ['textInput', 'input', 'textField', 'TextInput', 'Input', 'TextField'],
+    Pressable: ['button', 'iconButton', 'Button', 'IconButton'],
+    TouchableOpacity: ['button', 'iconButton', 'Button', 'IconButton'],
+    TouchableHighlight: ['button', 'iconButton', 'Button', 'IconButton'],
+    TouchableWithoutFeedback: ['button', 'iconButton', 'Button', 'IconButton'],
+    TouchableNativeFeedback: ['button', 'iconButton', 'Button', 'IconButton'],
+    TextInput: ['textInput', 'input', 'textField', 'TextInput', 'Input', 'TextField'],
+    Switch: ['switchControl', 'Switch'],
+    Text: ['text', 'Text'],
+    Input: ['textField', 'input', 'textInput', 'TextField', 'Input', 'TextInput'],
+    Button: ['button', 'iconButton', 'Button', 'IconButton'],
   },
   inputType: {
-    checkbox: ['Checkbox'],
-    radio: ['RadioGroup', 'Radio'],
-    file: ['FileInput'],
-    range: ['Slider'],
-    search: ['SearchInput'],
-    password: ['PasswordInput'],
+    checkbox: ['checkbox', 'Checkbox'],
+    radio: ['radioGroup', 'radio', 'RadioGroup', 'Radio'],
+    file: ['fileInput', 'FileInput'],
+    range: ['slider', 'Slider'],
+    search: ['searchInput', 'SearchInput'],
+    password: ['passwordInput', 'PasswordInput'],
   },
 };
 
@@ -318,6 +318,7 @@ function componentCalls(context, visit) {
     return {};
   }
   const bindings = new Map();
+  const namespaces = new Map();
   return {
     ImportDeclaration(node) {
       const entry = state.index.imports[node.source.value];
@@ -325,6 +326,10 @@ function componentCalls(context, visit) {
         return;
       }
       for (const specifier of node.specifiers) {
+        if (specifier.type === 'ImportNamespaceSpecifier') {
+          namespaces.set(specifier.local.name, entry);
+          continue;
+        }
         const name = specifier.imported?.name ?? specifier.imported?.value;
         if (specifier.importKind !== 'type' && Object.hasOwn(entry.components, name ?? '')) {
           bindings.set(specifier.local.name, { name, entry });
@@ -332,7 +337,20 @@ function componentCalls(context, visit) {
       }
     },
     CallExpression(node) {
-      const bound = node.callee.type === 'Identifier' && bindings.get(node.callee.name);
+      let bound = null;
+      if (node.callee.type === 'Identifier') {
+        bound = bindings.get(node.callee.name) ?? null;
+      } else if (
+        node.callee.type === 'MemberExpression' &&
+        !node.callee.computed &&
+        node.callee.object.type === 'Identifier'
+      ) {
+        const entry = namespaces.get(node.callee.object.name);
+        const { name } = node.callee.property;
+        if (entry && Object.hasOwn(entry.components, name)) {
+          bound = { name, entry };
+        }
+      }
       if (bound) {
         const metas = state.index.metas[bound.entry.module] ?? [];
         const own = metas.find((meta) => meta.component === bound.name);
@@ -616,7 +634,7 @@ const requireButtonVariant = {
     schema: [],
     messages: {
       missingVariant:
-        '`Button` without `variant` defaults to primary. Pass an explicit `variant` (`secondary`, `ghost`, `outline`, `primary`, `destructive`, or `link`), so a screen keeps at most one `primary` action. See DESIGN.md.',
+        '`button` without `variant` defaults to primary. Pass an explicit `variant` (`secondary`, `ghost`, `outline`, `primary`, `destructive`, or `link`), so a screen keeps at most one `primary` action. See DESIGN.md.',
     },
   },
   create(context) {
@@ -626,6 +644,7 @@ const requireButtonVariant = {
     }
     const report = baselineReporter(context, 'repo-components/require-button-variant');
     const buttonBindings = new Set();
+    const buttonNamespaces = new Set();
     return {
       ImportDeclaration(node) {
         if (
@@ -635,17 +654,29 @@ const requireButtonVariant = {
           return;
         }
         for (const specifier of node.specifiers) {
+          if (specifier.type === 'ImportNamespaceSpecifier') {
+            buttonNamespaces.add(specifier.local.name);
+            continue;
+          }
+          const imported = specifier.imported?.name ?? specifier.imported?.value;
           if (
             specifier.type === 'ImportSpecifier' &&
             specifier.importKind !== 'type' &&
-            (specifier.imported.name ?? specifier.imported.value) === 'Button'
+            (imported === 'button' || imported === 'Button')
           ) {
             buttonBindings.add(specifier.local.name);
           }
         }
       },
       CallExpression(node) {
-        if (node.callee.type !== 'Identifier' || !buttonBindings.has(node.callee.name)) {
+        const isButtonCall =
+          (node.callee.type === 'Identifier' && buttonBindings.has(node.callee.name)) ||
+          (node.callee.type === 'MemberExpression' &&
+            !node.callee.computed &&
+            node.callee.object.type === 'Identifier' &&
+            buttonNamespaces.has(node.callee.object.name) &&
+            (node.callee.property.name === 'button' || node.callee.property.name === 'Button'));
+        if (!isButtonCall) {
           return;
         }
         const options = node.arguments[1];

@@ -21,7 +21,7 @@ import {
   undoSignaturePad,
 } from '@repo/design-system/ui/ix-signature-pad-state';
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { ixSignaturePad } from '@repo/design-system/ui/native/styles/ix-signature-pad';
+import { ixSignaturePad as ixSignaturePadStyles } from '@repo/design-system/ui/native/styles/ix-signature-pad';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { evolve } from 'effect/ui/UiStruct';
 
@@ -145,8 +145,8 @@ const IxSignaturePadControl = Native.component(ixSignaturePadSpec).make({
   },
 });
 
-export function IxSignaturePad<M>(h: ThemedH<M>, options: IxSignaturePadOptions<M>) {
-  const styles = ixSignaturePad(h.reads.theme);
+export function ixSignaturePad<M>(h: ThemedH<M>, options: IxSignaturePadOptions<M>) {
+  const styles = ixSignaturePadStyles(h.reads.theme);
   const colors = options.colors ?? SIGNATURE_PAD_COLORS;
   const widths = options.widths ?? SIGNATURE_PAD_WIDTHS;
   const showControls = options.showControls ?? true;
@@ -340,11 +340,11 @@ export function IxSignaturePad<M>(h: ThemedH<M>, options: IxSignaturePadOptions<
   });
 }
 
-export function IxSignaturePadPreview<M>(h: ThemedH<M>, options: IxSignaturePadPreviewOptions) {
+export function ixSignaturePadPreview<M>(h: ThemedH<M>, options: IxSignaturePadPreviewOptions) {
   if (options.strokes.length === 0) {
     return null;
   }
-  const styles = ixSignaturePad(h.reads.theme);
+  const styles = ixSignaturePadStyles(h.reads.theme);
   const { x, y, width, height } = resolveSignaturePadFrame(options.strokes, options.padding ?? 4);
   const targetHeight = options.height ?? Math.min(height, 48);
   const targetWidth = Math.max(1, Math.round((width / Math.max(height, 1)) * targetHeight));

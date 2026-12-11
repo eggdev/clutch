@@ -8,18 +8,18 @@ import {
   blockKanbanBoardView,
 } from '@repo/design-system/ui/block-kanban-board-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Dialog } from '@repo/design-system/ui/web/dialog';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { dialog } from '@repo/design-system/ui/web/dialog';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import {
   kanbanCardView,
   kanbanDialogContent,
   kanbanModeSwitch,
 } from '@repo/design-system/ui/web/internal/block-kanban-board-views';
 import { blockKanbanBoardWeb as web } from '@repo/design-system/ui/web/internal/block-kanban-board.stylex';
-import { Kanban } from '@repo/design-system/ui/web/kanban';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { kanban } from '@repo/design-system/ui/web/kanban';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Plus } from 'lucide';
@@ -46,7 +46,7 @@ const Control = Html.component(blockKanbanBoardSpec).make({
       });
 
     const renderBoard = (keySuffix: string, urgentFilter: boolean | null) =>
-      Kanban(h, {
+      kanban(h, {
         key: `kanban-${keySuffix}`,
         label: 'Clinic app board',
         columns: buildColumns(urgentFilter),
@@ -67,32 +67,32 @@ const Control = Html.component(blockKanbanBoardSpec).make({
       model.addIn === null
         ? h.div.class(css(web.addBar)).children(
             KANBAN_COLUMNS.map((col) =>
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 onPress: Message.OpenedAdd({ status: col.id }),
               })
                 .key(`add-btn-${col.id}`)
-                .children(Icon(h, { icon: Plus, size: 14 }), `Add to ${col.title}`),
+                .children(icon(h, { icon: Plus, size: 14 }), `Add to ${col.title}`),
             ),
           )
         : h.form
             .class(css(web.addForm))
             .on('submit', Message.Added(), { preventDefault: true })
             .children(
-              Input(h, {})
+              input(h, {})
                 .attr('aria-label', 'New card title')
                 .attr('placeholder', 'Card title')
                 .value(model.draft)
                 .on('input', ({ value }: { readonly value: string }) =>
                   Message.EditedDraft({ value }),
                 ),
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 onPress: Message.ClosedAdd(),
               }).children('Close'),
-              Button(h, {
+              button(h, {
                 size: 'sm',
                 disabled: model.draft.trim() === '',
                 onPress: Message.Added(),
@@ -112,7 +112,7 @@ const Control = Html.component(blockKanbanBoardSpec).make({
               h.span
                 .class(css(web.countMuted))
                 .children(
-                  RollingNumber(h, { key: 'card-count', text: String(model.cards.length) }),
+                  rollingNumber(h, { key: 'card-count', text: String(model.cards.length) }),
                   ' cards',
                 ),
               model.notice === ''
@@ -136,7 +136,7 @@ const Control = Html.component(blockKanbanBoardSpec).make({
                 ]),
             addBar,
           ),
-        Dialog(h, {
+        dialog(h, {
           key: 'kanban-card-dialog',
           open: opened !== undefined,
           onClose: Message.Closed(),
@@ -148,7 +148,7 @@ const Control = Html.component(blockKanbanBoardSpec).make({
   },
 });
 
-export function BlockKanbanBoard<M>(h: Html.H<M>, options: BlockKanbanBoardOptions = {}) {
+export function blockKanbanBoard<M>(h: Html.H<M>, options: BlockKanbanBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

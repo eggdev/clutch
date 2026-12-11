@@ -4,8 +4,8 @@ import type { ExportArticle } from '@repo/design-system/ui/block-support-widget-
 import { BlockSupportWidgetMessage as Message } from '@repo/design-system/ui/block-support-widget-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeAgentAvatar } from '@repo/design-system/ui/native/internal/block-support-widget-views';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -89,7 +89,7 @@ export function nativeWidgetArticle(
                       .prop('accessibilityLabel', 'Yes')
                       .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
                       .children(
-                        Icon(h, { icon: ThumbsUp, size: 16, color: theme.fg }),
+                        icon(h, { icon: ThumbsUp, size: 16, color: theme.fg }),
                         h.text.style(chrome.outline.text).children('Yes'),
                       ),
                     Pressable(h, { onPress: Message.Helpful({ value: 'no' }) })
@@ -98,7 +98,7 @@ export function nativeWidgetArticle(
                       .prop('accessibilityLabel', 'No')
                       .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
                       .children(
-                        Icon(h, { icon: ThumbsDown, size: 16, color: theme.fg }),
+                        icon(h, { icon: ThumbsDown, size: 16, color: theme.fg }),
                         h.text.style(chrome.outline.text).children('No'),
                       ),
                   ),
@@ -215,7 +215,7 @@ export function nativeWidgetChat(
           borderColor: theme.line,
         })
         .children(
-          Input(h, {})
+          input(h, {})
             .prop('accessibilityLabel', 'Message the team')
             .prop('placeholder', 'Write a message')
             .prop('value', opts.draft)
@@ -232,7 +232,7 @@ export function nativeWidgetChat(
               ...chrome.primary.view,
               ...(!canSend && chrome.disabled.view),
             })
-            .children(Icon(h, { icon: Send, size: 16, color: theme.onAccent })),
+            .children(icon(h, { icon: Send, size: 16, color: theme.onAccent })),
         ),
     );
 }

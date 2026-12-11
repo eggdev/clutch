@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { scatterOptions } from '@repo/application/ui/gallery-connected-scatter';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockConnectedScatter } from '@repo/design-system/ui/native/block-connected-scatter';
+import { blockConnectedScatter } from '@repo/design-system/ui/native/block-connected-scatter';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const clinics = loadSimulator('NativeGalleryBlockConnectedScatter');
 const Failing = Native.component({ ...clinics.spec, reads: nativeThemeReads }).make({
   ...clinics.state,
   view: (h, model) =>
-    BlockConnectedScatter(h, {
+    blockConnectedScatter(h, {
       key: 'connected-scatter',
       ...scatterOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -33,10 +33,10 @@ export function galleryBlockConnectedScatter<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
-          BlockConnectedScatter(h, { key: 'connected-scatter', ...scatterOptions() }),
-          BlockConnectedScatter(h, { key: 'loading', ...scatterOptions(false), status: 'loading' }),
+          blockConnectedScatter(h, { key: 'connected-scatter', ...scatterOptions() }),
+          blockConnectedScatter(h, { key: 'loading', ...scatterOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('clinics', 'error') }),
-          BlockConnectedScatter(h, { key: 'empty', ...scatterOptions(false) }),
+          blockConnectedScatter(h, { key: 'empty', ...scatterOptions(false) }),
         ),
   };
 }

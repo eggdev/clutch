@@ -9,13 +9,13 @@ import type {
   BlockPriorityBadgesOptions,
 } from '@repo/design-system/ui/block-priority-badges-options';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Badge } from '@repo/design-system/ui/native/badge';
+import { badge as uiBadge } from '@repo/design-system/ui/native/badge';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** One priority tag, colored by its status role. */
-export function BlockPriorityBadge<M>(h: ThemedH<M>, options: BlockPriorityBadgeOptions) {
+export function blockPriorityBadge<M>(h: ThemedH<M>, options: BlockPriorityBadgeOptions) {
   const l = withLabels(blockPriorityBadgesLabels, options.labels);
-  const badge = Badge(h, {
+  const badge = uiBadge(h, {
     variant: PRIORITY_VARIANT[options.priority],
     label: l[options.priority],
   });
@@ -23,7 +23,7 @@ export function BlockPriorityBadge<M>(h: ThemedH<M>, options: BlockPriorityBadge
 }
 
 /** The priority tags, most pressing first, in a wrapping row. */
-export function BlockPriorityBadges<M>(h: ThemedH<M>, options: BlockPriorityBadgesOptions = {}) {
+export function blockPriorityBadges<M>(h: ThemedH<M>, options: BlockPriorityBadgesOptions = {}) {
   const l = withLabels(blockPriorityBadgesLabels, options.labels);
   const row = h.view
     .prop('accessibilityRole', 'list')
@@ -36,7 +36,7 @@ export function BlockPriorityBadges<M>(h: ThemedH<M>, options: BlockPriorityBadg
     })
     .children(
       (options.priorities ?? PRIORITY_ORDER).map((priority) =>
-        BlockPriorityBadge(h, { priority, key: priority, labels: l }),
+        blockPriorityBadge(h, { priority, key: priority, labels: l }),
       ),
     );
   return options.key === undefined ? row : row.key(options.key);

@@ -1,5 +1,5 @@
 import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { orbs } from '@repo/design-system/ui/native/styles/orbs';
+import { orbs as orbsStyles } from '@repo/design-system/ui/native/styles/orbs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { OrbOptions, OrbVariant } from '@repo/design-system/ui/orbs-options';
 import {
@@ -73,12 +73,12 @@ function orbPrimitives(variant: OrbVariant): ReadonlyArray<OrbDotPrimitive> {
 }
 
 /** Dot-grid and shape loading indicators across five families (Lattice, Lens, Ring, Helix, Morph). */
-function Orb<M>(h: ThemedH<M>, options: OrbOptions = {}) {
+function orb<M>(h: ThemedH<M>, options: OrbOptions = {}) {
   const variant = options.variant ?? 'S1';
   const size = options.size ?? ORB_DEFAULT_SIZE;
   const pill = options.pill === true;
   const text = orbLabel(variant, options.label);
-  const s = orbs(h.reads.theme);
+  const s = orbsStyles(h.reads.theme);
   const ink = h.reads.theme.fg;
   const dots = orbPrimitives(variant);
   const base = h.view
@@ -113,4 +113,4 @@ function Orb<M>(h: ThemedH<M>, options: OrbOptions = {}) {
   );
 }
 
-export { Orb, Orb as Orbs };
+export { orb, orb as orbs };

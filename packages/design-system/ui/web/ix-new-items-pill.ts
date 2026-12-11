@@ -7,8 +7,8 @@ import {
   ixNewItemsPillMessage,
   ixNewItemsPillSpec,
 } from '@repo/design-system/ui/ix-new-items-pill-state';
-import { ixNewItemsPill } from '@repo/design-system/ui/styles/ix-new-items-pill';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixNewItemsPill as ixNewItemsPillStyles } from '@repo/design-system/ui/styles/ix-new-items-pill';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixLiveWeb } from '@repo/design-system/ui/web/internal/ix-live.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -23,7 +23,7 @@ const IxNewItemsPillControl = Html.component(ixNewItemsPillSpec).make({
   }),
 });
 
-export function IxNewItemsPill<M>(h: Html.H<M>, options: IxNewItemsPillOptions<M>) {
+export function ixNewItemsPill<M>(h: Html.H<M>, options: IxNewItemsPillOptions<M>) {
   const anchor = options.anchor ?? 'top';
   const max = options.max ?? 99;
   const present = options.count > 0;
@@ -41,8 +41,8 @@ export function IxNewItemsPill<M>(h: Html.H<M>, options: IxNewItemsPillOptions<M
         .attrs({ 'data-anchor': anchor, 'data-present': String(present) })
         .class(
           stylex.props(
-            ixNewItemsPill.root,
-            bottom ? ixNewItemsPill.anchorBottom : ixNewItemsPill.anchorTop,
+            ixNewItemsPillStyles.root,
+            bottom ? ixNewItemsPillStyles.anchorBottom : ixNewItemsPillStyles.anchorTop,
             ixLiveWeb.pillRoot,
           ).className,
           options.className,
@@ -54,21 +54,24 @@ export function IxNewItemsPill<M>(h: Html.H<M>, options: IxNewItemsPillOptions<M
                 h.button
                   .attrs({ type: 'button', 'aria-label': phrase })
                   .class(
-                    stylex.props(ixNewItemsPill.button, ixLiveWeb.interactive, ixLiveWeb.pillButton)
-                      .className,
+                    stylex.props(
+                      ixNewItemsPillStyles.button,
+                      ixLiveWeb.interactive,
+                      ixLiveWeb.pillButton,
+                    ).className,
                   ),
               )
               .children(
                 h.span
                   .attr('aria-hidden', 'true')
                   .class(
-                    stylex.props(ixNewItemsPill.icon, bottom && ixLiveWeb.pillArrowBottom)
+                    stylex.props(ixNewItemsPillStyles.icon, bottom && ixLiveWeb.pillArrowBottom)
                       .className,
                   )
-                  .children(Icon(h, { icon: ixNewItemsArrowIcon, size: 14, strokeWidth: 2 })),
+                  .children(icon(h, { icon: ixNewItemsArrowIcon, size: 14, strokeWidth: 2 })),
                 h.span
                   .attr('aria-hidden', 'true')
-                  .class(stylex.props(ixNewItemsPill.label, ixLiveWeb.tabular).className)
+                  .class(stylex.props(ixNewItemsPillStyles.label, ixLiveWeb.tabular).className)
                   .children(phrase),
               ),
           h.span

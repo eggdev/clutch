@@ -19,7 +19,7 @@ function labelAlignment(align: GaugeOptions['labelAlign']) {
   return 'center';
 }
 
-export function Gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
+export function gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
   const scene = gaugeGeometry(options);
   const gradientId = h.id('gauge-gradient', options.key ?? '');
   const brush = `url(#${gradientId})`;

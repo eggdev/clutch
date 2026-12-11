@@ -15,15 +15,15 @@ import {
   modes,
   splitRows,
 } from '@repo/design-system/ui/file-diff-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { fileDiff } from '@repo/design-system/ui/native/styles/file-diff';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { fileDiff as fileDiffStyles } from '@repo/design-system/ui/native/styles/file-diff';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make({
   ...fileState,
   view: (h, model) => {
-    const s = fileDiff(h.reads.theme);
+    const s = fileDiffStyles(h.reads.theme);
     const { rows, file, className, labels } = h.props;
     const lineName = (index: number) => labels.line.replace('{number}', String(index + 1));
     const { added, removed } = diffStats(rows);
@@ -77,7 +77,7 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
       .style(s.root.view)
       .children(
         h.view.style(s.header.view).children(
-          Icon(h, {
+          icon(h, {
             icon: fileDiffIcon,
             size: fileDiffIconSize,
             strokeWidth: fileDiffIconStroke,
@@ -171,7 +171,7 @@ const Control = Native.component({ ...fileSpec, reads: nativeThemeReads }).make(
   },
 });
 
-export function FileDiff<M>(h: ThemedH<M>, options: FileDiffOptions<M>) {
+export function fileDiff<M>(h: ThemedH<M>, options: FileDiffOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: fileProps(options),

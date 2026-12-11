@@ -6,7 +6,7 @@ import {
   stickyHeaderFrame,
   stickyHeaderMetrics,
 } from '@repo/design-system/ui/ix-sticky-header-state';
-import { ixStickyHeader } from '@repo/design-system/ui/styles/ix-sticky-header';
+import { ixStickyHeader as ixStickyHeaderStyles } from '@repo/design-system/ui/styles/ix-sticky-header';
 import { ixScrollWeb } from '@repo/design-system/ui/web/internal/ix-scroll.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -71,7 +71,7 @@ const IxStickyHeaderControl = Html.component(ixStickyHeaderSpec).make({
   }),
 });
 
-export function IxStickyHeader<M, R = never>(
+export function ixStickyHeader<M, R = never>(
   h: Html.H<M>,
   options: IxStickyHeaderOptions<View.Content<M, R>>,
 ) {
@@ -93,7 +93,7 @@ export function IxStickyHeader<M, R = never>(
 
       return h.div
         .class(
-          stylex.props(ixStickyHeader.card, ixScrollWeb.cardShadow).className,
+          stylex.props(ixStickyHeaderStyles.card, ixScrollWeb.cardShadow).className,
           options.className,
         )
         .children(
@@ -126,7 +126,7 @@ export function IxStickyHeader<M, R = never>(
             .key('header')
             .attr('data-condensed', parts.condensed ? 'true' : 'false')
             .style({ height: `${tall}px` })
-            .class(stylex.props(ixStickyHeader.header, ixScrollWeb.pointerNone).className)
+            .class(stylex.props(ixStickyHeaderStyles.header, ixScrollWeb.pointerNone).className)
             .children(
               h.div
                 .key('plate')
@@ -135,7 +135,7 @@ export function IxStickyHeader<M, R = never>(
                   height: `${tall}px`,
                   transform: `scaleY(${frame.plateScaleY})`,
                 })
-                .class(stylex.props(ixStickyHeader.plate, ixScrollWeb.stickyPlate).className),
+                .class(stylex.props(ixStickyHeaderStyles.plate, ixScrollWeb.stickyPlate).className),
               h.div
                 .key('edge-shadow')
                 .attr('aria-hidden', 'true')
@@ -151,22 +151,24 @@ export function IxStickyHeader<M, R = never>(
                 .attr('aria-hidden', 'true')
                 .style({ opacity: edgeOpacity, transform: edgeTransform })
                 .class(
-                  stylex.props(ixStickyHeader.edgeLine, ixScrollWeb.stickyEdgeLineMotion).className,
+                  stylex.props(ixStickyHeaderStyles.edgeLine, ixScrollWeb.stickyEdgeLineMotion)
+                    .className,
                 ),
               h.div
                 .key('row')
-                .class(stylex.props(ixStickyHeader.row).className)
+                .class(stylex.props(ixStickyHeaderStyles.row).className)
                 .children(
                   options.leading !== undefined &&
                     h.div
                       .key('leading')
                       .class(
-                        stylex.props(ixStickyHeader.leading, ixScrollWeb.pointerAuto).className,
+                        stylex.props(ixStickyHeaderStyles.leading, ixScrollWeb.pointerAuto)
+                          .className,
                       )
                       .children(options.leading),
                   h.div
                     .key('titles')
-                    .class(stylex.props(ixStickyHeader.titles).className)
+                    .class(stylex.props(ixStickyHeaderStyles.titles).className)
                     .children(
                       h.div
                         .key('big')
@@ -175,13 +177,14 @@ export function IxStickyHeader<M, R = never>(
                         .children(
                           h.h2
                             .class(
-                              stylex.props(ixStickyHeader.titleBig, ixScrollWeb.truncate).className,
+                              stylex.props(ixStickyHeaderStyles.titleBig, ixScrollWeb.truncate)
+                                .className,
                             )
                             .children(options.title),
                           options.subtitle !== undefined &&
                             h.p
                               .class(
-                                stylex.props(ixStickyHeader.subtitle, ixScrollWeb.truncate)
+                                stylex.props(ixStickyHeaderStyles.subtitle, ixScrollWeb.truncate)
                                   .className,
                               )
                               .children(options.subtitle),
@@ -192,7 +195,7 @@ export function IxStickyHeader<M, R = never>(
                         .style({ opacity: String(frame.smallOpacity), transform: smallTransform })
                         .class(
                           stylex.props(
-                            ixStickyHeader.titleSmall,
+                            ixStickyHeaderStyles.titleSmall,
                             ixScrollWeb.truncate,
                             ixScrollWeb.stickySmallMotion,
                           ).className,
@@ -203,7 +206,8 @@ export function IxStickyHeader<M, R = never>(
                     h.div
                       .key('actions')
                       .class(
-                        stylex.props(ixStickyHeader.actions, ixScrollWeb.pointerAuto).className,
+                        stylex.props(ixStickyHeaderStyles.actions, ixScrollWeb.pointerAuto)
+                          .className,
                       )
                       .children(options.actions),
                 ),

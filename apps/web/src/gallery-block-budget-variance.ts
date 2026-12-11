@@ -12,7 +12,7 @@ import {
 } from '@repo/design-system/fixtures/budget-variance';
 import type { PeriodId } from '@repo/design-system/fixtures/budget-variance';
 import type { BudgetTeam } from '@repo/design-system/ui/block-budget-variance-options';
-import { BlockBudgetVariance } from '@repo/design-system/ui/web/block-budget-variance';
+import { blockBudgetVariance } from '@repo/design-system/ui/web/block-budget-variance';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
@@ -36,7 +36,7 @@ const Live = Html.component(spend.spec).make({
   ...spend.state,
   view: (h, model) => {
     const period = periodOf(model.data.view);
-    return BlockBudgetVariance(h, {
+    return blockBudgetVariance(h, {
       key: 'budget-variance',
       ...options(teamsFor(period), period),
       status: loadStatus(model.data.status),
@@ -54,9 +54,9 @@ export function galleryBlockBudgetVariance<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: loadInitial('month') }),
-        BlockBudgetVariance(h, { key: 'loading', ...options([], 'month'), status: 'loading' }),
+        blockBudgetVariance(h, { key: 'loading', ...options([], 'month'), status: 'loading' }),
         Live(h, { key: 'error', props: loadInitial('month', 'error') }),
-        BlockBudgetVariance(h, { key: 'empty', ...options([], 'month') }),
+        blockBudgetVariance(h, { key: 'empty', ...options([], 'month') }),
       ),
   };
 }

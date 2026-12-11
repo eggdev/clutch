@@ -18,9 +18,9 @@ import {
   blockHelpCenterView,
 } from '@repo/design-system/ui/block-help-center-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
@@ -62,7 +62,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
           backgroundColor: nativeColor(withAlpha(tone.fill, 0.2)),
         })
         .children(
-          Icon(h, { icon: look.icon, size: large ? 20 : 16, color: nativeColor(tone.ink) }),
+          icon(h, { icon: look.icon, size: large ? 20 : 16, color: nativeColor(tone.ink) }),
         );
     };
 
@@ -91,7 +91,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
             .children(
               h.text.style(smallMuted).children(`${a.minutes} min`),
-              Icon(h, { icon: ChevronRight, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: ChevronRight, size: 16, color: theme.fgMuted }),
             ),
         );
 
@@ -99,11 +99,11 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
       h.view
         .style({ paddingHorizontal: 20, paddingTop: 16, alignItems: 'flex-start' })
         .children(
-          Button(h, { variant: 'ghost', size: 'sm', onPress: Message.Back(), label }).children(
+          button(h, { variant: 'ghost', size: 'sm', onPress: Message.Back(), label }).children(
             h.view
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
               .children(
-                Icon(h, { icon: ChevronLeft, size: 16, color: theme.fg }),
+                icon(h, { icon: ChevronLeft, size: 16, color: theme.fg }),
                 h.text.style({ ...bodyText, fontWeight: '600' }).children(label),
               ),
           ),
@@ -127,9 +127,9 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: 8, width: '100%' })
             .children(
-              Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
               h.view.style({ flex: 1 }).children(
-                Input(h, {})
+                input(h, {})
                   .prop('accessibilityLabel', 'Search the help centre')
                   .prop('placeholder', 'Search, like reminders or waitlist')
                   .prop('value', model.query)
@@ -139,7 +139,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                 Pressable(h, { onPress: Message.Cleared(), props: { hitSlop: 6 } })
                   .prop('accessible', true)
                   .prop('accessibilityLabel', 'Clear search')
-                  .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
+                  .children(icon(h, { icon: X, size: 16, color: theme.fg })),
             ),
           searching &&
             h.view
@@ -177,7 +177,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
             .children(
               h.text.style(mutedText).children('Try'),
               ...TRY_QUERIES.map((word) =>
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   onPress: Message.Tried({ text: word }),
@@ -300,7 +300,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                           })
                           .children(
                             h.text.style(mutedText).children('Was this article helpful?'),
-                            Button(h, {
+                            button(h, {
                               variant: 'outline',
                               size: 'sm',
                               onPress: Message.Helpful({ value: 'yes' }),
@@ -309,11 +309,11 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                               h.view
                                 .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                                 .children(
-                                  Icon(h, { icon: ThumbsUp, size: 16, color: theme.fg }),
+                                  icon(h, { icon: ThumbsUp, size: 16, color: theme.fg }),
                                   h.text.style({ ...bodyText, fontWeight: '600' }).children('Yes'),
                                 ),
                             ),
-                            Button(h, {
+                            button(h, {
                               variant: 'outline',
                               size: 'sm',
                               onPress: Message.Helpful({ value: 'no' }),
@@ -322,7 +322,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
                               h.view
                                 .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                                 .children(
-                                  Icon(h, { icon: ThumbsDown, size: 16, color: theme.fg }),
+                                  icon(h, { icon: ThumbsDown, size: 16, color: theme.fg }),
                                   h.text.style({ ...bodyText, fontWeight: '600' }).children('No'),
                                 ),
                             ),
@@ -361,11 +361,11 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
           h.view
             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
             .children(
-              Icon(h, { icon: LifeBuoy, size: 16, color: '#38bdf8' }),
+              icon(h, { icon: LifeBuoy, size: 16, color: '#38bdf8' }),
               h.text.style({ ...bodyText, fontWeight: '600' }).children('Fernhill'),
               h.text.style(mutedText).children('Help'),
             ),
-          Button(h, { variant: 'outline', size: 'sm', label: 'Contact support' }),
+          button(h, { variant: 'outline', size: 'sm', label: 'Contact support' }),
         ),
       activeView,
     );
@@ -376,7 +376,7 @@ const Control = Native.component({ ...blockHelpCenterSpec, reads: nativeThemeRea
  * Help centre: search articles with instant results, browse by topic, read
  * multi-section articles and submit helpfulness feedback.
  */
-export function BlockHelpCenter<M>(h: ThemedH<M>, options: BlockHelpCenterOptions = {}) {
+export function blockHelpCenter<M>(h: ThemedH<M>, options: BlockHelpCenterOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

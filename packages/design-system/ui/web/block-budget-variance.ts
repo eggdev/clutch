@@ -10,14 +10,14 @@ import {
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockBudgetVariance as s } from '@repo/design-system/ui/styles/block-budget-variance';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { css } from '@repo/design-system/ui/web/internal/agent-kit';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import {
-  Bar,
-  FigureBlock,
-  SubLine,
+  bar,
+  figureBlock,
+  subLine,
 } from '@repo/design-system/ui/web/internal/block-budget-variance-parts';
 import { blockBudgetVarianceWeb as web } from '@repo/design-system/ui/web/internal/block-budget-variance.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
@@ -46,11 +46,11 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
               .class(css(s.lead))
               .children(
                 h.p.attr('aria-hidden', 'true').class(css(s.totalName)).children(p.totalLabel),
-                SubLine(h, 'total', totalText, labels.of),
+                subLine(h, 'total', totalText, labels.of),
               ),
-            FigureBlock(h, 'total', total, totalText),
+            figureBlock(h, 'total', total, totalText),
           ),
-        Bar(h, { figures: total, slot: null, size: 'total' }),
+        bar(h, { figures: total, slot: null, size: 'total' }),
       );
 
     const teamRow = ({ team, slot, figures, text, open, lines }: (typeof teams)[number]) => {
@@ -77,18 +77,18 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
                     .class(css(s.lead))
                     .children(
                       h.span.class(css(s.name)).children(team.name),
-                      SubLine(h, team.id, text, labels.of),
+                      subLine(h, team.id, text, labels.of),
                     ),
                   h.span
                     .class(css(s.trail))
                     .children(
-                      FigureBlock(h, team.id, figures, text),
+                      figureBlock(h, team.id, figures, text),
                       h.span
                         .class(css(s.chevron, web.turn, open && web.turned))
-                        .children(Icon(h, { icon: ChevronDown, size: 16 })),
+                        .children(icon(h, { icon: ChevronDown, size: 16 })),
                     ),
                 ),
-              Bar(h, { figures, slot, size: 'thick' }),
+              bar(h, { figures, slot, size: 'thick' }),
             ),
           h.div
             .key('body')
@@ -115,11 +115,11 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
                               .class(css(s.lead))
                               .children(
                                 h.span.class(css(s.name)).children(line.name),
-                                SubLine(h, id, lt, labels.of),
+                                subLine(h, id, lt, labels.of),
                               ),
-                            FigureBlock(h, id, lf, lt),
+                            figureBlock(h, id, lf, lt),
                           ),
-                        Bar(h, { figures: lf, slot, size: 'thin' }),
+                        bar(h, { figures: lf, slot, size: 'thin' }),
                       );
                   }),
                 ),
@@ -142,7 +142,7 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
             ),
           p.periods.length > 1 &&
             h.div.class(css(s.controls)).children(
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'budget-variance-period',
                 label: labels.period,
                 options: p.periods,
@@ -151,7 +151,7 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
               }),
             ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -189,7 +189,7 @@ const Control = Html.component(blockBudgetVarianceSpec).make({
  * tick is 100%, anything past it takes the warning fill) for the period the
  * caller passes. A team opens to show its lines; one team is open at a time.
  */
-export function BlockBudgetVariance<M>(h: Html.H<M>, options: BlockBudgetVarianceOptions<M>) {
+export function blockBudgetVariance<M>(h: Html.H<M>, options: BlockBudgetVarianceOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockBudgetVarianceProps(options),

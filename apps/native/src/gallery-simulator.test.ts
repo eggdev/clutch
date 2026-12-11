@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -24,7 +24,7 @@ const Page = Native.component({ ...notes.spec, reads: nativeThemeReads }).make({
   ...notes.state,
   view: (h, model) =>
     h.view.children(
-      Button(h, {
+      button(h, {
         label: 'Save',
         variant: 'secondary',
         loading: notes.pending(model, () => true),

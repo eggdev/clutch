@@ -9,7 +9,7 @@ import {
   ixSegmentedControlSpec,
   selectIxSegmentedValue,
 } from '@repo/design-system/ui/ix-segmented-control-state';
-import { ixSegmentedControl } from '@repo/design-system/ui/native/styles/ix-segmented-control';
+import { ixSegmentedControl as ixSegmentedControlStyles } from '@repo/design-system/ui/native/styles/ix-segmented-control';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -59,8 +59,8 @@ const IxSegmentedControlView = Native.component({
   },
 });
 
-export function IxSegmentedControl<M>(h: ThemedH<M>, options: IxSegmentedControlOptions<M>) {
-  const styles = ixSegmentedControl(h.reads.theme);
+export function ixSegmentedControl<M>(h: ThemedH<M>, options: IxSegmentedControlOptions<M>) {
+  const styles = ixSegmentedControlStyles(h.reads.theme);
 
   return IxSegmentedControlView(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

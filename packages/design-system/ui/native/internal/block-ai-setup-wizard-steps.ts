@@ -11,17 +11,17 @@ import {
 import type { Source } from '@repo/design-system/ui/block-ai-setup-wizard-data';
 import { WizardMessage as Message } from '@repo/design-system/ui/block-ai-setup-wizard-state';
 import type { WizardModel, wizardView } from '@repo/design-system/ui/block-ai-setup-wizard-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import {
-  Caret,
-  IconButton,
-  StopGlyph,
-  TextButton,
+  caret,
+  iconButton,
+  stopGlyph,
+  textButton,
 } from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockAiSetupWizardSteps } from '@repo/design-system/ui/native/styles/block-ai-setup-wizard-steps';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View as Ui } from 'effect/ui';
 import { ArrowUp, Check, Info, Plug, ShieldCheck, Sparkles } from 'lucide';
@@ -39,14 +39,14 @@ const status = (h: H, s: Source, i: number, state: number, pct: number) => {
       .key('synced')
       .style(st.synced.view)
       .children(
-        Icon(h, { icon: Check, size: 12, color: nativeColor(WIZARD.synced) }),
+        icon(h, { icon: Check, size: 12, color: nativeColor(WIZARD.synced) }),
         h.text.style({ ...st.synced.text, color: nativeColor(WIZARD.synced) }).children('Synced'),
       );
   }
   if (state >= 0) {
     return h.text.key('syncing').style(textOf(st.syncing)).children(`Syncing ${pct}%`);
   }
-  return TextButton(h, {
+  return textButton(h, {
     label: `Connect ${s.name}`,
     text: 'Connect',
     variant: 'outline',
@@ -103,7 +103,7 @@ export const stepOne = (h: H, model: WizardModel) => {
       h.view
         .style(st.note.view)
         .children(
-          Icon(h, { icon: Info, size: 14, color: h.reads.theme.fgMuted }),
+          icon(h, { icon: Info, size: 14, color: h.reads.theme.fgMuted }),
           h.text
             .style({ ...st.note.text, flexShrink: 1 })
             .children(
@@ -195,14 +195,14 @@ const guardrail = (h: H, g: (typeof GUARDRAILS)[number], i: number, model: Wizar
     .key(`guard-${g.id}`)
     .style(st.guard.view)
     .children(
-      Icon(h, { icon: ShieldCheck, size: 14, color: nativeColor(WIZARD.shield) }),
+      icon(h, { icon: ShieldCheck, size: 14, color: nativeColor(WIZARD.shield) }),
       h.view
         .style(st.guardText.view)
         .children(
           h.text.style(textOf(st.guardLabel)).children(g.label),
           h.text.style(textOf(st.guardHint)).children(g.hint),
         ),
-      Switch(h, {
+      switchControl(h, {
         key: `guard-${g.id}`,
         checked: model.guardrails[i] === true,
         onCheckedChange: (on) => Message.Guard({ index: i, on }),
@@ -255,7 +255,7 @@ const answerText = (h: H, model: WizardModel, v: View) => {
     }
   }
   if (v.running && v.shown.length > 0) {
-    body.push(Caret(h));
+    body.push(caret(h));
   }
   return h.text
     .prop('accessibilityLiveRegion', 'polite')
@@ -281,7 +281,7 @@ const answerBox = (h: H, model: WizardModel, v: View) => {
             .key('answer')
             .style(st.answer.view)
             .children(
-              Icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }),
+              icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }),
               h.view.style(st.answerBody.view).children(
                 answerText(h, model, v),
                 v.sourcesUnder &&
@@ -305,7 +305,7 @@ export const stepThree = (h: H, model: WizardModel, v: View) => {
     .children(
       h.view.style(st.questions.view).children(
         QUESTIONS.map((q) =>
-          TextButton(h, {
+          textButton(h, {
             label: q,
             variant: 'outline',
             onPress: Message.Ask({ question: q }),
@@ -323,7 +323,7 @@ export const stepThree = (h: H, model: WizardModel, v: View) => {
           .style({ ...tf.field.view, ...tf.field.text, ...st.field.view, ...st.field.text })
           .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
           .on('submit', () => Message.Submitted()),
-        IconButton(h, {
+        iconButton(h, {
           variant: v.running ? 'outline' : 'primary',
           px: 10,
           label: v.running ? 'Stop the answer' : 'Send the question',
@@ -333,8 +333,8 @@ export const stepThree = (h: H, model: WizardModel, v: View) => {
           .key('send')
           .children(
             v.running
-              ? StopGlyph(h, h.reads.theme.fg)
-              : Icon(h, { icon: ArrowUp, size: 16, color: h.reads.theme.onAccent }),
+              ? stopGlyph(h, h.reads.theme.fg)
+              : icon(h, { icon: ArrowUp, size: 16, color: h.reads.theme.onAccent }),
           ),
       ),
     );

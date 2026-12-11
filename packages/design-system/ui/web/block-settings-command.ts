@@ -11,14 +11,14 @@ import {
   blockSettingsCommandState,
 } from '@repo/design-system/ui/block-settings-command-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { CommandDialog } from '@repo/design-system/ui/web/command';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { commandDialog } from '@repo/design-system/ui/web/command';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSettingsCommandWeb as web } from '@repo/design-system/ui/web/internal/block-settings-command.stylex';
-import { Select } from '@repo/design-system/ui/web/select';
-import { Switch } from '@repo/design-system/ui/web/switch';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { select } from '@repo/design-system/ui/web/select';
+import { switchControl } from '@repo/design-system/ui/web/switch';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
 import { Effect, Match, Queue, Schema, Stream } from 'effect';
@@ -153,14 +153,14 @@ const Control = Html.component(blockSettingsCommandSpec).make({
       return Match.value(s.control).pipe(
         Match.discriminatorsExhaustive('kind')({
           text: () =>
-            Input(h, { className: css(web.controlWidth) })
+            input(h, { className: css(web.controlWidth) })
               .attr('type', 'text')
               .attr('aria-label', label)
               .attr('aria-describedby', `sc-${s.id}-hint`)
               .value(v(s.id))
               .on('input', ({ value }) => Message.SetValue({ id: s.id, value })),
           select: (c) =>
-            Select(h, {
+            select(h, {
               key: `sc-${s.id}`,
               value: v(s.id),
               onValueChange: (value) => Message.SetValue({ id: s.id, value }),
@@ -176,7 +176,7 @@ const Control = Html.component(blockSettingsCommandSpec).make({
           segment: (c) => {
             const rootCls = css(web.segmentRoot);
             const itemCls = css(web.segmentItem);
-            return ToggleGroup(h, {
+            return toggleGroup(h, {
               key: `sc-${s.id}`,
               type: 'single',
               value: v(s.id),
@@ -197,7 +197,7 @@ const Control = Html.component(blockSettingsCommandSpec).make({
             });
           },
           switch: () =>
-            Switch(h, {
+            switchControl(h, {
               key: `sc-${s.id}`,
               id: `sc-${s.id}`,
               checked: v(s.id) === '1',
@@ -288,7 +288,7 @@ const Control = Html.component(blockSettingsCommandSpec).make({
             .class(css(blockChromeWeb.buttonReset, web.searchTrigger, blockChromeWeb.hoverFill))
             .on('click', Message.SetOpen({ open: true }))
             .children(
-              Icon(h, { icon: Search, size: 16 }),
+              icon(h, { icon: Search, size: 16 }),
               h.span.class(css(web.searchLabel)).children('Search settings'),
               h.kbd.class(css(web.slashKbd)).children('/'),
             ),
@@ -297,7 +297,7 @@ const Control = Html.component(blockSettingsCommandSpec).make({
           .class(css(web.body))
           .onMount(Jumper({ nonce: model.nonce, target: model.target }))
           .children(nav, pane),
-        CommandDialog(h, {
+        commandDialog(h, {
           key: 'settings-command-dialog',
           open: model.open,
           onOpenChange: (open) => Message.SetOpen({ open }),
@@ -330,6 +330,6 @@ const Control = Html.component(blockSettingsCommandSpec).make({
   },
 });
 
-export function BlockSettingsCommand<M>(h: Html.H<M>, options: BlockSettingsCommandOptions = {}) {
+export function blockSettingsCommand<M>(h: Html.H<M>, options: BlockSettingsCommandOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { BlockCancelFlow } from '@repo/design-system/ui/web/block-cancel-flow';
+import { blockCancelFlow } from '@repo/design-system/ui/web/block-cancel-flow';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -27,7 +27,7 @@ const Fast = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockCancelFlow(h, { key: 'fast', holdMs: 0 }),
+  view: (h) => blockCancelFlow(h, { key: 'fast', holdMs: 0 }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
@@ -95,7 +95,7 @@ test('web cancel flow ignores a press that ends before the hold is done', () =>
         }).make({
           init: () => null,
           update: {},
-          view: (h) => BlockCancelFlow(h, { key: 'slow', holdMs: 60_000 }),
+          view: (h) => blockCancelFlow(h, { key: 'slow', holdMs: 60_000 }),
         }),
         {},
       );

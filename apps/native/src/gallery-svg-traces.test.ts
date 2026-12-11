@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AnimatedSignature } from '@repo/design-system/ui/native/animated-signature';
+import { animatedSignature } from '@repo/design-system/ui/native/animated-signature';
 import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -119,7 +119,7 @@ test('native animated signature draws its strokes one after the other, in the vi
         init: () => null,
         update: {},
         view: (h) =>
-          AnimatedSignature(h, {
+          animatedSignature(h, {
             paths: ['M0 0L30 40', 'M0 40L30 0'],
             viewBox: '0 0 30 40',
             duration: 1,

@@ -5,10 +5,10 @@ import {
   sampleInputState,
 } from '@repo/application/ui/gallery-specialty-inputs';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { NumberInput } from '@repo/design-system/ui/native/number-input';
-import { PasswordInput } from '@repo/design-system/ui/native/password-input';
-import { SearchInput } from '@repo/design-system/ui/native/search-input';
-import { TagInput } from '@repo/design-system/ui/native/tag-input';
+import { numberInput } from '@repo/design-system/ui/native/number-input';
+import { passwordInput } from '@repo/design-system/ui/native/password-input';
+import { searchInput } from '@repo/design-system/ui/native/search-input';
+import { tagInput } from '@repo/design-system/ui/native/tag-input';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
@@ -35,14 +35,14 @@ const Sample = Native.component({
     const views = {
       'number-input': () =>
         stack('number').children(
-          NumberInput(h, {
+          numberInput(h, {
             value: model.quantity,
             min: 0,
             max: 10,
             onChange: (value) => sampleInputMessage.NumberChanged({ value }),
             attrs: { 'aria-label': 'Quantity' },
           }),
-          NumberInput(h, {
+          numberInput(h, {
             value: 5,
             disabled: true,
             attrs: { 'aria-label': 'Disabled quantity' },
@@ -50,24 +50,24 @@ const Sample = Native.component({
         ),
       'password-input': () =>
         stack('normal').children(
-          PasswordInput(h, {
+          passwordInput(h, {
             key: 'password',
             attrs: { placeholder: 'Password', 'aria-label': 'Password' },
           }),
-          PasswordInput(h, {
+          passwordInput(h, {
             key: 'disabled',
             attrs: { placeholder: 'Disabled', disabled: '', 'aria-label': 'Disabled password' },
           }),
         ),
       'search-input': () =>
         stack('normal').children(
-          SearchInput(h, {
+          searchInput(h, {
             value: model.query,
             attrs: { placeholder: 'Search residents', 'aria-label': 'Search residents' },
             onInput: (value) => sampleInputMessage.Typed({ value }),
             onClear: () => sampleInputMessage.Typed({ value: '' }),
           }),
-          SearchInput(h, {
+          searchInput(h, {
             attrs: {
               placeholder: 'Disabled search',
               disabled: '',
@@ -77,14 +77,14 @@ const Sample = Native.component({
         ),
       'tag-input': () =>
         stack('tags').children(
-          TagInput(h, {
+          tagInput(h, {
             key: 'tags',
             value: model.tags,
             onChange: (tags) => sampleInputMessage.TagsChanged({ tags }),
             attrs: { 'aria-label': 'Tags' },
           }),
           summary.children(`Tags: ${model.tags.join(', ') || 'none'}`),
-          TagInput(h, {
+          tagInput(h, {
             key: 'limited',
             value: model.limited,
             maxTags: 3,
@@ -92,7 +92,7 @@ const Sample = Native.component({
             placeholder: 'Up to three',
             attrs: { 'aria-label': 'Limited' },
           }),
-          TagInput(h, {
+          tagInput(h, {
             key: 'locked',
             disabled: true,
             value: ['locked'],

@@ -11,12 +11,12 @@ import {
   blockInboxTriageView,
 } from '@repo/design-system/ui/block-inbox-triage-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Archive, Clock, Inbox } from 'lucide';
@@ -103,7 +103,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
               h.text.style(bodyText).children(t.body),
               h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
                 model.folder !== 'archive' &&
-                  Button(h, {
+                  button(h, {
                     variant: 'outline',
                     size: 'sm',
                     onPress: Message.Archive({ id: t.id }),
@@ -112,12 +112,12 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
                     h.view
                       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                       .children(
-                        Icon(h, { icon: Archive, size: 16, color: theme.fg }),
+                        icon(h, { icon: Archive, size: 16, color: theme.fg }),
                         h.text.style({ ...bodyText, fontWeight: '600' }).children('Archive'),
                       ),
                   ),
                 model.folder !== 'snoozed' &&
-                  Button(h, {
+                  button(h, {
                     variant: 'outline',
                     size: 'sm',
                     onPress: Message.Snooze({ id: t.id }),
@@ -126,7 +126,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
                     h.view
                       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
                       .children(
-                        Icon(h, { icon: Clock, size: 16, color: theme.fg }),
+                        icon(h, { icon: Clock, size: 16, color: theme.fg }),
                         h.text
                           .style({ ...bodyText, fontWeight: '600' })
                           .children('Snooze until Monday'),
@@ -155,13 +155,13 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
               h.view
                 .style({ flexDirection: 'row', alignItems: 'baseline', gap: 4 })
                 .children(
-                  RollingNumber(h, { key: 'inbox-unread', text: String(unread) }).style(mutedText),
+                  rollingNumber(h, { key: 'inbox-unread', text: String(unread) }).style(mutedText),
                   h.text.style(mutedText).children('unread'),
                 ),
             ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 10 }).children(
             h.text.style(mutedText).children('Unread only'),
-            Switch(h, {
+            switchControl(h, {
               key: 'inbox-triage-unread',
               id: 'inbox-triage-unread',
               checked: model.unreadOnly,
@@ -206,7 +206,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
                     color: selected ? theme.fg : theme.fgMuted,
                   })
                   .children(f.label),
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: `inbox-count-${f.id}`,
                   text: String(count(f.id)),
                 }).style(smallMuted),
@@ -219,7 +219,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
               .key('empty')
               .style({ alignItems: 'center', paddingVertical: 48, gap: 8 })
               .children(
-                Icon(h, { icon: Inbox, size: 24, color: theme.fgMuted }),
+                icon(h, { icon: Inbox, size: 24, color: theme.fgMuted }),
                 h.text.style({ ...bodyText, fontWeight: '500' }).children(emptyTitle),
                 h.text.style(mutedText).children(emptyText),
               )
@@ -243,7 +243,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
           .children(
             h.text.style({ ...bodyText, flex: 1 }).children(model.toastText),
             model.toastMove !== '' &&
-              Button(h, {
+              button(h, {
                 size: 'sm',
                 onPress: Message.Undo({ id: model.toastMove }),
                 label: 'Undo',
@@ -257,7 +257,7 @@ const Control = Native.component({ ...blockInboxTriageSpec, reads: nativeThemeRe
  * Clinic inbox triage: folder tabs, unread filter, expandable message detail,
  * archive/snooze with undo.
  */
-export function BlockInboxTriage<M>(h: ThemedH<M>, options: BlockInboxTriageOptions = {}) {
+export function blockInboxTriage<M>(h: ThemedH<M>, options: BlockInboxTriageOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

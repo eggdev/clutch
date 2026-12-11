@@ -9,6 +9,6 @@ import type { Html } from 'effect/ui/html';
  * and labels. The caller owns the data, the hover, the chosen series and the
  * period; the chart draws its loading, error and empty states.
  */
-export function LineChart<M>(h: Html.H<M>, options: LineChartOptions<M>) {
+export function lineChart<M>(h: Html.H<M>, options: LineChartOptions<M>) {
   return traceChart(h, options, lineChartProps(options, prefersReducedMotion()), 'Line chart');
 }

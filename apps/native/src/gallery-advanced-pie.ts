@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { AdvancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
-import { AdvancedPieChart } from '@repo/design-system/ui/native/advanced-pie-chart';
-import { AdvancedPieLegend } from '@repo/design-system/ui/native/advanced-pie-legend';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Card } from '@repo/design-system/ui/native/card';
+import { advancedPieCenter } from '@repo/design-system/ui/native/advanced-pie-center';
+import { advancedPieChart } from '@repo/design-system/ui/native/advanced-pie-chart';
+import { advancedPieLegend } from '@repo/design-system/ui/native/advanced-pie-legend';
+import { button } from '@repo/design-system/ui/native/button';
+import { card } from '@repo/design-system/ui/native/card';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
@@ -69,13 +69,13 @@ const Demo = Native.component({
       onHoverChange: (index: number | null) => Message.Hovered({ index }),
     };
     const statCard = (label: 'Revenue' | 'Collected') =>
-      Card(h, { flat: true })
+      card(h, { flat: true })
         .key(label)
         .children(
           h.view
             .style({ width: 198, height: 198, alignItems: 'center', justifyContent: 'center' })
             .children(
-              AdvancedPieCenter(h, {
+              advancedPieCenter(h, {
                 innerRadius: 70,
                 label,
                 value:
@@ -88,7 +88,7 @@ const Demo = Native.component({
     return h.view.style({ gap: 24 }).children(
       h.view.style({ flexDirection: 'row', gap: 8 }).children(
         ...(['base', 'shuffle'] as const).map((key) =>
-          Button(h, {
+          button(h, {
             label: key === 'base' ? 'Base' : 'Shuffle',
             variant: 'outline',
             size: 'sm',
@@ -106,7 +106,7 @@ const Demo = Native.component({
         .children(
           centered
             ? [
-                AdvancedPieChart(h, {
+                advancedPieChart(h, {
                   ...donut,
                   size: 240,
                   ariaLabel: 'Revenue by category',
@@ -121,7 +121,7 @@ const Demo = Native.component({
                 statCard('Collected'),
               ]
             : [
-                AdvancedPieChart(h, {
+                advancedPieChart(h, {
                   ...donut,
                   size: 280,
                   ariaLabel: 'Browser share',
@@ -130,7 +130,7 @@ const Demo = Native.component({
                     value: `#${thousands.format(active?.value ?? total)}`,
                   },
                 }),
-                AdvancedPieChart(h, {
+                advancedPieChart(h, {
                   data,
                   startAngle: -Math.PI / 2,
                   size: 220,
@@ -139,7 +139,7 @@ const Demo = Native.component({
                   onHoverChange: (index) => Message.Hovered({ index }),
                   ariaLabel: 'Browser share pie',
                 }),
-                AdvancedPieLegend(h, {
+                advancedPieLegend(h, {
                   items: data.map((item) => ({
                     label: item.label,
                     value: item.value,

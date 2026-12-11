@@ -9,8 +9,8 @@ import {
   answerState,
   answerView,
 } from '@repo/design-system/ui/block-ai-answer-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { textButton } from '@repo/design-system/ui/native/internal/agent-kit';
 import { renderAnswerBlocks } from '@repo/design-system/ui/native/internal/block-answer-blocks';
 import {
   empty,
@@ -21,13 +21,13 @@ import {
   strip,
 } from '@repo/design-system/ui/native/internal/block-answer-parts';
 import {
-  CopyAction,
-  IconAction,
-  SendButton,
-  Thought,
+  copyAction,
+  iconAction,
+  sendButton,
+  thought,
 } from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiAnswer } from '@repo/design-system/ui/native/styles/block-ai-answer';
+import { blockAiAnswer as blockAiAnswerStyles } from '@repo/design-system/ui/native/styles/block-ai-answer';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Sparkles, ThumbsDown, ThumbsUp } from 'lucide';
@@ -37,7 +37,7 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
   view: (h, model) => {
     const { theme } = h.reads;
     const kit = agentKit(theme);
-    const st = blockAiAnswer(theme);
+    const st = blockAiAnswerStyles(theme);
     const v = answerView(model);
     const answer = answerFor(Math.max(0, model.topic), model.question);
     const blocks = blocksOf(answer, model.variant);
@@ -48,7 +48,7 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
         .prop('accessibilityRole', 'header')
         .style({ ...st.question.view, ...st.question.text })
         .children(answer.question),
-      Thought(h, {
+      thought(h, {
         key: 'ai-answer-thought',
         label: v.thinking ? 'Thinking' : `Thought for ${answer.seconds} s`,
         open: model.thought,
@@ -61,7 +61,7 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
         h.view.style(st.answer.view).children(
           h.view
             .style(st.spark.view)
-            .children(Icon(h, { icon: Sparkles, size: 16, color: theme.successFg })),
+            .children(icon(h, { icon: Sparkles, size: 16, color: theme.successFg })),
           h.view.style(st.blocks.view).children(
             ...renderAnswerBlocks(h, blocks, {
               key: 'ai-answer',
@@ -74,7 +74,7 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
             }),
             model.live &&
               h.view.style({ alignItems: 'flex-start' }).children(
-                TextButton(h, {
+                textButton(h, {
                   label: 'Stop',
                   variant: 'outline',
                   onPress: Message.Stopped(),
@@ -84,20 +84,20 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
         ),
       finished &&
         h.view.style(st.toolbar.view).children(
-          CopyAction(h, {
+          copyAction(h, {
             key: 'ai-answer-copy',
             label: 'Copy answer',
             copied: model.copied === 'answer',
             onPress: Message.Copy({ id: 'answer', value: answerText(blocks) }),
           }),
-          IconAction(h, {
+          iconAction(h, {
             key: 'up',
             label: 'Good answer',
             icon: ThumbsUp,
             pressed: model.rating === 'up',
             onPress: Message.Rated({ rating: 'up' }),
           }),
-          IconAction(h, {
+          iconAction(h, {
             key: 'down',
             label: 'Poor answer',
             icon: ThumbsDown,
@@ -118,7 +118,7 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
         v.has ? article : empty(h),
         h.view.style(st.composer.view).children(
           field(h, v.has ? 'Ask a follow-up' : 'Ask a question', model.draft),
-          SendButton(h, {
+          sendButton(h, {
             key: 'ai-answer-send',
             label: 'Send follow-up',
             busy: model.live,
@@ -141,7 +141,7 @@ const Control = Native.component({ ...answerSpec, reads: nativeThemeReads }).mak
  * sample text, shown a word at a time on Effect sleeps. Stop ends the stream
  * and keeps the words that have arrived.
  */
-export function BlockAiAnswer<M>(h: ThemedH<M>, options: BlockAiAnswerOptions = {}) {
+export function blockAiAnswer<M>(h: ThemedH<M>, options: BlockAiAnswerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

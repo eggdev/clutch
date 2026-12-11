@@ -1,7 +1,7 @@
 import type { AccordionOptions } from '@repo/design-system/ui/disclosure-options';
 import { disclosureChevron, valueArray } from '@repo/design-system/ui/disclosure-state';
 import { disclosure } from '@repo/design-system/ui/styles/disclosure';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import type { Box, Trigger } from '@repo/design-system/ui/web/internal/disclosure-control';
 import { DisclosureControl, panel } from '@repo/design-system/ui/web/internal/disclosure-control';
 import { tabular } from '@repo/design-system/ui/web/internal/tabular.stylex';
@@ -58,7 +58,7 @@ const keys = Mount.make('AccordionKeys', { args: {} }, (node: unknown, _, change
   }).pipe(Effect.scoped),
 );
 
-export function Accordion<M, R = never>(
+export function accordion<M, R = never>(
   h: Html.H<M>,
   options: AccordionOptions<M, Box<M>, Trigger<M>, View.Content<M, R>>,
 ) {
@@ -132,7 +132,7 @@ export function Accordion<M, R = never>(
                       opt.className,
                     )
                     .forward((node) => {
-                      const chevron = Icon(h, {
+                      const chevron = icon(h, {
                         icon: disclosureChevron,
                         size: compact ? 20 : 16,
                         strokeWidth: 1.5,

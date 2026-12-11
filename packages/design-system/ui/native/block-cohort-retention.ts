@@ -18,14 +18,14 @@ import {
   blockCohortRetentionView,
 } from '@repo/design-system/ui/block-cohort-retention-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import {
   chartPath,
   chartSurface,
   chartText,
 } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -320,14 +320,14 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
               ),
             h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
               p.segments.length > 1 &&
-                BlockRangePicker(h, {
+                blockRangePicker(h, {
                   key: 'cohort-retention-segment',
                   label: labels.segment,
                   options: p.segments,
                   value: v.segment,
                   onChange: (id) => Message.PickedSegment({ id }),
                 }),
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'cohort-retention-view',
                 label: labels.view,
                 options: v.views,
@@ -336,7 +336,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
               }),
             ),
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
           retry: p.canRetry ? Message.Retried() : undefined,
@@ -374,7 +374,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
                             color: theme.fg,
                           })
                           .children(
-                            RollingNumber(h, { key: `cohort-after-${s.m}`, text: s.pctText }),
+                            rollingNumber(h, { key: `cohort-after-${s.m}`, text: s.pctText }),
                           ),
                         h.text.style(muted12).children(s.sub),
                       ),
@@ -391,7 +391,7 @@ const Control = Native.component({ ...blockCohortRetentionSpec, reads: nativeThe
  * Cohort retention: each cohort's share still active month by month, as a
  * heatmap or as curves, with pooled figures after 1, 3 and 6 months.
  */
-export function BlockCohortRetention<M>(h: ThemedH<M>, options: BlockCohortRetentionOptions<M>) {
+export function blockCohortRetention<M>(h: ThemedH<M>, options: BlockCohortRetentionOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: blockCohortRetentionProps(options),

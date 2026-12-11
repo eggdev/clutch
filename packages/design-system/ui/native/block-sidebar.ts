@@ -10,8 +10,8 @@ import {
   blockSidebarView,
 } from '@repo/design-system/ui/block-sidebar-state';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import {
   renderNativeSidebarDocsPage,
@@ -19,7 +19,7 @@ import {
   renderNativeSidebarStatsPage,
 } from '@repo/design-system/ui/native/internal/block-sidebar-pages';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, Menu, PanelLeft, X } from 'lucide';
@@ -55,7 +55,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           backgroundColor: on ? theme.press : 'transparent',
         })
         .children(
-          item.icon && Icon(h, { icon: item.icon, size: 16, color: on ? theme.fg : theme.fgMuted }),
+          item.icon && icon(h, { icon: item.icon, size: 16, color: on ? theme.fg : theme.fgMuted }),
           h.text
             .prop('numberOfLines', 1)
             .style({
@@ -109,7 +109,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
               borderRadius: sp * 2,
             })
             .children(
-              Icon(h, { icon: item.icon, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: item.icon, size: 16, color: theme.fgMuted }),
               h.text
                 .prop('numberOfLines', 1)
                 .style({
@@ -120,7 +120,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                   color: theme.fgMuted,
                 })
                 .children(item.label),
-              Icon(h, { icon: ChevronDown, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: ChevronDown, size: 16, color: theme.fgMuted }),
             ),
           open &&
             h.view
@@ -138,7 +138,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
 
     const navList = h.view.style({ padding: sp * 3, gap: sp * 4 }).children(
       layout === 'workspace'
-        ? DropdownMenu(h, {
+        ? dropdownMenu(h, {
             key: 'clinic-switcher',
             trigger: { label: clinicName, variant: 'ghost' },
             nodes: [
@@ -234,7 +234,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: Menu, size: 16, color: theme.fg })),
+          .children(icon(h, { icon: Menu, size: 16, color: theme.fg })),
         Pressable(h, {
           onPress: Message.ToggledFold(),
           props: { pressedStyle: { opacity: 0.85 } },
@@ -249,7 +249,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: PanelLeft, size: 16, color: theme.fg })),
+          .children(icon(h, { icon: PanelLeft, size: 16, color: theme.fg })),
         h.text
           .prop('numberOfLines', 1)
           .style({
@@ -299,7 +299,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                 h.text.style(chrome.subtitle.text).children(meta?.blurb ?? ''),
               ),
           ),
-        Tabs(h, {
+        tabs(h, {
           key: 'sidebar-layouts',
           value: layout,
           onSelect: (value) => Message.SetLayout({ layout: value }),
@@ -359,7 +359,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                           .prop('accessible', true)
                           .prop('accessibilityRole', 'button')
                           .prop('accessibilityLabel', 'Close navigation')
-                          .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
+                          .children(icon(h, { icon: X, size: 16, color: theme.fg })),
                       ),
                     navList,
                   ),
@@ -369,6 +369,6 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
   },
 });
 
-export function BlockSidebar<M>(h: ThemedH<M>, options: BlockSidebarOptions = {}) {
+export function blockSidebar<M>(h: ThemedH<M>, options: BlockSidebarOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

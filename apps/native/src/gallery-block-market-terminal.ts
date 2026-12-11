@@ -7,7 +7,7 @@ import {
 } from '@repo/application/ui/gallery-analytics';
 import { marketOptions, marketSimulator } from '@repo/application/ui/gallery-market-terminal';
 import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockMarketTerminal } from '@repo/design-system/ui/native/block-market-terminal';
+import { blockMarketTerminal } from '@repo/design-system/ui/native/block-market-terminal';
 import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +17,7 @@ const market = marketSimulator('NativeGalleryBlockMarketTerminal');
 const Live = Native.component({ ...market.spec, reads: nativeThemeReads }).make({
   ...market.state,
   view: (h, model) =>
-    BlockMarketTerminal(h, {
+    blockMarketTerminal(h, {
       key: 'market-terminal',
       ...marketOptions(),
       ...market.optionsOf(model),
@@ -30,7 +30,7 @@ const listings = loadSimulator('NativeGalleryBlockMarketTerminalLoad');
 const Failing = Native.component({ ...listings.spec, reads: nativeThemeReads }).make({
   ...listings.state,
   view: (h, model) =>
-    BlockMarketTerminal(h, {
+    blockMarketTerminal(h, {
       key: 'market-terminal',
       ...marketOptions(model.data.status === 'ready'),
       status: loadStatus(model.data.status),
@@ -47,9 +47,9 @@ export function galleryBlockMarketTerminal<M>(h: ThemedH<M>) {
         .style({ gap: nativeMetrics.spacing * 6 })
         .children(
           Live(h, { key: 'live', props: {} }),
-          BlockMarketTerminal(h, { key: 'loading', ...marketOptions(false), status: 'loading' }),
+          blockMarketTerminal(h, { key: 'loading', ...marketOptions(false), status: 'loading' }),
           Failing(h, { key: 'error', props: loadInitial('listings', 'error') }),
-          BlockMarketTerminal(h, { key: 'empty', ...marketOptions(false) }),
+          blockMarketTerminal(h, { key: 'empty', ...marketOptions(false) }),
         ),
   };
 }
