@@ -4,7 +4,25 @@ Local CI is one service for one machine. It runs the CI jobs of each watched
 repository in containers, and posts one commit status for each job. It does not
 use GitHub Actions, and a watched repository needs no change.
 
-## How it works
+## GitHub Actions runner pool
+
+`local-ci runners` supplies temporary GitHub Actions runners. It reads
+`~/.config/local-ci/runners.yaml` and runs separately from `local-ci serve`.
+
+- `max_slots` limits the containers shared by all repositories. The pool
+  checks up to six GitHub run or job lists at a time, then fills the open
+  slots together. It takes pushes first, then the oldest jobs in each group.
+- `poll_seconds` sets the interval between the starts of queue checks. A
+  runner exit wakes the pool early. Exits within two seconds of the previous
+  check share a refresh. A full pool makes no queue requests.
+- After a registration error or a failed runner process, the pool waits two
+  polling intervals (at least ten seconds) before launching for that
+  repository again. Other repositories can still use the slots.
+- GitHub picks a matching job after the runner connects. Use the job's
+  `runner_name` to match its start to the launch log. The logged `job=` is
+  the queued job that prompted the launch and may differ from the assignment.
+
+## How the local service works
 
 Every `poll_seconds`, the service lists the open pull requests of each watched
 repository. It runs a pull request only when the head branch is in the watched

@@ -2,11 +2,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { parse } from 'yaml';
 
 import { paths, readPrivate } from '@/config';
 import { readToken } from '@/github';
+import { createRunnerQueue } from '@/runner-queue';
 import { stickyCaches, stickyRoot } from '@/sandbox-options';
 
 export type RunnerRepoConfig = {
@@ -29,17 +31,7 @@ export type RunnersConfig = {
   repos: Record<string, RunnerRepoConfig>;
 };
 
-type WorkflowRun = { id: number; event: string; status: string; created_at?: string };
-type WorkflowJob = { id: number; status: string; labels: Array<string>; created_at?: string };
 type FetchResult = { status: number; etag?: string | null | undefined; data?: unknown };
-type QueuedJob = {
-  repo: string;
-  rc: RunnerRepoConfig;
-  job: WorkflowJob;
-  tier: number;
-  createdAt: string;
-};
-
 export type RunnersIo = {
   fetchJson: (token: string, route: string, etag?: string) => Promise<FetchResult>;
   postJson: (token: string, route: string, body?: unknown) => Promise<unknown>;
@@ -53,6 +45,7 @@ export type RunnersIo = {
   mkdir: (dir: string) => Promise<unknown>;
   exists: (file: string) => boolean;
   now: () => number;
+  wait: (milliseconds: number, signal: AbortSignal) => Promise<void>;
   hostname: () => string;
 };
 
@@ -127,6 +120,15 @@ const defaultIo: RunnersIo = {
   mkdir: (dir) => mkdir(dir, { recursive: true }),
   exists: existsSync,
   now: Date.now,
+  async wait(milliseconds, signal) {
+    try {
+      await delay(milliseconds, null, { signal });
+    } catch (error) {
+      if (!signal.aborted) {
+        throw error;
+      }
+    }
+  },
   hostname: () => os.hostname().split('.')[0] ?? 'spark',
 };
 
@@ -197,13 +199,17 @@ function buildRunnerArgs(
 
 export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
   const io: RunnersIo = { ...defaultIo, ...overrides };
-  const etags = new Map<string, string>();
-  const cached = new Map<string, Array<unknown>>();
-  const activeSlots = new Map<number, { repo: string; done: Promise<void> }>();
+  const activeSlots = new Map<number, { repo: string; name: string; done: Promise<void> }>();
+  let polling: Promise<void> | undefined;
+  let released = new AbortController();
   const lastCleanup = new Map<string, number>();
+  const retryAfter = new Map<string, number>();
 
   const activeForRepo = (repo: string) =>
     [...activeSlots.values()].filter((s) => s.repo === repo).length;
+
+  const listQueued = createRunnerQueue(io, activeForRepo);
+  type Candidate = Awaited<ReturnType<typeof listQueued>>[number];
 
   async function pruneOffline(repo: string, token: string, prefix: string) {
     if (io.now() - (lastCleanup.get(repo) ?? 0) < 60_000) {
@@ -213,63 +219,12 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     const res = await quiet(io.fetchJson(token, `/repos/${repo}/actions/runners?per_page=100`));
     const list = (res?.data as { runners?: Array<{ id: number; name: string; status: string }> })
       ?.runners;
+    const active = new Set([...activeSlots.values()].map((slot) => slot.name));
     await Promise.all(
       (list ?? [])
-        .filter((r) => r.status === 'offline' && r.name.startsWith(prefix))
+        .filter((r) => r.status === 'offline' && r.name.startsWith(prefix) && !active.has(r.name))
         .map((r) => quiet(io.del(token, `/repos/${repo}/actions/runners/${r.id}`))),
     );
-  }
-
-  async function fetchCached<T>(
-    token: string,
-    route: string,
-    extract: (data: unknown) => Array<T>,
-  ): Promise<Array<T>> {
-    const res = await io.fetchJson(token, route, etags.get(route));
-    if (res.status !== 304) {
-      if (res.etag) {
-        etags.set(route, res.etag);
-      }
-      cached.set(route, extract(res.data));
-    }
-    return (cached.get(route) as Array<T> | undefined) ?? [];
-  }
-
-  async function listQueuedForRepo(repo: string, rc: RunnerRepoConfig, token: string) {
-    const runs = await fetchCached<WorkflowRun>(
-      token,
-      `/repos/${repo}/actions/runs?per_page=30`,
-      (d) => (d as { workflow_runs?: Array<WorkflowRun> })?.workflow_runs ?? [],
-    );
-    const allowed = new Set(rc.labels);
-    const queued: Array<QueuedJob> = [];
-    let inProgress = 0;
-    for (const run of runs.filter((r) => r.status === 'queued' || r.status === 'in_progress')) {
-      const jobs = await fetchCached<WorkflowJob>(
-        token,
-        `/repos/${repo}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`,
-        (d) => (d as { jobs?: Array<WorkflowJob> })?.jobs ?? [],
-      );
-      for (const job of jobs) {
-        if (job.labels.length === 0 || !job.labels.every((l) => allowed.has(l))) {
-          continue;
-        }
-        if (job.status === 'in_progress') {
-          inProgress += 1;
-        } else if (job.status === 'queued') {
-          queued.push({
-            repo,
-            rc,
-            job,
-            tier: run.event === 'push' ? 0 : 1,
-            createdAt: job.created_at ?? run.created_at ?? '',
-          });
-        }
-      }
-    }
-    queued.sort((a, b) => a.tier - b.tier || a.createdAt.localeCompare(b.createdAt));
-    const unclaimedBooting = Math.max(0, activeForRepo(repo) - inProgress);
-    return queued.slice(0, Math.max(0, queued.length - unclaimedBooting));
   }
 
   async function runInSlot(
@@ -277,65 +232,151 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     args: Array<string>,
     jitConfig: string,
     extraEnv: Record<string, string>,
+    failed: () => void,
   ) {
+    // Record the slot first, even if Docker throws synchronously.
+    await Promise.resolve();
     try {
-      await io.spawnRunner(args, `${jitConfig}\n`, extraEnv);
+      if ((await io.spawnRunner(args, `${jitConfig}\n`, extraEnv)) !== 0) {
+        failed();
+      }
+    } catch {
+      failed();
+      console.error(`runners: slot ${slot} could not start Docker`);
     } finally {
       activeSlots.delete(slot);
+      released.abort();
     }
   }
 
-  async function poll(config: RunnersConfig, token: string) {
-    const candidates: Array<QueuedJob> = [];
-    for (const [repo, rc] of Object.entries(config.repos)) {
-      try {
-        candidates.push(...(await listQueuedForRepo(repo, rc, token)));
-      } catch (error) {
-        console.error(`runners poll ${repo}: ${String(error)}`);
-      }
-    }
-    candidates.sort((a, b) => a.tier - b.tier || a.createdAt.localeCompare(b.createdAt));
-
-    const nxToken =
-      config.nx_cache_url && config.nx_cache_token_file
-        ? io.readPrivate(config.nx_cache_token_file).trim()
-        : '';
+  async function start(
+    slot: number,
+    item: Candidate,
+    config: RunnersConfig,
+    token: string,
+    nxToken: string,
+    cleanup: Promise<void>,
+    stop?: AbortSignal,
+  ) {
     const cacheBase = config.cache_base ?? paths.cache;
-    const prefix = `spark-ci-${io.hostname()}-`;
-
-    for (const item of candidates) {
-      const slot = Array.from({ length: config.max_slots }, (_, i) => i).find(
-        (i) => !activeSlots.has(i),
-      );
-      if (slot === undefined) {
-        break;
-      }
-      await pruneOffline(item.repo, token, prefix);
-      const name = `${prefix}${slot}-${Math.floor(io.now() / 1000)}`;
-      const jit = (await io.postJson(
-        token,
-        `/repos/${item.repo}/actions/runners/generate-jitconfig`,
-        { name, runner_group_id: 1, labels: item.rc.labels, work_folder: '_work' },
-      )) as { encoded_jit_config: string };
+    // A broken image or JIT endpoint must leave a turn for healthy repos.
+    const failed = () => {
+      retryAfter.set(item.repo, io.now() + Math.max(10_000, config.poll_seconds * 2000));
+    };
+    try {
+      await cleanup;
+      const name = `spark-ci-${io.hostname()}-${slot}-${Math.floor(io.now() / 1000)}`;
       const built = buildRunnerArgs(name, item.repo, item.rc, config, {
         hasNxToken: Boolean(nxToken),
         hasMirror: io.exists(path.join(cacheBase, 'mirrors', `${item.repo}.git`)),
       });
       await Promise.all(built.hostDirs.map((d) => io.mkdir(d)));
+      if (stop?.aborted) {
+        return;
+      }
+      const jit = (await io.postJson(
+        token,
+        `/repos/${item.repo}/actions/runners/generate-jitconfig`,
+        { name, runner_group_id: 1, labels: item.rc.labels, work_folder: '_work' },
+      )) as { encoded_jit_config: string };
+      if (!jit.encoded_jit_config) {
+        throw new Error('Missing JIT configuration');
+      }
+      if (stop?.aborted) {
+        return;
+      }
       console.log(`runners: slot ${slot} launching ${item.repo} job=${item.job.id} (${name})`);
       const extraEnv = nxToken ? { NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN: nxToken } : {};
       activeSlots.set(slot, {
+        name,
         repo: item.repo,
-        done: runInSlot(slot, built.args, jit.encoded_jit_config, extraEnv),
+        done: runInSlot(slot, built.args, jit.encoded_jit_config, extraEnv, failed),
       });
+    } catch {
+      failed();
+      // A broken repo or failed registration must not strand the other slots.
+      console.error(`runners: setup failed for ${item.repo} job=${item.job.id} slot=${slot}`);
     }
   }
 
-  return {
-    poll,
-    activeCount: () => activeSlots.size,
-    idle: () => Promise.all([...activeSlots.values()].map((s) => s.done)),
-  };
+  async function dispatch(config: RunnersConfig, token: string, stop?: AbortSignal) {
+    const candidates = await listQueued(config, token, stop);
+    // Reserve distinct slots from one snapshot. A slot freed during registration
+    // wakes a fresh poll, never an assignment from this stale queue.
+    const free = Array.from({ length: config.max_slots }, (_, i) => i).filter(
+      (i) => !activeSlots.has(i),
+    );
+    const now = io.now();
+    const batch = candidates
+      .filter((item) => (retryAfter.get(item.repo) ?? 0) <= now)
+      .slice(0, free.length);
+    if (!batch.length || stop?.aborted) {
+      return;
+    }
+    const nxToken =
+      config.nx_cache_url && config.nx_cache_token_file
+        ? io.readPrivate(config.nx_cache_token_file).trim()
+        : '';
+    // All launches for a repo wait on the same cleanup. An offline runner may
+    // have just registered and still be booting.
+    const prefix = `spark-ci-${io.hostname()}-`;
+    const cleanups = new Map<string, Promise<void>>();
+    await Promise.all(
+      batch.map((item, i) => {
+        const slot = free[i];
+        if (slot === undefined) {
+          throw new Error('No slot reserved for the runner');
+        }
+        const cleanup = cleanups.get(item.repo) ?? pruneOffline(item.repo, token, prefix);
+        cleanups.set(item.repo, cleanup);
+        return start(slot, item, config, token, nxToken, cleanup, stop);
+      }),
+    );
+  }
+
+  async function poll(config: RunnersConfig, token: string, stop?: AbortSignal) {
+    if (polling) {
+      return polling;
+    }
+    try {
+      polling = dispatch(config, token, stop);
+      await polling;
+    } finally {
+      polling = undefined;
+    }
+  }
+
+  const idle = () => Promise.all([...activeSlots.values()].map((s) => s.done));
+
+  async function serve(config: RunnersConfig, token: () => string, stop: AbortSignal) {
+    const interval = config.poll_seconds * 1000;
+    while (!stop.aborted) {
+      released = new AbortController();
+      const started = io.now();
+      if (activeSlots.size < config.max_slots) {
+        try {
+          await poll(config, token(), stop);
+        } catch {
+          console.error(
+            'runners poll failed: check the local GitHub login and cache configuration',
+          );
+        }
+      }
+      // Count discovery and registration toward the interval. Even an exit
+      // during a poll wakes us. Coalesce bursts and bound retries on crashes.
+      const left = interval - (io.now() - started);
+      if (left > 0 && !released.signal.aborted && !stop.aborted) {
+        await io.wait(left, AbortSignal.any([stop, released.signal]));
+      }
+      const cooldown = Math.min(2000, interval) - (io.now() - started);
+      if (cooldown > 0 && !stop.aborted) {
+        await io.wait(cooldown, stop);
+      }
+    }
+    await idle();
+  }
+
+  return { poll, serve, activeCount: () => activeSlots.size, idle };
 }
 
 /** CLI entrypoint for `local-ci runners`. */
@@ -349,13 +390,5 @@ export async function runRunnersCli(args: ReadonlyArray<string>) {
   console.log(
     `runners watching ${Object.keys(config.repos).join(', ')} (max_slots=${config.max_slots}, poll=${config.poll_seconds}s)`,
   );
-  while (!stop.signal.aborted) {
-    try {
-      await pool.poll(config, readToken());
-    } catch (error) {
-      console.error(`runners poll failed: ${String(error)}`);
-    }
-    await Bun.sleep(config.poll_seconds * 1000);
-  }
-  await pool.idle();
+  await pool.serve(config, readToken, stop.signal);
 }
