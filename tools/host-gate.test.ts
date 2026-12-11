@@ -3,7 +3,12 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { loadAdjustedParallel, localNxCacheEnv, withHostSlot } from '@tools/host-gate';
+import {
+  journeyWorkerEnv,
+  loadAdjustedParallel,
+  localNxCacheEnv,
+  withHostSlot,
+} from '@tools/host-gate';
 
 test('withHostSlot bypasses locking in GitHub Actions or when CLUTCH_HOST_GATE=off', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'host-gate-bypass-'));
@@ -71,6 +76,14 @@ test('loadAdjustedParallel scales down only on local hosts when 1m load crosses 
   expect(loadAdjustedParallel(12, 20, 20, {})).toBe(4);
   expect(loadAdjustedParallel(4, 20, 30, {})).toBe(2);
   expect(loadAdjustedParallel(12, 6, 30, { GITHUB_ACTIONS: 'true' })).toBe(12);
+});
+
+test('only busy local hosts cap journey workers, respecting explicit overrides', () => {
+  expect(journeyWorkerEnv({}, 20, 10)).toEqual({});
+  expect(journeyWorkerEnv({}, 20, 12)).toEqual({ JOURNEY_WORKERS: '1' });
+  expect(journeyWorkerEnv({ JOURNEY_WORKERS: '3' }, 20, 18)).toEqual({});
+  expect(journeyWorkerEnv({ GITHUB_ACTIONS: 'true' }, 6, 30)).toEqual({});
+  expect(journeyWorkerEnv({ CLUTCH_HOST_GATE: 'off' }, 6, 30)).toEqual({});
 });
 
 test('localNxCacheEnv reads token when healthy and falls back cleanly otherwise', async () => {

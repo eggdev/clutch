@@ -3,9 +3,31 @@ import path from 'node:path';
 
 import { unprovenCore } from '@tools/journeys/core-proof';
 import type { DeviceRun } from '@tools/journeys/measures';
-import { collect, main } from '@tools/journeys/run';
+import { collect, main, stopServers } from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
+
+test('a clean server exit cancels its deadline and only a stuck server gets SIGKILL', async () => {
+  const signals: Array<string> = [];
+  await stopServers(
+    { kill: (signal) => signals.push(`clean ${signal}`), exited: Promise.resolve(0) },
+    0,
+  );
+  const stuck = Promise.withResolvers<number>();
+  await stopServers(
+    {
+      kill(signal) {
+        signals.push(`stuck ${signal}`);
+        if (signal === 'SIGKILL') {
+          stuck.resolve(137);
+        }
+      },
+      exited: stuck.promise,
+    },
+    0,
+  );
+  expect(signals).toEqual(['clean SIGINT', 'stuck SIGINT', 'stuck SIGKILL']);
+});
 
 /** A web app: it depends on React, and it has a dev target. */
 const app = JSON.stringify({

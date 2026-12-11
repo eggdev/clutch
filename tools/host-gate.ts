@@ -160,6 +160,18 @@ export function loadAdjustedParallel(
   return baseParallel;
 }
 
+/** Limit local journeys on busy hosts. A GitHub runner shares its host's load average. */
+export function journeyWorkerEnv(
+  env: Env = process.env,
+  cores = availableParallelism(),
+  load1m = loadavg()[0] ?? 0,
+): Record<string, string> {
+  if (env['GITHUB_ACTIONS'] === 'true' || env['CLUTCH_HOST_GATE'] === 'off') {
+    return {};
+  }
+  return !env['JOURNEY_WORKERS'] && load1m > cores * 0.5 ? { JOURNEY_WORKERS: '1' } : {};
+}
+
 async function defaultProbe(url: string): Promise<boolean> {
   try {
     const res = await fetch(`${url}/health`, { signal: AbortSignal.timeout(250) });
