@@ -255,7 +255,7 @@ test('email verification repeats cleanly and rejects foreign inbox links before 
         });
         if (foreignLink || fail) {
           // Let Playwright finish its I/O before Bun matches the error.
-          const failure = await running.catch((error: unknown) => error);
+          const failure = await running.then(() => null).catch((error: unknown) => error);
           expect(failure).toBeInstanceOf(Error);
           expect(String(failure)).toContain(
             foreignLink
