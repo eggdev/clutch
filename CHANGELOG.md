@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.50.4 (2026-12-11)
+
+### Fixes and maintenance
+
+- Remove idle waits from browser tests and journey shutdown.
+
 ## 2.50.3 (2026-12-11)
 
 ### Fixes and maintenance
