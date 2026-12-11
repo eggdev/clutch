@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockAccountHealthMeta = {
-  component: 'BlockAccountHealth',
+  component: 'blockAccountHealth',
   whenNotToUse: [
     {
       when: 'Comparing many accounts at once.',
@@ -11,5 +11,5 @@ export const blockAccountHealthMeta = {
   ],
   aliases: ['customer health', 'account score', 'churn risk', 'renewal risk'],
   example:
-    "BlockAccountHealth(h, { key: 'account-health', title: 'Calder and Wren Physiotherapy', score: 58, scoreChange: -4, renewal: { date: '2026-12-12', daysLeft: 42, termDays: 365 }, signals: accountSignalsFor('30'), periods: accountHealthPeriods, summary: accountSummaries[0], nextStep: 'Call Tomas by Nov 14', empty: { title: 'No signals yet' } })",
+    "blockAccountHealth(h, { key: 'account-health', title: 'Calder and Wren Physiotherapy', score: 58, scoreChange: -4, renewal: { date: '2026-12-12', daysLeft: 42, termDays: 365 }, signals: accountSignalsFor('30'), periods: accountHealthPeriods, summary: accountSummaries[0], nextStep: 'Call Tomas by Nov 14', empty: { title: 'No signals yet' } })",
 } satisfies ComponentMeta;

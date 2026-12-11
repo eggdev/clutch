@@ -1,10 +1,6 @@
 import type { Poly, Scene } from '@repo/design-system/ui/block-terrain-scene';
-import { rgbHex } from '@repo/design-system/ui/block-terrain-scene';
-import {
-  chartPath as path,
-  chartSurface as surface,
-  chartText as label,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as BlockTerrainScene from '@repo/design-system/ui/block-terrain-scene';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 
 /** A polygon as SVG path data. */
 const outline = (poly: Poly) =>
@@ -23,7 +19,7 @@ type Ink = {
  * touches, so the view under it takes them.
  */
 export function terrainSurface(scene: Scene, width: number, height: number, ink: Ink) {
-  return surface
+  return ChartSvg.chartSurface
     .style({ position: 'absolute', left: 0, top: 0, width, height })
     .prop('vbWidth', width)
     .prop('vbHeight', height)
@@ -31,14 +27,14 @@ export function terrainSurface(scene: Scene, width: number, height: number, ink:
     .prop('bbHeight', height)
     .children(
       scene.faces.map((face) =>
-        path
+        ChartSvg.chartPath
           .key(face.key)
           .prop('d', outline(face.poly))
-          .prop('fill', rgbHex(face.color))
+          .prop('fill', BlockTerrainScene.rgbHex(face.color))
           .prop('stroke', 'none'),
       ),
       scene.outlines.map((box, index) =>
-        path
+        ChartSvg.chartPath
           .key(`outline-${index}`)
           .prop('d', outline(box.poly))
           .prop('fill', 'none')
@@ -46,9 +42,16 @@ export function terrainSurface(scene: Scene, width: number, height: number, ink:
           .prop('strokeWidth', box.bold ? 2 : 1.5),
       ),
       scene.labels.map((text) =>
-        label(text.x, text.y, text.text, ink.muted, text.anchor, 11, 'normal', 'central').key(
-          `label-${text.text}`,
-        ),
+        ChartSvg.chartText(
+          text.x,
+          text.y,
+          text.text,
+          ink.muted,
+          text.anchor,
+          11,
+          'normal',
+          'central',
+        ).key(`label-${text.text}`),
       ),
     );
 }

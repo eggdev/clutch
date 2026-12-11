@@ -1,4 +1,4 @@
-import { isNavKey } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import { calendarMotion } from '@repo/design-system/ui/web/internal/calendar-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -112,7 +112,7 @@ function animateMonths(root: HTMLElement, snapshot: HTMLElement, after: boolean,
 /** Cancels a key that moves the focused day, so the page does not scroll. */
 function onKeyDown(event: KeyboardEvent) {
   if (
-    isNavKey(event.key) &&
+    CalendarState.isNavKey(event.key) &&
     event.target instanceof Element &&
     event.target.closest('[data-day]') !== null
   ) {

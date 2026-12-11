@@ -1,16 +1,9 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  LEAD,
-  doneTurn,
-  initialChats,
-  replyAt,
-  replyFor,
-  unitsOf,
-} from '@repo/design-system/ui/block-ai-chat-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiChatData from '@repo/design-system/ui/block-ai-chat-data';
 import type { Chat, Turn } from '@repo/design-system/ui/block-ai-chat-data';
 import { defaultChatWordMs } from '@repo/design-system/ui/block-ai-chat-options';
-import { COPIED_MS, makeReplyCopy } from '@repo/design-system/ui/block-reply-copy';
-import { ClipboardWriter } from '@repo/design-system/ui/copy-state';
+import * as BlockReplyCopy from '@repo/design-system/ui/block-reply-copy';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -58,7 +51,7 @@ export const chatSpec = {
   props: Schema.Struct({
     className: Schema.optional(Schema.String),
     wordMs: Schema.optional(Schema.Number),
-    writeText: Schema.optional(ClipboardWriter),
+    writeText: Schema.optional(CopyState.ClipboardWriter),
   }),
   model: Schema.Struct({
     chats: Schema.Array(ChatSchema),
@@ -83,7 +76,7 @@ export type ChatModel = typeof chatSpec.model.Type;
 type M = ChatModel;
 const Message = ChatMessage;
 const definition = Component.define(chatSpec);
-const copyReply = makeReplyCopy('BlockAiChatCopy', (id) => Message.Copied({ id }));
+const copyReply = BlockReplyCopy.makeReplyCopy('BlockAiChatCopy', (id) => Message.Copied({ id }));
 
 export const findTurn = (
   m: { readonly chats: ReadonlyArray<Chat> },
@@ -107,7 +100,7 @@ const stopped = (m: M): Pick<M, 'live' | 'chats'> => {
   if (live === null) {
     return { live: null, chats: m.chats };
   }
-  const shown = Math.max(0, live.tick - LEAD);
+  const shown = Math.max(0, live.tick - BlockAiChatData.LEAD);
   return {
     live: null,
     chats: mapTurn(m.chats, live.turn, (t) => ({ ...t, shown, stopped: true })),
@@ -122,7 +115,10 @@ const started = (m: M, chatIndex: number, text: string): Partial<M> => {
   }
   const id = m.nextId;
   const asked = chat.turns.length + m.chats.reduce((n, c) => n + c.turns.length, 0);
-  const turn: Turn = { ...doneTurn(id, text, replyFor(text, asked)), shown: 0 };
+  const turn: Turn = {
+    ...BlockAiChatData.doneTurn(id, text, BlockAiChatData.replyFor(text, asked)),
+    shown: 0,
+  };
   const title = chat.turns.length === 0 ? text.replace(/[?.!]+$/u, '').slice(0, 28) : chat.title;
   const chats = m.chats.map((c, i) =>
     i === chatIndex ? { ...c, title, turns: [...c.turns, turn] } : c,
@@ -162,7 +158,7 @@ const edited = ($: Update) => {
 
 const state = {
   init: definition.init(() => ({
-    chats: initialChats(),
+    chats: BlockAiChatData.initialChats(),
     active: 0,
     draft: '',
     editing: null,
@@ -192,7 +188,8 @@ const state = {
       if (m.live === null) {
         return m;
       }
-      const total = LEAD + unitsOf(findTurn(m, m.live.turn)?.reply ?? 0);
+      const total =
+        BlockAiChatData.LEAD + BlockAiChatData.unitsOf(findTurn(m, m.live.turn)?.reply ?? 0);
       const tick = m.live.tick + 1;
       if (tick >= total) {
         return $.evolve({
@@ -272,7 +269,7 @@ const state = {
   }),
   /** One word at a time while a reply streams: Stop or Escape ends the beats at once. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-chat-word',
       model.live !== null,
       [model.live?.run ?? 0, model.live?.tick ?? 0],
@@ -281,7 +278,7 @@ const state = {
     ),
     model.copied !== '' &&
       Subscription.make('block-ai-chat-copied', model.copyGeneration, (generation) =>
-        Stream.fromEffect(Effect.sleep(COPIED_MS)).pipe(
+        Stream.fromEffect(Effect.sleep(BlockReplyCopy.COPIED_MS)).pipe(
           Stream.as(Message.CopyReset({ generation })),
         ),
       ),
@@ -298,10 +295,10 @@ export const chatState = {
 export function chatView(model: M) {
   const chat = model.chats[model.active] ?? { id: '', title: '', turns: [] };
   const live = model.live === null ? undefined : findTurn(model, model.live.turn);
-  const total = live === undefined ? 0 : LEAD + unitsOf(live.reply);
+  const total = live === undefined ? 0 : BlockAiChatData.LEAD + BlockAiChatData.unitsOf(live.reply);
   let status = '';
   if (live !== undefined && model.live !== null) {
-    status = model.live.tick <= LEAD ? 'Fern is thinking' : 'Fern is replying';
+    status = model.live.tick <= BlockAiChatData.LEAD ? 'Fern is thinking' : 'Fern is replying';
   }
-  return { chat, busy: model.live !== null, live, total, status, replyAt };
+  return { chat, busy: model.live !== null, live, total, status, replyAt: BlockAiChatData.replyAt };
 }

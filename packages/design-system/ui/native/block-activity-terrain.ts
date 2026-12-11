@@ -1,36 +1,32 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockActivityTerrainOptions } from '@repo/design-system/ui/block-activity-terrain-options';
-import {
-  BlockActivityTerrainMessage as Message,
-  blockActivityTerrainEmit,
-  blockActivityTerrainProps,
-  blockActivityTerrainSpec,
-  blockActivityTerrainState,
-  modeOf,
-} from '@repo/design-system/ui/block-activity-terrain-state';
+import * as BlockActivityTerrainState from '@repo/design-system/ui/block-activity-terrain-state';
 import { blockActivityTerrainView } from '@repo/design-system/ui/block-activity-terrain-view';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { blendHex, terrainSurface } from '@repo/design-system/ui/native/internal/block-terrain-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import * as BlockTerrainSvg from '@repo/design-system/ui/native/internal/block-terrain-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
-  blockActivityTerrain,
+  blockActivityTerrain as blockActivityTerrainStyles,
   blockActivityTerrainNative,
   terrainDelta,
   terrainScale,
 } from '@repo/design-system/ui/native/styles/block-activity-terrain';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp, Maximize, Minus, Plus } from 'lucide';
 
-const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThemeReads }).make({
-  ...blockActivityTerrainState,
+const Control = Native.component({
+  ...BlockActivityTerrainState.blockActivityTerrainSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockActivityTerrainState.blockActivityTerrainState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockActivityTerrain(theme);
+    const own = blockActivityTerrainStyles(theme);
     const over = blockActivityTerrainNative(theme);
     const s = {
       ...own,
@@ -50,7 +46,12 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
     const { width, height } = model.size;
     const dim = model.flown && model.mode === 'terrain';
 
-    const square = (key: string, label: string, message: typeof Message.Type, icon: typeof Plus) =>
+    const square = (
+      key: string,
+      label: string,
+      message: typeof BlockActivityTerrainState.BlockActivityTerrainMessage.Type,
+      icon: typeof Plus,
+    ) =>
       Pressable(h, { onPress: message, props: { pressedStyle: { opacity: 0.85 } } })
         .key(key)
         .prop('accessible', true)
@@ -62,7 +63,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
           ...chrome.roundedLg.view,
           ...s.square.view,
         })
-        .children(Icon(h, { icon, size: 16, color: theme.fg }));
+        .children(uiIcon(h, { icon, size: 16, color: theme.fg }));
 
     // Taking the touch turns the terrain; a touch that stays put is a tap on a column.
     const touch = Pan(h, {
@@ -75,31 +76,40 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
         .prop('accessibilityValue', { text: status })
         .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
         .on('accessibilityAction', ({ actionName }) =>
-          Message.ZoomBy({ factor: actionName === 'increment' ? 1.3 : 1 / 1.3 }),
+          BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({
+            factor: actionName === 'increment' ? 1.3 : 1 / 1.3,
+          }),
         )
-        .on('pointerDown', ({ offsetX, offsetY }) => Message.Press({ x: offsetX, y: offsetY }))
-        .on('pointerUp', ({ offsetX, offsetY }) => Message.Lift({ x: offsetX, y: offsetY })),
+        .on('pointerDown', ({ offsetX, offsetY }) =>
+          BlockActivityTerrainState.BlockActivityTerrainMessage.Press({ x: offsetX, y: offsetY }),
+        )
+        .on('pointerUp', ({ offsetX, offsetY }) =>
+          BlockActivityTerrainState.BlockActivityTerrainMessage.Lift({ x: offsetX, y: offsetY }),
+        ),
       props: { threshold: 6 },
-      onMove: (g) => Message.Drag({ dx: g.dx, dy: g.dy }),
-      onEnd: Message.Drop(),
-      onCancel: Message.Drop(),
+      onMove: (g) =>
+        BlockActivityTerrainState.BlockActivityTerrainMessage.Drag({ dx: g.dx, dy: g.dy }),
+      onEnd: BlockActivityTerrainState.BlockActivityTerrainMessage.Drop(),
+      onCancel: BlockActivityTerrainState.BlockActivityTerrainMessage.Drop(),
     }).children(
-      width > 0 && height > 0
-        ? terrainSurface(
-            scene(width, height, {
-              stops: swatches.map((sw) => sw.view.backgroundColor),
-              dimTo: theme.surface,
-              days: v.dayShort,
-              hour: (hour) => v.axisHours[hour] ?? '',
-            }),
-            width,
-            height,
-            {
-              fg: theme.fg,
-              muted: dim ? blendHex(theme.fgMuted, theme.surface, 0.6) : theme.fgMuted,
-            },
-          )
-        : undefined,
+      width > 0 &&
+        height > 0 &&
+        BlockTerrainSvg.terrainSurface(
+          scene(width, height, {
+            stops: swatches.map((sw) => sw.view.backgroundColor),
+            dimTo: theme.surface,
+            days: v.dayShort,
+            hour: (hour) => v.axisHours[hour] ?? '',
+          }),
+          width,
+          height,
+          {
+            fg: theme.fg,
+            muted: dim
+              ? BlockTerrainSvg.blendHex(theme.fgMuted, theme.surface, 0.6)
+              : theme.fgMuted,
+          },
+        ),
     );
 
     const stat = (id: string, last: boolean) =>
@@ -114,14 +124,16 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
           h.text.prop('accessibilityRole', 'header').style(chrome.title.text).children(p.title),
           p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
         ),
-      BlockRangePicker(h, {
+      blockRangePicker(h, {
         key: 'activity-terrain-view',
         label: words.view,
         options: v.modeOptions,
         value: model.mode,
         onChange: (value) => {
-          const mode = modeOf(value);
-          return mode === undefined ? undefined : Message.SetMode({ mode });
+          const mode = BlockActivityTerrainState.modeOf(value);
+          return mode === undefined
+            ? undefined
+            : BlockActivityTerrainState.BlockActivityTerrainMessage.SetMode({ mode });
         },
       }),
     );
@@ -132,10 +144,12 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockActivityTerrainState.BlockActivityTerrainMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -151,12 +165,13 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
       .children(
         header,
         h.view.style(s.controls.view).children(
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'activity-terrain-figure',
             label: words.figure,
             options: v.figureOptions,
             value: figure.id,
-            onChange: (value) => Message.SetFigure({ figure: value }),
+            onChange: (value) =>
+              BlockActivityTerrainState.BlockActivityTerrainMessage.SetFigure({ figure: value }),
           }),
           h.view
             .prop('accessible', false)
@@ -172,7 +187,10 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
         h.view
           .style(s.stage.view)
           .on('layout', ({ layout }) =>
-            Message.Measured({ width: layout.width, height: layout.height }),
+            BlockActivityTerrainState.BlockActivityTerrainMessage.Measured({
+              width: layout.width,
+              height: layout.height,
+            }),
           )
           .children(
             touch,
@@ -182,9 +200,24 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
               .prop('accessibilityLabel', words.view)
               .style(s.zoom.view)
               .children(
-                square('zoom-out', words.zoomOut, Message.ZoomBy({ factor: 1 / 1.3 }), Minus),
-                square('zoom-in', words.zoomIn, Message.ZoomBy({ factor: 1.3 }), Plus),
-                square('fit', words.fit, Message.Reset(), Maximize),
+                square(
+                  'zoom-out',
+                  words.zoomOut,
+                  BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({ factor: 1 / 1.3 }),
+                  Minus,
+                ),
+                square(
+                  'zoom-in',
+                  words.zoomIn,
+                  BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({ factor: 1.3 }),
+                  Plus,
+                ),
+                square(
+                  'fit',
+                  words.fit,
+                  BlockActivityTerrainState.BlockActivityTerrainMessage.Reset(),
+                  Maximize,
+                ),
               ),
           ),
         h.text.prop('accessibilityLiveRegion', 'polite').style(s.status.text).children(status),
@@ -194,13 +227,13 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
             line().children(
               h.text
                 .style(s.big.text)
-                .children(RollingNumber(h, { key: 'terrain-total', text: total })),
+                .children(rollingNumber(h, { key: 'terrain-total', text: total })),
               h.view
                 .prop('accessible', true)
                 .prop('accessibilityLabel', `${up ? words.up : words.down} ${delta}`)
                 .style(s.delta.view)
                 .children(
-                  Icon(h, {
+                  uiIcon(h, {
                     icon: up ? ArrowUp : ArrowDown,
                     size: 12,
                     color: deltaColor,
@@ -219,7 +252,7 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
             line().children(
               h.text
                 .style(s.mid.text)
-                .children(RollingNumber(h, { key: 'terrain-peak', text: peak })),
+                .children(rollingNumber(h, { key: 'terrain-peak', text: peak })),
             ),
           ),
           stat('busiest', true).children(
@@ -239,10 +272,13 @@ const Control = Native.component({ ...blockActivityTerrainSpec, reads: nativeThe
  * fly in to that hour, use the buttons to zoom, or flatten the terrain into a
  * heatmap.
  */
-export function BlockActivityTerrain<M>(h: ThemedH<M>, options: BlockActivityTerrainOptions<M>) {
+export function blockActivityTerrain<M>(h: ThemedH<M>, options: BlockActivityTerrainOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockActivityTerrainProps(options, h.reads.theme.reducedMotion === true),
-    onEmit: blockActivityTerrainEmit(options),
+    props: BlockActivityTerrainState.blockActivityTerrainProps(
+      options,
+      h.reads.theme.reducedMotion === true,
+    ),
+    onEmit: BlockActivityTerrainState.blockActivityTerrainEmit(options),
   });
 }

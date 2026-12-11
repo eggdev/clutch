@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One month's recurring revenue flows. */
@@ -44,7 +44,7 @@ export type BlockRevenueExplorerLabels = BlockStatusLabels & {
 };
 
 export const revenueExplorerLabels: BlockRevenueExplorerLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   range: 'Range',
   rangeMonths: '{n}M',
   custom: 'Custom',

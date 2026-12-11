@@ -27,11 +27,11 @@ export type RemovedTest = {
   readonly issue: string;
 };
 
-export type Registry = { readonly tests: Array<FlakyTest>; readonly removed: Array<RemovedTest> };
+export type Registry = { readonly tests: FlakyTest[]; readonly removed: RemovedTest[] };
 
 /** The registry in `text`, the contents of the registry file. A list that is not there is empty. */
 export function parseRegistry(text: string): Registry {
-  const data = JSON.parse(text) as { tests?: Array<FlakyTest>; removed?: Array<RemovedTest> };
+  const data = JSON.parse(text) as { tests?: FlakyTest[]; removed?: RemovedTest[] };
   return {
     tests: Array.isArray(data.tests) ? data.tests : [],
     removed: Array.isArray(data.removed) ? data.removed : [],
@@ -50,7 +50,7 @@ export function registry(root: string): Registry {
 }
 
 /** The quarantine entries of the registry at `root`. */
-export const quarantined = (root: string): Array<FlakyTest> => registry(root).tests;
+export const quarantined = (root: string): FlakyTest[] => registry(root).tests;
 
 /** A web journey file, whose `snap` names may be quarantined too. */
 export const journeyFile = /(?:^|\/)journeys\/[^/]+\.pw\.ts$/u;

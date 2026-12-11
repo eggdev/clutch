@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
-import { ClientApplication } from '@repo/application/ui/client';
+import * as Client from '@repo/application/ui/client';
 import { ClientConfigurationError } from '@repo/application/ui/client-error';
-import { deviceStamps } from '@repo/sync/runtime/pool';
+import * as Pool from '@repo/sync/runtime/pool';
 import { Effect, Layer } from 'effect';
 import { KeyValueStore } from 'effect/persistence';
 import Constants from 'expo-constants';
@@ -48,11 +48,11 @@ export const application = Layer.unwrap(
       Effect.try({
         try: () => {
           const origin: unknown = override ?? Constants.expoConfig?.extra?.['apiOrigin'];
-          return ClientApplication.layer(packages, {
+          return Client.ClientApplication.layer(packages, {
             url: syncUrl(typeof origin === 'string' ? origin : undefined),
             headers,
             connectionReady,
-            stamps: { newId: randomUUID, now: deviceStamps.now },
+            stamps: { newId: randomUUID, now: Pool.deviceStamps.now },
           }).pipe(Layer.provide(KeyValueStore.layerMemory));
         },
         catch: (cause) => new ClientConfigurationError({ cause }),

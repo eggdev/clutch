@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { GooeyDropdown } from '@repo/design-system/ui/web/gooey-dropdown';
-import { WheelPicker } from '@repo/design-system/ui/web/wheel-picker';
+import { gooeyDropdown } from '@repo/design-system/ui/web/gooey-dropdown';
+import { wheelPicker } from '@repo/design-system/ui/web/wheel-picker';
 import { numberOptions } from '@repo/design-system/ui/wheel-picker-options';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -40,12 +40,12 @@ const Reported = Html.component({
   },
   view: (h, model) =>
     h.div.children(
-      GooeyDropdown(h, {
+      gooeyDropdown(h, {
         key: 'reported-pass',
         label: 'Pass',
         onValueChange: (value) => ({ _tag: 'Pass' as const, value }),
       }),
-      WheelPicker(h, {
+      wheelPicker(h, {
         key: 'reported-wheel',
         label: 'Time',
         columns: [

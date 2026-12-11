@@ -1,46 +1,34 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  SKY_COLOR,
-  SKY_SOFT,
-  SUPPLIES,
-  plural,
-  usd0,
-} from '@repo/design-system/ui/block-cart-drawer-data';
+import * as BlockCartDrawerData from '@repo/design-system/ui/block-cart-drawer-data';
 import type { Supply } from '@repo/design-system/ui/block-cart-drawer-data';
 import type { BlockCartDrawerOptions } from '@repo/design-system/ui/block-cart-drawer-options';
-import {
-  BlockCartDrawerMessage as Message,
-  blockCartDrawerSpec,
-  blockCartDrawerState,
-  blockCartDrawerView,
-} from '@repo/design-system/ui/block-cart-drawer-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  cartDrawerBody,
-  cartStyles,
-  kitArtNative,
-} from '@repo/design-system/ui/native/internal/block-cart-drawer-parts';
+import * as BlockCartDrawerState from '@repo/design-system/ui/block-cart-drawer-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockCartDrawerParts from '@repo/design-system/ui/native/internal/block-cart-drawer-parts';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Sheet } from '@repo/design-system/ui/native/sheet';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as NativeSheet from '@repo/design-system/ui/native/sheet';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Plus, ShoppingBag, X } from 'lucide';
 
 const tabular = { fontVariant: ['tabular-nums'] } as const;
 
-const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeReads }).make({
-  ...blockCartDrawerState,
+const Control = Native.component({
+  ...BlockCartDrawerState.blockCartDrawerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockCartDrawerState.blockCartDrawerState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const st = cartStyles(theme);
+    const st = BlockCartDrawerParts.cartStyles(theme);
     const kit = agentKit(theme);
-    const { count } = blockCartDrawerView(model);
-    const sky = nativeColor(SKY_COLOR);
+    const { count } = BlockCartDrawerState.blockCartDrawerView(model);
+    const sky = nativeColor(BlockCartDrawerData.SKY_COLOR);
 
     const productCard = (s: Supply) =>
       h.view
@@ -50,7 +38,7 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
           h.view
             .prop('accessibilityElementsHidden', true)
             .style(st.artTile.view)
-            .children(kitArtNative(h, s.kind, 110, 82)),
+            .children(BlockCartDrawerParts.kitArtNative(h, s.kind, 110, 82)),
           h.view
             .style(st.productMeta.view)
             .children(
@@ -58,13 +46,15 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
               h.text.style(st.productNote.text).children(s.note),
             ),
           h.view.style({ ...st.productFoot.view, flexWrap: 'wrap' }).children(
-            h.text.style({ ...st.productPrice.text, ...tabular }).children(usd0(s.price)),
-            TextButton(h, {
+            h.text
+              .style({ ...st.productPrice.text, ...tabular })
+              .children(BlockCartDrawerData.usd0(s.price)),
+            AgentKit.textButton(h, {
               label: `Add to cart, ${s.name}`,
               text: 'Add to cart',
               variant: 'outline',
               icon: Plus,
-              onPress: Message.AddedItem({ id: s.id }),
+              onPress: BlockCartDrawerState.BlockCartDrawerMessage.AddedItem({ id: s.id }),
             }),
           ),
         );
@@ -83,15 +73,15 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
                 .style(st.subtitle.text)
                 .children('Kit that makes check-in faster at your clinic.'),
             ),
-          Sheet(h, {
+          NativeSheet.sheet(h, {
             key: 'cart-drawer-sheet',
             open: model.open,
-            onOpenChange: (open) => Message.SetOpen({ open }),
+            onOpenChange: (open) => BlockCartDrawerState.BlockCartDrawerMessage.SetOpen({ open }),
             view: (s) =>
               h.view.children(
                 s
                   .trigger()
-                  .prop('accessibilityLabel', `Cart, ${plural(count, 'item')}`)
+                  .prop('accessibilityLabel', `Cart, ${BlockCartDrawerData.plural(count, 'item')}`)
                   .style({
                     ...chrome.button.view,
                     ...chrome.outline.view,
@@ -99,14 +89,17 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
                     ...st.trigger.view,
                   })
                   .children(
-                    Icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
+                    icon(h, { icon: ShoppingBag, size: 16, color: theme.fg }),
                     h.text.style(st.triggerLabel.text).children('Cart'),
                     h.view
-                      .style({ ...st.countPill.view, backgroundColor: nativeColor(SKY_SOFT) })
+                      .style({
+                        ...st.countPill.view,
+                        backgroundColor: nativeColor(BlockCartDrawerData.SKY_SOFT),
+                      })
                       .children(
                         h.text
                           .style({ ...st.countPill.text, ...tabular, color: sky })
-                          .children(RollingNumber(h, { key: 'cart-count', text: String(count) })),
+                          .children(rollingNumber(h, { key: 'cart-count', text: String(count) })),
                       ),
                   ),
                 s.content({ side: 'right', showCloseButton: false })?.children(
@@ -116,21 +109,21 @@ const Control = Native.component({ ...blockCartDrawerSpec, reads: nativeThemeRea
                       .close()
                       .prop('accessibilityLabel', 'Close the cart')
                       .style({ ...chrome.button.view, ...kit.sq8.view })
-                      .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
+                      .children(icon(h, { icon: X, size: 16, color: theme.fg })),
                   ),
-                  cartDrawerBody(h, model),
+                  BlockCartDrawerParts.cartDrawerBody(h, model),
                 ),
               ),
           }),
         ),
-        h.view.style(st.productsGrid.view).children(SUPPLIES.map(productCard)),
+        h.view.style(st.productsGrid.view).children(BlockCartDrawerData.SUPPLIES.map(productCard)),
       ),
     );
   },
 });
 
 /** Front desk shop with slide-over cart drawer, quantities, promo code, and checkout. */
-export function BlockCartDrawer<M>(h: ThemedH<M>, options: BlockCartDrawerOptions = {}) {
+export function blockCartDrawer<M>(h: ThemedH<M>, options: BlockCartDrawerOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
 import type { ClutchConfig } from '@/clutch-config/schema';
-import { checkIntakeDoc, readIntakeSection } from '@/factory/intake-doc';
-import { gitRepo } from '@/testing/git-repo';
+import * as IntakeDoc from '@/factory/intake-doc';
+import * as GitRepo from '@/testing/git-repo';
 
 const section = (github = '`factory`', linear = 'no label', tracker = '`status: todo`') =>
   [
@@ -20,7 +20,7 @@ const section = (github = '`factory`', linear = 'no label', tracker = '`status: 
     '',
   ].join('\n');
 
-const config = (intake?: Partial<Record<'github' | 'linear' | 'tracker', Array<string>>>) =>
+const config = (intake?: Partial<globalThis.Record<'github' | 'linear' | 'tracker', string[]>>) =>
   ({
     schemaVersion: 1,
     project: 'shop',
@@ -32,20 +32,20 @@ const config = (intake?: Partial<Record<'github' | 'linear' | 'tracker', Array<s
   }) as ClutchConfig;
 
 async function check(readme: string | null, settings?: ClutchConfig) {
-  await using repo = await gitRepo(readme === null ? {} : { '.clutch/README.md': readme }, {
+  await using repo = await GitRepo.gitRepo(readme === null ? {} : { '.clutch/README.md': readme }, {
     git: false,
   });
   // Await before `await using` removes the repo, or the read races the removal.
-  return await checkIntakeDoc(repo.root, settings);
+  return await IntakeDoc.checkIntakeDoc(repo.root, settings);
 }
 
 test('readIntakeSection reads each line of its own section only', () => {
-  expect(readIntakeSection(section('`factory`, `agent`', '`Agent`'))).toEqual({
+  expect(IntakeDoc.readIntakeSection(section('`factory`, `agent`', '`Agent`'))).toEqual({
     github: ['factory', 'agent'],
     linear: ['Agent'],
     tracker: ['todo'],
   });
-  expect(readIntakeSection('# Tracker\n\n## Frontmatter\n')).toBeNull();
+  expect(IntakeDoc.readIntakeSection('# Tracker\n\n## Frontmatter\n')).toBeNull();
 });
 
 test('a section that names the same values as factory.intake passes', async () => {

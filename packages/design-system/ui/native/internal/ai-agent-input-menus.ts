@@ -1,13 +1,13 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { filterSlashSkills, skillNameById } from '@repo/design-system/ui/ai-agent-input-helpers';
+import * as AiAgentInputHelpers from '@repo/design-system/ui/ai-agent-input-helpers';
 import type {
   AiAgentInputAttachment,
   AiAgentInputModelOption,
   AiAgentInputSkillOption,
 } from '@repo/design-system/ui/ai-agent-input-options';
 import type { AiAgentInputModel } from '@repo/design-system/ui/ai-agent-input-state';
-import { AiAgentInputMessage } from '@repo/design-system/ui/ai-agent-input-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as AiAgentInputState from '@repo/design-system/ui/ai-agent-input-state';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { aiAgentInput as styles } from '@repo/design-system/ui/native/styles/ai-agent-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
@@ -22,7 +22,7 @@ import {
   X,
 } from 'lucide';
 
-type Msg = typeof AiAgentInputMessage.Type;
+type Msg = typeof AiAgentInputState.AiAgentInputMessage.Type;
 type ResolvedStyles = ReturnType<typeof styles>;
 
 const modelIconFor = (id: string) => {
@@ -53,7 +53,7 @@ export function renderNativeAttachmentChips(
           .key(`att-${att.id}`)
           .style(s.chip.view)
           .children(
-            Icon(h, {
+            icon(h, {
               icon: att.kind === 'image' ? ImageIcon : Paperclip,
               size: 13,
               strokeWidth: 1.75,
@@ -61,14 +61,14 @@ export function renderNativeAttachmentChips(
             }),
             h.text.style(s.chipName.text).prop('numberOfLines', 1).children(att.name),
             Pressable(h, {
-              onPress: AiAgentInputMessage.AttachmentRemoved({ id: att.id }),
+              onPress: AiAgentInputState.AiAgentInputMessage.AttachmentRemoved({ id: att.id }),
               props: { pressedStyle: { backgroundColor: theme.hover } },
             })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', `Remove ${att.name}`)
               .style(s.chipRemove.view)
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.fgMuted })),
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.fgMuted })),
           ),
       ),
     );
@@ -89,21 +89,21 @@ export function renderNativeSkillPills(
     .style(s.skillPills.view)
     .children(
       activeSkills.map((id) => {
-        const name = skillNameById(allSkills, id);
+        const name = AiAgentInputHelpers.skillNameById(allSkills, id);
         return h.view
           .key(`skill-${id}`)
           .style(s.skillPill.view)
           .children(
             h.text.style(s.skillPillLabel.text).children(`/${name}`),
             Pressable(h, {
-              onPress: AiAgentInputMessage.SkillRemoved({ id }),
+              onPress: AiAgentInputState.AiAgentInputMessage.SkillRemoved({ id }),
               props: { pressedStyle: { backgroundColor: theme.hover } },
             })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', `Remove ${name}`)
               .style(s.skillPillRemove.view)
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.infoFg })),
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2, color: theme.infoFg })),
           );
       }),
     );
@@ -119,7 +119,7 @@ export function renderNativeSlashMenu(
     return null;
   }
   const { theme } = h.reads;
-  const results = filterSlashSkills(skills, model.slashQuery);
+  const results = AiAgentInputHelpers.filterSlashSkills(skills, model.slashQuery);
   return h.view
     .key('slash')
     .prop('accessibilityLabel', 'Skills')
@@ -130,7 +130,7 @@ export function renderNativeSlashMenu(
         ? results.map((skill, index) => {
             const active = index === model.slashIndex;
             return Pressable(h, {
-              onPress: AiAgentInputMessage.SlashPicked({ id: skill.id }),
+              onPress: AiAgentInputState.AiAgentInputMessage.SlashPicked({ id: skill.id }),
               props: { pressedStyle: { backgroundColor: theme.hover } },
             })
               .key(skill.id)
@@ -166,7 +166,7 @@ export function renderNativePlusMenu(
     .style(s.menu.view)
     .children(
       Pressable(h, {
-        onPress: AiAgentInputMessage.AttachmentAdded({
+        onPress: AiAgentInputState.AiAgentInputMessage.AttachmentAdded({
           name: `photo-${photoIndex}.png`,
           kind: 'image',
         }),
@@ -178,11 +178,11 @@ export function renderNativePlusMenu(
         .prop('accessibilityLabel', 'Add photos')
         .style(s.menuItem.view)
         .children(
-          Icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+          icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
           h.text.style(s.menuName.text).children('Add photos'),
         ),
       Pressable(h, {
-        onPress: AiAgentInputMessage.AttachmentAdded({
+        onPress: AiAgentInputState.AiAgentInputMessage.AttachmentAdded({
           name: `document-${fileIndex}.md`,
           kind: 'file',
         }),
@@ -194,7 +194,7 @@ export function renderNativePlusMenu(
         .prop('accessibilityLabel', 'Attach files')
         .style(s.menuItem.view)
         .children(
-          Icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+          icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
           h.text.style(s.menuName.text).children('Attach files'),
         ),
       h.view.key('divider-1').style(s.menuDivider.view),
@@ -203,7 +203,7 @@ export function renderNativePlusMenu(
         .style(s.menuSub.view)
         .children(
           Pressable(h, {
-            onPress: AiAgentInputMessage.SkillsToggled(),
+            onPress: AiAgentInputState.AiAgentInputMessage.SkillsToggled(),
             props: { pressedStyle: { backgroundColor: theme.hover } },
           })
             .prop('accessible', true)
@@ -212,36 +212,35 @@ export function renderNativePlusMenu(
             .prop('accessibilityState', { expanded: model.skillsOpen })
             .style(s.menuItem.view)
             .children(
-              Icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+              icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
               h.text.style(s.menuName.text).children('Skills'),
-              Icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
+              icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75, color: theme.fgMuted }),
             ),
-          model.skillsOpen
-            ? h.view
-                .key('flyout')
-                .style(s.menuFlyout.view)
-                .children(
-                  skills.map((skill) =>
-                    Pressable(h, {
-                      onPress: AiAgentInputMessage.SkillPicked({ id: skill.id }),
-                      props: { pressedStyle: { backgroundColor: theme.hover } },
-                    })
-                      .key(skill.id)
-                      .prop('accessible', true)
-                      .prop('accessibilityRole', 'menuitem')
-                      .prop('accessibilityLabel', skill.name)
-                      .style(s.menuItem.view)
-                      .children(h.text.style(s.menuName.text).children(skill.name)),
-                  ),
-                )
-            : null,
+          model.skillsOpen &&
+            h.view
+              .key('flyout')
+              .style(s.menuFlyout.view)
+              .children(
+                skills.map((skill) =>
+                  Pressable(h, {
+                    onPress: AiAgentInputState.AiAgentInputMessage.SkillPicked({ id: skill.id }),
+                    props: { pressedStyle: { backgroundColor: theme.hover } },
+                  })
+                    .key(skill.id)
+                    .prop('accessible', true)
+                    .prop('accessibilityRole', 'menuitem')
+                    .prop('accessibilityLabel', skill.name)
+                    .style(s.menuItem.view)
+                    .children(h.text.style(s.menuName.text).children(skill.name)),
+                ),
+              ),
         ),
       h.view.key('divider-2').style(s.menuDivider.view),
       h.text.key('model-label').style(s.menuLabel.text).children('Model'),
       models.map((item) => {
         const selected = model.model === item.id;
         return Pressable(h, {
-          onPress: AiAgentInputMessage.ModelPicked({ id: item.id }),
+          onPress: AiAgentInputState.AiAgentInputMessage.ModelPicked({ id: item.id }),
           props: { pressedStyle: { backgroundColor: theme.hover } },
         })
           .key(item.id)
@@ -251,20 +250,19 @@ export function renderNativePlusMenu(
           .prop('accessibilityState', { checked: selected })
           .style(s.menuItem.view)
           .children(
-            Icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75, color: theme.fg }),
+            icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75, color: theme.fg }),
             h.text.style(s.menuName.text).prop('numberOfLines', 1).children(item.name),
-            selected ? Icon(h, { icon: Check, size: 14, strokeWidth: 2, color: theme.fg }) : null,
+            selected && icon(h, { icon: Check, size: 14, strokeWidth: 2, color: theme.fg }),
           );
       }),
-      activeModel === undefined
-        ? null
-        : h.view
-            .key('model-meta')
-            .style(s.menuPopover.view)
-            .children(
-              h.text.style(s.popoverTitle.text).children(activeModel.name),
-              h.text.style(s.popoverDesc.text).children(activeModel.desc),
-              h.text.style(s.popoverMeta.text).children(activeModel.context),
-            ),
+      activeModel !== undefined &&
+        h.view
+          .key('model-meta')
+          .style(s.menuPopover.view)
+          .children(
+            h.text.style(s.popoverTitle.text).children(activeModel.name),
+            h.text.style(s.popoverDesc.text).children(activeModel.desc),
+            h.text.style(s.popoverMeta.text).children(activeModel.context),
+          ),
     );
 }

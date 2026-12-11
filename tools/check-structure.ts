@@ -1,9 +1,9 @@
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { ignoredByGit } from '@tools/check-file-size';
-import { guidanceProblems } from '@tools/guidance-structure';
-import { sections } from '@tools/lint/import-policy.mjs';
+import * as CheckFileSize from '@tools/check-file-size';
+import * as GuidanceStructure from '@tools/guidance-structure';
+import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 
 /**
  * The shape of each package and feature. A package has only section folders
@@ -30,7 +30,7 @@ const featureFolders = new Set(['model', 'web', 'native', 'journeys']);
 const skipped = new Set(['node_modules', 'out-tsc', 'dist']);
 
 /** Each folder under `parent` with a package.json, as a repository path. */
-function projects(root: string, parent: string): Array<string> {
+function projects(root: string, parent: string): string[] {
   try {
     return readdirSync(path.join(root, parent), { withFileTypes: true })
       .filter((entry) => entry.isDirectory())
@@ -52,18 +52,20 @@ function entries(root: string, folder: string) {
   const all = readdirSync(path.join(root, folder), { withFileTypes: true }).filter(
     (entry) => !skipped.has(entry.name) && entry.name !== '.gitkeep',
   );
-  const ignored = ignoredByGit(
+  const ignored = CheckFileSize.ignoredByGit(
     root,
     all.map((entry) => `${folder}/${entry.name}`),
   );
   return all.filter((entry) => !ignored.has(`${folder}/${entry.name}`));
 }
 
-function packageProblems(root: string, folder: string): Array<string> {
-  const names = Object.keys(sections).join(', ');
+function packageProblems(root: string, folder: string): string[] {
+  const names = Object.keys(ImportPolicyMjs.sections).join(', ');
   return entries(root, folder)
     .filter((entry) =>
-      entry.isDirectory() ? !Object.hasOwn(sections, entry.name) : !packageFiles.has(entry.name),
+      entry.isDirectory()
+        ? !Object.hasOwn(ImportPolicyMjs.sections, entry.name)
+        : !packageFiles.has(entry.name),
     )
     .map((entry) =>
       entry.isDirectory()
@@ -72,7 +74,7 @@ function packageProblems(root: string, folder: string): Array<string> {
     );
 }
 
-function featureProblems(root: string, folder: string): Array<string> {
+function featureProblems(root: string, folder: string): string[] {
   const found = entries(root, folder);
   const problems = found
     .filter((entry) =>
@@ -92,7 +94,7 @@ function featureProblems(root: string, folder: string): Array<string> {
   return problems;
 }
 
-export function checkStructure(root: string): Array<string> {
+export function checkStructure(root: string): string[] {
   return [
     ...projects(root, 'packages').flatMap((folder) => packageProblems(root, folder)),
     ...projects(root, 'features').flatMap((folder) => featureProblems(root, folder)),
@@ -102,7 +104,7 @@ export function checkStructure(root: string): Array<string> {
 if (import.meta.main) {
   const root = process.cwd();
   const shapes = checkStructure(root);
-  const guidance = guidanceProblems(root);
+  const guidance = GuidanceStructure.guidanceProblems(root);
   if (shapes.length + guidance.length > 0) {
     console.error(
       [

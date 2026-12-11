@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockSemanticZoomMeta = {
-  component: 'BlockSemanticZoom',
+  component: 'blockSemanticZoom',
   whenNotToUse: [
     {
       when: 'A flat list of tasks, or a reader who needs to edit them.',
@@ -11,5 +11,5 @@ export const blockSemanticZoomMeta = {
   ],
   aliases: ['zoomable map', 'work map', 'org at every scale', 'treemap zoom'],
   example:
-    "BlockSemanticZoom(h, { key: 'semantic-zoom', title: 'Fernhill at every scale', rootName: 'Fernhill', teams: workTeams, people: workPeople, empty: { title: 'No work on the map yet' } })",
+    "blockSemanticZoom(h, { key: 'semantic-zoom', title: 'Fernhill at every scale', rootName: 'Fernhill', teams: workTeams, people: workPeople, empty: { title: 'No work on the map yet' } })",
 } satisfies ComponentMeta;

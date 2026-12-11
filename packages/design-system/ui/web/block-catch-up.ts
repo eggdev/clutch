@@ -1,22 +1,9 @@
-import {
-  HUE_COLORS,
-  RANGES,
-  RANKS,
-  TOOLS,
-  UPDATES,
-  initials,
-  tokenize,
-} from '@repo/design-system/ui/block-catch-up-data';
+import * as BlockCatchUpData from '@repo/design-system/ui/block-catch-up-data';
 import type { CatchUpUpdate } from '@repo/design-system/ui/block-catch-up-data';
 import type { BlockCatchUpOptions } from '@repo/design-system/ui/block-catch-up-options';
-import {
-  BlockCatchUpMessage as Message,
-  blockCatchUpSpec,
-  blockCatchUpState,
-  blockCatchUpView,
-} from '@repo/design-system/ui/block-catch-up-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as BlockCatchUpState from '@repo/design-system/ui/block-catch-up-state';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockCatchUpWeb as web } from '@repo/design-system/ui/web/internal/block-catch-up.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -26,18 +13,18 @@ import { ArrowUpRight, Check, RotateCcw, Sparkles } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockCatchUpSpec).make({
-  ...blockCatchUpState,
+const Control = Html.component(BlockCatchUpState.blockCatchUpSpec).make({
+  ...BlockCatchUpState.blockCatchUpState,
   view: (h, model) => {
     const { running, idle, items, shown, listed, range, readCount, toolsRead, title, footerText } =
-      blockCatchUpView(model);
+      BlockCatchUpState.blockCatchUpView(model);
 
     const rangeTabs = h.div
       .attr('role', 'group')
       .attr('aria-label', 'Range')
       .class(css(web.rangeGroup))
       .children(
-        RANGES.map((r, i) =>
+        BlockCatchUpData.RANGES.map((r, i) =>
           h.button
             .key(`range-${i}`)
             .attr('type', 'button')
@@ -49,16 +36,16 @@ const Control = Html.component(blockCatchUpSpec).make({
                 model.range === i && web.rangeBtnActive,
               ),
             )
-            .on('click', Message.Range({ index: i }))
+            .on('click', BlockCatchUpState.BlockCatchUpMessage.Range({ index: i }))
             .children(r.label),
         ),
       );
 
-    const toolCard = (t: (typeof TOOLS)[number], i: number) => {
+    const toolCard = (t: (typeof BlockCatchUpData.TOOLS)[number], i: number) => {
       const count =
         items.length === 0
           ? 0
-          : UPDATES.filter((u) => u.tool === t.id && u.age <= range.days).length;
+          : BlockCatchUpData.UPDATES.filter((u) => u.tool === t.id && u.age <= range.days).length;
       const reading = running && i === toolsRead && !listed;
       const waiting = running && i > toolsRead && !listed;
       let toolStatus = `${count} updates`;
@@ -99,23 +86,22 @@ const Control = Html.component(blockCatchUpSpec).make({
         h.ul
           .attr('aria-label', 'Connected tools')
           .class(css(web.toolsGrid))
-          .children(TOOLS.map(toolCard)),
+          .children(BlockCatchUpData.TOOLS.map(toolCard)),
         h.div.class(css(web.goWrap)).children(
-          idle
-            ? Button(h, { variant: 'primary', className: css(web.goBtn) })
-                .key('go')
-                .attr('type', 'button')
-                .on('click', Message.Started())
-                .children(Icon(h, { icon: Sparkles, size: 16 }), 'Catch me up')
-            : null,
+          idle &&
+            button(h, { variant: 'primary', className: css(web.goBtn) })
+              .key('go')
+              .attr('type', 'button')
+              .on('click', BlockCatchUpState.BlockCatchUpMessage.Started())
+              .children(icon(h, { icon: Sparkles, size: 16 }), 'Catch me up'),
         ),
       );
 
     const row = (u: CatchUpUpdate, i: number) => {
       const words = shown[i] ?? 0;
-      const tokens = tokenize(u.text);
+      const tokens = BlockCatchUpData.tokenize(u.text);
       const finished = words === tokens.length;
-      const tool = TOOLS.find((t) => t.id === u.tool) ?? TOOLS[0];
+      const tool = BlockCatchUpData.TOOLS.find((t) => t.id === u.tool) ?? BlockCatchUpData.TOOLS[0];
       const isRead = model.read.includes(u.id);
       return h.li
         .key(`update-${u.id}`)
@@ -131,46 +117,46 @@ const Control = Html.component(blockCatchUpSpec).make({
               .class(css(web.rowText, isRead && web.rowTextRead))
               .children(
                 tokens.slice(0, words).join(''),
-                running && !finished
-                  ? h.span.key('caret').attr('aria-hidden', 'true').class(css(web.caret))
-                  : null,
+                running &&
+                  !finished &&
+                  h.span.key('caret').attr('aria-hidden', 'true').class(css(web.caret)),
               ),
             h.div.class(css(web.rowMeta, !finished && web.rowMetaHidden)).children(
               h.span.class(css(web.avatars)).children(
                 u.people.map((p, j) => {
-                  const hue = HUE_COLORS[p.hue];
+                  const hue = BlockCatchUpData.HUE_COLORS[p.hue];
                   return h.span
                     .key(p.name)
                     .attr('aria-hidden', 'true')
                     .class(css(web.avatar, j > 0 && web.avatarOverlap))
                     .style({ backgroundColor: hue.bg, color: hue.fg })
-                    .children(initials(p.name));
+                    .children(BlockCatchUpData.initials(p.name));
                 }),
               ),
               h.span.class(css(web.metaText)).children(u.meta),
             ),
           ),
           h.div.class(css(web.rowActions, !finished && web.rowActionsHidden)).children(
-            Button(h, { variant: 'ghost', size: 'icon-sm' })
+            button(h, { variant: 'ghost', size: 'icon-sm' })
               .attr('type', 'button')
               .attr('aria-label', `Open ${u.meta}`)
               .attr('tabindex', finished ? undefined : '-1')
-              .on('click', Message.Opened({ id: u.id }))
+              .on('click', BlockCatchUpState.BlockCatchUpMessage.Opened({ id: u.id }))
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: ArrowUpRight,
                   size: 14,
                   className: css(web.iconOpen) ?? '',
                 }),
               ),
-            Button(h, { variant: 'ghost', size: 'icon-sm' })
+            button(h, { variant: 'ghost', size: 'icon-sm' })
               .attr('type', 'button')
               .attr('aria-label', isRead ? `Mark ${u.meta} unread` : `Mark ${u.meta} read`)
               .attr('aria-pressed', isRead ? 'true' : 'false')
               .attr('tabindex', finished ? undefined : '-1')
-              .on('click', Message.Read({ id: u.id }))
+              .on('click', BlockCatchUpState.BlockCatchUpMessage.Read({ id: u.id }))
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: Check,
                   size: 14,
                   className: css(isRead ? web.iconRead : web.iconUnread) ?? '',
@@ -180,7 +166,7 @@ const Control = Html.component(blockCatchUpSpec).make({
         );
     };
 
-    const sections = RANKS.map((r) => ({
+    const sections = BlockCatchUpData.RANKS.map((r) => ({
       r,
       rows: items.map((u, i) => ({ u, i })).filter(({ u }) => u.rank === r.id),
     })).filter((s) => s.rows.length > 0 && s.rows.some(({ i }) => (shown[i] ?? 0) > 0));
@@ -219,24 +205,24 @@ const Control = Html.component(blockCatchUpSpec).make({
     let footerActions = null;
     if (!idle) {
       footerActions = running
-        ? Button(h, { variant: 'outline', className: css(web.footerBtn) })
+        ? button(h, { variant: 'outline', className: css(web.footerBtn) })
             .key('stop')
             .attr('type', 'button')
             .attr('aria-label', 'Stop reading')
-            .on('click', Message.Stopped())
+            .on('click', BlockCatchUpState.BlockCatchUpMessage.Stopped())
             .children(h.span.attr('aria-hidden', 'true').class(css(web.stopGlyph)), 'Stop')
         : h.div
             .key('after')
             .class(css(web.footerActions))
             .children(
-              Button(h, { variant: 'ghost', className: css(web.footerBtn) })
+              button(h, { variant: 'ghost', className: css(web.footerBtn) })
                 .attr('type', 'button')
-                .on('click', Message.Started())
-                .children(Icon(h, { icon: RotateCcw, size: 14 }), 'Read again'),
-              Button(h, { variant: 'outline', className: css(web.footerBtn) })
+                .on('click', BlockCatchUpState.BlockCatchUpMessage.Started())
+                .children(icon(h, { icon: RotateCcw, size: 14 }), 'Read again'),
+              button(h, { variant: 'outline', className: css(web.footerBtn) })
                 .attr('type', 'button')
                 .attr('aria-disabled', readCount === items.length ? 'true' : undefined)
-                .on('click', Message.AllRead())
+                .on('click', BlockCatchUpState.BlockCatchUpMessage.AllRead())
                 .children('Mark all as read'),
             );
     }
@@ -245,9 +231,9 @@ const Control = Html.component(blockCatchUpSpec).make({
       .class(css(web.root), h.props.className)
       .attr('aria-label', 'Catch up digest')
       .on('keydown', ({ key }) => {
-        let msg: typeof Message.Type | undefined;
+        let msg: typeof BlockCatchUpState.BlockCatchUpMessage.Type | undefined;
         if (key === 'Escape' && running) {
-          msg = Message.Stopped();
+          msg = BlockCatchUpState.BlockCatchUpMessage.Stopped();
         }
         return msg;
       })
@@ -273,7 +259,7 @@ const Control = Html.component(blockCatchUpSpec).make({
 });
 
 /** Ranked catch-up digest that reads connected tools and streams updates. */
-export function BlockCatchUp<M>(h: Html.H<M>, options: BlockCatchUpOptions = {}) {
+export function blockCatchUp<M>(h: Html.H<M>, options: BlockCatchUpOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

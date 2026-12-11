@@ -14,7 +14,7 @@ const root = path.resolve(import.meta.dir, '../..');
 export async function lint(
   files: Record<string, string>,
   plugins: ReadonlyArray<string> = ['repo-imports'],
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'import-rule-'));
   try {
     for (const [name, source] of Object.entries(files)) {
@@ -30,7 +30,7 @@ export async function lint(
       directory,
     ]);
     const result = JSON.parse(run.stdout.toString());
-    const lines: Array<string> = result.diagnostics
+    const lines: string[] = result.diagnostics
       .filter((item: { code: string }) =>
         plugins.some((plugin) => item.code.startsWith(`${plugin}(`)),
       )
@@ -46,7 +46,7 @@ export async function lint(
 }
 
 /** A package primitive whose code root is `packages/<id>/`. */
-const primitive = (id: string, vendors: Array<{ vendor: string; imports: string }> = []) => ({
+const primitive = (id: string, vendors: { vendor: string; imports: string }[] = []) => ({
   id,
   group: 'platform',
   name: id,

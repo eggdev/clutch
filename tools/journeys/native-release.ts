@@ -1,17 +1,17 @@
 import path from 'node:path';
 
-import { isServerApp, manifestOf, nativeApps } from '@tools/apps';
-import { devApps, urlOf } from '@tools/dev';
-import { isUp } from '@tools/dev-proxy';
+import * as Apps from '@tools/apps';
+import * as Dev from '@tools/dev';
+import * as DevProxy from '@tools/dev-proxy';
 import { nativeMain } from '@tools/journeys/native';
-import { nativeBuild } from '@tools/native/build';
-import { devicePortOf, deviceUrl } from '@tools/native/build-machine';
+import * as Build from '@tools/native/build';
+import * as BuildMachine from '@tools/native/build-machine';
 
 /** What the verification calls. A test gives fakes. */
 export type ReleaseOptions = {
-  readonly build?: typeof nativeBuild;
+  readonly build?: typeof Build.nativeBuild;
   readonly run?: typeof nativeMain;
-  readonly up?: typeof isUp;
+  readonly up?: typeof DevProxy.isUp;
   /** The device port of the build machine. It defaults to the setting. */
   readonly port?: number;
 };
@@ -22,16 +22,18 @@ export type ReleaseOptions = {
  * the device port of the build machine, where the device reaches it.
  */
 export async function nativeRelease(root: string, options: ReleaseOptions = {}) {
-  const { build = nativeBuild, run = nativeMain, up = isUp } = options;
-  const apps = devApps(root);
-  const api = apps.find((app) => isServerApp(manifestOf(root, path.basename(app.folder))));
-  const names = nativeApps(root);
+  const { build = Build.nativeBuild, run = nativeMain, up = DevProxy.isUp } = options;
+  const apps = Dev.devApps(root);
+  const api = apps.find((app) =>
+    Apps.isServerApp(Apps.manifestOf(root, path.basename(app.folder))),
+  );
+  const names = Apps.nativeApps(root);
   if (!api || names.length !== 1) {
     throw new Error('Release verification requires one API and one native app.');
   }
-  const origin = urlOf(root, api.name);
+  const origin = Dev.urlOf(root, api.name);
   const metro = apps.find((app) => app.folder === `apps/${names[0]}`);
-  if (metro && (await up(urlOf(root, metro.name), metro.health))) {
+  if (metro && (await up(Dev.urlOf(root, metro.name), metro.health))) {
     throw new Error(
       'Stop Metro before embedded Release verification; this flow proves launch without it.',
     );
@@ -39,7 +41,7 @@ export async function nativeRelease(root: string, options: ReleaseOptions = {}) 
   if (!(await up(origin, api.health))) {
     throw new Error('Start the owned API before Release verification.');
   }
-  const embedded = deviceUrl(origin, options.port ?? devicePortOf());
+  const embedded = BuildMachine.deviceUrl(origin, options.port ?? BuildMachine.devicePortOf());
   const built = await build({
     root,
     args: [

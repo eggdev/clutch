@@ -1,11 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  INITIAL_RECENT,
-  LEAD,
-  answerPieces,
-  entriesFor,
-  search,
-} from '@repo/design-system/ui/block-ai-search-bar-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiSearchBarData from '@repo/design-system/ui/block-ai-search-bar-data';
 import { defaultSearchWordMs } from '@repo/design-system/ui/block-ai-search-bar-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -62,7 +56,7 @@ const noAnswer = { answer: 'none', asked: '', tick: 0 } as const;
 /** Run what a row does: a recent or suggestion fills the box, Ask starts the answer, a record opens. */
 function choose($: Update, index: number) {
   const m = $.model;
-  const entry = entriesFor(m.query, m.recents)[index];
+  const entry = BlockAiSearchBarData.entriesFor(m.query, m.recents)[index];
   if (entry === undefined) {
     return m;
   }
@@ -72,7 +66,7 @@ function choose($: Update, index: number) {
   }
   if (entry.type === 'ask') {
     const asked = m.query.trim();
-    const total = LEAD + answerPieces(asked).length;
+    const total = BlockAiSearchBarData.LEAD + BlockAiSearchBarData.answerPieces(asked).length;
     return $.evolve({
       answer: $.props.reducedMotion === true ? 'done' : 'running',
       asked,
@@ -89,7 +83,7 @@ function choose($: Update, index: number) {
   });
 }
 
-const initialRecents: ReadonlyArray<string> = [...INITIAL_RECENT];
+const initialRecents: ReadonlyArray<string> = [...BlockAiSearchBarData.INITIAL_RECENT];
 
 const state = {
   init: definition.init(() => ({
@@ -105,7 +99,7 @@ const state = {
   update: definition.update({
     Typed: ($, { value }) => $.evolve({ query: value, active: -1, ...noAnswer, opened: '' }),
     Moved: ($, { delta }) => {
-      const count = entriesFor($.model.query, $.model.recents).length;
+      const count = BlockAiSearchBarData.entriesFor($.model.query, $.model.recents).length;
       if (count === 0) {
         return $.model;
       }
@@ -144,13 +138,13 @@ const state = {
       if (m.answer !== 'running') {
         return m;
       }
-      const total = LEAD + answerPieces(m.asked).length;
+      const total = BlockAiSearchBarData.LEAD + BlockAiSearchBarData.answerPieces(m.asked).length;
       return $.evolve(m.tick + 1 >= total ? { tick: total, answer: 'done' } : { tick: m.tick + 1 });
     },
   }),
   /** The answer's clock: one beat at a time while it runs, restarted at each beat and stopped the moment the answer is. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-search-bar-beat',
       model.answer === 'running',
       [model.tick, model.asked.length],
@@ -206,11 +200,11 @@ function footerOf(
 export function searchView(model: SearchModel, touch = false) {
   const { query } = model;
   const searching = query.trim() !== '';
-  const entries = entriesFor(query, model.recents);
-  const found = search(query);
-  const pieces = model.answer === 'none' ? [] : answerPieces(model.asked);
+  const entries = BlockAiSearchBarData.entriesFor(query, model.recents);
+  const found = BlockAiSearchBarData.search(query);
+  const pieces = model.answer === 'none' ? [] : BlockAiSearchBarData.answerPieces(model.asked);
   const running = model.answer === 'running';
-  const shown = pieces.slice(0, Math.max(0, model.tick - LEAD));
+  const shown = pieces.slice(0, Math.max(0, model.tick - BlockAiSearchBarData.LEAD));
   const footer = footerOf(model, running, searching, found.length, touch);
   return { query, searching, entries, found, pieces, running, shown, footer };
 }

@@ -3,8 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { actionsLog, failures } from '@tools/github/failures';
-import { fake } from '@tools/github/fake-run';
+import * as Failures from '@tools/github/failures';
+import * as FakeRun from '@tools/github/fake-run';
 
 let root = '';
 beforeEach(async () => {
@@ -24,7 +24,7 @@ const failed = [
 ].join('\n');
 
 test('an Actions log gives the failed step and each failed Nx task with its output', () => {
-  expect(actionsLog(failed)).toMatchObject({
+  expect(Failures.actionsLog(failed)).toMatchObject({
     step: 'validate',
     tasks: [{ name: 'clutch:check-changeset', output: 'Changeset check failed.', observed: false }],
   });
@@ -38,14 +38,16 @@ test('an Actions log as gh shows it, with each color code as text, still gives t
     'validate\tvalidate\t2026-12-09T20:41:28.0848994Z ^[[2mFailed tasks:^[[22m',
     'validate\tvalidate\t2026-12-09T20:41:28.0849000Z ^[[2m-^[[22m clutch:test-tools-core',
   ].join('\n');
-  expect(actionsLog(shown).tasks).toEqual([
+  expect(Failures.actionsLog(shown).tasks).toEqual([
     { name: 'clutch:test-tools-core', output: '✗ a test failed', observed: false },
   ]);
 });
 
 test('a failed Actions check with no local CI log reads its failed steps from GitHub', async () => {
-  const gh = fake([['gh run view --repo acme/shop --job 22 --log-failed', { out: failed }]]);
-  const found = await failures([{ name: 'validate', state: 'fail', url: job }], {
+  const gh = FakeRun.fake([
+    ['gh run view --repo acme/shop --job 22 --log-failed', { out: failed }],
+  ]);
+  const found = await Failures.failures([{ name: 'validate', state: 'fail', url: job }], {
     repo: 'acme/shop',
     sha: 'a'.repeat(40),
     root,
@@ -57,9 +59,9 @@ test('a failed Actions check with no local CI log reads its failed steps from Gi
 });
 
 test('a GitHub that gives no log, or a local CI check, says where to read it', async () => {
-  const gh = fake([['gh run view', { ok: false, err: 'HTTP 404: Not Found' }]]);
+  const gh = FakeRun.fake([['gh run view', { ok: false, err: 'HTTP 404: Not Found' }]]);
   const where = { repo: 'acme/shop', sha: 'a'.repeat(40), root, run: gh.run };
-  const [actions, local] = await failures(
+  const [actions, local] = await Failures.failures(
     [
       { name: 'validate', state: 'fail', url: job },
       { name: 'agent-review', state: 'fail', url: '' },

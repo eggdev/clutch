@@ -45,21 +45,22 @@ export function deriveIxFloatingLabelState(
   };
 }
 
+type FloatingLabelInputType = 'text' | 'email' | 'password' | 'search' | 'tel' | 'url';
+type FloatingLabelKeyboardType = 'default' | 'email-address' | 'phone-pad' | 'url';
+
+const KEYBOARD_TYPES: Readonly<
+  globalThis.Record<FloatingLabelInputType, FloatingLabelKeyboardType>
+> = {
+  text: 'default',
+  email: 'email-address',
+  password: 'default',
+  search: 'default',
+  tel: 'phone-pad',
+  url: 'url',
+};
+
 export function floatingLabelKeyboardType(
-  type: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | undefined,
-): 'default' | 'email-address' | 'phone-pad' | 'url' {
-  switch (type) {
-    case 'email': {
-      return 'email-address';
-    }
-    case 'tel': {
-      return 'phone-pad';
-    }
-    case 'url': {
-      return 'url';
-    }
-    default: {
-      return 'default';
-    }
-  }
+  type: FloatingLabelInputType | undefined,
+): FloatingLabelKeyboardType {
+  return type === undefined ? 'default' : KEYBOARD_TYPES[type];
 }

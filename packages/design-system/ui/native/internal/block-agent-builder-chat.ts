@@ -1,17 +1,17 @@
-import { toneColors, tokenize } from '@repo/design-system/ui/agent-kit';
-import { SUGGESTIONS } from '@repo/design-system/ui/block-agent-builder-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentBuilderData from '@repo/design-system/ui/block-agent-builder-data';
 import type { Live, Msg } from '@repo/design-system/ui/block-agent-builder-data';
-import { BuilderMessage as Message } from '@repo/design-system/ui/block-agent-builder-state';
+import * as BlockAgentBuilderState from '@repo/design-system/ui/block-agent-builder-state';
 import type { BuilderModel } from '@repo/design-system/ui/block-agent-builder-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton, StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAgentBuilder } from '@repo/design-system/ui/native/styles/block-agent-builder';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, Check, LoaderCircle, Sparkles } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentBuilderState.BuilderMessage.Type>;
 type Style = Parameters<H['input']['style']>[0];
 
 /** A text field on the design system's field style, with the block's size. */
@@ -30,7 +30,7 @@ const spark = (h: H) => {
   const s = blockAgentBuilder(h.reads.theme);
   return h.view
     .style(s.replySpark.view)
-    .children(Icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }));
+    .children(icon(h, { icon: Sparkles, size: 14, color: h.reads.theme.accent }));
 };
 
 const toolChip = (h: H, tool: string, done: boolean) => {
@@ -40,8 +40,8 @@ const toolChip = (h: H, tool: string, done: boolean) => {
     .style(s.toolChip.view)
     .children(
       done
-        ? Icon(h, { icon: Check, size: 12, color: toneColors.green.solid })
-        : Icon(h, { icon: LoaderCircle, size: 12, color: theme.fgMuted }),
+        ? icon(h, { icon: Check, size: 12, color: AgentKit.toneColors.green.solid })
+        : icon(h, { icon: LoaderCircle, size: 12, color: theme.fgMuted }),
       h.text.style(s.toolChip.text).children(done ? `Used ${tool}` : `Using ${tool}`),
     );
 };
@@ -61,7 +61,7 @@ const bubble = (h: H, m: Msg, i: number) => {
     .key(`msg-${i}`)
     .style(s.agentRow.view)
     .children(
-      m.tool === undefined ? null : toolChip(h, m.tool, true),
+      m.tool !== undefined && toolChip(h, m.tool, true),
       h.view
         .style(s.replyRow.view)
         .children(
@@ -72,7 +72,7 @@ const bubble = (h: H, m: Msg, i: number) => {
               h.text
                 .style({ ...s.reply.text, ...(empty && s.replyMuted.text) })
                 .children(empty ? 'Stopped before it answered.' : m.text),
-              m.stopped && !empty ? h.text.style(s.stoppedTag.text).children(' (stopped)') : null,
+              m.stopped && !empty && h.text.style(s.stoppedTag.text).children(' (stopped)'),
             ),
         ),
     );
@@ -84,21 +84,20 @@ const liveBubble = (h: H, live: Live) => {
     .key('live')
     .style(s.agentRow.view)
     .children(
-      live.tool === undefined ? null : toolChip(h, live.tool, live.phase !== 'tool'),
-      live.phase === 'stream'
-        ? h.view
-            .style(s.replyRow.view)
-            .children(
-              spark(h),
-              h.view
-                .style(s.reply.view)
-                .children(
-                  h.text
-                    .style(s.reply.text)
-                    .children(tokenize(live.text).slice(0, live.shown).join('')),
-                ),
-            )
-        : null,
+      live.tool !== undefined && toolChip(h, live.tool, live.phase !== 'tool'),
+      live.phase === 'stream' &&
+        h.view
+          .style(s.replyRow.view)
+          .children(
+            spark(h),
+            h.view
+              .style(s.reply.view)
+              .children(
+                h.text
+                  .style(s.reply.text)
+                  .children(AgentKit.tokenize(live.text).slice(0, live.shown).join('')),
+              ),
+          ),
     );
 };
 
@@ -108,19 +107,19 @@ const empty = (h: H, name: string) => {
     .key('empty')
     .style(s.empty.view)
     .children(
-      Icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
+      icon(h, { icon: Sparkles, size: 16, color: h.reads.theme.accent }),
       h.text
         .style(s.emptyText.text)
         .children(`Ask ${name} what a patient would ask. It answers with the tools that are on.`),
-      h.view
-        .style(s.suggestions.view)
-        .children(
-          SUGGESTIONS.map((q) =>
-            Button(h, { variant: 'outline', onPress: Message.Ask({ value: q }), label: q }).key(
-              `suggest-${q}`,
-            ),
-          ),
+      h.view.style(s.suggestions.view).children(
+        BlockAgentBuilderData.SUGGESTIONS.map((q) =>
+          button(h, {
+            variant: 'outline',
+            onPress: BlockAgentBuilderState.BuilderMessage.Ask({ value: q }),
+            label: q,
+          }).key(`suggest-${q}`),
         ),
+      ),
     );
 };
 
@@ -141,7 +140,7 @@ export const chat = (h: H, model: BuilderModel) => {
               .style(s.thread.view)
               .children(
                 model.msgs.map((m, i) => bubble(h, m, i)),
-                live === null ? null : liveBubble(h, live),
+                live !== null && liveBubble(h, live),
               ),
           ),
       h.view.style(s.composer.view).children(
@@ -151,26 +150,28 @@ export const chat = (h: H, model: BuilderModel) => {
           .prop('returnKeyType', 'send')
           .prop('submitBehavior', 'submit')
           .value(model.draft)
-          .on('input', ({ value }: { readonly value: string }) => Message.Draft({ value }))
-          .on('submit', () => Message.Ask({ value: model.draft })),
+          .on('input', ({ value }: { readonly value: string }) =>
+            BlockAgentBuilderState.BuilderMessage.Draft({ value }),
+          )
+          .on('submit', () => BlockAgentBuilderState.BuilderMessage.Ask({ value: model.draft })),
         live === null
-          ? IconButton(h, {
+          ? InternalAgentKit.iconButton(h, {
               variant: 'primary',
               px: 10,
               label: 'Send',
               disabled: model.draft.trim() === '',
-              onPress: Message.Ask({ value: model.draft }),
+              onPress: BlockAgentBuilderState.BuilderMessage.Ask({ value: model.draft }),
             })
               .key('send')
-              .children(Icon(h, { icon: ArrowUp, size: 16, color: theme.onAccent }))
-          : IconButton(h, {
+              .children(icon(h, { icon: ArrowUp, size: 16, color: theme.onAccent }))
+          : InternalAgentKit.iconButton(h, {
               variant: 'outline',
               px: 10,
               label: 'Stop the answer',
-              onPress: Message.Stop(),
+              onPress: BlockAgentBuilderState.BuilderMessage.Stop(),
             })
               .key('send')
-              .children(StopGlyph(h, theme.fg, 12)),
+              .children(InternalAgentKit.stopGlyph(h, theme.fg, 12)),
       ),
     );
 };

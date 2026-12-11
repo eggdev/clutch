@@ -4,28 +4,11 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  cleanStaleOutTsc,
-  filesEndingWith,
-  isBuildInfoStale,
-  isDeclarationMapStale,
-} from '@tools/out-tsc';
-import {
-  changedPlan,
-  checkTargets,
-  defaultParallelCount,
-  escapeAnnotation,
-  findingsDocument,
-  observe,
-  observedTargets,
-  runManyArgs,
-  runObserved,
-  validateEnv,
-  validateTargets,
-} from '@tools/validate';
+import * as OutTsc from '@tools/out-tsc';
+import * as Validate from '@tools/validate';
 
 test('each run prints failing tasks in full', () => {
-  expect(runManyArgs(['lint'])).toEqual([
+  expect(Validate.runManyArgs(['lint'])).toEqual([
     'run-many',
     '--outputStyle=static-failures-only',
     '-t',
@@ -34,25 +17,30 @@ test('each run prints failing tasks in full', () => {
 });
 
 test('check runs a subset of validate', () => {
-  expect(checkTargets.every((target) => validateTargets.includes(target))).toBe(true);
-  expect(validateTargets).toContain('checks');
+  expect(Validate.checkTargets.every((target) => Validate.validateTargets.includes(target))).toBe(
+    true,
+  );
+  expect(Validate.validateTargets).toContain('checks');
 });
 
 test('validate --changed runs everything without a base, and nothing for no change', () => {
-  expect(changedPlan(null, null)).toEqual({ kind: 'full', steps: [runManyArgs(validateTargets)] });
-  expect(changedPlan('abc', null).kind).toBe('full');
-  expect(changedPlan('abc', [])).toEqual({ kind: 'none', steps: [] });
+  expect(Validate.changedPlan(null, null)).toEqual({
+    kind: 'full',
+    steps: [Validate.runManyArgs(Validate.validateTargets)],
+  });
+  expect(Validate.changedPlan('abc', null).kind).toBe('full');
+  expect(Validate.changedPlan('abc', [])).toEqual({ kind: 'none', steps: [] });
 });
 
 test('validate --changed runs only the root checks for a docs-only change', () => {
-  expect(changedPlan('abc', ['docs/a.md', 'README.md', 'LICENSE'])).toEqual({
+  expect(Validate.changedPlan('abc', ['docs/a.md', 'README.md', 'LICENSE'])).toEqual({
     kind: 'docs',
-    steps: [runManyArgs(['checks'])],
+    steps: [Validate.runManyArgs(['checks'])],
   });
 });
 
 test('validate --changed runs the affected projects, then the root checks', () => {
-  const plan = changedPlan('abc', ['apps/cli/src/main.ts', 'docs/a.md']);
+  const plan = Validate.changedPlan('abc', ['apps/cli/src/main.ts', 'docs/a.md']);
   expect(plan.kind).toBe('affected');
   const [affected, checks] = plan.steps;
   if (affected === undefined) {
@@ -65,8 +53,10 @@ test('validate --changed runs the affected projects, then the root checks', () =
   ]);
   expect(affected).not.toContain('checks');
   // Every other validate target runs on the affected projects.
-  expect(affected.slice(4)).toEqual(validateTargets.filter((target) => target !== 'checks'));
-  expect(checks).toEqual(runManyArgs(['checks']));
+  expect(affected.slice(4)).toEqual(
+    Validate.validateTargets.filter((target) => target !== 'checks'),
+  );
+  expect(checks).toEqual(Validate.runManyArgs(['checks']));
 });
 
 test('validate --json lists each finding of each check that reported, with the exit code', () => {
@@ -77,7 +67,7 @@ test('validate --json lists each finding of each check that reported, with the e
     fix: 'Split the file.',
   };
   const reported = { 'check-contract': [], 'check-copy': [], 'check-file-size': [finding] };
-  expect(findingsDocument(1, reported)).toEqual({
+  expect(Validate.findingsDocument(1, reported)).toEqual({
     exitCode: 1,
     checks: ['check-contract', 'check-copy', 'check-file-size'],
     missing: [],
@@ -87,7 +77,7 @@ test('validate --json lists each finding of each check that reported, with the e
 
 test('validate --json names a check that wrote no findings as missing', () => {
   // A check that stops before the end writes no file. It did not find nothing.
-  expect(findingsDocument(1, { 'check-file-size': [] })).toEqual({
+  expect(Validate.findingsDocument(1, { 'check-file-size': [] })).toEqual({
     exitCode: 1,
     checks: ['check-file-size'],
     missing: ['check-contract', 'check-copy'],
@@ -109,10 +99,10 @@ const heading = 'Observed checks (they never block):';
 const passed = 'The blocking checks passed, so validate exits with code 0.';
 
 test('an observed check with a finding prints a warning, and validate still passes', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const targets = ['check-fake', 'check-clean', 'check-crash', 'check-killed'];
   // Outside CI. The test names it, so the form does not follow the machine that runs the test.
-  expect(runObserved(0, targets, fakeRun, (line) => lines.push(line), false)).toBe(0);
+  expect(Validate.runObserved(0, targets, fakeRun, (line) => lines.push(line), false)).toBe(0);
   expect(lines).toEqual([
     heading,
     'Warning: check-fake would block: it exited with code 1. It is observed, so validate still passes.',
@@ -123,9 +113,9 @@ test('an observed check with a finding prints a warning, and validate still pass
 });
 
 test('in CI an observed warning is an escaped annotation, and a blocking failure still fails', () => {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   expect(
-    runObserved(
+    Validate.runObserved(
       1,
       ['check-a:b,c'],
       () => 1,
@@ -135,17 +125,19 @@ test('in CI an observed warning is an escaped annotation, and a blocking failure
   ).toBe(1);
   expect(lines[1]).toStartWith('::warning title=Observed check check-a%3Ab%2Cc::check-a:b,c would');
   expect(lines[2]).toBe('The blocking checks failed, so validate exits with code 1.');
-  expect(escapeAnnotation('100% done\r\nnext')).toBe('100%25 done%0D%0Anext');
-  expect(escapeAnnotation('a: b, c', true)).toBe('a%3A b%2C c');
+  expect(Validate.escapeAnnotation('100% done\r\nnext')).toBe('100%25 done%0D%0Anext');
+  expect(Validate.escapeAnnotation('a: b, c', true)).toBe('a%3A b%2C c');
 });
 
 test('with no observed targets, nothing runs and nothing prints', () => {
-  const lines: Array<string> = [];
-  const runs: Array<string> = [];
+  const lines: string[] = [];
+  const runs: string[] = [];
   const run = (target: string) => runs.push(target);
-  expect(runObserved(0, [], run, (line) => lines.push(line))).toBe(0);
+  expect(Validate.runObserved(0, [], run, (line) => lines.push(line))).toBe(0);
   expect([...runs, ...lines]).toEqual([]);
-  expect(observedTargets.filter((target) => validateTargets.includes(target))).toEqual([]);
+  expect(
+    Validate.observedTargets.filter((target) => Validate.validateTargets.includes(target)),
+  ).toEqual([]);
 });
 
 const nxTarget = (command: string) => ({
@@ -168,9 +160,9 @@ test('validate runs a real observed target with Nx, and stops one at its limit',
       JSON.stringify({ name: 'fake', nx: { targets } }),
     );
     const env = { ...process.env, NX_DAEMON: 'false', GITHUB_ACTIONS: '' };
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     const options = { targets: ['check-fails', 'check-hangs'], cwd: root, limitSeconds: 3 };
-    expect(await observe(0, env, options, (line) => lines.push(line))).toBe(0);
+    expect(await Validate.observe(0, env, options, (line) => lines.push(line))).toBe(0);
     expect(lines[1]).toContain('check-fails would block: it exited with code 1.');
     expect(lines[2]).toContain('check-hangs would block: it ran past the limit');
     expect(lines).toHaveLength(4);
@@ -182,13 +174,13 @@ test('validate runs a real observed target with Nx, and stops one at its limit',
 test('prose checks are observed and absent from the blocking root checks', async () => {
   const manifest = await Bun.file(path.join(import.meta.dir, '../package.json')).json();
   for (const target of ['check-sentences', 'check-terms', 'check-docs-temporal']) {
-    expect(observedTargets).toContain(target);
+    expect(Validate.observedTargets).toContain(target);
     expect(manifest.nx.targets.checks.dependsOn).not.toContain(target);
   }
 });
 
 test('validateEnv strips NO_COLOR while keeping other variables and overrides', () => {
-  const env = validateEnv({ NO_COLOR: '1', PATH: '/bin' }, { CI: '1' });
+  const env = Validate.validateEnv({ NO_COLOR: '1', PATH: '/bin' }, { CI: '1' });
   expect(env['NO_COLOR']).toBeUndefined();
   expect(env['PATH']).toBe('/bin');
   expect(env['CI']).toBe('1');
@@ -196,12 +188,12 @@ test('validateEnv strips NO_COLOR while keeping other variables and overrides', 
 
 test('defaultParallelCount scales by both CPU cores and total RAM', () => {
   const GiB = 1024 ** 3;
-  expect(defaultParallelCount(4, 16 * GiB)).toBe(3);
-  expect(defaultParallelCount(8, 8 * GiB)).toBe(2);
-  expect(defaultParallelCount(12, 16 * GiB)).toBe(4);
-  expect(defaultParallelCount(12, 24 * GiB)).toBe(6);
-  expect(defaultParallelCount(14, 36 * GiB)).toBe(9);
-  expect(defaultParallelCount(20, 128 * GiB)).toBe(12);
+  expect(Validate.defaultParallelCount(4, 16 * GiB)).toBe(3);
+  expect(Validate.defaultParallelCount(8, 8 * GiB)).toBe(2);
+  expect(Validate.defaultParallelCount(12, 16 * GiB)).toBe(4);
+  expect(Validate.defaultParallelCount(12, 24 * GiB)).toBe(6);
+  expect(Validate.defaultParallelCount(14, 36 * GiB)).toBe(9);
+  expect(Validate.defaultParallelCount(20, 128 * GiB)).toBe(12);
 });
 
 test('cleanStaleOutTsc removes only out-tsc directories with missing sources or corrupt buildinfo', async () => {
@@ -244,7 +236,7 @@ test('cleanStaleOutTsc removes only out-tsc directories with missing sources or 
       JSON.stringify({ program: { fileNames: ['../../gone.ts'] } }),
     );
 
-    const cleaned = cleanStaleOutTsc(root);
+    const cleaned = OutTsc.cleanStaleOutTsc(root);
     expect(cleaned).toEqual([
       'addons/demo/out-tsc',
       'apps/stale-map/out-tsc',
@@ -256,7 +248,7 @@ test('cleanStaleOutTsc removes only out-tsc directories with missing sources or 
     expect(existsSync(path.join(root, 'packages/stale-info/out-tsc'))).toBe(false);
     expect(existsSync(path.join(root, 'apps/stale-map/out-tsc'))).toBe(false);
     expect(existsSync(path.join(root, 'features/corrupt/out-tsc'))).toBe(false);
-    expect(cleanStaleOutTsc(root)).toEqual([]);
+    expect(OutTsc.cleanStaleOutTsc(root)).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -265,12 +257,14 @@ test('cleanStaleOutTsc removes only out-tsc directories with missing sources or 
 test('out-tsc helpers ignore concurrent ENOENT when another run deletes files mid-scan', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'out-tsc-enoent-'));
   try {
-    expect(filesEndingWith(path.join(root, 'packages/gone/out-tsc'), '.tsbuildinfo')).toEqual([]);
     expect(
-      isBuildInfoStale(root, path.join(root, 'packages/gone/out-tsc/tsconfig.tsbuildinfo')),
+      OutTsc.filesEndingWith(path.join(root, 'packages/gone/out-tsc'), '.tsbuildinfo'),
+    ).toEqual([]);
+    expect(
+      OutTsc.isBuildInfoStale(root, path.join(root, 'packages/gone/out-tsc/tsconfig.tsbuildinfo')),
     ).toBe(false);
     expect(
-      isDeclarationMapStale(root, path.join(root, 'packages/gone/out-tsc/index.d.ts.map')),
+      OutTsc.isDeclarationMapStale(root, path.join(root, 'packages/gone/out-tsc/index.d.ts.map')),
     ).toBe(false);
   } finally {
     await rm(root, { recursive: true, force: true });

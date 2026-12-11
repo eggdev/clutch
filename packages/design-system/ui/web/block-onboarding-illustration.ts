@@ -1,18 +1,8 @@
-import {
-  CHECK_STROKE,
-  LAST_SCENE_INDEX,
-  SCENES,
-  SHAPE_PALETTE,
-} from '@repo/design-system/ui/block-onboarding-illustration-data';
+import * as BlockOnboardingIllustrationData from '@repo/design-system/ui/block-onboarding-illustration-data';
 import type { BlockOnboardingIllustrationOptions } from '@repo/design-system/ui/block-onboarding-illustration-options';
-import {
-  BlockOnboardingIllustrationMessage as Message,
-  blockOnboardingIllustrationSpec,
-  blockOnboardingIllustrationState,
-  blockOnboardingIllustrationView,
-} from '@repo/design-system/ui/block-onboarding-illustration-state';
+import * as BlockOnboardingIllustrationState from '@repo/design-system/ui/block-onboarding-illustration-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import { morphMount } from '@repo/design-system/ui/web/internal/block-onboarding-illustration-mount';
 import { blockOnboardingIllustrationWeb as web } from '@repo/design-system/ui/web/internal/block-onboarding-illustration.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -23,32 +13,40 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const DEFAULT_PALETTE = { stroke: '#60a5fa', fill: 'rgba(96, 165, 250, 0.15)' } as const;
 
-const Control = Html.component(blockOnboardingIllustrationSpec).make({
-  ...blockOnboardingIllustrationState,
+const Control = Html.component(
+  BlockOnboardingIllustrationState.blockOnboardingIllustrationSpec,
+).make({
+  ...BlockOnboardingIllustrationState.blockOnboardingIllustrationState,
   view: (h, model) => {
     const { scene, firstScene, copy, activeDot, stepText, nextLabel } =
-      blockOnboardingIllustrationView(model);
+      BlockOnboardingIllustrationState.blockOnboardingIllustrationView(model);
 
     return h.section
       .attr('aria-labelledby', 'onboarding-illustration-title')
       .class(css(blockChrome.card, web.card), h.props.className)
       .on('keydown', ({ key }) => {
-        let msg: typeof Message.Type | undefined;
+        let msg:
+          | typeof BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Type
+          | undefined;
         if (key === 'ArrowRight') {
-          msg = Message.Arrow({ forward: true });
+          msg = BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Arrow({
+            forward: true,
+          });
         } else if (key === 'ArrowLeft') {
-          msg = Message.Arrow({ forward: false });
+          msg = BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Arrow({
+            forward: false,
+          });
         }
         return msg;
       })
       .children(
         h.div.class(css(web.stage)).children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'sm',
-            disabled: model.step === LAST_SCENE_INDEX,
+            disabled: model.step === BlockOnboardingIllustrationData.LAST_SCENE_INDEX,
             className: css(web.skipBtn),
-            onPress: Message.Skip(),
+            onPress: BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Skip(),
           }).children('Skip'),
           h.svg
             .attrs({ viewBox: '0 0 200 110', 'aria-hidden': 'true' })
@@ -56,7 +54,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
             .children(
               firstScene.shapes.map((s, i) => {
                 const target = scene.shapes[i] ?? s;
-                const palette = SHAPE_PALETTE[i] ?? DEFAULT_PALETTE;
+                const palette = BlockOnboardingIllustrationData.SHAPE_PALETTE[i] ?? DEFAULT_PALETTE;
                 return h.rect
                   .key(`shape-${i}`)
                   .attrs({
@@ -77,7 +75,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
                 .attrs({
                   d: 'M88 46l8 8 16-17',
                   fill: 'none',
-                  stroke: CHECK_STROKE,
+                  stroke: BlockOnboardingIllustrationData.CHECK_STROKE,
                   'stroke-width': '3',
                   'stroke-linecap': 'round',
                   'stroke-linejoin': 'round',
@@ -117,13 +115,15 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
             ),
           h.div.class(css(web.footer)).children(
             h.div.class(css(web.dots)).children(
-              SCENES.map((s, i) => {
+              BlockOnboardingIllustrationData.SCENES.map((s, i) => {
                 const active = i === activeDot;
-                return Button(h, {
+                return button(h, {
                   variant: 'ghost',
                   size: 'icon',
                   className: css(web.dotBtn),
-                  onPress: Message.Went({ index: i }),
+                  onPress: BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Went(
+                    { index: i },
+                  ),
                 })
                   .key(`dot-${i}`)
                   .attrs({
@@ -138,18 +138,18 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
               }),
             ),
             h.div.class(css(web.actions)).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'sm',
                 disabled: model.step === 0 && !model.done,
-                onPress: Message.Back(),
+                onPress: BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Back(),
               })
                 .key('back')
                 .children('Back'),
-              Button(h, {
+              button(h, {
                 variant: 'primary',
                 size: 'sm',
-                onPress: Message.Next(),
+                onPress: BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Next(),
               })
                 .key('next')
                 .children(nextLabel),
@@ -164,7 +164,7 @@ const Control = Html.component(blockOnboardingIllustrationSpec).make({
  * Four-screen onboarding illustration tour: morphing SVG shapes between
  * clinic setup scenes with dot navigation, Back/Next, and Skip.
  */
-export function BlockOnboardingIllustration<M>(
+export function blockOnboardingIllustration<M>(
   h: Html.H<M>,
   options: BlockOnboardingIllustrationOptions = {},
 ) {

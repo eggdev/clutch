@@ -17,7 +17,7 @@ export type FilterTableColumn = {
 export type FilterTableRow = {
   readonly id: string;
   /** The row's text by column id. */
-  readonly cells: Readonly<Record<string, string>>;
+  readonly cells: Readonly<globalThis.Record<string, string>>;
   /** The id of one of `statuses`. */
   readonly status: string;
 };

@@ -1,7 +1,7 @@
 import { existsSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { blankFences, listDocs, readDoc } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 
 /**
@@ -40,8 +40,8 @@ function directoryProblem(root: string, destination: string): string | null {
   return statSync(target).isDirectory() ? null : 'is not a directory.';
 }
 
-export function collectReferences(file: string, content: string): Array<Reference> {
-  const references: Array<Reference> = [];
+export function collectReferences(file: string, content: string): Reference[] {
+  const references: Reference[] = [];
   const resolve = (token: string, kind: Reference['kind']) => {
     const value = token.replace(/[?#].*$/u, '').replace(/:\d+(?::\d+)?$/u, '');
     if (
@@ -60,7 +60,7 @@ export function collectReferences(file: string, content: string): Array<Referenc
       .replace(/\/$/u, '');
     return inCheckout(target) ? target : null;
   };
-  for (const [index, line] of blankFences(content).split('\n').entries()) {
+  for (const [index, line] of DocsFiles.blankFences(content).split('\n').entries()) {
     for (const match of line.matchAll(/`([^`\s]+)`/gu)) {
       if (
         /\b(?:no|not|without|missing)\s+$/iu.test(line.slice(0, match.index)) ||
@@ -93,16 +93,16 @@ export function collectReferences(file: string, content: string): Array<Referenc
   return references;
 }
 
-export async function checkDocsFileRefs(root: string): Promise<Array<string>> {
-  const errors: Array<string> = [];
+export async function checkDocsFileRefs(root: string): Promise<string[]> {
+  const errors: string[] = [];
   const checkout = realpathSync(root);
   const is = (target: string, kind: 'file' | 'directory') =>
     existsSync(path.join(root, target)) &&
     (kind === 'file'
       ? statSync(path.join(root, target)).isFile()
       : statSync(path.join(root, target)).isDirectory());
-  for (const file of await listDocs(root)) {
-    for (const reference of collectReferences(file, await readDoc(root, file))) {
+  for (const file of await DocsFiles.listDocs(root)) {
+    for (const reference of collectReferences(file, await DocsFiles.readDoc(root, file))) {
       if (ignored.test(reference.path)) {
         continue;
       }

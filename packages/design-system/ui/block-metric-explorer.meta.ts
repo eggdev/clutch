@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockMetricExplorerMeta = {
-  component: 'BlockMetricExplorer',
+  component: 'blockMetricExplorer',
   whenNotToUse: [
     {
       when: 'Comparing a period against the one before it as a whole.',
@@ -11,5 +11,5 @@ export const blockMetricExplorerMeta = {
   ],
   aliases: ['week comparison', 'pin and compare', 'weekly trend', 'metric explorer'],
   example:
-    "BlockMetricExplorer(h, { key: 'metric-explorer', title: 'Compare two weeks', metrics: explorerMetrics, start: metricStart, ranges: metricRanges, empty: { title: 'No weeks yet' } })",
+    "blockMetricExplorer(h, { key: 'metric-explorer', title: 'Compare two weeks', metrics: explorerMetrics, start: metricStart, ranges: metricRanges, empty: { title: 'No weeks yet' } })",
 } satisfies ComponentMeta;

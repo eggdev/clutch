@@ -1,13 +1,4 @@
-import {
-  CARDS,
-  CREDITS_PER_DAY,
-  PACKS,
-  SLIDER_MAX,
-  SLIDER_MIN,
-  int,
-  quote,
-  usd,
-} from '@repo/design-system/ui/block-credit-topup-data';
+import * as BlockCreditTopupData from '@repo/design-system/ui/block-credit-topup-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -52,7 +43,7 @@ const blockCreditTopupStateRaw = {
   })),
   update: definition.update({
     PickedPack: ($, { pack }) => {
-      const found = PACKS.find((x) => x.id === pack);
+      const found = BlockCreditTopupData.PACKS.find((x) => x.id === pack);
       return found === undefined
         ? $.model
         : $.evolve({ pack, custom: found.credits, notice: null });
@@ -60,27 +51,32 @@ const blockCreditTopupStateRaw = {
     SlidAmount: ($, { credits }) =>
       $.evolve({
         pack: 'custom',
-        custom: Math.max(SLIDER_MIN, Math.min(SLIDER_MAX, credits)),
+        custom: Math.max(
+          BlockCreditTopupData.SLIDER_MIN,
+          Math.min(BlockCreditTopupData.SLIDER_MAX, credits),
+        ),
         notice: null,
       }),
     ToggledAuto: ($, { on }) => $.evolve({ auto: on }),
-    ChangedCard: ($) => $.evolve({ card: ($.model.card + 1) % CARDS.length }),
+    ChangedCard: ($) => $.evolve({ card: ($.model.card + 1) % BlockCreditTopupData.CARDS.length }),
     Bought: ($) => {
-      const q = quote($.model.pack, $.model.custom);
+      const q = BlockCreditTopupData.quote($.model.pack, $.model.custom);
       const added = q.credits + q.bonus;
       return $.evolve({
         balance: $.model.balance + added,
-        notice: `Added ${int(added)} credits for ${usd(q.total)}.`,
+        notice: `Added ${BlockCreditTopupData.int(added)} credits for ${BlockCreditTopupData.usd(q.total)}.`,
       });
     },
   }),
 };
 
 export function blockCreditTopupView(model: BlockCreditTopupModelType) {
-  const currentQuote = quote(model.pack, model.custom);
-  const daysLeft = Math.floor(model.balance / CREDITS_PER_DAY);
+  const currentQuote = BlockCreditTopupData.quote(model.pack, model.custom);
+  const daysLeft = Math.floor(model.balance / BlockCreditTopupData.CREDITS_PER_DAY);
   const low = daysLeft < 7;
-  const cardLabel = CARDS[model.card % CARDS.length] ?? CARDS[0];
+  const cardLabel =
+    BlockCreditTopupData.CARDS[model.card % BlockCreditTopupData.CARDS.length] ??
+    BlockCreditTopupData.CARDS[0];
   return { currentQuote, daysLeft, low, cardLabel };
 }
 

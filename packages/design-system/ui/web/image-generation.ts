@@ -1,11 +1,5 @@
 import type { ImageGenerationOptions } from '@repo/design-system/ui/image-generation-options';
-import {
-  ImageGenerationMessage,
-  imageGenerationProps,
-  imageGenerationSpec,
-  imageGenerationState,
-  stageLabel,
-} from '@repo/design-system/ui/image-generation-state';
+import * as ImageGenerationState from '@repo/design-system/ui/image-generation-state';
 import { imageGeneration as styles } from '@repo/design-system/ui/styles/image-generation';
 import { imageGenerationWeb as web } from '@repo/design-system/ui/web/internal/image-generation.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -15,18 +9,21 @@ const css = (...parts: ReadonlyArray<stylex.StyleXStyles | false | null | undefi
   stylex.props(...parts).className ?? '';
 
 const stageAction = {
-  shimmer: { label: 'Render', message: ImageGenerationMessage.Progressed() },
-  progress: { label: 'Reveal', message: ImageGenerationMessage.Revealed() },
-  revealed: { label: 'Regenerate', message: ImageGenerationMessage.Regenerated() },
+  shimmer: { label: 'Render', message: ImageGenerationState.ImageGenerationMessage.Progressed() },
+  progress: { label: 'Reveal', message: ImageGenerationState.ImageGenerationMessage.Revealed() },
+  revealed: {
+    label: 'Regenerate',
+    message: ImageGenerationState.ImageGenerationMessage.Regenerated(),
+  },
 } as const;
 
-const Control = Html.component(imageGenerationSpec).make({
-  ...imageGenerationState,
+const Control = Html.component(ImageGenerationState.imageGenerationSpec).make({
+  ...ImageGenerationState.imageGenerationState,
   view: (h, model) => {
     const { prompt, resolution, className } = h.props;
     const { stage, progress } = model;
     const revealed = stage === 'revealed';
-    const status = stageLabel(stage, progress);
+    const status = ImageGenerationState.stageLabel(stage, progress);
     const { label: actionLabel, message: actionMessage } = stageAction[stage];
     return h.div.class(css(styles.root), className).children(
       h.div
@@ -47,27 +44,25 @@ const Control = Html.component(imageGenerationSpec).make({
                   h.span.class(css(styles.revealBadge)).children('Generated'),
                 )
             : h.span.key('dots').attr('aria-hidden', 'true').class(css(styles.dotLayer, web.dots)),
-          revealed
-            ? null
-            : h.span.key('glow').attr('aria-hidden', 'true').class(css(styles.glowLayer, web.glow)),
+          !revealed &&
+            h.span.key('glow').attr('aria-hidden', 'true').class(css(styles.glowLayer, web.glow)),
           h.span.class(css(styles.resolution, web.resolution)).children(resolution),
-          stage === 'progress'
-            ? h.div
-                .key('progress')
-                .attrs({
-                  role: 'progressbar',
-                  'aria-label': 'Image generation progress',
-                  'aria-valuemin': '0',
-                  'aria-valuemax': '100',
-                  'aria-valuenow': String(progress),
-                })
-                .class(css(styles.progressTrack))
-                .children(
-                  h.div
-                    .class(css(styles.progressFill, web.progressFill))
-                    .style({ width: `${progress}%` }),
-                )
-            : null,
+          stage === 'progress' &&
+            h.div
+              .key('progress')
+              .attrs({
+                role: 'progressbar',
+                'aria-label': 'Image generation progress',
+                'aria-valuemin': '0',
+                'aria-valuemax': '100',
+                'aria-valuenow': String(progress),
+              })
+              .class(css(styles.progressTrack))
+              .children(
+                h.div
+                  .class(css(styles.progressFill, web.progressFill))
+                  .style({ width: `${progress}%` }),
+              ),
         ),
       h.div.class(css(styles.meta)).children(
         h.div.class(css(styles.metaRow)).children(
@@ -91,9 +86,9 @@ const Control = Html.component(imageGenerationSpec).make({
  * Image generation preview with shimmer, progress, and reveal states, a
  * resolution badge, and keyboard-accessible stage transitions.
  */
-export function ImageGeneration<M>(h: Html.H<M>, options: ImageGenerationOptions = {}) {
+export function imageGeneration<M>(h: Html.H<M>, options: ImageGenerationOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: imageGenerationProps(options),
+    props: ImageGenerationState.imageGenerationProps(options),
   });
 }

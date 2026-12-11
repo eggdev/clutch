@@ -1,14 +1,7 @@
 import path from 'node:path';
 
 import type { Tree } from '@nx/devkit';
-import {
-  afterWorkflowWrite,
-  assertKebab,
-  ensureInProofManifest,
-  renderWorkflowMachine,
-  runnableBinding,
-  workflowFactoryRoot,
-} from '@tools/generators/workflow/render.ts';
+import * as RenderTs from '@tools/generators/workflow/render.ts';
 import type { WorkflowConfigInput } from '@tools/generators/workflow/render.ts';
 
 export type WorkflowOptions = {
@@ -27,17 +20,17 @@ export function addWorkflow(tree: Tree, options: WorkflowOptions): string {
   const initialStep = (options.step ?? 'run').trim();
   const execution = options.execution ?? 'parallel';
   const maxRounds = options.maxRounds ?? 2;
-  assertKebab(workflowName, 'Workflow name');
-  assertKebab(initialStep, 'Step name');
+  RenderTs.assertKebab(workflowName, 'Workflow name');
+  RenderTs.assertKebab(initialStep, 'Step name');
   if (!Number.isInteger(maxRounds) || maxRounds < 1) {
     throw new Error(`maxRounds must be an integer >= 1. Got ${maxRounds}.`);
   }
-  const root = workflowFactoryRoot(tree);
+  const root = RenderTs.workflowFactoryRoot(tree);
   const machinePath = path.posix.join(root, 'workflows', `${workflowName}.machine.ts`);
   if (tree.exists(machinePath)) {
     throw new Error(`${machinePath} already exists. Choose another name or use workflow-step.`);
   }
-  const binding = runnableBinding(tree, root, options.agent, options.command);
+  const binding = RenderTs.runnableBinding(tree, root, options.agent, options.command);
   const config: WorkflowConfigInput = {
     name: workflowName,
     description: options.description?.trim() || `Verified factory workflow for ${workflowName}.`,
@@ -53,8 +46,8 @@ export function addWorkflow(tree: Tree, options: WorkflowOptions): string {
       },
     ],
   };
-  const source = renderWorkflowMachine(config);
-  ensureInProofManifest(tree, machinePath, true);
+  const source = RenderTs.renderWorkflowMachine(config);
+  RenderTs.ensureInProofManifest(tree, machinePath, true);
   tree.write(machinePath, source);
   return machinePath;
 }
@@ -62,5 +55,5 @@ export function addWorkflow(tree: Tree, options: WorkflowOptions): string {
 /** Creates a verified factory workflow and regenerates its Dafny proof artifacts. */
 export function workflowGenerator(tree: Tree, options: WorkflowOptions) {
   const machinePath = addWorkflow(tree, options);
-  return afterWorkflowWrite(tree, machinePath);
+  return RenderTs.afterWorkflowWrite(tree, machinePath);
 }

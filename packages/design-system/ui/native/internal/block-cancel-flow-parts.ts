@@ -1,37 +1,25 @@
 import { Animation, Pressable } from '@effect/ui-native/kit';
-import {
-  BEFORE_YOU_GO,
-  DONE_FILL,
-  HOLD_FILL,
-  HOLD_NAME,
-  PAUSE_CHOICES,
-  PICKED_WASH,
-  REASONS,
-  STEP_NAMES,
-  fill,
-  monthsLabel,
-  reasonOf,
-} from '@repo/design-system/ui/block-cancel-flow-data';
+import * as BlockCancelFlowData from '@repo/design-system/ui/block-cancel-flow-data';
 import type { Reason } from '@repo/design-system/ui/block-cancel-flow-data';
 import { defaultCancelHoldMs } from '@repo/design-system/ui/block-cancel-flow-options';
-import { CancelMessage as Message } from '@repo/design-system/ui/block-cancel-flow-state';
+import * as BlockCancelFlowState from '@repo/design-system/ui/block-cancel-flow-state';
 import type { CancelModel } from '@repo/design-system/ui/block-cancel-flow-state';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
   blockCancelFlow,
   blockCancelFlowNative,
 } from '@repo/design-system/ui/native/styles/block-cancel-flow';
 import { button } from '@repo/design-system/ui/native/styles/button';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
+import { textarea } from '@repo/design-system/ui/native/textarea';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 import { Check, CircleCheck, Info, Tag } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockCancelFlowState.CancelMessage.Type>;
 
 /** The block's styles with the phone's overrides laid over them. */
 export const cancelStyles = (theme: NativePalette) => {
@@ -61,7 +49,7 @@ export const stepHeader = (h: H, model: CancelModel) => {
     .prop('accessibilityLabel', 'Progress')
     .style(st.steps.view)
     .children(
-      STEP_NAMES.map((name, i) => {
+      BlockCancelFlowData.STEP_NAMES.map((name, i) => {
         const done = i < model.step || (model.cancelled && i === 2);
         const active = i === model.step && !model.cancelled;
         const state = stepState(done, active);
@@ -76,11 +64,11 @@ export const stepHeader = (h: H, model: CancelModel) => {
                 ...st.marker.view,
                 ...(active && st.markerOn.view),
                 ...(done && st.markerDone.view),
-                ...(done && { backgroundColor: nativeColor(DONE_FILL) }),
+                ...(done && { backgroundColor: nativeColor(BlockCancelFlowData.DONE_FILL) }),
               })
               .children(
                 done
-                  ? Icon(h, { icon: Check, size: 12, strokeWidth: 3, color: h.reads.theme.cardFg })
+                  ? icon(h, { icon: Check, size: 12, strokeWidth: 3, color: h.reads.theme.cardFg })
                   : h.text
                       .style({
                         ...st.markerText.text,
@@ -103,10 +91,10 @@ export const reasonStep = (h: H, model: CancelModel) => {
       .style(st.heading.text)
       .children('Why are you cancelling?'),
     h.view.style(st.reasons.view).children(
-      REASONS.map((r) => {
+      BlockCancelFlowData.REASONS.map((r) => {
         const picked = r.id === model.reason;
         return Pressable(h, {
-          onPress: Message.PickedReason({ id: r.id }),
+          onPress: BlockCancelFlowState.CancelMessage.PickedReason({ id: r.id }),
           props: { pressedStyle: { opacity: 0.8 } },
         })
           .key(r.id)
@@ -117,7 +105,7 @@ export const reasonStep = (h: H, model: CancelModel) => {
           .style({
             ...st.reason.view,
             ...(picked && st.reasonOn.view),
-            ...(picked && { backgroundColor: nativeColor(PICKED_WASH) }),
+            ...(picked && { backgroundColor: nativeColor(BlockCancelFlowData.PICKED_WASH) }),
           })
           .children(
             h.text.style(st.reasonName.text).children(r.title),
@@ -128,7 +116,7 @@ export const reasonStep = (h: H, model: CancelModel) => {
     h.view
       .style(st.hint.view)
       .children(
-        Icon(h, { icon: Info, size: 14, color: h.reads.theme.fgMuted }),
+        icon(h, { icon: Info, size: 14, color: h.reads.theme.fgMuted }),
         h.text.style(st.hintText.text).children('Nothing changes until the last step.'),
       ),
   );
@@ -140,7 +128,7 @@ const status = (h: H, title: string, body: string) => {
     .prop('accessibilityLiveRegion', 'polite')
     .style(st.status.view)
     .children(
-      Icon(h, { icon: CircleCheck, size: 20, color: h.reads.theme.successFg }),
+      icon(h, { icon: CircleCheck, size: 20, color: h.reads.theme.successFg }),
       h.view
         .style(st.statusText.view)
         .children(
@@ -158,68 +146,72 @@ const offering = (h: H, r: Reason, model: CancelModel) => {
     h.view
       .style(st.offerTitle.view)
       .children(
-        Icon(h, { icon: Tag, size: 16, color: theme.accent }),
+        icon(h, { icon: Tag, size: 16, color: theme.accent }),
         h.text.prop('accessibilityRole', 'header').style(st.heading.text).children(offer.title),
       ),
     offer.kind === 'note'
       ? h.view.style(st.note.view).children(
           h.text.style(st.noteLabel.text).children(offer.body),
-          Textarea(h)
+          textarea(h)
             .prop('accessibilityLabel', 'What is missing')
             .prop('numberOfLines', 3)
             .value(model.note)
-            .on('input', ({ value }: { readonly value: string }) => Message.EditedNote({ value })),
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockCancelFlowState.CancelMessage.EditedNote({ value }),
+            ),
         )
-      : h.text.style(st.offerBody.text).children(fill(offer.body, model.pauseMonths)),
-    offer.kind === 'pause'
-      ? h.view.style(st.pause.view).children(
-          ToggleGroup(h, {
-            key: 'cancel-flow-pause',
-            type: 'single',
-            variant: 'pill',
-            value: String(model.pauseMonths),
-            onValueChange: (next) =>
-              next === '' || Array.isArray(next)
-                ? undefined
-                : Message.PickedPause({ months: Number(next) }),
-            attrs: { 'aria-label': 'Pause length' },
-            view: (g) =>
-              g
-                .root()
-                .children(
-                  PAUSE_CHOICES.map((n) =>
-                    g.item(String(n), { label: monthsLabel(n) }).children(monthsLabel(n)),
-                  ),
-                ),
-          }),
-        )
-      : null,
-    offer.price === undefined
-      ? null
       : h.text
-          .style(st.price.text)
-          .children(
-            `${offer.price.label} `,
-            h.text
-              .style({ ...st.price.text, ...st.priceValue.text })
-              .children(RollingNumber(h, { key: 'offer-price', text: offer.price.value })),
-            ` ${offer.price.suffix}`,
-          ),
-    offer.kind === 'export' && model.exported
-      ? h.view
-          .prop('accessibilityLiveRegion', 'polite')
-          .style(st.exported.view)
-          .children(
-            Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
-            h.text.style(st.offerBody.text).children(offer.done),
-          )
-      : null,
+          .style(st.offerBody.text)
+          .children(BlockCancelFlowData.fill(offer.body, model.pauseMonths)),
+    offer.kind === 'pause' &&
+      h.view.style(st.pause.view).children(
+        toggleGroup(h, {
+          key: 'cancel-flow-pause',
+          type: 'single',
+          variant: 'pill',
+          value: String(model.pauseMonths),
+          onValueChange: (next) =>
+            next === '' || globalThis.Array.isArray(next)
+              ? undefined
+              : BlockCancelFlowState.CancelMessage.PickedPause({ months: Number(next) }),
+          attrs: { 'aria-label': 'Pause length' },
+          view: (g) =>
+            g
+              .root()
+              .children(
+                BlockCancelFlowData.PAUSE_CHOICES.map((n) =>
+                  g
+                    .item(String(n), { label: BlockCancelFlowData.monthsLabel(n) })
+                    .children(BlockCancelFlowData.monthsLabel(n)),
+                ),
+              ),
+        }),
+      ),
+    offer.price !== undefined &&
+      h.text
+        .style(st.price.text)
+        .children(
+          `${offer.price.label} `,
+          h.text
+            .style({ ...st.price.text, ...st.priceValue.text })
+            .children(rollingNumber(h, { key: 'offer-price', text: offer.price.value })),
+          ` ${offer.price.suffix}`,
+        ),
+    offer.kind === 'export' &&
+      model.exported &&
+      h.view
+        .prop('accessibilityLiveRegion', 'polite')
+        .style(st.exported.view)
+        .children(
+          icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
+          h.text.style(st.offerBody.text).children(offer.done),
+        ),
   );
 };
 
 export const offerStep = (h: H, r: Reason, model: CancelModel) =>
   model.accepted
-    ? status(h, 'Your plan is updated', fill(r.offer.done, model.pauseMonths))
+    ? status(h, 'Your plan is updated', BlockCancelFlowData.fill(r.offer.done, model.pauseMonths))
     : offering(h, r, model);
 
 export const confirmStep = (h: H, model: CancelModel) => {
@@ -233,7 +225,7 @@ export const confirmStep = (h: H, model: CancelModel) => {
     : h.view.children(
         h.text.prop('accessibilityRole', 'header').style(st.heading.text).children('Before you go'),
         h.view.style(st.list.view).children(
-          BEFORE_YOU_GO.map((line) =>
+          BlockCancelFlowData.BEFORE_YOU_GO.map((line) =>
             h.view
               .key(line)
               .style(st.bullet.view)
@@ -254,13 +246,13 @@ const holdButton = (h: H, model: CancelModel, holdMs: number) => {
     ? Animation.timing({ duration: holdMs, easing: (t: number) => t })
     : Animation.timing({ duration: 180 });
   return Pressable(h, {
-    onPressIn: Message.HoldStarted(),
-    onPressOut: Message.HoldEnded(),
+    onPressIn: BlockCancelFlowState.CancelMessage.HoldStarted(),
+    onPressOut: BlockCancelFlowState.CancelMessage.HoldEnded(),
   })
     .key('hold')
     .prop('accessible', true)
     .prop('accessibilityRole', 'button')
-    .prop('accessibilityLabel', HOLD_NAME)
+    .prop('accessibilityLabel', BlockCancelFlowData.HOLD_NAME)
     .prop('accessibilityState', { busy: model.holding })
     .style({
       ...buttons.base.view,
@@ -274,7 +266,7 @@ const holdButton = (h: H, model: CancelModel, holdMs: number) => {
         .style({
           ...st.holdFill.view,
           right: 0,
-          backgroundColor: nativeColor(HOLD_FILL),
+          backgroundColor: nativeColor(BlockCancelFlowData.HOLD_FILL),
           transformOrigin: ['0%', '50%', 0],
         })
         .pipe(
@@ -291,53 +283,56 @@ const holdButton = (h: H, model: CancelModel, holdMs: number) => {
 
 export const footer = (h: H, model: CancelModel, holdMs = defaultCancelHoldMs) => {
   const st = cancelStyles(h.reads.theme);
-  const reason = reasonOf(model.reason);
+  const reason = BlockCancelFlowData.reasonOf(model.reason);
   const left = model.cancelled
     ? h.view.key('left')
-    : Button(h, {
+    : uiButton(h, {
         variant: 'ghost',
         label: 'Back',
         disabled: model.step === 0,
-        onPress: Message.WentBack(),
+        onPress: BlockCancelFlowState.CancelMessage.WentBack(),
       }).key('back');
   let right;
   if (model.cancelled) {
-    right = Button(h, {
+    right = uiButton(h, {
       variant: 'secondary',
       label: 'Keep my plan',
-      onPress: Message.Restarted(),
+      onPress: BlockCancelFlowState.CancelMessage.Restarted(),
     }).key('keep');
   } else if (model.step === 0) {
-    right = Button(h, {
+    right = uiButton(h, {
       disabled: model.reason === '',
       label: 'Continue',
-      onPress: Message.Continued(),
+      onPress: BlockCancelFlowState.CancelMessage.Continued(),
     }).key('continue');
   } else if (model.step === 1) {
     if (model.accepted) {
-      right = Button(h, {
+      right = uiButton(h, {
         variant: 'secondary',
         label: 'Done',
-        onPress: Message.Restarted(),
+        onPress: BlockCancelFlowState.CancelMessage.Restarted(),
       }).key('done');
     } else {
       const kind = reason?.offer.kind;
       const accept =
         kind === 'export'
-          ? Button(h, { label: reason?.offer.accept ?? 'Accept', onPress: Message.Exported() })
-          : Button(h, {
+          ? uiButton(h, {
+              label: reason?.offer.accept ?? 'Accept',
+              onPress: BlockCancelFlowState.CancelMessage.Exported(),
+            })
+          : uiButton(h, {
               disabled: kind === 'note' && model.note.trim() === '',
-              label: fill(reason?.offer.accept ?? 'Accept', model.pauseMonths),
-              onPress: Message.AcceptedOffer(),
+              label: BlockCancelFlowData.fill(reason?.offer.accept ?? 'Accept', model.pauseMonths),
+              onPress: BlockCancelFlowState.CancelMessage.AcceptedOffer(),
             });
       right = h.view
         .key('actions')
         .style(st.actions.view)
         .children(
-          Button(h, {
+          uiButton(h, {
             variant: 'secondary',
             label: 'Continue to cancel',
-            onPress: Message.Continued(),
+            onPress: BlockCancelFlowState.CancelMessage.Continued(),
           }),
           accept,
         );

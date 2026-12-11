@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { deviceBuildProblem } from '@tools/journeys/native-build';
-import { recordInstalled } from '@tools/native/device-host';
+import * as NativeDeviceHost from '@tools/native/device-host';
 import type { DeviceHost } from '@tools/native/device-host';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -18,7 +18,7 @@ test('embedded Release proof rejects stale or dirty JavaScript even when native 
       'apps/mobile/package.json': JSON.stringify({ dependencies: { expo: '1.0.0' } }),
     },
     async (root) => {
-      const git = (...args: Array<string>) => {
+      const git = (...args: string[]) => {
         const run = Bun.spawnSync(
           [
             'git',
@@ -51,7 +51,7 @@ test('embedded Release proof rejects stale or dirty JavaScript even when native 
         },
       };
       const build = { configuration: 'Release', revision, apiOrigin: 'https://api.example.com' };
-      recordInstalled(root, host, 'native-same', build);
+      NativeDeviceHost.recordInstalled(root, host, 'native-same', build);
       expect(await deviceBuildProblem(root, 'ios', host, tool)).toBeNull();
       writeFileSync(path.join(root, 'domain.ts'), 'export const revision = 2;\n');
       expect(await deviceBuildProblem(root, 'ios', host, tool)).toContain(
@@ -60,7 +60,7 @@ test('embedded Release proof rejects stale or dirty JavaScript even when native 
       git('add', '.');
       git('commit', '--quiet', '-m', 'New application');
       expect(await deviceBuildProblem(root, 'ios', host, tool)).toContain('another or uncommitted');
-      recordInstalled(root, host, 'native-same');
+      NativeDeviceHost.recordInstalled(root, host, 'native-same');
       expect(await deviceBuildProblem(root, 'ios', host, tool)).toBeNull();
     },
   );

@@ -5,8 +5,8 @@
  * them. Both baselines share this rule, so neither keeps its own copy.
  */
 export function backwardMoves<T>(
-  old: Record<string, T>,
-  next: Record<string, T>,
+  old: globalThis.Record<string, T>,
+  next: globalThis.Record<string, T>,
   isBackward: (before: T, after: T) => boolean,
 ) {
   const previous = new Map<string, { value: T }>(
@@ -22,7 +22,7 @@ export function backwardMoves<T>(
 
 /** Throws `message` for the backward moves unless `allow` is set. */
 export function refuseBackward<T>(
-  moves: Array<{ key: string; before: T; after: T }>,
+  moves: { key: string; before: T; after: T }[],
   allow: boolean,
   message: (list: string) => string,
 ) {

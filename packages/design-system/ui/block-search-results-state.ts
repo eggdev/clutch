@@ -283,7 +283,7 @@ export const highlightParts = (
   }
   const lower = text.toLowerCase();
   const needle = q.toLowerCase();
-  const out: Array<{ readonly text: string; readonly hit: boolean }> = [];
+  const out: { readonly text: string; readonly hit: boolean }[] = [];
   let at = 0;
   for (;;) {
     const hit = lower.indexOf(needle, at);

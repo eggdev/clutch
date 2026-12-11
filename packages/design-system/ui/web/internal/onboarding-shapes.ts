@@ -16,7 +16,7 @@ export type ShapeProps = {
   readonly labelMode: OnboardingLabelMode;
 };
 
-const cx = (...styles: Array<MarkerStyle | false | null | undefined>) =>
+const cx = (...styles: (MarkerStyle | false | null | undefined)[]) =>
   stylex.props(...styles).className;
 
 function stepStateAt(stepIndex: number, current: number): StepState {
@@ -218,9 +218,8 @@ function circle<M>(h: Html.H<M>, props: ShapeProps) {
             ),
           h.span.class(cx(s.circleText)).children(`${index + 1}/${steps.length}`),
         ),
-        labelMode === 'none'
-          ? null
-          : h.span.class(cx(s.circleLabel)).children(steps[index]?.label ?? null),
+        labelMode !== 'none' &&
+          h.span.class(cx(s.circleLabel)).children(steps[index]?.label ?? null),
       ),
   ];
 }
@@ -243,7 +242,7 @@ function underline<M>(h: Html.H<M>, props: ShapeProps) {
             .class(cx(s.underlineItem, tone(state)))
             .children(
               text ? step.label : String(i + 1),
-              current ? h.span.key('underline').class(cx(s.underlineActive)) : null,
+              current && h.span.key('underline').class(cx(s.underlineActive)),
             );
         }),
       ),

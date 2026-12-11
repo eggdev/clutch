@@ -1,9 +1,9 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import { SOURCE_COLORS, SUCCESS } from '@repo/design-system/ui/block-reply-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Source } from '@repo/design-system/ui/block-reply-data';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -40,7 +40,7 @@ const iconTarget = <M>(
     .prop('accessibilityState', { disabled: o.disabled === true });
 
 /** An icon button that copies a reply and shows a check for a moment. */
-export const CopyAction = <M>(h: ThemedH<M>, o: CopyActionOptions<M>) => {
+export const copyAction = <M>(h: ThemedH<M>, o: CopyActionOptions<M>) => {
   const s = blockReply(h.reads.theme);
   const { theme } = h.reads;
   const labelled = o.labelled === true;
@@ -50,12 +50,12 @@ export const CopyAction = <M>(h: ThemedH<M>, o: CopyActionOptions<M>) => {
     onPress: o.onPress,
   });
   return target.style(labelled ? s.copyPill.view : s.action.view).children(
-    Icon(h, {
+    uiIcon(h, {
       icon: o.copied ? Check : Copy,
       size: 14,
       color: labelled ? theme.fg : theme.fgMuted,
     }),
-    labelled ? h.text.style(s.copyPill.text).children(o.copied ? 'Copied' : 'Copy') : null,
+    labelled && h.text.style(s.copyPill.text).children(o.copied ? 'Copied' : 'Copy'),
   );
 };
 
@@ -69,7 +69,7 @@ export type IconActionOptions<M> = {
 };
 
 /** A 28 point icon button under a reply. */
-export const IconAction = <M>(h: ThemedH<M>, o: IconActionOptions<M>) => {
+export const iconAction = <M>(h: ThemedH<M>, o: IconActionOptions<M>) => {
   const s = blockReply(h.reads.theme);
   const { theme } = h.reads;
   return iconTarget(h, {
@@ -81,17 +81,20 @@ export const IconAction = <M>(h: ThemedH<M>, o: IconActionOptions<M>) => {
     .prop('accessibilityState', { disabled: o.disabled === true, selected: o.pressed === true })
     .style({ ...s.action.view, ...(o.disabled === true ? s.actionOff.view : {}) })
     .children(
-      Icon(h, { icon: o.icon, size: 14, color: o.pressed === true ? theme.fg : theme.fgMuted }),
+      uiIcon(h, { icon: o.icon, size: 14, color: o.pressed === true ? theme.fg : theme.fgMuted }),
     );
 };
 
 /** The sparkle disc beside an assistant message. */
-export const AssistantDisc = <M>(h: ThemedH<M>, icon: IconOptions['icon']) => {
+export const assistantDisc = <M>(h: ThemedH<M>, icon: IconOptions['icon']) => {
   const s = blockReply(h.reads.theme);
   return h.view
     .prop('accessibilityElementsHidden', true)
-    .style({ ...s.disc.view, backgroundColor: nativeColor(withAlpha(SUCCESS, 0.15)) })
-    .children(Icon(h, { icon, size: 14, color: nativeColor(SUCCESS) }));
+    .style({
+      ...s.disc.view,
+      backgroundColor: nativeColor(BlockColors.withAlpha(BlockReplyData.SUCCESS, 0.15)),
+    })
+    .children(uiIcon(h, { icon, size: 14, color: nativeColor(BlockReplyData.SUCCESS) }));
 };
 
 export type SourceStripOptions<M> = {
@@ -104,7 +107,7 @@ export type SourceStripOptions<M> = {
 };
 
 /** The "n sources" toggle and the cards it opens. */
-export const SourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
+export const sourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
   const s = blockReply(h.reads.theme);
   const { theme } = h.reads;
   const cards = h.view
@@ -112,7 +115,7 @@ export const SourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
     .style(s.cards.view)
     .children(
       o.sources.map((src) => {
-        const colors = SOURCE_COLORS[src.tone];
+        const colors = BlockReplyData.SOURCE_COLORS[src.tone];
         return h.view
           .key(`${o.key}-card-${src.n}`)
           .prop('accessible', true)
@@ -143,7 +146,7 @@ export const SourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
         h.view.key(`stack-${src.n}`).style({
           ...s.stackDisc.view,
           ...(i > 0 ? s.stackOverlap.view : {}),
-          backgroundColor: nativeColor(SOURCE_COLORS[src.tone].dot),
+          backgroundColor: nativeColor(BlockReplyData.SOURCE_COLORS[src.tone].dot),
         }),
       ),
     );
@@ -159,13 +162,13 @@ export const SourceStrip = <M>(h: ThemedH<M>, o: SourceStripOptions<M>) => {
         .prop('accessibilityState', { expanded: o.open })
         .style({ ...s.sourceToggle.view, ...(o.open ? s.sourceToggleOpen.view : {}) })
         .children(
-          Icon(h, { icon: Database, size: 14, color: nativeColor(SUCCESS) }),
+          uiIcon(h, { icon: Database, size: 14, color: nativeColor(BlockReplyData.SUCCESS) }),
           h.text.style(s.sourceLabel.text).children(o.label),
           stack,
           h.text.style(s.sourceCount.text).children(`${o.sources.length} sources`),
-          Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+          uiIcon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
         ),
-      o.open ? cards : null,
+      o.open && cards,
     );
 };
 
@@ -179,7 +182,7 @@ export type ThoughtOptions<M> = {
 };
 
 /** The "Thought for" disclosure. */
-export const Thought = <M>(h: ThemedH<M>, o: ThoughtOptions<M>) => {
+export const thought = <M>(h: ThemedH<M>, o: ThoughtOptions<M>) => {
   const s = blockReply(h.reads.theme);
   const { theme } = h.reads;
   return h.view
@@ -192,7 +195,7 @@ export const Thought = <M>(h: ThemedH<M>, o: ThoughtOptions<M>) => {
             .prop('accessibilityLabel', o.label)
             .style(s.thoughtPending.view)
             .children(
-              Icon(h, { icon: Lightbulb, size: 14, color: theme.fgMuted }),
+              uiIcon(h, { icon: Lightbulb, size: 14, color: theme.fgMuted }),
               h.text.style(s.thoughtPending.text).children(o.label),
             )
         : Pressable(h, { onPress: o.onToggle, props: { pressedStyle: { opacity: 0.8 } } })
@@ -202,15 +205,15 @@ export const Thought = <M>(h: ThemedH<M>, o: ThoughtOptions<M>) => {
             .prop('accessibilityState', { expanded: o.open })
             .style(s.thoughtButton.view)
             .children(
-              Icon(h, { icon: Lightbulb, size: 14, color: o.open ? theme.fg : theme.fgMuted }),
+              uiIcon(h, { icon: Lightbulb, size: 14, color: o.open ? theme.fg : theme.fgMuted }),
               h.text
                 .style({ ...s.thoughtButton.text, ...(o.open ? s.thoughtOpen.text : {}) })
                 .children(o.label),
-              Icon(h, { icon: ChevronDown, size: 12, color: o.open ? theme.fg : theme.fgMuted }),
+              uiIcon(h, { icon: ChevronDown, size: 12, color: o.open ? theme.fg : theme.fgMuted }),
             ),
-      o.open && o.pending !== true
-        ? h.text.style({ ...s.thoughtText.view, ...s.thoughtText.text }).children(o.text)
-        : null,
+      o.open &&
+        o.pending !== true &&
+        h.text.style({ ...s.thoughtText.view, ...s.thoughtText.text }).children(o.text),
     );
 };
 
@@ -225,14 +228,14 @@ export type SendButtonOptions<M> = {
 };
 
 /** The arrow that sends, which becomes the stop square while a reply streams. */
-export const SendButton = <M>(h: ThemedH<M>, o: SendButtonOptions<M>) => {
+export const sendButton = <M>(h: ThemedH<M>, o: SendButtonOptions<M>) => {
   const s = blockReply(h.reads.theme);
   const { theme } = h.reads;
   const size = o.small === true ? s.small.view : {};
   if (o.busy) {
     return iconTarget(h, { key: `${o.key}-stop`, label: 'Stop the reply', onPress: o.onStop })
       .style({ ...s.send.view, ...s.sendStop.view, ...size })
-      .children(StopGlyph(h, theme.fgMuted, 10));
+      .children(AgentKit.stopGlyph(h, theme.fgMuted, 10));
   }
   return iconTarget(h, {
     key: `${o.key}-send`,
@@ -246,5 +249,5 @@ export const SendButton = <M>(h: ThemedH<M>, o: SendButtonOptions<M>) => {
       ...(o.disabled ? s.sendOff.view : {}),
       ...size,
     })
-    .children(Icon(h, { icon: ArrowUp, size: 16, color: theme.onAccent }));
+    .children(uiIcon(h, { icon: ArrowUp, size: 16, color: theme.onAccent }));
 };

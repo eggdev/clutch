@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export type WaitingRequest = {
   readonly id: string;
@@ -68,8 +68,8 @@ export const REQUESTS: ReadonlyArray<WaitingRequest> = [
 ];
 
 export const URGENT_CHIP = {
-  bg: withAlpha(hueColors.orange.fill, 0.15),
-  fg: hueColors.orange.ink,
+  bg: BlockColors.withAlpha(BlockColors.hueColors.orange.fill, 0.15),
+  fg: BlockColors.hueColors.orange.ink,
 } as const;
 
 export const requestOrder = (id: string): number => REQUESTS.findIndex((r) => r.id === id);

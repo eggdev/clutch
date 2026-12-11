@@ -1,8 +1,5 @@
 import type { SparklineChartOptions } from '@repo/design-system/ui/sparkline-chart-options';
-import {
-  sparklinePointSummary,
-  sparklineScene,
-} from '@repo/design-system/ui/sparkline-chart-scene';
+import * as SparklineChartScene from '@repo/design-system/ui/sparkline-chart-scene';
 import { chartsFinance as styles } from '@repo/design-system/ui/styles/charts-finance';
 import { chartsFinanceWeb as webStyles } from '@repo/design-system/ui/web/internal/charts-finance.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -16,8 +13,8 @@ function nextSparkIndex(hoveredIndex: number | null, delta: number, count: numbe
 }
 
 /** Inline line, area, or bar sparkline with tabular-nums readout, hover sync, and keyboard stepping. */
-export function SparklineChart<M>(h: Html.H<M>, options: SparklineChartOptions<M>) {
-  const scene = sparklineScene(options, 0);
+export function sparklineChart<M>(h: Html.H<M>, options: SparklineChartOptions<M>) {
+  const scene = SparklineChartScene.sparklineScene(options, 0);
   const hoveredIndex = options.hoveredIndex ?? null;
   const active =
     hoveredIndex !== null && hoveredIndex >= 0 ? (scene.points[hoveredIndex] ?? null) : null;
@@ -39,7 +36,9 @@ export function SparklineChart<M>(h: Html.H<M>, options: SparklineChartOptions<M
     .attrs({
       role: 'img',
       tabindex: '0',
-      'aria-label': active ? `${options.title}. ${sparklinePointSummary(active)}` : scene.summary,
+      'aria-label': active
+        ? `${options.title}. ${SparklineChartScene.sparklinePointSummary(active)}`
+        : scene.summary,
       'data-kind': options.kind,
     })
     .on('keydown', (event) => {

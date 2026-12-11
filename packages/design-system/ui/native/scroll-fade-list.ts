@@ -1,46 +1,46 @@
 import * as Native from '@effect/ui-native/Native';
-import { scrollFadeList } from '@repo/design-system/ui/native/styles/micro-craft';
+import { scrollFadeList as scrollFadeListStyles } from '@repo/design-system/ui/native/styles/micro-craft';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ScrollFadeListOptions } from '@repo/design-system/ui/scroll-fade-list-options';
-import {
-  SCROLL_FADE_HEIGHT,
-  SCROLL_FADE_VIEW,
-  deriveScrollFadeList,
-  scrollFadeListInit,
-  scrollFadeListMessage,
-  scrollFadeListSpec,
-} from '@repo/design-system/ui/scroll-fade-list-state';
+import * as ScrollFadeListState from '@repo/design-system/ui/scroll-fade-list-state';
 
 /** Native draws no gradient in a style, so each fade is bands of the card color that thin out toward the list. */
 const BAND_OPACITY = [0.94, 0.72, 0.46, 0.2];
 
-const ScrollFadeListControl = Native.component(scrollFadeListSpec).make({
-  init: () => scrollFadeListInit(),
+const ScrollFadeListControl = Native.component(ScrollFadeListState.scrollFadeListSpec).make({
+  init: () => ScrollFadeListState.scrollFadeListInit(),
   update: {
     Scrolled: ($, { top, content, view }) => $.evolve({ top, content, view }),
     Resized: ($, { content, view }) =>
       content === $.model.content && view === $.model.view ? $.model : $.evolve({ content, view }),
   },
   parts: (p, model) => ({
-    ...deriveScrollFadeList(p.props, model),
+    ...ScrollFadeListState.deriveScrollFadeList(p.props, model),
     viewport: p.part('scroll', (scroll) =>
       scroll
         .scrollEventThrottle(16)
         .on('scroll', ({ y, contentHeight, height }) =>
-          scrollFadeListMessage.Scrolled({ top: y, content: contentHeight, view: height }),
+          ScrollFadeListState.scrollFadeListMessage.Scrolled({
+            top: y,
+            content: contentHeight,
+            view: height,
+          }),
         )
         .on('layout', ({ layout }) =>
-          scrollFadeListMessage.Resized({ content: model.content, view: layout.height }),
+          ScrollFadeListState.scrollFadeListMessage.Resized({
+            content: model.content,
+            view: layout.height,
+          }),
         )
         .on('contentSizeChange', ({ height }) =>
-          scrollFadeListMessage.Resized({ content: height, view: model.view }),
+          ScrollFadeListState.scrollFadeListMessage.Resized({ content: height, view: model.view }),
         ),
     ),
   }),
 });
 
-export function ScrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions) {
-  const styles = scrollFadeList(h.reads.theme);
+export function scrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions) {
+  const styles = scrollFadeListStyles(h.reads.theme);
   const last = options.items.length - 1;
   const bands = (edge: 'top' | 'bottom') =>
     (edge === 'top' ? BAND_OPACITY : BAND_OPACITY.toReversed()).map((opacity, index) =>
@@ -48,7 +48,7 @@ export function ScrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions)
     );
   return ScrollFadeListControl(h, {
     key: options.key,
-    props: { fadeHeight: options.fadeHeight ?? SCROLL_FADE_HEIGHT },
+    props: { fadeHeight: options.fadeHeight ?? ScrollFadeListState.SCROLL_FADE_HEIGHT },
     view: (parts) =>
       h.view.style(styles.card.view).children(
         parts
@@ -56,7 +56,10 @@ export function ScrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions)
           .key('viewport')
           .prop('accessibilityRole', 'list')
           .prop('accessibilityLabel', options.label ?? 'List')
-          .style({ ...styles.viewport.view, height: options.height ?? SCROLL_FADE_VIEW })
+          .style({
+            ...styles.viewport.view,
+            height: options.height ?? ScrollFadeListState.SCROLL_FADE_VIEW,
+          })
           .children(
             options.items.map((item, index) =>
               h.view
@@ -65,13 +68,12 @@ export function ScrollFadeList<M>(h: ThemedH<M>, options: ScrollFadeListOptions)
                 .prop('accessibilityLabel', item.label)
                 .style({ ...styles.row.view, ...(index === last && styles.row.last) })
                 .children(
-                  item.badge === undefined
-                    ? null
-                    : h.view
-                        .key('badge')
-                        .prop('accessibilityElementsHidden', true)
-                        .style(styles.badge.view)
-                        .children(h.text.style(styles.badge.text).children(item.badge)),
+                  item.badge !== undefined &&
+                    h.view
+                      .key('badge')
+                      .prop('accessibilityElementsHidden', true)
+                      .style(styles.badge.view)
+                      .children(h.text.style(styles.badge.text).children(item.badge)),
                   h.text.key('label').style(styles.label.text).children(item.label),
                 ),
             ),

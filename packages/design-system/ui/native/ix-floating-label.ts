@@ -1,56 +1,54 @@
 import { LayoutAnimation } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxFloatingLabelOptions } from '@repo/design-system/ui/ix-floating-label-options';
-import {
-  deriveIxFloatingLabelState,
-  floatingLabelKeyboardType,
-  ixFloatingLabelEvents,
-  ixFloatingLabelMessage,
-  ixFloatingLabelSpec,
-} from '@repo/design-system/ui/ix-floating-label-state';
-import { ixFloatingLabel } from '@repo/design-system/ui/native/styles/ix-floating-label';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxFloatingLabelState from '@repo/design-system/ui/ix-floating-label-state';
+import { ixFloatingLabel as ixFloatingLabelStyles } from '@repo/design-system/ui/native/styles/ix-floating-label';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxFloatingLabelControl = Native.component({
-  ...ixFloatingLabelSpec,
-  reads: nativeThemeReads,
+  ...IxFloatingLabelState.ixFloatingLabelSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({ text: $.props.defaultValue ?? '', focused: false }),
   update: {
     Typed: ($, { value }) => {
       const next = $.props.value === undefined ? $.evolve({ text: value }) : $;
-      return next.emit(ixFloatingLabelEvents.Changed({ value }));
+      return next.emit(IxFloatingLabelState.ixFloatingLabelEvents.Changed({ value }));
     },
     Focused: ($) => {
-      const next = $.evolve({ focused: true }).emit(ixFloatingLabelEvents.Focused());
+      const next = $.evolve({ focused: true }).emit(
+        IxFloatingLabelState.ixFloatingLabelEvents.Focused(),
+      );
       return $.reads.theme.reducedMotion
         ? next
         : next.viewTransition([LayoutAnimation.easeInEaseOut]);
     },
     Blurred: ($) => {
-      const next = $.evolve({ focused: false }).emit(ixFloatingLabelEvents.Blurred());
+      const next = $.evolve({ focused: false }).emit(
+        IxFloatingLabelState.ixFloatingLabelEvents.Blurred(),
+      );
       return $.reads.theme.reducedMotion
         ? next
         : next.viewTransition([LayoutAnimation.easeInEaseOut]);
     },
   },
   parts: (p, model) => {
-    const state = deriveIxFloatingLabelState(p.props, model);
+    const state = IxFloatingLabelState.deriveIxFloatingLabelState(p.props, model);
     return {
       ...state,
       fieldId: p.id('field'),
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => ixFloatingLabelMessage.Typed({ value }))
-          .on('focus', () => ixFloatingLabelMessage.Focused())
-          .on('blur', () => ixFloatingLabelMessage.Blurred()),
+          .on('input', ({ value }) => IxFloatingLabelState.ixFloatingLabelMessage.Typed({ value }))
+          .on('focus', () => IxFloatingLabelState.ixFloatingLabelMessage.Focused())
+          .on('blur', () => IxFloatingLabelState.ixFloatingLabelMessage.Blurred()),
       ),
     };
   },
 });
 
-export function IxFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOptions<M>) {
+export function ixFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOptions<M>) {
   const {
     label,
     hint,
@@ -61,7 +59,7 @@ export function IxFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOption
     disabled = false,
     readOnly = false,
   } = options;
-  const styles = ixFloatingLabel(h.reads.theme);
+  const styles = ixFloatingLabelStyles(h.reads.theme);
 
   return IxFloatingLabelControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -108,7 +106,7 @@ export function IxFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOption
                   .prop('editable', !disabled && !readOnly)
                   .prop('maxLength', maxLength)
                   .prop('secureTextEntry', type === 'password')
-                  .prop('keyboardType', floatingLabelKeyboardType(type))
+                  .prop('keyboardType', IxFloatingLabelState.floatingLabelKeyboardType(type))
                   .prop('accessibilityLabel', label)
                   .prop('accessibilityHint', hint)
                   .prop('accessibilityState', { disabled })
@@ -135,11 +133,10 @@ export function IxFloatingLabel<M>(h: ThemedH<M>, options: IxFloatingLabelOption
               ...(invalid ? styles.hintInvalid.text : {}),
             })
             .children(hint ?? ''),
-          maxLength === undefined
-            ? null
-            : h.text
-                .style({ ...styles.counter.view, ...styles.counter.text })
-                .children(`${parts.length} / ${maxLength}`),
+          maxLength !== undefined &&
+            h.text
+              .style({ ...styles.counter.view, ...styles.counter.text })
+              .children(`${parts.length} / ${maxLength}`),
         ),
       );
     },

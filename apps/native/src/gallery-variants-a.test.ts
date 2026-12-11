@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -18,7 +18,7 @@ type Route =
 const demo = (route: Route) => {
   const Inner = Native.component({
     name: `NativeVariantsA${route}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({ init: () => null, update: {}, view: (h) => galleryVariantsA(h)[route]() });
@@ -29,7 +29,7 @@ const demo = (route: Route) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 

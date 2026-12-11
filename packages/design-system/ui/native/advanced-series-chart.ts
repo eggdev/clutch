@@ -1,57 +1,33 @@
 import { Animation } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  advancedSeriesHover,
-  advancedSeriesIndexAt,
-  advancedSeriesMargin,
-  advancedSeriesOpacity,
-  advancedSeriesScene,
-  advancedSeriesSummary,
-} from '@repo/design-system/ui/advanced-cartesian/scene';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scene from '@repo/design-system/ui/advanced-cartesian/scene';
 import type { AdvancedSeriesScene } from '@repo/design-system/ui/advanced-cartesian/scene';
 import type {
   AdvancedSeriesChartOptions,
   AdvancedSeriesLegendOptions,
 } from '@repo/design-system/ui/advanced-series-options';
-import {
-  advancedSeriesBehavior,
-  advancedSeriesMessages,
-  advancedSeriesProps,
-  advancedSeriesSpec,
-} from '@repo/design-system/ui/advanced-series-state';
-import {
-  axisViews,
-  hoverViews,
-  sweep,
-} from '@repo/design-system/ui/native/internal/advanced-series-overlay';
-import {
-  gridShapes,
-  hoverShapes,
-  seriesShapes,
-  seriesSurface,
-} from '@repo/design-system/ui/native/internal/advanced-series-plot';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as AdvancedSeriesState from '@repo/design-system/ui/advanced-series-state';
+import * as AdvancedSeriesOverlay from '@repo/design-system/ui/native/internal/advanced-series-overlay';
+import * as AdvancedSeriesPlot from '@repo/design-system/ui/native/internal/advanced-series-plot';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { advancedSeries } from '@repo/design-system/ui/native/styles/advanced-series';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const Message = UiSchema.TaggedEnum({
-  ...advancedSeriesMessages,
+  ...AdvancedSeriesState.advancedSeriesMessages,
   Touched: { x: Schema.Number, y: Schema.Number },
   Located: { x: Schema.Number, y: Schema.Number },
 });
 type H = ThemedH<typeof Message.Type>;
 
-const margin = advancedSeriesMargin;
+const margin = Scene.advancedSeriesMargin;
 const fill = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 /** The source's 1.1 s reveal and 0.4 s dims; under reduced motion both happen at once. */
-const revealCurve = Animation.timing({ duration: 1100, easing: sweep });
+const revealCurve = Animation.timing({ duration: 1100, easing: AdvancedSeriesOverlay.sweep });
 const dimCurve = Animation.timing({ duration: 400 });
 
 /** The series sweep in from the left: the clip moves right while its content holds still. */
@@ -89,32 +65,38 @@ function step(index: number, action: string, count: number) {
 }
 
 const Chart = Native.component({
-  ...advancedSeriesSpec,
+  ...AdvancedSeriesState.advancedSeriesSpec,
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
-  ...advancedSeriesBehavior,
+  ...AdvancedSeriesState.advancedSeriesBehavior,
   update: {
-    ...advancedSeriesBehavior.update,
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    ...AdvancedSeriesState.advancedSeriesBehavior.update,
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = advancedSeriesScene($.props, $.model.width, $.model.height);
+      const scene = Scene.advancedSeriesScene($.props, $.model.width, $.model.height);
       return $.evolve({
-        hovered: advancedSeriesIndexAt(scene, x * scene.width - margin, y * scene.height - margin),
+        hovered: Scene.advancedSeriesIndexAt(
+          scene,
+          x * scene.width - margin,
+          y * scene.height - margin,
+        ),
       });
     },
   },
   view: (h, model) => {
     const t = h.reads.theme;
     const reduced = t.reducedMotion === true;
-    const scene = advancedSeriesScene(h.props, model.width, model.height);
-    const hover = model.hovered >= 0 ? advancedSeriesHover(scene, model.hovered, 0) : null;
+    const scene = Scene.advancedSeriesScene(h.props, model.width, model.height);
+    const hover = model.hovered >= 0 ? Scene.advancedSeriesHover(scene, model.hovered, 0) : null;
     const clip = reveal(h, scene, reduced);
     const range = `${scene.labels[0] ?? ''} to ${scene.labels.at(-1) ?? ''}`;
     const plot =
       model.width > 0
         ? [
-            seriesSurface(scene, 'grid').children(gridShapes(scene, t)),
+            AdvancedSeriesPlot.seriesSurface(scene, 'grid').children(
+              AdvancedSeriesPlot.gridShapes(scene, t),
+            ),
             clip.outer.children(
               clip.inner.children(
                 scene.series.map((series) =>
@@ -124,7 +106,7 @@ const Chart = Native.component({
                     .pipe(
                       Animation.style(
                         {
-                          opacity: advancedSeriesOpacity(
+                          opacity: Scene.advancedSeriesOpacity(
                             scene,
                             series.index,
                             model.hovered,
@@ -134,15 +116,23 @@ const Chart = Native.component({
                         reduced ? Animation.immediate : dimCurve,
                       ),
                     )
-                    .children(seriesSurface(scene, 'series').children(seriesShapes(scene, series))),
+                    .children(
+                      AdvancedSeriesPlot.seriesSurface(scene, 'series').children(
+                        AdvancedSeriesPlot.seriesShapes(scene, series),
+                      ),
+                    ),
                 ),
               ),
             ),
             ...(hover
-              ? [seriesSurface(scene, 'hover').children(hoverShapes(scene, hover, t))]
+              ? [
+                  AdvancedSeriesPlot.seriesSurface(scene, 'hover').children(
+                    AdvancedSeriesPlot.hoverShapes(scene, hover, t),
+                  ),
+                ]
               : []),
-            ...axisViews(h, scene, hover),
-            ...(hover ? hoverViews(h, scene, hover) : []),
+            ...AdvancedSeriesOverlay.axisViews(h, scene, hover),
+            ...(hover ? AdvancedSeriesOverlay.hoverViews(h, scene, hover) : []),
           ]
         : [];
     return h.view
@@ -152,12 +142,12 @@ const Chart = Native.component({
         ...plot,
         h.view
           .key('touch')
-          .ref(chartTouchSurface)
+          .ref(ChartTouch.chartTouchSurface)
           .style(fill)
           .prop('accessible', true)
           .prop('accessibilityRole', 'adjustable')
           .prop('accessibilityLabel', h.props.title)
-          .prop('accessibilityValue', { text: hover ? advancedSeriesSummary(hover) : range })
+          .prop('accessibilityValue', { text: hover ? Scene.advancedSeriesSummary(hover) : range })
           .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
           .on('press', ({ x, y }) => Message.Touched({ x, y }))
           .on('accessibilityAction', ({ actionName }) =>
@@ -165,7 +155,7 @@ const Chart = Native.component({
           )
           .on('pointerMove', ({ offsetX, offsetY }) =>
             Message.Hovered({
-              index: advancedSeriesIndexAt(scene, offsetX - margin, offsetY - margin),
+              index: Scene.advancedSeriesIndexAt(scene, offsetX - margin, offsetY - margin),
             }),
           )
           .on('pointerLeave', Message.Hovered({ index: -1 })),
@@ -177,12 +167,12 @@ const Chart = Native.component({
  * A time-series line or area chart. A tap or a drag inspects the nearest day,
  * and a screen reader steps through the days with swipes.
  */
-export function AdvancedSeriesChart<M>(h: ThemedH<M>, options: AdvancedSeriesChartOptions) {
-  return Chart(h, { key: options.title, props: advancedSeriesProps(options) });
+export function advancedSeriesChart<M>(h: ThemedH<M>, options: AdvancedSeriesChartOptions) {
+  return Chart(h, { key: options.title, props: AdvancedSeriesState.advancedSeriesProps(options) });
 }
 
 /** The rows under the chart: pressing one dims the other series and rows, pressing it again clears. */
-export function AdvancedSeriesLegend<M>(h: ThemedH<M>, options: AdvancedSeriesLegendOptions<M>) {
+export function advancedSeriesLegend<M>(h: ThemedH<M>, options: AdvancedSeriesLegendOptions<M>) {
   const s = advancedSeries(h.reads.theme);
   const hovered = options.hoveredIndex ?? null;
   return h.view.style(s.legend.view).children(
@@ -196,13 +186,13 @@ export function AdvancedSeriesLegend<M>(h: ThemedH<M>, options: AdvancedSeriesLe
         })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
-        .prop('accessibilityLabel', `${item.label}: ${groupedInteger(item.value)}`)
+        .prop('accessibilityLabel', `${item.label}: ${Format.groupedInteger(item.value)}`)
         .prop('accessibilityState', { selected: hovered === index })
         .on('press', () => options.onHoverChange?.(hovered === index ? null : index))
         .children(
           h.view.style({ ...s.legendMarker.view, backgroundColor: item.color }),
           h.text.style(s.legendLabel.text).children(item.label),
-          h.text.style(s.legendValue.text).children(groupedInteger(item.value)),
+          h.text.style(s.legendValue.text).children(Format.groupedInteger(item.value)),
         ),
     ),
   );

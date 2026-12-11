@@ -1,14 +1,5 @@
-import {
-  axisValue,
-  groupedInteger,
-  shortDate,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  dateValue,
-  linearTicks,
-  niceDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import type { ComposedChartOptions } from '@repo/design-system/ui/composed-chart-options';
 
 export const composedMargin = { top: 20, right: 20, bottom: 32, left: 48 } as const;
@@ -73,7 +64,7 @@ export type ComposedScene = {
   readonly rangeLabel: string;
 };
 
-function numeric(row: Readonly<Record<string, unknown>>, key: string): number {
+function numeric(row: Readonly<globalThis.Record<string, unknown>>, key: string): number {
   const value = row[key];
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
@@ -89,7 +80,7 @@ export function composedSeriesOpacity(
 }
 
 export function composedRowSummary(row: ComposedRowMeta): string {
-  const parts = row.entries.map((entry) => `${entry.label} ${groupedInteger(entry.value)}`);
+  const parts = row.entries.map((entry) => `${entry.label} ${Format.groupedInteger(entry.value)}`);
   return `${row.fullDate}: ${parts.join(', ')}`;
 }
 
@@ -102,7 +93,7 @@ export function composedIndexAt(scene: ComposedScene, plotX: number): number {
 }
 
 function computeMaxValue(
-  sorted: ReadonlyArray<{ readonly row: Readonly<Record<string, unknown>> }>,
+  sorted: ReadonlyArray<{ readonly row: Readonly<globalThis.Record<string, unknown>> }>,
   options: ComposedChartOptions,
   stacked: boolean,
 ): number {
@@ -139,11 +130,11 @@ export function composedScene(
   const stackGap = options.stackGap ?? 2;
 
   const sorted = options.data
-    .map((row) => ({ row, time: dateValue(row.date)?.getTime() ?? 0 }))
+    .map((row) => ({ row, time: Scales.dateValue(row.date)?.getTime() ?? 0 }))
     .toSorted((a, b) => a.time - b.time);
 
   const maxValue = computeMaxValue(sorted, options, stacked);
-  const [yMin, yMax] = niceDomain([0, Math.max(10, maxValue * 1.1)], 5);
+  const [yMin, yMax] = Scales.niceDomain([0, Math.max(10, maxValue * 1.1)], 5);
   const ySpan = Math.max(1e-6, yMax - yMin);
   const yOf = (v: number) => innerHeight - ((v - yMin) / ySpan) * innerHeight;
 
@@ -155,8 +146,8 @@ export function composedScene(
   const groupedGap = barCount > 1 ? 4 : 0;
   const groupedBarWidth = Math.max(4, (groupWidth - groupedGap * (barCount - 1)) / barCount);
 
-  const bars: Array<ComposedBarRect> = [];
-  const rows: Array<ComposedRowMeta> = sorted.map(({ row, time }, rowIndex) => {
+  const bars: ComposedBarRect[] = [];
+  const rows: ComposedRowMeta[] = sorted.map(({ row, time }, rowIndex) => {
     const d = new Date(time);
     const cx = slot * (rowIndex + 0.5);
     let stackedBase = 0;
@@ -213,8 +204,8 @@ export function composedScene(
 
     return {
       index: rowIndex,
-      dateLabel: shortDate(d),
-      fullDate: weekdayDate(d),
+      dateLabel: Format.shortDate(d),
+      fullDate: Format.weekdayDate(d),
       cx,
       hitX: slot * rowIndex,
       hitWidth: slot,
@@ -222,7 +213,7 @@ export function composedScene(
     };
   });
 
-  const lines: Array<ComposedLineGeometry> = options.lines.map((line, lineIdx) => {
+  const lines: ComposedLineGeometry[] = options.lines.map((line, lineIdx) => {
     const points = sorted.map(({ row }, rowIndex) => {
       const value = numeric(row, line.key);
       return { x: slot * (rowIndex + 0.5), y: yOf(value), value };
@@ -240,12 +231,12 @@ export function composedScene(
     };
   });
 
-  const yTicks = linearTicks([yMin, yMax], 5).map((value) => ({
+  const yTicks = Scales.linearTicks([yMin, yMax], 5).map((value) => ({
     position: yOf(value),
-    label: axisValue(Math.round(value)),
+    label: Format.axisValue(Math.round(value)),
   }));
   const step = Math.max(1, Math.floor(rows.length / 5));
-  const xTicks: Array<ComposedTick> = [];
+  const xTicks: ComposedTick[] = [];
   for (let i = 0; i < rows.length; i += step) {
     const row = rows[i];
     if (row) {

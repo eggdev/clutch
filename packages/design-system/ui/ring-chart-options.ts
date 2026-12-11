@@ -1,5 +1,5 @@
 import type { AdvancedPieCenterContent } from '@repo/design-system/ui/chart-options';
-import { specialtyPalette } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 
 /** One ring: how far `value` has come toward `maxValue`. */
 export type RingDatum = {
@@ -31,7 +31,7 @@ export type RingChartOptions<Message = unknown> = {
   readonly ariaLabel?: string;
 };
 
-const [indigo = '', cyan = '', amber = ''] = specialtyPalette;
+const [indigo = '', cyan = '', amber = ''] = SpecialtyChartShared.specialtyPalette;
 
 export const ringData: ReadonlyArray<RingDatum> = [
   { label: 'Move', value: 420, maxValue: 600, color: indigo },

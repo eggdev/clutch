@@ -1,5 +1,6 @@
+import type { Update } from '@repo/application/ui/update';
 import { Schema } from 'effect';
-import { UiSchema } from 'effect/ui';
+import { Component, UiSchema } from 'effect/ui';
 
 /** The words of the dialog-state samples: shared so both hosts show the same copy. */
 export const dialogSampleCopy = {
@@ -36,17 +37,20 @@ export const dialogSampleSpec = {
 } as const;
 type Model = typeof dialogSampleSpec.model.Type;
 
+const definition = Component.define(dialogSampleSpec);
+const update = definition.update({
+  Opened: ($, { dialog }) => $.evolve({ open: dialog }),
+  Closed: ($) => ($.model.pending ? $.model : $.evolve({ open: null })),
+  // The delete waits for the server: the dialog stays open, pending, until it answers.
+  Confirmed: ($) =>
+    $.model.open === 'delete'
+      ? $.evolve({ pending: true })
+      : $.set({ open: null, pending: false, note: dialogSampleCopy.saved }),
+  Answered: ($) => $.set({ open: null, pending: false, note: dialogSampleCopy.deleted }),
+});
+
 export const dialogSampleState = {
   init: (): Model => ({ open: null, pending: false, note: '' }),
-  update: ($: { readonly model: Model }, message: typeof dialogSampleMessage.Type): Model =>
-    dialogSampleMessage.match(message, {
-      Opened: ({ dialog }) => ({ ...$.model, open: dialog }),
-      Closed: () => ($.model.pending ? $.model : { ...$.model, open: null }),
-      // The delete waits for the server: the dialog stays open, pending, until it answers.
-      Confirmed: () =>
-        $.model.open === 'delete'
-          ? { ...$.model, pending: true }
-          : { open: null, pending: false, note: dialogSampleCopy.saved },
-      Answered: () => ({ open: null, pending: false, note: dialogSampleCopy.deleted }),
-    }),
+  update: ($: Update<typeof definition>, message: typeof dialogSampleMessage.Type) =>
+    update($, message),
 };

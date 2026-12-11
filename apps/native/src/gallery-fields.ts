@@ -1,45 +1,39 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  exampleFields,
-  profileDefaults,
-  profileErrors,
-  profileFields,
-  profileMessage,
-  profileSpec,
-  profileState,
-  profileSubmit,
-} from '@repo/application/ui/gallery-fields';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Field } from '@repo/design-system/ui/native/field';
-import { Form } from '@repo/design-system/ui/native/form';
-import { Input } from '@repo/design-system/ui/native/input';
-import { Label } from '@repo/design-system/ui/native/label';
+import * as GalleryFields from '@repo/application/ui/gallery-fields';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
+import { field } from '@repo/design-system/ui/native/field';
+import { form } from '@repo/design-system/ui/native/form';
+import { input as uiInput } from '@repo/design-system/ui/native/input';
+import { label as uiLabel } from '@repo/design-system/ui/native/label';
 import { button } from '@repo/design-system/ui/native/styles/button';
-import { Textarea } from '@repo/design-system/ui/native/textarea';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { textarea } from '@repo/design-system/ui/native/textarea';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const Profile = Native.component({ ...profileSpec, reads: nativeThemeReads }).make({
-  ...profileState,
+const Profile = Native.component({
+  ...GalleryFields.profileSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...GalleryFields.profileState,
   view: (h, { status }) => {
     const { theme } = h.reads;
     const buttons = button(theme);
     return h.view.style({ width: 360, maxWidth: '100%', gap: 16 }).children(
-      Form(h, {
+      form(h, {
         key: 'profile',
-        defaultValues: profileDefaults,
-        resolver: profileErrors,
-        onSubmit: profileSubmit,
-        onInvalid: () => profileMessage.Failed(),
+        defaultValues: GalleryFields.profileDefaults,
+        resolver: GalleryFields.profileErrors,
+        onSubmit: GalleryFields.profileSubmit,
+        onInvalid: () => GalleryFields.profileMessage.Failed(),
         view: (f) =>
           f
             .root()
             .style({ gap: 24 })
             .children(
-              profileFields.map(({ name, label, placeholder, description }) => {
+              GalleryFields.profileFields.map(({ name, label, placeholder, description }) => {
                 const part = f.field(name);
-                const input = name === 'bio' ? Textarea(h) : Input(h);
+                const input = name === 'bio' ? textarea(h) : uiInput(h);
                 return part.item().children(
                   part.label().children(label),
                   part
@@ -88,7 +82,7 @@ const Profile = Native.component({ ...profileSpec, reads: nativeThemeReads }).ma
         .prop('accessibilityLiveRegion', 'polite')
         .style({
           color: theme.fgMuted,
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 14,
           lineHeight: 20,
         })
@@ -102,8 +96,8 @@ export function galleryFields<M>(h: ThemedH<M>) {
     label: () =>
       h.view.style({ gap: 16 }).children(
         h.view.style({ gap: 8 }).children(
-          Label(h, { htmlFor: 'label-demo-email' }).children('Email'),
-          Input(h)
+          uiLabel(h, { htmlFor: 'label-demo-email' }).children('Email'),
+          uiInput(h)
             .placeholder('you@example.com')
             .prop('nativeID', 'label-demo-email')
             .prop('accessibilityLabel', 'Email')
@@ -117,20 +111,20 @@ export function galleryFields<M>(h: ThemedH<M>) {
             }),
         ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-          Checkbox(h, {
+          NativeCheckbox.checkbox(h, {
             id: 'label-demo-off',
             disabled: true,
             attrs: { 'aria-label': 'Disabled checkbox' },
           }),
-          Label(h, { htmlFor: 'label-demo-off', disabled: true }).children('Disabled checkbox'),
+          uiLabel(h, { htmlFor: 'label-demo-off', disabled: true }).children('Disabled checkbox'),
         ),
       ),
     field: () =>
       h.view.style({ width: 360, maxWidth: '100%', gap: 24 }).children(
-        exampleFields.map((spec) =>
-          Field(h, {
+        GalleryFields.exampleFields.map((spec) =>
+          field(h, {
             ...spec,
-            children: Input(h)
+            children: uiInput(h)
               .prop('keyboardType', spec.label === 'Email' ? 'email-address' : 'default')
               .prop('defaultValue', 'value' in spec ? spec.value : undefined)
               .prop('placeholder', 'placeholder' in spec ? spec.placeholder : undefined),

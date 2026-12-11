@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockPriorityBadgesMeta = {
-  component: 'BlockPriorityBadges',
+  component: 'blockPriorityBadges',
   whenNotToUse: [],
   aliases: ['priority tag', 'priority label', 'urgency badge'],
-  example: "BlockPriorityBadges(h, { key: 'priority-badges' })",
+  example: "blockPriorityBadges(h, { key: 'priority-badges' })",
 } satisfies ComponentMeta;

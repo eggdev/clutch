@@ -8,7 +8,7 @@ import path from 'node:path';
  */
 const targets = ['linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64'] as const;
 
-async function exec(cmd: Array<string>, cwd?: string) {
+async function exec(cmd: string[], cwd?: string) {
   const proc = Bun.spawn(cmd, {
     ...(cwd === undefined ? {} : { cwd }),
     stdout: 'pipe',
@@ -39,7 +39,7 @@ export async function buildBinaries(
       path.join(root, 'docs/contributing/capabilities/registry.yaml'),
     ).text(),
   };
-  const archives: Array<string> = [];
+  const archives: string[] = [];
   for (const target of only) {
     const dir = await mkdtemp(path.join(tmpdir(), `clutch-${target}-`));
     try {

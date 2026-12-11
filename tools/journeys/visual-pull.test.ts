@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { comparing, shotName } from '@repo/journeys/testing/visual';
+import * as Visual from '@repo/journeys/testing/visual';
 import type { Run } from '@tools/github/stack';
-import { copyShots, isBaseline, pull } from '@tools/journeys/visual-pull';
+import * as VisualPull from '@tools/journeys/visual-pull';
 
 function folder() {
   return mkdtemp(path.join(tmpdir(), 'visual-'));
@@ -19,21 +19,21 @@ async function put(root: string, file: string, body: string) {
 const baseline = 'features/notes/journeys/__screenshots__/home-mobile-light.png';
 
 test('a shot is named by its snap, width and scheme', () => {
-  expect(shotName('notes-open', 'desktop', 'dark')).toBe('notes-open-desktop-dark.png');
+  expect(Visual.shotName('notes-open', 'desktop', 'dark')).toBe('notes-open-desktop-dark.png');
 });
 
 test('only GitHub Actions or VISUAL_COMPARE=1 compares with the baselines', () => {
-  expect(comparing({})).toBe(false);
-  expect(comparing({ CI: '1' })).toBe(false);
-  expect(comparing({ GITHUB_ACTIONS: 'true' })).toBe(true);
-  expect(comparing({ VISUAL_COMPARE: '1' })).toBe(true);
+  expect(Visual.comparing({})).toBe(false);
+  expect(Visual.comparing({ CI: '1' })).toBe(false);
+  expect(Visual.comparing({ GITHUB_ACTIONS: 'true' })).toBe(true);
+  expect(Visual.comparing({ VISUAL_COMPARE: '1' })).toBe(true);
 });
 
 test('a baseline is a PNG in a __screenshots__ folder inside the repository', () => {
-  expect(isBaseline(baseline)).toBe(true);
-  expect(isBaseline('features/notes/journeys/home.png')).toBe(false);
-  expect(isBaseline('features/notes/journeys/__screenshots__/notes.txt')).toBe(false);
-  expect(isBaseline('../outside/__screenshots__/home.png')).toBe(false);
+  expect(VisualPull.isBaseline(baseline)).toBe(true);
+  expect(VisualPull.isBaseline('features/notes/journeys/home.png')).toBe(false);
+  expect(VisualPull.isBaseline('features/notes/journeys/__screenshots__/notes.txt')).toBe(false);
+  expect(VisualPull.isBaseline('../outside/__screenshots__/home.png')).toBe(false);
 });
 
 test('copyShots adds new baselines, changes different ones and leaves equal ones', async () => {
@@ -47,7 +47,7 @@ test('copyShots adds new baselines, changes different ones and leaves equal ones
     await put(from, 'stray.txt', 'not a baseline');
     await put(root, baseline, 'old pixels');
     await put(root, same, 'same pixels');
-    expect(await copyShots(from, root)).toEqual({ added: [added], changed: [baseline] });
+    expect(await VisualPull.copyShots(from, root)).toEqual({ added: [added], changed: [baseline] });
     expect(await readFile(path.join(root, baseline), 'utf-8')).toBe('new pixels');
     expect(await readFile(path.join(root, 'stray.txt')).catch(() => null)).toBeNull();
   } finally {
@@ -64,7 +64,7 @@ test('pull extracts local CI artifacts for the PR head', async () => {
     'logs/acme__shop/abc1234/journeys-artifacts/visual-screenshots.zip',
     'zip fixture',
   );
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const run: Run = async (command) => {
     calls.push(command.slice(0, 3).join(' '));
     if (command[1] === 'pr') {
@@ -76,9 +76,9 @@ test('pull extracts local CI artifacts for the PR head', async () => {
     await put(command.at(-1) ?? '', baseline, 'ci pixels');
     return { ok: true, out: '', err: '' };
   };
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   try {
-    expect(await pull(run, root, '7', (line) => lines.push(line), state)).toBe(0);
+    expect(await VisualPull.pull(run, root, '7', (line) => lines.push(line), state)).toBe(0);
     expect(calls).toEqual([
       'gh pr view',
       'gh repo view',
@@ -102,9 +102,15 @@ const noArtifact: Run = (command) =>
 
 test('pull says so when the run has no screenshot artifact', async () => {
   const run = noArtifact;
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   expect(
-    await pull(run, '/nowhere', '7', (line) => lines.push(line), '/nonexistent-local-ci'),
+    await VisualPull.pull(
+      run,
+      '/nowhere',
+      '7',
+      (line) => lines.push(line),
+      '/nonexistent-local-ci',
+    ),
   ).toBe(1);
   expect(lines[0]).toContain('has no visual-screenshots artifact');
 });

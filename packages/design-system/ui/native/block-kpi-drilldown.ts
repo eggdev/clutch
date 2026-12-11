@@ -1,37 +1,31 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockKpiDrilldownOptions } from '@repo/design-system/ui/block-kpi-drilldown-options';
-import {
-  BlockKpiDrilldownMessage as Message,
-  blockKpiDrilldownEmit,
-  blockKpiDrilldownProps,
-  blockKpiDrilldownSpec,
-  blockKpiDrilldownState,
-  blockKpiDrilldownView,
-} from '@repo/design-system/ui/block-kpi-drilldown-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  kpiNativeDeltaBadge,
-  kpiNativeDetailView,
-} from '@repo/design-system/ui/native/internal/block-kpi-drilldown-detail';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockKpiDrilldownState from '@repo/design-system/ui/block-kpi-drilldown-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import * as BlockKpiDrilldownDetail from '@repo/design-system/ui/native/internal/block-kpi-drilldown-detail';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { switchControl } from '@repo/design-system/ui/native/switch';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Maximize2 } from 'lucide';
 
-const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeReads }).make({
-  ...blockKpiDrilldownState,
+const Control = Native.component({
+  ...BlockKpiDrilldownState.blockKpiDrilldownSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockKpiDrilldownState.blockKpiDrilldownState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const { range, labels, tiles, detail, beforeText } = blockKpiDrilldownView(p, model);
+    const { range, labels, tiles, detail, beforeText } =
+      BlockKpiDrilldownState.blockKpiDrilldownView(p, model);
 
     return h.view
       .prop('accessibilityLabel', p.title)
@@ -65,26 +59,28 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                 width: '100%',
               })
               .children(
-                Switch(h, {
+                switchControl(h, {
                   key: 'kpi-drilldown-before',
                   label: labels.showBefore,
                   checked: model.before,
-                  onCheckedChange: (on) => Message.ToggledBefore({ on }),
+                  onCheckedChange: (on) =>
+                    BlockKpiDrilldownState.BlockKpiDrilldownMessage.ToggledBefore({ on }),
                 }),
                 p.ranges.length > 1 &&
-                  BlockRangePicker(h, {
+                  blockRangePicker(h, {
                     key: 'kpi-drilldown-range',
                     label: labels.range,
                     options: p.ranges,
                     value: range,
-                    onChange: (value) => Message.PickedRange({ range: value }),
+                    onChange: (value) =>
+                      BlockKpiDrilldownState.BlockKpiDrilldownMessage.PickedRange({ range: value }),
                   }),
               ),
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry ? BlockKpiDrilldownState.BlockKpiDrilldownMessage.Retried() : undefined,
           empty: p.empty,
           isEmpty: tiles.length === 0,
           labels,
@@ -98,7 +94,9 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                     ...tiles.map((t) => {
                       const k = t.metric;
                       return Pressable(h, {
-                        onPress: Message.Opened({ id: k.id }),
+                        onPress: BlockKpiDrilldownState.BlockKpiDrilldownMessage.Opened({
+                          id: k.id,
+                        }),
                         props: { pressedStyle: { opacity: 0.85 } },
                       })
                         .key(k.id)
@@ -129,34 +127,34 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                                 .prop('numberOfLines', 1)
                                 .style({
                                   flexShrink: 1,
-                                  fontFamily: nativeMetrics.fontFamily,
+                                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                                   fontSize: 14,
                                   color: theme.fgMuted,
                                 })
                                 .children(k.label),
-                              Icon(h, { icon: Maximize2, size: 14, color: theme.fgMuted }),
+                              icon(h, { icon: Maximize2, size: 14, color: theme.fgMuted }),
                             ),
-                          RollingNumber(h, { key: `${k.id}-value`, text: t.totalText }),
+                          rollingNumber(h, { key: `${k.id}-value`, text: t.totalText }),
                           h.view
                             .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
                             .children(
-                              kpiNativeDeltaBadge(h, theme, t.delta),
+                              BlockKpiDrilldownDetail.kpiNativeDeltaBadge(h, theme, t.delta),
                               h.text
                                 .style({
-                                  fontFamily: nativeMetrics.fontFamily,
+                                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                                   fontSize: 12,
                                   color: theme.fgMuted,
                                 })
                                 .children(labels.vsBefore),
                             ),
-                          chartSurface
+                          ChartSvg.chartSurface
                             .style({ width: '100%', height: 40, marginTop: 6 })
                             .prop('vbWidth', 100)
                             .prop('vbHeight', 100)
                             .prop('bbWidth', 280)
                             .prop('bbHeight', 40)
                             .children(
-                              chartPath
+                              ChartSvg.chartPath
                                 .prop('d', t.sparkPath)
                                 .prop('fill', 'none')
                                 .prop('stroke', theme.fgMuted)
@@ -165,7 +163,7 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
                         );
                     }),
                   )
-              : kpiNativeDetailView(h, theme, detail, labels, {
+              : BlockKpiDrilldownDetail.kpiNativeDetailView(h, theme, detail, labels, {
                   before: `${labels.vs} ${beforeText(detail.totalBefore)} ${labels.before}`,
                   breakdownTitle: p.breakdownTitle,
                 }),
@@ -179,10 +177,10 @@ const Control = Native.component({ ...blockKpiDrilldownSpec, reads: nativeThemeR
  * against the period before and a sparkline. A tile opens its chart against
  * the period before and a list of its parts; Close goes back.
  */
-export function BlockKpiDrilldown<M>(h: ThemedH<M>, options: BlockKpiDrilldownOptions<M>) {
+export function blockKpiDrilldown<M>(h: ThemedH<M>, options: BlockKpiDrilldownOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockKpiDrilldownProps(options),
-    onEmit: blockKpiDrilldownEmit(options),
+    props: BlockKpiDrilldownState.blockKpiDrilldownProps(options),
+    onEmit: BlockKpiDrilldownState.blockKpiDrilldownEmit(options),
   });
 }

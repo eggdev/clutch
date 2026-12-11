@@ -56,7 +56,7 @@ export const progressLabel = (current: number, count: number) =>
 export const progressPercent = (current: number, count: number) =>
   count === 0 ? 100 : Math.round((Math.min(Math.max(current, 0), count) / count) * 100);
 
-export const statusLabel: Record<TaskStatus, string> = {
+export const statusLabel: globalThis.Record<TaskStatus, string> = {
   pending: 'Pending',
   active: 'In progress',
   done: 'Done',

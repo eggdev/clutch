@@ -6,14 +6,14 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 import { parse } from 'yaml';
 
-import { paths, readPrivate } from '@/config';
-import { readToken } from '@/github';
+import * as Config from '@/config';
+import * as Github from '@/github';
 import { createRunnerQueue } from '@/runner-queue';
-import { stickyCaches, stickyRoot } from '@/sandbox-options';
+import * as SandboxOptions from '@/sandbox-options';
 
 export type RunnerRepoConfig = {
   image: string;
-  labels: Array<string>;
+  labels: string[];
   cpus?: number;
   memory?: string;
   shm_size?: string;
@@ -28,7 +28,7 @@ export type RunnersConfig = {
   nx_cache_token_file?: string;
   cache_base?: string;
   defaults: { cpus: number; memory: string; shm_size: string };
-  repos: Record<string, RunnerRepoConfig>;
+  repos: globalThis.Record<string, RunnerRepoConfig>;
 };
 
 type FetchResult = { status: number; etag?: string | null | undefined; data?: unknown };
@@ -37,9 +37,9 @@ export type RunnersIo = {
   postJson: (token: string, route: string, body?: unknown) => Promise<unknown>;
   del: (token: string, route: string) => Promise<void>;
   spawnRunner: (
-    args: Array<string>,
+    args: string[],
     stdin: string,
-    extraEnv: Record<string, string>,
+    extraEnv: globalThis.Record<string, string>,
   ) => Promise<number>;
   readPrivate: (file: string) => string;
   mkdir: (dir: string) => Promise<unknown>;
@@ -89,9 +89,9 @@ async function githubFetch(
 }
 
 async function liveSpawnRunner(
-  args: Array<string>,
+  args: string[],
   stdin: string,
-  extraEnv: Record<string, string>,
+  extraEnv: globalThis.Record<string, string>,
 ) {
   const proc = Bun.spawn(['docker', ...args], {
     stdin: new Blob([stdin]),
@@ -116,7 +116,7 @@ const defaultIo: RunnersIo = {
     await githubFetch(token, 'DELETE', route);
   },
   spawnRunner: liveSpawnRunner,
-  readPrivate,
+  readPrivate: Config.readPrivate,
   mkdir: (dir) => mkdir(dir, { recursive: true }),
   exists: existsSync,
   now: Date.now,
@@ -132,7 +132,7 @@ const defaultIo: RunnersIo = {
   hostname: () => os.hostname().split('.')[0] ?? 'spark',
 };
 
-function loadRunnersConfig(file = path.join(paths.config, 'runners.yaml')): RunnersConfig {
+function loadRunnersConfig(file = path.join(Config.paths.config, 'runners.yaml')): RunnersConfig {
   const raw = parse(readFileSync(file, 'utf-8')) as Partial<RunnersConfig>;
   return {
     poll_seconds: raw.poll_seconds ?? 10,
@@ -157,7 +157,7 @@ function buildRunnerArgs(
   const cpus = rc.cpus ?? config.defaults.cpus;
   const mem = rc.memory ?? config.defaults.memory;
   const shm = rc.shm_size ?? config.defaults.shm_size;
-  const cacheBase = config.cache_base ?? paths.cache;
+  const cacheBase = config.cache_base ?? Config.paths.cache;
   const args = [
     ...`run --rm -i --name ${name} --label spark-ci=1 --privileged`.split(' '),
     ...`--cpus ${cpus} --memory ${mem} --memory-swap ${mem} --shm-size ${shm}`.split(' '),
@@ -167,10 +167,12 @@ function buildRunnerArgs(
   if (config.docker_network) {
     args.push('--network', config.docker_network);
   }
-  const hostDirs: Array<string> = [];
+  const hostDirs: string[] = [];
   if (rc.sticky_caches ?? true) {
-    const root = stickyRoot(repo, cacheBase);
-    const slots = config.nx_cache_url ? stickyCaches.filter((s) => s.key !== 'nx') : stickyCaches;
+    const root = SandboxOptions.stickyRoot(repo, cacheBase);
+    const slots = config.nx_cache_url
+      ? SandboxOptions.stickyCaches.filter((s) => s.key !== 'nx')
+      : SandboxOptions.stickyCaches;
     for (const s of slots) {
       const hostDir = path.join(root, s.key);
       hostDirs.push(hostDir);
@@ -217,7 +219,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     }
     lastCleanup.set(repo, io.now());
     const res = await quiet(io.fetchJson(token, `/repos/${repo}/actions/runners?per_page=100`));
-    const list = (res?.data as { runners?: Array<{ id: number; name: string; status: string }> })
+    const list = (res?.data as { runners?: { id: number; name: string; status: string }[] })
       ?.runners;
     const active = new Set([...activeSlots.values()].map((slot) => slot.name));
     await Promise.all(
@@ -229,9 +231,9 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
 
   async function runInSlot(
     slot: number,
-    args: Array<string>,
+    args: string[],
     jitConfig: string,
-    extraEnv: Record<string, string>,
+    extraEnv: globalThis.Record<string, string>,
     failed: () => void,
   ) {
     // Record the slot first, even if Docker throws synchronously.
@@ -258,7 +260,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     cleanup: Promise<void>,
     stop?: AbortSignal,
   ) {
-    const cacheBase = config.cache_base ?? paths.cache;
+    const cacheBase = config.cache_base ?? Config.paths.cache;
     // A broken image or JIT endpoint must leave a turn for healthy repos.
     const failed = () => {
       retryAfter.set(item.repo, io.now() + Math.max(10_000, config.poll_seconds * 2000));
@@ -303,7 +305,7 @@ export function createRunnerPool(overrides: Partial<RunnersIo> = {}) {
     const candidates = await listQueued(config, token, stop);
     // Reserve distinct slots from one snapshot. A slot freed during registration
     // wakes a fresh poll, never an assignment from this stale queue.
-    const free = Array.from({ length: config.max_slots }, (_, i) => i).filter(
+    const free = globalThis.Array.from({ length: config.max_slots }, (_, i) => i).filter(
       (i) => !activeSlots.has(i),
     );
     const now = io.now();
@@ -390,5 +392,5 @@ export async function runRunnersCli(args: ReadonlyArray<string>) {
   console.log(
     `runners watching ${Object.keys(config.repos).join(', ')} (max_slots=${config.max_slots}, poll=${config.poll_seconds}s)`,
   );
-  await pool.serve(config, readToken, stop.signal);
+  await pool.serve(config, Github.readToken, stop.signal);
 }

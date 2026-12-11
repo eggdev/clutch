@@ -1,10 +1,5 @@
 import { modelSlot } from '@repo/design-system/ui/block-ai-options';
-import {
-  blockStatusProps,
-  fill,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { blockModelPickerLabels } from '@repo/design-system/ui/block-model-picker-options';
 import type { BlockModelPickerOptions } from '@repo/design-system/ui/block-model-picker-options';
 import { Schema } from 'effect';
@@ -47,7 +42,7 @@ export const blockModelPickerSpec = {
     currency: Schema.String,
     note: Schema.String,
     pending: Schema.Boolean,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({ open: Schema.Boolean }),
   message: BlockModelPickerMessage,
@@ -94,7 +89,7 @@ export const blockModelPickerProps = <M>(options: BlockModelPickerOptions<M>): P
   currency: options.currency ?? 'USD',
   note: options.note ?? '',
   pending: options.pending === true,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -113,7 +108,7 @@ export type PickerStat = {
 
 /** What both views read: the words, the chosen model and effort, the makers and the figures. */
 export function blockModelPickerView(props: Props) {
-  const l = withLabels(blockModelPickerLabels, props.labels);
+  const l = BlockAnalytics.withLabels(blockModelPickerLabels, props.labels);
   const mdl = props.models.find((m) => m.id === props.modelId) ?? props.models[0];
   const eff = props.efforts.find((e) => e.id === props.effort) ?? props.efforts[0];
   const makers = [...new Set(props.models.map((m) => m.maker))];
@@ -142,8 +137,11 @@ export function blockModelPickerView(props: Props) {
     makers,
     stats,
     slotOf: (id: string) => modelSlot(props.models, id),
-    trigger: fill(l.trigger, named),
-    about: mdl === undefined ? '' : `${fill(l.about, { ...named, maker: mdl.maker })} ${mdl.blurb}`,
-    announcement: fill(l.announcement, { ...named, context, input, output }),
+    trigger: BlockAnalytics.fill(l.trigger, named),
+    about:
+      mdl === undefined
+        ? ''
+        : `${BlockAnalytics.fill(l.about, { ...named, maker: mdl.maker })} ${mdl.blurb}`,
+    announcement: BlockAnalytics.fill(l.announcement, { ...named, context, input, output }),
   };
 }

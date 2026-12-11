@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 
-import { checkConclusions } from '@tools/github/auto-merge-checks';
-import { fake } from '@tools/github/fake-run';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
+import * as FakeRun from '@tools/github/fake-run';
 
 const sha = 'c0ffee0000000000000000000000000000000000';
-const jsonLines = (items: Array<object>) => items.map((item) => JSON.stringify(item)).join('\n');
+const jsonLines = (items: object[]) => items.map((item) => JSON.stringify(item)).join('\n');
 
 /** The statuses and check runs of `sha`, as the two REST lists give them. */
-const commit = (statuses: Array<object>, runs: Array<object>) =>
-  fake([
+const commit = (statuses: object[], runs: object[]) =>
+  FakeRun.fake([
     [`gh api --paginate repos/acme/shop/commits/${sha}/statuses`, { out: jsonLines(statuses) }],
     [`gh api --paginate repos/acme/shop/commits/${sha}/check-runs`, { out: jsonLines(runs) }],
   ]);
@@ -33,14 +33,16 @@ test('a check run of the GitHub Actions app counts, and one of another app does 
     ],
   );
   const names = ['validate', 'journeys', 'sast', 'secrets', 'commits'];
-  expect(await checkConclusions(gh.run, 'acme/shop', sha, names, 'eggdev')).toEqual({
-    validate: 'success',
-    journeys: 'missing',
-    // A skipped run ran nothing, so it proves nothing.
-    sast: 'skipped',
-    secrets: 'pending',
-    commits: 'error',
-  });
+  expect(await AutoMergeChecks.checkConclusions(gh.run, 'acme/shop', sha, names, 'eggdev')).toEqual(
+    {
+      validate: 'success',
+      journeys: 'missing',
+      // A skipped run ran nothing, so it proves nothing.
+      sast: 'skipped',
+      secrets: 'pending',
+      commits: 'error',
+    },
+  );
 });
 
 test('of several Actions runs of one check, such as a rerun, the newest counts', async () => {
@@ -51,7 +53,9 @@ test('of several Actions runs of one check, such as a rerun, the newest counts',
       actions('validate', 'failure', '2026-12-09T10:00:00Z'),
     ],
   );
-  expect(await checkConclusions(gh.run, 'acme/shop', sha, ['validate'], 'eggdev')).toEqual({
+  expect(
+    await AutoMergeChecks.checkConclusions(gh.run, 'acme/shop', sha, ['validate'], 'eggdev'),
+  ).toEqual({
     validate: 'success',
   });
 });
@@ -83,6 +87,12 @@ test('for one check, the newer of an Actions run and a local CI status counts', 
   );
   // A rerun of journeys on local CI passed after the Actions run failed.
   expect(
-    await checkConclusions(gh.run, 'acme/shop', sha, ['journeys', 'validate', 'sast'], 'eggdev'),
+    await AutoMergeChecks.checkConclusions(
+      gh.run,
+      'acme/shop',
+      sha,
+      ['journeys', 'validate', 'sast'],
+      'eggdev',
+    ),
   ).toEqual({ journeys: 'success', validate: 'failure', sast: 'failure' });
 });

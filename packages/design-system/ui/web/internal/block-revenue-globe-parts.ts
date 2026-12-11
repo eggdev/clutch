@@ -1,9 +1,9 @@
-import { BlockRevenueGlobeMessage as Message } from '@repo/design-system/ui/block-revenue-globe-state';
+import * as BlockRevenueGlobeState from '@repo/design-system/ui/block-revenue-globe-state';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
 export const GlobeDrag = Mount.makeStream('RevenueGlobeDrag', { args: {} }, (node: unknown) =>
-  Stream.callback<typeof Message.Type>((queue) =>
+  Stream.callback<typeof BlockRevenueGlobeState.BlockRevenueGlobeMessage.Type>((queue) =>
     Effect.gen(function* () {
       if (!(node instanceof SVGElement)) {
         return;
@@ -27,7 +27,13 @@ export const GlobeDrag = Mount.makeStream('RevenueGlobeDrag', { args: {} }, (nod
         const dy = e.clientY - lastY;
         lastX = e.clientX;
         lastY = e.clientY;
-        Queue.offerUnsafe(queue, Message.Turned({ dyaw: dx * 0.008, dpitch: -dy * 0.008 }));
+        Queue.offerUnsafe(
+          queue,
+          BlockRevenueGlobeState.BlockRevenueGlobeMessage.Turned({
+            dyaw: dx * 0.008,
+            dpitch: -dy * 0.008,
+          }),
+        );
       };
       const up = () => {
         dragging = false;

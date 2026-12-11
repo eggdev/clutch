@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { guardrailList } from '@tools/agent-hooks/guard-guardrails';
+import * as GuardGuardrails from '@tools/agent-hooks/guard-guardrails';
 import { Option } from 'effect';
 
 /**
@@ -19,7 +19,7 @@ const hookScript = /\.agents\/hooks\/[\w-]+\.ts\b/gu;
 const toolImport = /\bfrom\s+['"]@tools\/([^'"]+)['"]/gu;
 const literal = /(['"`])([^'"`\s${}*?]+)\1/gu;
 
-type GuardrailList = { patterns: Array<string>; exempt?: Record<string, string> };
+type GuardrailList = { patterns: string[]; exempt?: Record<string, string> };
 
 const isFile = (root: string, file: string) =>
   existsSync(path.join(root, file)) && statSync(path.join(root, file)).isFile();
@@ -36,7 +36,7 @@ function importTarget(root: string, specifier: string): string | null {
 }
 
 /** The tool scripts that targets, the lint config and the agent hooks run. */
-export function entryScripts(root: string): Array<string> {
+export function entryScripts(root: string): string[] {
   const scripts = new Set<string>();
   for (const config of [...entryConfigs, ...hookConfigs].filter((file) => isFile(root, file))) {
     const text = readFileSync(path.join(root, config), 'utf-8');
@@ -86,14 +86,18 @@ export function filesRead(root: string): Map<string, Set<string>> {
   return read;
 }
 
-export function checkGuardrailCoverage(root: string): Array<string> {
-  const list: GuardrailList = JSON.parse(readFileSync(path.join(root, guardrailList), 'utf-8'));
+export function checkGuardrailCoverage(root: string): string[] {
+  const list: GuardrailList = JSON.parse(
+    readFileSync(path.join(root, GuardGuardrails.guardrailList), 'utf-8'),
+  );
   const globs = list.patterns.map((pattern) => new Bun.Glob(pattern));
   const exempt = list.exempt ?? {};
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   for (const [file, reason] of Object.entries(exempt)) {
     if (!reason.trim()) {
-      problems.push(`${guardrailList}: \`exempt.${file}\` has no reason. Say why it sets no rule.`);
+      problems.push(
+        `${GuardGuardrails.guardrailList}: \`exempt.${file}\` has no reason. Say why it sets no rule.`,
+      );
     }
   }
   for (const [file, readers] of [...filesRead(root)].toSorted(([a], [b]) => a.localeCompare(b))) {
@@ -102,7 +106,7 @@ export function checkGuardrailCoverage(root: string): Array<string> {
     }
     const by = [...readers].toSorted().join(', ');
     problems.push(
-      `${file}: ${by} reads it, but no guardrail pattern covers it. Add a pattern to ${guardrailList} and .github/CODEOWNERS, or list it under \`exempt\` with a reason if it sets no rule.`,
+      `${file}: ${by} reads it, but no guardrail pattern covers it. Add a pattern to ${GuardGuardrails.guardrailList} and .github/CODEOWNERS, or list it under \`exempt\` with a reason if it sets no rule.`,
     );
   }
   return problems;

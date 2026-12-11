@@ -1,13 +1,5 @@
-import {
-  DEFAULT_LENGTH,
-  GRID_END,
-  GRID_START,
-  HOUR_PX,
-  STEP,
-  clamp,
-  snap,
-} from '@repo/design-system/ui/block-week-calendar-data';
-import { BlockWeekCalendarMessage as Message } from '@repo/design-system/ui/block-week-calendar-state';
+import * as BlockWeekCalendarData from '@repo/design-system/ui/block-week-calendar-data';
+import * as BlockWeekCalendarState from '@repo/design-system/ui/block-week-calendar-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -50,7 +42,7 @@ function handleEventKey(
   ev: HTMLElement,
   firstDay: number,
   lastDay: number,
-  emit: (message: typeof Message.Type) => void,
+  emit: (message: typeof BlockWeekCalendarState.BlockWeekCalendarMessage.Type) => void,
   refocus: (id: string) => void,
 ) {
   if (!event.altKey || !event.key.startsWith('Arrow')) {
@@ -61,31 +53,51 @@ function handleEventKey(
   const length = d.end - d.start;
   if (event.shiftKey) {
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      const end = clamp(
-        d.end + (event.key === 'ArrowDown' ? STEP : -STEP),
-        d.start + STEP,
-        GRID_END,
+      const end = BlockWeekCalendarData.clamp(
+        d.end +
+          (event.key === 'ArrowDown' ? BlockWeekCalendarData.STEP : -BlockWeekCalendarData.STEP),
+        d.start + BlockWeekCalendarData.STEP,
+        BlockWeekCalendarData.GRID_END,
       );
-      emit(Message.Resized({ id: d.id, end, final: true }));
+      emit(BlockWeekCalendarState.BlockWeekCalendarMessage.Resized({ id: d.id, end, final: true }));
       refocus(d.id);
     }
     return;
   }
   if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-    const start = clamp(
-      d.start + (event.key === 'ArrowDown' ? STEP : -STEP),
-      GRID_START,
-      GRID_END - length,
+    const start = BlockWeekCalendarData.clamp(
+      d.start +
+        (event.key === 'ArrowDown' ? BlockWeekCalendarData.STEP : -BlockWeekCalendarData.STEP),
+      BlockWeekCalendarData.GRID_START,
+      BlockWeekCalendarData.GRID_END - length,
     );
-    emit(Message.Moved({ id: d.id, day: d.day, start, final: true }));
+    emit(
+      BlockWeekCalendarState.BlockWeekCalendarMessage.Moved({
+        id: d.id,
+        day: d.day,
+        start,
+        final: true,
+      }),
+    );
   } else {
-    const day = clamp(d.day + (event.key === 'ArrowRight' ? 1 : -1), firstDay, lastDay);
-    emit(Message.Moved({ id: d.id, day, start: d.start, final: true }));
+    const day = BlockWeekCalendarData.clamp(
+      d.day + (event.key === 'ArrowRight' ? 1 : -1),
+      firstDay,
+      lastDay,
+    );
+    emit(
+      BlockWeekCalendarState.BlockWeekCalendarMessage.Moved({
+        id: d.id,
+        day,
+        start: d.start,
+        final: true,
+      }),
+    );
   }
   refocus(d.id);
 }
 
-const GRID_KEYS: Readonly<Record<string, string>> = {
+const GRID_KEYS: Readonly<globalThis.Record<string, string>> = {
   ArrowLeft: 'left',
   ArrowRight: 'right',
   t: 'today',
@@ -103,8 +115,8 @@ export const GridGestures = Mount.makeStream(
   'WeekCalendarGestures',
   { args: { view: Schema.String } },
   (node: HTMLElement) =>
-    Stream.callback<typeof Message.Type>((queue) => {
-      const emit = (message: typeof Message.Type) => {
+    Stream.callback<typeof BlockWeekCalendarState.BlockWeekCalendarMessage.Type>((queue) => {
+      const emit = (message: typeof BlockWeekCalendarState.BlockWeekCalendarMessage.Type) => {
         Queue.offerUnsafe(queue, message);
       };
       return Effect.acquireRelease(
@@ -123,7 +135,10 @@ export const GridGestures = Mount.makeStream(
           };
           const minutesAt = (y: number) => {
             const r = body()?.getBoundingClientRect();
-            return r === undefined ? GRID_START : GRID_START + ((y - r.top) / HOUR_PX) * 60;
+            return r === undefined
+              ? BlockWeekCalendarData.GRID_START
+              : BlockWeekCalendarData.GRID_START +
+                  ((y - r.top) / BlockWeekCalendarData.HOUR_PX) * 60;
           };
           const firstDay = () => Number(body()?.dataset['firstDay'] ?? 0);
           const lastDay = () => Number(body()?.dataset['lastDay'] ?? 0);
@@ -155,10 +170,10 @@ export const GridGestures = Mount.makeStream(
             }
             stop();
             if (g.kind === 'draw') {
-              emit(Message.DrawCancelled());
+              emit(BlockWeekCalendarState.BlockWeekCalendarMessage.DrawCancelled());
             } else if (g.kind === 'move') {
               emit(
-                Message.Moved({
+                BlockWeekCalendarState.BlockWeekCalendarMessage.Moved({
                   id: g.origin.id,
                   day: g.origin.day,
                   start: g.origin.start,
@@ -166,7 +181,13 @@ export const GridGestures = Mount.makeStream(
                 }),
               );
             } else {
-              emit(Message.Resized({ id: g.origin.id, end: g.origin.end, final: false }));
+              emit(
+                BlockWeekCalendarState.BlockWeekCalendarMessage.Resized({
+                  id: g.origin.id,
+                  end: g.origin.end,
+                  final: false,
+                }),
+              );
             }
           };
 
@@ -202,7 +223,11 @@ export const GridGestures = Mount.makeStream(
                   };
             } else if (target.closest('[data-day-col]') !== null && event.pointerType === 'mouse') {
               const day = dayAt(event.clientX);
-              const anchor = clamp(snap(minutesAt(event.clientY)), GRID_START, GRID_END - STEP);
+              const anchor = BlockWeekCalendarData.clamp(
+                BlockWeekCalendarData.snap(minutesAt(event.clientY)),
+                BlockWeekCalendarData.GRID_START,
+                BlockWeekCalendarData.GRID_END - BlockWeekCalendarData.STEP,
+              );
               gesture = { kind: 'draw', day, anchor, start: anchor, end: anchor };
               event.preventDefault();
               node.focus({ preventScroll: true });
@@ -223,7 +248,11 @@ export const GridGestures = Mount.makeStream(
               return;
             }
             if (g.kind === 'draw') {
-              const cur = clamp(snap(minutesAt(event.clientY)), GRID_START, GRID_END);
+              const cur = BlockWeekCalendarData.clamp(
+                BlockWeekCalendarData.snap(minutesAt(event.clientY)),
+                BlockWeekCalendarData.GRID_START,
+                BlockWeekCalendarData.GRID_END,
+              );
               const start = Math.min(g.anchor, cur);
               const end = Math.max(g.anchor, cur);
               if (start === g.start && end === g.end) {
@@ -232,34 +261,56 @@ export const GridGestures = Mount.makeStream(
               g.start = start;
               g.end = end;
               emit(
-                Message.Drew({ day: g.day, start, end: Math.max(end, start + STEP), final: false }),
+                BlockWeekCalendarState.BlockWeekCalendarMessage.Drew({
+                  day: g.day,
+                  start,
+                  end: Math.max(end, start + BlockWeekCalendarData.STEP),
+                  final: false,
+                }),
               );
             } else if (g.kind === 'move') {
               if (!g.active && Math.hypot(event.clientX - g.x, event.clientY - g.y) < 4) {
                 return;
               }
               const length = g.origin.end - g.origin.start;
-              const start = clamp(
-                snap(minutesAt(event.clientY) - g.grab),
-                GRID_START,
-                GRID_END - length,
+              const start = BlockWeekCalendarData.clamp(
+                BlockWeekCalendarData.snap(minutesAt(event.clientY) - g.grab),
+                BlockWeekCalendarData.GRID_START,
+                BlockWeekCalendarData.GRID_END - length,
               );
-              const day = clamp(dayAt(event.clientX), firstDay(), lastDay());
+              const day = BlockWeekCalendarData.clamp(dayAt(event.clientX), firstDay(), lastDay());
               if (g.active && start === g.start && day === g.day) {
                 return;
               }
               g.active = true;
               g.start = start;
               g.day = day;
-              emit(Message.Moved({ id: g.origin.id, day, start, final: false }));
+              emit(
+                BlockWeekCalendarState.BlockWeekCalendarMessage.Moved({
+                  id: g.origin.id,
+                  day,
+                  start,
+                  final: false,
+                }),
+              );
             } else {
-              const end = clamp(snap(minutesAt(event.clientY)), g.origin.start + STEP, GRID_END);
+              const end = BlockWeekCalendarData.clamp(
+                BlockWeekCalendarData.snap(minutesAt(event.clientY)),
+                g.origin.start + BlockWeekCalendarData.STEP,
+                BlockWeekCalendarData.GRID_END,
+              );
               if (g.active && end === g.end) {
                 return;
               }
               g.active = true;
               g.end = end;
-              emit(Message.Resized({ id: g.origin.id, end, final: false }));
+              emit(
+                BlockWeekCalendarState.BlockWeekCalendarMessage.Resized({
+                  id: g.origin.id,
+                  end,
+                  final: false,
+                }),
+              );
             }
           };
 
@@ -272,17 +323,40 @@ export const GridGestures = Mount.makeStream(
             if (g.kind === 'draw') {
               const { start } = g;
               const end =
-                g.end - g.start < STEP ? Math.min(start + DEFAULT_LENGTH, GRID_END) : g.end;
+                g.end - g.start < BlockWeekCalendarData.STEP
+                  ? Math.min(
+                      start + BlockWeekCalendarData.DEFAULT_LENGTH,
+                      BlockWeekCalendarData.GRID_END,
+                    )
+                  : g.end;
               emit(
-                Message.Drew({ day: g.day, start: Math.min(start, end - STEP), end, final: true }),
+                BlockWeekCalendarState.BlockWeekCalendarMessage.Drew({
+                  day: g.day,
+                  start: Math.min(start, end - BlockWeekCalendarData.STEP),
+                  end,
+                  final: true,
+                }),
               );
             } else if (g.kind === 'move') {
               if (g.active) {
-                emit(Message.Moved({ id: g.origin.id, day: g.day, start: g.start, final: true }));
+                emit(
+                  BlockWeekCalendarState.BlockWeekCalendarMessage.Moved({
+                    id: g.origin.id,
+                    day: g.day,
+                    start: g.start,
+                    final: true,
+                  }),
+                );
                 refocus(g.origin.id);
               }
             } else if (g.active) {
-              emit(Message.Resized({ id: g.origin.id, end: g.end, final: true }));
+              emit(
+                BlockWeekCalendarState.BlockWeekCalendarMessage.Resized({
+                  id: g.origin.id,
+                  end: g.end,
+                  final: true,
+                }),
+              );
               refocus(g.origin.id);
             }
           };
@@ -304,7 +378,7 @@ export const GridGestures = Mount.makeStream(
             if (mapped === undefined) {
               return;
             }
-            emit(Message.Keyed({ key: mapped }));
+            emit(BlockWeekCalendarState.BlockWeekCalendarMessage.Keyed({ key: mapped }));
             event.preventDefault();
           };
 

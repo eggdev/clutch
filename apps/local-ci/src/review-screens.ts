@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { defaultScreens, screensConfig, visibleFiles } from '@tools/github/screens-gate';
+import * as ScreensGate from '@tools/github/screens-gate';
 
 /**
  * The screens input of an agent review. For a PR that changes a file a user
@@ -19,7 +19,7 @@ const maxBytes = 4 * 1024 * 1024;
 const designDocs = ['DESIGN.md', 'docs/design/ux.md'];
 
 /** Runs git and returns its raw output, or null when it fails. */
-async function gitBytes(args: Array<string>) {
+async function gitBytes(args: string[]) {
   const child = Bun.spawn(['git', ...args], {
     stdout: 'pipe',
     stderr: 'ignore',
@@ -29,7 +29,7 @@ async function gitBytes(args: Array<string>) {
   return exit === 0 ? out : null;
 }
 
-const text = async (args: Array<string>) => {
+const text = async (args: string[]) => {
   const out = await gitBytes(args);
   return out === null ? null : new TextDecoder().decode(out);
 };
@@ -79,9 +79,9 @@ export function shotOf(folder: string, file: string) {
 
 export type ScreensInput = {
   /** The changed files that a user can see. */
-  visible: Array<string>;
+  visible: string[];
   /** The screens written under `screens/head/` and `screens/base/` in the review directory, by their path there. */
-  screens: Array<string>;
+  screens: string[];
   /** The base design rules, each with its path, for the prompt. */
   design: string;
   /** The head screens that the caps left out, or that did not read. */
@@ -106,17 +106,17 @@ export async function prepareScreens(options: {
 }): Promise<ScreensInput | null> {
   const { mirror, base, head, work } = options;
   const yaml = await text(['--git-dir', mirror, 'show', `${base}:clutch.yaml`]);
-  let config = defaultScreens;
+  let config = ScreensGate.defaultScreens;
   try {
-    config = screensConfig(yaml ?? '');
+    config = ScreensGate.screensConfig(yaml ?? '');
   } catch {
     // A bad value at the base must not stop the review; pr merge reports it.
   }
-  const visible = visibleFiles(options.files, config);
+  const visible = ScreensGate.visibleFiles(options.files, config);
   if (config.gate === 'off' || visible.length === 0) {
     return null;
   }
-  const design: Array<string> = [];
+  const design: string[] = [];
   for (const file of designDocs) {
     const content = await text(['--git-dir', mirror, 'show', `${base}:${file}`]);
     if (content !== null) {
@@ -125,7 +125,7 @@ export async function prepareScreens(options: {
       design.push(`${file}\n${content}`);
     }
   }
-  const screens: Array<string> = [];
+  const screens: string[] = [];
   const ref = options.branch ? `refs/clutch/screens/${options.branch}` : undefined;
   const fetched = ref
     ? await options.fetchEvidence(ref).then(
@@ -191,7 +191,10 @@ export async function prepareScreens(options: {
 const plainPath = /^[\w@+.-]+(?:\/[\w@+.-]+)*$/u;
 
 /** What the prompt says when no screen reached the review directory. */
-function withoutScreens(input: ScreensInput, without: Record<ScreensInput['evidence'], string>) {
+function withoutScreens(
+  input: ScreensInput,
+  without: globalThis.Record<ScreensInput['evidence'], string>,
+) {
   if (input.evidence !== 'failed' && input.dropped > 0) {
     return `The caps of ${maxScreens} head screens and ${maxBytes / 1024 / 1024} MiB each, or a failed read, left out all ${input.dropped} head screen(s), so judge the craft from the diff alone, and say in the summary that the screens were not read.`;
   }
@@ -209,7 +212,7 @@ export function craftPrompt(input: ScreensInput) {
     input.dropped > 0
       ? ` The caps of ${maxScreens} head screens and ${maxBytes / 1024 / 1024} MiB each, or a failed read, left out ${input.dropped} head screen(s), so the set is incomplete; say so in the summary.`
       : '';
-  const without: Record<ScreensInput['evidence'], string> = {
+  const without: globalThis.Record<ScreensInput['evidence'], string> = {
     failed:
       'The evidence ref could not be fetched, so judge the craft from the diff alone, and say in the summary that the screens were not read.',
     none: 'No screens of this head are on its evidence ref, so judge the craft from the diff alone. Do not report the missing screens: pr merge gates them.',

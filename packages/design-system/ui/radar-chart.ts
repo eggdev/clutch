@@ -36,12 +36,12 @@ export function radarDemos<T>(render: (name: RadarChartName) => T) {
     'chart-radar-lines-only': () => render('chart-radar-lines-only'),
     'chart-radar-multiple': () => render('chart-radar-multiple'),
     'chart-radar-radius': () => render('chart-radar-radius'),
-  } satisfies Record<RadarChartName, () => T>;
+  } satisfies globalThis.Record<RadarChartName, () => T>;
 }
 
 export type RadarDatum = {
   readonly label: string;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 export type RadarSeries = {
   readonly key: string;
@@ -123,7 +123,7 @@ export function radarTicks(maximum: number) {
     correction += 1;
     step = clean(clean((Math.ceil(clean(rough / unit / scale)) + correction) * scale) * unit);
   }
-  return Array.from({ length: count }, (_, index) => clean(step * index));
+  return globalThis.Array.from({ length: count }, (_, index) => clean(step * index));
 }
 
 function point(cx: number, cy: number, radius: number, degrees: number): Point {
@@ -185,7 +185,7 @@ export function radarChartGeometry(name: RadarChartName, options: RadarChartOpti
     );
     return { ...item, points, path: polygonPath(points) };
   });
-  let ringRadii: Array<number> = [];
+  let ringRadii: number[] = [];
   if (variant.grid !== 'none') {
     ringRadii =
       variant.customRadius === undefined

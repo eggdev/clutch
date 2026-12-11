@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { advancedLineOverlayRouteNames } from '@repo/design-system/ui/advanced-line-overlay-options';
+import * as AdvancedLineOverlayOptions from '@repo/design-system/ui/advanced-line-overlay-options';
 import type { AdvancedLineOverlayRouteName } from '@repo/design-system/ui/advanced-line-overlay-options';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -23,7 +23,7 @@ const Sample = (name: AdvancedLineOverlayRouteName) =>
 const run = <E>(
   name: AdvancedLineOverlayRouteName,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, E, TestHost.TestHost>,
 ) =>
   Effect.runPromise(
@@ -43,7 +43,7 @@ const hitColumn = (row: number) =>
   );
 
 test('web renders all 11 Set A chart routes', async () => {
-  for (const name of advancedLineOverlayRouteNames) {
+  for (const name of AdvancedLineOverlayOptions.advancedLineOverlayRouteNames) {
     await run(name, (play) =>
       Effect.sync(() => {
         const svgs = Locator.elements(play.root.container).filter((n) => n.tag === 'svg');

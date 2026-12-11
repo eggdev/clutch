@@ -2,9 +2,11 @@ import { appendFile, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { gitOrThrow } from '@/git';
+import { Array } from 'effect';
 
-async function writeFiles(root: string, files: Record<string, string>) {
+import * as Git from '@/git';
+
+async function writeFiles(root: string, files: globalThis.Record<string, string>) {
   for (const [name, content] of Object.entries(files)) {
     await mkdir(path.join(root, path.dirname(name)), { recursive: true });
     await writeFile(path.join(root, name), content);
@@ -27,7 +29,7 @@ const repoConfig =
  * does not change the result. Pass `git: false` for a plain folder.
  */
 export async function gitRepo(
-  files: Record<string, string>,
+  files: globalThis.Record<string, string>,
   options: { git?: boolean; name?: string } = {},
 ) {
   const parent = await realpath(await mkdtemp(path.join(tmpdir(), 'cli-repo-')));
@@ -35,24 +37,24 @@ export async function gitRepo(
   await mkdir(root);
   await writeFiles(root, files);
   if (options.git !== false) {
-    await gitOrThrow(root, 'init', '--quiet', '--initial-branch=main');
+    await Git.gitOrThrow(root, 'init', '--quiet', '--initial-branch=main');
     await appendFile(path.join(root, '.git/config'), repoConfig);
     // A repo with no file has nothing to add, so the commit alone makes it.
-    if (Object.keys(files).length > 0) {
-      await gitOrThrow(root, 'add', '--all');
+    if (Array.isReadonlyArrayNonEmpty(Object.keys(files))) {
+      await Git.gitOrThrow(root, 'add', '--all');
     }
-    await gitOrThrow(root, 'commit', '--quiet', '--allow-empty', '--message', 'Initial commit');
+    await Git.gitOrThrow(root, 'commit', '--quiet', '--allow-empty', '--message', 'Initial commit');
   }
   return {
     root,
     parent,
-    write: (more: Record<string, string>) => writeFiles(root, more),
+    write: (more: globalThis.Record<string, string>) => writeFiles(root, more),
     [Symbol.asyncDispose]: () => rm(parent, { recursive: true, force: true }),
   };
 }
 
 /** Stages every fixture change and commits it without changing commit options under test. */
 export async function commitAll(root: string, message = 'Sync') {
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', message);
+  await Git.gitOrThrow(root, 'add', '--all');
+  await Git.gitOrThrow(root, 'commit', '--quiet', '--message', message);
 }

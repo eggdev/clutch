@@ -1,4 +1,4 @@
-import { BlockAiAnswer } from '@repo/design-system/ui/web/block-ai-answer';
+import { blockAiAnswer } from '@repo/design-system/ui/web/block-ai-answer';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -18,6 +18,6 @@ export function galleryBlockAiAnswer<M>(h: Html.H<M>) {
     'block-ai-answer': () =>
       h.div
         .class(stylex.props(stage.sheet).className)
-        .children(BlockAiAnswer(h, { key: 'ai-answer' })),
+        .children(blockAiAnswer(h, { key: 'ai-answer' })),
   };
 }

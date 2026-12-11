@@ -1,11 +1,11 @@
 import { Link, Pressable } from '@effect/ui-native/kit';
 import type { IconButtonOptions } from '@repo/design-system/ui/icon-button-options';
-import { iconButton } from '@repo/design-system/ui/native/styles/icon-button';
+import { iconButton as iconButtonStyles } from '@repo/design-system/ui/native/styles/icon-button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type Target<M> = ReturnType<ThemedH<M>['view']['style']>;
-export function IconButton<M>(h: ThemedH<M>, options: IconButtonOptions<M, Target<M>> = {}) {
-  const styles = iconButton(h.reads.theme);
+export function iconButton<M>(h: ThemedH<M>, options: IconButtonOptions<M, Target<M>> = {}) {
+  const styles = iconButtonStyles(h.reads.theme);
   const disabled = options.disabled === true;
   const target = options.element ?? h.view;
   const variant = options.variant ?? 'ghost';

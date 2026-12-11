@@ -1,11 +1,4 @@
-import {
-  FLASH_MS,
-  PRICE_MAX,
-  PRICE_MIN,
-  PRODUCTS,
-  PRODUCT_SORTS,
-  visibleProducts,
-} from '@repo/design-system/ui/block-product-listing-data';
+import * as BlockProductListingData from '@repo/design-system/ui/block-product-listing-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -59,8 +52,8 @@ type Update = Component.Update<
 
 const state = {
   init: definition.init(() => ({
-    lo: PRICE_MIN,
-    hi: PRICE_MAX,
+    lo: BlockProductListingData.PRICE_MIN,
+    hi: BlockProductListingData.PRICE_MAX,
     tones: [],
     sizes: [],
     inStock: false,
@@ -78,8 +71,8 @@ const state = {
   update: definition.update({
     ChangedPrice: ($, { lo, hi }) =>
       $.evolve({
-        lo: Math.max(PRICE_MIN, Math.round(lo)),
-        hi: Math.min(PRICE_MAX, Math.round(hi)),
+        lo: Math.max(BlockProductListingData.PRICE_MIN, Math.round(lo)),
+        hi: Math.min(BlockProductListingData.PRICE_MAX, Math.round(hi)),
         quick: '',
       }),
     ToggledTone: ($, { tone }) =>
@@ -98,7 +91,14 @@ const state = {
       }),
     ToggledStock: ($, { on }) => $.evolve({ inStock: on, quick: '' }),
     ClearedFilters: ($) =>
-      $.evolve({ lo: PRICE_MIN, hi: PRICE_MAX, tones: [], sizes: [], inStock: false, quick: '' }),
+      $.evolve({
+        lo: BlockProductListingData.PRICE_MIN,
+        hi: BlockProductListingData.PRICE_MAX,
+        tones: [],
+        sizes: [],
+        inStock: false,
+        quick: '',
+      }),
     Sorted: ($, { sort }) => $.evolve({ sort, quick: '' }),
     ToggledFilterPanel: ($) => $.evolve({ panel: !$.model.panel }),
     ToggledQuick: ($, { id }) => $.evolve({ quick: $.model.quick === id ? '' : id }),
@@ -109,7 +109,7 @@ const state = {
             refocus ? { quick: '', back: $.model.back + 1, backId: $.model.quick } : { quick: '' },
           ),
     Added: ($, { id, size }) => {
-      const product = PRODUCTS.find((p) => p.id === id);
+      const product = BlockProductListingData.PRODUCTS.find((p) => p.id === id);
       if (product === undefined) {
         return $.model;
       }
@@ -128,7 +128,9 @@ const state = {
   subscriptions: definition.subscriptions(({ model }) => [
     model.token > 0 &&
       Subscription.make('block-product-listing-flash', model.token, () =>
-        Stream.fromEffect(Effect.sleep(`${FLASH_MS} millis`)).pipe(Stream.as(Message.FlashEnded())),
+        Stream.fromEffect(Effect.sleep(`${BlockProductListingData.FLASH_MS} millis`)).pipe(
+          Stream.as(Message.FlashEnded()),
+        ),
       ),
   ]),
 };
@@ -140,7 +142,7 @@ const blockProductListingStateRaw = {
 };
 
 export function blockProductListingView(model: BlockProductListingModel) {
-  const shown = visibleProducts(
+  const shown = BlockProductListingData.visibleProducts(
     {
       lo: model.lo,
       hi: model.hi,
@@ -151,12 +153,13 @@ export function blockProductListingView(model: BlockProductListingModel) {
     model.sort,
   );
   const dirty =
-    model.lo !== PRICE_MIN ||
-    model.hi !== PRICE_MAX ||
+    model.lo !== BlockProductListingData.PRICE_MIN ||
+    model.hi !== BlockProductListingData.PRICE_MAX ||
     model.tones.length > 0 ||
     model.sizes.length > 0 ||
     model.inStock;
-  const sortLabel = PRODUCT_SORTS.find((s) => s.value === model.sort)?.label ?? 'Featured';
+  const sortLabel =
+    BlockProductListingData.PRODUCT_SORTS.find((s) => s.value === model.sort)?.label ?? 'Featured';
   return { shown, dirty, sortLabel };
 }
 

@@ -55,7 +55,7 @@ export const behaviorOf =
               yield* Effect.yieldNow;
             }
             const fork = Effect.runForkWith(yield* Effect.context<never>());
-            const waiters: Array<Waiter> = [];
+            const waiters: Waiter[] = [];
             const waiter = (): Waiter => {
               let pending: AbortController | undefined;
               const cancel = () => {

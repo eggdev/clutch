@@ -12,14 +12,14 @@ export const acceptedFile = 'tools/accepted-advisories.yaml';
 const blocking = new Set(['high', 'critical']);
 
 type Advisory = { url: string; title: string; severity: string; vulnerable_versions: string };
-export type Report = Record<string, Array<Advisory>>;
+export type Report = Record<string, Advisory[]>;
 export type Accepted = { id?: string; package?: string; reason?: string; revisit?: string };
 
 const ghsaOf = (advisory: Advisory) => advisory.url.match(/GHSA(?:-[a-z0-9]{4}){3}/u)?.[0] ?? '';
 
 /** The problems with the accepted list, then with the audit report. */
-export function auditProblems(report: Report, accepted: Array<Accepted>): Array<string> {
-  const problems: Array<string> = [];
+export function auditProblems(report: Report, accepted: Accepted[]): string[] {
+  const problems: string[] = [];
   for (const [index, entry] of accepted.entries()) {
     for (const field of ['id', 'package', 'reason', 'revisit'] as const) {
       if (!entry[field]?.trim()) {
@@ -50,7 +50,7 @@ export function auditProblems(report: Report, accepted: Array<Accepted>): Array<
 }
 
 /** Lower-severity findings remain visible without blocking delivery. */
-export function auditWarnings(report: Report): Array<string> {
+export function auditWarnings(report: Report): string[] {
   return Object.entries(report).flatMap(([name, advisories]) =>
     advisories
       .filter((advisory) => ['moderate', 'low'].includes(advisory.severity))
@@ -60,8 +60,7 @@ export function auditWarnings(report: Report): Array<string> {
 
 if (import.meta.main) {
   const root = path.resolve(import.meta.dir, '..');
-  const accepted: Array<Accepted> =
-    parse(await Bun.file(path.join(root, acceptedFile)).text()) ?? [];
+  const accepted: Accepted[] = parse(await Bun.file(path.join(root, acceptedFile)).text()) ?? [];
   const run = Bun.spawnSync(['bun', 'audit', '--prod', '--json'], { cwd: root });
   const output = run.stdout.toString().trim();
   if (!output.startsWith('{')) {

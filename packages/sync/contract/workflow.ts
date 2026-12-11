@@ -1,9 +1,9 @@
-import { oneOf } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { EnumField, RecordField } from '@repo/sync/contract/fields';
 import type { GroupRef } from '@repo/sync/contract/groups';
 import { job } from '@repo/sync/contract/job';
 import type { JobDeclaration } from '@repo/sync/contract/job';
-import { record } from '@repo/sync/contract/record';
+import * as ContractRecord from '@repo/sync/contract/record';
 import type { RecordDeclaration, RecordFields } from '@repo/sync/contract/record';
 
 /** One declared edge in an application workflow's transition graph. */
@@ -88,7 +88,7 @@ export type WorkflowDeclaration<
 
 const workflowName = /^[a-z][a-z0-9-]*\/[a-z][a-z0-9-]*$/u;
 
-function duplicates(values: ReadonlyArray<string>): Array<string> {
+function duplicates(values: ReadonlyArray<string>): string[] {
   return [...new Set(values.filter((value, index) => values.indexOf(value) !== index))];
 }
 
@@ -96,8 +96,8 @@ function sameList(left: ReadonlyArray<string>, right: ReadonlyArray<string>): bo
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
 
-function checkLists(name: string, spec: WorkflowMachineSpec): Array<string> {
-  const problems: Array<string> = [];
+function checkLists(name: string, spec: WorkflowMachineSpec): string[] {
+  const problems: string[] = [];
   if (spec.states.length === 0) {
     problems.push(`The workflow ${name} declares no states.`);
   }
@@ -131,8 +131,8 @@ function checkTransitions<State extends string, Event extends string, EffectName
   name: string,
   spec: WorkflowMachineSpec<State, Event, EffectName>,
   machine: WorkflowMachine<State, Event, EffectName>,
-): Array<string> {
-  const problems: Array<string> = [];
+): string[] {
+  const problems: string[] = [];
   const stateSet = new Set(spec.states);
   const terminalSet = new Set(spec.terminal);
   const eventSet = new Set(spec.events);
@@ -207,7 +207,7 @@ export function workflow<
   name: Name,
   machine: WorkflowMachine<State, Event, EffectName>,
 ): WorkflowDeclaration<Name, State, Event, EffectName> {
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   if (!workflowName.test(name)) {
     problems.push(
       `The workflow name "${name}" is not \`<contract>/<name>\` in kebab case, such as \`billing/approval\`.`,
@@ -264,7 +264,7 @@ export function workflowStateRecord<
   const State extends string,
   const Event extends string,
   const EffectName extends string,
-  const ExtraFields extends Readonly<Record<string, RecordField>>,
+  const ExtraFields extends Readonly<globalThis.Record<string, RecordField>>,
 >(
   recordName: RecordName,
   declared: WorkflowDeclaration<Name, State, Event, EffectName>,
@@ -279,14 +279,14 @@ export function workflowStateRecord(
   recordName: string,
   declared: WorkflowMetadata,
   definition: {
-    readonly extraFields?: Readonly<Record<string, RecordField>>;
+    readonly extraFields?: Readonly<globalThis.Record<string, RecordField>>;
     readonly groups: ReadonlyArray<GroupRef>;
   },
 ) {
   const baseFields: WorkflowStateBaseFields<string, string> = {
     id: 'string',
-    workflow: oneOf(declared.name),
-    state: oneOf(...declared.states),
+    workflow: Fields.oneOf(declared.name),
+    state: Fields.oneOf(...declared.states),
     version: 'integer',
     terminal: 'boolean',
     updatedAt: 'string',
@@ -294,7 +294,7 @@ export function workflowStateRecord(
   const fields: RecordFields = definition.extraFields
     ? { ...baseFields, ...definition.extraFields }
     : baseFields;
-  return record(recordName, {
+  return ContractRecord.record(recordName, {
     fields,
     groups: definition.groups,
   });
@@ -337,10 +337,10 @@ export function workflowEffectJob<
     payload: {
       instanceId: 'string',
       eventId: 'string',
-      event: oneOf(...declared.events),
-      fromState: oneOf(...declared.states),
-      toState: oneOf(...declared.states),
-      effect: oneOf(...declared.effects),
+      event: Fields.oneOf(...declared.events),
+      fromState: Fields.oneOf(...declared.states),
+      toState: Fields.oneOf(...declared.states),
+      effect: Fields.oneOf(...declared.effects),
       version: 'integer',
       data: 'object',
     },

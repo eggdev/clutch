@@ -31,7 +31,7 @@ export const ixAccordionSpec = {
 export type IxAccordionProps = typeof ixAccordionSpec.props.Type;
 export type IxAccordionModel = typeof ixAccordionSpec.model.Type;
 
-export function initialIxAccordionOpen(props: IxAccordionProps): Array<string> {
+export function initialIxAccordionOpen(props: IxAccordionProps): string[] {
   return props.type === 'single' ? props.defaultOpen.slice(0, 1) : [...props.defaultOpen];
 }
 
@@ -46,7 +46,7 @@ export function toggleIxAccordion(
   props: IxAccordionProps,
   model: IxAccordionModel,
   id: string,
-): Array<string> | undefined {
+): string[] | undefined {
   const open = currentIxAccordionOpen(props, model);
   const active = open.includes(id);
   if (active && !props.collapsible && props.type === 'single') {

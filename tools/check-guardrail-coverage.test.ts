@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { checkGuardrailCoverage, entryScripts } from '@tools/check-guardrail-coverage';
+import * as CheckGuardrailCoverage from '@tools/check-guardrail-coverage';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** A repository whose one check reads a config file and imports a helper that reads another. */
@@ -25,7 +25,9 @@ const repo = (list: object) => ({
 test('each file that a check reads, or a helper it imports reads, needs a guardrail pattern', async () => {
   expect(
     await inRepo(repo({ patterns: ['package.json', 'tools/check-*.ts'] }), (root) =>
-      checkGuardrailCoverage(root).map((problem) => problem.split(' reads it')[0]),
+      CheckGuardrailCoverage.checkGuardrailCoverage(root).map(
+        (problem) => problem.split(' reads it')[0],
+      ),
     ),
   ).toEqual([
     'AGENTS.md: tools/check-x.ts',
@@ -42,7 +44,7 @@ test('a pattern or an exempt entry with a reason covers a file, and an empty rea
         patterns: ['package.json', 'tools/check-*.ts', 'tools/shared.ts', 'tools/*.{json,yaml}'],
         exempt: { 'AGENTS.md': 'A check measures it. It sets no rule.' },
       }),
-      checkGuardrailCoverage,
+      CheckGuardrailCoverage.checkGuardrailCoverage,
     ),
   ).toEqual([]);
   expect(
@@ -51,7 +53,7 @@ test('a pattern or an exempt entry with a reason covers a file, and an empty rea
         patterns: ['package.json', 'tools/check-*.ts', 'tools/shared.ts', 'tools/*.{json,yaml}'],
         exempt: { 'AGENTS.md': ' ' },
       }),
-      checkGuardrailCoverage,
+      CheckGuardrailCoverage.checkGuardrailCoverage,
     ),
   ).toEqual([
     'tools/guardrail-files.json: `exempt.AGENTS.md` has no reason. Say why it sets no rule.',
@@ -71,7 +73,7 @@ test('the entry scripts come from the targets, the lint config and the hook conf
         'tools/lint/policy.mjs': '',
         '.agents/hooks/guard.ts': '',
       },
-      entryScripts,
+      CheckGuardrailCoverage.entryScripts,
     ),
   ).toEqual(['.agents/hooks/guard.ts', 'tools/a.ts', 'tools/lint/policy.mjs']);
 });

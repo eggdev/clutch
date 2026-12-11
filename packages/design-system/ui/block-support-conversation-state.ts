@@ -1,9 +1,4 @@
-import {
-  FALLBACK_REPLY,
-  QUICK,
-  REPLIES,
-  START,
-} from '@repo/design-system/ui/block-support-conversation-data';
+import * as BlockSupportConversationData from '@repo/design-system/ui/block-support-conversation-data';
 import type { ConvMessage } from '@repo/design-system/ui/block-support-conversation-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
@@ -94,9 +89,9 @@ function sendMessage($: Update, text: string, quick = '') {
 
 const state = {
   init: definition.init(() => ({
-    messages: [...START],
+    messages: [...BlockSupportConversationData.START],
     draft: '',
-    quick: [...QUICK],
+    quick: [...BlockSupportConversationData.QUICK],
     resolved: false,
     typing: false,
     seen: true,
@@ -120,7 +115,9 @@ const state = {
       const reply: ConvMessage = {
         id: `r${m.nextId}`,
         from: 'agent',
-        text: REPLIES[m.reply] ?? FALLBACK_REPLY,
+        text:
+          BlockSupportConversationData.REPLIES[m.reply] ??
+          BlockSupportConversationData.FALLBACK_REPLY,
         at: m.clock,
         image: '',
         action: '',

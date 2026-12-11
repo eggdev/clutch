@@ -1,4 +1,4 @@
-import { motionValue } from '@repo/design-system/ui/web/internal/mega-menu-spring';
+import * as MegaMenuSpring from '@repo/design-system/ui/web/internal/mega-menu-spring';
 import type { MotionSpec } from '@repo/design-system/ui/web/internal/mega-menu-spring';
 
 /** What a driven element shows: the properties motion's `animate` moves in the mega menu. */
@@ -56,7 +56,7 @@ export function drive(node: HTMLElement, start: Partial<Pose>) {
         return;
       }
       began ??= now;
-      const { value, finished } = motionValue(spec, (now - began) / 1000 - delay);
+      const { value, finished } = MegaMenuSpring.motionValue(spec, (now - began) / 1000 - delay);
       const next = { ...current };
       for (const key of keys) {
         next[key] = finished ? goal[key] : from[key] + (goal[key] - from[key]) * value;

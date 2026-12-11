@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { fakeClock } from '@tools/github/fake-run';
+import * as FakeRun from '@tools/github/fake-run';
 import type { Result, Run } from '@tools/github/stack';
 import type { Released } from '@tools/release/publish';
 import type { Context } from '@tools/sprig/context';
@@ -29,12 +29,12 @@ const ci = 'eggdev';
 
 const sprigYaml = 'sprig:\n  land: medium\n  verified: verified\n';
 
-function spawn(command: Array<string>, cwd?: string): Result {
+function spawn(command: string[], cwd?: string): Result {
   const child = Bun.spawnSync(command, { ...(cwd ? { cwd } : {}), stdout: 'pipe', stderr: 'pipe' });
   return { ok: child.exitCode === 0, out: child.stdout.toString(), err: child.stderr.toString() };
 }
 
-function git(cwd: string, ...args: Array<string>) {
+function git(cwd: string, ...args: string[]) {
   const result = spawn(['git', '-C', cwd, ...args]);
   if (!result.ok) {
     throw new Error(`git ${args.join(' ')}: ${result.err}`);
@@ -48,7 +48,7 @@ function identity(cwd: string) {
   git(cwd, 'config', 'commit.gpgsign', 'false');
 }
 
-export async function world(options: { required?: Array<string>; yaml?: string } = {}) {
+export async function world(options: { required?: string[]; yaml?: string } = {}) {
   const required = options.required ?? ['validate'];
   const base = await mkdtemp(path.join(tmpdir(), 'sprig-'));
   const remote = path.join(base, 'remote.git');
@@ -71,7 +71,7 @@ export async function world(options: { required?: Array<string>; yaml?: string }
   identity(clone);
 
   let second = 0;
-  const statuses = new Map<string, Array<Posted>>();
+  const statuses = new Map<string, Posted[]>();
   /** Posts a commit status, as local CI or as `login`. Each post is one second newer. */
   const post = (sha: string, context: string, state: string, more: Partial<Posted> = {}) => {
     second += 1;
@@ -87,12 +87,12 @@ export async function world(options: { required?: Array<string>; yaml?: string }
   };
   const red = (sha: string, job = required[0] ?? 'validate') => post(sha, job, 'failure');
 
-  const calls: Array<string> = [];
-  const asked: Array<string> = [];
-  const tests: Array<string> = [];
-  const releases: Array<string> = [];
-  const deploys: Array<string> = [];
-  const lines: Array<string> = [];
+  const calls: string[] = [];
+  const asked: string[] = [];
+  const tests: string[] = [];
+  const releases: string[] = [];
+  const deploys: string[] = [];
+  const lines: string[] = [];
   let released: Released['outcome'] = 'nothing';
 
   /** GitHub's answer to the promoter's query: the latest status of each context and check run of each name. */
@@ -156,7 +156,7 @@ export async function world(options: { required?: Array<string>; yaml?: string }
     return Promise.resolve({ ok: true, out: '', err: '' });
   };
 
-  const clock = fakeClock();
+  const clock = FakeRun.fakeClock();
   const context: Context = {
     run,
     root: clone,

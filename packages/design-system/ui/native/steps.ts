@@ -1,26 +1,26 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { steps } from '@repo/design-system/ui/native/styles/steps';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { steps as stepsStyles } from '@repo/design-system/ui/native/styles/steps';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { stepState, stepStateLabel, stepsLabels } from '@repo/design-system/ui/steps-options';
+import * as UiStepsOptions from '@repo/design-system/ui/steps-options';
 import type { Step, StepsOptions } from '@repo/design-system/ui/steps-options';
 import { Check } from 'lucide';
 
-export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
-  const labels = { ...stepsLabels, ...options.labels };
+export function steps<M>(h: ThemedH<M>, options: StepsOptions) {
+  const labels = { ...UiStepsOptions.stepsLabels, ...options.labels };
   const horizontal = (options.orientation ?? 'horizontal') === 'horizontal';
-  const s = steps(h.reads.theme);
+  const s = stepsStyles(h.reads.theme);
   return h.view
     .style({ ...s.root.view, ...(horizontal ? {} : s.verticalRoot.view) })
     .prop('accessibilityRole', 'list')
     .prop('accessibilityLabel', labels.list)
     .children(
       options.steps.map((step: Step, index) => {
-        const state = stepState(index, options.currentStep);
+        const state = UiStepsOptions.stepState(index, options.currentStep);
         const completed = state === 'completed';
         const current = state === 'current';
         const last = index === options.steps.length - 1;
         const markerState = s[state].view;
-        const status = stepStateLabel(labels, state);
+        const status = UiStepsOptions.stepStateLabel(labels, state);
         return h.view
           .prop('role', 'listitem')
           .prop('accessibilityState', { selected: current })
@@ -42,7 +42,7 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
                   .prop('accessibilityElementsHidden', true)
                   .children(
                     completed
-                      ? Icon(h, { icon: Check, size: 16, color: h.reads.theme.onAccent })
+                      ? icon(h, { icon: Check, size: 16, color: h.reads.theme.onAccent })
                       : h.text
                           .style({
                             color: current ? h.reads.theme.accent : h.reads.theme.fgMuted,
@@ -51,12 +51,12 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
                           })
                           .children(String(index + 1)),
                   ),
-                horizontal && !last
-                  ? h.view.style({
-                      ...s.connector.view,
-                      ...(completed ? s.completedConnector.view : {}),
-                    })
-                  : null,
+                horizontal &&
+                  !last &&
+                  h.view.style({
+                    ...s.connector.view,
+                    ...(completed ? s.completedConnector.view : {}),
+                  }),
               ),
             h.view
               .style({ ...s.content.view, ...(horizontal ? {} : s.verticalContent.view) })
@@ -64,16 +64,15 @@ export function Steps<M>(h: ThemedH<M>, options: StepsOptions) {
                 h.text
                   .style({ ...s.title.text, ...(current ? s.currentTitle.text : {}) })
                   .children(step.title),
-                step.description === undefined
-                  ? null
-                  : h.text.style(s.description.text).children(step.description),
+                step.description !== undefined &&
+                  h.text.style(s.description.text).children(step.description),
               ),
-            !horizontal && !last
-              ? h.view.style({
-                  ...s.verticalConnector.view,
-                  ...(completed ? s.completedConnector.view : {}),
-                })
-              : null,
+            !horizontal &&
+              !last &&
+              h.view.style({
+                ...s.verticalConnector.view,
+                ...(completed ? s.completedConnector.view : {}),
+              }),
           );
       }),
     );

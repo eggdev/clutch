@@ -1,11 +1,6 @@
 import type { FunnelChartOptions } from '@repo/design-system/ui/funnel-chart-options';
-import {
-  FunnelMessage,
-  funnelBehavior,
-  funnelProps,
-  funnelSpec,
-} from '@repo/design-system/ui/funnel-chart-options';
-import { funnelScene, funnelSummary } from '@repo/design-system/ui/funnel-chart-scene';
+import * as UiFunnelChartOptions from '@repo/design-system/ui/funnel-chart-options';
+import * as FunnelChartScene from '@repo/design-system/ui/funnel-chart-scene';
 import { chartsMatrix as styles } from '@repo/design-system/ui/styles/charts-matrix';
 import { chartsMatrixWeb as web } from '@repo/design-system/ui/web/internal/charts-matrix.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -13,7 +8,7 @@ import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-type Msg = typeof FunnelMessage.Type;
+type Msg = typeof UiFunnelChartOptions.FunnelMessage.Type;
 
 const trackPlot = Mount.makeStream(
   'DesignSystemFunnelPlot',
@@ -27,7 +22,10 @@ const trackPlot = Mount.makeStream(
         const report = () =>
           Queue.offerUnsafe(
             queue,
-            FunnelMessage.Resized({ width: node.clientWidth, height: node.clientHeight }),
+            UiFunnelChartOptions.FunnelMessage.Resized({
+              width: node.clientWidth,
+              height: node.clientHeight,
+            }),
           );
         const observer = new ResizeObserver(report);
         observer.observe(node);
@@ -62,14 +60,14 @@ function nextStage(current: number, key: string, count: number, isVertical: bool
   return current;
 }
 
-const Chart = Html.component(funnelSpec).make({
-  init: funnelBehavior.init,
+const Chart = Html.component(UiFunnelChartOptions.funnelSpec).make({
+  init: UiFunnelChartOptions.funnelBehavior.init,
   update: {
     Resized: ($, { width, height }) => (width > 0 ? $.evolve({ width, height }) : $.model),
     HoveredStage: ($, { index }) => $.evolve({ hoveredStage: index }),
   },
   view: (h, model) => {
-    const scene = funnelScene(h.props, model.width);
+    const scene = FunnelChartScene.funnelScene(h.props, model.width);
     const active = model.hoveredStage >= 0 ? (scene.stages[model.hoveredStage] ?? null) : null;
     const id = h.id('funnel');
     const isVertical = scene.orientation === 'vertical';
@@ -83,16 +81,18 @@ const Chart = Html.component(funnelSpec).make({
           .attrs({
             tabindex: '0',
             role: 'img',
-            'aria-label': active ? `${h.props.title}. ${funnelSummary(active)}` : h.props.title,
+            'aria-label': active
+              ? `${h.props.title}. ${FunnelChartScene.funnelSummary(active)}`
+              : h.props.title,
           })
           .onMount(trackPlot({ title: h.props.title }))
-          .on('pointerleave', FunnelMessage.HoveredStage({ index: -1 }))
-          .on('blur', FunnelMessage.HoveredStage({ index: -1 }))
+          .on('pointerleave', UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: -1 }))
+          .on('blur', UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: -1 }))
           .on('keydown', (e) => {
             const next = nextStage(model.hoveredStage, e.key, scene.stages.length, isVertical);
             return next === model.hoveredStage
               ? undefined
-              : FunnelMessage.HoveredStage({ index: next });
+              : UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: next });
           })
           .children(
             h.svg
@@ -153,10 +153,13 @@ const Chart = Html.component(funnelSpec).make({
                         'stroke-width': isActive ? '1.5' : '0',
                         'data-stage': String(stage.index),
                       })
-                      .on('pointerenter', FunnelMessage.HoveredStage({ index: stage.index }))
+                      .on(
+                        'pointerenter',
+                        UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: stage.index }),
+                      )
                       .on(
                         'click',
-                        FunnelMessage.HoveredStage({
+                        UiFunnelChartOptions.FunnelMessage.HoveredStage({
                           index: model.hoveredStage === stage.index ? -1 : stage.index,
                         }),
                       ),
@@ -222,12 +225,18 @@ const Chart = Html.component(funnelSpec).make({
                 .attrs({
                   role: 'listitem',
                   tabindex: '0',
-                  'aria-label': funnelSummary(stage),
+                  'aria-label': FunnelChartScene.funnelSummary(stage),
                 })
-                .on('pointerenter', FunnelMessage.HoveredStage({ index: stage.index }))
-                .on('pointerleave', FunnelMessage.HoveredStage({ index: -1 }))
-                .on('focus', FunnelMessage.HoveredStage({ index: stage.index }))
-                .on('blur', FunnelMessage.HoveredStage({ index: -1 }))
+                .on(
+                  'pointerenter',
+                  UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: stage.index }),
+                )
+                .on('pointerleave', UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: -1 }))
+                .on(
+                  'focus',
+                  UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: stage.index }),
+                )
+                .on('blur', UiFunnelChartOptions.FunnelMessage.HoveredStage({ index: -1 }))
                 .children(
                   h.span
                     .class(stylex.props(styles.funnelStageLabel).className)
@@ -255,6 +264,6 @@ const Chart = Html.component(funnelSpec).make({
  * straight trapezoid edges, gradients, diagonal stripes, and drop-off stage inspection.
  * @public
  */
-export function FunnelChart<M>(h: Html.H<M>, options: FunnelChartOptions) {
-  return Chart(h, { key: options.title, props: funnelProps(options) });
+export function funnelChart<M>(h: Html.H<M>, options: FunnelChartOptions) {
+  return Chart(h, { key: options.title, props: UiFunnelChartOptions.funnelProps(options) });
 }

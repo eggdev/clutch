@@ -21,7 +21,7 @@ export type GalaxyWorld = {
     readonly name: string;
     readonly revenue: number;
     readonly status: AccountStatus;
-    readonly groups: Readonly<Record<string, string>>;
+    readonly groups: Readonly<globalThis.Record<string, string>>;
   }>;
   readonly groupings: ReadonlyArray<{
     readonly id: string;

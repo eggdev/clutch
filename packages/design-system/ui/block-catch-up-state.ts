@@ -1,16 +1,4 @@
-import {
-  LEAD,
-  RANGES,
-  READ_TICKS,
-  TICK_MS,
-  TOOLS,
-  UPDATES,
-  forRange,
-  plural,
-  tokenize,
-  totalFor,
-  wordsShown,
-} from '@repo/design-system/ui/block-catch-up-data';
+import * as BlockCatchUpData from '@repo/design-system/ui/block-catch-up-data';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -80,7 +68,7 @@ const blockCatchUpStateRaw = {
       if ($.model.phase !== 'running') {
         return $.model;
       }
-      const total = totalFor($.model.range);
+      const total = BlockCatchUpData.totalFor($.model.range);
       const next = $.model.tick + 1;
       return $.evolve(next >= total ? { tick: total, phase: 'done' } : { tick: next });
     },
@@ -94,14 +82,15 @@ const blockCatchUpStateRaw = {
     Opened: ($, { id }) =>
       $.evolve({
         read: $.model.read.includes(id) ? $.model.read : [...$.model.read, id],
-        opened: UPDATES.find((u) => u.id === id)?.meta ?? '',
+        opened: BlockCatchUpData.UPDATES.find((u) => u.id === id)?.meta ?? '',
       }),
-    AllRead: ($) => $.evolve({ read: forRange($.model.range).map((u) => u.id), opened: '' }),
+    AllRead: ($) =>
+      $.evolve({ read: BlockCatchUpData.forRange($.model.range).map((u) => u.id), opened: '' }),
   }),
   subscriptions: definition.subscriptions(({ model }) => [
     model.phase === 'running' &&
       Subscription.make('block-catch-up-stream', `${model.run}-${model.range}`, () =>
-        Stream.tick(`${TICK_MS} millis`).pipe(Stream.as(Message.Tick())),
+        Stream.tick(`${BlockCatchUpData.TICK_MS} millis`).pipe(Stream.as(Message.Tick())),
       ),
   ]),
 };
@@ -111,27 +100,36 @@ export type BlockCatchUpModel = typeof blockCatchUpSpec.model.Type;
 export function blockCatchUpView(model: BlockCatchUpModel) {
   const running = model.phase === 'running';
   const idle = model.phase === 'idle';
-  const items = forRange(model.range);
-  const shown = wordsShown(model.range, model.tick);
-  const listed = !idle && model.tick > LEAD;
-  const range = RANGES[model.range] ?? { label: '3 days', phrase: '3 days', days: 3 };
+  const items = BlockCatchUpData.forRange(model.range);
+  const shown = BlockCatchUpData.wordsShown(model.range, model.tick);
+  const listed = !idle && model.tick > BlockCatchUpData.LEAD;
+  const range = BlockCatchUpData.RANGES[model.range] ?? {
+    label: '3 days',
+    phrase: '3 days',
+    days: 3,
+  };
   const readCount = items.filter((u) => model.read.includes(u.id)).length;
-  const toolsRead = Math.min(TOOLS.length, Math.floor(model.tick / READ_TICKS));
+  const toolsRead = Math.min(
+    BlockCatchUpData.TOOLS.length,
+    Math.floor(model.tick / BlockCatchUpData.READ_TICKS),
+  );
 
-  const finishedCount = shown.filter((n, i) => n === tokenize(items[i]?.text ?? '').length).length;
+  const finishedCount = shown.filter(
+    (n, i) => n === BlockCatchUpData.tokenize(items[i]?.text ?? '').length,
+  ).length;
 
-  let title = `${plural(items.length, 'update')} while you were away`;
+  let title = `${BlockCatchUpData.plural(items.length, 'update')} while you were away`;
   if (idle) {
     title = 'Welcome back, Priya';
   } else if (running && !listed) {
     title = 'Reading your tools';
   } else if (running) {
-    title = `${plural(finishedCount, 'update')} so far`;
+    title = `${BlockCatchUpData.plural(finishedCount, 'update')} so far`;
   }
 
   let footerText = `${readCount} of ${items.length} read`;
   if (idle) {
-    footerText = `${plural(TOOLS.length, 'tool')} connected`;
+    footerText = `${BlockCatchUpData.plural(BlockCatchUpData.TOOLS.length, 'tool')} connected`;
   } else if (running) {
     footerText = 'Reading your tools';
   } else if (model.opened !== '') {

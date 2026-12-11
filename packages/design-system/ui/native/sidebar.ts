@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { accentTint } from '@repo/design-system/ui/native/internal/accent-tint';
-import { sidebar } from '@repo/design-system/ui/native/styles/sidebar';
+import { sidebar as sidebarStyles } from '@repo/design-system/ui/native/styles/sidebar';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SidebarGroupLabelOptions } from '@repo/design-system/ui/options';
 import type {
@@ -12,8 +12,8 @@ import type {
 } from '@repo/design-system/ui/sidebar-options';
 
 /** The sidebar's root: 16rem wide, 4rem when `collapsed`. */
-export const Sidebar = <M>(h: ThemedH<M>, options: SidebarOptions = {}) => {
-  const s = sidebar(h.reads.theme);
+export const sidebar = <M>(h: ThemedH<M>, options: SidebarOptions = {}) => {
+  const s = sidebarStyles(h.reads.theme);
   return h.view
     .prop('accessibilityState', {
       expanded: options.collapsed === undefined ? undefined : !options.collapsed,
@@ -25,28 +25,28 @@ export const Sidebar = <M>(h: ThemedH<M>, options: SidebarOptions = {}) => {
     });
 };
 
-export const SidebarHeader = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
-  h.view.style(sidebar(h.reads.theme).header.view);
+export const sidebarHeader = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
+  h.view.style(sidebarStyles(h.reads.theme).header.view);
 
 /** The title of a sidebar header; it truncates when the sidebar is narrow. */
-export const SidebarTitle = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) => {
-  const { view, text } = sidebar(h.reads.theme).title;
+export const sidebarTitle = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) => {
+  const { view, text } = sidebarStyles(h.reads.theme).title;
   return h.text.prop('numberOfLines', 1).style({ ...view, ...text });
 };
 
-export const SidebarContent = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
-  h.view.style(sidebar(h.reads.theme).content.view);
+export const sidebarContent = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
+  h.view.style(sidebarStyles(h.reads.theme).content.view);
 
-export const SidebarFooter = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
-  h.view.style(sidebar(h.reads.theme).footer.view);
+export const sidebarFooter = <M>(h: ThemedH<M>, _options: SidebarClassOptions = {}) =>
+  h.view.style(sidebarStyles(h.reads.theme).footer.view);
 
-export const SidebarGroup = <M>(h: ThemedH<M>, options: SidebarGroupOptions = {}) => {
-  const s = sidebar(h.reads.theme);
+export const sidebarGroup = <M>(h: ThemedH<M>, options: SidebarGroupOptions = {}) => {
+  const s = sidebarStyles(h.reads.theme);
   return h.view.style({ ...s.group.view, ...(options.spaced ? s.groupSpaced.view : {}) });
 };
 
-export const SidebarGroupLabel = <M>(h: ThemedH<M>, _options: SidebarGroupLabelOptions = {}) => {
-  const { view, text } = sidebar(h.reads.theme).groupLabel;
+export const sidebarGroupLabel = <M>(h: ThemedH<M>, _options: SidebarGroupLabelOptions = {}) => {
+  const { view, text } = sidebarStyles(h.reads.theme).groupLabel;
   return h.text.style({ ...view, ...text });
 };
 
@@ -55,10 +55,10 @@ export const SidebarGroupLabel = <M>(h: ThemedH<M>, _options: SidebarGroupLabelO
  * does not draw, and it marks the active item as selected. With an `href` it
  * takes the link role, since it opens a place.
  */
-export const SidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) => {
+export const sidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) => {
   const { icon, label, active, collapsed, onPress } = options;
   const { theme } = h.reads;
-  const s = sidebar(theme);
+  const s = sidebarStyles(theme);
   const text = active ? s.itemActive.text : s.itemIdle.text;
   const item = Pressable(h, {
     ...(onPress === undefined ? {} : { onPress }),
@@ -76,18 +76,16 @@ export const SidebarItem = <M>(h: ThemedH<M>, options: SidebarItemOptions<M>) =>
       ...(collapsed ? s.itemCollapsed.view : {}),
     })
     .children(
-      icon
-        ? h.view
-            .key('icon')
-            .style(s.itemIcon.view)
-            .children(Icon(h, { icon, size: 16, color: text.color }))
-        : null,
-      collapsed
-        ? null
-        : h.text
-            .key('label')
-            .prop('numberOfLines', options.wrap === true ? 0 : 1)
-            .style({ ...s.item.text, ...text, ...s.itemLabel.view })
-            .children(label),
+      icon &&
+        h.view
+          .key('icon')
+          .style(s.itemIcon.view)
+          .children(uiIcon(h, { icon, size: 16, color: text.color })),
+      !collapsed &&
+        h.text
+          .key('label')
+          .prop('numberOfLines', options.wrap === true ? 0 : 1)
+          .style({ ...s.item.text, ...text, ...s.itemLabel.view })
+          .children(label),
     );
 };

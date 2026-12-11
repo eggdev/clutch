@@ -7,31 +7,25 @@ import type {
   InsightProse,
   InsightTone,
 } from '@repo/design-system/ui/insight-cards-options';
-import {
-  InsightCardsMessage,
-  insightCardsProps,
-  insightCardsSpec,
-  insightCardsState,
-  insightCardsView,
-} from '@repo/design-system/ui/insight-cards-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { insightCards } from '@repo/design-system/ui/native/styles/insight-cards';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as InsightCardsState from '@repo/design-system/ui/insight-cards-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { insightCards as insightCardsStyles } from '@repo/design-system/ui/native/styles/insight-cards';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide';
 
-type Msg = typeof InsightCardsMessage.Type;
-type Styles = ReturnType<typeof insightCards>;
+type Msg = typeof InsightCardsState.InsightCardsMessage.Type;
+type Styles = ReturnType<typeof insightCardsStyles>;
 
 function toneMaps(s: Styles) {
-  const text: Record<InsightTone, object> = {
+  const text: globalThis.Record<InsightTone, object> = {
     info: s.toneInfo.text,
     warn: s.toneWarn.text,
     success: s.toneSuccess.text,
     error: s.toneError.text,
     accent: s.toneAccent.text,
   };
-  const fill: Record<InsightTone, object> = {
+  const fill: globalThis.Record<InsightTone, object> = {
     info: s.fillInfo.view,
     warn: s.fillWarn.view,
     success: s.fillSuccess.view,
@@ -71,7 +65,9 @@ function renderColumns(h: ThemedH<Msg>, s: Styles, columns: ReadonlyArray<Insigh
   return h.view.style(s.plot.view).children(
     columns.map((column) =>
       Pressable(h, {
-        onPress: InsightCardsMessage.ColumnPicked({ index: column.active ? null : column.index }),
+        onPress: InsightCardsState.InsightCardsMessage.ColumnPicked({
+          index: column.active ? null : column.index,
+        }),
         props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
       })
         .key(String(column.index))
@@ -138,7 +134,7 @@ function renderCard(h: ThemedH<Msg>, s: Styles, card: InsightCard) {
           h.view
             .style(s.anomalyTitle.view)
             .children(
-              Icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5, color: h.reads.theme.errorFg }),
+              icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5, color: h.reads.theme.errorFg }),
               h.text.style(s.anomalyLabel.text).children(card.title),
             ),
           h.view
@@ -153,7 +149,7 @@ function renderCard(h: ThemedH<Msg>, s: Styles, card: InsightCard) {
               const on = card.metric === metric;
               const label = metric === 'spend' ? 'Spend' : 'Usage';
               return Pressable(h, {
-                onPress: InsightCardsMessage.MetricChanged({ metric }),
+                onPress: InsightCardsState.InsightCardsMessage.MetricChanged({ metric }),
                 props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
               })
                 .key(metric)
@@ -196,7 +192,7 @@ function renderCard(h: ThemedH<Msg>, s: Styles, card: InsightCard) {
       .children(
         card.segments.map((segment) =>
           Pressable(h, {
-            onPress: InsightCardsMessage.SegmentPicked({ name: segment.name }),
+            onPress: InsightCardsState.InsightCardsMessage.SegmentPicked({ name: segment.name }),
           })
             .key(segment.name)
             .prop('accessible', true)
@@ -214,7 +210,7 @@ function renderCard(h: ThemedH<Msg>, s: Styles, card: InsightCard) {
     h.view.style(s.legend.view).children(
       card.segments.map((segment) =>
         Pressable(h, {
-          onPress: InsightCardsMessage.SegmentPicked({ name: segment.name }),
+          onPress: InsightCardsState.InsightCardsMessage.SegmentPicked({ name: segment.name }),
           props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
         })
           .key(segment.name)
@@ -240,11 +236,14 @@ function renderCard(h: ThemedH<Msg>, s: Styles, card: InsightCard) {
   );
 }
 
-const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads }).make({
-  ...insightCardsState,
+const Control = Native.component({
+  ...InsightCardsState.insightCardsSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...InsightCardsState.insightCardsState,
   view: (h, model) => {
-    const view = insightCardsView(model);
-    const s = insightCards(h.reads.theme);
+    const view = InsightCardsState.insightCardsView(model);
+    const s = insightCardsStyles(h.reads.theme);
     const root = h.view.style(s.root.view);
     const withClass = h.props.className ? root.prop('className', h.props.className) : root;
     return withClass.children(
@@ -257,7 +256,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
           ),
         h.view.style(s.nav.view).children(
           Pressable(h, {
-            onPress: InsightCardsMessage.Moved({ direction: -1 }),
+            onPress: InsightCardsState.InsightCardsMessage.Moved({ direction: -1 }),
             props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
           })
             .prop('accessible', true)
@@ -265,7 +264,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
             .prop('accessibilityLabel', 'Previous insight')
             .style(s.navButton.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: ChevronLeft,
                 size: 13,
                 strokeWidth: 2.2,
@@ -273,7 +272,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
               }),
             ),
           Pressable(h, {
-            onPress: InsightCardsMessage.Moved({ direction: 1 }),
+            onPress: InsightCardsState.InsightCardsMessage.Moved({ direction: 1 }),
             props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
           })
             .prop('accessible', true)
@@ -281,7 +280,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
             .prop('accessibilityLabel', 'Next insight')
             .style(s.navButton.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: ChevronRight,
                 size: 13,
                 strokeWidth: 2.2,
@@ -294,7 +293,7 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
         renderProse(h, s, view.prose),
         h.view.style(s.cardWrap.view).children(renderCard(h, s, view.card)),
         Pressable(h, {
-          onPress: InsightCardsMessage.Prompted({ prompt: view.pill }),
+          onPress: InsightCardsState.InsightCardsMessage.Prompted({ prompt: view.pill }),
           props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
         })
           .prop('accessible', true)
@@ -308,10 +307,10 @@ const Control = Native.component({ ...insightCardsSpec, reads: nativeThemeReads 
 });
 
 /** Embedded mini-visualizations in an interactive Insights carousel. */
-export function InsightCards<M>(h: ThemedH<M>, options: InsightCardsOptions<M> = {}) {
+export function insightCards<M>(h: ThemedH<M>, options: InsightCardsOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: insightCardsProps(options),
+    props: InsightCardsState.insightCardsProps(options),
     onEmit: { Prompt: ({ prompt }) => options.onPrompt?.(prompt) },
   });
 }

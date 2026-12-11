@@ -184,4 +184,5 @@ package tests its own commands, jobs and routes in its package.
 - `packages/sync/commands/server-change.server.ts`, which builds each server half
 - [Contract](./contract.md)
 - [Lint rules for Effect code](../setup/lint-rules.md#effect-code)
+- [Effect coding traits](../../../.agents/traits/) and [trait manifest](../../../.clutch/effect-traits.yaml)
 - [API errors](./api-errors.md)

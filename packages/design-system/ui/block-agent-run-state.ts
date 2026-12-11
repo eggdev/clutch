@@ -1,5 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import { APPROVAL_AT, PR_BEATS, TOTAL, isLive } from '@repo/design-system/ui/block-agent-run-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentRunData from '@repo/design-system/ui/block-agent-run-data';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
@@ -36,20 +36,22 @@ export const runSpec = {
 export type RunModel = typeof runSpec.model.Type;
 type Update = Component.Update<RunModel, typeof RunMessage.Type, never, typeof runSpec.props.Type>;
 
-const opening = (pr: number) => pr >= 0 && pr < PR_BEATS;
+const opening = (pr: number) => pr >= 0 && pr < BlockAgentRunData.PR_BEATS;
 
 const beat = ($: Update) => {
   const m = $.model;
   const pr = opening(m.pr) ? m.pr + 1 : m.pr;
   if (m.phase === 'running') {
     const t = m.t + 1;
-    return t >= APPROVAL_AT
-      ? $.evolve({ t: APPROVAL_AT, phase: 'waiting', pr })
+    return t >= BlockAgentRunData.APPROVAL_AT
+      ? $.evolve({ t: BlockAgentRunData.APPROVAL_AT, phase: 'waiting', pr })
       : $.evolve({ t, pr });
   }
   if (m.phase === 'writing') {
     const t = m.t + 1;
-    return t >= TOTAL ? $.evolve({ t: TOTAL, phase: 'done', pr }) : $.evolve({ t, pr });
+    return t >= BlockAgentRunData.TOTAL
+      ? $.evolve({ t: BlockAgentRunData.TOTAL, phase: 'done', pr })
+      : $.evolve({ t, pr });
   }
   return $.evolve({ pr });
 };
@@ -66,33 +68,24 @@ export const runState = {
   }),
   update: ($: Update, m: typeof RunMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'Beat': {
-        return beat($);
-      }
-      case 'Toggle': {
-        return $.evolve({
-          open: model.open.includes(m.index)
-            ? model.open.filter((i) => i !== m.index)
-            : [...model.open, m.index],
-        });
-      }
-      case 'Pick': {
-        return $.evolve({ file: m.index });
-      }
-      case 'Approve': {
-        return model.phase === 'waiting' ? $.evolve({ phase: 'writing', approved: true }) : model;
-      }
-      case 'Reject': {
-        return model.phase === 'waiting' ? $.evolve({ phase: 'rejected' }) : model;
-      }
-      case 'Stop': {
-        return isLive(model.phase) || model.phase === 'waiting'
+    return RunMessage.match(m, {
+      Beat: () => beat($),
+      Toggle: ({ index }) =>
+        $.evolve({
+          open: model.open.includes(index)
+            ? model.open.filter((i) => i !== index)
+            : [...model.open, index],
+        }),
+      Pick: ({ index }) => $.evolve({ file: index }),
+      Approve: () =>
+        model.phase === 'waiting' ? $.evolve({ phase: 'writing', approved: true }) : model,
+      Reject: () => (model.phase === 'waiting' ? $.evolve({ phase: 'rejected' }) : model),
+      Stop: () =>
+        BlockAgentRunData.isLive(model.phase) || model.phase === 'waiting'
           ? $.evolve({ phase: 'stopped' })
-          : model;
-      }
-      case 'Restart': {
-        return $.evolve({
+          : model,
+      Restart: () =>
+        $.evolve({
           phase: 'running',
           t: 0,
           open: [],
@@ -100,12 +93,9 @@ export const runState = {
           run: model.run + 1,
           approved: false,
           pr: -1,
-        });
-      }
-      case 'OpenPr': {
-        return model.pr === -1 ? $.evolve({ pr: 0 }) : model;
-      }
-    }
+        }),
+      OpenPr: () => (model.pr === -1 ? $.evolve({ pr: 0 }) : model),
+    });
   },
   /** One tenth of a second at a time while the agent works or a pull request opens. Waiting for you, Stop and Escape end it. */
   subscriptions: ({
@@ -115,9 +105,9 @@ export const runState = {
     readonly model: RunModel;
     readonly props: { readonly beatMs: number };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'agent-run-beat',
-      isLive(model.phase) || opening(model.pr),
+      BlockAgentRunData.isLive(model.phase) || opening(model.pr),
       [model.run, model.t, model.pr],
       props.beatMs,
       RunMessage.Beat(),

@@ -19,7 +19,7 @@ export type Score = {
   calls: number;
   /** The output tokens of each call, with the reasoning, when the server reports them. */
   outputTokens: number;
-  cuts: Array<Cut>;
+  cuts: Cut[];
 };
 
 const markerPattern =
@@ -40,7 +40,7 @@ export function parseScoreMarker(body: string) {
 }
 
 /** One line for each part of the prompt that was cut, such as "the diff: 40000 of 91234 characters". */
-export function cutText(cuts: Array<Cut>) {
+export function cutText(cuts: Cut[]) {
   return cuts
     .map(
       (cut) =>

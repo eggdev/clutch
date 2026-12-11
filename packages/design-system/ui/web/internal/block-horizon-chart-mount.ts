@@ -1,19 +1,21 @@
-import { ROW_PITCH, clamp } from '@repo/design-system/ui/block-horizon-chart-data';
-import { BlockHorizonChartMessage as Message } from '@repo/design-system/ui/block-horizon-chart-state';
+import * as BlockHorizonChartData from '@repo/design-system/ui/block-horizon-chart-data';
+import * as BlockHorizonChartState from '@repo/design-system/ui/block-horizon-chart-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import type { Cause } from 'effect';
 import { Mount } from 'effect/ui';
 
-const onLeave = (queue: Queue.Queue<typeof Message.Type, Cause.Done>) => () => {
-  Queue.offerUnsafe(queue, Message.Left());
-};
+const onLeave =
+  (queue: Queue.Queue<typeof BlockHorizonChartState.BlockHorizonChartMessage.Type, Cause.Done>) =>
+  () => {
+    Queue.offerUnsafe(queue, BlockHorizonChartState.BlockHorizonChartMessage.Left());
+  };
 
 /** Tracks pointer movement across the horizon chart strips. */
 export const horizonPlotTrack = Mount.makeStream(
   'BlockHorizonTrack',
   { args: { days: Schema.Number, rows: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockHorizonChartState.BlockHorizonChartMessage.Type>((queue) =>
       Effect.gen(function* () {
         let size = first;
         if (!(node instanceof HTMLElement)) {
@@ -27,13 +29,21 @@ export const horizonPlotTrack = Mount.makeStream(
           if (box.width <= 0) {
             return;
           }
-          const x = clamp(event.clientX - box.left, 0, box.width);
-          const y = clamp(event.clientY - box.top, 0, box.height);
+          const x = BlockHorizonChartData.clamp(event.clientX - box.left, 0, box.width);
+          const y = BlockHorizonChartData.clamp(event.clientY - box.top, 0, box.height);
           Queue.offerUnsafe(
             queue,
-            Message.Hovered({
-              day: clamp(Math.round((x / box.width) * (size.days - 1)), 0, size.days - 1),
-              row: clamp(Math.floor(y / ROW_PITCH), 0, size.rows - 1),
+            BlockHorizonChartState.BlockHorizonChartMessage.Hovered({
+              day: BlockHorizonChartData.clamp(
+                Math.round((x / box.width) * (size.days - 1)),
+                0,
+                size.days - 1,
+              ),
+              row: BlockHorizonChartData.clamp(
+                Math.floor(y / BlockHorizonChartData.ROW_PITCH),
+                0,
+                size.rows - 1,
+              ),
             }),
           );
         };

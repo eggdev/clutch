@@ -3,9 +3,9 @@ import path from 'node:path';
 
 import { loadRunner } from '@/factory/runner-file';
 import type { WorktreeBackend, WorktreeRecord } from '@/worktree/backend';
-import { defaultBranchPrefix } from '@/worktree/branch-prefix';
-import { branchName, checkSlug } from '@/worktree/names';
-import { worktreeSettings } from '@/worktree/settings';
+import * as BranchPrefix from '@/worktree/branch-prefix';
+import * as Names from '@/worktree/names';
+import * as Settings from '@/worktree/settings';
 import type { WorktreeSettings } from '@/worktree/settings';
 
 /** The side effects of `clutch worktree new`, so a test can replace each one. */
@@ -45,7 +45,7 @@ type CheckResult = { command: string; exitCode: number; passed: boolean };
  * stale main checkout changes nothing.
  */
 async function commandsOf(checkout: string, runnerName: string | undefined) {
-  const own = await worktreeSettings(checkout);
+  const own = await Settings.worktreeSettings(checkout);
   const runner = runnerName ? await loadRunner(checkout, runnerName) : null;
   if (runner && runner.workspace !== 'worktree') {
     throw new Error(
@@ -61,7 +61,7 @@ async function commandsOf(checkout: string, runnerName: string | undefined) {
 
 /** Copies each `copy` file that exists in the main checkout to the new one. */
 async function copyFiles(from: string, to: string, files: ReadonlyArray<string>) {
-  const copied: Array<string> = [];
+  const copied: string[] = [];
   for (const file of files) {
     const source = path.join(from, file);
     if (await Bun.file(source).exists()) {
@@ -81,9 +81,10 @@ async function copyFiles(from: string, to: string, files: ReadonlyArray<string>)
  * result. A failed check keeps the checkout, so a person can look.
  */
 export async function newWorktree(options: NewWorktreeOptions, steps: NewWorktreeSteps) {
-  const slug = checkSlug(options.slug);
-  const { branchNamespace = 'clutch', branchPrefix = defaultBranchPrefix } = options.settings;
-  const branch = branchName(slug, options.issue, {
+  const slug = Names.checkSlug(options.slug);
+  const { branchNamespace = 'clutch', branchPrefix = BranchPrefix.defaultBranchPrefix } =
+    options.settings;
+  const branch = Names.branchName(slug, options.issue, {
     namespace: branchNamespace,
     prefix: branchPrefix,
   });

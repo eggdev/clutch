@@ -4,7 +4,7 @@ import type {
   ToastProviderConfig,
   ToastProviderOptions,
 } from '@repo/design-system/ui/toast-options';
-import { toastBus } from '@repo/design-system/ui/toast-store';
+import * as ToastStore from '@repo/design-system/ui/toast-store';
 import type { ToastEvent } from '@repo/design-system/ui/toast-store';
 import { Clock, Effect, Queue, Schema, Stream } from 'effect';
 import { Subscription, UiSchema } from 'effect/ui';
@@ -274,7 +274,7 @@ export const toasterState = {
       Stream.callback<typeof ToasterMessage.Type>((queue) =>
         Effect.acquireRelease(
           Effect.sync(() =>
-            toastBus.subscribe((event) => {
+            ToastStore.toastBus.subscribe((event) => {
               Queue.offerUnsafe(queue, toasterMessage(event));
             }),
           ),

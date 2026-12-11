@@ -20,11 +20,11 @@ Otherwise -> Button
 
 ## Button
 
-Use `Button` for an action that submits, creates, saves, deletes or opens a workflow in the app.
-Use `IconButton` for an icon-only control in a toolbar or a row.
+Use `button` for an action that submits, creates, saves, deletes or opens a workflow in the app.
+Use `iconButton` for an icon-only control in a toolbar or a row.
 Use `variant: 'link'` for an action that reads as text, such as switching the sign-in form to sign-up.
 
-Never use `Button` for a route change. Use a link or `SidebarItem`.
+Never use `button` for a route change. Use a link or `sidebarItem`.
 Because: a button has no link semantics. A user cannot open the route in a new tab, and a screen reader announces the wrong thing.
 
 ### Variants
@@ -33,13 +33,13 @@ Because: a button has no link semantics. A user cannot open the route in a new t
 Nothing else exists. An unlisted variant, such as `subtle` or `tertiary`, is a bug.
 One `primary` per view is a hard limit. Because: two primaries ask the user which job the screen is for.
 
-In `apps/` and `features/`, pass `variant` on every `Button`.
+In `apps/` and `features/`, pass `variant` on every `button`.
 `repo-components/require-button-variant` enforces it. Because: an omitted variant renders as `primary`.
 
 | Variant       | Use for                                                                  | Example                                   |
 | ------------- | ------------------------------------------------------------------------ | ----------------------------------------- |
 | `primary`     | The one main action of the view. At most one is visible.                 | "Add", "Sign in", "Go home"               |
-| `destructive` | An action that deletes, revokes or cannot be undone, in its confirm step | "Delete space" in an `AlertDialog`        |
+| `destructive` | An action that deletes, revokes or cannot be undone, in its confirm step | "Delete space" in an `alertDialog`        |
 | `secondary`   | A standard action that is not the main one                               | "Create space", "Join", "Sign out"        |
 | `outline`     | A low-emphasis action on a card or a filter bar                          | "Export" beside a table                   |
 | `ghost`       | Quiet chrome: a row action, Cancel, a header action                      | "Cancel", "Delete" in a note row, "Leave" |
@@ -76,17 +76,17 @@ Nothing else exists.
 
 ### States
 
-- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself and shows a spinner in place of its icon. Keep the label, or pass `loadingLabel` (such as "Saving…"), which is spoken where it changes. A loading button with no `loadingLabel` sets `aria-busy` instead. It keeps its own look. `IxLoadingButton` is template inventory: never use it.
+- **Loading:** pass `loading: true` while a write waits for the server. The button disables itself and shows a spinner in place of its icon. Keep the label, or pass `loadingLabel` (such as "Saving…"), which is spoken where it changes. A loading button with no `loadingLabel` sets `aria-busy` instead. It keeps its own look. `ixLoadingButton` is template inventory: never use it.
 - **Result:** pass `status: 'success'` with a `successLabel` that names the result, such as "Draft saved". Or pass `status: 'error'` with an `errorLabel` that starts with the retry, such as "Retry save". Both labels are required. A success shows a check. It is a status, so the button takes no press while it shows. A failure shows an alert icon and a border in the error color; on `primary` and `destructive` the icon keeps the fill's ink. The button speaks the label. On an icon-only button, the loading and result labels are spoken as its name and never drawn. It keeps no timer, so set `status` back to `'idle'` yourself.
 - **Disabled:** pass `disabled`. The button draws a quiet `press` fill with `fg-muted` text (ghost and link stay bare) and takes no press. That fill keeps its label above WCAG AA. Never style a disabled look with classes or opacity.
-- **Icon:** pass `icon` with a Lucide icon. Never nest an `Icon` in the children.
+- **Icon:** pass `icon` with a Lucide icon. Never nest an `icon` in the children.
 - **Shortcut:** pass `shortcut` when one exists, so the title and `aria-keyshortcuts` match it.
 
 ### Examples
 
 ```ts
 // Correct: from features/auth/web/auth-screens.ts. One primary submit, pending while busy.
-Button(h, {
+button(h, {
   label: submitLabel,
   variant: 'primary',
   className: 'w-full',
@@ -96,7 +96,7 @@ Button(h, {
 });
 
 // Correct: from features/notes/web/note-row.ts. A repeated row action is ghost and names its row.
-Button(h, {
+button(h, {
   label: 'Delete',
   variant: 'ghost',
   size: 'sm',
@@ -105,16 +105,16 @@ Button(h, {
 });
 
 // Incorrect: no variant renders Cancel as a second primary.
-Button(h, { label: 'Cancel', onPress: SpacesMessage.CancelledNaming() });
+button(h, { label: 'Cancel', onPress: SpacesMessage.CancelledNaming() });
 
 // Incorrect: 'subtle' does not exist, and a row delete is never destructive.
-Button(h, { label: 'Delete', variant: 'subtle', onPress: NoteEditorMessage.ClickedDelete() });
+button(h, { label: 'Delete', variant: 'subtle', onPress: NoteEditorMessage.ClickedDelete() });
 ```
 
 ## IconButton
 
-Use `IconButton` for a control that shows only an icon, such as close, more or previous.
-When a word fits, use `Button`. Because: a label is faster to read than an icon.
+Use `iconButton` for a control that shows only an icon, such as close, more or previous.
+When a word fits, use `button`. Because: a label is faster to read than an icon.
 
 - Variants: `ghost` (the default), `secondary`, `outline`, `destructive`, `default`. Nothing else exists.
 - `default` is the filled accent, so it counts as the view's primary action.
@@ -124,12 +124,12 @@ When a word fits, use `Button`. Because: a label is faster to read than an icon.
 
 ```ts
 // Correct: from packages/design-system/ui/web/internal/scheduling-parts.ts. The label names the step.
-IconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
+iconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
   .attr('aria-label', label)
-  .children(Icon(h, { icon, size: 16 }));
+  .children(icon(h, { icon, size: 16 }));
 
 // Incorrect: no accessible name, so a screen reader says only "button".
-IconButton(h, { onPress: Message.Closed() }).children(Icon(h, { icon: X, size: 16 }));
+iconButton(h, { onPress: Message.Closed() }).children(icon(h, { icon: X, size: 16 }));
 ```
 
 ## Copy and placement
@@ -137,4 +137,4 @@ IconButton(h, { onPress: Message.Closed() }).children(Icon(h, { icon: X, size: 1
 - Label each button with its outcome, starting with a verb: "Add note", "Save changes", "Create space". Never "Submit", "OK" or "Yes".
 - Put a `destructive` button apart from the confirm action, with `gap-2` or more, and never as the default focus.
 - Give each repeated button an `accessibleName` that starts with its visible label, such as `Delete note ${title}`. Because: speech input finds the button by the words a user sees (WCAG 2.5.3).
-- Touch targets: on a touch screen, every `Button` grows an invisible `44px` tall hit area and keeps its drawn height. Keep `gap-2` between adjacent buttons. An `IconButton` alone on a phone takes `size: 'xl'` (`44px`).
+- Touch targets: on a touch screen, every `button` grows an invisible `44px` tall hit area and keeps its drawn height. Keep `gap-2` between adjacent buttons. An `iconButton` alone on a phone takes `size: 'xl'` (`44px`).

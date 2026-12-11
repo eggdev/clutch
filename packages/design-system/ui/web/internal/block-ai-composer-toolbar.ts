@@ -1,32 +1,20 @@
 import type { MenuItem } from '@repo/design-system/ui/block-ai-composer-data';
-import { ComposerMessage as Message } from '@repo/design-system/ui/block-ai-composer-state';
+import * as BlockAiComposerState from '@repo/design-system/ui/block-ai-composer-state';
 import type { ComposerModel } from '@repo/design-system/ui/block-ai-composer-state';
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import {
-  EFFORTS,
-  MODELS,
-  SUCCESS,
-  effortOf,
-  formatBytes,
-  modelOf,
-} from '@repo/design-system/ui/block-reply-data';
-import {
-  menuLabel,
-  menuRadioGroup,
-  menuRadioItem,
-  menuSeparator,
-} from '@repo/design-system/ui/menu-nodes';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { blockAiComposer as styles } from '@repo/design-system/ui/styles/block-ai-composer';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiComposerWeb as web } from '@repo/design-system/ui/web/internal/block-ai-composer.stylex';
-import { SendButton } from '@repo/design-system/ui/web/internal/block-reply-parts';
+import * as BlockReplyParts from '@repo/design-system/ui/web/internal/block-reply-parts';
 import type { Html } from 'effect/ui/html';
 import { ChevronDown, Globe, Lightbulb, Mic, Paperclip, X } from 'lucide';
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockAiComposerState.ComposerMessage.Type>;
 
 const toggle = (
   h: H,
@@ -36,7 +24,7 @@ const toggle = (
     pressed: boolean;
     icon: IconOptions['icon'];
     tone: string;
-    onPress: typeof Message.Type;
+    onPress: typeof BlockAiComposerState.ComposerMessage.Type;
   },
 ) =>
   h.button
@@ -44,7 +32,7 @@ const toggle = (
     .attr('type', 'button')
     .attr('aria-pressed', o.pressed ? 'true' : 'false')
     .class(
-      css(
+      AgentKit.css(
         styles.toggle,
         web.hoverBg,
         o.pressed ? styles.toggleOn : null,
@@ -53,7 +41,7 @@ const toggle = (
     )
     .on('click', o.onPress)
     .children(
-      Icon(h, { icon: o.icon, size: 14, color: o.pressed ? o.tone : 'currentColor' }),
+      icon(h, { icon: o.icon, size: 14, color: o.pressed ? o.tone : 'currentColor' }),
       o.label,
     );
 
@@ -69,7 +57,7 @@ export const listbox = (
     .attr('id', 'ai-composer-menu')
     .attr('role', 'listbox')
     .attr('aria-label', kind === 'command' ? 'Commands' : 'People and places')
-    .class(css(styles.menu, web.menu))
+    .class(AgentKit.css(styles.menu, web.menu))
     .children(
       items.map((item, i) =>
         h.button
@@ -80,17 +68,19 @@ export const listbox = (
           .attr('tabindex', '-1')
           .attr('aria-selected', i === model.pick ? 'true' : 'false')
           .class(
-            css(
+            AgentKit.css(
               styles.option,
               web.option,
               i === model.pick && styles.optionOn,
               i === model.pick && web.optionOn,
             ),
           )
-          .on('pointerdown', Message.Chose({ index: i }), { preventDefault: true })
+          .on('pointerdown', BlockAiComposerState.ComposerMessage.Chose({ index: i }), {
+            preventDefault: true,
+          })
           .children(
-            h.span.class(css(styles.optionValue)).children(item.value),
-            h.span.class(css(styles.optionHint)).children(item.hint),
+            h.span.class(AgentKit.css(styles.optionValue)).children(item.value),
+            h.span.class(AgentKit.css(styles.optionHint)).children(item.hint),
           ),
       ),
     );
@@ -101,46 +91,50 @@ export const chips = (h: H, model: ComposerModel) =>
     ? null
     : h.ul
         .attr('aria-label', 'Attached files')
-        .class(css(styles.chips, web.plain))
+        .class(AgentKit.css(styles.chips, web.plain))
         .children(
           model.files.map((f) =>
             h.li
               .key(`file-${f.name}`)
-              .class(css(styles.chip))
+              .class(AgentKit.css(styles.chip))
               .children(
-                h.span.class(css(styles.chipName, web.chipName)).children(f.name),
-                h.span.class(css(styles.chipSize)).children(formatBytes(f.size)),
+                h.span.class(AgentKit.css(styles.chipName, web.chipName)).children(f.name),
+                h.span
+                  .class(AgentKit.css(styles.chipSize))
+                  .children(BlockReplyData.formatBytes(f.size)),
                 h.button
                   .attr('type', 'button')
                   .attr('aria-label', `Remove ${f.name}`)
-                  .class(css(styles.chipRemove, web.remove))
-                  .on('click', Message.Removed({ name: f.name }))
-                  .children(Icon(h, { icon: X, size: 12 })),
+                  .class(AgentKit.css(styles.chipRemove, web.remove))
+                  .on('click', BlockAiComposerState.ComposerMessage.Removed({ name: f.name }))
+                  .children(icon(h, { icon: X, size: 12 })),
               ),
           ),
         );
 
 /** Attach, the two toggles, the model and effort picker, the microphone and Send. */
 export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
-  const current = modelOf(model.modelId);
-  const effort = effortOf(model.effort);
-  return h.div.class(css(styles.toolbar)).children(
-    h.div.class(css(styles.left)).children(
+  const current = BlockReplyData.modelOf(model.modelId);
+  const effort = BlockReplyData.effortOf(model.effort);
+  return h.div.class(AgentKit.css(styles.toolbar)).children(
+    h.div.class(AgentKit.css(styles.left)).children(
       h.label
         .attr('title', 'Attach files')
-        .class(css(styles.iconTarget, web.label))
+        .class(AgentKit.css(styles.iconTarget, web.label))
         .children(
-          h.span.class(srOnly).children('Attach files'),
-          Icon(h, { icon: Paperclip, size: 16 }),
+          h.span.class(AgentKit.srOnly).children('Attach files'),
+          icon(h, { icon: Paperclip, size: 16 }),
           h.input
             .attr('type', 'file')
             .attr('multiple', '')
             .attr('aria-label', 'Attach files')
-            .class(css(web.file))
+            .class(AgentKit.css(web.file))
             .on('change', ({ files }: { readonly files: ReadonlyArray<File> }) =>
               files.length === 0
                 ? undefined
-                : Message.Attached({ files: files.map((f) => ({ name: f.name, size: f.size })) }),
+                : BlockAiComposerState.ComposerMessage.Attached({
+                    files: files.map((f) => ({ name: f.name, size: f.size })),
+                  }),
             ),
         ),
       toggle(h, {
@@ -148,49 +142,61 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         label: 'Web search',
         pressed: model.web,
         icon: Globe,
-        tone: SUCCESS,
-        onPress: Message.ToggledWeb(),
+        tone: BlockReplyData.SUCCESS,
+        onPress: BlockAiComposerState.ComposerMessage.ToggledWeb(),
       }),
       toggle(h, {
         key: 'think',
         label: 'Extended thinking',
         pressed: model.thinking,
         icon: Lightbulb,
-        tone: hueColors.violet.ink,
-        onPress: Message.ToggledThinking(),
+        tone: BlockColors.hueColors.violet.ink,
+        onPress: BlockAiComposerState.ComposerMessage.ToggledThinking(),
       }),
     ),
-    h.div.class(css(styles.right)).children(
-      DropdownMenu(h, {
+    h.div.class(AgentKit.css(styles.right)).children(
+      dropdownMenu(h, {
         key: 'model',
         align: 'end',
         side: 'top',
-        className: css(styles.menuModels),
+        className: AgentKit.css(styles.menuModels),
         trigger: h.button
           .attr('type', 'button')
           .attr('aria-label', `${current.name} ${effort.label}, model and effort`)
-          .class(css(styles.modelButton, web.solidHover, web.pickerOpen))
+          .class(AgentKit.css(styles.modelButton, web.solidHover, web.pickerOpen))
           .children(
             h.span
               .attr('aria-hidden', 'true')
-              .class(css(styles.dot))
+              .class(AgentKit.css(styles.dot))
               .style({ backgroundColor: current.dot }),
-            h.span.class(css(styles.modelName)).children(current.name),
+            h.span.class(AgentKit.css(styles.modelName)).children(current.name),
             ' ',
-            h.span.class(css(styles.modelEffort)).children(effort.label),
-            Icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
+            h.span.class(AgentKit.css(styles.modelEffort)).children(effort.label),
+            icon(h, { icon: ChevronDown, size: 14, color: 'var(--fg-muted)' }),
           ),
         nodes: [
-          menuLabel({}, 'Model'),
-          menuRadioGroup(
-            { value: model.modelId, onValueChange: (id: string) => Message.PickedModel({ id }) },
-            ...MODELS.slice(0, 3).map((m) => menuRadioItem({ value: m.id, label: m.name })),
+          MenuNodes.menuLabel({}, 'Model'),
+          MenuNodes.menuRadioGroup(
+            {
+              value: model.modelId,
+              onValueChange: (id: string) =>
+                BlockAiComposerState.ComposerMessage.PickedModel({ id }),
+            },
+            ...BlockReplyData.MODELS.slice(0, 3).map((m) =>
+              MenuNodes.menuRadioItem({ value: m.id, label: m.name }),
+            ),
           ),
-          menuSeparator(),
-          menuLabel({}, 'Effort'),
-          menuRadioGroup(
-            { value: model.effort, onValueChange: (id: string) => Message.PickedEffort({ id }) },
-            ...EFFORTS.map((e) => menuRadioItem({ value: e.id, label: e.label })),
+          MenuNodes.menuSeparator(),
+          MenuNodes.menuLabel({}, 'Effort'),
+          MenuNodes.menuRadioGroup(
+            {
+              value: model.effort,
+              onValueChange: (id: string) =>
+                BlockAiComposerState.ComposerMessage.PickedEffort({ id }),
+            },
+            ...BlockReplyData.EFFORTS.map((e) =>
+              MenuNodes.menuRadioItem({ value: e.id, label: e.label }),
+            ),
           ),
         ],
       }),
@@ -199,30 +205,33 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         .attr('aria-label', model.listening ? 'Stop dictating' : 'Dictate')
         .attr('aria-pressed', model.listening ? 'true' : 'false')
         .class(
-          css(
+          AgentKit.css(
             styles.iconTarget,
             web.solidHover,
             model.listening ? styles.iconTargetOn : null,
             model.listening ? web.ink : web.muted,
           ),
         )
-        .on('click', Message.ToggledMic())
+        .on('click', BlockAiComposerState.ComposerMessage.ToggledMic())
         .children(
-          Icon(h, { icon: Mic, size: 16, color: model.listening ? SUCCESS : 'currentColor' }),
-          model.listening
-            ? h.span
-                .attr('aria-hidden', 'true')
-                .class(css(styles.listening, web.pulse))
-                .style({ backgroundColor: SUCCESS })
-            : null,
+          icon(h, {
+            icon: Mic,
+            size: 16,
+            color: model.listening ? BlockReplyData.SUCCESS : 'currentColor',
+          }),
+          model.listening &&
+            h.span
+              .attr('aria-hidden', 'true')
+              .class(AgentKit.css(styles.listening, web.pulse))
+              .style({ backgroundColor: BlockReplyData.SUCCESS }),
         ),
-      SendButton(h, {
+      BlockReplyParts.sendButton(h, {
         key: 'send',
         label: 'Send',
         busy,
         disabled: model.draft.trim() === '',
-        onSend: Message.Submitted(),
-        onStop: Message.Stopped(),
+        onSend: BlockAiComposerState.ComposerMessage.Submitted(),
+        onStop: BlockAiComposerState.ComposerMessage.Stopped(),
         small: true,
       }),
     ),

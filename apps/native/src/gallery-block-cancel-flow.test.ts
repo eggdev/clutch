@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { BlockCancelFlow } from '@repo/design-system/ui/native/block-cancel-flow';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { blockCancelFlow } from '@repo/design-system/ui/native/block-cancel-flow';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -10,13 +10,13 @@ import { expect, test } from 'vitest';
 const flow = (holdMs: number) => {
   const Inner = Native.component({
     name: 'NativeCancelFlowInner',
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
     init: () => null,
     update: {},
-    view: (h) => BlockCancelFlow(h, { key: 'cancel', holdMs }),
+    view: (h) => blockCancelFlow(h, { key: 'cancel', holdMs }),
   });
   return Native.component({
     name: 'NativeCancelFlowTest',
@@ -25,7 +25,7 @@ const flow = (holdMs: number) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 

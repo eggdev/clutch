@@ -1,5 +1,5 @@
-import { changedLines, sizeLabel } from '@/labels/compute';
-import { percentile } from '@/metrics/compute';
+import * as Compute from '@/labels/compute';
+import * as MetricsCompute from '@/metrics/compute';
 
 /** What the delivery metrics read about one merged pull request, next to `MergedPull`. */
 export type PullShape = {
@@ -8,7 +8,7 @@ export type PullShape = {
   headRef: string;
   /** The author's login and whether it is a bot. */
   author: { login: string; bot: boolean };
-  labels: Array<string>;
+  labels: string[];
   /** `git diff --numstat` rows, built from the API's per-file counts. */
   numstat: string;
   /** The step from a bot's `automerge-enabled` marker, when auto-merge left one. */
@@ -49,8 +49,8 @@ export function stepOf(pull: PullShape): {
 }
 
 /** The merges with no human action, counted by auto-merge step. */
-export function byStep(pulls: Array<PullShape>) {
-  const counts: Record<Step | 'unattributed', number> = {
+export function byStep(pulls: PullShape[]) {
+  const counts: globalThis.Record<Step | 'unattributed', number> = {
     bots: 0,
     low: 0,
     medium: 0,
@@ -70,20 +70,24 @@ export function byStep(pulls: Array<PullShape>) {
  * plus deleted lines without lockfiles, snapshots, `.clutch/` and the
  * project's `pr_size.exclude`.
  */
-export function prSize(pulls: Array<PullShape>, exclude: Array<string>) {
-  const lines = pulls.map((pull) => changedLines(pull.numstat, exclude));
-  const labels: Record<ReturnType<typeof sizeLabel>['name'], number> = {
+export function prSize(pulls: PullShape[], exclude: string[]) {
+  const lines = pulls.map((pull) => Compute.changedLines(pull.numstat, exclude));
+  const labels: globalThis.Record<ReturnType<typeof Compute.sizeLabel>['name'], number> = {
     'size/S': 0,
     'size/M': 0,
     'size/L': 0,
     'size/XL': 0,
   };
   for (const count of lines) {
-    const { name } = sizeLabel(count);
+    const { name } = Compute.sizeLabel(count);
     labels[name] += 1;
   }
   return {
-    lines: { p50: percentile(lines, 50), p90: percentile(lines, 90), count: lines.length },
+    lines: {
+      p50: MetricsCompute.percentile(lines, 50),
+      p90: MetricsCompute.percentile(lines, 90),
+      count: lines.length,
+    },
     labels,
   };
 }
@@ -92,7 +96,7 @@ export function prSize(pulls: Array<PullShape>, exclude: Array<string>) {
  * The share of merged PRs on an agent's branch, by its prefix. `pr open` runs
  * under the operator's login, so the branch tells an agent apart, not the author.
  */
-export function agentBranchShare(pulls: Array<PullShape>, prefix: string) {
+export function agentBranchShare(pulls: PullShape[], prefix: string) {
   const agent = pulls.filter((pull) => pull.headRef.startsWith(prefix)).length;
   return {
     prefix,

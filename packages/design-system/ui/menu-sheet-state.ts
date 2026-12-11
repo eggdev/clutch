@@ -1,5 +1,5 @@
 import type { MenuNode } from '@repo/design-system/ui/menu-nodes';
-import { Schema } from 'effect';
+import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
 
@@ -37,83 +37,75 @@ export function sheetEntries<M>(
   nodes: ReadonlyArray<MenuNode<M>>,
   page = '',
 ): ReadonlyArray<SheetEntry> {
+  const row = (
+    fields: {
+      readonly kind: SheetEntry['kind'];
+      readonly key: string;
+      readonly page: string;
+    } & Partial<SheetEntry>,
+  ): SheetEntry => ({ ...plain, ...fields });
   return nodes.flatMap((node, index): ReadonlyArray<SheetEntry> => {
     const key = `${page}/${index}`;
-    switch (node.kind) {
-      case 'item': {
-        return [
-          {
-            ...plain,
+    return Match.value(node).pipe(
+      Match.discriminatorsExhaustive('kind')({
+        item: (n) => [
+          row({
             kind: 'item',
             key,
             page,
-            value: node.value,
-            label: node.label,
-            shortcut: node.shortcut ?? '',
-            disabled: node.disabled,
-            destructive: node.destructive,
-            inset: node.inset,
-          },
-        ];
-      }
-      case 'checkbox': {
-        return [
-          {
-            ...plain,
+            value: n.value,
+            label: n.label,
+            shortcut: n.shortcut ?? '',
+            disabled: n.disabled,
+            destructive: n.destructive,
+            inset: n.inset,
+          }),
+        ],
+        checkbox: (n) => [
+          row({
             kind: 'checkbox',
             key,
             page,
-            value: node.value,
-            label: node.label,
-            shortcut: node.shortcut ?? '',
-            disabled: node.disabled,
-            checked: node.checked,
-          },
-        ];
-      }
-      case 'radioGroup': {
-        return node.nodes.map((radio) => ({
-          ...plain,
-          kind: 'radio',
-          key: `${key}/${radio.value}`,
-          page,
-          value: radio.value,
-          label: radio.label,
-          disabled: radio.disabled,
-          checked: node.value === radio.value,
-        }));
-      }
-      case 'label': {
-        return [{ ...plain, kind: 'label', key, page, label: node.label, inset: node.inset }];
-      }
-      case 'separator': {
-        return [{ ...plain, kind: 'separator', key, page }];
-      }
-      case 'group': {
-        return sheetEntries(node.nodes, page).map((entry) => ({
-          ...entry,
-          key: `${key}${entry.key}`,
-        }));
-      }
-      case 'sub': {
-        return [
-          {
-            ...plain,
+            value: n.value,
+            label: n.label,
+            shortcut: n.shortcut ?? '',
+            disabled: n.disabled,
+            checked: n.checked,
+          }),
+        ],
+        radioGroup: (n) =>
+          n.nodes.map((radio) =>
+            row({
+              kind: 'radio',
+              key: `${key}/${radio.value}`,
+              page,
+              value: radio.value,
+              label: radio.label,
+              disabled: radio.disabled,
+              checked: n.value === radio.value,
+            }),
+          ),
+        label: (n) => [row({ kind: 'label', key, page, label: n.label, inset: n.inset })],
+        separator: () => [row({ kind: 'separator', key, page })],
+        group: (n) =>
+          sheetEntries(n.nodes, page).map((entry) => ({
+            ...entry,
+            key: `${key}${entry.key}`,
+          })),
+        sub: (n) => [
+          row({
             kind: 'sub',
             key,
             page,
-            value: node.value,
-            label: node.label,
-            disabled: node.disabled,
-            inset: node.inset,
-          },
-          ...sheetEntries(node.nodes, node.value),
-        ];
-      }
-      default: {
-        return [];
-      }
-    }
+            value: n.value,
+            label: n.label,
+            disabled: n.disabled,
+            inset: n.inset,
+          }),
+          ...sheetEntries(n.nodes, n.value),
+        ],
+      }),
+    );
   });
 }
 
@@ -173,23 +165,18 @@ export const menuSheetState = {
     open: $.props.defaultOpen ?? false,
     path: [],
   }),
-  update: ($: Update, message: Spec['message']['Type']) => {
-    switch (message._tag) {
-      case 'Open': {
-        return ($.props.open === undefined ? $.evolve({ open: true, path: [] }) : $).emit(
+  update: ($: Update, message: Spec['message']['Type']) =>
+    menuSheetMessage.match(message, {
+      Open: () =>
+        ($.props.open === undefined ? $.evolve({ open: true, path: [] }) : $).emit(
           menuSheetEvent.OpenChanged({ open: true }),
-        );
-      }
-      case 'Close': {
-        return closing($);
-      }
-      case 'Back': {
-        return $.evolve({ path: $.model.path.slice(0, -1) });
-      }
-      case 'Press': {
+        ),
+      Close: () => closing($),
+      Back: () => $.evolve({ path: $.model.path.slice(0, -1) }),
+      Press: ({ value }) => {
         const page = pageOf($.model.path);
         const entry = $.props.entries.find(
-          (row) => row.value === message.value && row.page === page && row.kind !== 'label',
+          (row) => row.value === value && row.page === page && row.kind !== 'label',
         );
         if (entry === undefined || entry.disabled) {
           return $.model;
@@ -202,7 +189,6 @@ export const menuSheetState = {
             ? menuSheetEvent.Picked({ value: entry.value, checked: !entry.checked })
             : menuSheetEvent.Picked({ value: entry.value });
         return closing($, picked);
-      }
-    }
-  },
+      },
+    }),
 };

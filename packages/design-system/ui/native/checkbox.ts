@@ -1,24 +1,21 @@
 import { Pressable, Switch as NativeSwitch } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  checkOptions,
-  checkSpec,
-  checkState,
-  checkValue,
-  CheckMessage,
-} from '@repo/design-system/ui/checkbox-state';
+import * as CheckboxState from '@repo/design-system/ui/checkbox-state';
 import type { CheckboxOptions } from '@repo/design-system/ui/choice-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import { choice } from '@repo/design-system/ui/native/styles/choice-group';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeReads }).make({
-  ...checkState,
+export const CheckControl = Native.component({
+  ...CheckboxState.checkSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...CheckboxState.checkState,
   view: (h, model) => {
     const { props } = h;
-    const value = checkValue(props, model.checked);
+    const value = CheckboxState.checkValue(props, model.checked);
     const checked = value === true;
     const mixed = value === 'indeterminate';
     const disabled = props.disabled === true;
@@ -42,21 +39,20 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
           ...(disabled && styles.disabled.view),
         })
         .children(
-          checked || mixed
-            ? Icon(h, {
-                size: 16,
-                strokeWidth: 24 / 7,
-                icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
-                color: checked ? colors.onAccent : colors.fg,
-              })
-            : null,
+          (checked || mixed) &&
+            icon(h, {
+              size: 16,
+              strokeWidth: 24 / 7,
+              icon: [['path', { d: 'M3.43 10.29l6.86 6.86 10.29-10.29' }]],
+              color: checked ? colors.onAccent : colors.fg,
+            }),
         );
     if (props.card === true) {
       // The card is the press target: a tap anywhere on it toggles the box.
       const cardStyles = choice(colors);
       return Pressable(h, {
         props: { disabled },
-        onPress: CheckMessage.Changed({ checked: !checked }),
+        onPress: CheckboxState.CheckMessage.Changed({ checked: !checked }),
       })
         .prop('accessible', true)
         .prop('accessibilityRole', 'checkbox')
@@ -75,14 +71,13 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
             h.text
               .style({ ...cardStyles.cardTitle.text, ...(disabled && cardStyles.disabled.text) })
               .children(props.label ?? ''),
-            props.description === undefined
-              ? null
-              : h.text
-                  .style({
-                    ...cardStyles.cardDescription.text,
-                    ...(disabled && cardStyles.disabledText.text),
-                  })
-                  .children(props.description),
+            props.description !== undefined &&
+              h.text
+                .style({
+                  ...cardStyles.cardDescription.text,
+                  ...(disabled && cardStyles.disabledText.text),
+                })
+                .children(props.description),
           ),
         );
     }
@@ -95,7 +90,7 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
           thumbColor: colors.bg,
           iosBackgroundColor: colors.press,
         },
-        onToggle: ({ checked: next }) => CheckMessage.Changed({ checked: next }),
+        onToggle: ({ checked: next }) => CheckboxState.CheckMessage.Changed({ checked: next }),
       })
         .prop('nativeID', id)
         .prop('accessibilityLabel', label)
@@ -106,7 +101,7 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
             control,
             Pressable(h, {
               props: { disabled },
-              onPress: CheckMessage.Changed({ checked: !checked }),
+              onPress: CheckboxState.CheckMessage.Changed({ checked: !checked }),
             })
               .prop('accessible', false)
               .children(labelNode),
@@ -114,7 +109,7 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
     }
     return Pressable(h, {
       props: { disabled, pressedStyle: { transform: [{ scale: 0.95 }] } },
-      onPress: CheckMessage.Changed({ checked: !checked }),
+      onPress: CheckboxState.CheckMessage.Changed({ checked: !checked }),
     })
       .prop('accessible', true)
       .prop('accessibilityRole', 'checkbox')
@@ -128,6 +123,6 @@ export const CheckControl = Native.component({ ...checkSpec, reads: nativeThemeR
   },
 });
 
-export function Checkbox<M>(h: ThemedH<M>, options: CheckboxOptions<M>) {
-  return CheckControl(h, checkOptions('checkbox', options));
+export function checkbox<M>(h: ThemedH<M>, options: CheckboxOptions<M>) {
+  return CheckControl(h, CheckboxState.checkOptions('checkbox', options));
 }

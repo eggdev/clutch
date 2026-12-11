@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { ImageGeneration } from '@repo/design-system/ui/native/image-generation';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { imageGeneration } from '@repo/design-system/ui/native/image-generation';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -10,7 +10,7 @@ import { galleryAgentChat } from '@/src/gallery-agent-chat';
 
 const GalleryInner = Native.component({
   name: 'NativeGalleryAgentChatInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -27,18 +27,18 @@ const GalleryRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => GalleryInner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => GalleryInner(h, {}) }),
 });
 
 const SingleImageInner = Native.component({
   name: 'NativeSingleImageInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
   init: () => null,
   update: {},
-  view: (h) => ImageGeneration(h, { key: 'native-single-image' }),
+  view: (h) => imageGeneration(h, { key: 'native-single-image' }),
 });
 
 const SingleImageRoot = Native.component({
@@ -48,7 +48,7 @@ const SingleImageRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => SingleImageInner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => SingleImageInner(h, {}) }),
 });
 
 const byLabel = (label: string) =>

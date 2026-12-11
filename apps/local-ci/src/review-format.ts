@@ -5,7 +5,7 @@ type Finding = {
   rule: string;
   message: string;
 };
-export type Review = { summary: string; findings: Array<Finding> };
+export type Review = { summary: string; findings: Finding[] };
 const reviewMarker = '<!-- clutch-agent-review -->';
 
 function validateFinding(finding: Finding) {
@@ -47,7 +47,7 @@ export function parseReview(text: string): Review {
     !('summary' in value) ||
     typeof value.summary !== 'string' ||
     !('findings' in value) ||
-    !Array.isArray(value.findings)
+    !globalThis.Array.isArray(value.findings)
   ) {
     throw new Error('Agent review returned no structured summary/findings');
   }

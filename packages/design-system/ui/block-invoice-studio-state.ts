@@ -1,9 +1,4 @@
-import {
-  INITIAL_LINES,
-  INITIAL_NOTE,
-  InvoiceLineSchema,
-  lineCents,
-} from '@repo/design-system/ui/block-invoice-studio-data';
+import * as BlockInvoiceStudioData from '@repo/design-system/ui/block-invoice-studio-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -22,7 +17,7 @@ export const BlockInvoiceStudioMessage = UiSchema.TaggedEnum({
 });
 
 const SavedSnapshotSchema = Schema.Struct({
-  lines: Schema.Array(InvoiceLineSchema),
+  lines: Schema.Array(BlockInvoiceStudioData.InvoiceLineSchema),
   taxRate: Schema.Number,
   note: Schema.String,
 });
@@ -31,7 +26,7 @@ export const blockInvoiceStudioSpec = {
   name: 'DesignSystemBlockInvoiceStudio',
   props: Schema.Struct({ className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
-    lines: Schema.Array(InvoiceLineSchema),
+    lines: Schema.Array(BlockInvoiceStudioData.InvoiceLineSchema),
     nextId: Schema.Number,
     taxRate: Schema.Number,
     note: Schema.String,
@@ -46,14 +41,14 @@ export type BlockInvoiceStudioModel = (typeof blockInvoiceStudioSpec)['model']['
 
 const blockInvoiceStudioStateRaw = {
   init: definition.init(() => ({
-    lines: INITIAL_LINES,
+    lines: BlockInvoiceStudioData.INITIAL_LINES,
     nextId: 4,
     taxRate: 0.085,
-    note: INITIAL_NOTE,
+    note: BlockInvoiceStudioData.INITIAL_NOTE,
     saved: {
-      lines: INITIAL_LINES,
+      lines: BlockInvoiceStudioData.INITIAL_LINES,
       taxRate: 0.085,
-      note: INITIAL_NOTE,
+      note: BlockInvoiceStudioData.INITIAL_NOTE,
     },
   })),
   update: definition.update({
@@ -101,7 +96,7 @@ export function blockInvoiceStudioView(model: BlockInvoiceStudioModel) {
         line.rate !== saved.rate
       );
     });
-  const subtotal = model.lines.reduce((sum, l) => sum + lineCents(l), 0);
+  const subtotal = model.lines.reduce((sum, l) => sum + BlockInvoiceStudioData.lineCents(l), 0);
   const tax = Math.round(subtotal * model.taxRate);
   const total = subtotal + tax;
   return { dirty, subtotal, tax, total };

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { AuthBetterAuth, resolveAuthSecret } from '@repo/identity/runtime/better-auth.server';
+import * as BetterAuth from '@repo/identity/runtime/better-auth.server';
 import { Auth } from '@repo/identity/service/auth';
 import { Effect, Option } from 'effect';
 
@@ -20,7 +20,7 @@ test('BetterAuth runs fresh sign-up and session lookup in the sibling auth datab
   try {
     const appDb = path.join(dir, 'app.sqlite');
     const authDb = authDatabasePath(appDb);
-    const secret = resolveAuthSecret(appDb);
+    const secret = BetterAuth.resolveAuthSecret(appDb);
     const origin = 'http://127.0.0.1:4111';
 
     await Effect.runPromise(
@@ -45,7 +45,11 @@ test('BetterAuth runs fresh sign-up and session lookup in the sibling auth datab
             .join('; ');
           const actor = yield* auth.sessionFromHeaders({ cookie });
           expect(Option.isSome(actor)).toBe(true);
-        }).pipe(Effect.provide(AuthBetterAuth({ databasePath: authDb, secret, baseURL: origin }))),
+        }).pipe(
+          Effect.provide(
+            BetterAuth.AuthBetterAuth({ databasePath: authDb, secret, baseURL: origin }),
+          ),
+        ),
       ),
     );
 

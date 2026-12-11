@@ -87,9 +87,9 @@ function countFor(week: number, day: number, seed: number): number {
 
 /** Deterministic 52-week contribution dataset matching the Effect gallery source. */
 export function heatmapColumns(weeks: number, seed: number): ReadonlyArray<HeatmapColumn> {
-  return Array.from({ length: weeks }, (_col, week) => ({
+  return globalThis.Array.from({ length: weeks }, (_col, week) => ({
     bin: week,
-    bins: Array.from({ length: 7 }, (_row, day) => ({
+    bins: globalThis.Array.from({ length: 7 }, (_row, day) => ({
       count: countFor(week, day, seed),
       bin: day,
       date: new Date(START.getFullYear(), START.getMonth(), START.getDate() + week * 7 + day),

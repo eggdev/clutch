@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export const DEFAULT_GOAL = 'Let patients join a waitlist for cancelled slots';
 /** Two people work in parallel, so the plan takes half its effort in working days. */
@@ -17,7 +17,7 @@ export type PlannerPerson = {
   readonly color: 1 | 2 | 3 | 4 | 5;
 };
 
-export const PEOPLE: Readonly<Record<string, PlannerPerson>> = {
+export const PEOPLE: Readonly<globalThis.Record<string, PlannerPerson>> = {
   ines: { id: 'ines', name: 'Ines Varga', first: 'Ines', initials: 'IV', color: 1 },
   tomas: { id: 'tomas', name: 'Tomas Reyes', first: 'Tomas', initials: 'TR', color: 2 },
   noor: { id: 'noor', name: 'Noor Haddad', first: 'Noor', initials: 'NH', color: 3 },
@@ -26,12 +26,12 @@ export const PEOPLE: Readonly<Record<string, PlannerPerson>> = {
   arjun: { id: 'arjun', name: 'Arjun Patel', first: 'Arjun', initials: 'AP', color: 2 },
 };
 
-export const PERSON_COLOR: Readonly<Record<1 | 2 | 3 | 4 | 5, string>> = {
-  1: hueColors.sky.fill,
-  2: hueColors.green.fill,
-  3: hueColors.orange.fill,
-  4: hueColors.violet.fill,
-  5: hueColors.pink.fill,
+export const PERSON_COLOR: Readonly<globalThis.Record<1 | 2 | 3 | 4 | 5, string>> = {
+  1: BlockColors.hueColors.sky.fill,
+  2: BlockColors.hueColors.green.fill,
+  3: BlockColors.hueColors.orange.fill,
+  4: BlockColors.hueColors.violet.fill,
+  5: BlockColors.hueColors.pink.fill,
 };
 
 export type Alt = {
@@ -210,7 +210,7 @@ export const workingDay = (n: number) => {
 export const wordsOf = (title: string) => title.split(' ').filter(Boolean);
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-export const moveItem = <T>(list: ReadonlyArray<T>, from: number, to: number): Array<T> => {
+export const moveItem = <T>(list: ReadonlyArray<T>, from: number, to: number): T[] => {
   const next = [...list];
   const [taken] = next.splice(from, 1);
   if (taken !== undefined) {

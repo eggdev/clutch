@@ -2,16 +2,8 @@
  * The sample data and the shared frame of the notes-list design proposal.
  * Development only: see docs/design/proposals/notes-list.md.
  */
-import { Button } from '@repo/design-system/ui/web/button';
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarItem,
-  SidebarTitle,
-} from '@repo/design-system/ui/web/sidebar';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import { UiSchema } from 'effect/ui';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -114,43 +106,44 @@ export function shell(h: ProposalH, width: Width, section: string, screen: Conte
       h.div
         .class('flex items-center gap-2')
         .children(
-          Button(h, { label: 'Sign in', variant: 'ghost', size: 'sm', onPress: press }),
-          Button(h, { label: 'Sign up', variant: 'secondary', size: 'sm', onPress: press }),
+          button(h, { label: 'Sign in', variant: 'ghost', size: 'sm', onPress: press }),
+          button(h, { label: 'Sign up', variant: 'secondary', size: 'sm', onPress: press }),
         ),
     );
   const body = h.div.class('flex min-w-0 flex-1 flex-col').children(header, screen);
   if (width === 'phone') {
     return h.div.class('flex min-h-180 flex-col bg-bg text-fg').children(body);
   }
-  return h.div
-    .class('flex min-h-160 bg-bg text-fg')
-    .children(
-      h.div
-        .class('w-60 shrink-0')
-        .children(
-          Sidebar(h).children(
-            SidebarHeader(h).children(
+  return h.div.class('flex min-h-160 bg-bg text-fg').children(
+    h.div.class('w-60 shrink-0').children(
+      WebSidebar.sidebar(h).children(
+        WebSidebar.sidebarHeader(h).children(
+          h.span
+            .class('flex items-center gap-2.5 text-fg')
+            .children(
               h.span
-                .class('flex items-center gap-2.5 text-fg')
-                .children(
-                  h.span
-                    .attr('aria-hidden', 'true')
-                    .class('inline-block size-2.5 rounded-pill bg-accent'),
-                  SidebarTitle(h).children('Clutch'),
-                ),
+                .attr('aria-hidden', 'true')
+                .class('inline-block size-2.5 rounded-pill bg-accent'),
+              WebSidebar.sidebarTitle(h).children('Clutch'),
             ),
-            SidebarContent(h).children(
-              SidebarGroup(h).children(
-                SidebarGroupLabel(h).children('Workspace'),
-                SidebarItem(h, { icon: HomeIcon, label: 'Overview', active: true, onPress: press }),
-              ),
-              SidebarGroup(h, { spaced: true }).children(
-                SidebarGroupLabel(h).children('System'),
-                SidebarItem(h, { icon: LayoutGrid, label: 'Gallery', onPress: press }),
-              ),
-            ),
+        ),
+        WebSidebar.sidebarContent(h).children(
+          WebSidebar.sidebarGroup(h).children(
+            WebSidebar.sidebarGroupLabel(h).children('Workspace'),
+            WebSidebar.sidebarItem(h, {
+              icon: HomeIcon,
+              label: 'Overview',
+              active: true,
+              onPress: press,
+            }),
+          ),
+          WebSidebar.sidebarGroup(h, { spaced: true }).children(
+            WebSidebar.sidebarGroupLabel(h).children('System'),
+            WebSidebar.sidebarItem(h, { icon: LayoutGrid, label: 'Gallery', onPress: press }),
           ),
         ),
-      body,
-    );
+      ),
+    ),
+    body,
+  );
 }

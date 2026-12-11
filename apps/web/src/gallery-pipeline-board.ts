@@ -1,15 +1,11 @@
-import {
-  samplePipelineCards,
-  samplePipelineLongCards,
-  samplePipelineStages,
-} from '@repo/design-system/fixtures/pipeline-board';
-import { applyPipelineMove } from '@repo/design-system/ui/pipeline-board-options';
+import * as PipelineBoard from '@repo/design-system/fixtures/pipeline-board';
+import * as UiPipelineBoardOptions from '@repo/design-system/ui/pipeline-board-options';
 import type {
   PipelineBoardOptions,
   PipelineMove,
 } from '@repo/design-system/ui/pipeline-board-options';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
-import { PipelineBoard } from '@repo/design-system/ui/web/pipeline-board';
+import { pipelineBoard } from '@repo/design-system/ui/web/pipeline-board';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -55,9 +51,10 @@ const PipelineDemo = Html.component({
   model: Schema.Struct({ cards: Schema.Array(CardSchema), failed: Schema.Boolean }),
   message: PipelineDemoMessage,
 }).make({
-  init: () => ({ cards: samplePipelineCards, failed: true }),
+  init: () => ({ cards: PipelineBoard.samplePipelineCards, failed: true }),
   update: {
-    Moved: ($, { move }) => $.evolve({ cards: applyPipelineMove($.model.cards, move) }),
+    Moved: ($, { move }) =>
+      $.evolve({ cards: UiPipelineBoardOptions.applyPipelineMove($.model.cards, move) }),
     Retried: ($) => $.evolve({ failed: false }),
   },
   view: (h, model) => {
@@ -69,10 +66,10 @@ const PipelineDemo = Html.component({
       > = {},
       cards: ReadonlyArray<(typeof model.cards)[number]> = model.cards,
     ) =>
-      PipelineBoard(h, {
+      pipelineBoard(h, {
         key,
         title: 'Sales pipeline',
-        stages: samplePipelineStages,
+        stages: PipelineBoard.samplePipelineStages,
         cards,
         // Only the stored leads take moves, so only they say how; the sample boards are read-only.
         ...(cards === model.cards && extra.status === undefined
@@ -103,7 +100,11 @@ const PipelineDemo = Html.component({
         { label: 'Empty', view: board('pipeline-empty', {}, []) },
         {
           label: 'Long text',
-          view: board('pipeline-long', { defaultView: 'list' }, samplePipelineLongCards),
+          view: board(
+            'pipeline-long',
+            { defaultView: 'list' },
+            PipelineBoard.samplePipelineLongCards,
+          ),
         },
       ]),
     );

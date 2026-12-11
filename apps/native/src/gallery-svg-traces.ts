@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
-import { AnimatedSignature } from '@repo/design-system/ui/native/animated-signature';
-import { AppleHello } from '@repo/design-system/ui/native/apple-hello';
-import { Button } from '@repo/design-system/ui/native/button';
-import { LogoTraceLoader } from '@repo/design-system/ui/native/logo-trace-loader';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { animatedSignature } from '@repo/design-system/ui/native/animated-signature';
+import { appleHello } from '@repo/design-system/ui/native/apple-hello';
+import { button } from '@repo/design-system/ui/native/button';
+import { logoTraceLoader } from '@repo/design-system/ui/native/logo-trace-loader';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -24,7 +24,7 @@ const ReplayMessage = UiSchema.TaggedEnum({ Replayed: {} });
 
 const SignatureDemo = Native.component({
   name: 'GalleryAnimatedSignatureDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ replay: Schema.Number }),
   message: ReplayMessage,
 }).make({
@@ -33,8 +33,8 @@ const SignatureDemo = Native.component({
   view: (h, model) =>
     h.view.style(stage(h.reads.theme.surface)).children(
       h.view.style({ width: '100%', alignItems: 'flex-end', gap: 16 }).children(
-        AnimatedSignature(h, { key: 'signature', replay: model.replay }),
-        Button(h, {
+        animatedSignature(h, { key: 'signature', replay: model.replay }),
+        button(h, {
           label: 'Replay signature',
           variant: 'outline',
           size: 'sm',
@@ -46,7 +46,7 @@ const SignatureDemo = Native.component({
 
 const HelloDemo = Native.component({
   name: 'GalleryAppleHelloDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ replay: Schema.Number }),
   message: ReplayMessage,
 }).make({
@@ -55,8 +55,8 @@ const HelloDemo = Native.component({
   view: (h, model) =>
     h.view.style(stage(h.reads.theme.surface)).children(
       h.view.style({ width: '100%', alignItems: 'center', gap: 20 }).children(
-        AppleHello(h, { key: 'hello', replay: model.replay }),
-        Button(h, {
+        appleHello(h, { key: 'hello', replay: model.replay }),
+        button(h, {
           label: 'Replay hello',
           variant: 'outline',
           size: 'sm',
@@ -70,7 +70,7 @@ const LoaderMessage = UiSchema.TaggedEnum({ Finished: {}, Replayed: {} });
 
 const LoaderDemo = Native.component({
   name: 'GalleryLogoTraceLoaderDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ loading: Schema.Boolean }),
   message: LoaderMessage,
 }).make({
@@ -82,17 +82,17 @@ const LoaderDemo = Native.component({
   view: (h, model) =>
     h.view.style(stage(h.reads.theme.surface)).children(
       h.view.style({ alignItems: 'center', gap: 20 }).children(
-        LogoTraceLoader(h, { key: 'loader', loading: model.loading }),
+        logoTraceLoader(h, { key: 'loader', loading: model.loading }),
         h.view
           .style({ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 })
           .children(
-            Button(h, {
+            button(h, {
               label: 'Finish loading',
               variant: 'outline',
               size: 'sm',
               onPress: LoaderMessage.Finished(),
             }),
-            Button(h, {
+            button(h, {
               label: 'Replay',
               variant: 'outline',
               size: 'sm',

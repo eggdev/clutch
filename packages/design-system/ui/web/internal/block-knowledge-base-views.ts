@@ -1,24 +1,17 @@
-import {
-  KB_STAGE_COLORS,
-  KB_SUGGESTIONS,
-  KB_TONE_COLORS,
-  kbMetaOf,
-  kbPlural,
-  kbSearch,
-  kbStatusText,
-} from '@repo/design-system/ui/block-knowledge-base-data';
+import * as BlockKnowledgeBaseData from '@repo/design-system/ui/block-knowledge-base-data';
 import type { KbHit, KbSource } from '@repo/design-system/ui/block-knowledge-base-data';
-import { BlockKnowledgeBaseMessage as Message } from '@repo/design-system/ui/block-knowledge-base-state';
+import * as BlockKnowledgeBaseState from '@repo/design-system/ui/block-knowledge-base-state';
 import type { BlockKnowledgeBaseModel } from '@repo/design-system/ui/block-knowledge-base-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockKnowledgeBaseWeb as web } from '@repo/design-system/ui/web/internal/block-knowledge-base.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { spinner } from '@repo/design-system/ui/web/spinner';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import {
@@ -40,74 +33,89 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const STAGE_PX = 41;
 
-function sourceRight(h: Html.H<typeof Message.Type>, s: KbSource) {
-  switch (s.state) {
-    case 'ready': {
-      return Button(h, {
+function sourceRight(
+  h: Html.H<typeof BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Type>,
+  s: KbSource,
+) {
+  return Match.value(s.state).pipe(
+    Match.when('ready', () =>
+      button(h, {
         variant: 'ghost',
         size: 'icon-sm',
-        onPress: Message.Remove({ id: s.id }),
+        onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Remove({ id: s.id }),
       })
         .key(`remove-${s.id}`)
         .attr('aria-label', `Remove ${s.name} from the knowledge base`)
-        .children(Icon(h, { icon: CircleCheck, size: 16 }), Icon(h, { icon: X, size: 14 }));
-    }
-    case 'failed': {
-      return Button(h, {
+        .children(icon(h, { icon: CircleCheck, size: 16 }), icon(h, { icon: X, size: 14 })),
+    ),
+    Match.when('failed', () =>
+      button(h, {
         variant: 'outline',
         size: 'sm',
-        onPress: Message.Retry({ id: s.id }),
+        onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Retry({ id: s.id }),
       })
         .key(`retry-${s.id}`)
         .attr('aria-label', `Retry indexing ${s.name}`)
-        .children(Icon(h, { icon: RotateCw, size: 14 }), 'Retry');
-    }
-    case 'paused': {
-      return Button(h, {
+        .children(icon(h, { icon: RotateCw, size: 14 }), 'Retry'),
+    ),
+    Match.when('paused', () =>
+      button(h, {
         variant: 'outline',
         size: 'sm',
-        onPress: Message.Resume({ id: s.id }),
+        onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Resume({ id: s.id }),
       })
         .key(`resume-${s.id}`)
         .attr('aria-label', `Resume indexing ${s.name}`)
-        .children(Icon(h, { icon: Play, size: 14 }), `${s.progress}%`);
-    }
-    default: {
-      return h.span.class(css(web.sourceRight)).children(
-        Button(h, {
+        .children(icon(h, { icon: Play, size: 14 }), `${s.progress}%`),
+    ),
+    Match.orElse(() =>
+      h.span.class(css(web.sourceRight)).children(
+        button(h, {
           variant: 'ghost',
           size: 'icon-sm',
-          onPress: Message.Pause({ id: s.id }),
+          onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Pause({ id: s.id }),
         })
           .key(`pause-${s.id}`)
           .attr('aria-label', `Pause indexing ${s.name}`)
-          .children(Icon(h, { icon: Pause, size: 14 })),
+          .children(icon(h, { icon: Pause, size: 14 })),
         h.span
           .class(css(web.pctText))
-          .children(RollingNumber(h, { key: `pct-${s.id}`, text: `${s.progress}%` })),
-      );
-    }
-  }
+          .children(rollingNumber(h, { key: `pct-${s.id}`, text: `${s.progress}%` })),
+      ),
+    ),
+  );
 }
 
-export function kbSourcesTab(h: Html.H<typeof Message.Type>, model: BlockKnowledgeBaseModel) {
+export function kbSourcesTab(
+  h: Html.H<typeof BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Type>,
+  model: BlockKnowledgeBaseModel,
+) {
   const addWebForm = h.form
     .key('web-form')
     .class(css(web.webForm))
     .attr('aria-label', 'Add a web page')
-    .on('submit', Message.AddWeb(), { preventDefault: true })
+    .on('submit', BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddWeb(), {
+      preventDefault: true,
+    })
     .children(
       h.label.attr('for', 'kb-url').class(css(web.webFormLabel)).children('Web address'),
       h.div.class(css(web.webFormRow)).children(
-        Input(h, { className: css(web.webInput) })
+        input(h, { className: css(web.webInput) })
           .attr('id', 'kb-url')
           .attr('placeholder', 'help.fernhill.app/rooms')
           .value(model.url)
-          .on('input', ({ value }: { readonly value: string }) => Message.Url({ value })),
-        Button(h, { size: 'sm', onPress: Message.AddWeb() }).children('Add page'),
-        Button(h, { variant: 'ghost', size: 'sm', onPress: Message.AddWebClose() }).children(
-          'Cancel',
-        ),
+          .on('input', ({ value }: { readonly value: string }) =>
+            BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Url({ value }),
+          ),
+        button(h, {
+          size: 'sm',
+          onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddWeb(),
+        }).children('Add page'),
+        button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddWebClose(),
+        }).children('Cancel'),
       ),
       h.p
         .attr('id', 'kb-url-error')
@@ -124,7 +132,11 @@ export function kbSourcesTab(h: Html.H<typeof Message.Type>, model: BlockKnowled
           .class(css(web.undoBar))
           .children(
             h.span.children(`Removed ${model.removed.source.name}.`),
-            Button(h, { variant: 'ghost', size: 'sm', onPress: Message.Undo() }).children('Undo'),
+            button(h, {
+              variant: 'ghost',
+              size: 'sm',
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Undo(),
+            }).children('Undo'),
           );
 
   return h.div.key('tab-sources').children(
@@ -144,7 +156,7 @@ export function kbSourcesTab(h: Html.H<typeof Message.Type>, model: BlockKnowled
             .key(`source-${s.id}`)
             .class(css(web.sourceRow))
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: sourceIcon,
                 size: 16,
                 className: css(web.sourceIcon),
@@ -155,14 +167,16 @@ export function kbSourcesTab(h: Html.H<typeof Message.Type>, model: BlockKnowled
                   h.p.class(css(web.sourceName)).children(s.name),
                   h.p
                     .class(css(web.sourceMeta, s.state === 'failed' && web.sourceMetaFailed))
-                    .children(kbMetaOf(s)),
-                  h.span.class(css(blockChromeWeb.srOnly)).children(kbStatusText(s)),
+                    .children(BlockKnowledgeBaseData.kbMetaOf(s)),
+                  h.span
+                    .class(css(blockChromeWeb.srOnly))
+                    .children(BlockKnowledgeBaseData.kbStatusText(s)),
                 ),
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(web.stageBars))
                 .children(
-                  KB_STAGE_COLORS.map((barColor, i) => {
+                  BlockKnowledgeBaseData.KB_STAGE_COLORS.map((barColor, i) => {
                     const fill = Math.max(0, Math.min(1, (s.progress - i * 25) / 25));
                     return h.span
                       .key(`stage-${s.id}-${i}`)
@@ -182,11 +196,14 @@ export function kbSourcesTab(h: Html.H<typeof Message.Type>, model: BlockKnowled
 }
 
 export function kbTestTab(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Type>,
   model: BlockKnowledgeBaseModel,
   searchableCount: number,
 ) {
-  const hits = model.asked === '' ? [] : kbSearch(model.asked, model.sources, model.uploaded);
+  const hits =
+    model.asked === ''
+      ? []
+      : BlockKnowledgeBaseData.kbSearch(model.asked, model.sources, model.uploaded);
   const ordered = hits
     .toSorted(
       (a, b) => (model.applied ? b.reranked - a.reranked : b.base - a.base) || a.index - b.index,
@@ -225,12 +242,12 @@ export function kbTestTab(
                 .children(
                   h.span.class(css(web.scoreFill)).style({
                     width: `${Math.round(score * 100)}%`,
-                    backgroundColor: KB_TONE_COLORS[x.source.tone],
+                    backgroundColor: BlockKnowledgeBaseData.KB_TONE_COLORS[x.source.tone],
                   }),
                 ),
               h.span
                 .class(css(web.scoreNum))
-                .children(RollingNumber(h, { key: `score-${i}`, text: score.toFixed(2) })),
+                .children(rollingNumber(h, { key: `score-${i}`, text: score.toFixed(2) })),
             ),
             open ? h.p.class(css(web.passageText)).children(x.passage.text) : '',
             h.p
@@ -242,54 +259,60 @@ export function kbTestTab(
                 ),
               ),
           ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'icon-sm',
-            onPress: Message.Collapse({ key: x.index }),
+            onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Collapse({ key: x.index }),
           })
             .key(`collapse-${x.index}`)
             .attr('aria-expanded', open ? 'true' : 'false')
             .attr('aria-label', `${open ? 'Hide' : 'Show'} the passage from ${x.source.name}`)
-            .children(Icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16 })),
+            .children(icon(h, { icon: open ? ChevronUp : ChevronDown, size: 16 })),
         ),
       );
   };
 
-  let results: View.Content<typeof Message.Type, never> = h.div.children(
-    h.div.class(css(web.resultsHead)).children(
-      h.p
-        .attr('role', 'status')
-        .class(css(web.summaryText))
-        .children(
-          ordered.length === 0
-            ? 'No passages match. Try other words, or wait for a source to finish indexing.'
-            : `${ordered.length} ${ordered.length === 1 ? 'passage' : 'passages'} found. Top match: ${ordered[0]?.source.name ?? ''}.`,
+  let results: View.Content<typeof BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Type, never> =
+    h.div.children(
+      h.div.class(css(web.resultsHead)).children(
+        h.p
+          .attr('role', 'status')
+          .class(css(web.summaryText))
+          .children(
+            ordered.length === 0
+              ? 'No passages match. Try other words, or wait for a source to finish indexing.'
+              : `${ordered.length} ${ordered.length === 1 ? 'passage' : 'passages'} found. Top match: ${ordered[0]?.source.name ?? ''}.`,
+          ),
+        h.div.class(css(web.rerankLabel)).children(
+          reranking ? spinner(h, { size: 'sm' }) : '',
+          switchControl(h, {
+            key: 'kb-rerank',
+            label: 'Rerank results',
+            checked: model.rerank,
+            onCheckedChange: (on) =>
+              BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Rerank({ on }),
+          }),
         ),
-      h.div.class(css(web.rerankLabel)).children(
-        reranking ? Spinner(h, { size: 'sm' }) : '',
-        Switch(h, {
-          key: 'kb-rerank',
-          label: 'Rerank results',
-          checked: model.rerank,
-          onCheckedChange: (on) => Message.Rerank({ on }),
-        }),
       ),
-    ),
-    ordered.length === 0
-      ? ''
-      : h.ol
-          .attr('aria-label', 'Passages')
-          .class(css(web.resultList))
-          .children(ordered.map(resultCard)),
-  );
+      ordered.length === 0
+        ? ''
+        : h.ol
+            .attr('aria-label', 'Passages')
+            .class(css(web.resultList))
+            .children(ordered.map(resultCard)),
+    );
   if (model.asked === '') {
     results = h.div.class(css(web.suggestWrap)).children(
       h.p
         .class(css(web.suggestLead))
         .children('Ask what a patient or a colleague might ask. Try one of these:'),
       h.div.class(css(web.suggestRow)).children(
-        KB_SUGGESTIONS.map((q) =>
-          Button(h, { variant: 'outline', size: 'sm', onPress: Message.Ask({ value: q }) })
+        BlockKnowledgeBaseData.KB_SUGGESTIONS.map((q) =>
+          button(h, {
+            variant: 'outline',
+            size: 'sm',
+            onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Ask({ value: q }),
+          })
             .key(`suggest-${q}`)
             .children(q),
         ),
@@ -299,7 +322,10 @@ export function kbTestTab(
     results = h.p
       .attr('role', 'status')
       .class(css(web.summaryText))
-      .children(Spinner(h, { size: 'sm' }), ` Searching ${kbPlural(searchableCount, 'source')}`);
+      .children(
+        spinner(h, { size: 'sm' }),
+        ` Searching ${BlockKnowledgeBaseData.kbPlural(searchableCount, 'source')}`,
+      );
   }
 
   return h.div
@@ -310,19 +336,29 @@ export function kbTestTab(
         .key('ask')
         .attr('role', 'search')
         .class(css(web.askForm))
-        .on('submit', Message.Ask({ value: model.query }), { preventDefault: true })
+        .on(
+          'submit',
+          BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Ask({ value: model.query }),
+          { preventDefault: true },
+        )
         .children(
-          Input(h, { className: css(web.askInput) })
+          input(h, { className: css(web.askInput) })
             .attr('aria-label', 'Question to test')
             .attr('placeholder', 'Ask a question about the clinic')
             .value(model.query)
-            .on('input', ({ value }: { readonly value: string }) => Message.Query({ value })),
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Query({ value }),
+            ),
           searching
-            ? Button(h, { variant: 'outline', onPress: Message.Cancel() }).children('Cancel')
-            : Button(h, { onPress: Message.Ask({ value: model.query }) }).children(
-                Icon(h, { icon: Search, size: 16 }),
-                'Search',
-              ),
+            ? button(h, {
+                variant: 'outline',
+                onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Cancel(),
+              }).children('Cancel')
+            : button(h, {
+                onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Ask({
+                  value: model.query,
+                }),
+              }).children(icon(h, { icon: Search, size: 16 }), 'Search'),
         ),
       results,
     );

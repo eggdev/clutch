@@ -2,19 +2,19 @@
  * The parts every direction of the notes-list proposal shares: the composer,
  * the note rows, and the loading, empty and error states.
  */
-import { menuItem, menuSeparator } from '@repo/design-system/ui/menu-nodes';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { Field } from '@repo/design-system/ui/web/field';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { IconButton } from '@repo/design-system/ui/web/icon-button';
-import { Input } from '@repo/design-system/ui/web/input';
-import { Item, ItemList } from '@repo/design-system/ui/web/item';
-import { List, ListItem } from '@repo/design-system/ui/web/list';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
-import { H1 } from '@repo/design-system/ui/web/typography';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import { field } from '@repo/design-system/ui/web/field';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { iconButton } from '@repo/design-system/ui/web/icon-button';
+import { input } from '@repo/design-system/ui/web/input';
+import * as Item from '@repo/design-system/ui/web/item';
+import * as WebList from '@repo/design-system/ui/web/list';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import { CircleAlert, Ellipsis, NotebookPen } from 'lucide';
 
 import type { Content, Note, ProposalH, Space } from '@/src/proposals/notes-list-parts';
@@ -41,10 +41,10 @@ export const editedLabel = (edited: string) => (edited === 'Yesterday' ? 'yester
 
 /** B's rows: one item per note, opened on press, its title wrapping. */
 function noteItems(h: ProposalH) {
-  return ItemList(h, { className: '-mx-4' }).children(
+  return Item.itemList(h, { className: '-mx-4' }).children(
     notes.map((note) =>
       // Each note is its own route, so its row is a link.
-      Item(h, {
+      Item.item(h, {
         title: note.title,
         wrap: true,
         subtitle: `Edited ${editedLabel(note.edited)}`,
@@ -61,17 +61,17 @@ function noteItems(h: ProposalH) {
 export function composer(h: ProposalH, id: string, rejected = false) {
   const row = h.div.class('flex items-end gap-2').children(
     h.div.class('min-w-0 flex-1').children(
-      Field(h, {
+      field(h, {
         label: 'New note',
         htmlFor: id,
-        children: Input(h)
+        children: input(h)
           .attr('type', 'text')
           .attr('maxlength', '200')
           .value(rejected ? 'Book the venue walkthrough' : '')
           .on('input', typed),
       }),
     ),
-    Button(h, { label: 'Add note', variant: 'primary', onPress: press }),
+    button(h, { label: 'Add note', variant: 'primary', onPress: press }),
   );
   if (!rejected) {
     return row;
@@ -79,7 +79,7 @@ export function composer(h: ProposalH, id: string, rejected = false) {
   // The alert sits under the row, so the field and its button stay under the thumb.
   return h.div.class('flex flex-col gap-3').children(
     row,
-    Alert(h, {
+    WebAlert.alert(h, {
       variant: 'destructive',
       size: 'sm',
       icon: CircleAlert,
@@ -91,29 +91,32 @@ export function composer(h: ProposalH, id: string, rejected = false) {
 
 /** One 44px target holds rename and delete, with delete last after a separator. */
 function noteMenu(h: ProposalH, note: Note) {
-  return DropdownMenu(h, {
+  return dropdownMenu(h, {
     key: `menu-${note.id}`,
     align: 'end',
-    trigger: IconButton(h, {
+    trigger: iconButton(h, {
       variant: 'ghost',
       size: 'xl',
       ariaLabel: `Actions for ${note.title}`,
-    }).children(Icon(h, { icon: Ellipsis, size: 16 })),
+    }).children(icon(h, { icon: Ellipsis, size: 16 })),
     nodes: [
-      menuItem({ value: 'rename', onSelect: () => press }, 'Rename'),
-      menuSeparator(),
-      menuItem({ value: 'delete', destructive: true, onSelect: () => press }, 'Delete note'),
+      MenuNodes.menuItem({ value: 'rename', onSelect: () => press }, 'Rename'),
+      MenuNodes.menuSeparator(),
+      MenuNodes.menuItem(
+        { value: 'delete', destructive: true, onSelect: () => press },
+        'Delete note',
+      ),
     ],
   });
 }
 
 /** Read-only rows: a title that wraps, the time it was edited, and one menu of actions. */
 function noteRows(h: ProposalH) {
-  return List(h)
+  return WebList.list(h)
     .attr('aria-label', `Notes in ${current.name}`)
     .children(
       notes.map((note) =>
-        ListItem(h)
+        WebList.listItem(h)
           .key(note.id)
           .children(
             h.div
@@ -150,25 +153,25 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
             .key(width)
             .class('flex flex-col gap-0.5 px-4 py-3')
             .children(
-              Skeleton(h, { height: 5, className: width }),
-              Skeleton(h, { height: 4, width: 24 }),
+              skeleton(h, { height: 5, className: width }),
+              skeleton(h, { height: 4, width: 24 }),
             ),
         ),
       );
   }
-  return List(h)
+  return WebList.list(h)
     .attr('aria-busy', 'true')
     .attr('aria-label', label)
     .children(
       widths.map((width) =>
-        ListItem(h)
+        WebList.listItem(h)
           .key(width)
           .children(
             h.div
               .class('flex flex-1 flex-col items-start gap-2 py-3')
               .children(
-                Skeleton(h, { height: 4, className: width }),
-                Skeleton(h, { height: 3, width: 16 }),
+                skeleton(h, { height: 4, className: width }),
+                skeleton(h, { height: 3, width: 16 }),
               ),
           ),
       ),
@@ -179,20 +182,20 @@ export function loadingRows(h: ProposalH, shape: 'list' | 'items', label: string
 /** `retry` is `primary` when the failed read leaves the view with no other main action. */
 export function failure(h: ProposalH, what: string, retry: 'primary' | 'secondary' = 'secondary') {
   return h.div.class('flex flex-col items-start gap-3').children(
-    Alert(h, {
+    WebAlert.alert(h, {
       variant: 'destructive',
       size: 'sm',
       icon: CircleAlert,
       title: `Could not get the latest ${what}`,
       description: `These are the ${what} on this device. Check your connection, then try again.`,
     }),
-    Button(h, { label: 'Try again', variant: retry, size: 'sm', onPress: press }),
+    button(h, { label: 'Try again', variant: retry, size: 'sm', onPress: press }),
   );
 }
 
 function empty(h: ProposalH) {
-  return EmptyState(h, {
-    icon: Icon(h, { icon: NotebookPen, size: 24 }),
+  return emptyState(h, {
+    icon: icon(h, { icon: NotebookPen, size: 24 }),
     title: `No notes in ${current.name} yet`,
     description: 'A note added here is shared with everyone in the space.',
   });
@@ -200,36 +203,29 @@ function empty(h: ProposalH) {
 
 /** The area under the composer, in one state. `shape` picks the loading rows. */
 export function notesBody(h: ProposalH, state: State, shape: 'list' | 'items' = 'list'): Content {
-  switch (state) {
-    case 'empty': {
-      return empty(h);
-    }
-    case 'loading': {
-      return loadingRows(h, shape, 'Loading notes');
-    }
-    case 'cold': {
+  const views: globalThis.Record<State, () => Content> = {
+    empty: () => empty(h),
+    loading: () => loadingRows(h, shape, 'Loading notes'),
+    cold: () =>
       // Nothing is on the device yet, so no count, no list and never an empty state.
-      return h.div.class('flex flex-col items-start gap-3').children(
-        Alert(h, {
+      h.div.class('flex flex-col items-start gap-3').children(
+        WebAlert.alert(h, {
           variant: 'destructive',
           size: 'sm',
           icon: CircleAlert,
           title: `Could not get the notes in ${current.name}`,
           description: 'Check your connection, then try again.',
         }),
-        Button(h, { label: 'Try again', variant: 'secondary', size: 'sm', onPress: press }),
-      );
-    }
-    case 'error': {
+        button(h, { label: 'Try again', variant: 'secondary', size: 'sm', onPress: press }),
+      ),
+    error: () =>
       // A failed read keeps the notes this device holds, so a note added now still shows.
-      return h.div
+      h.div
         .class('flex flex-col gap-4')
-        .children(failure(h, 'notes'), shape === 'items' ? noteItems(h) : noteRows(h));
-    }
-    case 'list': {
-      return shape === 'items' ? noteItems(h) : noteRows(h);
-    }
-  }
+        .children(failure(h, 'notes'), shape === 'items' ? noteItems(h) : noteRows(h)),
+    list: () => (shape === 'items' ? noteItems(h) : noteRows(h)),
+  };
+  return views[state]();
 }
 
 /**
@@ -245,13 +241,13 @@ export function title(h: ProposalH, text: string, state?: State) {
         .children(countLabel(count));
     }
     return state === 'loading'
-      ? Skeleton(h, { height: 4.5, width: 12 })
+      ? skeleton(h, { height: 4.5, width: 12 })
       : h.span.attr('aria-hidden', 'true').class('inline-block h-4.5 w-12');
   };
   return h.div
     .class('flex min-w-0 flex-1 flex-col gap-1')
     .children(
-      h.div.class('min-w-0 break-words').children(H1(h).children(text)),
+      h.div.class('min-w-0 break-words').children(Typography.h1(h).children(text)),
       state !== undefined && slot(),
     );
 }
@@ -264,7 +260,7 @@ export function titleRow(h: ProposalH, heading: Content, action: Content) {
 
 /** A "Join" for a space you are not in, named for its space. */
 export const join = (h: ProposalH, candidate: Space) =>
-  Button(h, {
+  button(h, {
     label: 'Join',
     variant: 'secondary',
     size: 'sm',

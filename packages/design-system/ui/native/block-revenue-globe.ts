@@ -1,41 +1,36 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { circlePath } from '@repo/design-system/ui/block-revenue-globe-geo';
+import * as BlockRevenueGlobeGeo from '@repo/design-system/ui/block-revenue-globe-geo';
 import type { BlockRevenueGlobeOptions } from '@repo/design-system/ui/block-revenue-globe-options';
-import {
-  BlockRevenueGlobeMessage as Message,
-  blockRevenueGlobeSpec,
-  blockRevenueGlobeState,
-  blockRevenueGlobeEmit,
-  blockRevenueGlobeProps,
-  blockRevenueGlobeView,
-  buildGlobeScene,
-} from '@repo/design-system/ui/block-revenue-globe-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import * as BlockRevenueGlobeState from '@repo/design-system/ui/block-revenue-globe-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Maximize, Minus, Pause, Play, Plus, RotateCw } from 'lucide';
 
 const STAGE_W = 300;
 const STAGE_H = 260;
 
-const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeReads }).make({
-  ...blockRevenueGlobeState,
+const Control = Native.component({
+  ...BlockRevenueGlobeState.blockRevenueGlobeSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockRevenueGlobeState.blockRevenueGlobeState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const v = blockRevenueGlobeView(p, model);
+    const v = BlockRevenueGlobeState.blockRevenueGlobeView(p, model);
     const { labels: words, t, totals, top, topMax, hours, hourMax, inReplay, status } = v;
     const { clock, fmtMoney, fmtCount } = v;
-    const scene = buildGlobeScene(p, model, STAGE_W, STAGE_H);
+    const scene = BlockRevenueGlobeState.buildGlobeScene(p, model, STAGE_W, STAGE_H);
     const badgeColor = inReplay ? theme.warningFg : theme.successFg;
     const slots = [
       theme.data1Fill,
@@ -67,10 +62,12 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockRevenueGlobeState.BlockRevenueGlobeMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -92,8 +89,8 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
             flexWrap: 'wrap',
             alignItems: 'center',
             gap: 8,
-            paddingHorizontal: nativeMetrics.spacing * 5,
-            paddingTop: nativeMetrics.spacing * 3,
+            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 5,
+            paddingTop: NativeTokens.nativeMetrics.spacing * 3,
           })
           .children(
             h.view
@@ -115,7 +112,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                 }),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     fontWeight: '500',
                     color: badgeColor,
@@ -123,49 +120,57 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                   .children(inReplay ? words.replay : words.live),
               ),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 14, color: theme.fg })
-              .children(RollingNumber(h, { key: 'rg-clock', text: clock(t) })),
-            Button(h, {
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 14,
+                color: theme.fg,
+              })
+              .children(rollingNumber(h, { key: 'rg-clock', text: clock(t) })),
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: words.replayToday,
-              onPress: Message.Replay(),
-            }).children(Icon(h, { icon: RotateCw, size: 14, color: theme.fg })),
-            Button(h, {
+              onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Replay(),
+            }).children(icon(h, { icon: RotateCw, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: model.spin ? words.pause : words.resume,
-              onPress: Message.ToggleSpin(),
-            }).children(Icon(h, { icon: model.spin ? Pause : Play, size: 14, color: theme.fg })),
+              onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.ToggleSpin(),
+            }).children(icon(h, { icon: model.spin ? Pause : Play, size: 14, color: theme.fg })),
           ),
         Pan(h, {
-          onMove: (g) => Message.Turned({ dyaw: g.dx * 0.01, dpitch: -g.dy * 0.01 }),
+          onMove: (g) =>
+            BlockRevenueGlobeState.BlockRevenueGlobeMessage.Turned({
+              dyaw: g.dx * 0.01,
+              dpitch: -g.dy * 0.01,
+            }),
         })
           .key('globe-pan')
           .style({ alignItems: 'center', paddingTop: 12 })
           .children(
-            chartSurface
+            ChartSvg.chartSurface
               .style({ width: STAGE_W, height: STAGE_H })
               .prop('vbWidth', STAGE_W)
               .prop('vbHeight', STAGE_H)
               .prop('bbWidth', STAGE_W)
               .prop('bbHeight', STAGE_H)
               .children(
-                chartPath
+                ChartSvg.chartPath
                   .key('ocean')
-                  .prop('d', circlePath(scene.cx, scene.cy, scene.radius))
+                  .prop('d', BlockRevenueGlobeGeo.circlePath(scene.cx, scene.cy, scene.radius))
                   .prop('fill', theme.surfaceRaised)
                   .prop('stroke', theme.line)
                   .prop('strokeWidth', 1),
                 scene.dots.map((d, i) =>
-                  chartPath
+                  ChartSvg.chartPath
                     .key(`d-${i}`)
-                    .prop('d', circlePath(d.x, d.y, 1.1))
+                    .prop('d', BlockRevenueGlobeGeo.circlePath(d.x, d.y, 1.1))
                     .prop('fill', theme.fgMuted)
                     .prop('fillOpacity', d.alpha),
                 ),
                 scene.arcs.map((a, i) =>
-                  chartPath
+                  ChartSvg.chartPath
                     .key(`a-${i}`)
                     .prop('d', a.d)
                     .prop('fill', 'none')
@@ -173,18 +178,17 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     .prop('strokeWidth', 1.4),
                 ),
                 scene.cities.map((c) =>
-                  chartPath
+                  ChartSvg.chartPath
                     .key(`c-${c.id}`)
-                    .prop('d', circlePath(c.x, c.y, c.r))
+                    .prop('d', BlockRevenueGlobeGeo.circlePath(c.x, c.y, c.r))
                     .prop('fill', slotFill(c.slot))
                     .prop('fillOpacity', c.dim ? 0.35 : 1),
                 ),
-                scene.hq === null
-                  ? null
-                  : chartPath
-                      .key('hq')
-                      .prop('d', circlePath(scene.hq.x, scene.hq.y, 3.5))
-                      .prop('fill', theme.fg),
+                scene.hq !== null &&
+                  ChartSvg.chartPath
+                    .key('hq')
+                    .prop('d', BlockRevenueGlobeGeo.circlePath(scene.hq.x, scene.hq.y, 3.5))
+                    .prop('fill', theme.fg),
               ),
           ),
         h.view
@@ -192,32 +196,32 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
             flexDirection: 'row',
             justifyContent: 'flex-end',
             gap: 6,
-            paddingHorizontal: nativeMetrics.spacing * 5,
+            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 5,
           })
           .children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: words.zoomOut,
-              onPress: Message.Zoom({ dir: 'out' }),
-            }).children(Icon(h, { icon: Minus, size: 14, color: theme.fg })),
-            Button(h, {
+              onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Zoom({ dir: 'out' }),
+            }).children(icon(h, { icon: Minus, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: words.zoomIn,
-              onPress: Message.Zoom({ dir: 'in' }),
-            }).children(Icon(h, { icon: Plus, size: 14, color: theme.fg })),
-            Button(h, {
+              onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Zoom({ dir: 'in' }),
+            }).children(icon(h, { icon: Plus, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'icon-sm',
               label: words.fit,
-              onPress: Message.Reset(),
-            }).children(Icon(h, { icon: Maximize, size: 14, color: theme.fg })),
+              onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Reset(),
+            }).children(icon(h, { icon: Maximize, size: 14, color: theme.fg })),
           ),
         h.view
           .style({
-            paddingHorizontal: nativeMetrics.spacing * 5,
-            paddingVertical: nativeMetrics.spacing * 4,
+            paddingHorizontal: NativeTokens.nativeMetrics.spacing * 5,
+            paddingVertical: NativeTokens.nativeMetrics.spacing * 4,
             gap: 12,
           })
           .children(
@@ -225,43 +229,45 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
               h.view.children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 13,
                     color: theme.fgMuted,
                   })
                   .children(words.revenue),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 22,
                     fontWeight: '600',
                     color: theme.fg,
                   })
                   .children(
-                    RollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
+                    rollingNumber(h, { key: 'rg-revenue', text: fmtMoney(totals.revenue) }),
                   ),
               ),
               h.view.children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 13,
                     color: theme.fgMuted,
                   })
                   .children(words.payments),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 22,
                     fontWeight: '600',
                     color: theme.fg,
                   })
-                  .children(RollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
+                  .children(rollingNumber(h, { key: 'rg-count', text: fmtCount(totals.count) })),
               ),
             ),
             top.map((r) =>
               Pressable(h, {
-                onPress: Message.Select({ city: model.city === r.c.id ? '' : r.c.id }),
+                onPress: BlockRevenueGlobeState.BlockRevenueGlobeMessage.Select({
+                  city: model.city === r.c.id ? '' : r.c.id,
+                }),
               })
                 .key(r.c.name)
                 .prop('accessible', true)
@@ -274,7 +280,7 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                     .children(
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 14,
                           fontWeight: model.city === r.c.id ? '600' : '400',
                           color: theme.fg,
@@ -282,12 +288,12 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                         .children(r.c.name),
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 14,
                           color: theme.fg,
                         })
                         .children(
-                          RollingNumber(h, { key: `rg-top-${r.c.id}`, text: fmtMoney(r.revenue) }),
+                          rollingNumber(h, { key: `rg-top-${r.c.id}`, text: fmtMoney(r.revenue) }),
                         ),
                     ),
                   h.view.style({
@@ -299,7 +305,11 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                 ),
             ),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 13,
+                color: theme.fgMuted,
+              })
               .children(status),
             h.view
               .style({ height: 56, flexDirection: 'row', alignItems: 'flex-end', gap: 2 })
@@ -315,13 +325,14 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
                   }),
                 ),
               ),
-            Slider(h, {
+            slider(h, {
               key: 'revenue-globe-time',
               value: [Math.min(t, 1440)],
               min: 0,
               max: 1440,
               step: 10,
-              onValueChange: (to) => Message.Seek({ to: to[0] ?? 0 }),
+              onValueChange: (to) =>
+                BlockRevenueGlobeState.BlockRevenueGlobeMessage.Seek({ to: to[0] ?? 0 }),
             }),
           ),
       );
@@ -332,10 +343,10 @@ const Control = Native.component({ ...blockRevenueGlobeSpec, reads: nativeThemeR
  * A day of payments arriving at a head office on a turning globe, with the
  * running total, the top cities and revenue by hour. Replay walks the day.
  */
-export function BlockRevenueGlobe<M>(h: ThemedH<M>, options: BlockRevenueGlobeOptions<M>) {
+export function blockRevenueGlobe<M>(h: ThemedH<M>, options: BlockRevenueGlobeOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockRevenueGlobeProps(options),
-    onEmit: blockRevenueGlobeEmit(options),
+    props: BlockRevenueGlobeState.blockRevenueGlobeProps(options),
+    onEmit: BlockRevenueGlobeState.blockRevenueGlobeEmit(options),
   });
 }

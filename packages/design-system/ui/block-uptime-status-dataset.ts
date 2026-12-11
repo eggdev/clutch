@@ -1,6 +1,6 @@
-import { count, fill, withLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
-import { clamp, dateOf, dayIndex } from '@repo/design-system/ui/block-uptime-status-format';
+import * as BlockUptimeStatusFormat from '@repo/design-system/ui/block-uptime-status-format';
 import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-format';
 import { uptimeStatusLabels } from '@repo/design-system/ui/block-uptime-status-options';
 import type {
@@ -16,7 +16,7 @@ export type UptimeDataInput = {
   readonly days: number;
   readonly responseTimes: ReadonlyArray<string>;
   readonly locale?: string | undefined;
-  readonly labels: Readonly<Record<string, string>>;
+  readonly labels: Readonly<globalThis.Record<string, string>>;
 };
 
 const noService: UptimeService = { id: '', name: '', uptime: 0, status: 'good', response: [] };
@@ -27,13 +27,13 @@ const noService: UptimeService = { id: '', name: '', uptime: 0, status: 'good', 
  * list print with.
  */
 export function uptimeDataOf(props: UptimeDataInput) {
-  const labels = withLabels(uptimeStatusLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(uptimeStatusLabels, props.labels);
   const { services, days } = props;
   const placed: ReadonlyArray<PlacedIncident> = props.incidents
     .map((inc) => ({
       ...inc,
       service: services.findIndex((s) => s.id === inc.service),
-      day: dayIndex(props.start, inc.date),
+      day: BlockUptimeStatusFormat.dayIndex(props.start, inc.date),
     }))
     .filter((inc) => inc.service >= 0);
   const monthDay = new Intl.DateTimeFormat(props.locale, { month: 'short', day: 'numeric' });
@@ -54,13 +54,13 @@ export function uptimeDataOf(props: UptimeDataInput) {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  const int = count(props.locale);
-  const first = dateOf(props.start);
+  const int = BlockAnalytics.count(props.locale);
+  const first = BlockUptimeStatusFormat.dateOf(props.start);
   const dayDate = (day: number) =>
     new Date(first.getFullYear(), first.getMonth(), first.getDate() + day);
   const incidentOn = (service: number, day: number) =>
     placed.find((i) => i.service === service && i.day === day);
-  const statusLabel: Readonly<Record<Status, string>> = {
+  const statusLabel: Readonly<globalThis.Record<Status, string>> = {
     good: labels.good,
     watch: labels.watch,
     risk: labels.risk,
@@ -85,18 +85,19 @@ export function uptimeDataOf(props: UptimeDataInput) {
     dayDate,
     incidentOn,
     statusOn: (service: number, day: number): Status => incidentOn(service, day)?.status ?? 'good',
-    serviceByIndex: (i: number) => services[clamp(i, 0, services.length - 1)] ?? noService,
+    serviceByIndex: (i: number) =>
+      services[BlockUptimeStatusFormat.clamp(i, 0, services.length - 1)] ?? noService,
     pointTime: (index: number) => {
       const iso = props.responseTimes[index];
       if (iso === undefined) {
         return { clock: '', long: '' };
       }
-      const at = dateOf(iso);
+      const at = BlockUptimeStatusFormat.dateOf(iso);
       return { clock: clock.format(at), long: dayAndClock.format(at) };
     },
     incidentDateText: (inc: PlacedIncident) =>
       inc.day === days - 1 ? labels.today : monthDay.format(dayDate(inc.day)),
-    minutes: (n: number) => fill(labels.minutesShort, { minutes: int(n) }),
+    minutes: (n: number) => BlockAnalytics.fill(labels.minutesShort, { minutes: int(n) }),
   };
 }
 export type UptimeData = ReturnType<typeof uptimeDataOf>;

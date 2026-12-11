@@ -4,6 +4,7 @@ import type {
   CommandItemNode,
   CommandNode,
 } from '@repo/design-system/ui/command-options';
+import { Match } from 'effect';
 
 // cmdk's bookkeeping over the tree a view declares: which nodes match a search,
 // and the order of the nodes in the page. cmdk sorts by moving nodes (so the
@@ -33,7 +34,7 @@ export type Tree = {
 type Flat = { readonly node: CommandNode; readonly container: string };
 
 function flatten(tree: Tree): ReadonlyArray<Flat> {
-  const out: Array<Flat> = [];
+  const out: Flat[] = [];
   const add = (nodes: ReadonlyArray<CommandNode>, container: string) => {
     for (const node of nodes) {
       out.push({ node, container });
@@ -68,20 +69,14 @@ function mountedNode(
     readonly count: number;
   },
 ): boolean {
-  switch (node.kind) {
-    case 'group': {
-      return true;
-    }
-    case 'item': {
-      return node.forceMount || !state.filtering || (state.scores.get(node.id) ?? 0) > 0;
-    }
-    case 'separator': {
-      return node.alwaysRender || state.search === '';
-    }
-    default: {
-      return state.count === 0;
-    }
-  }
+  return Match.value(node).pipe(
+    Match.discriminatorsExhaustive('kind')({
+      group: () => true,
+      item: (n) => n.forceMount || !state.filtering || (state.scores.get(n.id) ?? 0) > 0,
+      separator: (n) => n.alwaysRender || state.search === '',
+      empty: () => state.count === 0,
+    }),
+  );
 }
 
 export function resolve(
@@ -154,7 +149,7 @@ export function itemsInOrder(
   containers: ReadonlyArray<string> = [ROOT, LIST],
 ): ReadonlyArray<CommandItemNode> {
   const byId = new Map(flatten(tree).map(({ node }) => [node.id, node] as const));
-  const out: Array<CommandItemNode> = [];
+  const out: CommandItemNode[] = [];
   const walk = (container: string) => {
     const ids = new Set(siblingsOf(tree, container).map((node) => node.id));
     for (const id of dom) {
@@ -175,7 +170,7 @@ export function itemsInOrder(
 }
 
 export function initialDom(tree: Tree, resolved: Resolved): ReadonlyArray<string> {
-  const out: Array<string> = [];
+  const out: string[] = [];
   for (const container of containersOf(tree)) {
     for (const node of siblingsOf(tree, container)) {
       if (resolved.mounted.has(node.id)) {

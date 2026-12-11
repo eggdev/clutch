@@ -1,31 +1,12 @@
-import { seriesAreaPath, seriesLinePath } from '@repo/design-system/ui/advanced-cartesian/geometry';
-import {
-  dateValue,
-  linearTicks,
-  niceDomain,
-  timeSeriesYDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
-import {
-  buildColumns,
-  buildMilestones,
-  buildProfitLossScene,
-  buildProjection,
-  buildSegment,
-  buildXTicks,
-  collectValues,
-  compactTick,
-  diagonalHatchPath,
-  formatMetric,
-  fullDateLabel,
-  linearRegression,
-  shortDateLabel,
-} from '@repo/design-system/ui/advanced-line-annotation-geometry';
+import * as Geometry from '@repo/design-system/ui/advanced-cartesian/geometry';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as AdvancedLineAnnotationGeometry from '@repo/design-system/ui/advanced-line-annotation-geometry';
 import type {
   AdvancedLineAnnotationOptions,
   PatternSwatchKind,
   WeekendConfig,
 } from '@repo/design-system/ui/advanced-line-annotation-options';
-import { chartPalette } from '@repo/design-system/ui/advanced-line-annotation-options';
+import * as UiAdvancedLineAnnotationOptions from '@repo/design-system/ui/advanced-line-annotation-options';
 
 export type WeekendRange = {
   readonly start: Date;
@@ -41,7 +22,7 @@ export function computeWeekendRanges(
   const centered = options?.align === 'centered';
   const offset = centered ? 43_200_000 : 0;
   const tail = centered ? 43_200_000 : 86_400_000;
-  const ranges: Array<WeekendRange> = [];
+  const ranges: WeekendRange[] = [];
   const cursor = new Date(
     Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate()),
   );
@@ -72,9 +53,9 @@ export function computeWeekendRanges(
 
 export function patternSwatchPath(kind: PatternSwatchKind, w: number, h: number): string {
   if (kind === 'lines') {
-    return diagonalHatchPath(0, 0, w, h, 8);
+    return AdvancedLineAnnotationGeometry.diagonalHatchPath(0, 0, w, h, 8);
   }
-  const cmds: Array<string> = [];
+  const cmds: string[] = [];
   if (kind === 'circles') {
     for (let y = 6; y < h; y += 12) {
       for (let x = 6; x < w; x += 12) {
@@ -108,9 +89,9 @@ export function patternSwatchPath(kind: PatternSwatchKind, w: number, h: number)
 }
 
 export function buildLoadingWavePath(width: number, height: number): string {
-  return seriesLinePath(
+  return Geometry.seriesLinePath(
     'line',
-    Array.from({ length: 16 }, (_, i) => ({
+    globalThis.Array.from({ length: 16 }, (_, i) => ({
       x: (i / 15) * width,
       y: height * (0.55 - Math.sin(i * 0.65) * 0.22 - (i / 15) * 0.12),
     })),
@@ -134,7 +115,7 @@ function buildWeekendBands(
       key: `wk-${i}`,
       x: x1,
       width: Math.max(2, x2 - x1),
-      color: options.weekends?.color ?? chartPalette.primary,
+      color: options.weekends?.color ?? UiAdvancedLineAnnotationOptions.chartPalette.primary,
       fillType: options.weekends?.fillType ?? ('gradient' as const),
     };
   });
@@ -157,22 +138,25 @@ export function buildAnnotationScene(
   const innerHeight = Math.max(1, height - margin.top - margin.bottom);
   const totalSlots = Math.max(1, n - 1 + (options.projection?.horizonPoints ?? 0));
 
-  const [yMin, yMax] = niceDomain(timeSeriesYDomain(collectValues(options)), 4);
+  const [yMin, yMax] = Scales.niceDomain(
+    Scales.timeSeriesYDomain(AdvancedLineAnnotationGeometry.collectValues(options)),
+    4,
+  );
   const ySpan = yMax - yMin || 1;
   const yOf = (v: number) => innerHeight - ((v - yMin) / ySpan) * innerHeight;
   const xOf = (idx: number) => (n <= 1 ? innerWidth / 2 : (idx / totalSlots) * innerWidth);
 
   const xs = data.map((_, i) => xOf(i));
-  const labels = data.map((row) => shortDateLabel(row.date));
-  const fullDates = data.map((row) => fullDateLabel(row.date));
-  const yTicks = linearTicks([yMin, yMax], 4).map((value) => ({
+  const labels = data.map((row) => AdvancedLineAnnotationGeometry.shortDateLabel(row.date));
+  const fullDates = data.map((row) => AdvancedLineAnnotationGeometry.fullDateLabel(row.date));
+  const yTicks = Scales.linearTicks([yMin, yMax], 4).map((value) => ({
     value,
     y: yOf(value),
-    label: compactTick(value),
+    label: AdvancedLineAnnotationGeometry.compactTick(value),
   }));
-  const xTicks = buildXTicks(xs, labels, innerWidth);
+  const xTicks = AdvancedLineAnnotationGeometry.buildXTicks(xs, labels, innerWidth);
 
-  const datesMs = data.map((d) => dateValue(d.date)?.getTime() ?? 0);
+  const datesMs = data.map((d) => Scales.dateValue(d.date)?.getTime() ?? 0);
   const minMs = datesMs[0] ?? 0;
   const maxMs = datesMs.at(-1) ?? 1;
   const msSpan = Math.max(1, maxMs - minMs);
@@ -180,7 +164,10 @@ export function buildAnnotationScene(
   const xOfDate = (iso: string) =>
     Math.max(
       0,
-      Math.min(dataWidth, (((dateValue(iso)?.getTime() ?? minMs) - minMs) / msSpan) * dataWidth),
+      Math.min(
+        dataWidth,
+        (((Scales.dateValue(iso)?.getTime() ?? minMs) - minMs) / msSpan) * dataWidth,
+      ),
     );
 
   const series = options.series.map((s) => {
@@ -191,15 +178,21 @@ export function buildAnnotationScene(
       label: s.label,
       color: s.color,
       kind,
-      line: seriesLinePath(kind, pts),
-      area: kind === 'area' ? seriesAreaPath(pts, innerHeight) : '',
+      line: Geometry.seriesLinePath(kind, pts),
+      area: kind === 'area' ? Geometry.seriesAreaPath(pts, innerHeight) : '',
       points: pts,
       showMarkers: s.showMarkers === true,
       markerRadius: s.markerRadius ?? 3.5,
       markerStrokeWidth: s.markerStrokeWidth ?? 1.5,
       patternFill: s.patternFill,
       hatchPath: s.patternFill
-        ? diagonalHatchPath(0, innerHeight * 0.25, dataWidth, innerHeight * 0.75, 10)
+        ? AdvancedLineAnnotationGeometry.diagonalHatchPath(
+            0,
+            innerHeight * 0.25,
+            dataWidth,
+            innerHeight * 0.75,
+            10,
+          )
         : '',
       fillOpacity: s.fillOpacity ?? 0.25,
     };
@@ -210,7 +203,7 @@ export function buildAnnotationScene(
     x2: d.endDate ? xOfDate(d.endDate) : null,
     label: d.label,
     labelPosition: d.labelPosition ?? ('top' as const),
-    color: d.color ?? chartPalette.accent,
+    color: d.color ?? UiAdvancedLineAnnotationOptions.chartPalette.accent,
     fillType: d.fillType ?? ('solid' as const),
     dashed: d.dashed !== false,
   }));
@@ -222,18 +215,23 @@ export function buildAnnotationScene(
       key: `ref-${i}`,
       yTop,
       height: h,
-      color: area.color ?? chartPalette.secondary,
+      color: area.color ?? UiAdvancedLineAnnotationOptions.chartPalette.secondary,
       pattern: area.pattern ?? ('solid' as const),
-      hatchPath: area.pattern === 'diagonal' ? diagonalHatchPath(0, yTop, innerWidth, h, 8) : '',
+      hatchPath:
+        area.pattern === 'diagonal'
+          ? AdvancedLineAnnotationGeometry.diagonalHatchPath(0, yTop, innerWidth, h, 8)
+          : '',
       showMarkers: area.showMarkers === true,
       labels: [
-        { y: yTop, text: compactTick(Math.max(area.y1, area.y2)) },
-        { y: yBot, text: compactTick(Math.min(area.y1, area.y2)) },
+        { y: yTop, text: AdvancedLineAnnotationGeometry.compactTick(Math.max(area.y1, area.y2)) },
+        { y: yBot, text: AdvancedLineAnnotationGeometry.compactTick(Math.min(area.y1, area.y2)) },
       ],
     };
   });
   const trendLines = (options.trendLines ?? []).map((tl, i) => {
-    const { slope, intercept } = linearRegression(data.map((row) => row.values[tl.seriesKey] ?? 0));
+    const { slope, intercept } = AdvancedLineAnnotationGeometry.linearRegression(
+      data.map((row) => row.values[tl.seriesKey] ?? 0),
+    );
     return {
       key: `tl-${i}`,
       x1: xs[0] ?? 0,
@@ -263,12 +261,12 @@ export function buildAnnotationScene(
     deadlines,
     referenceAreas,
     weekendBands: buildWeekendBands(options, minMs, maxMs, msSpan, dataWidth),
-    projection: buildProjection(options, xOf, yOf),
+    projection: AdvancedLineAnnotationGeometry.buildProjection(options, xOf, yOf),
     trendLines,
-    profitLoss: buildProfitLossScene(options, data, xs, yOf),
-    milestones: buildMilestones(options, xOfDate),
-    segment: buildSegment(options, xs, innerWidth),
-    columns: buildColumns(xs, dataWidth),
+    profitLoss: AdvancedLineAnnotationGeometry.buildProfitLossScene(options, data, xs, yOf),
+    milestones: AdvancedLineAnnotationGeometry.buildMilestones(options, xOfDate),
+    segment: AdvancedLineAnnotationGeometry.buildSegment(options, xs, innerWidth),
+    columns: AdvancedLineAnnotationGeometry.buildColumns(xs, dataWidth),
   };
 }
 
@@ -293,7 +291,7 @@ export function buildAnnotationHover(
         key: s.key,
         label: s.label,
         value,
-        formatted: formatMetric(value),
+        formatted: AdvancedLineAnnotationGeometry.formatMetric(value),
         color: s.color,
         y: s.points[index]?.y ?? 0,
       };

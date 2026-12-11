@@ -1,33 +1,16 @@
-import {
-  CLINICS,
-  LAYOUTS,
-  ONLINE,
-  SIDEBAR_HUE_RING,
-} from '@repo/design-system/ui/block-sidebar-data';
+import * as BlockSidebarData from '@repo/design-system/ui/block-sidebar-data';
 import type { SidebarHue } from '@repo/design-system/ui/block-sidebar-data';
 import type { BlockSidebarOptions } from '@repo/design-system/ui/block-sidebar-options';
-import {
-  BlockSidebarMessage as Message,
-  blockSidebarSpec,
-  blockSidebarState,
-  blockSidebarView,
-} from '@repo/design-system/ui/block-sidebar-state';
+import * as BlockSidebarState from '@repo/design-system/ui/block-sidebar-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  BracketKey,
-  renderSidebarNav,
-} from '@repo/design-system/ui/web/internal/block-sidebar-nav';
-import {
-  renderSidebarDocsPage,
-  renderSidebarMailPage,
-  renderSidebarStatsPage,
-} from '@repo/design-system/ui/web/internal/block-sidebar-pages';
+import * as BlockSidebarNav from '@repo/design-system/ui/web/internal/block-sidebar-nav';
+import * as BlockSidebarPages from '@repo/design-system/ui/web/internal/block-sidebar-pages';
 import { blockSidebarWeb as web } from '@repo/design-system/ui/web/internal/block-sidebar.stylex';
-import { Sidebar } from '@repo/design-system/ui/web/sidebar';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronsUpDown, Menu, PanelLeft, X } from 'lucide';
@@ -35,21 +18,22 @@ import { ChevronsUpDown, Menu, PanelLeft, X } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockSidebarSpec).make({
-  ...blockSidebarState,
+const Control = Html.component(BlockSidebarState.blockSidebarSpec).make({
+  ...BlockSidebarState.blockSidebarState,
   view: (h, model) => {
-    const { layout, meta, sections, current, clinic, crumbs, brandTitle } = blockSidebarView(model);
+    const { layout, meta, sections, current, clinic, crumbs, brandTitle } =
+      BlockSidebarState.blockSidebarView(model);
     const clinicName = clinic?.name ?? 'Harbour Street';
 
     const brandBadge = (letter: string, hue: SidebarHue) =>
       h.span
         .attr('aria-hidden', 'true')
         .class(css(web.brandBadge))
-        .style({ borderColor: SIDEBAR_HUE_RING[hue] })
+        .style({ borderColor: BlockSidebarData.SIDEBAR_HUE_RING[hue] })
         .children(letter);
 
     const switcher = (folded: boolean) =>
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: `clinic-switcher-${folded ? 'folded' : 'full'}`,
         align: 'start',
         trigger: h.button
@@ -80,14 +64,15 @@ const Control = Html.component(blockSidebarSpec).make({
                       .class(css(web.switcherDetail, blockChromeWeb.truncate))
                       .children(clinic?.detail ?? ''),
                   ),
-            folded ? '' : Icon(h, { icon: ChevronsUpDown, size: 16 }),
+            folded ? '' : icon(h, { icon: ChevronsUpDown, size: 16 }),
           ),
         nodes: [
           {
             kind: 'radioGroup',
             value: model.clinic,
-            onValueChange: (id: string) => Message.PickedClinic({ id }),
-            nodes: CLINICS.map((c) => ({
+            onValueChange: (id: string) =>
+              BlockSidebarState.BlockSidebarMessage.PickedClinic({ id }),
+            nodes: BlockSidebarData.CLINICS.map((c) => ({
               kind: 'radio',
               value: c.id,
               label: c.name,
@@ -117,7 +102,7 @@ const Control = Html.component(blockSidebarSpec).make({
                 ),
         );
 
-    const aside = Sidebar(h, {
+    const aside = WebSidebar.sidebar(h, {
       collapsed: model.folded,
       className: css(web.aside, model.folded && web.asideFolded),
     })
@@ -125,7 +110,14 @@ const Control = Html.component(blockSidebarSpec).make({
       .attr('aria-label', 'Sidebar')
       .children(
         header(model.folded),
-        renderSidebarNav(h, model, sections, current, model.folded, `${brandTitle} navigation`),
+        BlockSidebarNav.renderSidebarNav(
+          h,
+          model,
+          sections,
+          current,
+          model.folded,
+          `${brandTitle} navigation`,
+        ),
       );
 
     const sheet = model.sheet
@@ -133,7 +125,7 @@ const Control = Html.component(blockSidebarSpec).make({
           h.div
             .attr('aria-hidden', 'true')
             .class(css(web.sheetBackdrop))
-            .on('click', Message.ClosedSheet()),
+            .on('click', BlockSidebarState.BlockSidebarMessage.ClosedSheet()),
           h.div
             .attr('role', 'dialog')
             .attr('aria-modal', 'true')
@@ -154,11 +146,18 @@ const Control = Html.component(blockSidebarSpec).make({
                       web.iconButton,
                     ),
                   )
-                  .on('click', Message.ClosedSheet())
-                  .children(Icon(h, { icon: X, size: 16 })),
+                  .on('click', BlockSidebarState.BlockSidebarMessage.ClosedSheet())
+                  .children(icon(h, { icon: X, size: 16 })),
               ),
               header(false),
-              renderSidebarNav(h, model, sections, current, false, `${brandTitle} navigation`),
+              BlockSidebarNav.renderSidebarNav(
+                h,
+                model,
+                sections,
+                current,
+                false,
+                `${brandTitle} navigation`,
+              ),
             ),
         )
       : '';
@@ -179,8 +178,8 @@ const Control = Html.component(blockSidebarSpec).make({
             web.foldButton,
           ),
         )
-        .on('click', Message.ToggledFold())
-        .children(Icon(h, { icon: PanelLeft, size: 16 })),
+        .on('click', BlockSidebarState.BlockSidebarMessage.ToggledFold())
+        .children(icon(h, { icon: PanelLeft, size: 16 })),
       h.button
         .attr('type', 'button')
         .attr('aria-label', 'Open navigation')
@@ -195,8 +194,8 @@ const Control = Html.component(blockSidebarSpec).make({
             web.sheetButton,
           ),
         )
-        .on('click', Message.ToggledSheet())
-        .children(Icon(h, { icon: Menu, size: 16 })),
+        .on('click', BlockSidebarState.BlockSidebarMessage.ToggledSheet())
+        .children(icon(h, { icon: Menu, size: 16 })),
       h.nav
         .attr('aria-label', 'Breadcrumb')
         .class(css(web.breadcrumbNav))
@@ -227,7 +226,7 @@ const Control = Html.component(blockSidebarSpec).make({
         .attr('aria-label', 'Online now')
         .class(css(web.onlineList))
         .children(
-          ONLINE.map((p) =>
+          BlockSidebarData.ONLINE.map((p) =>
             h.li
               .key(p.initials)
               .attr('title', p.name)
@@ -235,7 +234,7 @@ const Control = Html.component(blockSidebarSpec).make({
                 h.span
                   .attr('aria-hidden', 'true')
                   .class(css(web.initialsBadge))
-                  .style({ borderColor: SIDEBAR_HUE_RING[p.hue] })
+                  .style({ borderColor: BlockSidebarData.SIDEBAR_HUE_RING[p.hue] })
                   .children(p.initials),
                 h.span.class(css(blockChromeWeb.srOnly)).children(p.name),
               ),
@@ -243,13 +242,13 @@ const Control = Html.component(blockSidebarSpec).make({
         ),
     );
 
-    let body: ReturnType<typeof renderSidebarMailPage>;
+    let body: ReturnType<typeof BlockSidebarPages.renderSidebarMailPage>;
     if (layout === 'inbox') {
-      body = renderSidebarMailPage(h, model, current);
+      body = BlockSidebarPages.renderSidebarMailPage(h, model, current);
     } else if (layout === 'docs') {
-      body = renderSidebarDocsPage(h, model, current);
+      body = BlockSidebarPages.renderSidebarDocsPage(h, model, current);
     } else {
-      body = renderSidebarStatsPage(h, layout, sections, current, clinicName);
+      body = BlockSidebarPages.renderSidebarStatsPage(h, layout, sections, current, clinicName);
     }
 
     const frame = h.div
@@ -265,13 +264,14 @@ const Control = Html.component(blockSidebarSpec).make({
     return h.section
       .attr('aria-label', 'Sidebars')
       .class(css(blockChrome.card, web.card), h.props.className)
-      .onMount(BracketKey({}))
+      .onMount(BlockSidebarNav.BracketKey({}))
       .children(
-        Tabs(h, {
+        tabs(h, {
           key: 'sidebar-layouts',
           value: layout,
-          onValueChange: (value) => Message.SetLayout({ layout: value }),
-          tabs: LAYOUTS.map((l) => l.id),
+          onValueChange: (value) =>
+            BlockSidebarState.BlockSidebarMessage.SetLayout({ layout: value }),
+          tabs: BlockSidebarData.LAYOUTS.map((l) => l.id),
           view: (t) =>
             t.root({ className: css(web.tabsRoot) }).children(
               h.div.class(css(web.headerRow)).children(
@@ -287,7 +287,7 @@ const Control = Html.component(blockSidebarSpec).make({
                   })
                   .attr('aria-label', 'Sidebar layout')
                   .children(
-                    LAYOUTS.map((l) =>
+                    BlockSidebarData.LAYOUTS.map((l) =>
                       t.trigger(l.id, { className: css(web.tabTrigger) }).children(l.label),
                     ),
                   ),
@@ -299,6 +299,6 @@ const Control = Html.component(blockSidebarSpec).make({
   },
 });
 
-export function BlockSidebar<M>(h: Html.H<M>, options: BlockSidebarOptions = {}) {
+export function blockSidebar<M>(h: Html.H<M>, options: BlockSidebarOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

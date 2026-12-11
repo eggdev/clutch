@@ -1,6 +1,6 @@
 import type { ClutchConfig } from '@/clutch-config/schema';
-import { checkReads } from '@/factory/reads';
-import { checkReferences, sortProblems } from '@/factory/references';
+import * as Reads from '@/factory/reads';
+import * as References from '@/factory/references';
 import { readTree } from '@/factory/tree';
 
 /**
@@ -9,8 +9,8 @@ import { readTree } from '@/factory/tree';
  */
 export async function checkFactoryTree(root: string, project: string) {
   const tree = await readTree(root, project);
-  checkReferences(tree);
-  await checkReads(tree, root, project);
+  References.checkReferences(tree);
+  await Reads.checkReads(tree, root, project);
   return {
     counts: {
       agents: tree.agents.length,
@@ -21,7 +21,7 @@ export async function checkFactoryTree(root: string, project: string) {
       workflows: tree.workflows.length,
       models: tree.models ? 1 : 0,
     },
-    problems: sortProblems(tree.problems),
+    problems: References.sortProblems(tree.problems),
   };
 }
 

@@ -1,12 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import { clamp, windowOf } from '@repo/design-system/ui/block-metrics-dashboard-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMetricsDashboardData from '@repo/design-system/ui/block-metrics-dashboard-data';
 import type { MetricWindow } from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { metricsDashboardLabels } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type {
@@ -66,7 +59,7 @@ export const blockMetricsDashboardSpec = {
     defaultMetric: Schema.String,
     defaultCompare: Schema.Boolean,
     downloadName: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     range: Schema.String,
@@ -91,10 +84,10 @@ const daysOf = (props: Props, id: string) => metricOf(props, id)?.current.length
 
 const stepIndex = (at: number, last: number, key: string): number => {
   if (key === 'ArrowRight') {
-    return clamp(at + 1, 0, last);
+    return BlockMetricsDashboardData.clamp(at + 1, 0, last);
   }
   if (key === 'ArrowLeft') {
-    return clamp(at - 1, 0, last);
+    return BlockMetricsDashboardData.clamp(at - 1, 0, last);
   }
   if (key === 'Home') {
     return 0;
@@ -166,7 +159,7 @@ export const blockMetricsDashboardProps = <M>(options: BlockMetricsDashboardOpti
   defaultMetric: options.defaultMetric ?? options.metrics[0]?.id ?? '',
   defaultCompare: options.defaultCompare ?? true,
   downloadName: options.downloadName ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -200,16 +193,16 @@ export const deltaOf = (
 /** Derived view model for `BlockMetricsDashboard`, shared by web and native. Null when there is no figure, or the picked one has no days. */
 export function blockMetricsDashboardView(props: Props, model: Model) {
   const metric = metricOf(props, model.metric);
-  if (metric === undefined || windowOf(metric).current.length === 0) {
+  if (metric === undefined || BlockMetricsDashboardData.windowOf(metric).current.length === 0) {
     return null;
   }
-  const labels = withLabels(metricsDashboardLabels, props.labels);
-  const int = count(props.locale);
+  const labels = BlockAnalytics.withLabels(metricsDashboardLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
   const one = new Intl.NumberFormat(props.locale, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const pct = percent(props.locale);
+  const pct = BlockAnalytics.percent(props.locale);
   const monthDay = new Intl.DateTimeFormat(props.locale, { month: 'short', day: 'numeric' });
   const longDay = new Intl.DateTimeFormat(props.locale, {
     weekday: 'long',
@@ -218,7 +211,7 @@ export function blockMetricsDashboardView(props: Props, model: Model) {
   });
   const totalOf = (m: { readonly agg: 'sum' | 'mean' }, v: number) =>
     m.agg === 'sum' ? int(v) : one.format(v);
-  const w = windowOf(metric);
+  const w = BlockMetricsDashboardData.windowOf(metric);
   let peak = 0;
   for (let i = 1; i < w.current.length; i++) {
     if ((w.current[i] ?? -Infinity) > (w.current[peak] ?? -Infinity)) {
@@ -238,7 +231,7 @@ export function blockMetricsDashboardView(props: Props, model: Model) {
   const money = (v: number) => totalOf(metric, v);
   const valueLabel = (v: number) => `${money(v)}${metric.unit === '' ? '' : ` ${metric.unit}`}`;
 
-  const chartAt = clamp(
+  const chartAt = BlockMetricsDashboardData.clamp(
     model.chartHover >= 0 ? model.chartHover : model.chartFocus,
     -1,
     w.current.length - 1,
@@ -261,14 +254,17 @@ export function blockMetricsDashboardView(props: Props, model: Model) {
     range: props.range ?? model.range,
     metric,
     w,
-    tiles: props.metrics.map((m) => ({ m, win: windowOf(m) })),
+    tiles: props.metrics.map((m) => ({ m, win: BlockMetricsDashboardData.windowOf(m) })),
     peakText:
       peakDate === undefined
         ? ''
-        : fill(labels.peakedOn, { label: metric.label, date: longDay.format(peakDate) }),
-    byDay: fill(labels.byDay, { label: metric.label }),
-    compareText: fill(labels.compare, { days }),
-    chartLabel: fill(labels.chartHelp, { label: metric.label, days }),
+        : BlockAnalytics.fill(labels.peakedOn, {
+            label: metric.label,
+            date: longDay.format(peakDate),
+          }),
+    byDay: BlockAnalytics.fill(labels.byDay, { label: metric.label }),
+    compareText: BlockAnalytics.fill(labels.compare, { days }),
+    chartLabel: BlockAnalytics.fill(labels.chartHelp, { label: metric.label, days }),
     domainLow,
     domainHigh,
     ticks,

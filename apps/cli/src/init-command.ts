@@ -5,16 +5,16 @@ import { parseArgs } from 'node:util';
 import * as prompts from '@clack/prompts';
 import { Document } from 'yaml';
 
-import { capabilityRegistry, clutchCheckout } from '@/clutch-checkout';
+import * as ClutchCheckout from '@/clutch-checkout';
 import { commandResult } from '@/command-result';
-import { nextBaseline, writeBaseline } from '@/doctor/baseline';
-import { detect } from '@/doctor/detect';
-import { formatText } from '@/format';
-import { git, gitOrThrow } from '@/git';
-import { freshChangelog } from '@/install-template';
+import * as Baseline from '@/doctor/baseline';
+import * as Detect from '@/doctor/detect';
+import * as Format from '@/format';
+import * as Git from '@/git';
+import * as InstallTemplate from '@/install-template';
 import { loadTemplateSource } from '@/install/source';
-import { renderTracker } from '@/issues/render';
-import { latestRelease } from '@/release';
+import * as Render from '@/issues/render';
+import * as Release from '@/release';
 
 const trackerReadme = `# Tracker
 
@@ -29,7 +29,7 @@ File a new issue with \`clutch issues new\`. See
 const toolingSeeds = ['.clutch/risk.yaml', '.changeset/README.md'];
 
 async function templateRepo(template: string) {
-  const url = await git(template, 'remote', 'get-url', 'origin');
+  const url = await Git.git(template, 'remote', 'get-url', 'origin');
   const match = /[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?$/u.exec(url.out);
   return match?.[1] ?? 'eggdev/clutch';
 }
@@ -40,7 +40,11 @@ async function write(root: string, file: string, content: string) {
 }
 
 /** `clutch.yaml` for a new adopter. A core gap gets a placeholder waiver that the owner replaces. */
-function configText(input: { project: string; repo: string; decisions: Record<string, unknown> }) {
+function configText(input: {
+  project: string;
+  repo: string;
+  decisions: globalThis.Record<string, unknown>;
+}) {
   const doc = new Document({
     schemaVersion: 1,
     project: input.project,
@@ -52,7 +56,7 @@ function configText(input: { project: string; repo: string; decisions: Record<st
   return doc.toString();
 }
 
-async function run(args: Array<string>, cwd: string, template: string): Promise<number> {
+async function run(args: string[], cwd: string, template: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -60,7 +64,7 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
       yes: { type: 'boolean' },
     },
   });
-  const root = await gitOrThrow(
+  const root = await Git.gitOrThrow(
     path.resolve(cwd, values.root ?? '.'),
     'rev-parse',
     '--show-toplevel',
@@ -75,12 +79,12 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
       return 0;
     }
   }
-  const release = await latestRelease(template);
-  const registry = await capabilityRegistry();
+  const release = await Release.latestRelease(template);
+  const registry = await ClutchCheckout.capabilityRegistry();
   const entries = registry.capabilities ?? [];
-  const detections = await detect(root, entries);
+  const detections = await Detect.detect(root, entries);
   const byId = new Map(detections.map((item) => [item.id, item.status]));
-  const decisions: Record<string, unknown> = {};
+  const decisions: globalThis.Record<string, unknown> = {};
   for (const entry of entries) {
     const status = byId.get(entry.id);
     if (status === 'present') {
@@ -107,9 +111,9 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
       written.push(file);
     }
   }
-  if (!(await Bun.file(path.join(root, freshChangelog.path)).exists())) {
-    await write(root, freshChangelog.path, freshChangelog.text);
-    written.push(freshChangelog.path);
+  if (!(await Bun.file(path.join(root, InstallTemplate.freshChangelog.path)).exists())) {
+    await write(root, InstallTemplate.freshChangelog.path, InstallTemplate.freshChangelog.text);
+    written.push(InstallTemplate.freshChangelog.path);
   }
   await write(root, '.clutch/README.md', trackerReadme);
   await mkdir(path.join(root, '.clutch/issues'), { recursive: true });
@@ -117,9 +121,9 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
   await write(
     root,
     '.clutch/TRACKER.md',
-    await formatText(root, '.clutch/TRACKER.md', `${renderTracker([])}\n`),
+    await Format.formatText(root, '.clutch/TRACKER.md', `${Render.renderTracker([])}\n`),
   );
-  await writeBaseline(root, nextBaseline(detections));
+  await Baseline.writeBaseline(root, Baseline.nextBaseline(detections));
   written.push(
     '.clutch/README.md',
     '.clutch/issues/',
@@ -139,9 +143,9 @@ async function run(args: Array<string>, cwd: string, template: string): Promise<
 }
 
 /** `clutch init`: adopts Clutch in a repository. */
-export function initCommand(args: Array<string>, cwd: string, checkout?: string): Promise<number> {
+export function initCommand(args: string[], cwd: string, checkout?: string): Promise<number> {
   return commandResult(
-    async () => await run(args, cwd, checkout ?? (await clutchCheckout())),
+    async () => await run(args, cwd, checkout ?? (await ClutchCheckout.clutchCheckout())),
     false,
   );
 }

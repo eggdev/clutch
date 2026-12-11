@@ -1,5 +1,5 @@
 import type { OnboardingDirection } from '@repo/design-system/ui/ix-onboarding-options';
-import { clampOnboardingIndex } from '@repo/design-system/ui/ix-onboarding-options';
+import * as IxOnboardingOptions from '@repo/design-system/ui/ix-onboarding-options';
 
 export type OnboardingNavigationIntent = 'list' | 'panel';
 
@@ -19,7 +19,7 @@ export function createOnboardingNavigation(
   index: number,
   total: number,
 ): OnboardingNavigationState {
-  const start = clampOnboardingIndex(index, total);
+  const start = IxOnboardingOptions.clampOnboardingIndex(index, total);
   return { index: start, furthest: start, listSeq: 0, focusPending: false };
 }
 
@@ -30,8 +30,8 @@ export function navigateOnboarding(
   total: number,
   intent: OnboardingNavigationIntent,
 ): OnboardingNavigationChange {
-  const current = clampOnboardingIndex(state.index, total);
-  const next = clampOnboardingIndex(target, total);
+  const current = IxOnboardingOptions.clampOnboardingIndex(state.index, total);
+  const next = IxOnboardingOptions.clampOnboardingIndex(target, total);
   if (next === current) {
     return { state };
   }
@@ -53,7 +53,7 @@ export function navigateOnboardingKey(
   key: string,
   total: number,
 ): OnboardingNavigationChange {
-  const current = clampOnboardingIndex(state.index, total);
+  const current = IxOnboardingOptions.clampOnboardingIndex(state.index, total);
   const furthest = Math.max(state.furthest, current);
   let target = current;
   if (key === 'ArrowRight' || key === 'ArrowDown') {
@@ -69,7 +69,7 @@ export function navigateOnboardingKey(
   }
   return navigateOnboarding(
     state,
-    Math.min(clampOnboardingIndex(target, total), furthest),
+    Math.min(IxOnboardingOptions.clampOnboardingIndex(target, total), furthest),
     total,
     'list',
   );

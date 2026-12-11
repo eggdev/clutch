@@ -1,4 +1,4 @@
-import { AgentGallery } from '@repo/design-system/ui/web/block-agent-gallery';
+import { agentGallery } from '@repo/design-system/ui/web/block-agent-gallery';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -18,6 +18,6 @@ export function galleryBlockAgentGallery<M>(h: Html.H<M>) {
     'block-agent-gallery': () =>
       h.div
         .class(stylex.props(stage.sheet).className)
-        .children(AgentGallery(h, { key: 'agent-gallery' })),
+        .children(agentGallery(h, { key: 'agent-gallery' })),
   };
 }

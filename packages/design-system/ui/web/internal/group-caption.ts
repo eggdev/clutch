@@ -31,15 +31,13 @@ export function groupCaption<M>(
             .key(key)
             .class(stylex.props(field.item).className, className)
             .children(
-              label === undefined
-                ? null
-                : h.span.id(labelId).class(stylex.props(field.label).className).children(label),
-              description === undefined
-                ? null
-                : h.span
-                    .id(descriptionId)
-                    .class(stylex.props(field.note).className)
-                    .children(description),
+              label !== undefined &&
+                h.span.id(labelId).class(stylex.props(field.label).className).children(label),
+              description !== undefined &&
+                h.span
+                  .id(descriptionId)
+                  .class(stylex.props(field.note).className)
+                  .children(description),
               group,
             )
         : group,

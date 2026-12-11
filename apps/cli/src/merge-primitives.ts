@@ -1,6 +1,6 @@
 import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 
-type Merged = { content: string; conflicts: Array<never> };
+type Merged = { content: string; conflicts: never[] };
 
 const text = (node: unknown) => (isScalar(node) ? String(node.value) : String(node));
 

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { coreOutcomes, coreFailureStates } from '@tools/journeys/journeys';
+import * as Journeys from '@tools/journeys/journeys';
 
 test('the core outcomes match the outcomes and failure states of the catalog', () => {
   const text = readFileSync(
@@ -20,7 +20,7 @@ test('the core outcomes match the outcomes and failure states of the catalog', (
       [...(bullet[1] ?? '').matchAll(/`([a-z][a-z0-9-]+)`/gu)].map((match) => match[1] ?? ''),
     );
   }
-  expect(named).toEqual(coreOutcomes);
+  expect(named).toEqual(Journeys.coreOutcomes);
   const states: Record<string, ReadonlyArray<string>> = {};
   for (const section of text.split('\n## ')) {
     const name = /^[^\n]*\(`([a-z-]+)`\)/u.exec(section)?.[1];
@@ -29,5 +29,5 @@ test('the core outcomes match the outcomes and failure states of the catalog', (
       states[name] = [...bullet.matchAll(/`([a-z][a-z0-9-]+)`/gu)].map((match) => match[1] ?? '');
     }
   }
-  expect(states).toEqual(coreFailureStates);
+  expect(states).toEqual(Journeys.coreFailureStates);
 });

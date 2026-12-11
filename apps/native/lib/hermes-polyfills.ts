@@ -17,13 +17,13 @@
 
   defineMissing('toSorted', function toSorted<
     T,
-  >(this: ReadonlyArray<T>, compareFn?: (a: T, b: T) => number): Array<T> {
+  >(this: ReadonlyArray<T>, compareFn?: (a: T, b: T) => number): T[] {
     const copy = [...this];
     Array.prototype.sort.call(copy, compareFn);
     return copy;
   });
 
-  defineMissing('toReversed', function toReversed<T>(this: ReadonlyArray<T>): Array<T> {
+  defineMissing('toReversed', function toReversed<T>(this: ReadonlyArray<T>): T[] {
     const copy = [...this];
     Array.prototype.reverse.call(copy);
     return copy;

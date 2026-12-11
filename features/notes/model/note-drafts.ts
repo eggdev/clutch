@@ -20,6 +20,8 @@ export const NoteDrafts = Component.define({
   init: () => ({}),
   update: {
     KeptDraft: ($, { id, draft, saved }) =>
-      $.set(draft === saved ? Record.remove($.model, id) : { ...$.model, [id]: { draft, saved } }),
+      $.set(
+        draft === saved ? Record.remove($.model, id) : Record.set($.model, id, { draft, saved }),
+      ),
   },
 });

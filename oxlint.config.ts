@@ -86,8 +86,11 @@ export default defineConfig({
     // Function declarations read as the module's API and hoist. Arrow
     // functions stay fine for callbacks and short helpers.
     'func-style': ['error', 'declaration', { allowArrowFunctions: true }],
-    // `Array<T>` reads the same way as every other generic type.
-    'typescript/array-type': ['error', { default: 'generic' }],
+    // `T[]` avoids naming the `Array` global (which Effect's `Array` module uses).
+    // `ReadonlyArray<T>` keeps readonly arrays explicit without colliding.
+    'typescript/array-type': ['error', { default: 'array', readonly: 'generic' }],
+    // Nested ternaries force readers to pair distant `?` and `:` tokens.
+    'no-nested-ternary': 'error',
     // One way to name a shape. `type` covers unions and mapped types too.
     'typescript/consistent-type-definitions': ['error', 'type'],
     // Named exports keep one name for a thing across the codebase. Config
@@ -124,6 +127,9 @@ export default defineConfig({
     // The rule reads each call to a name that ends in `Error` as a missing `new`.
     // TypeScript checks what a `throw` throws.
     'unicorn/throw-new-error': 'off',
+    // Effect's data-first combinators (`Effect.map(self, fn)`, `Option.map(self, fn)`,
+    // `Array.filter(self, fn)`) take two arguments and trip this array-method heuristic.
+    'unicorn/no-array-method-this-argument': 'off',
     // Destructure objects. `items[0]` reads better than `const [item] = items`.
     'prefer-destructuring': ['error', { object: true, array: false }],
     // `x as unknown as T` and widen-then-assert are casts that skip the type
@@ -148,6 +154,7 @@ export default defineConfig({
     'repo-imports/testing-imports': 'error',
     'repo-imports/no-internal-mocks': 'error',
     'repo-imports/no-reexports': 'error',
+    'repo-imports/namespace-imports': 'error',
 
     // Effects belong to the sync hooks. The client overrides below add the
     // Effect import ban to this list.
@@ -162,6 +169,14 @@ export default defineConfig({
     'repo-effect/pure-component-callbacks': 'error',
     'repo-effect/tagged-errors': 'error',
     'repo-effect/no-react-effects': 'error',
+    'repo-effect/no-switch': 'error',
+    'repo-effect/use-null-for-stateless-model': 'error',
+    'repo-effect/keep-effect-import-names': 'error',
+    'repo-effect/evolve-model-fields': 'error',
+    'repo-effect/render-optional-children-with-and': 'error',
+    'repo-effect/prefer-union-variant-guards': 'error',
+    'repo-effect/prefer-effect-array-helpers': 'error',
+    'repo-effect/pascal-case-components-only': 'error',
 
     'repo-classes/no-arbitrary-values': 'error',
     'repo-classes/speed-tokens-only': 'error',

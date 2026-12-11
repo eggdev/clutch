@@ -1,4 +1,4 @@
-import { BlockAiSidePanel } from '@repo/design-system/ui/web/block-ai-side-panel';
+import { blockAiSidePanel } from '@repo/design-system/ui/web/block-ai-side-panel';
 import type { Html } from 'effect/ui/html';
 
 import { blockFrame } from '@/src/gallery-block-frame-core';
@@ -11,7 +11,7 @@ export function galleryBlockAiSidePanel<M>(h: Html.H<M>) {
   return {
     'block-ai-side-panel': () =>
       blockFrame(h).children(
-        BlockAiSidePanel(h, { key: 'ai-side-panel', reducedMotion: reduced() }),
+        blockAiSidePanel(h, { key: 'ai-side-panel', reducedMotion: reduced() }),
       ),
   };
 }

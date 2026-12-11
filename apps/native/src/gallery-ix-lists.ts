@@ -1,12 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  ixLoadMore,
-  ixLoadMoreHookInit,
-  ixLoadMoreHookSchema,
-} from '@repo/design-system/ui/ix-load-more-state';
-import { IxLoadMore } from '@repo/design-system/ui/native/ix-load-more';
-import { IxReorderList } from '@repo/design-system/ui/native/ix-reorder-list';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxLoadMoreState from '@repo/design-system/ui/ix-load-more-state';
+import { ixLoadMore as uiIxLoadMore } from '@repo/design-system/ui/native/ix-load-more';
+import { ixReorderList } from '@repo/design-system/ui/native/ix-reorder-list';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Schema } from 'effect';
 import { Command, UiSchema } from 'effect/ui';
@@ -28,7 +24,7 @@ const ReorderDemoMessage = UiSchema.TaggedEnum({
 
 const NativeReorderDemo = Native.component({
   name: 'NativeGalleryIxReorderListDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     order: Schema.Array(Schema.String),
     committed: Schema.String,
@@ -44,7 +40,7 @@ const NativeReorderDemo = Native.component({
     Committed: ($, { ids }) => $.evolve({ committed: ids.join(', ') }),
   },
   view: (h, model) => {
-    const items: Array<ScheduleItem> = [];
+    const items: ScheduleItem[] = [];
     for (const id of model.order) {
       const found = scheduleItems.find((entry) => entry.id === id);
       if (found) {
@@ -52,7 +48,7 @@ const NativeReorderDemo = Native.component({
       }
     }
     return h.view.style({ gap: 12, width: '100%' }).children(
-      IxReorderList(h, {
+      ixReorderList(h, {
         key: 'schedule',
         label: 'Move-in schedule',
         items,
@@ -107,46 +103,48 @@ const waitBatch = Command.make(
 
 const NativeLoadMoreDemo = Native.component({
   name: 'NativeGalleryIxLoadMoreDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     manual: Schema.Number,
-    manualHook: ixLoadMoreHookSchema,
+    manualHook: IxLoadMoreState.ixLoadMoreHookSchema,
     feed: Schema.Number,
-    feedHook: ixLoadMoreHookSchema,
+    feedHook: IxLoadMoreState.ixLoadMoreHookSchema,
   }),
   message: LoadMoreDemoMessage,
 }).make({
   init: () => ({
     manual: 6,
-    manualHook: ixLoadMoreHookInit(),
+    manualHook: IxLoadMoreState.ixLoadMoreHookInit(),
     feed: 10,
-    feedHook: ixLoadMoreHookInit(),
+    feedHook: IxLoadMoreState.ixLoadMoreHookInit(),
   }),
   update: {
     RequestedManual: ($, { manual }) => {
-      const [hook, id] = ixLoadMore.request($.model.manualHook, { manual });
+      const [hook, id] = IxLoadMoreState.ixLoadMore.request($.model.manualHook, { manual });
       const next = $.evolve({ manualHook: () => hook });
       return id === null ? next : next.run(waitBatch.make({ ms: 50, kind: 'manual', id }));
     },
     FinishedManual: ($, { id }) =>
       id === 1
-        ? $.evolve({ manualHook: (hook) => ixLoadMore.failed(hook, id) })
+        ? $.evolve({ manualHook: (hook) => IxLoadMoreState.ixLoadMore.failed(hook, id) })
         : $.evolve({
             manual: (n) => n + 3,
-            manualHook: (hook) => ixLoadMore.loaded(hook, id, id < 3),
+            manualHook: (hook) => IxLoadMoreState.ixLoadMore.loaded(hook, id, id < 3),
           }),
-    LeftManual: ($) => $.evolve({ manualHook: (hook) => ixLoadMore.sentinelLeft(hook) }),
+    LeftManual: ($) =>
+      $.evolve({ manualHook: (hook) => IxLoadMoreState.ixLoadMore.sentinelLeft(hook) }),
     RequestedFeed: ($, { manual }) => {
-      const [hook, id] = ixLoadMore.request($.model.feedHook, { manual });
+      const [hook, id] = IxLoadMoreState.ixLoadMore.request($.model.feedHook, { manual });
       const next = $.evolve({ feedHook: () => hook });
       return id === null ? next : next.run(waitBatch.make({ ms: 50, kind: 'feed', id }));
     },
     FinishedFeed: ($, { id }) =>
       $.evolve({
         feed: (n) => n + 4,
-        feedHook: (hook) => ixLoadMore.loaded(hook, id, id < 3),
+        feedHook: (hook) => IxLoadMoreState.ixLoadMore.loaded(hook, id, id < 3),
       }),
-    LeftFeed: ($) => $.evolve({ feedHook: (hook) => ixLoadMore.sentinelLeft(hook) }),
+    LeftFeed: ($) =>
+      $.evolve({ feedHook: (hook) => IxLoadMoreState.ixLoadMore.sentinelLeft(hook) }),
   },
   view: (h, model) => {
     const rows = (count: number) =>
@@ -158,7 +156,7 @@ const NativeLoadMoreDemo = Native.component({
           backgroundColor: h.reads.theme.surface,
         })
         .children(
-          Array.from({ length: count }, (_, index) =>
+          globalThis.Array.from({ length: count }, (_, index) =>
             h.view
               .key(String(index))
               .style({
@@ -174,9 +172,9 @@ const NativeLoadMoreDemo = Native.component({
       h.view.style({ gap: 8 }).children(
         h.text.style({ color: h.reads.theme.fg, fontWeight: '500' }).children('Manual'),
         rows(model.manual),
-        IxLoadMore(h, {
+        uiIxLoadMore(h, {
           key: 'manual',
-          status: ixLoadMore.status(model.manualHook),
+          status: IxLoadMoreState.ixLoadMore.status(model.manualHook),
           auto: false,
           onLoad: (manual) => LoadMoreDemoMessage.RequestedManual({ manual }),
           onSentinelLeave: () => LoadMoreDemoMessage.LeftManual(),
@@ -185,9 +183,9 @@ const NativeLoadMoreDemo = Native.component({
       h.view.style({ gap: 8 }).children(
         h.text.style({ color: h.reads.theme.fg, fontWeight: '500' }).children('Auto'),
         rows(model.feed),
-        IxLoadMore(h, {
+        uiIxLoadMore(h, {
           key: 'feed',
-          status: ixLoadMore.status(model.feedHook),
+          status: IxLoadMoreState.ixLoadMore.status(model.feedHook),
           onLoad: (manual) => LoadMoreDemoMessage.RequestedFeed({ manual }),
           onSentinelLeave: () => LoadMoreDemoMessage.LeftFeed(),
         }),

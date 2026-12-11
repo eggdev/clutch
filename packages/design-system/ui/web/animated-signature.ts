@@ -1,7 +1,7 @@
 import type { AnimatedSignatureOptions } from '@repo/design-system/ui/animated-signature-options';
 import { svgTraces } from '@repo/design-system/ui/styles/svg-traces';
-import { cssEasing, cssSeconds, signatureStrokes } from '@repo/design-system/ui/svg-trace-motion';
-import { SAMPLE_SIGNATURE, SIGNATURE_VIEW_BOX } from '@repo/design-system/ui/svg-trace-paths';
+import * as SvgTraceMotion from '@repo/design-system/ui/svg-trace-motion';
+import * as SvgTracePaths from '@repo/design-system/ui/svg-trace-paths';
 import { svgTracesWeb } from '@repo/design-system/ui/web/internal/svg-traces.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -11,16 +11,16 @@ import type { Html } from 'effect/ui/html';
  * 7-unit line. Pass a new `replay` to draw again. The drawing is `role="img"`; under
  * `prefers-reduced-motion: reduce` the whole line shows at once.
  */
-export function AnimatedSignature<M>(h: Html.H<M>, options: AnimatedSignatureOptions = {}) {
+export function animatedSignature<M>(h: Html.H<M>, options: AnimatedSignatureOptions = {}) {
   const replay = options.replay ?? 0;
-  const strokes = signatureStrokes(
-    options.paths ?? [SAMPLE_SIGNATURE],
+  const strokes = SvgTraceMotion.signatureStrokes(
+    options.paths ?? [SvgTracePaths.SAMPLE_SIGNATURE],
     options.duration ?? 1.8,
     options.gap ?? 0,
   );
   return h.svg
     .attrs({
-      viewBox: options.viewBox ?? SIGNATURE_VIEW_BOX,
+      viewBox: options.viewBox ?? SvgTracePaths.SIGNATURE_VIEW_BOX,
       role: 'img',
       'aria-label': options.label ?? 'Animated signature',
     })
@@ -40,9 +40,9 @@ export function AnimatedSignature<M>(h: Html.H<M>, options: AnimatedSignatureOpt
           })
           .class(stylex.props(svgTracesWeb.stroke).className)
           .style({
-            animationDelay: cssSeconds(stroke.delay),
-            animationDuration: cssSeconds(stroke.duration),
-            animationTimingFunction: cssEasing(stroke.ease),
+            animationDelay: SvgTraceMotion.cssSeconds(stroke.delay),
+            animationDuration: SvgTraceMotion.cssSeconds(stroke.duration),
+            animationTimingFunction: SvgTraceMotion.cssEasing(stroke.ease),
           }),
       ),
     );

@@ -3,8 +3,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkTicketIds, findTicketIds, ticketPrefix } from '@tools/check-ticket-ids';
-import { formatFinding } from '@tools/findings';
+import * as CheckTicketIds from '@tools/check-ticket-ids';
+import * as Findings from '@tools/findings';
 
 let root = '';
 beforeEach(async () => {
@@ -21,7 +21,7 @@ const write = async (files: Record<string, string>) => {
 
 test('a source line that names a ticket is a problem, and a word that only starts like one is not', () => {
   const text = '// CL-920 is the root fix.\nconst ok = "UNCL-1";\nconst fine = "CL-x";\n';
-  expect(findTicketIds('a.ts', text, 'CL')).toEqual([
+  expect(CheckTicketIds.findTicketIds('a.ts', text, 'CL')).toEqual([
     {
       id: 'check-ticket-ids/ticket-in-source',
       file: 'a.ts',
@@ -37,9 +37,9 @@ test('the prefix comes from clutch.yaml, so a project checks its own tickets', a
     'clutch.yaml': 'project: shop\ntickets:\n  prefix: SHOP\n',
     'packages/cart/total.ts': '// SHOP-1001 holds the rounding.\n// CL-920 is Clutch history.\n',
   });
-  expect(await ticketPrefix(root)).toBe('SHOP');
-  const findings = await checkTicketIds(root);
-  expect(findings.map(formatFinding)).toEqual([
+  expect(await CheckTicketIds.ticketPrefix(root)).toBe('SHOP');
+  const findings = await CheckTicketIds.checkTicketIds(root);
+  expect(findings.map(Findings.formatFinding)).toEqual([
     'packages/cart/total.ts:1: names ticket SHOP-1001. Say the reason in place. The tracker and the docs may name the ticket.',
   ]);
 });
@@ -58,7 +58,7 @@ test('it reads apps, packages and features, and skips the CLI, build output, the
     'CHANGELOG.md': 'CL-1\n',
     '.changeset/a.md': 'CL-1\n',
   });
-  const findings = await checkTicketIds(root);
+  const findings = await CheckTicketIds.checkTicketIds(root);
   expect(findings.map((finding) => finding.file)).toEqual([
     'apps/native/src/app.ts',
     'features/notes/ui.tsx',
@@ -66,5 +66,5 @@ test('it reads apps, packages and features, and skips the CLI, build output, the
 });
 
 test('with no clutch.yaml the prefix is CL', async () => {
-  expect(await ticketPrefix(root)).toBe('CL');
+  expect(await CheckTicketIds.ticketPrefix(root)).toBe('CL');
 });

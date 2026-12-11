@@ -1,25 +1,18 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxFilterGridOptions } from '@repo/design-system/ui/ix-filter-grid-options';
-import {
-  currentIxFilterGridActive,
-  initialIxFilterGridActive,
-  ixFilterGridEvents,
-  ixFilterGridMessage,
-  ixFilterGridSpec,
-  partitionIxFilterGridItems,
-} from '@repo/design-system/ui/ix-filter-grid-state';
-import { ixFilterGrid } from '@repo/design-system/ui/native/styles/ix-filter-grid';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxFilterGridState from '@repo/design-system/ui/ix-filter-grid-state';
+import { ixFilterGrid as ixFilterGridStyles } from '@repo/design-system/ui/native/styles/ix-filter-grid';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxFilterGridControl = Native.component({
-  ...ixFilterGridSpec,
-  reads: nativeThemeReads,
+  ...IxFilterGridState.ixFilterGridSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
-    active: initialIxFilterGridActive($.props),
+    active: IxFilterGridState.initialIxFilterGridActive($.props),
     focusSeq: 0,
     focusIndex: 0,
   }),
@@ -29,23 +22,23 @@ const IxFilterGridControl = Native.component({
       if (id === undefined) {
         return $.model;
       }
-      const current = currentIxFilterGridActive($.props, $.model);
+      const current = IxFilterGridState.currentIxFilterGridActive($.props, $.model);
       if (id === current) {
         return $.model;
       }
       const next = ($.props.value === undefined ? $.evolve({ active: id }) : $).emit(
-        ixFilterGridEvents.ValueChanged({ id }),
+        IxFilterGridState.ixFilterGridEvents.ValueChanged({ id }),
       );
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     PressedKey: ($) => $.model,
   },
   parts: (p, model) => {
-    const active = currentIxFilterGridActive(p.props, model);
+    const active = IxFilterGridState.currentIxFilterGridActive(p.props, model);
     return {
       active,
       chip: p.part('view', (view, index: number, checked: boolean, accessibilityLabel: string) =>
-        Pressable({ view }, { onPress: ixFilterGridMessage.Chose({ index }) })
+        Pressable({ view }, { onPress: IxFilterGridState.ixFilterGridMessage.Chose({ index }) })
           .prop('accessible', true)
           .prop('accessibilityRole', 'radio')
           .prop('accessibilityLabel', accessibilityLabel)
@@ -55,7 +48,7 @@ const IxFilterGridControl = Native.component({
   },
 });
 
-export function IxFilterGrid<M, T, R = never>(
+export function ixFilterGrid<M, T, R = never>(
   h: ThemedH<M>,
   options: IxFilterGridOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -64,8 +57,11 @@ export function IxFilterGrid<M, T, R = never>(
   const gap = options.gap ?? 8;
   const emptyLabel = options.emptyLabel ?? 'Nothing matches this filter';
   const total = options.items.length;
-  const { counts, visibleByFilter } = partitionIxFilterGridItems(options.items, options.filters);
-  const styles = ixFilterGrid(h.reads.theme);
+  const { counts, visibleByFilter } = IxFilterGridState.partitionIxFilterGridItems(
+    options.items,
+    options.filters,
+  );
+  const styles = ixFilterGridStyles(h.reads.theme);
 
   return IxFilterGridControl(h, {
     key: options.key,
@@ -83,7 +79,7 @@ export function IxFilterGrid<M, T, R = never>(
       const currentFilter =
         options.filters.find((filter) => filter.id === active) ?? options.filters[0];
       const activeLabel = currentFilter?.label ?? '';
-      const rowChunks: Array<Array<T>> = [];
+      const rowChunks: T[][] = [];
       for (let i = 0; i < visible.length; i += columns) {
         rowChunks.push(visible.slice(i, i + columns));
       }
@@ -144,8 +140,9 @@ export function IxFilterGrid<M, T, R = never>(
                             })
                             .children(options.renderItem(item)),
                         ),
-                        ...Array.from({ length: Math.max(0, columns - chunk.length) }, (_, pad) =>
-                          h.view.key(`pad-${rowIndex}-${pad}`).style({ flex: 1 }),
+                        ...globalThis.Array.from(
+                          { length: Math.max(0, columns - chunk.length) },
+                          (_, pad) => h.view.key(`pad-${rowIndex}-${pad}`).style({ flex: 1 }),
                         ),
                       ),
                   ),

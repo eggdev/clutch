@@ -2,7 +2,7 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 /**
  * A project for the tests of `clutch tickets`: a git repo with a phase file,
@@ -41,12 +41,12 @@ type Output = {
   ticket: {
     id: string;
     holdReason: string | null;
-    route: Array<string>;
-    phases: Array<Row>;
-    links: Array<{ kind: string; value: string }>;
+    route: string[];
+    phases: Row[];
+    links: { kind: string; value: string }[];
   };
   event: { data: Row } | null;
-  dispatch: Array<{ kind: string; reason?: string }>;
+  dispatch: { kind: string; reason?: string }[];
 };
 
 /** The JSON lines of a file. Empty when it does not exist. */
@@ -59,8 +59,12 @@ async function jsonLines<T>(file: string) {
 }
 
 /** A project with a phase file, a fake `t3` on the PATH and its own state and home folders. */
-export async function project(phases: string, files: Record<string, string> = {}) {
-  const repo = await gitRepo({ 'clutch.yaml': config, '.clutch/phases.yaml': phases, ...files });
+export async function project(phases: string, files: globalThis.Record<string, string> = {}) {
+  const repo = await GitRepo.gitRepo({
+    'clutch.yaml': config,
+    '.clutch/phases.yaml': phases,
+    ...files,
+  });
   const folder = await mkdtemp(path.join(tmpdir(), 'dispatch-'));
   const log = path.join(folder, 't3-calls.jsonl');
   await mkdir(path.join(folder, 'bin'));
@@ -79,7 +83,7 @@ export async function project(phases: string, files: Record<string, string> = {}
   return {
     root: repo.root,
     home: path.join(folder, 'home'),
-    async tickets(args: Array<string>, extra: Record<string, string> = {}, cwd = repo.root) {
+    async tickets(args: string[], extra: globalThis.Record<string, string> = {}, cwd = repo.root) {
       const proc = Bun.spawn([process.execPath, main, 'tickets', ...args], {
         cwd,
         env: { ...env, ...extra },
@@ -89,9 +93,9 @@ export async function project(phases: string, files: Record<string, string> = {}
       const [stdout, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
       return { code, json: JSON.parse(stdout) as Output };
     },
-    calls: () => jsonLines<Array<string>>(log),
+    calls: () => jsonLines<string[]>(log),
     log: () =>
-      jsonLines<Record<string, string>>(
+      jsonLines<globalThis.Record<string, string>>(
         path.join(folder, 'state', 'clutch', 'shop', 'dispatch.jsonl'),
       ),
     [Symbol.asyncDispose]: async () => {

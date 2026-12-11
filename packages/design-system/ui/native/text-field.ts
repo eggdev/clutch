@@ -1,9 +1,9 @@
-import { Input } from '@repo/design-system/ui/native/input';
+import { input } from '@repo/design-system/ui/native/input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TextFieldOptions } from '@repo/design-system/ui/options';
 
-export function TextField<M>(h: ThemedH<M>, options: TextFieldOptions<M>) {
-  let field = Input(h, { disabled: options.disabled })
+export function textField<M>(h: ThemedH<M>, options: TextFieldOptions<M>) {
+  let field = input(h, { disabled: options.disabled })
     .value(options.value)
     .placeholder(options.label)
     .prop('accessibilityLabel', options.label)

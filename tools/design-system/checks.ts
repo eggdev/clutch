@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import type { Located } from '@tools/design-system/baseline';
-import { componentsSection } from '@tools/design-system/system';
+import * as System from '@tools/design-system/system';
 import type { Meta, SystemModule } from '@tools/design-system/system';
 import type { Finding } from '@tools/findings';
 
@@ -41,7 +41,7 @@ const isMatch = (item: unknown) =>
     (Array.isArray(item['value']) && item['value'].length > 0 && item['value'].every(isLiteral)));
 
 /** The problems with the `limits` of one meta. */
-function limitProblems(limits: unknown): Array<string> {
+function limitProblems(limits: unknown): string[] {
   if (limits === undefined) {
     return [];
   }
@@ -74,7 +74,7 @@ function limitProblems(limits: unknown): Array<string> {
 }
 
 /** The problems with the shape of one meta, as sentences. */
-export function metaShapeProblems(meta: unknown, components: ReadonlySet<string>): Array<string> {
+export function metaShapeProblems(meta: unknown, components: ReadonlySet<string>): string[] {
   if (!isRecord(meta)) {
     return ['is not an object.'];
   }
@@ -116,8 +116,8 @@ export function metaShapeProblems(meta: unknown, components: ReadonlySet<string>
  * the shape fails outright, as does a `.meta.ts` file next to no module.
  */
 export function metaFindings(root: string, modules: ReadonlyArray<SystemModule>) {
-  const baselined: Array<Located> = [];
-  const errors: Array<Finding> = [];
+  const baselined: Located[] = [];
+  const errors: Finding[] = [];
   const fix = `Give it the \`ComponentMeta\` shape of \`${metaType}\`, with literal values only.`;
   for (const module of modules) {
     const components = new Set(
@@ -161,7 +161,7 @@ export function metaFindings(root: string, modules: ReadonlyArray<SystemModule>)
     }
   }
   const known = new Set(modules.map(({ metaFile }) => metaFile));
-  const { folders } = componentsSection(root);
+  const { folders } = System.componentsSection(root);
   const metaDirs = new Set(folders.flatMap((folder) => [folder, path.dirname(folder)]));
   for (const dir of metaDirs) {
     const full = path.join(root, dir);
@@ -181,8 +181,8 @@ export function metaFindings(root: string, modules: ReadonlyArray<SystemModule>)
 }
 
 /** The design docs: DESIGN.md and every page under docs/design/. */
-export function designDocs(root: string): Array<string> {
-  const walk = (dir: string): Array<string> =>
+export function designDocs(root: string): string[] {
+  const walk = (dir: string): string[] =>
     existsSync(path.join(root, dir))
       ? readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
           const file = `${dir}/${entry.name}`;
@@ -223,24 +223,28 @@ function packageNames(root: string, modules: ReadonlyArray<SystemModule>) {
   return names;
 }
 
-const identifier = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/u;
+const pascalIdentifier = /^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/u;
+const camelOrPascalIdentifier = /^[A-Za-z][A-Za-z0-9]*$/u;
 
 /**
  * The backticked names of each list in one table cell or line, such as
- * "`Sheet`, `Drawer`, and `Dialog`", when the list names a real component.
+ * "`sheet`, `drawer`, and `dialog`", when the list names a real component.
+ * Lowercase component lists are checked in table cells (to avoid flagging
+ * prose option lists such as ``takes `label`, `error` and `children` ``).
  * A name followed by `(planned` is left out.
  */
-function inventoryNames(cell: string, components: ReadonlySet<string>) {
-  const lists: Array<Array<string>> = [];
-  let list: Array<string> = [];
+function inventoryNames(cell: string, components: ReadonlySet<string>, inTable: boolean) {
+  const lists: string[][] = [];
+  let list: string[] = [];
   let end = -1;
+  const matcher = inTable ? camelOrPascalIdentifier : pascalIdentifier;
   for (const match of cell.matchAll(/`([^`]+)`(\s*_?\(planned)?/gu)) {
     const between = end === -1 ? '' : cell.slice(end, match.index);
-    if (end !== -1 && !/^\s*(?:,|\/|,?\s*(?:and|or|then))?\s*(?:then\s*)?$/u.test(between)) {
+    if (end !== -1 && !/^\s*(?:,|\/|,?\s*(?:and|or|then))\s*(?:then\s*)?$/u.test(between)) {
       lists.push(list);
       list = [];
     }
-    if (!match[2] && identifier.test(match[1] ?? '')) {
+    if (!match[2] && matcher.test(match[1] ?? '')) {
       list.push(match[1] ?? '');
     }
     end = (match.index ?? 0) + match[0].length;
@@ -263,7 +267,7 @@ export function docsFindings(
   root: string,
   modules: ReadonlyArray<SystemModule>,
   docs: ReadonlyArray<string> = designDocs(root),
-): Array<Located> {
+): Located[] {
   const components = new Set(
     modules.flatMap((module) =>
       module.files.flatMap((file) => file.components.map(({ name }) => name)),
@@ -278,7 +282,7 @@ export function docsFindings(
   const prefixes = [
     ...new Set([...specifiers.keys()].map((item) => item.slice(0, item.lastIndexOf('/') + 1))),
   ];
-  const found: Array<Located> = [];
+  const found: Located[] = [];
   const flag = (file: string, line: number, text: string, problem: string) =>
     found.push({
       file,
@@ -306,18 +310,24 @@ export function docsFindings(
           }
         }
       }
-      const codeNames = [...line.matchAll(/`([^`]+)`/gu)].flatMap(([, code = '']) =>
-        [
+      const codeNames = [...line.matchAll(/`([^`]+)`/gu)].flatMap(([, code = '']) => [
+        ...[...code.matchAll(/(?:^|[^\w.])([A-Za-z][A-Za-z0-9]*)(?=\(h\b)/gu)].map(
+          ([, name = '']) => name,
+        ),
+        ...[
           ...code.matchAll(
-            /(?:^|[^\w.])<?([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)(?=\(h\b|\s[^>]*\/>|\s+\w+=)/gu,
+            /(?:^|[^\w.])<([A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*)(?=\s[^>]*\/>|\s+\w+=)/gu,
           ),
         ].map(([, name = '']) => name),
-      );
-      const inInventory = line.split('|').flatMap((cell) => inventoryNames(cell, components));
-      const cells = line.startsWith('|') ? line.split('|') : [];
+      ]);
+      const inTable = line.startsWith('|');
+      const inInventory = line
+        .split('|')
+        .flatMap((cell) => inventoryNames(cell, components, inTable));
+      const cells = inTable ? line.split('|') : [];
       const inCells = cells.flatMap((cell) => {
         const [, name = '', planned] = /^\s*`([^`]+)`(\s*_?\(planned)?/u.exec(cell) ?? [];
-        return identifier.test(name) && !planned ? [name] : [];
+        return pascalIdentifier.test(name) && !planned ? [name] : [];
       });
       for (const name of new Set([...codeNames, ...inCells, ...inInventory])) {
         if (!known.has(name)) {

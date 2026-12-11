@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export const SEATS = 10;
 export const REMOVE_DELAY_MS = 5000;
@@ -23,16 +23,16 @@ export const TEAM: ReadonlyArray<TeamMember> = [
 ];
 
 const AVATAR_HUES = [
-  hueColors.sky.fill,
-  hueColors.green.fill,
-  hueColors.orange.fill,
-  hueColors.violet.fill,
-  hueColors.pink.fill,
+  BlockColors.hueColors.sky.fill,
+  BlockColors.hueColors.green.fill,
+  BlockColors.hueColors.orange.fill,
+  BlockColors.hueColors.violet.fill,
+  BlockColors.hueColors.pink.fill,
 ] as const;
 
 export const hueAt = (index: number): string =>
   AVATAR_HUES[((index % AVATAR_HUES.length) + AVATAR_HUES.length) % AVATAR_HUES.length] ??
-  hueColors.sky.fill;
+  BlockColors.hueColors.sky.fill;
 
 export const emailFor = (name: string): string =>
   `${name.toLowerCase().replaceAll(/\s+/gu, '.')}@harbourstreet.clinic`;

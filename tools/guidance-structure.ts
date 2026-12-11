@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { findSlots } from '@tools/check-kickoff-slots';
+import * as CheckKickoffSlots from '@tools/check-kickoff-slots';
 
 /**
  * The shape of the product-first guidance, which check-structure holds:
@@ -56,14 +56,14 @@ const targetsOf = (line: string) =>
   [...line.matchAll(/\]\(([^)\s]+)\)/gu)].map((match) => (match[1] ?? '').replace(/^\.\//u, ''));
 
 /** Why AGENTS.md is no product-first index, one problem per line. */
-export function agentsProblems(text?: string): Array<string> {
+export function agentsProblems(text?: string): string[] {
   if (text === undefined) {
     return [
       'AGENTS.md: missing. Add the short index that each agent reads first, from the template.',
     ];
   }
   const lines = text.split('\n');
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const firstProcess = lines.findIndex((line) => processLine.test(line));
   for (const link of agentsLinks) {
     const at = lines.findIndex((line) => targetsOf(line).includes(link.target));
@@ -81,7 +81,7 @@ export function agentsProblems(text?: string): Array<string> {
 }
 
 /** Why the UX thesis lacks a section, has them out of order, or keeps a slot after kickoff. */
-export function uxProblems(text: string | undefined, kickoffPending: boolean): Array<string> {
+export function uxProblems(text: string | undefined, kickoffPending: boolean): string[] {
   if (text === undefined) {
     return [
       `${uxFile}: missing. Add the UX thesis from the template, so each visible change has its reference product, screens, states and copy.`,
@@ -105,7 +105,7 @@ export function uxProblems(text: string | undefined, kickoffPending: boolean): A
   }
   if (!kickoffPending) {
     problems.push(
-      ...findSlots(uxFile, text).map(
+      ...CheckKickoffSlots.findSlots(uxFile, text).map(
         (slot) =>
           `${uxFile}:${slot.line}: a kickoff slot after kickoff. Write the product's own content, because each visible change is built against this page.`,
       ),
@@ -115,7 +115,7 @@ export function uxProblems(text: string | undefined, kickoffPending: boolean): A
 }
 
 /** Why the product bar principle is missing, or missing from the principles index. */
-export function productBarProblems(root: string): Array<string> {
+export function productBarProblems(root: string): string[] {
   if (!existsSync(path.join(root, productBar))) {
     return [
       `${productBar}: missing. Restore the principle, because the UX thesis and the review rubric cite it.`,
@@ -128,7 +128,7 @@ export function productBarProblems(root: string): Array<string> {
 }
 
 /** Every problem with the product-first guidance of the repository at `root`. */
-export function guidanceProblems(root: string): Array<string> {
+export function guidanceProblems(root: string): string[] {
   return [
     ...agentsProblems(read(root, 'AGENTS.md')),
     ...uxProblems(read(root, uxFile), existsSync(path.join(root, 'KICKOFF.md'))),

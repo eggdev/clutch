@@ -1,22 +1,15 @@
 import type { TimePickerOptions } from '@repo/design-system/ui/calendar-options';
 import { timePicker as styles } from '@repo/design-system/ui/styles/time-picker';
-import {
-  shownTime,
-  timePickerMessage,
-  timePickerProps,
-  timePickerSpec,
-  timePickerState,
-  twoDigits,
-} from '@repo/design-system/ui/time-picker-state';
+import * as TimePickerState from '@repo/design-system/ui/time-picker-state';
 import { numberField } from '@repo/design-system/ui/web/internal/time-picker.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const Control = Html.component(timePickerSpec).make({
-  ...timePickerState,
+const Control = Html.component(TimePickerState.timePickerSpec).make({
+  ...TimePickerState.timePickerState,
   view: (h, model) => {
     const { disabled, className, labels } = h.props;
-    const time = shownTime(h.props, model);
+    const time = TimePickerState.shownTime(h.props, model);
     const field = (label: string, min: string, max: string, value: number) =>
       h.input
         .attrs({
@@ -27,17 +20,17 @@ const Control = Html.component(timePickerSpec).make({
           disabled: disabled ? '' : undefined,
           class: stylex.props(styles.field, numberField.plain).className,
         })
-        .value(twoDigits(value));
+        .value(TimePickerState.twoDigits(value));
     return h.div
       .attrs({ role: 'group', 'aria-label': labels.group })
       .class(stylex.props(styles.root, disabled && styles.disabled).className, className)
       .children(
         field(labels.hours, '1', '12', time.hours).on('input', ({ value }) =>
-          timePickerMessage.TypedHours({ value }),
+          TimePickerState.timePickerMessage.TypedHours({ value }),
         ),
         h.span.class(stylex.props(styles.colon).className).children(':'),
         field(labels.minutes, '0', '59', time.minutes).on('input', ({ value }) =>
-          timePickerMessage.TypedMinutes({ value }),
+          TimePickerState.timePickerMessage.TypedMinutes({ value }),
         ),
         h.button
           .attrs({
@@ -45,7 +38,7 @@ const Control = Html.component(timePickerSpec).make({
             disabled: disabled ? '' : undefined,
             class: stylex.props(styles.period).className,
           })
-          .on('click', timePickerMessage.TogglePeriod())
+          .on('click', TimePickerState.timePickerMessage.TogglePeriod())
           .children(time.period === 'AM' ? labels.am : labels.pm),
       );
   },
@@ -55,10 +48,10 @@ const Control = Html.component(timePickerSpec).make({
  * An `HH:MM` field with an AM/PM toggle. A caller that passes `value` and
  * `onChange` owns the time; with `value` alone it seeds the picker's own.
  */
-export function TimePicker<M>(h: Html.H<M>, options: TimePickerOptions<M>) {
+export function timePicker<M>(h: Html.H<M>, options: TimePickerOptions<M>) {
   return Control(h, {
     key: options.key,
-    props: timePickerProps(options),
+    props: TimePickerState.timePickerProps(options),
     onEmit: { Changed: ({ value }) => options.onChange?.(value) },
   });
 }

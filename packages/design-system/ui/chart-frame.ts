@@ -1,12 +1,12 @@
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { chartFormat, numeric, visibleSeries } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 
 /**
  * What both hosts draw around a cartesian plot: which state shows, the
  * affordance words, the series picker and the screen-reader table.
  */
 export function chartFrame<M>(options: CartesianChartOptions<M>) {
-  const format = chartFormat(options);
+  const format = CartesianState.chartFormat(options);
   const labels = {
     retry: 'Retry',
     loading: 'Loading chart',
@@ -23,7 +23,7 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
   } else if (options.data.length === 0) {
     state = 'empty';
   }
-  const shown = visibleSeries(options);
+  const shown = CartesianState.visibleSeries(options);
   const pick = options.onActiveSeriesChange;
   const picker =
     pick === undefined || options.activeSeries === undefined
@@ -32,7 +32,7 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
           key: s.key,
           label: s.label,
           total: format.value(
-            options.data.reduce((sum, row) => sum + (numeric(row[s.key]) ?? 0), 0),
+            options.data.reduce((sum, row) => sum + (CartesianState.numeric(row[s.key]) ?? 0), 0),
           ),
           active: s.key === options.activeSeries,
           onPress: pick(s.key),
@@ -52,7 +52,7 @@ export function chartFrame<M>(options: CartesianChartOptions<M>) {
     rows: options.data.map((row) => [
       format.category(String(row[options.xKey] ?? '')),
       ...shown.map((s) => {
-        const value = numeric(row[s.key]);
+        const value = CartesianState.numeric(row[s.key]);
         return value === null ? '' : format.value(value);
       }),
     ]),

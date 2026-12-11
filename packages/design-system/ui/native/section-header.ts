@@ -3,7 +3,7 @@ import { section } from '@repo/design-system/ui/native/styles/section-header';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SectionHeaderOptions } from '@repo/design-system/ui/options';
 
-export function SectionHeader<M, R = never>(
+export function sectionHeader<M, R = never>(
   h: ThemedH<M>,
   options: SectionHeaderOptions<Native.NoTextInput<M, R>>,
 ) {

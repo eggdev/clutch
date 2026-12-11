@@ -1,5 +1,5 @@
 import type { OpenHours } from '@repo/design-system/ui/block-activity-terrain-data';
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One figure of the week, such as bookings: a count per day and hour. */
@@ -45,7 +45,7 @@ export type BlockActivityTerrainLabels = BlockStatusLabels & {
 };
 
 export const activityTerrainLabels: BlockActivityTerrainLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   view: 'View',
   terrain: 'Terrain',
   heatmap: 'Heatmap',

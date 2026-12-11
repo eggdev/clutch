@@ -1,17 +1,12 @@
 import type { MediaTrack } from '@repo/design-system/ui/block-media-player-data';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 
 function coverShapes(track: MediaTrack, fromHex: string, toHex: string) {
   if (track.art === 'sun') {
     return [
-      chartPath
+      ChartSvg.chartPath
         .key('sun')
         .prop(
           'd',
@@ -26,12 +21,12 @@ function coverShapes(track: MediaTrack, fromHex: string, toHex: string) {
           }),
         )
         .prop('fill', toHex),
-      chartPath
+      ChartSvg.chartPath
         .key('hill-1')
         .prop('d', 'M0 72 Q25 60 50 70 T100 66 V100 H0z')
         .prop('fill', toHex)
         .prop('fillOpacity', 0.45),
-      chartPath
+      ChartSvg.chartPath
         .key('hill-2')
         .prop('d', 'M0 84 Q30 74 60 82 T100 80 V100 H0z')
         .prop('fill', toHex)
@@ -41,7 +36,7 @@ function coverShapes(track: MediaTrack, fromHex: string, toHex: string) {
   if (track.art === 'waves') {
     return [
       ...[0, 1, 2, 3].map((i) =>
-        chartPath
+        ChartSvg.chartPath
           .key(`wave-${i}`)
           .prop(
             'd',
@@ -53,7 +48,7 @@ function coverShapes(track: MediaTrack, fromHex: string, toHex: string) {
           .prop('strokeLinecap', 1)
           .prop('strokeOpacity', 1 - i * 0.18),
       ),
-      chartPath
+      ChartSvg.chartPath
         .key('moon')
         .prop(
           'd',
@@ -73,7 +68,7 @@ function coverShapes(track: MediaTrack, fromHex: string, toHex: string) {
   }
   return [
     ...[34, 26, 18, 10].map((r, i) =>
-      chartPath
+      ChartSvg.chartPath
         .key(`ring-${r}`)
         .prop(
           'd',
@@ -92,7 +87,7 @@ function coverShapes(track: MediaTrack, fromHex: string, toHex: string) {
         .prop('strokeWidth', 3.5)
         .prop('strokeOpacity', 0.4 + i * 0.2),
     ),
-    chartPath
+    ChartSvg.chartPath
       .key('dot')
       .prop(
         'd',
@@ -116,20 +111,20 @@ export function mediaCoverNativeSvg(track: MediaTrack, size = 180) {
   const gradId = `media-cover-${track.id}`;
   const shapes = coverShapes(track, fromHex, toHex);
 
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: size, height: size })
     .prop('vbWidth', 100)
     .prop('vbHeight', 100)
     .prop('bbWidth', size)
     .prop('bbHeight', size)
     .children(
-      chartDefs.children(
-        chartGradient(gradId, false, [
+      ChartSvg.chartDefs.children(
+        ChartSvg.chartGradient(gradId, false, [
           [0, fromHex, 1],
           [1, toHex, 0.55],
         ]),
       ),
-      chartPath.key('bg').prop('d', 'M0,0 H100 V100 H0 Z').prop('fill', `url(#${gradId})`),
+      ChartSvg.chartPath.key('bg').prop('d', 'M0,0 H100 V100 H0 Z').prop('fill', `url(#${gradId})`),
       ...shapes,
     );
 }

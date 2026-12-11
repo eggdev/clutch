@@ -1,17 +1,13 @@
 import { Image, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxPresenceAvatarsOptions } from '@repo/design-system/ui/ix-presence-avatars-options';
-import {
-  computePresenceLayout,
-  ixPresenceAvatarsEvents,
-  ixPresenceAvatarsMessage,
-  ixPresenceAvatarsSpec,
-  presenceInitials,
-} from '@repo/design-system/ui/ix-presence-avatars-state';
-import { ixPresenceAvatars } from '@repo/design-system/ui/native/styles/ix-presence-avatars';
+import * as IxPresenceAvatarsState from '@repo/design-system/ui/ix-presence-avatars-state';
+import { ixPresenceAvatars as ixPresenceAvatarsStyles } from '@repo/design-system/ui/native/styles/ix-presence-avatars';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const IxPresenceAvatarsControl = Native.component(ixPresenceAvatarsSpec).make({
+const IxPresenceAvatarsControl = Native.component(
+  IxPresenceAvatarsState.ixPresenceAvatarsSpec,
+).make({
   init: () => ({ loaded: [], failed: [] }),
   update: {
     Loaded: ($, { id }) =>
@@ -19,14 +15,14 @@ const IxPresenceAvatarsControl = Native.component(ixPresenceAvatarsSpec).make({
     Failed: ($, { id }) =>
       $.model.failed.includes(id) ? $ : $.evolve({ failed: [...$.model.failed, id] }),
     PressedOverflow: ($) => {
-      const layout = computePresenceLayout({
+      const layout = IxPresenceAvatarsState.computePresenceLayout({
         people: $.props.people,
         max: $.props.max,
         size: $.props.size,
         overlap: $.props.overlap,
       });
       return $.emit(
-        ixPresenceAvatarsEvents.OverflowSelect({
+        IxPresenceAvatarsState.ixPresenceAvatarsEvents.OverflowSelect({
           ids: layout.hidden.map((person) => person.id),
         }),
       );
@@ -37,11 +33,14 @@ const IxPresenceAvatarsControl = Native.component(ixPresenceAvatarsSpec).make({
     failed: model.failed,
     image: p.part((img, id: string) =>
       img
-        .on('load', ixPresenceAvatarsMessage.Loaded({ id }))
-        .on('error', ixPresenceAvatarsMessage.Failed({ id })),
+        .on('load', IxPresenceAvatarsState.ixPresenceAvatarsMessage.Loaded({ id }))
+        .on('error', IxPresenceAvatarsState.ixPresenceAvatarsMessage.Failed({ id })),
     ),
     overflowButton: p.part('view', (view, label: string) =>
-      Pressable({ view }, { onPress: ixPresenceAvatarsMessage.PressedOverflow() })
+      Pressable(
+        { view },
+        { onPress: IxPresenceAvatarsState.ixPresenceAvatarsMessage.PressedOverflow() },
+      )
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label),
@@ -49,14 +48,19 @@ const IxPresenceAvatarsControl = Native.component(ixPresenceAvatarsSpec).make({
   }),
 });
 
-export function IxPresenceAvatars<M>(h: ThemedH<M>, options: IxPresenceAvatarsOptions<M>) {
+export function ixPresenceAvatars<M>(h: ThemedH<M>, options: IxPresenceAvatarsOptions<M>) {
   const max = options.max ?? 5;
   const size = options.size ?? 28;
   const overlap = options.overlap ?? 9;
   const label = options.label ?? 'People here';
   const selectable = options.onOverflowSelect !== undefined;
-  const layout = computePresenceLayout({ people: options.people, max, size, overlap });
-  const styles = ixPresenceAvatars(h.reads.theme);
+  const layout = IxPresenceAvatarsState.computePresenceLayout({
+    people: options.people,
+    max,
+    size,
+    overlap,
+  });
+  const styles = ixPresenceAvatarsStyles(h.reads.theme);
 
   return IxPresenceAvatarsControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -130,15 +134,16 @@ export function IxPresenceAvatars<M>(h: ThemedH<M>, options: IxPresenceAvatarsOp
                           ...styles.initials.text,
                           fontSize: Math.round(size * 0.34),
                         })
-                        .children(presenceInitials(person.name)),
-                      person.src && !failed
-                        ? parts
-                            .image(Image(h, { source: person.src, resizeMode: 'cover' }), person.id)
-                            .style({
-                              ...styles.image.view,
-                              opacity: loaded ? 1 : 0,
-                            })
-                        : null,
+                        .children(IxPresenceAvatarsState.presenceInitials(person.name)),
+                      person.src !== undefined &&
+                        person.src !== '' &&
+                        !failed &&
+                        parts
+                          .image(Image(h, { source: person.src, resizeMode: 'cover' }), person.id)
+                          .style({
+                            ...styles.image.view,
+                            opacity: loaded ? 1 : 0,
+                          }),
                     ),
                   );
               }),

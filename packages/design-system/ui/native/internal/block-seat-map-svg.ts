@@ -1,11 +1,7 @@
-import { SEATS, SEAT_BY_ID, hallView, tierOf } from '@repo/design-system/ui/block-seat-map-data';
+import * as BlockSeatMapData from '@repo/design-system/ui/block-seat-map-data';
 import type { Seat } from '@repo/design-system/ui/block-seat-map-data';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import {
-  chartPath as svgPath,
-  chartSurface as svgSurface,
-  chartText as svgText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 
 export const NATIVE_MAP_W = 340;
 export const NATIVE_MAP_H = 206;
@@ -42,7 +38,7 @@ export function renderNativeSeatMapSvg(
 ) {
   const picked = new Set(model.picks);
   const taken = new Set(model.taken);
-  const vb = hallView(model.zoom, model.cx, model.cy);
+  const vb = BlockSeatMapData.hallView(model.zoom, model.cx, model.cy);
 
   const seatFill = (kind: SeatKind, s: Seat) => {
     if (kind === 'chosen') {
@@ -54,7 +50,7 @@ export function renderNativeSeatMapSvg(
     if (kind === 'hold') {
       return t.surface;
     }
-    return tierOf(s.tier).color;
+    return BlockSeatMapData.tierOf(s.tier).color;
   };
 
   const seatShape = (s: Seat) => {
@@ -64,7 +60,7 @@ export function renderNativeSeatMapSvg(
       s.wheelchair && kind !== 'sold'
         ? rectPath(s.x - 7, s.y - 7, 14, 14)
         : circlePath(s.x, s.y, kind === 'sold' ? 5 : 7.5);
-    return svgPath
+    return ChartSvg.chartPath
       .key(s.id)
       .prop('d', d)
       .prop('fill', seatFill(kind, s))
@@ -73,7 +69,7 @@ export function renderNativeSeatMapSvg(
       .prop('strokeWidth', kind === 'hold' ? 2.5 : 0);
   };
 
-  return svgSurface
+  return ChartSvg.chartSurface
     .style({ width: NATIVE_MAP_W, height: NATIVE_MAP_H })
     .prop('minX', vb.x)
     .prop('minY', vb.y)
@@ -82,7 +78,7 @@ export function renderNativeSeatMapSvg(
     .prop('bbWidth', NATIVE_MAP_W)
     .prop('bbHeight', NATIVE_MAP_H)
     .children(
-      svgPath
+      ChartSvg.chartPath
         .key('stage')
         .prop(
           'd',
@@ -91,18 +87,18 @@ export function renderNativeSeatMapSvg(
         .prop('fill', t.press)
         .prop('stroke', t.line)
         .prop('strokeWidth', 1),
-      svgText(500, 108, 'Stage', t.fgMuted, 'middle', 12, '500'),
-      svgText(237, 376, 'Left', t.fgMuted, 'middle', 12),
-      svgText(500, 478, 'Centre', t.fgMuted, 'middle', 12),
-      svgText(763, 376, 'Right', t.fgMuted, 'middle', 12),
-      SEATS.map(seatShape),
+      ChartSvg.chartText(500, 108, 'Stage', t.fgMuted, 'middle', 12, '500'),
+      ChartSvg.chartText(237, 376, 'Left', t.fgMuted, 'middle', 12),
+      ChartSvg.chartText(500, 478, 'Centre', t.fgMuted, 'middle', 12),
+      ChartSvg.chartText(763, 376, 'Right', t.fgMuted, 'middle', 12),
+      BlockSeatMapData.SEATS.map(seatShape),
       model.picks.flatMap((id) => {
-        const s = SEAT_BY_ID.get(id);
+        const s = BlockSeatMapData.SEAT_BY_ID.get(id);
         if (s === undefined) {
           return [];
         }
         return [
-          svgPath
+          ChartSvg.chartPath
             .key(`check-${id}`)
             .prop('d', `M ${s.x - 3.2} ${s.y + 0.2} l 2.2 2.2 l 4.2 -4.6`)
             .prop('fill', 'none')

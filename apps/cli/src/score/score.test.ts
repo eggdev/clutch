@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 
 import type { Gh } from '@/doctor/remote';
-import { commentBody, parseScoreMarker, postScore, scoreMarker } from '@/score/comment';
+import * as Comment from '@/score/comment';
 import type { Score } from '@/score/comment';
-import { parseVerdict } from '@/score/judge';
-import { budget, judgeMessages } from '@/score/prompt';
-import { issueId } from '@/score/pull';
+import * as Judge from '@/score/judge';
+import * as Prompt from '@/score/prompt';
+import * as ScorePull from '@/score/pull';
 import type { Pull } from '@/score/pull';
-import { sampled, scorePull } from '@/score/run';
+import * as Run from '@/score/run';
 import { loadScorer } from '@/score/scorer';
 import type { Scorer } from '@/score/scorer';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const sha = 'a'.repeat(40);
 const labels = [
@@ -45,12 +45,12 @@ const files = [
   { filename: 'a.ts', status: 'modified', additions: 1, deletions: 0, patch: '@@ -1 +1 @@\n+x' },
 ];
 
-type Call = { args: Array<string> };
+type Call = { args: string[] };
 
 /** A `gh` that answers the routes of one pull request, and records each call. */
-function fakeGh(extra: (args: Array<string>) => string | null = () => null) {
-  const calls: Array<Call> = [];
-  const answer = (args: Array<string>) => {
+function fakeGh(extra: (args: string[]) => string | null = () => null) {
+  const calls: Call[] = [];
+  const answer = (args: string[]) => {
     const extraOut = extra(args);
     if (extraOut !== null) {
       return { ok: true, out: extraOut, err: '' };
@@ -75,15 +75,15 @@ function fakeGh(extra: (args: Array<string>) => string | null = () => null) {
 }
 
 /** An OpenAI-compatible server that gives each reply in turn, and records each request body. */
-function fakeServer(replies: Array<string>) {
-  const bodies: Array<Record<string, unknown>> = [];
+function fakeServer(replies: string[]) {
+  const bodies: globalThis.Record<string, unknown>[] = [];
   const server = Bun.serve({
     port: 0,
     async fetch(request) {
       if (new URL(request.url).pathname !== '/v1/chat/completions') {
         return new Response('no', { status: 404 });
       }
-      bodies.push((await request.json()) as Record<string, unknown>);
+      bodies.push((await request.json()) as globalThis.Record<string, unknown>);
       const content = replies[Math.min(bodies.length - 1, replies.length - 1)];
       // Stream the content 3 characters to an event, with a reasoning event and a usage event.
       const pieces = defined(content).match(/[\s\S]{1,3}/gu) ?? [];
@@ -106,30 +106,32 @@ function fakeServer(replies: Array<string>) {
 test('parseVerdict reads the JSON after a think block, and names each bad reply', () => {
   const reply =
     '<think>{"label": "missed"}</think>\n```json\n{"label": "partial", "reason": " Half. "}\n```';
-  expect(parseVerdict(reply, labels)).toEqual({
+  expect(Judge.parseVerdict(reply, labels)).toEqual({
     verdict: { label: defined(labels[1]), reason: 'Half.' },
   });
-  expect(parseVerdict('no json', labels)).toEqual({ problem: 'The reply has no JSON object.' });
-  expect(parseVerdict('{"label": ', labels)).toEqual({
+  expect(Judge.parseVerdict('no json', labels)).toEqual({
     problem: 'The reply has no JSON object.',
   });
-  expect(parseVerdict('{label: x}', labels)).toEqual({
+  expect(Judge.parseVerdict('{"label": ', labels)).toEqual({
+    problem: 'The reply has no JSON object.',
+  });
+  expect(Judge.parseVerdict('{label: x}', labels)).toEqual({
     problem: 'The JSON object in the reply does not parse.',
   });
-  expect(parseVerdict('{"label": "great", "reason": "x"}', labels)).toEqual({
+  expect(Judge.parseVerdict('{"label": "great", "reason": "x"}', labels)).toEqual({
     problem: 'The label "great" is not one of: complete, partial, missed.',
   });
-  expect(parseVerdict('{"label": "complete", "reason": ""}', labels)).toEqual({
+  expect(Judge.parseVerdict('{"label": "complete", "reason": ""}', labels)).toEqual({
     problem: 'The reply has no reason.',
   });
 });
 
 test('issueId reads the title, then the branch', () => {
-  expect(issueId('feat(cli): x (CL-426)', 'other')).toBe('CL-426');
-  expect(issueId('chore: x', 'clutch/cl-103b-workflow-lint')).toBe('CL-103b');
-  expect(issueId('chore: x', 'clutch/flake-friction')).toBeUndefined();
+  expect(ScorePull.issueId('feat(cli): x (CL-426)', 'other')).toBe('CL-426');
+  expect(ScorePull.issueId('chore: x', 'clutch/cl-103b-workflow-lint')).toBe('CL-103b');
+  expect(ScorePull.issueId('chore: x', 'clutch/flake-friction')).toBeUndefined();
   // A ticket has no issue file, so its id is no issue id.
-  expect(issueId('fix: x (CL-1000)', 'clutch/cl-1000-fix')).toBeUndefined();
+  expect(ScorePull.issueId('fix: x (CL-1000)', 'clutch/cl-1000-fix')).toBeUndefined();
 });
 
 const scorer: Scorer = {
@@ -152,7 +154,7 @@ const pull: Pull = {
 };
 
 test('the prompt fences the PR as data, and says which part was cut', () => {
-  const small = judgeMessages(scorer, pull);
+  const small = Prompt.judgeMessages(scorer, pull);
   expect(small.cuts).toEqual([]);
   const [system, user] = small.messages;
   expect(defined(system).content).toContain('- `partial` (score 0.5): Part.');
@@ -160,12 +162,12 @@ test('the prompt fences the PR as data, and says which part was cut', () => {
   expect(defined(user).content).toContain('No work item:');
   expect(defined(user).content).toContain('<files count="1">\nmodified a.ts (+1 -0)\n</files>');
 
-  const big = Array.from({ length: budget.files + 5 }, (_, index) => ({
+  const big = globalThis.Array.from({ length: Prompt.budget.files + 5 }, (_, index) => ({
     ...defined(files[0]),
     filename: `f${index}.ts`,
     patch: `${'+line\n'.repeat(400)}`,
   }));
-  const cut = judgeMessages(scorer, {
+  const cut = Prompt.judgeMessages(scorer, {
     ...pull,
     files: big,
     issue: { id: 'CL-426', file: '.clutch/issues/CL-426.md', text: '# CL-426\n' },
@@ -173,23 +175,29 @@ test('the prompt fences the PR as data, and says which part was cut', () => {
   expect(cut.cuts.map((item) => item.part)).toEqual(['files', 'diff']);
   const text = defined(cut.messages[1]).content;
   expect(text).toContain('<work-item file=".clutch/issues/CL-426.md">\n# CL-426\n');
-  expect(text).toContain(`This list is cut to ${budget.files} of ${budget.files + 5} files.`);
+  expect(text).toContain(
+    `This list is cut to ${Prompt.budget.files} of ${Prompt.budget.files + 5} files.`,
+  );
   expect(text).toMatch(/This diff is cut to its first \d+ of \d+ characters\.\n<diff>/u);
-  expect(text.length).toBeLessThan(budget.diff + budget.files * 40 + 1000);
+  expect(text.length).toBeLessThan(Prompt.budget.diff + Prompt.budget.files * 40 + 1000);
 });
 
 test('sampled picks the same PRs each run, and 0 and 100 are none and all', () => {
-  const picks = Array.from({ length: 200 }, (_, pr) => sampled('fit', 'o/r', pr + 1, 25));
-  expect(picks).toEqual(Array.from({ length: 200 }, (_, pr) => sampled('fit', 'o/r', pr + 1, 25)));
+  const picks = globalThis.Array.from({ length: 200 }, (_, pr) =>
+    Run.sampled('fit', 'o/r', pr + 1, 25),
+  );
+  expect(picks).toEqual(
+    globalThis.Array.from({ length: 200 }, (_, pr) => Run.sampled('fit', 'o/r', pr + 1, 25)),
+  );
   const share = picks.filter(Boolean).length / picks.length;
   expect(share).toBeGreaterThan(0.15);
   expect(share).toBeLessThan(0.35);
-  expect([1, 2, 3].map((pr) => sampled('fit', 'o/r', pr, 0))).toEqual([false, false, false]);
-  expect([1, 2, 3].map((pr) => sampled('fit', 'o/r', pr, 100))).toEqual([true, true, true]);
+  expect([1, 2, 3].map((pr) => Run.sampled('fit', 'o/r', pr, 0))).toEqual([false, false, false]);
+  expect([1, 2, 3].map((pr) => Run.sampled('fit', 'o/r', pr, 100))).toEqual([true, true, true]);
 });
 
 test('loadScorer needs a passing tree and a model judge with a base_url', async () => {
-  await using good = await gitRepo(treeFiles('http://localhost:1/v1'), { git: false });
+  await using good = await GitRepo.gitRepo(treeFiles('http://localhost:1/v1'), { git: false });
   expect(await loadScorer(good.root, 'fit')).toMatchObject({
     name: 'fit',
     prompt: 'Compare the PR with its issue.',
@@ -198,24 +206,30 @@ test('loadScorer needs a passing tree and a model judge with a base_url', async 
     judge: { id: 'qwen', harness: 'qwen', baseUrl: 'http://localhost:1/v1' },
   });
   await expect(loadScorer(good.root, 'other')).rejects.toThrow('No scorer other');
-  await using noUrl = await gitRepo(treeFiles(), { git: false });
+  await using noUrl = await GitRepo.gitRepo(treeFiles(), { git: false });
   await expect(loadScorer(noUrl.root, 'fit')).rejects.toThrow(
     'scorers/fit/scorer.md: judge: "qwen" runs with qwen, so its item in models.yaml needs a base_url.',
   );
-  await using person = await gitRepo(treeFiles(undefined, 'brendan'), { git: false });
+  await using person = await GitRepo.gitRepo(treeFiles(undefined, 'brendan'), { git: false });
   await expect(loadScorer(person.root, 'fit')).rejects.toThrow('is brendan, a person');
-  await using claude = await gitRepo(treeFiles(undefined, 'opus'), { git: false });
+  await using claude = await GitRepo.gitRepo(treeFiles(undefined, 'opus'), { git: false });
   await expect(loadScorer(claude.root, 'fit')).rejects.toThrow('has no base_url');
 });
 
 test('scorePull sends the PR to the judge, and asks again after a bad reply', async () => {
-  await using tree = await gitRepo({}, { git: false });
+  await using tree = await GitRepo.gitRepo({}, { git: false });
   using server = fakeServer(['{"label": "great"}', '{"label": "partial", "reason": "Half."}']);
   for (const [file, text] of Object.entries(treeFiles(server.url))) {
     await Bun.write(`${tree.root}/t/${file}`, text);
   }
   const { gh, calls } = fakeGh();
-  const result = await scorePull({ root: `${tree.root}/t`, scorer: 'fit', repo: 'o/r', pr: 7, gh });
+  const result = await Run.scorePull({
+    root: `${tree.root}/t`,
+    scorer: 'fit',
+    repo: 'o/r',
+    pr: 7,
+    gh,
+  });
   expect(result).toMatchObject({
     status: 'scored',
     score: {
@@ -241,10 +255,10 @@ test('scorePull sends the PR to the judge, and asks again after a bad reply', as
     response_format: { type: 'json_object' },
     stream: true,
   });
-  const user = defined((defined(first)['messages'] as Array<{ content: string }>)[1]).content;
+  const user = defined((defined(first)['messages'] as { content: string }[])[1]).content;
   expect(user).toContain('<work-item file=".clutch/issues/CL-426.md">');
   expect(user).toContain('+x');
-  const retry = (defined(second)['messages'] as Array<{ role: string; content: string }>).slice(2);
+  const retry = (defined(second)['messages'] as { role: string; content: string }[]).slice(2);
   expect(retry).toEqual([
     { role: 'assistant', content: '{"label": "great"}' },
     {
@@ -253,11 +267,11 @@ test('scorePull sends the PR to the judge, and asks again after a bad reply', as
     },
   ]);
 
-  const skipped = await scorePull({
+  const skipped = await Run.scorePull({
     root: `${tree.root}/t`,
     scorer: 'fit',
     repo: 'o/r',
-    pr: [1, 2, 3, 4, 5, 6].find((pr) => !sampled('fit', 'o/r', pr, 50)) ?? 0,
+    pr: [1, 2, 3, 4, 5, 6].find((pr) => !Run.sampled('fit', 'o/r', pr, 50)) ?? 0,
     gh,
     sample: true,
   });
@@ -265,17 +279,17 @@ test('scorePull sends the PR to the judge, and asks again after a bad reply', as
 });
 
 test('a judge with no valid verdict in 2 calls fails, and so does an HTTP error', async () => {
-  await using tree = await gitRepo({}, { git: false });
+  await using tree = await GitRepo.gitRepo({}, { git: false });
   using server = fakeServer(['no json']);
   for (const [file, text] of Object.entries(treeFiles(server.url))) {
     await Bun.write(`${tree.root}/${file}`, text);
   }
   const options = { root: tree.root, scorer: 'fit', repo: 'o/r', pr: 7, gh: fakeGh().gh };
-  await expect(scorePull(options)).rejects.toThrow('qwen gave no valid verdict in 2 calls.');
+  await expect(Run.scorePull(options)).rejects.toThrow('qwen gave no valid verdict in 2 calls.');
   for (const [file, text] of Object.entries(treeFiles(`${server.url}/missing`))) {
     await Bun.write(`${tree.root}/${file}`, text);
   }
-  await expect(scorePull(options)).rejects.toThrow('HTTP 404');
+  await expect(Run.scorePull(options)).rejects.toThrow('HTTP 404');
 });
 
 const score: Score = {
@@ -297,9 +311,9 @@ const score: Score = {
 };
 
 test('the marker holds the scorer, the label, the score and the head', () => {
-  expect(scoreMarker(score)).toBe(`<!-- clutch-score:fit:partial:0.5:${sha} -->`);
-  const body = commentBody(score);
-  expect(parseScoreMarker(body)).toEqual({
+  expect(Comment.scoreMarker(score)).toBe(`<!-- clutch-score:fit:partial:0.5:${sha} -->`);
+  const body = Comment.commentBody(score);
+  expect(Comment.parseScoreMarker(body)).toEqual({
     scorer: 'fit',
     label: 'partial',
     score: 0.5,
@@ -307,26 +321,29 @@ test('the marker holds the scorer, the label, the score and the head', () => {
   });
   expect(body).toContain('**Score `fit`** fails: `partial` (0.5, and the passing score is 1).');
   expect(body).toContain('The prompt was cut to fit the model: the diff: 40 of 90 characters.');
-  expect(parseScoreMarker('<!-- clutch-score:fit:x -->')).toBeUndefined();
+  expect(Comment.parseScoreMarker('<!-- clutch-score:fit:x -->')).toBeUndefined();
 });
 
 const comment = (id: number, body: string) => ({ id, html_url: `https://c/${id}`, body });
 
 test('postScore adds a comment, and edits the one for the same scorer and head', async () => {
-  let listed = [comment(1, 'Hi.'), comment(2, scoreMarker({ ...score, head: 'b'.repeat(40) }))];
+  let listed = [
+    comment(1, 'Hi.'),
+    comment(2, Comment.scoreMarker({ ...score, head: 'b'.repeat(40) })),
+  ];
   const posted = fakeGh((args) => {
     if (args.at(-1)?.startsWith('repos/o/r/issues/7/comments?')) {
       return JSON.stringify(listed);
     }
     return args.includes('-X') ? JSON.stringify(comment(9, '')) : null;
   });
-  expect(await postScore(posted.gh, score)).toEqual({ url: 'https://c/9', edited: false });
+  expect(await Comment.postScore(posted.gh, score)).toEqual({ url: 'https://c/9', edited: false });
   const write = posted.calls.at(-1)?.args ?? [];
   expect(write.slice(0, 4)).toEqual(['api', '-X', 'POST', 'repos/o/r/issues/7/comments']);
-  expect(write.at(-1)).toBe(`body=${commentBody(score)}`);
+  expect(write.at(-1)).toBe(`body=${Comment.commentBody(score)}`);
 
-  listed = [comment(1, 'Hi.'), comment(3, commentBody(score))];
-  expect(await postScore(posted.gh, score)).toEqual({ url: 'https://c/9', edited: true });
+  listed = [comment(1, 'Hi.'), comment(3, Comment.commentBody(score))];
+  expect(await Comment.postScore(posted.gh, score)).toEqual({ url: 'https://c/9', edited: true });
   expect(posted.calls.at(-1)?.args.slice(0, 4)).toEqual([
     'api',
     '-X',

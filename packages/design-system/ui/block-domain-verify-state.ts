@@ -1,16 +1,4 @@
-import {
-  DEMO_DOMAIN,
-  DEMO_DOMAIN_TOKEN,
-  DOMAIN_HOST_RE,
-  DOMAIN_PROBES,
-  DOMAIN_PROBE_MS,
-  DOMAIN_RESOLVERS,
-  domainNeedFix,
-  domainPassAt,
-  domainRecordsFor,
-  normaliseDomain,
-  sha256HexSync,
-} from '@repo/design-system/ui/block-domain-verify-data';
+import * as BlockDomainVerifyData from '@repo/design-system/ui/block-domain-verify-data';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount, UiSchema } from 'effect/ui';
 
@@ -54,18 +42,20 @@ export const resolversNow = (model: {
   readonly from: number;
 }): number => {
   if (model.phase !== 'checking') {
-    return domainPassAt(model.pass).resolvers;
+    return BlockDomainVerifyData.domainPassAt(model.pass).resolvers;
   }
-  const to = domainPassAt(model.pass + 1).resolvers;
-  return model.from + Math.round(((to - model.from) * model.tick) / DOMAIN_PROBES);
+  const to = BlockDomainVerifyData.domainPassAt(model.pass + 1).resolvers;
+  return (
+    model.from + Math.round(((to - model.from) * model.tick) / BlockDomainVerifyData.DOMAIN_PROBES)
+  );
 };
 
-const INITIAL_RESOLVERS = domainPassAt(0).resolvers;
+const INITIAL_RESOLVERS = BlockDomainVerifyData.domainPassAt(0).resolvers;
 
 const blockDomainVerifyStateRaw = {
   init: definition.init(() => ({
-    domain: DEMO_DOMAIN,
-    token: DEMO_DOMAIN_TOKEN,
+    domain: BlockDomainVerifyData.DEMO_DOMAIN,
+    token: BlockDomainVerifyData.DEMO_DOMAIN_TOKEN,
     pass: 0,
     phase: 'idle' as const,
     tick: 0,
@@ -89,20 +79,20 @@ const blockDomainVerifyStateRaw = {
         return $.model;
       }
       const tick = $.model.tick + 1;
-      if (tick < DOMAIN_PROBES) {
+      if (tick < BlockDomainVerifyData.DOMAIN_PROBES) {
         return $.evolve({ tick });
       }
       const pass = $.model.pass + 1;
-      const found = domainPassAt(pass);
-      const left = domainNeedFix(found);
+      const found = BlockDomainVerifyData.domainPassAt(pass);
+      const left = BlockDomainVerifyData.domainNeedFix(found);
       return $.evolve({
         pass,
         phase: 'idle' as const,
         tick: 0,
         notice:
           left === 0
-            ? `${$.model.domain} is live. All ${DOMAIN_RESOLVERS} resolvers see the change.`
-            : `${left} ${left === 1 ? 'record needs' : 'records need'} a fix. ${found.resolvers} of ${DOMAIN_RESOLVERS} resolvers see the change.`,
+            ? `${$.model.domain} is live. All ${BlockDomainVerifyData.DOMAIN_RESOLVERS} resolvers see the change.`
+            : `${left} ${left === 1 ? 'record needs' : 'records need'} a fix. ${found.resolvers} of ${BlockDomainVerifyData.DOMAIN_RESOLVERS} resolvers see the change.`,
       });
     },
     Removed: ($) =>
@@ -117,11 +107,11 @@ const blockDomainVerifyStateRaw = {
       }),
     TypedDraft: ($, { value }) => $.evolve({ draft: value, error: '' }),
     SubmittedDraft: ($) => {
-      const domain = normaliseDomain($.model.draft);
-      if (!DOMAIN_HOST_RE.test(domain)) {
+      const domain = BlockDomainVerifyData.normaliseDomain($.model.draft);
+      if (!BlockDomainVerifyData.DOMAIN_HOST_RE.test(domain)) {
         return $.evolve({ error: 'Enter a domain such as book.harbourclinic.example.' });
       }
-      const token = sha256HexSync(domain).slice(0, 14);
+      const token = BlockDomainVerifyData.sha256HexSync(domain).slice(0, 14);
       return $.evolve({
         domain,
         token,
@@ -147,7 +137,10 @@ export const domainVerifyProbeClock = Mount.makeStream(
         let timer: ReturnType<typeof setInterval> | undefined;
         const apply = (args: { readonly running: boolean }) => {
           if (args.running && timer === undefined) {
-            timer = setInterval(() => Queue.offerUnsafe(queue, Message.Probed()), DOMAIN_PROBE_MS);
+            timer = setInterval(
+              () => Queue.offerUnsafe(queue, Message.Probed()),
+              BlockDomainVerifyData.DOMAIN_PROBE_MS,
+            );
           } else if (!args.running && timer !== undefined) {
             clearInterval(timer);
             timer = undefined;
@@ -168,11 +161,13 @@ export const domainVerifyProbeClock = Mount.makeStream(
 
 export const blockDomainVerifyView = (model: BlockDomainVerifyModel) => {
   const checking = model.phase === 'checking';
-  const pass = domainPassAt(model.pass);
-  const left = domainNeedFix(pass);
+  const pass = BlockDomainVerifyData.domainPassAt(model.pass);
+  const left = BlockDomainVerifyData.domainNeedFix(pass);
   const live = left === 0;
   const resolvers = resolversNow(model);
-  const records = domainRecordsFor(model.token === '' ? 'generating' : model.token);
+  const records = BlockDomainVerifyData.domainRecordsFor(
+    model.token === '' ? 'generating' : model.token,
+  );
   return { checking, pass, left, live, resolvers, records };
 };
 

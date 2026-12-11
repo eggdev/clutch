@@ -152,7 +152,7 @@ function buildNormal(serviceIndex: number): ReadonlyArray<number> {
   const p1 = rand() * 6;
   const p2 = rand() * 6;
   const p3 = rand() * 6;
-  const shape = Array.from(
+  const shape = globalThis.Array.from(
     { length: POINTS },
     (_, i) =>
       0.55 * Math.sin(i * 0.31 + p1) +
@@ -165,7 +165,7 @@ function buildNormal(serviceIndex: number): ReadonlyArray<number> {
 
 function buildSpiking(): ReadonlyArray<number> {
   const rand = rng(4242);
-  const shape = Array.from(
+  const shape = globalThis.Array.from(
     { length: POINTS },
     (_, i) =>
       0.06 +
@@ -184,10 +184,13 @@ export const uptimeStart = dayIso(0);
 export const uptimeDays = DAYS;
 
 /** The half hours of the last day that the response chart reads, as ISO date-times. */
-export const uptimeResponseTimes: ReadonlyArray<string> = Array.from({ length: POINTS }, (_, i) => {
-  const d = new Date(2026, 9, 30, 14, 30 + i * 30);
-  return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-});
+export const uptimeResponseTimes: ReadonlyArray<string> = globalThis.Array.from(
+  { length: POINTS },
+  (_, i) => {
+    const d = new Date(2026, 9, 30, 14, 30 + i * 30);
+    return `${iso(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  },
+);
 
 /** The services and incidents as a caller passes them; `simulating` adds a live outage on Reminders. */
 export const uptimeSample = (simulating: boolean) => ({

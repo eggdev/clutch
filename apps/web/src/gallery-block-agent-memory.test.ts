@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { AgentMemory } from '@repo/design-system/ui/web/block-agent-memory';
+import { agentMemory } from '@repo/design-system/ui/web/block-agent-memory';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -27,7 +27,7 @@ const Fast = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentMemory(h, { key: 'fast', wordMs: 0 }),
+  view: (h) => agentMemory(h, { key: 'fast', wordMs: 0 }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

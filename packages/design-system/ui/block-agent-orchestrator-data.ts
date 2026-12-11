@@ -1,6 +1,7 @@
-import { tokenize } from '@repo/design-system/ui/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
 import type { Tone } from '@repo/design-system/ui/agent-kit';
 import type { IconOptions } from '@repo/design-system/ui/options';
+import { Match } from 'effect';
 import { BookOpen, Calendar, Database, Mail, Users } from 'lucide';
 
 export type WorkerDef = {
@@ -67,7 +68,7 @@ export const WORKERS: ReadonlyArray<WorkerDef> = [
 
 const SUMMARY =
   'The winter flu clinic is ready to open on Saturday 5 December. Vaccine stock is short by 400 doses, now on order for Northgate and The Quay. Twenty sessions with 640 slots are open, with two nurses on each. 1,840 invitations are queued for Monday morning, and every front desk has a one-page briefing in Shared files.';
-export const SUMMARY_WORDS = tokenize(SUMMARY);
+export const SUMMARY_WORDS = AgentKit.tokenize(SUMMARY);
 
 export const PLAN_BEATS = 4;
 export const WORDS_PER_BEAT = 4;
@@ -103,7 +104,7 @@ export const startFree = (works: ReadonlyArray<Work>, limit: number): ReadonlyAr
 export type StepState = 'done' | 'now' | 'next';
 
 /** The word a screen reader hears after a step. */
-export const stepWord: Readonly<Record<StepState, string>> = {
+export const stepWord: Readonly<globalThis.Record<StepState, string>> = {
   done: 'done',
   now: 'running',
   next: 'not started',
@@ -112,22 +113,13 @@ export const stepWord: Readonly<Record<StepState, string>> = {
 /** What a worker row shows: its status word, its line of detail and the state of each step. */
 export const workerView = (def: WorkerDef, st: Work) => {
   const idx = Math.min(def.steps.length - 1, Math.floor((st.p / def.dur) * def.steps.length));
-  const sub = (() => {
-    switch (st.state) {
-      case 'done': {
-        return def.result;
-      }
-      case 'working': {
-        return def.steps[idx] ?? '';
-      }
-      case 'stopped': {
-        return 'Stopped before it finished';
-      }
-      default: {
-        return 'Waiting for a free worker';
-      }
-    }
-  })();
+  const sub = Match.value(st.state).pipe(
+    Match.when('done', () => def.result),
+    Match.when('working', () => def.steps[idx] ?? ''),
+    Match.when('stopped', () => 'Stopped before it finished'),
+    Match.when('waiting', () => 'Waiting for a free worker'),
+    Match.exhaustive,
+  );
   const status = { done: 'Done', working: 'Working', stopped: 'Stopped', waiting: 'Waiting' }[
     st.state
   ];
@@ -148,24 +140,13 @@ export const leadStatus = (phase: Phase, works: ReadonlyArray<Work>, t: number) 
   const working = works.filter((w) => w.state === 'working').length;
   const waiting = works.filter((w) => w.state === 'waiting').length;
   const doneCount = works.filter((w) => w.state === 'done').length;
-  switch (phase) {
-    case 'idle': {
-      return 'Ready to plan';
-    }
-    case 'planning': {
-      return 'Writing the plan';
-    }
-    case 'working': {
-      return `${working} working, ${waiting} waiting`;
-    }
-    case 'merging': {
-      return 'Merging the results';
-    }
-    case 'done': {
-      return `Done in ${t}s`;
-    }
-    default: {
-      return `Stopped, ${doneCount} of ${WORKERS.length} workers done`;
-    }
-  }
+  return Match.value(phase).pipe(
+    Match.when('idle', () => 'Ready to plan'),
+    Match.when('planning', () => 'Writing the plan'),
+    Match.when('working', () => `${working} working, ${waiting} waiting`),
+    Match.when('merging', () => 'Merging the results'),
+    Match.when('done', () => `Done in ${t}s`),
+    Match.when('stopped', () => `Stopped, ${doneCount} of ${WORKERS.length} workers done`),
+    Match.exhaustive,
+  );
 };

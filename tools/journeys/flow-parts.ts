@@ -1,6 +1,6 @@
 import vm from 'node:vm';
 
-import { portlessCA } from '@tools/dev-proxy';
+import * as DevProxy from '@tools/dev-proxy';
 import { parseAllDocuments, stringify } from 'yaml';
 
 /**
@@ -112,8 +112,8 @@ export function flowOf(source: string): Flow {
     );
   }
   const { env, ...config } = header;
-  const parts: Array<FlowPart> = [];
-  let stretch: { first: number; commands: Array<unknown> } | null = null;
+  const parts: FlowPart[] = [];
+  let stretch: { first: number; commands: unknown[] } | null = null;
   for (const [index, command] of commands.entries()) {
     const step = index + 1;
     const name = localStepOf(command);
@@ -176,7 +176,7 @@ export function syncPost(
   const target = new URL(url);
   const ca =
     target.protocol === 'https:' && target.hostname.endsWith('.localhost')
-      ? portlessCA()
+      ? DevProxy.portlessCA()
       : undefined;
   const child = Bun.spawnSync(command, {
     timeout: 30_000,

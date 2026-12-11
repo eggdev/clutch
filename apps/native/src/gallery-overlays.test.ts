@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -11,7 +11,7 @@ const Samples = Native.component({
   name: 'OverlaySamples',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -29,7 +29,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(h, {}) }),
 });
 
 const labelled = (label: string) =>
@@ -42,7 +42,7 @@ const titled = (text: string) =>
       (node) => node.props?.['accessibilityRole'] === 'header' && Locator.textOf(node) === text,
     ),
   );
-const lineHeight = (node: { readonly props?: Record<string, unknown> | undefined }) =>
+const lineHeight = (node: { readonly props?: globalThis.Record<string, unknown> | undefined }) =>
   node.props?.['lineHeight'];
 
 test('native alert and sheet titles keep the 28px text-lg line height, a dialog title 18px', async () => {

@@ -1,17 +1,17 @@
 #!/usr/bin/env bun
-import { clutchVersion } from '@/build';
-import { commands, usage } from '@/commands';
-import { inClone } from '@/format';
+import * as Build from '@/build';
+import * as Commands from '@/commands';
+import * as Format from '@/format';
 
 const args = process.argv.slice(2);
 const [name = '', ...rest] = args;
 
-async function run(command: string, commandArgs: Array<string>) {
-  const entry = commands[command];
+async function run(command: string, commandArgs: string[]) {
+  const entry = Commands.commands[command];
   if (!entry) {
     throw new Error(`Unknown command: ${command}`);
   }
-  if (entry.clone && !(await inClone())) {
+  if (entry.clone && !(await Format.inClone())) {
     console.error(
       `clutch ${command} runs from a Clutch clone. Run it with \`bun <clutch clone>/apps/cli/src/main.ts ${command}\`.`,
     );
@@ -21,22 +21,22 @@ async function run(command: string, commandArgs: Array<string>) {
 }
 
 if (name === '--version') {
-  console.log(await clutchVersion());
+  console.log(await Build.clutchVersion());
   process.exit(0);
 }
-if (Object.hasOwn(commands, name)) {
+if (Object.hasOwn(Commands.commands, name)) {
   if (rest.includes('--help')) {
-    console.log(usage([name]));
+    console.log(Commands.usage([name]));
     process.exit(0);
   }
   process.exit(await run(name, rest));
 }
 if (args.includes('--help')) {
-  console.log(usage());
+  console.log(Commands.usage());
   process.exit(0);
 }
 if (name && !name.startsWith('-')) {
-  console.error(`Unknown command: ${name}\n\n${usage()}`);
+  console.error(`Unknown command: ${name}\n\n${Commands.usage()}`);
   process.exit(1);
 }
 process.exit(await run('install', args));

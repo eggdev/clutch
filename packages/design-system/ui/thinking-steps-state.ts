@@ -10,7 +10,7 @@ export function stepStatus(index: number, current: number): StepStatus {
   return index === current ? 'active' : 'pending';
 }
 
-const labels: Record<StepStatus, string> = {
+const labels: globalThis.Record<StepStatus, string> = {
   complete: 'complete',
   active: 'in progress',
   pending: 'pending',
@@ -51,7 +51,7 @@ type DemoUpdate = Component.Update<
   typeof thinkingStepsDemoSpec.model.Type,
   typeof ThinkingStepsDemoMessage.Type,
   never,
-  Record<never, never>
+  globalThis.Record<never, never>
 >;
 export const thinkingStepsDemoState = {
   init: demo.init,

@@ -1,15 +1,11 @@
 import { button } from '@repo/design-system/ui/styles/button';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import {
-  AlertDialog,
-  AlertDialogFooter,
-  AlertDialogHeader,
-} from '@repo/design-system/ui/web/alert-dialog';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Dialog, DialogFooter, DialogHeader } from '@repo/design-system/ui/web/dialog';
-import { Input } from '@repo/design-system/ui/web/input';
-import { Label } from '@repo/design-system/ui/web/label';
-import { Sheet, SheetFooter, SheetHeader } from '@repo/design-system/ui/web/sheet';
+import * as AlertDialog from '@repo/design-system/ui/web/alert-dialog';
+import { button as uiButton } from '@repo/design-system/ui/web/button';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
+import { input } from '@repo/design-system/ui/web/input';
+import { label as uiLabel } from '@repo/design-system/ui/web/label';
+import * as WebSheet from '@repo/design-system/ui/web/sheet';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -58,7 +54,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
     dialog: () =>
       h.div.class(stylex.props(view.row).className).children(
         DialogStates(h, { key: 'dialog-states' }),
-        Dialog(h, {
+        WebDialog.dialog(h, {
           key: 'profile',
           view: (d) =>
             h.div.class(stylex.props(view.flow).className).children(
@@ -67,7 +63,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                 .content()
                 ?.style({ maxWidth: '425px' })
                 .children(
-                  DialogHeader(h).children(
+                  WebDialog.dialogHeader(h).children(
                     d.title().children('Edit profile'),
                     d.description().children(description),
                   ),
@@ -77,10 +73,10 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                       ['username', 'Username', '@peduarte'],
                     ].map(([id, label, value]) =>
                       h.div.class(stylex.props(view.field).className).children(
-                        Label(h, { htmlFor: id })
+                        uiLabel(h, { htmlFor: id })
                           .class(stylex.props(view.label).className)
                           .children(label),
-                        Input(h)
+                        input(h)
                           .attrs({ id, value })
                           .attr(
                             'class',
@@ -89,9 +85,9 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                       ),
                     ),
                   ),
-                  DialogFooter(h).children(
+                  WebDialog.dialogFooter(h).children(
                     d.close().class(outline).children('Cancel'),
-                    Button(h, { label: 'Save changes' }).attr('type', 'submit'),
+                    uiButton(h, { label: 'Save changes' }).attr('type', 'submit'),
                   ),
                 ),
             ),
@@ -99,7 +95,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
       ),
     'alert-dialog': () =>
       h.div.class(stylex.props(view.row).className).children(
-        AlertDialog(h, {
+        AlertDialog.alertDialog(h, {
           key: 'discard',
           view: (d) =>
             h.div
@@ -109,11 +105,11 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                 d
                   .content()
                   ?.children(
-                    AlertDialogHeader(h).children(
+                    AlertDialog.alertDialogHeader(h).children(
                       d.title().children('Are you absolutely sure?'),
                       d.description().children(discard),
                     ),
-                    AlertDialogFooter(h).children(
+                    AlertDialog.alertDialogFooter(h).children(
                       d.cancel().children('Cancel'),
                       d.action().children('Continue'),
                     ),
@@ -124,7 +120,7 @@ export function galleryOverlays<M>(h: Html.H<M>) {
     sheet: () =>
       h.div.class(stylex.props(view.row).className).children(
         (['top', 'right', 'bottom', 'left'] as const).map((side) =>
-          Sheet(h, {
+          WebSheet.sheet(h, {
             key: side,
             view: (d) =>
               h.div
@@ -134,18 +130,20 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                   d
                     .content({ side })
                     ?.children(
-                      SheetHeader(h).children(
+                      WebSheet.sheetHeader(h).children(
                         d.title().children('Edit profile'),
                         d.description().children(description),
                       ),
                       h.div.class(stylex.props(view.body).className).children('Sheet body'),
-                      SheetFooter(h).children(d.close().class(primary).children('Save changes')),
+                      WebSheet.sheetFooter(h).children(
+                        d.close().class(primary).children('Save changes'),
+                      ),
                     ),
                 ),
           }),
         ),
         h.div.class(stylex.props(view.pane).className).children(
-          Sheet(h, {
+          WebSheet.sheet(h, {
             key: 'pane',
             container: 'parent',
             dismissible: false,
@@ -157,11 +155,13 @@ export function galleryOverlays<M>(h: Html.H<M>) {
                   d
                     .content({ side: 'right', size: 'sm' })
                     ?.children(
-                      SheetHeader(h).children(
+                      WebSheet.sheetHeader(h).children(
                         d.title().children('Filters'),
                         d.description().children('Only this pane dims; the page stays usable.'),
                       ),
-                      SheetFooter(h).children(d.close().class(primary).children('Apply filters')),
+                      WebSheet.sheetFooter(h).children(
+                        d.close().class(primary).children('Apply filters'),
+                      ),
                     ),
                 ),
           }),

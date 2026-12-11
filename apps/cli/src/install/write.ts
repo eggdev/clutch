@@ -2,11 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { chmod, mkdir, rename, symlink, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { localFile } from '@/review-source';
+import * as ReviewSource from '@/review-source';
 import type { ReviewFile } from '@/review-source';
 
 export async function writeEntry(root: string, filename: string, file: ReviewFile): Promise<void> {
-  await localFile(root, filename);
+  await ReviewSource.localFile(root, filename);
   const target = path.join(root, filename);
   const temporary = `${target}.clutch-${randomUUID()}`;
   await mkdir(path.dirname(target), { recursive: true });

@@ -2,11 +2,7 @@ import type {
   OverlayHover,
   OverlayScene,
 } from '@repo/design-system/ui/advanced-line-overlay-scene';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 type Theme = ThemedH<never>['reads']['theme'];
@@ -22,7 +18,7 @@ export function strokePath(
   width: number,
   dash?: ReadonlyArray<number>,
 ) {
-  const base = chartPath
+  const base = ChartSvg.chartPath
     .key(key)
     .prop('d', d)
     .prop('fill', 'none')
@@ -33,11 +29,11 @@ export function strokePath(
 }
 
 function buildDefs(scene: OverlayScene) {
-  const defs: Array<ReturnType<typeof chartGradient>> = [];
+  const defs: ReturnType<typeof ChartSvg.chartGradient>[] = [];
   if (scene.backdrop?.style === 'radial') {
     const b = scene.backdrop;
     defs.push(
-      chartGradient(`backdrop-${b.side}`, false, [
+      ChartSvg.chartGradient(`backdrop-${b.side}`, false, [
         [0, b.color, b.side === 'above' ? b.opacity : 0],
         [1, b.color, b.side === 'above' ? 0 : b.opacity],
       ]),
@@ -48,7 +44,7 @@ function buildDefs(scene: OverlayScene) {
     const right = b.fadeEdges === 'right';
     const endOp = b.fillType === 'gradient' ? 0.04 : b.fillOpacity;
     defs.push(
-      chartGradient(
+      ChartSvg.chartGradient(
         'overlay-band',
         right,
         right
@@ -67,7 +63,7 @@ function buildDefs(scene: OverlayScene) {
   for (const s of scene.series) {
     if (scene.kind === 'area') {
       defs.push(
-        chartGradient(`overlay-area-${s.spec.key}`, false, [
+        ChartSvg.chartGradient(`overlay-area-${s.spec.key}`, false, [
           [0, s.spec.color, 0.36],
           [1, s.spec.color, 0.02],
         ]),
@@ -75,7 +71,7 @@ function buildDefs(scene: OverlayScene) {
     }
     if (s.spec.strokeGradient) {
       defs.push(
-        chartGradient(`overlay-stroke-${s.spec.key}`, true, [
+        ChartSvg.chartGradient(`overlay-stroke-${s.spec.key}`, true, [
           [0, s.spec.strokeGradient[0], 1],
           [1, s.spec.strokeGradient[1], 1],
         ]),
@@ -91,7 +87,7 @@ function renderSeriesShapes(scene: OverlayScene) {
     const paint = s.spec.strokeGradient ? `url(#overlay-stroke-${s.spec.key})` : s.spec.color;
     return [
       scene.kind === 'area' &&
-        chartPath
+        ChartSvg.chartPath
           .key(`area-${s.spec.key}`)
           .prop('d', s.area)
           .prop('fill', `url(#overlay-area-${s.spec.key})`),
@@ -107,7 +103,7 @@ function renderBrushAndHover(scene: OverlayScene, hover: OverlayHover | null, t:
   const br = scene.brush;
   return [
     br &&
-      chartPath
+      ChartSvg.chartPath
         .key('brush-box')
         .prop('d', `M${br.x0},0 H${br.x1} V${scene.innerHeight} H${br.x0} Z`)
         .prop('fill', br.color)
@@ -129,7 +125,7 @@ function renderBrushAndHover(scene: OverlayScene, hover: OverlayHover | null, t:
       ),
     ...(hover
       ? hover.dots.map((dot) =>
-          chartPath
+          ChartSvg.chartPath
             .key(`dot-${dot.key}`)
             .prop('d', circlePath(hover.x, dot.y, 4.5))
             .prop('fill', dot.color)
@@ -143,9 +139,9 @@ function renderBrushAndHover(scene: OverlayScene, hover: OverlayHover | null, t:
 export function renderOverlayShapes(scene: OverlayScene, hover: OverlayHover | null, t: Theme) {
   const defs = buildDefs(scene);
   return [
-    defs.length > 0 && chartDefs.children(defs),
+    defs.length > 0 && ChartSvg.chartDefs.children(defs),
     scene.background &&
-      chartPath
+      ChartSvg.chartPath
         .key('bg')
         .prop('d', scene.background.path)
         .prop('fill', scene.background.pattern === 'dots' ? t.lineStrong : 'none')
@@ -162,7 +158,7 @@ export function renderOverlayShapes(scene: OverlayScene, hover: OverlayHover | n
         [4, 4],
       ),
     scene.backdrop &&
-      chartPath
+      ChartSvg.chartPath
         .key('backdrop')
         .prop('d', scene.backdrop.path)
         .prop(
@@ -173,7 +169,10 @@ export function renderOverlayShapes(scene: OverlayScene, hover: OverlayHover | n
         )
         .prop('fillOpacity', scene.backdrop.style === 'tint' ? scene.backdrop.opacity : 1),
     scene.band &&
-      chartPath.key('band-area').prop('d', scene.band.areaPath).prop('fill', 'url(#overlay-band)'),
+      ChartSvg.chartPath
+        .key('band-area')
+        .prop('d', scene.band.areaPath)
+        .prop('fill', 'url(#overlay-band)'),
     scene.band?.upperDash
       ? strokePath(
           'band-upper',

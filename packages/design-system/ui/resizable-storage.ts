@@ -3,7 +3,7 @@
 // life of the page or app, which is long enough for a group that unmounts and comes back.
 
 type ResizableSaved = {
-  readonly expandToSizes: Readonly<Record<string, number>>;
+  readonly expandToSizes: Readonly<globalThis.Record<string, number>>;
   readonly layout: ReadonlyArray<number>;
 };
 

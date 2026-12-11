@@ -1,25 +1,18 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { WATERFALL_MAX_ROWS } from '@repo/design-system/ui/block-mrr-waterfall-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMrrWaterfallData from '@repo/design-system/ui/block-mrr-waterfall-data';
 import type {
   BlockMrrWaterfallOptions,
   WaterfallKind,
 } from '@repo/design-system/ui/block-mrr-waterfall-options';
-import {
-  BlockMrrWaterfallMessage as Message,
-  blockMrrWaterfallEmit,
-  blockMrrWaterfallProps,
-  blockMrrWaterfallSpec,
-  blockMrrWaterfallState,
-  blockMrrWaterfallView,
-} from '@repo/design-system/ui/block-mrr-waterfall-state';
+import * as BlockMrrWaterfallState from '@repo/design-system/ui/block-mrr-waterfall-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMrrWaterfallWeb as web } from '@repo/design-system/ui/web/internal/block-mrr-waterfall.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -32,11 +25,11 @@ const KINDS: ReadonlySet<string> = new Set(['new', 'upgrades', 'returned', 'down
 const isKind = (id: string): id is WaterfallKind => KINDS.has(id);
 const TONE = { total: web.toneTotal, gain: web.toneGain, loss: web.toneLoss } as const;
 
-const Control = Html.component(blockMrrWaterfallSpec).make({
-  ...blockMrrWaterfallState,
+const Control = Html.component(BlockMrrWaterfallState.blockMrrWaterfallSpec).make({
+  ...BlockMrrWaterfallState.blockMrrWaterfallState,
   view: (h, model) => {
     const { props } = h;
-    const v = blockMrrWaterfallView(props, model);
+    const v = BlockMrrWaterfallState.blockMrrWaterfallView(props, model);
     const { labels, f, many } = v;
     const titleId = h.id('mrr-waterfall-title');
     const {
@@ -63,7 +56,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
     const deltaNode = h.span
       .class(css(web.deltaRow, blockChromeWeb.tabular, deltaUp ? web.deltaGood : web.deltaBad))
       .children(
-        Icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12 }),
+        icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12 }),
         h.span.class(css(blockChromeWeb.srOnly)).children(deltaUp ? labels.up : labels.down),
         f.pct(Math.abs(endingDeltaPct)),
       );
@@ -72,7 +65,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
       id: string,
       label: string,
       value: string,
-      extra?: View.Input<typeof Message.Type, never>,
+      extra?: View.Input<typeof BlockMrrWaterfallState.BlockMrrWaterfallMessage.Type, never>,
       last = false,
     ) =>
       h.div
@@ -82,7 +75,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
           h.span.class(css(web.statLabel)).children(label),
           h.span
             .class(css(web.statValue))
-            .children(RollingNumber(h, { key: `bridge-${id}`, text: value })),
+            .children(rollingNumber(h, { key: `bridge-${id}`, text: value })),
           extra,
         );
 
@@ -118,16 +111,15 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                   height: `${rowHeight - 24}px`,
                 });
             }),
-            endStep === undefined
-              ? undefined
-              : h.div
-                  .key('c-end')
-                  .class(css(web.connector))
-                  .style({
-                    left: `${at(endStep.to)}%`,
-                    top: `${(steps.length - 2) * rowHeight + 34}px`,
-                    height: `${rowHeight - 24}px`,
-                  }),
+            endStep !== undefined &&
+              h.div
+                .key('c-end')
+                .class(css(web.connector))
+                .style({
+                  left: `${at(endStep.to)}%`,
+                  top: `${(steps.length - 2) * rowHeight + 34}px`,
+                  height: `${rowHeight - 24}px`,
+                }),
           ),
         ...steps.map((s, i) => {
           const hovered = model.hovered === s.id;
@@ -149,9 +141,8 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
             .key('label')
             .class(css(web.rowLabel, model.selected === s.id && web.rowLabelSelected))
             .children(
-              model.selected === s.id
-                ? h.span.key('marker').attr('aria-hidden', 'true').class(css(web.selectedMark))
-                : undefined,
+              model.selected === s.id &&
+                h.span.key('marker').attr('aria-hidden', 'true').class(css(web.selectedMark)),
               s.label,
             );
           const value = h.span
@@ -165,8 +156,14 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
             return h.div
               .key(s.id)
               .class(css(web.rowCommon, web.rowRelative))
-              .on('pointerenter', Message.Hovered({ row: s.id }))
-              .on('pointerleave', Message.Hovered({ row: '' }))
+              .on(
+                'pointerenter',
+                BlockMrrWaterfallState.BlockMrrWaterfallMessage.Hovered({ row: s.id }),
+              )
+              .on(
+                'pointerleave',
+                BlockMrrWaterfallState.BlockMrrWaterfallMessage.Hovered({ row: '' }),
+              )
               .children(label, plot, value);
           }
 
@@ -184,7 +181,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                 .attrs({
                   type: 'button',
                   'aria-pressed': model.selected === s.id ? 'true' : 'false',
-                  'aria-label': fill(labels.showAccounts, {
+                  'aria-label': BlockAnalytics.fill(labels.showAccounts, {
                     step: s.label,
                     n: many(accts.length, labels.accountOne, labels.accountMany),
                     amount: f.signedMoney(s.amount),
@@ -199,52 +196,60 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                     blockChromeWeb.buttonReset,
                   ),
                 )
-                .on('click', Message.Selected({ kind: s.id }))
-                .on('pointerenter', Message.Hovered({ row: s.id }))
-                .on('pointerleave', Message.Hovered({ row: '' }))
-                .on('focus', Message.Hovered({ row: s.id }))
-                .on('blur', Message.Hovered({ row: '' }))
+                .on(
+                  'click',
+                  BlockMrrWaterfallState.BlockMrrWaterfallMessage.Selected({ kind: s.id }),
+                )
+                .on(
+                  'pointerenter',
+                  BlockMrrWaterfallState.BlockMrrWaterfallMessage.Hovered({ row: s.id }),
+                )
+                .on(
+                  'pointerleave',
+                  BlockMrrWaterfallState.BlockMrrWaterfallMessage.Hovered({ row: '' }),
+                )
+                .on('focus', BlockMrrWaterfallState.BlockMrrWaterfallMessage.Hovered({ row: s.id }))
+                .on('blur', BlockMrrWaterfallState.BlockMrrWaterfallMessage.Hovered({ row: '' }))
                 .children(label, plot, value),
-              hovered
-                ? h.div
-                    .key('tip')
-                    .attr('role', 'status')
-                    .class(css(web.tip))
-                    .style({
-                      top: i >= 4 ? 'auto' : '26px',
-                      bottom: i >= 4 ? '26px' : 'auto',
-                    })
-                    .children(
-                      h.p.class(css(web.tipTitle)).children(kindMeta?.title ?? s.label),
-                      h.div
-                        .class(css(web.tipRow))
-                        .children(
-                          h.span.class(css(web.tipLabel)).children(labels.amount),
-                          h.span
-                            .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(f.signedMoney(s.amount)),
-                        ),
-                      h.div
-                        .class(css(web.tipRow))
-                        .children(
-                          h.span.class(css(web.tipLabel)).children(labels.ofStart),
-                          h.span
-                            .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(f.signedPct(percentOfStart)),
-                        ),
-                      h.div
-                        .class(css(web.tipRow))
-                        .children(
-                          h.span.class(css(web.tipLabel)).children(labels.totalAfter),
-                          h.span
-                            .class(css(web.tipVal, blockChromeWeb.tabular))
-                            .children(f.money(s.to)),
-                        ),
-                      h.p
-                        .class(css(web.tipFooter))
-                        .children(many(accts.length, labels.accountOne, labels.accountMany)),
-                    )
-                : undefined,
+              hovered &&
+                h.div
+                  .key('tip')
+                  .attr('role', 'status')
+                  .class(css(web.tip))
+                  .style({
+                    top: i >= 4 ? 'auto' : '26px',
+                    bottom: i >= 4 ? '26px' : 'auto',
+                  })
+                  .children(
+                    h.p.class(css(web.tipTitle)).children(kindMeta?.title ?? s.label),
+                    h.div
+                      .class(css(web.tipRow))
+                      .children(
+                        h.span.class(css(web.tipLabel)).children(labels.amount),
+                        h.span
+                          .class(css(web.tipVal, blockChromeWeb.tabular))
+                          .children(f.signedMoney(s.amount)),
+                      ),
+                    h.div
+                      .class(css(web.tipRow))
+                      .children(
+                        h.span.class(css(web.tipLabel)).children(labels.ofStart),
+                        h.span
+                          .class(css(web.tipVal, blockChromeWeb.tabular))
+                          .children(f.signedPct(percentOfStart)),
+                      ),
+                    h.div
+                      .class(css(web.tipRow))
+                      .children(
+                        h.span.class(css(web.tipLabel)).children(labels.totalAfter),
+                        h.span
+                          .class(css(web.tipVal, blockChromeWeb.tabular))
+                          .children(f.money(s.to)),
+                      ),
+                    h.p
+                      .class(css(web.tipFooter))
+                      .children(many(accts.length, labels.accountOne, labels.accountMany)),
+                  ),
             );
         }),
       );
@@ -272,16 +277,16 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
         ),
       h.div.class(css(web.pickers)).children(
         props.periods.length > 1 &&
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'mrr-waterfall-period',
             label: labels.period,
             options: props.periods,
             value: v.range,
-            onChange: (id) => Message.PickedPeriod({ id }),
+            onChange: (id) => BlockMrrWaterfallState.BlockMrrWaterfallMessage.PickedPeriod({ id }),
           }),
         props.status === 'ready' &&
           p.start > 0 &&
-          BlockRangePicker(h, {
+          blockRangePicker(h, {
             key: 'mrr-waterfall-unit',
             label: labels.unit,
             options: [
@@ -289,7 +294,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
               { value: 'percent', label: labels.percent },
             ],
             value: model.unit,
-            onChange: (id) => Message.PickedUnit({ id }),
+            onChange: (id) => BlockMrrWaterfallState.BlockMrrWaterfallMessage.PickedUnit({ id }),
           }),
       ),
     );
@@ -300,10 +305,12 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
         .class(css(blockChrome.card), props.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
-            retry: props.canRetry ? Message.Retried() : undefined,
+            retry: props.canRetry
+              ? BlockMrrWaterfallState.BlockMrrWaterfallMessage.Retried()
+              : undefined,
             empty: props.empty,
             isEmpty: v.isEmpty,
             labels,
@@ -341,7 +348,7 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
             .children(
               h.h3.class(css(web.accountsTitle)).children(kind.title),
               h.div.class(css(web.accountsList)).children(
-                ...list.slice(0, WATERFALL_MAX_ROWS).map((acct) =>
+                ...list.slice(0, BlockMrrWaterfallData.WATERFALL_MAX_ROWS).map((acct) =>
                   h.div
                     .key(`${kind.kind}-${acct.name}`)
                     .class(css(web.accountRow))
@@ -362,14 +369,17 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
                         ),
                     ),
                 ),
-                list.length > WATERFALL_MAX_ROWS
-                  ? h.p
-                      .key('more')
-                      .class(css(web.moreNote))
-                      .children(
-                        many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
-                      )
-                  : undefined,
+                list.length > BlockMrrWaterfallData.WATERFALL_MAX_ROWS &&
+                  h.p
+                    .key('more')
+                    .class(css(web.moreNote))
+                    .children(
+                      many(
+                        list.length - BlockMrrWaterfallData.WATERFALL_MAX_ROWS,
+                        labels.moreOne,
+                        labels.moreMany,
+                      ),
+                    ),
               ),
             ),
         ),
@@ -381,10 +391,10 @@ const Control = Html.component(blockMrrWaterfallSpec).make({
  * Revenue bridge: recurring revenue from the start of a period to its end, one
  * bar for each kind of move.
  */
-export function BlockMrrWaterfall<M>(h: Html.H<M>, options: BlockMrrWaterfallOptions<M>) {
+export function blockMrrWaterfall<M>(h: Html.H<M>, options: BlockMrrWaterfallOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMrrWaterfallProps(options),
-    onEmit: blockMrrWaterfallEmit(options),
+    props: BlockMrrWaterfallState.blockMrrWaterfallProps(options),
+    onEmit: BlockMrrWaterfallState.blockMrrWaterfallEmit(options),
   });
 }

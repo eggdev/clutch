@@ -1,33 +1,21 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { MenuItem } from '@repo/design-system/ui/block-ai-composer-data';
-import { ComposerMessage as Message } from '@repo/design-system/ui/block-ai-composer-state';
+import * as BlockAiComposerState from '@repo/design-system/ui/block-ai-composer-state';
 import type { ComposerModel } from '@repo/design-system/ui/block-ai-composer-state';
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import {
-  EFFORTS,
-  MODELS,
-  SUCCESS,
-  effortOf,
-  formatBytes,
-  modelOf,
-} from '@repo/design-system/ui/block-reply-data';
-import {
-  menuLabel,
-  menuRadioGroup,
-  menuRadioItem,
-  menuSeparator,
-} from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { SendButton } from '@repo/design-system/ui/native/internal/block-reply-parts';
+import * as BlockReplyParts from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { blockAiComposer } from '@repo/design-system/ui/native/styles/block-ai-composer';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { Globe, Lightbulb, Mic, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAiComposerState.ComposerMessage.Type>;
 
 const toggle = (
   h: H,
@@ -37,7 +25,7 @@ const toggle = (
     pressed: boolean;
     icon: IconOptions['icon'];
     tone: string;
-    onPress: typeof Message.Type;
+    onPress: typeof BlockAiComposerState.ComposerMessage.Type;
   },
 ) => {
   const s = blockAiComposer(h.reads.theme);
@@ -50,7 +38,7 @@ const toggle = (
     .prop('accessibilityState', { selected: o.pressed })
     .style({ ...s.toggle.view, ...(o.pressed ? s.toggleOn.view : {}) })
     .children(
-      Icon(h, { icon: o.icon, size: 14, color: o.pressed ? nativeColor(o.tone) : theme.fgMuted }),
+      icon(h, { icon: o.icon, size: 14, color: o.pressed ? nativeColor(o.tone) : theme.fgMuted }),
       h.text.style({ ...s.toggle.text, ...(o.pressed ? s.toggleOn.text : {}) }).children(o.label),
     );
 };
@@ -70,7 +58,7 @@ export const listbox = (
     .children(
       items.map((item, i) =>
         Pressable(h, {
-          onPress: Message.Chose({ index: i }),
+          onPress: BlockAiComposerState.ComposerMessage.Chose({ index: i }),
           props: { pressedStyle: { opacity: 0.8 } },
         })
           .key(`menu-${item.value}`)
@@ -102,15 +90,15 @@ export const chips = (h: H, model: ComposerModel) => {
               .style(s.chip.view)
               .children(
                 h.text.prop('numberOfLines', 1).style(s.chipName.text).children(f.name),
-                h.text.style(s.chipSize.text).children(formatBytes(f.size)),
-                IconButton(h, {
+                h.text.style(s.chipSize.text).children(BlockReplyData.formatBytes(f.size)),
+                AgentKit.iconButton(h, {
                   variant: 'ghost',
                   px: 6,
                   label: `Remove ${f.name}`,
-                  onPress: Message.Removed({ name: f.name }),
+                  onPress: BlockAiComposerState.ComposerMessage.Removed({ name: f.name }),
                 })
                   .key(`remove-${f.name}`)
-                  .children(Icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
+                  .children(icon(h, { icon: X, size: 12, color: h.reads.theme.fgMuted })),
               ),
           ),
         );
@@ -123,8 +111,8 @@ export const chips = (h: H, model: ComposerModel) => {
 export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
   const s = blockAiComposer(h.reads.theme);
   const { theme } = h.reads;
-  const current = modelOf(model.modelId);
-  const effort = effortOf(model.effort);
+  const current = BlockReplyData.modelOf(model.modelId);
+  const effort = BlockReplyData.effortOf(model.effort);
   return h.view.style(s.toolbar.view).children(
     h.view.style(s.left.view).children(
       toggle(h, {
@@ -132,38 +120,50 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         label: 'Web search',
         pressed: model.web,
         icon: Globe,
-        tone: SUCCESS,
-        onPress: Message.ToggledWeb(),
+        tone: BlockReplyData.SUCCESS,
+        onPress: BlockAiComposerState.ComposerMessage.ToggledWeb(),
       }),
       toggle(h, {
         key: 'think',
         label: 'Extended thinking',
         pressed: model.thinking,
         icon: Lightbulb,
-        tone: hueColors.violet.ink,
-        onPress: Message.ToggledThinking(),
+        tone: BlockColors.hueColors.violet.ink,
+        onPress: BlockAiComposerState.ComposerMessage.ToggledThinking(),
       }),
     ),
     h.view.style(s.right.view).children(
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'model',
         trigger: { label: `${current.name} ${effort.label}, model and effort`, variant: 'ghost' },
         nodes: [
-          menuLabel({}, 'Model'),
-          menuRadioGroup(
-            { value: model.modelId, onValueChange: (id: string) => Message.PickedModel({ id }) },
-            ...MODELS.slice(0, 3).map((m) => menuRadioItem({ value: m.id, label: m.name })),
+          MenuNodes.menuLabel({}, 'Model'),
+          MenuNodes.menuRadioGroup(
+            {
+              value: model.modelId,
+              onValueChange: (id: string) =>
+                BlockAiComposerState.ComposerMessage.PickedModel({ id }),
+            },
+            ...BlockReplyData.MODELS.slice(0, 3).map((m) =>
+              MenuNodes.menuRadioItem({ value: m.id, label: m.name }),
+            ),
           ),
-          menuSeparator(),
-          menuLabel({}, 'Effort'),
-          menuRadioGroup(
-            { value: model.effort, onValueChange: (id: string) => Message.PickedEffort({ id }) },
-            ...EFFORTS.map((e) => menuRadioItem({ value: e.id, label: e.label })),
+          MenuNodes.menuSeparator(),
+          MenuNodes.menuLabel({}, 'Effort'),
+          MenuNodes.menuRadioGroup(
+            {
+              value: model.effort,
+              onValueChange: (id: string) =>
+                BlockAiComposerState.ComposerMessage.PickedEffort({ id }),
+            },
+            ...BlockReplyData.EFFORTS.map((e) =>
+              MenuNodes.menuRadioItem({ value: e.id, label: e.label }),
+            ),
           ),
         ],
       }),
       Pressable(h, {
-        onPress: Message.ToggledMic(),
+        onPress: BlockAiComposerState.ComposerMessage.ToggledMic(),
         props: { hitSlop: 6, pressedStyle: { opacity: 0.8 } },
       })
         .key('mic')
@@ -173,24 +173,23 @@ export const toolbar = (h: H, model: ComposerModel, busy: boolean) => {
         .prop('accessibilityState', { selected: model.listening })
         .style({ ...s.iconTarget.view, ...(model.listening ? s.iconTargetOn.view : {}) })
         .children(
-          Icon(h, {
+          icon(h, {
             icon: Mic,
             size: 16,
-            color: model.listening ? nativeColor(SUCCESS) : theme.fgMuted,
+            color: model.listening ? nativeColor(BlockReplyData.SUCCESS) : theme.fgMuted,
           }),
-          model.listening
-            ? h.view
-                .prop('accessibilityElementsHidden', true)
-                .style({ ...s.listening.view, backgroundColor: nativeColor(SUCCESS) })
-            : null,
+          model.listening &&
+            h.view
+              .prop('accessibilityElementsHidden', true)
+              .style({ ...s.listening.view, backgroundColor: nativeColor(BlockReplyData.SUCCESS) }),
         ),
-      SendButton(h, {
+      BlockReplyParts.sendButton(h, {
         key: 'send',
         label: 'Send',
         busy,
         disabled: model.draft.trim() === '',
-        onSend: Message.Submitted(),
-        onStop: Message.Stopped(),
+        onSend: BlockAiComposerState.ComposerMessage.Submitted(),
+        onStop: BlockAiComposerState.ComposerMessage.Stopped(),
         small: true,
       }),
     ),

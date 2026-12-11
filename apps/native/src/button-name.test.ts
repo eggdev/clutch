@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Button } from '@repo/design-system/ui/native/button';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { Plus } from 'lucide';
@@ -16,17 +16,17 @@ const Row = Native.component({
   name: 'NativeButtonNameRow',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
     h.view.children(
-      Button(h, { label: 'Install', accessibleName: 'Install Linear' }),
-      Button(h, { label: 'Install', accessibleName: 'Install Figma' }),
-      Button(h, { label: 'Open' }),
-      Button(h, { label: 'Add', icon: Plus, variant: 'outline' }),
-      Button(h, { label: 'Saving', icon: Plus, loading: true }),
+      button(h, { label: 'Install', accessibleName: 'Install Linear' }),
+      button(h, { label: 'Install', accessibleName: 'Install Figma' }),
+      button(h, { label: 'Open' }),
+      button(h, { label: 'Add', icon: Plus, variant: 'outline' }),
+      button(h, { label: 'Saving', icon: Plus, loading: true }),
     ),
 });
 const Root = Native.component({
@@ -36,7 +36,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Row(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Row(h, {}) }),
 });
 
 test('repeated native buttons speak their own name, and a plain button speaks its label', async () => {

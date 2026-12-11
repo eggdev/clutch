@@ -1,9 +1,9 @@
-import { randomCode } from '@repo/design-system/ui/scramble-text-state';
+import * as ScrambleTextState from '@repo/design-system/ui/scramble-text-state';
 import { color, radius, space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { ScrambleText } from '@repo/design-system/ui/web/scramble-text';
-import { ShimmeringText } from '@repo/design-system/ui/web/shimmering-text';
-import { TextFlip } from '@repo/design-system/ui/web/text-flip';
+import { button } from '@repo/design-system/ui/web/button';
+import { scrambleText } from '@repo/design-system/ui/web/scramble-text';
+import { shimmeringText } from '@repo/design-system/ui/web/shimmering-text';
+import { textFlip } from '@repo/design-system/ui/web/text-flip';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -43,12 +43,12 @@ const ScrambleDemo = Html.component({
   message: Message,
 }).make({
   init: () => ({ code: initialCode }),
-  update: { Regenerated: ($) => $.evolve({ code: randomCode() }) },
+  update: { Regenerated: ($) => $.evolve({ code: ScrambleTextState.randomCode() }) },
   view: (h, model) =>
     h.div.class(stylex.props(styles.card).className).children(
       h.div.class(stylex.props(styles.row).className).children(
-        h.div.children('invite/', ScrambleText(h, { key: 'code', text: model.code })),
-        Button(h, {
+        h.div.children('invite/', scrambleText(h, { key: 'code', text: model.code })),
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Regenerate',
@@ -64,10 +64,10 @@ export function galleryTextEffects<M>(h: Html.H<M>) {
     'shimmering-text': () =>
       h.div
         .class(stylex.props(styles.card).className)
-        .children(ShimmeringText(h, { key: 'shimmer', text: 'Shimmering Text' })),
+        .children(shimmeringText(h, { key: 'shimmer', text: 'Shimmering Text' })),
     'text-flip': () =>
       h.div.class(stylex.props(styles.card).className).children(
-        TextFlip(h, {
+        textFlip(h, {
           key: 'flip',
           prefix: 'I am a',
           words: ['Designer', 'Creator', 'Builder', 'Developer'],

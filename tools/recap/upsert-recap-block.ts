@@ -41,7 +41,7 @@ export function mergeRecapBlock(body: string, block: string): string {
 }
 
 /** Runs `gh` and returns its standard output, or throws with its message. */
-function gh(args: Array<string>, stdin?: string): string {
+function gh(args: string[], stdin?: string): string {
   const result = Bun.spawnSync(['gh', ...args], {
     stdin: stdin === undefined ? 'ignore' : Buffer.from(stdin),
   });

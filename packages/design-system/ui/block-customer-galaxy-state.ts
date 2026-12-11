@@ -1,17 +1,11 @@
-import {
-  blockStatusProps,
-  fill,
-  slotAt,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { galaxyLayoutOf } from '@repo/design-system/ui/block-customer-galaxy-layout';
 import { customerGalaxyLabels } from '@repo/design-system/ui/block-customer-galaxy-options';
 import type {
   AccountStatus,
   BlockCustomerGalaxyOptions,
 } from '@repo/design-system/ui/block-customer-galaxy-options';
-import { clamp } from '@repo/design-system/ui/block-customer-galaxy-world';
+import * as BlockCustomerGalaxyWorld from '@repo/design-system/ui/block-customer-galaxy-world';
 import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -79,7 +73,7 @@ export const blockCustomerGalaxySpec = {
     ),
     currency: Schema.String,
     defaultGroup: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: BlockCustomerGalaxyModel,
   message: BlockCustomerGalaxyMessage,
@@ -100,7 +94,7 @@ const definition = Component.define(blockCustomerGalaxySpec);
 export const galaxyWorldOf = (props: Props): GalaxyWorld => ({
   accounts: props.accounts,
   groupings: props.groupings,
-  all: withLabels(customerGalaxyLabels, props.labels).all,
+  all: BlockAnalytics.withLabels(customerGalaxyLabels, props.labels).all,
 });
 
 export const blockCustomerGalaxyState = {
@@ -137,12 +131,16 @@ export const blockCustomerGalaxyState = {
           : $.evolve({ cluster: '', account: -1, yaw: 0, pitch: 0, zoom: 1 }),
       Zoom: ({ dir }) =>
         $.evolve({
-          zoom: clamp(dir === 'in' ? $.model.zoom * 1.35 : $.model.zoom / 1.35, 0.6, 12),
+          zoom: BlockCustomerGalaxyWorld.clamp(
+            dir === 'in' ? $.model.zoom * 1.35 : $.model.zoom / 1.35,
+            0.6,
+            12,
+          ),
         }),
       Turned: ({ dyaw, dpitch }) =>
         $.evolve({
           yaw: $.model.yaw + dyaw,
-          pitch: clamp($.model.pitch + dpitch, -1.2, 1.2),
+          pitch: BlockCustomerGalaxyWorld.clamp($.model.pitch + dpitch, -1.2, 1.2),
         }),
       Retried: () => $.emit(BlockCustomerGalaxyEvents.RetryAsked()),
     }),
@@ -157,7 +155,7 @@ export const blockCustomerGalaxyProps = <M>(options: BlockCustomerGalaxyOptions<
   groupings: options.groupings,
   currency: options.currency,
   defaultGroup: options.defaultGroup ?? options.groupings[0]?.id ?? 'all',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -168,7 +166,7 @@ export const blockCustomerGalaxyEmit = <M>(options: BlockCustomerGalaxyOptions<M
 });
 
 export function blockCustomerGalaxyView(props: Props, model: BlockCustomerGalaxyModelType) {
-  const labels = withLabels(customerGalaxyLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(customerGalaxyLabels, props.labels);
   const world = galaxyWorldOf(props);
   const money = new Intl.NumberFormat(props.locale, {
     style: 'currency',
@@ -184,7 +182,7 @@ export function blockCustomerGalaxyView(props: Props, model: BlockCustomerGalaxy
   const flown = clusters.find((c) => c.key === model.cluster);
   const picked = model.account >= 0 ? (props.accounts[model.account] ?? null) : null;
   const many = clusters.length > 1;
-  const statusWord: Readonly<Record<AccountStatus, string>> = {
+  const statusWord: Readonly<globalThis.Record<AccountStatus, string>> = {
     healthy: labels.healthy,
     steady: labels.steady,
     risk: labels.risk,
@@ -193,7 +191,7 @@ export function blockCustomerGalaxyView(props: Props, model: BlockCustomerGalaxy
   /** A cluster's color: its value's status role, or its categorical slot in order. */
   const toneOf = (key: string, i: number) => {
     const status = grouping?.values.find((v) => v.id === key)?.status;
-    return status === undefined ? { slot: slotAt(i) } : { status };
+    return status === undefined ? { slot: BlockAnalytics.slotAt(i) } : { status };
   };
   const ranked = clusters
     .map((c, i) => ({ c, tone: toneOf(c.key, i) }))
@@ -205,21 +203,21 @@ export function blockCustomerGalaxyView(props: Props, model: BlockCustomerGalaxy
     ...ranked.map((r) => (model.rank === 'revenue' ? r.c.revenue : r.c.count)),
   );
   const total = int.format(props.accounts.length);
-  let status = fill(labels.oneCloud, { count: total });
+  let status = BlockAnalytics.fill(labels.oneCloud, { count: total });
   if (picked !== null) {
-    status = fill(labels.account, {
+    status = BlockAnalytics.fill(labels.account, {
       name: picked.name,
       revenue: fmtMoney(picked.revenue),
       status: statusWord[picked.status].toLowerCase(),
     });
   } else if (flown !== undefined) {
-    status = fill(labels.cluster, {
+    status = BlockAnalytics.fill(labels.cluster, {
       name: flown.label,
       count: int.format(flown.count),
       revenue: fmtMoney(flown.revenue),
     });
   } else if (many) {
-    status = fill(labels.clusters, {
+    status = BlockAnalytics.fill(labels.clusters, {
       count: total,
       clusters: String(clusters.length),
       group: (grouping?.label ?? '').toLowerCase(),

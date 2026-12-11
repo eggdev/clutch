@@ -1,13 +1,13 @@
 import { TestDevice } from '@effect/ui-native/testing';
-import { generalSpaceId } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 import { accessClient } from '@repo/access/runtime/client';
 import { AppRoute } from '@repo/application/ui/routes';
-import { notesOf } from '@repo/notes/contract/notes';
+import * as Notes from '@repo/notes/contract/notes';
 import { notesClient } from '@repo/notes/runtime/client';
-import { clientOf } from '@repo/sync/contract/define';
-import { createPool } from '@repo/sync/runtime/pool';
-import { ClientSync } from '@repo/sync/ui/client';
-import { createReportLog, ReportLog } from '@repo/sync/ui/report-log';
+import * as Define from '@repo/sync/contract/define';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as Client from '@repo/sync/ui/client';
+import * as UiReportLog from '@repo/sync/ui/report-log';
 import { Deferred, Effect, Fiber, Layer } from 'effect';
 import { RouterStack } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -30,15 +30,15 @@ const button = (label: string): Locator.Locator =>
 // main.ts mounts the app through `routed`. The mount returns once the root is up, so this proves that the
 // Router still hears Back after that, as the iOS edge swipe needs too: both pop the Router's history.
 test('Back returns from notes to Home after the mount returns', async () => {
-  const client = clientOf([accessClient, notesClient]);
-  const pool = createPool(client.commands, {
+  const client = Define.clientOf([accessClient, notesClient]);
+  const pool = Pool.createPool(client.commands, {
     records: client.contracts.flatMap((contract) => contract.records),
     commands: client.contracts.flatMap((contract) => contract.commands),
   });
   pool.load({
     lastSyncId: 1,
     tables: {},
-    groups: [notesOf.group(generalSpaceId)],
+    groups: [Notes.notesOf.group(Access.generalSpaceId)],
     meta: {},
     pending: [],
   });
@@ -70,8 +70,8 @@ test('Back returns from notes to Home after the mount returns', async () => {
         Layer.mergeAll(
           TestHost.layer(),
           TestDevice.layer('ios'),
-          ClientSync.layer(pool),
-          ReportLog.layer(createReportLog()),
+          Client.ClientSync.layer(pool),
+          UiReportLog.ReportLog.layer(UiReportLog.createReportLog()),
         ),
       ),
     ),

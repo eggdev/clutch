@@ -1,83 +1,85 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  COMMAND_SECTIONS,
-  COMMAND_SETTINGS,
-  commandSectionLabel,
-} from '@repo/design-system/ui/block-settings-command-data';
+import * as BlockSettingsCommandData from '@repo/design-system/ui/block-settings-command-data';
 import type { SettingItem } from '@repo/design-system/ui/block-settings-command-data';
 import type { BlockSettingsCommandOptions } from '@repo/design-system/ui/block-settings-command-options';
-import {
-  BlockSettingsCommandMessage as Message,
-  blockSettingsCommandSpec,
-  blockSettingsCommandState,
-} from '@repo/design-system/ui/block-settings-command-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { CommandDialog } from '@repo/design-system/ui/native/command';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { Select } from '@repo/design-system/ui/native/select';
+import * as BlockSettingsCommandState from '@repo/design-system/ui/block-settings-command-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCommand from '@repo/design-system/ui/native/command';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import { select } from '@repo/design-system/ui/native/select';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { switchControl } from '@repo/design-system/ui/native/switch';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { Match } from 'effect';
 import { Search } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThemeReads }).make({
-  ...blockSettingsCommandState,
+const Control = Native.component({
+  ...BlockSettingsCommandState.blockSettingsCommandSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSettingsCommandState.blockSettingsCommandState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const v = (id: string) => model.values[id] ?? '';
 
-    const control = (s: SettingItem) => {
-      const c = s.control;
-      switch (c.kind) {
-        case 'text': {
-          return Input(h)
-            .prop('accessibilityLabel', s.title)
-            .prop('value', v(s.id))
-            .on('input', ({ value }) => Message.SetValue({ id: s.id, value }));
-        }
-        case 'select': {
-          return Select(h, {
-            key: `sc-${s.id}`,
-            value: v(s.id),
-            onValueChange: (value) => Message.SetValue({ id: s.id, value }),
-            items: c.options.map((o) => ({ value: o, label: o })),
-            view: (sel) => [
-              sel.trigger({ attrs: { 'aria-label': s.title } }, sel.value()),
-              sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
-            ],
-          });
-        }
-        case 'segment': {
-          return ToggleGroup(h, {
-            key: `sc-${s.id}`,
-            type: 'single',
-            value: v(s.id),
-            onValueChange: (value) =>
-              value === '' || Array.isArray(value)
-                ? undefined
-                : Message.SetValue({ id: s.id, value }),
-            attrs: { 'aria-label': s.title },
-            view: (g) => g.root().children(c.options.map((o) => g.item(o).children(o))),
-          });
-        }
-        case 'switch': {
-          return Switch(h, {
-            key: `sc-${s.id}`,
-            id: `sc-${s.id}`,
-            checked: v(s.id) === '1',
-            onCheckedChange: (on) => Message.SetValue({ id: s.id, value: on ? '1' : '0' }),
-            attrs: { 'aria-label': s.title, 'aria-description': s.hint },
-          });
-        }
-      }
-    };
+    const control = (s: SettingItem) =>
+      Match.value(s.control).pipe(
+        Match.discriminatorsExhaustive('kind')({
+          text: () =>
+            input(h)
+              .prop('accessibilityLabel', s.title)
+              .prop('value', v(s.id))
+              .on('input', ({ value }) =>
+                BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({ id: s.id, value }),
+              ),
+          select: (c) =>
+            select(h, {
+              key: `sc-${s.id}`,
+              value: v(s.id),
+              onValueChange: (value) =>
+                BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({ id: s.id, value }),
+              items: c.options.map((o) => ({ value: o, label: o })),
+              view: (sel) => [
+                sel.trigger({ attrs: { 'aria-label': s.title } }, sel.value()),
+                sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
+              ],
+            }),
+          segment: (c) =>
+            toggleGroup(h, {
+              key: `sc-${s.id}`,
+              type: 'single',
+              value: v(s.id),
+              onValueChange: (value) =>
+                value === '' || globalThis.Array.isArray(value)
+                  ? undefined
+                  : BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({
+                      id: s.id,
+                      value,
+                    }),
+              attrs: { 'aria-label': s.title },
+              view: (g) => g.root().children(c.options.map((o) => g.item(o).children(o))),
+            }),
+          switch: () =>
+            switchControl(h, {
+              key: `sc-${s.id}`,
+              id: `sc-${s.id}`,
+              checked: v(s.id) === '1',
+              onCheckedChange: (on) =>
+                BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({
+                  id: s.id,
+                  value: on ? '1' : '0',
+                }),
+              attrs: { 'aria-label': s.title, 'aria-description': s.hint },
+            }),
+        }),
+      );
 
     const row = (s: SettingItem) => {
       const highlighted = model.target === s.id;
@@ -93,7 +95,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
           h.view.style({ gap: sp * 0.5 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 fontWeight: '500',
                 color: theme.fg,
@@ -101,7 +103,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
               .children(s.title),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3,
                 color: theme.fgMuted,
               })
@@ -127,7 +129,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
               h.text.style(chrome.subtitle.text).children('Fernhill Physio Group, 3 clinics'),
             ),
           Pressable(h, {
-            onPress: Message.SetOpen({ open: true }),
+            onPress: BlockSettingsCommandState.BlockSettingsCommandMessage.SetOpen({ open: true }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -146,10 +148,10 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
               backgroundColor: theme.press,
             })
             .children(
-              Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: '500',
                   color: theme.fgMuted,
@@ -169,10 +171,12 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
             borderBottomColor: theme.line,
           })
           .children(
-            COMMAND_SECTIONS.map((s) => {
+            BlockSettingsCommandData.COMMAND_SECTIONS.map((s) => {
               const active = model.section === s.id;
               return Pressable(h, {
-                onPress: Message.Jumped({ target: `section:${s.id}` }),
+                onPress: BlockSettingsCommandState.BlockSettingsCommandMessage.Jumped({
+                  target: `section:${s.id}`,
+                }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .key(s.id)
@@ -189,7 +193,7 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3.5,
                       fontWeight: '600',
                       color: active ? theme.fg : theme.fgMuted,
@@ -199,42 +203,49 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
             }),
           ),
         h.view.style({ padding: sp * 4, gap: sp * 4 }).children(
-          COMMAND_SECTIONS.filter((sec) => sec.id === model.section).map((sec) =>
-            h.view
-              .key(sec.id)
-              .style({ gap: sp * 2 })
-              .children(
-                h.text
-                  .prop('accessibilityRole', 'header')
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: sp * 3.5,
-                    fontWeight: '600',
-                    color: theme.fg,
-                  })
-                  .children(sec.label),
-                ...COMMAND_SETTINGS.filter((s) => s.section === sec.id).map(row),
-              ),
+          BlockSettingsCommandData.COMMAND_SECTIONS.filter((sec) => sec.id === model.section).map(
+            (sec) =>
+              h.view
+                .key(sec.id)
+                .style({ gap: sp * 2 })
+                .children(
+                  h.text
+                    .prop('accessibilityRole', 'header')
+                    .style({
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      fontWeight: '600',
+                      color: theme.fg,
+                    })
+                    .children(sec.label),
+                  ...BlockSettingsCommandData.COMMAND_SETTINGS.filter(
+                    (s) => s.section === sec.id,
+                  ).map(row),
+                ),
           ),
         ),
-        CommandDialog(h, {
+        NativeCommand.commandDialog(h, {
           key: 'settings-command-dialog',
           open: model.open,
-          onOpenChange: (open) => Message.SetOpen({ open }),
+          onOpenChange: (open) =>
+            BlockSettingsCommandState.BlockSettingsCommandMessage.SetOpen({ open }),
           view: (c) => [
             c.input({ placeholder: 'Search settings' }),
             c.list(
               {},
               c.empty({}, 'No settings match.'),
-              ...COMMAND_SETTINGS.map((s) =>
+              ...BlockSettingsCommandData.COMMAND_SETTINGS.map((s) =>
                 c.item(
                   {
-                    value: `${s.title} ${s.hint} ${commandSectionLabel(s.section)}`,
-                    onSelect: () => Message.Jumped({ target: s.id }),
+                    value: `${s.title} ${s.hint} ${BlockSettingsCommandData.commandSectionLabel(s.section)}`,
+                    onSelect: () =>
+                      BlockSettingsCommandState.BlockSettingsCommandMessage.Jumped({
+                        target: s.id,
+                      }),
                   },
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3.5,
                       fontWeight: '500',
                       color: theme.fg,
@@ -242,11 +253,11 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
                     .children(s.title),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3,
                       color: theme.fgMuted,
                     })
-                    .children(commandSectionLabel(s.section)),
+                    .children(BlockSettingsCommandData.commandSectionLabel(s.section)),
                 ),
               ),
             ),
@@ -256,6 +267,6 @@ const Control = Native.component({ ...blockSettingsCommandSpec, reads: nativeThe
   },
 });
 
-export function BlockSettingsCommand<M>(h: ThemedH<M>, options: BlockSettingsCommandOptions = {}) {
+export function blockSettingsCommand<M>(h: ThemedH<M>, options: BlockSettingsCommandOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

@@ -1,11 +1,4 @@
-import {
-  QUESTIONS,
-  SKIPPED,
-  TASK_MS,
-  UNANSWERED,
-  answerLabel,
-  setupTasks,
-} from '@repo/design-system/ui/block-onboarding-survey-data';
+import * as BlockOnboardingSurveyData from '@repo/design-system/ui/block-onboarding-survey-data';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount, UiSchema } from 'effect/ui';
 
@@ -52,7 +45,7 @@ function advance($: Update, nextAnswers: ReadonlyArray<string>) {
   if (m.editing) {
     return $.evolve({ answers: nextAnswers, phase: 'ready', editing: false });
   }
-  if (m.question < QUESTIONS.length - 1) {
+  if (m.question < BlockOnboardingSurveyData.QUESTIONS.length - 1) {
     return $.evolve({ answers: nextAnswers, question: m.question + 1 });
   }
   return $.evolve({ answers: nextAnswers, phase: 'setup', finished: 0 });
@@ -73,7 +66,7 @@ const state = {
       if ($.model.phase !== 'ask') {
         return $.model;
       }
-      const q = QUESTIONS[$.model.question];
+      const q = BlockOnboardingSurveyData.QUESTIONS[$.model.question];
       if (q === undefined || index < 0 || index >= q.options.length) {
         return $.model;
       }
@@ -84,7 +77,7 @@ const state = {
     },
     Continued: ($) => {
       const m = $.model;
-      if (m.phase !== 'ask' || m.answers[m.question] === UNANSWERED) {
+      if (m.phase !== 'ask' || m.answers[m.question] === BlockOnboardingSurveyData.UNANSWERED) {
         return m;
       }
       return advance($, m.answers);
@@ -94,7 +87,9 @@ const state = {
       if (m.phase !== 'ask') {
         return m;
       }
-      const nextAnswers = m.answers.map((a, q) => (q === m.question ? SKIPPED : a));
+      const nextAnswers = m.answers.map((a, q) =>
+        q === m.question ? BlockOnboardingSurveyData.SKIPPED : a,
+      );
       return advance($, nextAnswers);
     },
     WentBack: ($) => {
@@ -113,7 +108,7 @@ const state = {
       if ($.model.phase !== 'setup') {
         return $.model;
       }
-      const total = setupTasks($.model.answers).length;
+      const total = BlockOnboardingSurveyData.setupTasks($.model.answers).length;
       return $.model.finished >= total
         ? $.evolve({ phase: 'ready' })
         : $.evolve({ finished: $.model.finished + 1 });
@@ -137,7 +132,10 @@ export const onboardingSurveyClock = Mount.makeStream(
         let timer: ReturnType<typeof setInterval> | undefined;
         const apply = (args: { readonly running: boolean }) => {
           if (args.running && timer === undefined) {
-            timer = setInterval(() => Queue.offerUnsafe(queue, Message.Ticked()), TASK_MS);
+            timer = setInterval(
+              () => Queue.offerUnsafe(queue, Message.Ticked()),
+              BlockOnboardingSurveyData.TASK_MS,
+            );
           } else if (!args.running && timer !== undefined) {
             clearInterval(timer);
             timer = undefined;
@@ -165,11 +163,17 @@ const FALLBACK_QUESTION = {
 
 /** Derived view model for `BlockOnboardingSurvey`, shared by web and native. */
 export function blockOnboardingSurveyView(model: Model) {
-  const question = QUESTIONS[model.question] ?? QUESTIONS[0] ?? FALLBACK_QUESTION;
-  const answer = model.answers[model.question] ?? UNANSWERED;
-  const picked = answer === UNANSWERED || answer === SKIPPED ? -1 : Number(answer);
-  const total = QUESTIONS.length;
-  const tasks = setupTasks(model.answers);
+  const question =
+    BlockOnboardingSurveyData.QUESTIONS[model.question] ??
+    BlockOnboardingSurveyData.QUESTIONS[0] ??
+    FALLBACK_QUESTION;
+  const answer = model.answers[model.question] ?? BlockOnboardingSurveyData.UNANSWERED;
+  const picked =
+    answer === BlockOnboardingSurveyData.UNANSWERED || answer === BlockOnboardingSurveyData.SKIPPED
+      ? -1
+      : Number(answer);
+  const total = BlockOnboardingSurveyData.QUESTIONS.length;
+  const tasks = BlockOnboardingSurveyData.setupTasks(model.answers);
   let status = 'Ready';
   if (model.phase === 'ask') {
     status = `Step ${model.question + 1} of ${total}`;
@@ -177,9 +181,9 @@ export function blockOnboardingSurveyView(model: Model) {
     status = 'Setting up';
   }
   const progress = model.phase === 'ask' ? (model.question + 1) / (total + 1) : 1;
-  const summaryRows = QUESTIONS.map((qq, i) => ({
+  const summaryRows = BlockOnboardingSurveyData.QUESTIONS.map((qq, i) => ({
     question: qq.summary,
-    answer: answerLabel(model.answers, i),
+    answer: BlockOnboardingSurveyData.answerLabel(model.answers, i),
   }));
 
   return {

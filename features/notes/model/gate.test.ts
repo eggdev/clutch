@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 
-import { OpenNotes } from '@features/notes/gate';
+import * as Gate from '@features/notes/gate';
 import { AppRoute } from '@repo/application/ui/routes';
-import { createPool } from '@repo/sync/runtime/pool';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as Client from '@repo/sync/ui/client';
 import { Deferred, Effect, Layer, Schema } from 'effect';
 import { Component, Router, UiSchema } from 'effect/ui';
 import { TestHost } from 'effect/ui/testing';
@@ -12,14 +12,14 @@ const Message = UiSchema.TaggedEnum({ Open: { spaceId: Schema.String } });
 const Entry = Component.define({ name: 'GateTest', model: Schema.Null, message: Message })
   .make({
     init: () => null,
-    update: { Open: ($, { spaceId }) => $.run(OpenNotes.make({ spaceId })) },
+    update: { Open: ($, { spaceId }) => $.run(Gate.OpenNotes.make({ spaceId })) },
     view: (h) => h.el('span').children('Gate'),
   })
-  .pipe(Component.provide(OpenNotes.layer));
+  .pipe(Component.provide(Gate.OpenNotes.layer));
 
 test('the shared notes gate waits for its group then navigates with the typed route schema', async () => {
   const id = 'design & planning/?';
-  const pool = createPool([], { records: [], commands: [] });
+  const pool = Pool.createPool([], { records: [], commands: [] });
   const result = await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -42,7 +42,7 @@ test('the shared notes gate waits for its group then navigates with the typed ro
       Effect.provide(
         Layer.mergeAll(
           TestHost.layer(),
-          ClientSync.layer(pool),
+          Client.ClientSync.layer(pool),
           Router.memory({ routes: AppRoute, url: '/' }),
         ),
       ),

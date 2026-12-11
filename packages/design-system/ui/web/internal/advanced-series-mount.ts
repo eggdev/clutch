@@ -1,8 +1,8 @@
-import { AdvancedSeriesMessage } from '@repo/design-system/ui/advanced-series-state';
+import * as AdvancedSeriesState from '@repo/design-system/ui/advanced-series-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
-type Message = typeof AdvancedSeriesMessage.Type;
+type Message = typeof AdvancedSeriesState.AdvancedSeriesMessage.Type;
 
 /** A touch captures the pointer to the column it started on; releasing it lets each column it crosses hear `pointerenter`. */
 function release(event: PointerEvent) {
@@ -34,7 +34,10 @@ export const trackSeriesPlot = Mount.makeStream(
         const report = () =>
           Queue.offerUnsafe(
             queue,
-            AdvancedSeriesMessage.Resized({ width: node.clientWidth, height: node.clientHeight }),
+            AdvancedSeriesState.AdvancedSeriesMessage.Resized({
+              width: node.clientWidth,
+              height: node.clientHeight,
+            }),
           );
         const observer = new ResizeObserver(report);
         observer.observe(node);
@@ -62,7 +65,10 @@ export const measureSeriesBox = Mount.makeStream(
           return;
         }
         const report = () =>
-          Queue.offerUnsafe(queue, AdvancedSeriesMessage.BoxSized({ width: node.offsetWidth }));
+          Queue.offerUnsafe(
+            queue,
+            AdvancedSeriesState.AdvancedSeriesMessage.BoxSized({ width: node.offsetWidth }),
+          );
         const observer = new ResizeObserver(report);
         observer.observe(node);
         report();

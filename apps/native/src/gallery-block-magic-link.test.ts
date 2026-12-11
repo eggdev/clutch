@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { DeviceClipboard } from '@repo/design-system/ui/copy-state';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as CopyState from '@repo/design-system/ui/copy-state';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -11,7 +11,7 @@ import { galleryBlockMagicLink } from '@/src/gallery-block-magic-link';
 
 const Inner = Native.component({
   name: 'NativeMagicLinkInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -27,7 +27,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const labelled = (label: string) =>
@@ -82,7 +82,7 @@ test('native magic link checks the address, sends the link and copies the subjec
           TestHost.layer(),
           TestClock.layer(),
           TestDevice.layer('ios'),
-          Layer.succeed(DeviceClipboard, (value: string) => {
+          Layer.succeed(CopyState.DeviceClipboard, (value: string) => {
             copied = value;
             return Promise.resolve();
           }),
@@ -132,7 +132,9 @@ test('native magic link shows pending resend, refused resend alert, stale-error 
           TestHost.layer(),
           TestClock.layer(),
           TestDevice.layer('ios'),
-          Layer.succeed(DeviceClipboard, () => Promise.reject(new Error('Clipboard unavailable'))),
+          Layer.succeed(CopyState.DeviceClipboard, () =>
+            Promise.reject(new Error('Clipboard unavailable')),
+          ),
         ),
       ),
     ),

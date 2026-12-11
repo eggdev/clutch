@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Select } from '@repo/design-system/ui/native/select';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { select } from '@repo/design-system/ui/native/select';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -31,7 +31,7 @@ const sizes = [
 const Message = UiSchema.TaggedEnum({ ChangedSize: { value: Schema.String } });
 const Demo = Native.component({
   name: 'SelectGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ size: Schema.String }),
   message: Message,
 }).make({
@@ -40,7 +40,7 @@ const Demo = Native.component({
   view: (h, model) =>
     h.view.style({ height: 420, gap: 32 }).children(
       h.view.style({ flexDirection: 'row', alignItems: 'flex-start', gap: 32 }).children(
-        Select(h, {
+        select(h, {
           key: 'fruit',
           items: [...fruits, ...vegetables],
           placeholder: 'Select a fruit',
@@ -62,7 +62,7 @@ const Demo = Native.component({
             ),
           ],
         }),
-        Select(h, {
+        select(h, {
           key: 'priority',
           defaultValue: 'medium',
           items: priorities,
@@ -72,7 +72,7 @@ const Demo = Native.component({
             s.content({}, ...priorities.map((p) => s.item({ value: p.value }))),
           ],
         }),
-        Select(h, {
+        select(h, {
           key: 'locked',
           disabled: true,
           items: [{ value: 'never', label: 'Never' }],
@@ -84,7 +84,7 @@ const Demo = Native.component({
         }),
       ),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 16 }).children(
-        Select(h, {
+        select(h, {
           key: 'size',
           value: model.size,
           onValueChange: (value) => Message.ChangedSize({ value }),
@@ -97,7 +97,7 @@ const Demo = Native.component({
         }),
         h.text.children(`Size: ${model.size}`),
       ),
-      Select(h, {
+      select(h, {
         key: 'plan',
         label: 'Plan',
         defaultValue: 'team',
@@ -107,7 +107,7 @@ const Demo = Native.component({
           { value: 'business', label: 'Business', hint: 'Talk to sales', disabled: true },
         ],
       }),
-      Select(h, {
+      select(h, {
         key: 'workspace',
         label: 'Workspace',
         options: [],

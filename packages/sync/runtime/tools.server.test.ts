@@ -1,28 +1,28 @@
 import { expect, test } from 'bun:test';
 
 import { serverChange } from '@repo/sync/commands/server-change.server';
-import { command } from '@repo/sync/contract/command';
-import { defineContract } from '@repo/sync/contract/define';
-import { organizationGroup } from '@repo/sync/contract/engine-groups';
-import { defineGroup } from '@repo/sync/contract/groups';
-import { load, record } from '@repo/sync/contract/record';
+import * as ContractCommand from '@repo/sync/contract/command';
+import * as Define from '@repo/sync/contract/define';
+import * as EngineGroups from '@repo/sync/contract/engine-groups';
+import * as Groups from '@repo/sync/contract/groups';
+import * as ContractRecord from '@repo/sync/contract/record';
 import { agentTools } from '@repo/sync/runtime/tools.server';
 import type { ToolResult } from '@repo/sync/runtime/tools.server';
-import { EventLog, eventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import { SyncGroups } from '@repo/sync/service/sync-groups';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import { Effect, Layer } from 'effect';
 
 const actor = { userId: 'user-test', organizationId: 'org-test' };
 
-const add = command('cards/add', {
+const add = ContractCommand.command('cards/add', {
   input: { id: 'new-id', title: 'string', at: 'now' },
   waits: 'local',
   access: 'organization',
   refuses: ['title-taken'],
   tool: { does: 'adds', idempotent: true, closed: true, says: 'Add a card.' },
 });
-const hide = command('cards/hide', {
+const hide = ContractCommand.command('cards/hide', {
   input: { id: 'string' },
   waits: 'server',
   access: 'organization',
@@ -30,11 +30,11 @@ const hide = command('cards/hide', {
   tool: 'none',
 });
 /** A task of the organization, which the add command writes. */
-const taskRecord = record('Task', {
+const taskRecord = ContractRecord.record('Task', {
   fields: { id: 'string', title: 'string', at: 'string' },
-  groups: [organizationGroup.ofScope],
+  groups: [EngineGroups.organizationGroup.ofScope],
 });
-const cards = defineContract('cards', {
+const cards = Define.defineContract('cards', {
   records: [taskRecord],
   commands: [add, hide],
   loads: [],
@@ -51,7 +51,7 @@ const addServer = serverChange(add, {
             action: 'upsert' as const,
             // A change built by hand. The title `Broken` writes a field of the wrong kind.
             data: { id: input.id, title: input.title === 'Broken' ? 7 : input.title, at: input.at },
-            groups: [organizationGroup.of(actor.organizationId)],
+            groups: [EngineGroups.organizationGroup.of(actor.organizationId)],
           },
         ]),
 });
@@ -59,23 +59,23 @@ const hideServer = serverChange(hide, { run: () => Effect.succeed([]) });
 const tools = agentTools([addServer, hideServer], [cards]);
 
 /** A file of a space: a card that its space group holds, and that a read tool lists. */
-const spaceGroup = defineGroup('space');
-const cardRecord = record('Card', {
+const spaceGroup = Groups.defineGroup('space');
+const cardRecord = ContractRecord.record('Card', {
   fields: { id: 'string', spaceId: 'string', title: 'string', at: 'string' },
   groups: [spaceGroup.by('spaceId')],
 });
-const fileCard = command('files/file-card', {
+const fileCard = ContractCommand.command('files/file-card', {
   input: { id: 'new-id', spaceId: 'string', title: 'string', at: 'now' },
   waits: 'server',
   access: 'organization',
   refuses: [],
   tool: { does: 'adds', idempotent: true, closed: true, says: 'File a card in a space.' },
 });
-const filing = defineContract('files', {
+const filing = Define.defineContract('files', {
   records: [cardRecord],
   commands: [fileCard],
   loads: [
-    load('files/of-space', cardRecord, spaceGroup, {
+    ContractRecord.load('files/of-space', cardRecord, spaceGroup, {
       tool: { says: 'List the cards of a space.', fields: ['title'] },
     }),
   ],
@@ -100,18 +100,21 @@ const groups = Layer.succeed(SyncGroups)({
 });
 
 /** Runs a program with the event log over a fresh database. */
-function withLog<A>(program: Effect.Effect<A, unknown, EventLog | SyncGroups>) {
+function withLog<A>(program: Effect.Effect<A, unknown, ServiceEventLog.EventLog | SyncGroups>) {
   return Effect.runPromise(
     program.pipe(
       Effect.provide(
-        Layer.provideMerge(Layer.mergeAll(eventLog([cards, filing]), groups), DatabaseTest()),
+        Layer.provideMerge(
+          Layer.mergeAll(ServiceEventLog.eventLog([cards, filing]), groups),
+          DatabaseTest(),
+        ),
       ),
     ),
   );
 }
 
 /** The data of a read, or a failure with the result that came back instead. */
-function dataOf(result: ToolResult): Record<string, unknown> {
+function dataOf(result: ToolResult): globalThis.Record<string, unknown> {
   if (!('data' in result)) {
     throw new Error(`The read gave no data: ${JSON.stringify(result)}`);
   }
@@ -125,7 +128,7 @@ test('the tool list holds each command that declares a tool, and no other', () =
 test('a call runs the server change through the event log, with each stamp filled', async () => {
   const [result, head] = await withLog(
     Effect.gen(function* () {
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       const called = yield* tools.call('cards_add', { id: 'c1', title: 'First' }, actor, 'call-1');
       return [called, yield* log.head(actor.organizationId)];
     }),
@@ -138,7 +141,7 @@ test('a call runs the server change through the event log, with each stamp fille
 test('a repeat of one call commits once', async () => {
   const [first, second, head] = await withLog(
     Effect.gen(function* () {
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       const one = yield* tools.call('cards_add', { title: 'First' }, actor, 'call-1');
       const two = yield* tools.call('cards_add', { title: 'First' }, actor, 'call-1');
       return [one, two, yield* log.head(actor.organizationId)];
@@ -152,7 +155,7 @@ test('a repeat of one call commits once', async () => {
 test('a refused call has the code and the reason of its refusal, and commits nothing', async () => {
   const results = await withLog(
     Effect.gen(function* () {
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       return [
         yield* tools.call('cards_add', { title: 'Taken' }, actor, 'a'),
         yield* tools.call('cards_add', { title: 7 }, actor, 'b'),
@@ -182,7 +185,7 @@ test('a refused call has the code and the reason of its refusal, and commits not
 test('a server change that writes a record that does not fit ends as failed, and commits nothing', async () => {
   const results = await withLog(
     Effect.gen(function* () {
-      const log = yield* EventLog;
+      const log = yield* ServiceEventLog.EventLog;
       return [
         yield* tools.call('cards_add', { title: 'Broken' }, actor, 'a'),
         yield* log.head(actor.organizationId),
@@ -287,7 +290,7 @@ test('a get tool returns the whole record, and the refusals of a read name the c
 /** The IDs that a list tool gave. */
 function listedIds(result: ToolResult) {
   const { items } = dataOf(result);
-  return Array.isArray(items) ? items.map((item: { id: string }) => item.id) : [];
+  return globalThis.Array.isArray(items) ? items.map((item: { id: string }) => item.id) : [];
 }
 
 /** Files card `id` in a space, and lists the open space. */

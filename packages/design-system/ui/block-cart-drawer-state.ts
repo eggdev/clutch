@@ -1,12 +1,4 @@
-import {
-  MAX_QTY,
-  ORDER_ID,
-  PROMOS,
-  supplyOf,
-  totalsOf,
-  cents,
-  FREE_DELIVERY_FROM,
-} from '@repo/design-system/ui/block-cart-drawer-data';
+import * as BlockCartDrawerData from '@repo/design-system/ui/block-cart-drawer-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -60,26 +52,28 @@ const update = definition.update({
           draft: '',
         }),
   AddedItem: ($, { id }) => {
-    const supply = supplyOf(id);
+    const supply = BlockCartDrawerData.supplyOf(id);
     if (supply === undefined) {
       return $.model;
     }
     const exists = $.model.lines.some((l) => l.id === id);
     const lines = exists
-      ? $.model.lines.map((l) => (l.id === id ? { ...l, qty: Math.min(MAX_QTY, l.qty + 1) } : l))
+      ? $.model.lines.map((l) =>
+          l.id === id ? { ...l, qty: Math.min(BlockCartDrawerData.MAX_QTY, l.qty + 1) } : l,
+        )
       : [...$.model.lines, { id, qty: 1 }];
     return $.evolve({ lines, status: `${supply.name} added to the cart.` });
   },
   ChangedQuantity: ($, { id, qty }) =>
     $.evolve({
       lines: $.model.lines.map((l) =>
-        l.id === id ? { ...l, qty: Math.max(1, Math.min(MAX_QTY, qty)) } : l,
+        l.id === id ? { ...l, qty: Math.max(1, Math.min(BlockCartDrawerData.MAX_QTY, qty)) } : l,
       ),
     }),
   RemovedItem: ($, { id }) =>
     $.evolve({
       lines: $.model.lines.filter((l) => l.id !== id),
-      status: `${supplyOf(id)?.name ?? 'Item'} removed from the cart.`,
+      status: `${BlockCartDrawerData.supplyOf(id)?.name ?? 'Item'} removed from the cart.`,
     }),
   EditedCode: ($, { value }) => $.evolve({ draft: value, error: '' }),
   AppliedCode: ($) => {
@@ -87,7 +81,7 @@ const update = definition.update({
     if (code === '') {
       return $.evolve({ error: 'Enter a promo code.' });
     }
-    const promo = PROMOS[code];
+    const promo = BlockCartDrawerData.PROMOS[code];
     if (promo === undefined) {
       return $.evolve({ error: `${code} is not a valid code. Check it and try again.` });
     }
@@ -102,7 +96,12 @@ const update = definition.update({
   CheckedOut: ($) =>
     $.model.lines.length === 0
       ? $.model
-      : $.evolve({ placed: true, lines: [], code: '', status: `Order ${ORDER_ID} placed.` }),
+      : $.evolve({
+          placed: true,
+          lines: [],
+          code: '',
+          status: `Order ${BlockCartDrawerData.ORDER_ID} placed.`,
+        }),
   KeptShopping: ($) => $.evolve({ open: false, placed: false, closed: $.model.closed + 1 }),
 });
 
@@ -123,9 +122,11 @@ const blockCartDrawerStateRaw = {
 export type BlockCartDrawerModel = typeof blockCartDrawerSpec.model.Type;
 
 export function blockCartDrawerView(model: BlockCartDrawerModel) {
-  const totals = totalsOf(model.lines, model.code);
+  const totals = BlockCartDrawerData.totalsOf(model.lines, model.code);
   const count = model.lines.reduce((sum, l) => sum + l.qty, 0);
-  const toFree = cents(Math.max(0, FREE_DELIVERY_FROM - totals.subtotal));
+  const toFree = BlockCartDrawerData.cents(
+    Math.max(0, BlockCartDrawerData.FREE_DELIVERY_FROM - totals.subtotal),
+  );
   const free = toFree === 0 && totals.subtotal > 0;
   return { totals, count, toFree, free };
 }

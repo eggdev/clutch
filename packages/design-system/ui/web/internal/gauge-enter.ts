@@ -1,4 +1,4 @@
-import { gaugeSpring, gaugeSpringSeconds } from '@repo/design-system/ui/gauge-spring';
+import * as GaugeSpring from '@repo/design-system/ui/gauge-spring';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -29,10 +29,10 @@ export const enterNotch = Mount.make(
       const step = (now: number) => {
         start ??= now;
         const late = (now - start) / 1000 - delay;
-        const progress = gaugeSpring(late);
+        const progress = GaugeSpring.gaugeSpring(late);
         node.style.opacity = String(Math.min(1, progress));
         node.style.transform = `scale(${0.85 + 0.15 * progress})`;
-        if (late < gaugeSpringSeconds) {
+        if (late < GaugeSpring.gaugeSpringSeconds) {
           frame = requestAnimationFrame(step);
         } else {
           rest();

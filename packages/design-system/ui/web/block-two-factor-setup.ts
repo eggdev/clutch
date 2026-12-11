@@ -1,23 +1,15 @@
 import type { BlockTwoFactorSetupOptions } from '@repo/design-system/ui/block-two-factor-setup-options';
-import {
-  BlockTwoFactorSetupMessage as Message,
-  TWO_FACTOR_CODE_LENGTH,
-  blockTwoFactorSetupEmit,
-  blockTwoFactorSetupProps,
-  blockTwoFactorSetupSpec,
-  blockTwoFactorSetupState,
-  twoFactorView,
-} from '@repo/design-system/ui/block-two-factor-setup-state';
+import * as BlockTwoFactorSetupState from '@repo/design-system/ui/block-two-factor-setup-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { InputOTP } from '@repo/design-system/ui/web/input-otp';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import * as InputOtp from '@repo/design-system/ui/web/input-otp';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import { blockErrorState } from '@repo/design-system/ui/web/internal/block-states';
+import * as BlockStates from '@repo/design-system/ui/web/internal/block-states';
 import { blockTwoFactorSetupWeb as web } from '@repo/design-system/ui/web/internal/block-two-factor-setup.stylex';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -67,11 +59,11 @@ const DownloadText = Mount.make(
     ).pipe(Effect.as(Component.noop)),
 );
 
-const Control = Html.component(blockTwoFactorSetupSpec).make({
-  ...blockTwoFactorSetupState,
+const Control = Html.component(BlockTwoFactorSetupState.blockTwoFactorSetupSpec).make({
+  ...BlockTwoFactorSetupState.blockTwoFactorSetupState,
   view: (h, model) => {
     const { props } = h;
-    const { l, step, check, copyWord } = twoFactorView(props, model);
+    const { l, step, check, copyWord } = BlockTwoFactorSetupState.twoFactorView(props, model);
     const stepTitle = (text: string, extra?: stylex.StyleXStyles) =>
       h.h2
         .class(css(web.stepTitle, extra))
@@ -85,13 +77,13 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
       if (model.copied === what) {
         icon = model.copyFailed ? CircleX : Check;
       }
-      return Button(h, {
+      return button(h, {
         variant: 'outline',
         size: 'sm',
         className: css(blockChrome.semibold),
-        onPress: Message.CopyPressed({ what }),
+        onPress: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.CopyPressed({ what }),
       }).children(
-        Icon(h, { icon, size: 14 }),
+        uiIcon(h, { icon, size: 14 }),
         h.span.attr('aria-live', 'polite').children(copyWord(what, label)),
       );
     };
@@ -153,7 +145,7 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
                 .key(text)
                 .class(css(web.tipItem))
                 .children(
-                  Icon(h, { icon: Smartphone, size: 16, className: css(web.tipIcon) }),
+                  uiIcon(h, { icon: Smartphone, size: 16, className: css(web.tipIcon) }),
                   text,
                 ),
             ),
@@ -173,10 +165,10 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
                 copyButton('key', l.copy),
               ),
           ),
-        Button(h, {
+        button(h, {
           variant: 'primary',
           className: css(web.fullButton),
-          onPress: Message.Continued(),
+          onPress: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.Continued(),
           label: l.continue,
         }),
       );
@@ -184,14 +176,16 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
     const confirm = h.form
       .key('confirm')
       .class(css(web.col))
-      .on('submit', Message.Verified({ value: null }), { preventDefault: true })
+      .on('submit', BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.Verified({ value: null }), {
+        preventDefault: true,
+      })
       .children(
         stepTitle(l.confirmTitle),
         lede(l.confirmLede),
         h.div.class(css(web.otpWrap)).children(
-          InputOTP(h, {
+          InputOtp.inputOTP(h, {
             key: 'two-factor-otp',
-            maxLength: TWO_FACTOR_CODE_LENGTH,
+            maxLength: BlockTwoFactorSetupState.TWO_FACTOR_CODE_LENGTH,
             mode: 'numeric',
             groupEvery: 3,
             label: l.codeLabel,
@@ -203,17 +197,23 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
             successMessage: l.codeAccepted,
             pending: props.verifyPending,
             labels: { pending: l.checking },
-            onChange: (value) => Message.CodeEdited({ value }),
-            onComplete: (value) => Message.Verified({ value }),
+            onChange: (value) =>
+              BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.CodeEdited({ value }),
+            onComplete: (value) =>
+              BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.Verified({ value }),
           }),
         ),
         h.div.class(css(web.navRow)).children(
-          Button(h, { variant: 'outline', onPress: Message.WentBack(), label: l.back }),
-          Button(h, {
+          button(h, {
+            variant: 'outline',
+            onPress: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.WentBack(),
+            label: l.back,
+          }),
+          button(h, {
             variant: 'primary',
             label: l.confirm,
             loading: props.verifyPending,
-            onPress: Message.Verified({ value: null }),
+            onPress: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.Verified({ value: null }),
           }),
         ),
       );
@@ -243,11 +243,11 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
           ),
         h.div.class(css(web.codeActions)).children(
           copyButton('codes', l.copyAll),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             className: css(blockChrome.semibold),
-            onPress: Message.Downloaded(),
+            onPress: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.Downloaded(),
           })
             .onMount(
               DownloadText({
@@ -256,30 +256,35 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
                 text: props.codesText,
               }),
             )
-            .children(Icon(h, { icon: Download, size: 14 }), l.download),
+            .children(uiIcon(h, { icon: Download, size: 14 }), l.download),
         ),
         h.div.class(css(web.savedRow)).children(
-          Checkbox(h, {
+          WebCheckbox.checkbox(h, {
             key: 'two-factor-saved',
             id: 'two-factor-saved',
             checked: model.saved,
-            onCheckedChange: (on) => Message.Saved({ on }),
+            onCheckedChange: (on) =>
+              BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.Saved({ on }),
           }),
           h.label.attr('for', 'two-factor-saved').class(css(web.savedLabel)).children(l.saved),
         ),
         h.div.class(css(web.codesNavRow)).children(
-          Button(h, { variant: 'outline', onPress: Message.WentBack(), label: l.back }),
-          Button(h, {
+          button(h, {
+            variant: 'outline',
+            onPress: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.WentBack(),
+            label: l.back,
+          }),
+          button(h, {
             variant: 'primary',
             disabled: !model.saved,
             loading: props.enablePending,
-            onPress: Message.TurnedOn(),
+            onPress: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.TurnedOn(),
             label: l.turnOn,
           }),
         ),
         props.enableError === ''
           ? ''
-          : Alert(h, {
+          : WebAlert.alert(h, {
               variant: 'destructive',
               size: 'sm',
               icon: CircleAlert,
@@ -296,7 +301,7 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
         h.span
           .class(css(web.doneBadge))
           .attr('aria-hidden', 'true')
-          .children(Icon(h, { icon: CircleCheck, size: 20 })),
+          .children(uiIcon(h, { icon: CircleCheck, size: 20 })),
         stepTitle(l.doneTitle, web.doneTitle),
         h.p.class(css(web.doneCopy)).children(l.doneLede),
         h.p
@@ -311,9 +316,9 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
       .class(css(web.col))
       .attr('aria-busy', 'true')
       .children(
-        Skeleton(h, { className: css(web.skeletonTitle) }),
-        h.div.class(css(web.scanRow)).children(Skeleton(h, { className: css(web.skeletonQr) })),
-        Skeleton(h, { className: css(web.skeletonPanel) }),
+        skeleton(h, { className: css(web.skeletonTitle) }),
+        h.div.class(css(web.scanRow)).children(skeleton(h, { className: css(web.skeletonQr) })),
+        skeleton(h, { className: css(web.skeletonPanel) }),
       );
 
     const body = () => {
@@ -321,10 +326,10 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
         return loading;
       }
       if (props.status === 'error') {
-        return blockErrorState(h, {
+        return BlockStates.blockErrorState(h, {
           message: props.errorMessage,
           retryLabel: l.retry,
-          onRetry: Message.Retried(),
+          onRetry: BlockTwoFactorSetupState.BlockTwoFactorSetupMessage.Retried(),
         });
       }
       return [scan, confirm, codes, done][step] ?? done;
@@ -354,10 +359,13 @@ const Control = Html.component(blockTwoFactorSetupSpec).make({
  * from the app, save the backup codes, then turn two-factor on. The caller
  * owns the secret and answers `onVerify` and `onEnable`.
  */
-export function BlockTwoFactorSetup<M>(h: Html.H<M>, options: BlockTwoFactorSetupOptions<M>) {
+export function blockTwoFactorSetup<M>(h: Html.H<M>, options: BlockTwoFactorSetupOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockTwoFactorSetupProps(options, options.writeText ?? writeWebClipboard),
-    onEmit: blockTwoFactorSetupEmit(options),
+    props: BlockTwoFactorSetupState.blockTwoFactorSetupProps(
+      options,
+      options.writeText ?? writeWebClipboard,
+    ),
+    onEmit: BlockTwoFactorSetupState.blockTwoFactorSetupEmit(options),
   });
 }

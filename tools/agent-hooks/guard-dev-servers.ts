@@ -1,6 +1,6 @@
 import { commandNudge } from '@tools/agent-hooks/command-nudges';
 import type { HookContext, Outcome, Payload } from '@tools/agent-hooks/payload';
-import { simulatorToolRefusal } from '@tools/agent-hooks/simulator-tools';
+import * as SimulatorTools from '@tools/agent-hooks/simulator-tools';
 
 /** What a refused command does: start a dev server, drive a device, make a native build, or merge a PR. */
 type Kind = 'server' | 'device' | 'build' | 'merge';
@@ -126,7 +126,7 @@ const deny = (reason: string): Outcome => ({
  * `command-nudges.ts`.
  */
 export function guardDevServers(payload: Payload, _context: HookContext): Outcome {
-  const refusal = simulatorToolRefusal(payload);
+  const refusal = SimulatorTools.simulatorToolRefusal(payload);
   if (refusal) {
     return deny(refusal);
   }

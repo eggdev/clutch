@@ -1,41 +1,43 @@
-import {
-  ArenaIntent as Intent,
-  arenaData as data,
-  arenaInitial,
-  arenaSample as sample,
-} from '@repo/application/ui/gallery-block-model-arena';
-import { retryInitial, retrySample, retryState } from '@repo/application/ui/gallery-block-retry';
-import { BlockModelArena } from '@repo/design-system/ui/web/block-model-arena';
+import * as GalleryBlockModelArena from '@repo/application/ui/gallery-block-model-arena';
+import * as GalleryBlockRetry from '@repo/application/ui/gallery-block-retry';
+import { blockModelArena } from '@repo/design-system/ui/web/block-model-arena';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const Live = Html.component(sample.spec).make({
-  ...sample.state,
+const Live = Html.component(GalleryBlockModelArena.arenaSample.spec).make({
+  ...GalleryBlockModelArena.arenaSample.state,
   view: (h, model) =>
-    BlockModelArena(h, {
+    blockModelArena(h, {
       key: 'model-arena',
-      ...data,
+      ...GalleryBlockModelArena.arenaData,
       standings: model.data.standings,
       ...(model.data.round === null ? {} : { round: model.data.round }),
       ...(model.data.vote === null ? {} : { vote: model.data.vote }),
-      votePending: sample.pending(model, (intent) => intent._tag === 'Vote'),
-      onRun: (prompt) => sample.ask(Intent.Run({ prompt })),
-      onStop: () => sample.ask(Intent.Stop()),
-      onVote: (vote) => sample.ask(Intent.Vote({ vote })),
-      onNextRound: () => sample.ask(Intent.NextRound()),
+      votePending: GalleryBlockModelArena.arenaSample.pending(
+        model,
+        (intent) => intent._tag === 'Vote',
+      ),
+      onRun: (prompt) =>
+        GalleryBlockModelArena.arenaSample.ask(GalleryBlockModelArena.ArenaIntent.Run({ prompt })),
+      onStop: () =>
+        GalleryBlockModelArena.arenaSample.ask(GalleryBlockModelArena.ArenaIntent.Stop()),
+      onVote: (vote) =>
+        GalleryBlockModelArena.arenaSample.ask(GalleryBlockModelArena.ArenaIntent.Vote({ vote })),
+      onNextRound: () =>
+        GalleryBlockModelArena.arenaSample.ask(GalleryBlockModelArena.ArenaIntent.NextRound()),
     }),
 });
 
-const failing = retrySample('GalleryBlockModelArenaRetry');
+const failing = GalleryBlockRetry.retrySample('GalleryBlockModelArenaRetry');
 
 /** The leaderboard fails to load; Try again loads it. */
 const Failing = Html.component(failing.spec).make({
   ...failing.state,
   view: (h, model) =>
-    BlockModelArena(h, {
-      ...data,
-      ...retryState(
+    blockModelArena(h, {
+      ...GalleryBlockModelArena.arenaData,
+      ...GalleryBlockRetry.retryState(
         failing,
         model,
         'The leaderboard did not load. Check your connection and try again.',
@@ -48,10 +50,18 @@ export function galleryBlockModelArena<M>(h: Html.H<M>) {
     'block-model-arena': () =>
       blockStates(
         h,
-        Live(h, { key: 'model-arena-live', props: arenaInitial }),
-        BlockModelArena(h, { key: 'model-arena-loading', ...data, status: 'loading' }),
-        Failing(h, { key: 'model-arena-error', props: retryInitial }),
-        BlockModelArena(h, { key: 'model-arena-empty', ...data, standings: [] }),
+        Live(h, { key: 'model-arena-live', props: GalleryBlockModelArena.arenaInitial }),
+        blockModelArena(h, {
+          key: 'model-arena-loading',
+          ...GalleryBlockModelArena.arenaData,
+          status: 'loading',
+        }),
+        Failing(h, { key: 'model-arena-error', props: GalleryBlockRetry.retryInitial }),
+        blockModelArena(h, {
+          key: 'model-arena-empty',
+          ...GalleryBlockModelArena.arenaData,
+          standings: [],
+        }),
       ),
   };
 }

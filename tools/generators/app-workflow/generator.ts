@@ -1,24 +1,8 @@
 import type { Tree } from '@nx/devkit';
 import { names } from '@nx/devkit';
-import {
-  addToArray,
-  declaresConstant,
-  insertBeforeContract,
-  mergeNamedImport,
-} from '@tools/generators/shared/registry.ts';
-import {
-  addAppDependency,
-  addDependencies,
-  afterWrite,
-  ensureFile,
-  register,
-  versionOf,
-} from '@tools/generators/shared/workspace.ts';
-import {
-  afterWorkflowWrite,
-  assertKebab,
-  ensureInProofManifest,
-} from '@tools/generators/workflow/render.ts';
+import * as RegistryTs from '@tools/generators/shared/registry.ts';
+import * as WorkspaceTs from '@tools/generators/shared/workspace.ts';
+import * as RenderTs from '@tools/generators/workflow/render.ts';
 import ts from 'typescript';
 
 export type AppWorkflowOptions = {
@@ -118,17 +102,17 @@ function renderServerHandlers(
   propertyName: string,
 ): string {
   return [
-    `import { ${propertyName}Workflow, ${propertyName}WorkflowEffectJob, ${propertyName}WorkflowState } from '@repo/${packageName}/contract/${packageName}';`,
+    `import * as Contract from '@repo/${packageName}/contract/${packageName}';`,
     `import type { ${className}Event } from '@repo/${packageName}/workflows/${fileName}.machine';`,
-    "import { defineWorkflowEffects, standardWorkflowRecord } from '@repo/sync/service/workflow-effects';",
-    "import { applyWorkflowEvent } from '@repo/sync/service/workflows';",
+    "import * as WorkflowEffects from '@repo/sync/service/workflow-effects';",
+    "import * as Workflows from '@repo/sync/service/workflows';",
     "import type { ApplyWorkflowEventInput } from '@repo/sync/service/workflows';",
     "import { Effect } from 'effect';",
     '',
     `/** Exhaustive typed Effect handlers for side effects emitted by \`${packageName}/${fileName}\`. */`,
-    `export const ${propertyName}WorkflowEffects = defineWorkflowEffects(`,
-    `  ${propertyName}Workflow,`,
-    `  ${propertyName}WorkflowEffectJob,`,
+    `export const ${propertyName}WorkflowEffects = WorkflowEffects.defineWorkflowEffects(`,
+    `  Contract.${propertyName}Workflow,`,
+    `  Contract.${propertyName}WorkflowEffectJob,`,
     '  {',
     "    'notify-approver': () => Effect.void,",
     '    complete: () => Effect.void,',
@@ -137,15 +121,15 @@ function renderServerHandlers(
     ');',
     '',
     'const binding = {',
-    `  workflow: ${propertyName}Workflow,`,
-    `  stateRecord: ${propertyName}WorkflowState,`,
+    `  workflow: Contract.${propertyName}Workflow,`,
+    `  stateRecord: Contract.${propertyName}WorkflowState,`,
     `  effectJob: ${propertyName}WorkflowEffects,`,
-    '  toRecord: standardWorkflowRecord,',
+    '  toRecord: WorkflowEffects.standardWorkflowRecord,',
     '};',
     '',
     `/** Applies one idempotent event to \`${packageName}/${fileName}\` atomically over SQLite, Outbox and EventLog. */`,
     `export function apply${className}Event(input: ApplyWorkflowEventInput<${className}Event>) {`,
-    '  return applyWorkflowEvent(binding, input);',
+    '  return Workflows.applyWorkflowEvent(binding, input);',
     '}',
     '',
   ].join('\n');
@@ -158,10 +142,10 @@ function renderUiQuery(
   propertyName: string,
 ): string {
   return [
-    `import { ${propertyName}WorkflowState } from '@repo/${packageName}/contract/${packageName}';`,
-    "import { clientQuery } from '@repo/sync/ui/client';",
+    `import * as Contract from '@repo/${packageName}/contract/${packageName}';`,
+    "import * as Client from '@repo/sync/ui/client';",
     "import type { ClientSync } from '@repo/sync/ui/client';",
-    "import { workflowStateStream } from '@repo/sync/ui/workflows';",
+    "import * as UiWorkflows from '@repo/sync/ui/workflows';",
     "import { Schema } from 'effect';",
     "import type { Layer } from 'effect';",
     "import { Query } from 'effect/ui';",
@@ -171,12 +155,12 @@ function renderUiQuery(
     `  '${packageName}/${className}Workflow',`,
     '  {',
     '    args: { id: Schema.String },',
-    `    success: Schema.UndefinedOr(Schema.declare(${propertyName}WorkflowState.is)),`,
+    `    success: Schema.UndefinedOr(Schema.declare(Contract.${propertyName}WorkflowState.is)),`,
     "    idleTimeToLive: '0 seconds',",
     '  },',
     ') {',
     `  static readonly layer: Layer.Layer<${className}WorkflowQuery, never, ClientSync> = this.toLayer(`,
-    `    clientQuery(({ id }: { id: string }) => workflowStateStream(${propertyName}WorkflowState, id)),`,
+    `    Client.clientQuery(({ id }: { id: string }) => UiWorkflows.workflowStateStream(Contract.${propertyName}WorkflowState, id)),`,
     '  );',
     '}',
     '',
@@ -186,8 +170,9 @@ function renderUiQuery(
 function findDefineContractOptions(node: ts.Node): ts.ObjectLiteralExpression | null {
   if (
     ts.isCallExpression(node) &&
-    ts.isIdentifier(node.expression) &&
-    node.expression.text === 'defineContract' &&
+    ((ts.isIdentifier(node.expression) && node.expression.text === 'defineContract') ||
+      (ts.isPropertyAccessExpression(node.expression) &&
+        node.expression.name.text === 'defineContract')) &&
     node.arguments[1] &&
     ts.isObjectLiteralExpression(node.arguments[1])
   ) {
@@ -207,7 +192,7 @@ function addToContractProperty(source: string, property: string, element: string
     (prop) => ts.isPropertyAssignment(prop) && prop.name.getText(file) === property,
   );
   if (hasProperty) {
-    return addToArray(source, { property }, element);
+    return RegistryTs.addToArray(source, { property }, element);
   }
   const last = target.properties.at(-1);
   if (!last) {
@@ -232,7 +217,7 @@ function addToContractProperty(source: string, property: string, element: string
 export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string {
   const packageName = options.package.trim();
   const workflowName = options.name.trim();
-  assertKebab(workflowName, 'Workflow name');
+  RenderTs.assertKebab(workflowName, 'Workflow name');
 
   const directory = `packages/${packageName}`;
   const contractFile = `${directory}/contract/${packageName}.ts`;
@@ -261,12 +246,12 @@ export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string 
     `${name.propertyName}WorkflowState`,
     `${name.propertyName}WorkflowEffectJob`,
   ]) {
-    if (declaresConstant(contractSource, constant)) {
+    if (RegistryTs.declaresConstant(contractSource, constant)) {
       throw new Error(`${contractFile} already declares \`${constant}\`. Choose another name.`);
     }
   }
 
-  ensureInProofManifest(tree, machinePath, true);
+  RenderTs.ensureInProofManifest(tree, machinePath, true);
   tree.write(machinePath, renderAppWorkflowMachine(name.className, name.propertyName));
   tree.write(
     serverPath,
@@ -276,31 +261,25 @@ export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string 
 
   const declarations = [
     `/** Application workflow derived from \`${machinePath}\`. */`,
-    `export const ${name.propertyName}Workflow = workflow('${packageName}/${name.fileName}', ${name.propertyName}Machine);`,
-    `export const ${name.propertyName}WorkflowState = workflowStateRecord('${name.className}WorkflowState', ${name.propertyName}Workflow, {`,
-    '  groups: [organizationGroup.ofScope],',
+    `export const ${name.propertyName}Workflow = SyncWorkflow.workflow('${packageName}/${name.fileName}', ${name.className}Machine.${name.propertyName}Machine);`,
+    `export const ${name.propertyName}WorkflowState = SyncWorkflow.workflowStateRecord('${name.className}WorkflowState', ${name.propertyName}Workflow, {`,
+    '  groups: [EngineGroups.organizationGroup.ofScope],',
     '});',
-    `export const ${name.propertyName}WorkflowEffectJob = workflowEffectJob(${name.propertyName}Workflow);`,
+    `export const ${name.propertyName}WorkflowEffectJob = SyncWorkflow.workflowEffectJob(${name.propertyName}Workflow);`,
   ].join('\n');
 
-  contractSource = insertBeforeContract(contractSource, declarations);
-  contractSource = mergeNamedImport(
+  contractSource = RegistryTs.insertBeforeContract(contractSource, declarations);
+  contractSource = RegistryTs.addImport(
     contractSource,
-    `@repo/${packageName}/workflows/${name.fileName}.machine`,
-    [`${name.propertyName}Machine`],
-    false,
+    `import * as ${name.className}Machine from '@repo/${packageName}/workflows/${name.fileName}.machine';`,
   );
-  contractSource = mergeNamedImport(
+  contractSource = RegistryTs.addImport(
     contractSource,
-    '@repo/sync/contract/engine-groups',
-    ['organizationGroup'],
-    false,
+    "import * as EngineGroups from '@repo/sync/contract/engine-groups';",
   );
-  contractSource = mergeNamedImport(
+  contractSource = RegistryTs.addImport(
     contractSource,
-    '@repo/sync/contract/workflow',
-    ['workflow', 'workflowEffectJob', 'workflowStateRecord'],
-    false,
+    "import * as SyncWorkflow from '@repo/sync/contract/workflow';",
   );
   contractSource = addToContractProperty(
     contractSource,
@@ -326,43 +305,43 @@ export function addAppWorkflow(tree: Tree, options: AppWorkflowOptions): string 
     tree.delete(`${directory}/ui/.gitkeep`);
   }
 
-  addDependencies(
+  WorkspaceTs.addDependencies(
     tree,
     directory,
-    { '@repo/sync': 'workspace:*', effect: versionOf(tree, 'effect') },
+    { '@repo/sync': 'workspace:*', effect: WorkspaceTs.versionOf(tree, 'effect') },
     ['../sync'],
   );
 
   const pkgNames = names(packageName);
   const serverFile = `${directory}/runtime/server.server.ts`;
-  ensureFile(
+  WorkspaceTs.ensureFile(
     tree,
     serverFile,
     [
-      `import { ${pkgNames.propertyName}Contract } from '@repo/${packageName}/contract/${packageName}';`,
-      "import { serverPackage } from '@repo/sync/service/server-package.server';",
+      `import * as Contract from '@repo/${packageName}/contract/${packageName}';`,
+      "import * as ServerPackage from '@repo/sync/service/server-package.server';",
       '',
       '/** The server half of this package. The server app lists it in `packages`. */',
-      `export const ${pkgNames.propertyName}Server = serverPackage(${pkgNames.propertyName}Contract, { changes: [], jobs: [], routes: [] });`,
+      `export const ${pkgNames.propertyName}Server = ServerPackage.serverPackage(Contract.${pkgNames.propertyName}Contract, { changes: [], jobs: [], routes: [] });`,
       '',
     ].join('\n'),
   );
-  register(
+  WorkspaceTs.register(
     tree,
     serverFile,
-    `import { ${name.propertyName}WorkflowEffects } from '@repo/${packageName}/workflows/${name.fileName}.server';`,
+    `import * as ${name.className}WorkflowServer from '@repo/${packageName}/workflows/${name.fileName}.server';`,
     { property: 'jobs' },
-    `${name.propertyName}WorkflowEffects`,
+    `${name.className}WorkflowServer.${name.propertyName}WorkflowEffects`,
   );
-  addAppDependency(tree, 'apps/api/package.json', `@repo/${packageName}`);
+  WorkspaceTs.addAppDependency(tree, 'apps/api/package.json', `@repo/${packageName}`);
   return machinePath;
 }
 
 /** Creates a verified application workflow, generates its Dafny proof artifacts and formats the workspace. */
 export function appWorkflowGenerator(tree: Tree, options: AppWorkflowOptions) {
   const machinePath = addAppWorkflow(tree, options);
-  const formatAndSync = afterWrite(tree, true);
-  const generateProofs = afterWorkflowWrite(tree, machinePath);
+  const formatAndSync = WorkspaceTs.afterWrite(tree, true);
+  const generateProofs = RenderTs.afterWorkflowWrite(tree, machinePath);
   return () => {
     formatAndSync();
     generateProofs();

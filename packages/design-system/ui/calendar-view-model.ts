@@ -1,13 +1,4 @@
-import {
-  addDays,
-  defaultFormatters,
-  defaultLabels,
-  isSameDay,
-  mk,
-  startOfBroadcastWeek,
-  startOfMonth,
-  startOfWeek,
-} from '@repo/design-system/ui/calendar-dates';
+import * as CalendarDates from '@repo/design-system/ui/calendar-dates';
 import type { CalendarLib } from '@repo/design-system/ui/calendar-dates';
 import type {
   CalendarDay,
@@ -16,23 +7,15 @@ import type {
   Flags,
   GridConfig,
 } from '@repo/design-system/ui/calendar-grid';
-import {
-  buildMonths,
-  createGetModifiers,
-  daysOf,
-  focusTargetOf,
-  navBounds,
-  nextMonthOf,
-  previousMonthOf,
-} from '@repo/design-system/ui/calendar-grid';
-import { isRange, isSelectedOn, rangeIncludes } from '@repo/design-system/ui/calendar-matchers';
+import * as CalendarGrid from '@repo/design-system/ui/calendar-grid';
+import * as CalendarMatchers from '@repo/design-system/ui/calendar-matchers';
 import type {
   CalendarFormatters,
   CalendarLabels,
   CalendarSelection,
 } from '@repo/design-system/ui/calendar-options';
 import type { CalendarSettings } from '@repo/design-system/ui/calendar-state';
-import { configOf, firstMonthOf, selectionOf } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 
 // What both hosts draw: react-day-picker's render, as data.
 
@@ -95,7 +78,7 @@ export type CalendarView = {
 
 type CalendarViewModel = {
   readonly month: number;
-  readonly selected: Parameters<typeof selectionOf>[1];
+  readonly selected: Parameters<typeof CalendarState.selectionOf>[1];
   readonly focused: string | null;
   readonly lastFocused: string | null;
 };
@@ -108,7 +91,7 @@ function resolveLabels(settings: CalendarSettings, lib: CalendarLib): CalendarLa
     return typeof value === 'string' ? () => value : undefined;
   };
   const pick = <K extends keyof CalendarLabels>(name: K): CalendarLabels[K] =>
-    settings.labels?.[name] ?? fromLocale(name) ?? defaultLabels[name];
+    settings.labels?.[name] ?? fromLocale(name) ?? CalendarDates.defaultLabels[name];
   return {
     labelDayButton: pick('labelDayButton'),
     labelGridcell: pick('labelGridcell'),
@@ -136,7 +119,7 @@ function captionParts(
   if (layout === undefined || !layout.startsWith('dropdown')) {
     return undefined;
   }
-  const [navStart, navEnd] = navBounds(config);
+  const [navStart, navEnd] = CalendarGrid.navBounds(config);
   const monthPart: CaptionPart =
     layout === 'dropdown' || layout === 'dropdown-months'
       ? {
@@ -144,24 +127,24 @@ function captionParts(
           name: 'month',
           value: month.getMonth(),
           label: labels.labelMonthDropdown(),
-          options: Array.from({ length: 12 }, (_, m) => {
-            const date = mk(month, month.getFullYear(), m, 1);
+          options: globalThis.Array.from({ length: 12 }, (_, m) => {
+            const date = CalendarDates.mk(month, month.getFullYear(), m, 1);
             return {
               value: m,
               label: f.formatMonthDropdown(date, lib),
               disabled:
-                (navStart !== undefined && date < startOfMonth(navStart)) ||
-                (navEnd !== undefined && date > startOfMonth(navEnd)),
+                (navStart !== undefined && date < CalendarDates.startOfMonth(navStart)) ||
+                (navEnd !== undefined && date > CalendarDates.startOfMonth(navEnd)),
             };
           }),
         }
       : { kind: 'text', name: 'month', text: f.formatMonthDropdown(month, lib) };
-  const years: Array<DropdownOption> = [];
+  const years: DropdownOption[] = [];
   if (navStart && navEnd) {
     for (let year = navStart.getFullYear(); year <= navEnd.getFullYear(); year++) {
       years.push({
         value: year,
-        label: f.formatYearDropdown(mk(month, year, 0, 1), lib),
+        label: f.formatYearDropdown(CalendarDates.mk(month, year, 0, 1), lib),
         disabled: false,
       });
     }
@@ -181,19 +164,23 @@ function captionParts(
 
 /** Everything a host needs to draw the calendar from its settings and model. */
 export function calendarView(settings: CalendarSettings, model: CalendarViewModel): CalendarView {
-  const config = configOf(settings);
+  const config = CalendarState.configOf(settings);
   const { lib } = config;
-  const formatters: CalendarFormatters = { ...defaultFormatters, ...settings.formatters };
+  const formatters: CalendarFormatters = {
+    ...CalendarDates.defaultFormatters,
+    ...settings.formatters,
+  };
   const labels = resolveLabels(settings, lib);
-  const first = firstMonthOf(config, model.month);
-  const months = buildMonths(config, first);
-  const days = daysOf(months);
-  const selected = selectionOf(config, model.selected);
-  const getModifiers = createGetModifiers(config, days);
-  const isSelected = (date: Date) => isSelectedOn(config.mode, selected, date);
-  const focusTarget = focusTargetOf(days, getModifiers, isSelected, model.lastFocused);
+  const first = CalendarState.firstMonthOf(config, model.month);
+  const months = CalendarGrid.buildMonths(config, first);
+  const days = CalendarGrid.daysOf(months);
+  const selected = CalendarState.selectionOf(config, model.selected);
+  const getModifiers = CalendarGrid.createGetModifiers(config, days);
+  const isSelected = (date: Date) => CalendarMatchers.isSelectedOn(config.mode, selected, date);
+  const focusTarget = CalendarGrid.focusTargetOf(days, getModifiers, isSelected, model.lastFocused);
   const interactive = config.mode !== undefined || settings.onDayClick !== undefined;
-  const range = config.mode === 'range' && isRange(selected) ? selected : undefined;
+  const range =
+    config.mode === 'range' && CalendarMatchers.isRange(selected) ? selected : undefined;
   const dayView = (day: CalendarDay): DayView => {
     const modifiers = getModifiers(day);
     modifiers['focused'] =
@@ -201,9 +188,9 @@ export function calendarView(settings: CalendarSettings, model: CalendarViewMode
     modifiers['selected'] = isSelected(day.date) || modifiers['selected'];
     if (range) {
       const { from, to } = range;
-      modifiers['range_start'] = Boolean(from && to && isSameDay(day.date, from));
-      modifiers['range_end'] = Boolean(from && to && isSameDay(day.date, to));
-      modifiers['range_middle'] = rangeIncludes(range, day.date, true);
+      modifiers['range_start'] = Boolean(from && to && CalendarDates.isSameDay(day.date, from));
+      modifiers['range_end'] = Boolean(from && to && CalendarDates.isSameDay(day.date, to));
+      modifiers['range_middle'] = CalendarMatchers.rangeIncludes(range, day.date, true);
     }
     return {
       day,
@@ -216,10 +203,10 @@ export function calendarView(settings: CalendarSettings, model: CalendarViewMode
     };
   };
   const weekdayStart = config.broadcastCalendar
-    ? startOfBroadcastWeek(config.today)
-    : startOfWeek(config.today, config.weekStartsOn);
-  const previousMonth = previousMonthOf(config, first);
-  const nextMonth = nextMonthOf(config, first);
+    ? CalendarDates.startOfBroadcastWeek(config.today)
+    : CalendarDates.startOfWeek(config.today, config.weekStartsOn);
+  const previousMonth = CalendarGrid.previousMonthOf(config, first);
+  const nextMonth = CalendarGrid.nextMonthOf(config, first);
   return {
     config,
     lib,
@@ -238,8 +225,8 @@ export function calendarView(settings: CalendarSettings, model: CalendarViewMode
         days: week.days.map(dayView),
       })),
     })),
-    weekdays: Array.from({ length: 7 }, (_, i) => {
-      const date = addDays(weekdayStart, i);
+    weekdays: globalThis.Array.from({ length: 7 }, (_, i) => {
+      const date = CalendarDates.addDays(weekdayStart, i);
       return {
         key: `weekday-${date.getDay()}`,
         text: formatters.formatWeekdayName(date, lib.options, lib),

@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Drawer } from '@repo/design-system/ui/native/drawer';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeDrawer from '@repo/design-system/ui/native/drawer';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -12,7 +12,7 @@ const Samples = Native.component({
   name: 'DrawerSamples',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -25,7 +25,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(h, {}) }),
 });
 
 const named = (name: string) =>
@@ -99,12 +99,12 @@ const LockedSample = Native.component({
   name: 'LockedDrawerSample',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
-    Drawer(h, {
+    NativeDrawer.drawer(h, {
       key: 'locked',
       dismissible: false,
       defaultOpen: true,
@@ -126,7 +126,7 @@ const LockedRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => LockedSample(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => LockedSample(h, {}) }),
 });
 test('a locked drawer refuses Back, close presses and swipe dismissal', async () => {
   await Effect.runPromise(

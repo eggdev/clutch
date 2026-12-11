@@ -1,14 +1,14 @@
-import { choiceSpec, choiceState, ChoiceMessage } from '@repo/design-system/ui/choice-state';
-import { Effect, Schema } from 'effect';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
+import { Effect, Match, Schema } from 'effect';
 import { Component, Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-export const ChoiceControl = Html.component(choiceSpec).make({
-  ...choiceState,
+export const ChoiceControl = Html.component(ChoiceState.choiceSpec).make({
+  ...ChoiceState.choiceState,
   parts: (p, model) => ({
     values: p.props.value ?? model.values,
     button: p.part('button', (button, value: string, disabled: boolean) =>
-      disabled ? button : button.on('click', ChoiceMessage.Pick({ item: value })),
+      disabled ? button : button.on('click', ChoiceState.ChoiceMessage.Pick({ item: value })),
     ),
   }),
 });
@@ -16,37 +16,21 @@ export type ChoiceRoot<M> = ReturnType<Html.H<M>['div']['attr']>;
 export type ChoiceButton<M> = ReturnType<Html.H<M>['button']['attr']>;
 export type ChoiceLabel<M> = ReturnType<Html.H<M>['span']['attr']>;
 
-const active = (all: Array<HTMLButtonElement>) =>
+const active = (all: HTMLButtonElement[]) =>
   all.find(
     (item) =>
       item.getAttribute('aria-checked') === 'true' || item.getAttribute('aria-pressed') === 'true',
   );
 function destination(key: string, index: number, count: number, rtl: boolean) {
-  switch (key) {
-    case 'Home':
-    case 'PageUp': {
-      return 0;
-    }
-    case 'End':
-    case 'PageDown': {
-      return count - 1;
-    }
-    case 'ArrowUp': {
-      return (index + count - 1) % count;
-    }
-    case 'ArrowDown': {
-      return (index + 1) % count;
-    }
-    case 'ArrowRight': {
-      return (index + (rtl ? count - 1 : 1)) % count;
-    }
-    case 'ArrowLeft': {
-      return (index + (rtl ? 1 : count - 1)) % count;
-    }
-    default: {
-      return null;
-    }
-  }
+  return Match.value(key).pipe(
+    Match.whenOr('Home', 'PageUp', () => 0),
+    Match.whenOr('End', 'PageDown', () => count - 1),
+    Match.when('ArrowUp', () => (index + count - 1) % count),
+    Match.when('ArrowDown', () => (index + 1) % count),
+    Match.when('ArrowRight', () => (index + (rtl ? count - 1 : 1)) % count),
+    Match.when('ArrowLeft', () => (index + (rtl ? 1 : count - 1)) % count),
+    Match.orElse(() => null),
+  );
 }
 /** A single tab stop follows focus inside the group. Arrows also select radios. */
 export const choiceNavigation = Mount.make(

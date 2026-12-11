@@ -1,24 +1,15 @@
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { chartsFinance } from '@repo/design-system/ui/native/styles/charts-finance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { StatFlowChartOptions } from '@repo/design-system/ui/stat-flow-chart-options';
-import {
-  statFlowScene,
-  statFlowSparkHeight,
-  statFlowSparkWidth,
-} from '@repo/design-system/ui/stat-flow-chart-scene';
+import * as StatFlowChartScene from '@repo/design-system/ui/stat-flow-chart-scene';
 
 const roundCap = 1;
 
 /** Native Fabric-safe KPI metric card with delta badge and inline mini sparkline. */
-export function StatFlowChart<M>(h: ThemedH<M>, options: StatFlowChartOptions) {
+export function statFlowChart<M>(h: ThemedH<M>, options: StatFlowChartOptions) {
   const s = chartsFinance(h.reads.theme);
-  const scene = statFlowScene(options);
+  const scene = StatFlowChartScene.statFlowScene(options);
   const gradName = `stat-spark-${options.label.replaceAll(/\s+/gu, '-')}`;
   const accessibilityLabel = scene.deltaLabel
     ? `${options.label}: ${scene.fullText} (${scene.deltaLabel})`
@@ -62,34 +53,36 @@ export function StatFlowChart<M>(h: ThemedH<M>, options: StatFlowChartOptions) {
       ),
       ...(scene.hasSparkline
         ? [
-            h.view.style({ ...s.statSpark.view, height: statFlowSparkHeight }).children(
-              chartSurface
-                .key('spark')
-                .style({ width: '100%', height: statFlowSparkHeight })
-                .prop('vbWidth', statFlowSparkWidth)
-                .prop('vbHeight', statFlowSparkHeight)
-                .prop('bbWidth', '100%')
-                .prop('bbHeight', '100%')
-                .children(
-                  chartDefs.children(
-                    chartGradient(gradName, false, [
-                      [0, scene.sparkColor, 0.3],
-                      [1, scene.sparkColor, 0],
-                    ]),
+            h.view
+              .style({ ...s.statSpark.view, height: StatFlowChartScene.statFlowSparkHeight })
+              .children(
+                ChartSvg.chartSurface
+                  .key('spark')
+                  .style({ width: '100%', height: StatFlowChartScene.statFlowSparkHeight })
+                  .prop('vbWidth', StatFlowChartScene.statFlowSparkWidth)
+                  .prop('vbHeight', StatFlowChartScene.statFlowSparkHeight)
+                  .prop('bbWidth', '100%')
+                  .prop('bbHeight', '100%')
+                  .children(
+                    ChartSvg.chartDefs.children(
+                      ChartSvg.chartGradient(gradName, false, [
+                        [0, scene.sparkColor, 0.3],
+                        [1, scene.sparkColor, 0],
+                      ]),
+                    ),
+                    ChartSvg.chartPath
+                      .key('area')
+                      .prop('d', scene.sparkAreaPath)
+                      .prop('fill', `url(#${gradName})`),
+                    ChartSvg.chartPath
+                      .key('line')
+                      .prop('d', scene.sparkLinePath)
+                      .prop('fill', 'none')
+                      .prop('stroke', scene.sparkColor)
+                      .prop('strokeWidth', 2)
+                      .prop('strokeLinecap', roundCap),
                   ),
-                  chartPath
-                    .key('area')
-                    .prop('d', scene.sparkAreaPath)
-                    .prop('fill', `url(#${gradName})`),
-                  chartPath
-                    .key('line')
-                    .prop('d', scene.sparkLinePath)
-                    .prop('fill', 'none')
-                    .prop('stroke', scene.sparkColor)
-                    .prop('strokeWidth', 2)
-                    .prop('strokeLinecap', roundCap),
-                ),
-            ),
+              ),
           ]
         : []),
     );

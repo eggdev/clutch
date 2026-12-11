@@ -1,13 +1,14 @@
-import { iconoirMarks, lucideMarks } from '@repo/design-system/ui/menu-icons';
+import * as MenuIcons from '@repo/design-system/ui/menu-icons';
 import type { MenuMarks } from '@repo/design-system/ui/menu-icons';
 import { contextMenu } from '@repo/design-system/ui/styles/context-menu';
 import { dropdownMenu } from '@repo/design-system/ui/styles/dropdown-menu';
 import { menuParts } from '@repo/design-system/ui/styles/menu-parts';
 import { menubar } from '@repo/design-system/ui/styles/menubar';
 import { menuWeb } from '@repo/design-system/ui/web/internal/menu-motion.stylex';
-import { physicalAlign, physicalSide } from '@repo/design-system/ui/web/internal/popper';
+import * as Popper from '@repo/design-system/ui/web/internal/popper';
 import { origin } from '@repo/design-system/ui/web/internal/popper-motion.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 
 type Style = stylex.StaticStyles;
 const cls = (...styles: ReadonlyArray<Style | boolean | null | undefined>) =>
@@ -48,24 +49,15 @@ export type MenuFamily = {
 };
 
 const originStyle = ({ side, align }: PopupView): Style =>
-  origin[`${physicalSide(side)}-${physicalAlign(align)}`];
+  origin[`${Popper.physicalSide(side)}-${Popper.physicalAlign(align)}`];
 
-const entering = (enter: Enter, side: string): Style => {
-  switch (physicalSide(side)) {
-    case 'top': {
-      return enter.enterTop;
-    }
-    case 'left': {
-      return enter.enterLeft;
-    }
-    case 'right': {
-      return enter.enterRight;
-    }
-    default: {
-      return enter.enterBottom;
-    }
-  }
-};
+const entering = (enter: Enter, side: string): Style =>
+  Match.value(Popper.physicalSide(side)).pipe(
+    Match.when('top', () => enter.enterTop),
+    Match.when('left', () => enter.enterLeft),
+    Match.when('right', () => enter.enterRight),
+    Match.orElse(() => enter.enterBottom),
+  );
 
 /** What a row adds to the family's own: room for a mark, dimmed, red, or open. */
 type RowFlags = {
@@ -108,7 +100,7 @@ const entered = (view: PopupView, enter: Enter, top: Style, sub: Style) =>
 const noMotion = () => '';
 
 export const dropdownFamily: MenuFamily = {
-  marks: iconoirMarks,
+  marks: MenuIcons.iconoirMarks,
   spring: true,
   sideOffset: 4,
   align: 'center',
@@ -128,7 +120,7 @@ export const dropdownFamily: MenuFamily = {
 };
 
 export const contextFamily: MenuFamily = {
-  marks: iconoirMarks,
+  marks: MenuIcons.iconoirMarks,
   spring: false,
   sideOffset: 2,
   align: 'start',
@@ -143,7 +135,7 @@ export const contextFamily: MenuFamily = {
 };
 
 export const menubarFamily: MenuFamily = {
-  marks: lucideMarks,
+  marks: MenuIcons.lucideMarks,
   spring: false,
   sideOffset: 8,
   align: 'start',

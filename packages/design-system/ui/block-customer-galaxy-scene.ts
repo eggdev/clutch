@@ -1,6 +1,6 @@
 import { galaxyLayoutOf } from '@repo/design-system/ui/block-customer-galaxy-layout';
 import type { AccountStatus } from '@repo/design-system/ui/block-customer-galaxy-options';
-import { STATUSES, clamp } from '@repo/design-system/ui/block-customer-galaxy-world';
+import * as BlockCustomerGalaxyWorld from '@repo/design-system/ui/block-customer-galaxy-world';
 import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
 
 export type GalaxyCamera = {
@@ -62,11 +62,15 @@ function frameOf(world: GalaxyWorld, camera: GalaxyCamera, width: number, height
   const flyZoom =
     flown === undefined
       ? 1
-      : clamp((Math.min(width, height) * 0.42) / (flown.radius * fit * 1.1), 1, 24);
+      : BlockCustomerGalaxyWorld.clamp(
+          (Math.min(width, height) * 0.42) / (flown.radius * fit * 1.1),
+          1,
+          24,
+        );
   return {
     layout,
     flown,
-    scale: fit * clamp(flyZoom * camera.zoom, 0.6, 30),
+    scale: fit * BlockCustomerGalaxyWorld.clamp(flyZoom * camera.zoom, 0.6, 30),
     cx: width / 2,
     cy: height / 2 + 8,
     vx: flown?.x ?? 0,
@@ -90,7 +94,11 @@ function projectAll(world: GalaxyWorld, camera: GalaxyCamera, f: Frame) {
       camera.pitch,
     );
     const k = DEPTH / Math.max(0.5, DEPTH - rz);
-    const base = clamp(0.0027 * Math.sqrt(world.accounts[i]?.revenue ?? 0), 0.014, 0.13);
+    const base = BlockCustomerGalaxyWorld.clamp(
+      0.0027 * Math.sqrt(world.accounts[i]?.revenue ?? 0),
+      0.014,
+      0.13,
+    );
     sx[i] = f.cx + rx * f.scale * k;
     sy[i] = f.cy - ry * f.scale * k;
     sz[i] = rz;
@@ -103,7 +111,9 @@ function projectAll(world: GalaxyWorld, camera: GalaxyCamera, f: Frame) {
 function alphaOf(camera: GalaxyCamera, f: Frame, id: number, z: number) {
   const inCluster =
     f.flown === undefined || f.layout.clusters[f.layout.of[id] ?? 0]?.key === f.flown.key;
-  const depth = 0.62 + 0.38 * clamp((z / Math.max(0.5, f.layout.bound)) * 1.2 + 0.5, 0, 1);
+  const depth =
+    0.62 +
+    0.38 * BlockCustomerGalaxyWorld.clamp((z / Math.max(0.5, f.layout.bound)) * 1.2 + 0.5, 0, 1);
   let alpha = inCluster ? depth : 0.1;
   if (camera.account >= 0 && id !== camera.account && inCluster) {
     alpha *= 0.55;
@@ -144,11 +154,11 @@ export function galaxyScene(
 ) {
   const f = frameOf(world, camera, width, height);
   const { sx, sy, sr, sz } = projectAll(world, camera, f);
-  const order = Array.from({ length: world.accounts.length }, (_, i) => i).toSorted(
+  const order = globalThis.Array.from({ length: world.accounts.length }, (_, i) => i).toSorted(
     (a, b) => (sz[a] ?? 0) - (sz[b] ?? 0),
   );
 
-  const dots: Array<GalaxyDot> = [];
+  const dots: GalaxyDot[] = [];
   for (const id of order) {
     const status = world.accounts[id]?.status;
     const x = sx[id] ?? 0;
@@ -235,10 +245,10 @@ export function buildGalaxyScene(
   camera: GalaxyCamera,
   width: number,
   height: number,
-  colors: Readonly<Record<AccountStatus, string>>,
+  colors: Readonly<globalThis.Record<AccountStatus, string>>,
 ) {
   const { dots, ring, labels } = galaxyScene(world, camera, width, height);
-  const groups = new Map<string, { status: AccountStatus; alpha: number; d: Array<string> }>();
+  const groups = new Map<string, { status: AccountStatus; alpha: number; d: string[] }>();
   for (const dot of dots) {
     const alpha = Math.round(dot.alpha * 12) / 12;
     const key = `${dot.status}-${alpha}`;
@@ -258,5 +268,5 @@ export function buildGalaxyScene(
     color: colors[g.status],
     opacity: g.alpha,
   }));
-  return { layers, labels, focusRing: ring, statuses: STATUSES };
+  return { layers, labels, focusRing: ring, statuses: BlockCustomerGalaxyWorld.STATUSES };
 }

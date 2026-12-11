@@ -1,31 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  AdvancedLineOverlayBrushPropsSchema,
-  AdvancedLineOverlayChartPropsSchema,
-} from '@repo/design-system/ui/advanced-line-overlay-options';
+import * as AdvancedLineOverlayOptions from '@repo/design-system/ui/advanced-line-overlay-options';
 import type {
   AdvancedLineOverlayBrushOptions,
   AdvancedLineOverlayChartOptions,
   AdvancedLineOverlayLoadingOptions,
 } from '@repo/design-system/ui/advanced-line-overlay-options';
-import {
-  buildLoadingSkeleton,
-  buildOverlayHover,
-  buildOverlayScene,
-  overlayIndexAt,
-} from '@repo/design-system/ui/advanced-line-overlay-scene';
-import { Button } from '@repo/design-system/ui/native/button';
-import {
-  renderOverlayShapes,
-  strokePath,
-} from '@repo/design-system/ui/native/internal/advanced-line-overlay-layers';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as AdvancedLineOverlayScene from '@repo/design-system/ui/advanced-line-overlay-scene';
+import { button } from '@repo/design-system/ui/native/button';
+import * as AdvancedLineOverlayLayers from '@repo/design-system/ui/native/internal/advanced-line-overlay-layers';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { advancedLineOverlay } from '@repo/design-system/ui/native/styles/advanced-line-overlay';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -48,19 +34,28 @@ const ChartMessage = UiSchema.TaggedEnum({
 
 const ChartImpl = Native.component({
   name: 'AdvancedLineOverlayChart',
-  props: AdvancedLineOverlayChartPropsSchema,
+  props: AdvancedLineOverlayOptions.AdvancedLineOverlayChartPropsSchema,
   model: Schema.Struct({ width: Schema.Number, height: Schema.Number, hovered: Schema.Number }),
   message: ChartMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ width: 360, height: 180, hovered: -1 }),
   update: {
     Resized: ($, { width, height }) => $.evolve({ width, height }),
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x }) => {
-      const scene = buildOverlayScene($.props, $.model.width, $.model.height);
-      return $.evolve({ hovered: overlayIndexAt(scene, x * scene.width - scene.margin.left) });
+      const scene = AdvancedLineOverlayScene.buildOverlayScene(
+        $.props,
+        $.model.width,
+        $.model.height,
+      );
+      return $.evolve({
+        hovered: AdvancedLineOverlayScene.overlayIndexAt(
+          scene,
+          x * scene.width - scene.margin.left,
+        ),
+      });
     },
   },
   view: (h, model) => {
@@ -68,9 +63,15 @@ const ChartImpl = Native.component({
     const s = advancedLineOverlay(t);
     const ratio = aspectNumber(h.props.aspectRatio);
     const w = model.width || 360;
-    const scene = buildOverlayScene(h.props, w, model.height || Math.round(w / ratio));
+    const scene = AdvancedLineOverlayScene.buildOverlayScene(
+      h.props,
+      w,
+      model.height || Math.round(w / ratio),
+    );
     const interactive = h.props.interactive ?? true;
-    const hover = interactive ? buildOverlayHover(scene, model.hovered) : null;
+    const hover = interactive
+      ? AdvancedLineOverlayScene.buildOverlayHover(scene, model.hovered)
+      : null;
     const range = `${scene.labels[0] ?? ''} to ${scene.labels.at(-1) ?? ''}`;
 
     return h.view
@@ -79,7 +80,7 @@ const ChartImpl = Native.component({
         ChartMessage.Resized({ width: layout.width, height: layout.height }),
       )
       .children(
-        chartSurface
+        ChartSvg.chartSurface
           .key('surface')
           .style(fill)
           .prop('minX', -scene.margin.left)
@@ -88,7 +89,7 @@ const ChartImpl = Native.component({
           .prop('vbHeight', scene.height)
           .prop('bbWidth', '100%')
           .prop('bbHeight', '100%')
-          .children(renderOverlayShapes(scene, hover, t)),
+          .children(AdvancedLineOverlayLayers.renderOverlayShapes(scene, hover, t)),
         scene.showXAxis &&
           h.view
             .key('x-axis')
@@ -159,7 +160,7 @@ const ChartImpl = Native.component({
         interactive &&
           h.view
             .key('touch')
-            .ref(chartTouchSurface)
+            .ref(ChartTouch.chartTouchSurface)
             .style(fill)
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
@@ -175,21 +176,23 @@ const ChartImpl = Native.component({
               return ChartMessage.Hovered({ index: next });
             })
             .on('pointerMove', ({ offsetX }) =>
-              ChartMessage.Hovered({ index: overlayIndexAt(scene, offsetX - scene.margin.left) }),
+              ChartMessage.Hovered({
+                index: AdvancedLineOverlayScene.overlayIndexAt(scene, offsetX - scene.margin.left),
+              }),
             )
             .on('pointerLeave', ChartMessage.Hovered({ index: -1 })),
       );
   },
 });
 
-export function AdvancedLineOverlayChart<M>(
+export function advancedLineOverlayChart<M>(
   h: ThemedH<M>,
   options: AdvancedLineOverlayChartOptions,
 ) {
   return ChartImpl(h, { key: options.title, props: options });
 }
 
-export function AdvancedLineOverlayLoading<M>(
+export function advancedLineOverlayLoading<M>(
   h: ThemedH<M>,
   options: AdvancedLineOverlayLoadingOptions = {},
 ) {
@@ -198,7 +201,7 @@ export function AdvancedLineOverlayLoading<M>(
   const mode = options.loadingStyle ?? 'pulse';
   const label = options.label ?? 'Loading';
   const ratio = aspectNumber(options.aspectRatio);
-  const skel = buildLoadingSkeleton(360, Math.round(360 / ratio));
+  const skel = AdvancedLineOverlayScene.buildLoadingSkeleton(360, Math.round(360 / ratio));
   return h.view
     .key(options.key ?? `loading-${mode}`)
     .style({ ...s.plot.view, aspectRatio: ratio })
@@ -206,7 +209,7 @@ export function AdvancedLineOverlayLoading<M>(
     .prop('accessibilityRole', 'progressbar')
     .prop('accessibilityLabel', options.title ?? label)
     .children(
-      chartSurface
+      ChartSvg.chartSurface
         .key('loading-surface')
         .style(fill)
         .prop('minX', 0)
@@ -216,13 +219,13 @@ export function AdvancedLineOverlayLoading<M>(
         .prop('bbWidth', '100%')
         .prop('bbHeight', '100%')
         .children(
-          strokePath('grid', skel.grid, t.line, 1, [4, 4]),
-          chartPath
+          AdvancedLineOverlayLayers.strokePath('grid', skel.grid, t.line, 1, [4, 4]),
+          ChartSvg.chartPath
             .key('area')
             .prop('d', skel.area)
             .prop('fill', t.surfaceRaised)
             .prop('fillOpacity', 0.65),
-          strokePath('line', skel.line, t.lineStrong, 2),
+          AdvancedLineOverlayLayers.strokePath('line', skel.line, t.lineStrong, 2),
         ),
       h.view.style(s.loadingBadge.view).children(h.text.style(s.loadingText.text).children(label)),
     );
@@ -236,10 +239,10 @@ const BrushMessage = UiSchema.TaggedEnum({
 
 const BrushImpl = Native.component({
   name: 'AdvancedLineOverlayBrush',
-  props: AdvancedLineOverlayBrushPropsSchema,
+  props: AdvancedLineOverlayOptions.AdvancedLineOverlayBrushPropsSchema,
   model: Schema.Struct({ start: Schema.Number, end: Schema.Number }),
   message: BrushMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ start: -1, end: -1 }),
   update: {
@@ -264,7 +267,7 @@ const BrushImpl = Native.component({
     const start = model.start < 0 ? h.props.initialStart : model.start;
     const end = model.end < 0 ? h.props.initialEnd : model.end;
     const brushOpts = { startIndex: start, endIndex: end, pattern: h.props.pattern ?? 'solid' };
-    const stripScene = buildOverlayScene(
+    const stripScene = AdvancedLineOverlayScene.buildOverlayScene(
       {
         kind: 'area',
         title: h.props.title,
@@ -283,7 +286,7 @@ const BrushImpl = Native.component({
       ? `${stripScene.brush.startLabel} – ${stripScene.brush.endLabel}`
       : '';
     return h.view.style(s.stack.view).children(
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'line',
         title: h.props.title,
         data: h.props.data,
@@ -295,25 +298,25 @@ const BrushImpl = Native.component({
       h.view.style(s.brushBar.view).children(
         h.text.style(s.brushRangeLabel.text).children(`Range: ${rangeText}`),
         h.view.style(s.brushActions.view).children(
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Earlier',
             onPress: BrushMessage.Shift({ delta: -8 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Later',
             onPress: BrushMessage.Shift({ delta: 8 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'secondary',
             label: 'Zoom in',
             onPress: BrushMessage.Zoom({ delta: 5 }),
           }),
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: 'ghost',
             label: 'Reset',
@@ -321,7 +324,7 @@ const BrushImpl = Native.component({
           }),
         ),
       ),
-      AdvancedLineOverlayChart(h, {
+      advancedLineOverlayChart(h, {
         kind: 'area',
         title: `${h.props.title} brush strip`,
         data: h.props.data,
@@ -337,7 +340,7 @@ const BrushImpl = Native.component({
   },
 });
 
-export function AdvancedLineOverlayBrush<M>(
+export function advancedLineOverlayBrush<M>(
   h: ThemedH<M>,
   options: AdvancedLineOverlayBrushOptions,
 ) {

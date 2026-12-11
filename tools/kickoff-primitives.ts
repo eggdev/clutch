@@ -7,7 +7,7 @@ import { isNode, isSeq, parseDocument } from 'yaml';
 const exists = async (file: string) => Boolean(await lstat(file).catch(() => null));
 
 /** Whether `target` is a path in `gone`, or lies in a folder of `gone`. */
-export const isGone = (gone: Array<string>, target: string) =>
+export const isGone = (gone: string[], target: string) =>
   gone.some((item) => item === target || (item.endsWith('/') && target.startsWith(item)));
 
 export const registryFile = 'docs/contributing/architecture/primitives.yaml';
@@ -18,11 +18,7 @@ export const registryFile = 'docs/contributing/architecture/primitives.yaml';
  * comments, and `format` formats the file it writes. Returns
  * `<registry> <id>` for each primitive it dropped.
  */
-export async function dropPrimitives(
-  root: string,
-  gone: Array<string>,
-  format: (file: string) => void,
-) {
+export async function dropPrimitives(root: string, gone: string[], format: (file: string) => void) {
   const file = path.join(root, registryFile);
   if (!(await exists(file))) {
     return [];
@@ -32,9 +28,9 @@ export async function dropPrimitives(
   if (!isSeq(list)) {
     return [];
   }
-  const dropped: Array<string> = [];
+  const dropped: string[] = [];
   list.items = list.items.filter((item) => {
-    const entry = (isNode(item) ? item.toJSON() : item) as { id?: string; code?: Array<string> };
+    const entry = (isNode(item) ? item.toJSON() : item) as { id?: string; code?: string[] };
     const code = entry.code ?? [];
     const drop = code.length > 0 && code.every((folder) => isGone(gone, folder));
     if (drop) {

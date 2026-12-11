@@ -47,7 +47,7 @@ export function rankCommandItems<
   if (trimmed.length === 0) {
     return items;
   }
-  const scored: Array<{ readonly item: T; readonly score: number; readonly order: number }> = [];
+  const scored: { readonly item: T; readonly score: number; readonly order: number }[] = [];
   for (let i = 0; i < items.length; i += 1) {
     const item = items[i];
     if (item === undefined) {

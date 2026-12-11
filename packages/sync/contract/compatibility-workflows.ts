@@ -1,5 +1,5 @@
 import type { ManifestChange } from '@repo/sync/contract/change-doors';
-import { oneWay, same, split, twoWay } from '@repo/sync/contract/change-doors';
+import * as ChangeDoors from '@repo/sync/contract/change-doors';
 import type { ManifestWorkflow, ManifestWorkflowTransition } from '@repo/sync/contract/manifest';
 
 /**
@@ -15,14 +15,14 @@ function setChanges(
   noun: 'state' | 'event' | 'effect',
   before: ReadonlyArray<string>,
   after: ReadonlyArray<string>,
-): Array<ManifestChange> {
+): ManifestChange[] {
   const old = new Set(before);
   const next = new Set(after);
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   for (const item of before) {
     if (!next.has(item)) {
       changes.push(
-        oneWay(
+        ChangeDoors.oneWay(
           `workflow-${noun}-removed:${workflowName}.${item}`,
           `${workflowName} loses the ${noun} ${item}. Existing workflow instances or queued work may still refer to it.`,
         ),
@@ -32,7 +32,7 @@ function setChanges(
   for (const item of after) {
     if (!old.has(item)) {
       changes.push(
-        twoWay(
+        ChangeDoors.twoWay(
           `workflow-${noun}-added:${workflowName}.${item}`,
           `${workflowName} gains the ${noun} ${item}.`,
         ),
@@ -42,22 +42,22 @@ function setChanges(
   return changes;
 }
 
-function terminalChanges(before: ManifestWorkflow, after: ManifestWorkflow): Array<ManifestChange> {
+function terminalChanges(before: ManifestWorkflow, after: ManifestWorkflow): ManifestChange[] {
   const keptStates = new Set(before.states.filter((state) => after.states.includes(state)));
   const oldTerminal = new Set(before.terminal);
   const nextTerminal = new Set(after.terminal);
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   for (const state of keptStates) {
     if (!oldTerminal.has(state) && nextTerminal.has(state)) {
       changes.push(
-        oneWay(
+        ChangeDoors.oneWay(
           `workflow-terminal-added:${after.name}.${state}`,
           `${after.name} marks existing state ${state} terminal, blocking further transitions on live instances.`,
         ),
       );
     } else if (oldTerminal.has(state) && !nextTerminal.has(state)) {
       changes.push(
-        oneWay(
+        ChangeDoors.oneWay(
           `workflow-terminal-removed:${after.name}.${state}`,
           `${after.name} stops treating ${state} as terminal, weakening its absorbing guarantee.`,
         ),
@@ -71,32 +71,29 @@ function edgeKey(edge: ManifestWorkflowTransition): string {
   return `${edge.from}.${edge.event}`;
 }
 
-function transitionChanges(
-  before: ManifestWorkflow,
-  after: ManifestWorkflow,
-): Array<ManifestChange> {
+function transitionChanges(before: ManifestWorkflow, after: ManifestWorkflow): ManifestChange[] {
   const oldEdges = new Map(before.transitions.map((edge) => [edgeKey(edge), edge]));
   const nextEdges = new Map(after.transitions.map((edge) => [edgeKey(edge), edge]));
-  const changes: Array<ManifestChange> = [];
+  const changes: ManifestChange[] = [];
   for (const [key, oldEdge] of oldEdges) {
     const nextEdge = nextEdges.get(key);
     if (!nextEdge) {
       changes.push(
-        oneWay(
+        ChangeDoors.oneWay(
           `workflow-transition-removed:${after.name}.${key}`,
           `${after.name} removes the transition (${oldEdge.from}, ${oldEdge.event}) -> ${oldEdge.to}.`,
         ),
       );
     } else if (oldEdge.to !== nextEdge.to) {
       changes.push(
-        oneWay(
+        ChangeDoors.oneWay(
           `workflow-transition-changed:${after.name}.${key}`,
           `${after.name} redirects (${oldEdge.from}, ${oldEdge.event}) from ${oldEdge.to} to ${nextEdge.to}.`,
         ),
       );
-    } else if (!same(oldEdge.effects, nextEdge.effects)) {
+    } else if (!ChangeDoors.same(oldEdge.effects, nextEdge.effects)) {
       changes.push(
-        twoWay(
+        ChangeDoors.twoWay(
           `workflow-transition-effects-changed:${after.name}.${key}`,
           `${after.name} updates the side effects emitted on (${oldEdge.from}, ${oldEdge.event}).`,
         ),
@@ -106,7 +103,7 @@ function transitionChanges(
   for (const [key, nextEdge] of nextEdges) {
     if (!oldEdges.has(key)) {
       changes.push(
-        twoWay(
+        ChangeDoors.twoWay(
           `workflow-transition-added:${after.name}.${key}`,
           `${after.name} adds the transition (${nextEdge.from}, ${nextEdge.event}) -> ${nextEdge.to}.`,
         ),
@@ -116,11 +113,11 @@ function transitionChanges(
   return changes;
 }
 
-function keptWorkflow(before: ManifestWorkflow, after: ManifestWorkflow): Array<ManifestChange> {
-  const changes: Array<ManifestChange> = [];
+function keptWorkflow(before: ManifestWorkflow, after: ManifestWorkflow): ManifestChange[] {
+  const changes: ManifestChange[] = [];
   if (before.initial !== after.initial) {
     changes.push(
-      twoWay(
+      ChangeDoors.twoWay(
         `workflow-initial-changed:${after.name}`,
         `${after.name} starts new instances in ${after.initial} instead of ${before.initial}.`,
       ),
@@ -140,17 +137,17 @@ function keptWorkflow(before: ManifestWorkflow, after: ManifestWorkflow): Array<
 export function workflowChanges(
   before: ReadonlyArray<ManifestWorkflow>,
   after: ReadonlyArray<ManifestWorkflow>,
-): Array<ManifestChange> {
-  const workflows = split(before, after);
+): ManifestChange[] {
+  const workflows = ChangeDoors.split(before, after);
   return [
     ...workflows.removed.map(({ name }) =>
-      oneWay(
+      ChangeDoors.oneWay(
         `workflow-removed:${name}`,
         `${name} is gone. Persisted instances of that workflow can no longer transition.`,
       ),
     ),
     ...workflows.added.map(({ name }) =>
-      twoWay(`workflow-added:${name}`, `${name} is a workflow of its own.`),
+      ChangeDoors.twoWay(`workflow-added:${name}`, `${name} is a workflow of its own.`),
     ),
     ...workflows.kept.flatMap(([old, next]) => keptWorkflow(old, next)),
   ];

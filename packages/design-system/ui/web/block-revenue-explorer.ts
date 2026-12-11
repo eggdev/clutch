@@ -1,31 +1,13 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
-import {
-  SERIES_IDS,
-  buildExplorerGeometry,
-  pctChange,
-} from '@repo/design-system/ui/block-revenue-explorer-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockRevenueExplorerData from '@repo/design-system/ui/block-revenue-explorer-data';
 import type { BlockRevenueExplorerOptions } from '@repo/design-system/ui/block-revenue-explorer-options';
-import {
-  BlockRevenueExplorerMessage as Message,
-  blockRevenueExplorerEmit,
-  blockRevenueExplorerProps,
-  blockRevenueExplorerSpec,
-  blockRevenueExplorerState,
-  blockRevenueExplorerView,
-} from '@repo/design-system/ui/block-revenue-explorer-state';
+import * as BlockRevenueExplorerState from '@repo/design-system/ui/block-revenue-explorer-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  BrushDrag,
-  brushHandle,
-  brushKeydown,
-  deltaBadge,
-  rangePicker,
-  statCell,
-} from '@repo/design-system/ui/web/internal/block-revenue-explorer-parts';
+import * as BlockRevenueExplorerParts from '@repo/design-system/ui/web/internal/block-revenue-explorer-parts';
 import { blockRevenueExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-revenue-explorer.stylex';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
@@ -45,19 +27,21 @@ const BLUE = SERIES_FILL.new;
 const GREEN = SERIES_FILL.upgrades;
 const CORAL = SERIES_FILL.lost;
 
-const subtitleOf = (h: Html.H<typeof Message.Type>, text: string) =>
-  text === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(text);
+const subtitleOf = (
+  h: Html.H<typeof BlockRevenueExplorerState.BlockRevenueExplorerMessage.Type>,
+  text: string,
+) => (text === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(text));
 
-const Control = Html.component(blockRevenueExplorerSpec).make({
-  ...blockRevenueExplorerState,
+const Control = Html.component(BlockRevenueExplorerState.blockRevenueExplorerSpec).make({
+  ...BlockRevenueExplorerState.blockRevenueExplorerState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockRevenueExplorerView(p, model);
+    const v = BlockRevenueExplorerState.blockRevenueExplorerView(p, model);
     const { labels: words, start, end, count, stats, shown, activeRange, top, bottom, rows } = v;
     const { ticks, fmtMoney, fmtSignedMoney, fmtPct, tickLabel } = v;
     const titleId = h.id('revenue-explorer-title');
     const pct = (i: number) => `${(i / Math.max(1, count - 1)) * 100}%`;
-    const geom = buildExplorerGeometry(
+    const geom = BlockRevenueExplorerData.buildExplorerGeometry(
       rows,
       shown('new'),
       shown('upgrades'),
@@ -70,7 +54,8 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
     const lastIdx = rows.length - 1;
     const midIdx = Math.floor(lastIdx / 2);
     const activeRow = model.hoverIndex >= 0 ? rows[model.hoverIndex] : undefined;
-    const badge = (value: number, good: 'up' | 'down') => deltaBadge(h, value, good, fmtPct(value));
+    const badge = (value: number, good: 'up' | 'down') =>
+      BlockRevenueExplorerParts.deltaBadge(h, value, good, fmtPct(value));
 
     const { ready } = v;
     const header = h.div
@@ -82,7 +67,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
             h.h2.attr('id', titleId).class(css(blockChrome.title)).children(p.title),
             subtitleOf(h, v.windowText),
           ),
-        ready && rangePicker(h, words.range, v.rangeOptions, activeRange),
+        ready && BlockRevenueExplorerParts.rangePicker(h, words.range, v.rangeOptions, activeRange),
       );
     if (!ready) {
       return h.section
@@ -91,10 +76,12 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
         .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockRevenueExplorerState.BlockRevenueExplorerMessage.Retried()
+              : undefined,
             empty: v.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -112,32 +99,35 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
         h.div
           .class(css(web.statsGrid))
           .children(
-            statCell(
+            BlockRevenueExplorerParts.statCell(
               h,
               'latest',
               words.latest,
               fmtMoney(stats.end),
-              badge(pctChange(stats.end, stats.start), 'up'),
+              badge(BlockRevenueExplorerData.pctChange(stats.end, stats.start), 'up'),
               v.since,
             ),
-            statCell(
+            BlockRevenueExplorerParts.statCell(
               h,
               'added',
               words.addedPerMonth,
               fmtSignedMoney(stats.perMonth),
               stats.prior === null
                 ? h.span.key('none').children(words.noEarlier)
-                : badge(pctChange(stats.perMonth, stats.prior.perMonth), 'up'),
+                : badge(
+                    BlockRevenueExplorerData.pctChange(stats.perMonth, stats.prior.perMonth),
+                    'up',
+                  ),
               stats.prior === null ? '' : words.periodBefore,
             ),
-            statCell(
+            BlockRevenueExplorerParts.statCell(
               h,
               'lost',
               words.lostPerMonth,
               fmtPct(stats.churn),
               stats.prior === null
                 ? h.span.key('none').children(words.noEarlier)
-                : badge(pctChange(stats.churn, stats.prior.churn), 'down'),
+                : badge(BlockRevenueExplorerData.pctChange(stats.churn, stats.prior.churn), 'down'),
               stats.prior === null ? '' : words.periodBefore,
               true,
             ),
@@ -149,13 +139,16 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
               .attr('aria-label', words.series)
               .class(css(web.seriesGroup))
               .children(
-                SERIES_IDS.map((id) =>
+                BlockRevenueExplorerData.SERIES_IDS.map((id) =>
                   h.button
                     .key(id)
                     .attr('type', 'button')
                     .attr('aria-pressed', shown(id) ? 'true' : 'false')
                     .class(css(web.seriesPill, !shown(id) && web.seriesPillHidden))
-                    .on('click', Message.ToggledSeries({ id }))
+                    .on(
+                      'click',
+                      BlockRevenueExplorerState.BlockRevenueExplorerMessage.ToggledSeries({ id }),
+                    )
                     .children(
                       h.span
                         .key('dot')
@@ -171,10 +164,11 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
               ),
             h.label.class(css(web.earlierLabel)).children(
               words.earlier,
-              Switch(h, {
+              switchControl(h, {
                 key: 'revenue-explorer-earlier',
                 checked: model.earlier,
-                onCheckedChange: (on) => Message.ToggledEarlier({ on }),
+                onCheckedChange: (on) =>
+                  BlockRevenueExplorerState.BlockRevenueExplorerMessage.ToggledEarlier({ on }),
                 attrs: { 'aria-label': words.earlier },
               }),
             ),
@@ -184,7 +178,10 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
           h.div.class(css(web.chartArea)).children(
             h.div
               .class(css(web.plotWrap))
-              .on('pointerleave', Message.Hovered({ index: -1 }))
+              .on(
+                'pointerleave',
+                BlockRevenueExplorerState.BlockRevenueExplorerMessage.Hovered({ index: -1 }),
+              )
               .children(
                 ticks.map((t) =>
                   h.span
@@ -212,62 +209,55 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                         'stroke-width': '1',
                       }),
                     ),
-                    shown('new')
-                      ? h.path
-                          .key('new-fill')
-                          .attrs({ d: geom.newFill, fill: BLUE, 'fill-opacity': '0.58' })
-                      : null,
-                    shown('new')
-                      ? h.path.key('new-edge').attrs({
-                          d: geom.newEdge,
-                          fill: 'none',
-                          stroke: BLUE,
-                          'stroke-width': '1',
-                        })
-                      : null,
-                    shown('upgrades')
-                      ? h.path
-                          .key('up-fill')
-                          .attrs({ d: geom.upgradesFill, fill: GREEN, 'fill-opacity': '0.5' })
-                      : null,
-                    shown('upgrades')
-                      ? h.path.key('up-edge').attrs({
-                          d: geom.upgradesEdge,
-                          fill: 'none',
-                          stroke: GREEN,
-                          'stroke-width': '1',
-                        })
-                      : null,
-                    shown('lost')
-                      ? h.path
-                          .key('lost-fill')
-                          .attrs({ d: geom.lostFill, fill: CORAL, 'fill-opacity': '0.55' })
-                      : null,
-                    shown('lost')
-                      ? h.path.key('lost-edge').attrs({
-                          d: geom.lostEdge,
-                          fill: 'none',
-                          stroke: CORAL,
-                          'stroke-width': '1',
-                        })
-                      : null,
-                    model.earlier && geom.prevLine !== null
-                      ? h.path.key('prev-net').attrs({
-                          d: geom.prevLine,
-                          fill: 'none',
-                          stroke: 'var(--fg-muted)',
-                          'stroke-width': '1.25',
-                          'stroke-dasharray': '3 3',
-                        })
-                      : null,
-                    model.earlier
-                      ? h.path.key('now-net').attrs({
-                          d: geom.netLine,
-                          fill: 'none',
-                          stroke: 'var(--fg)',
-                          'stroke-width': '1.75',
-                        })
-                      : null,
+                    shown('new') &&
+                      h.path
+                        .key('new-fill')
+                        .attrs({ d: geom.newFill, fill: BLUE, 'fill-opacity': '0.58' }),
+                    shown('new') &&
+                      h.path.key('new-edge').attrs({
+                        d: geom.newEdge,
+                        fill: 'none',
+                        stroke: BLUE,
+                        'stroke-width': '1',
+                      }),
+                    shown('upgrades') &&
+                      h.path
+                        .key('up-fill')
+                        .attrs({ d: geom.upgradesFill, fill: GREEN, 'fill-opacity': '0.5' }),
+                    shown('upgrades') &&
+                      h.path.key('up-edge').attrs({
+                        d: geom.upgradesEdge,
+                        fill: 'none',
+                        stroke: GREEN,
+                        'stroke-width': '1',
+                      }),
+                    shown('lost') &&
+                      h.path
+                        .key('lost-fill')
+                        .attrs({ d: geom.lostFill, fill: CORAL, 'fill-opacity': '0.55' }),
+                    shown('lost') &&
+                      h.path.key('lost-edge').attrs({
+                        d: geom.lostEdge,
+                        fill: 'none',
+                        stroke: CORAL,
+                        'stroke-width': '1',
+                      }),
+                    model.earlier &&
+                      geom.prevLine !== null &&
+                      h.path.key('prev-net').attrs({
+                        d: geom.prevLine,
+                        fill: 'none',
+                        stroke: 'var(--fg-muted)',
+                        'stroke-width': '1.25',
+                        'stroke-dasharray': '3 3',
+                      }),
+                    model.earlier &&
+                      h.path.key('now-net').attrs({
+                        d: geom.netLine,
+                        fill: 'none',
+                        stroke: 'var(--fg)',
+                        'stroke-width': '1.75',
+                      }),
                     rows.map((_, i) =>
                       h.rect
                         .key(`hit-${i}`)
@@ -278,17 +268,23 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                           height: String(PLOT_H),
                           fill: 'transparent',
                         })
-                        .on('pointerenter', Message.Hovered({ index: i })),
+                        .on(
+                          'pointerenter',
+                          BlockRevenueExplorerState.BlockRevenueExplorerMessage.Hovered({
+                            index: i,
+                          }),
+                        ),
                     ),
                   ),
-                activeRow === undefined
-                  ? null
-                  : h.div
-                      .class(css(web.tooltipBox))
-                      .children(
-                        h.div.children(v.monthOfDate(activeRow.date)),
-                        h.div.children(fill(words.net, { amount: fmtSignedMoney(activeRow.net) })),
+                activeRow !== undefined &&
+                  h.div
+                    .class(css(web.tooltipBox))
+                    .children(
+                      h.div.children(v.monthOfDate(activeRow.date)),
+                      h.div.children(
+                        BlockAnalytics.fill(words.net, { amount: fmtSignedMoney(activeRow.net) }),
                       ),
+                    ),
               ),
             h.div
               .class(css(web.xLabels))
@@ -306,7 +302,7 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
             .children(
               h.div
                 .class(css(web.stripTrack))
-                .onMount(BrushDrag({ start, end, count }))
+                .onMount(BlockRevenueExplorerParts.BrushDrag({ start, end, count }))
                 .children(
                   h.svg
                     .attrs({
@@ -344,22 +340,22 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
                     .on(
                       'keydown',
                       ({ key, shift }: { readonly key: string; readonly shift: boolean }) =>
-                        brushKeydown('body', key, shift),
+                        BlockRevenueExplorerParts.brushKeydown('body', key, shift),
                       { preventDefault: true },
                     ),
-                  brushHandle(
+                  BlockRevenueExplorerParts.brushHandle(
                     h,
                     'start',
                     start,
                     { count, name: words.startOfRange, month: v.monthLabel(start) },
-                    (k, s) => brushKeydown('start', k, s),
+                    (k, s) => BlockRevenueExplorerParts.brushKeydown('start', k, s),
                   ),
-                  brushHandle(
+                  BlockRevenueExplorerParts.brushHandle(
                     h,
                     'end',
                     end,
                     { count, name: words.endOfRange, month: v.monthLabel(end) },
-                    (k, s) => brushKeydown('end', k, s),
+                    (k, s) => BlockRevenueExplorerParts.brushKeydown('end', k, s),
                   ),
                 ),
               h.div
@@ -379,10 +375,10 @@ const Control = Html.component(blockRevenueExplorerSpec).make({
  * Recurring revenue month by month as new, upgrade and lost flows, with
  * figures for the months picked and a brush over the whole history.
  */
-export function BlockRevenueExplorer<M>(h: Html.H<M>, options: BlockRevenueExplorerOptions<M>) {
+export function blockRevenueExplorer<M>(h: Html.H<M>, options: BlockRevenueExplorerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockRevenueExplorerProps(options),
-    onEmit: blockRevenueExplorerEmit(options),
+    props: BlockRevenueExplorerState.blockRevenueExplorerProps(options),
+    onEmit: BlockRevenueExplorerState.blockRevenueExplorerEmit(options),
   });
 }

@@ -1,10 +1,10 @@
 import type { DatePickerOptions } from '@repo/design-system/ui/calendar-options';
-import { formatLongDate } from '@repo/design-system/ui/date-picker-state';
+import * as DatePickerState from '@repo/design-system/ui/date-picker-state';
 import { datePicker as styles } from '@repo/design-system/ui/styles/date-picker';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Calendar } from '@repo/design-system/ui/web/calendar';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { PickerPopover } from '@repo/design-system/ui/web/internal/picker-popover';
+import { button } from '@repo/design-system/ui/web/button';
+import { calendar } from '@repo/design-system/ui/web/calendar';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { pickerPopover } from '@repo/design-system/ui/web/internal/picker-popover';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Calendar as CalendarIcon } from 'lucide';
@@ -14,7 +14,7 @@ import { Calendar as CalendarIcon } from 'lucide';
  * popover. The button shows `value`; without `onChange` the calendar keeps
  * its own selection, as react-day-picker does without `onSelect`.
  */
-export function DatePicker<M>(h: Html.H<M>, options: DatePickerOptions<M>) {
+export function datePicker<M>(h: Html.H<M>, options: DatePickerOptions<M>) {
   const {
     key = 'date-picker',
     today,
@@ -25,14 +25,14 @@ export function DatePicker<M>(h: Html.H<M>, options: DatePickerOptions<M>) {
     disabled,
     className,
   } = options;
-  return PickerPopover(h, {
+  return pickerPopover(h, {
     key,
     align: 'start',
     view: (p) =>
       h.div.style({ display: 'contents' }).children(
         p
           .trigger(
-            Button(h, {
+            button(h, {
               variant: 'secondary',
               disabled: disabled === true,
               className: stylex.props(styles.trigger, value === undefined && styles.placeholder)
@@ -42,15 +42,15 @@ export function DatePicker<M>(h: Html.H<M>, options: DatePickerOptions<M>) {
           )
           .class(className)
           .children(
-            Icon(h, {
+            icon(h, {
               icon: CalendarIcon,
               size: 16,
               className: stylex.props(styles.icon).className,
             }),
-            value === undefined ? placeholder : formatLongDate(value, locale),
+            value === undefined ? placeholder : DatePickerState.formatLongDate(value, locale),
           ),
         p.content()?.children(
-          Calendar(h, {
+          calendar(h, {
             key: `${key}-calendar`,
             mode: 'single',
             today,

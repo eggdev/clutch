@@ -1,11 +1,7 @@
 import type { IxDropdownOptions } from '@repo/design-system/ui/ix-dropdown-options';
-import {
-  ixDropdownMessage,
-  ixDropdownSpec,
-  ixDropdownState,
-} from '@repo/design-system/ui/ix-dropdown-state';
+import * as IxDropdownState from '@repo/design-system/ui/ix-dropdown-state';
 import { ixDropdown as styles } from '@repo/design-system/ui/styles/ix-dropdown';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixPopupsWeb as web } from '@repo/design-system/ui/web/internal/ix-popups.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
@@ -22,8 +18,8 @@ const dropdownEffectArgs = {
 };
 
 const sender =
-  (queue: Queue.Queue<typeof ixDropdownMessage.Type, Cause.Done>) =>
-  (message: typeof ixDropdownMessage.Type) =>
+  (queue: Queue.Queue<typeof IxDropdownState.ixDropdownMessage.Type, Cause.Done>) =>
+  (message: typeof IxDropdownState.ixDropdownMessage.Type) =>
     Queue.offerUnsafe(queue, message);
 
 /**
@@ -35,7 +31,7 @@ const IxDropdownEffects = Mount.makeStream(
   'IxDropdownEffects',
   { args: dropdownEffectArgs },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ixDropdownMessage.Type>((queue) =>
+    Stream.callback<typeof IxDropdownState.ixDropdownMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -55,10 +51,11 @@ const IxDropdownEffects = Mount.makeStream(
               list()?.focus();
               const onPointerDown = (event: PointerEvent) => {
                 if (!(event.target instanceof Node && node.contains(event.target))) {
-                  send(ixDropdownMessage.CloseRequested({ restore: false }));
+                  send(IxDropdownState.ixDropdownMessage.CloseRequested({ restore: false }));
                 }
               };
-              const onWindowBlur = () => send(ixDropdownMessage.CloseRequested({ restore: false }));
+              const onWindowBlur = () =>
+                send(IxDropdownState.ixDropdownMessage.CloseRequested({ restore: false }));
               document.addEventListener('pointerdown', onPointerDown, true);
               window.addEventListener('blur', onWindowBlur);
               undoDismiss = () => {
@@ -78,7 +75,7 @@ const IxDropdownEffects = Mount.makeStream(
           ) {
             const options = node.querySelectorAll<HTMLElement>('[role="option"]');
             options[next.active]?.scrollIntoView({ block: 'nearest' });
-            send(ixDropdownMessage.Scrolled());
+            send(IxDropdownState.ixDropdownMessage.Scrolled());
           }
         };
 
@@ -104,8 +101,8 @@ const IxDropdownEffects = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(ixDropdownSpec).make({
-  ...ixDropdownState,
+const Control = Html.component(IxDropdownState.ixDropdownSpec).make({
+  ...IxDropdownState.ixDropdownState,
   parts: (p, model) => {
     const selected = p.props.value === undefined ? model.internal : p.props.value;
     const selectedIndex = p.props.items.findIndex((item) => item.value === selected);
@@ -126,12 +123,12 @@ const Control = Html.component(ixDropdownSpec).make({
       ),
       trigger: p.part('button', (button) =>
         button
-          .on('click', ixDropdownMessage.TriggerClicked())
+          .on('click', IxDropdownState.ixDropdownMessage.TriggerClicked())
           .on(
             'keydown',
             ({ key }) =>
               key === 'ArrowDown' || key === 'ArrowUp' || key === 'Enter' || key === ' '
-                ? ixDropdownMessage.TriggerKey({ key })
+                ? IxDropdownState.ixDropdownMessage.TriggerKey({ key })
                 : undefined,
             { preventDefault: true },
           ),
@@ -149,15 +146,15 @@ const Control = Html.component(ixDropdownSpec).make({
             key === 'Escape' ||
             key === 'Tab' ||
             (key.length === 1 && !meta && !ctrl && !alt)
-              ? ixDropdownMessage.ListKey({ key })
+              ? IxDropdownState.ixDropdownMessage.ListKey({ key })
               : undefined,
           { preventDefault: true },
         ),
       ),
       item: p.part('li', (li, index: number) =>
         li
-          .on('pointermove', ixDropdownMessage.Hovered({ index }))
-          .on('click', ixDropdownMessage.Selected({ index })),
+          .on('pointermove', IxDropdownState.ixDropdownMessage.Hovered({ index }))
+          .on('click', IxDropdownState.ixDropdownMessage.Selected({ index })),
       ),
     };
   },
@@ -167,7 +164,7 @@ const Control = Html.component(ixDropdownSpec).make({
  * A select-style dropdown menu with arrow-key navigation, Home/End,
  * typeahead search, disabled items, and outside/Escape dismissal.
  */
-export function IxDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
+export function ixDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
   const uid = h.id('ix-dropdown', options.key);
   const listId = `${uid}-list`;
   const label = options.label ?? 'Options';
@@ -232,80 +229,77 @@ export function IxDropdown<M>(h: Html.H<M>, options: IxDropdownOptions<M>) {
                   stylex.props(web.dropdownChevron, parts.open && web.dropdownChevronOpen)
                     .className,
                 )
-                .children(Icon(h, { icon: ChevronDown, size: 14 })),
+                .children(icon(h, { icon: ChevronDown, size: 14 })),
             ),
-          parts.open
-            ? h.div
-                .key('menu')
-                .class(stylex.props(styles.menu, web.dropdownMenu).className)
-                .children(
-                  parts
-                    .list(
-                      h.ul
-                        .attrs({
-                          id: listId,
-                          role: 'listbox',
-                          tabindex: '-1',
-                          'aria-activedescendant':
-                            parts.active >= 0 ? `${uid}-opt-${parts.active}` : undefined,
-                          'aria-label': label,
-                        })
-                        .class(stylex.props(styles.list, web.dropdownList).className),
-                    )
-                    .children(
-                      ...options.items.map((item, index) => {
-                        const isActive = index === parts.active && !item.disabled;
-                        const picked = index === parts.selectedIndex;
-                        return parts
-                          .item(
-                            h.li
-                              .key(item.value)
-                              .attrs({
-                                id: `${uid}-opt-${index}`,
-                                role: 'option',
-                                'aria-selected': `${picked}`,
-                                'aria-disabled': item.disabled ? 'true' : undefined,
-                                'data-active': isActive ? 'true' : undefined,
-                              })
-                              .class(
-                                stylex.props(
-                                  styles.option,
-                                  web.dropdownOption,
-                                  isActive && styles.optionActive,
-                                  item.disabled && styles.optionDisabled,
-                                ).className,
-                              ),
-                            index,
-                          )
-                          .children(
-                            h.span
-                              .class(stylex.props(styles.optionBody).className)
-                              .children(
+          parts.open &&
+            h.div
+              .key('menu')
+              .class(stylex.props(styles.menu, web.dropdownMenu).className)
+              .children(
+                parts
+                  .list(
+                    h.ul
+                      .attrs({
+                        id: listId,
+                        role: 'listbox',
+                        tabindex: '-1',
+                        'aria-activedescendant':
+                          parts.active >= 0 ? `${uid}-opt-${parts.active}` : undefined,
+                        'aria-label': label,
+                      })
+                      .class(stylex.props(styles.list, web.dropdownList).className),
+                  )
+                  .children(
+                    ...options.items.map((item, index) => {
+                      const isActive = index === parts.active && !item.disabled;
+                      const picked = index === parts.selectedIndex;
+                      return parts
+                        .item(
+                          h.li
+                            .key(item.value)
+                            .attrs({
+                              id: `${uid}-opt-${index}`,
+                              role: 'option',
+                              'aria-selected': `${picked}`,
+                              'aria-disabled': item.disabled ? 'true' : undefined,
+                              'data-active': isActive ? 'true' : undefined,
+                            })
+                            .class(
+                              stylex.props(
+                                styles.option,
+                                web.dropdownOption,
+                                isActive && styles.optionActive,
+                                item.disabled && styles.optionDisabled,
+                              ).className,
+                            ),
+                          index,
+                        )
+                        .children(
+                          h.span
+                            .class(stylex.props(styles.optionBody).className)
+                            .children(
+                              h.span
+                                .class(stylex.props(styles.optionLabel).className)
+                                .children(item.label),
+                              item.hint &&
                                 h.span
-                                  .class(stylex.props(styles.optionLabel).className)
-                                  .children(item.label),
-                                item.hint
-                                  ? h.span
-                                      .class(stylex.props(styles.optionHint).className)
-                                      .children(item.hint)
-                                  : null,
-                              ),
-                            h.span
-                              .attr('aria-hidden', 'true')
-                              .class(stylex.props(web.dropdownCheck).className)
-                              .children(picked ? Icon(h, { icon: Check, size: 14 }) : null),
-                          );
-                      }),
-                      options.items.length === 0
-                        ? h.li
-                            .key('empty')
-                            .attr('role', 'presentation')
-                            .class(stylex.props(styles.empty).className)
-                            .children(emptyLabel)
-                        : null,
-                    ),
-                )
-            : null,
+                                  .class(stylex.props(styles.optionHint).className)
+                                  .children(item.hint),
+                            ),
+                          h.span
+                            .attr('aria-hidden', 'true')
+                            .class(stylex.props(web.dropdownCheck).className)
+                            .children(picked && icon(h, { icon: Check, size: 14 })),
+                        );
+                    }),
+                    options.items.length === 0 &&
+                      h.li
+                        .key('empty')
+                        .attr('role', 'presentation')
+                        .class(stylex.props(styles.empty).className)
+                        .children(emptyLabel),
+                  ),
+              ),
         ),
   });
 }

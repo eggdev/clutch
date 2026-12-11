@@ -1,13 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  FRESH,
-  PLAN_BEATS,
-  SUMMARY_WORDS,
-  WORDS_PER_BEAT,
-  WORKERS,
-  isLive,
-  startFree,
-} from '@repo/design-system/ui/block-agent-orchestrator-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentOrchestratorData from '@repo/design-system/ui/block-agent-orchestrator-data';
 import type { Work } from '@repo/design-system/ui/block-agent-orchestrator-data';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -56,27 +48,27 @@ type Update = Component.Update<
 const beat = ($: Update) => {
   const m = $.model;
   const { phase } = m;
-  if (!isLive(phase)) {
+  if (!BlockAgentOrchestratorData.isLive(phase)) {
     return m;
   }
   const t = m.t + 1;
   const ticks = m.beat + 1;
   if (phase === 'planning') {
     const leadTokens = m.leadTokens + 160;
-    return t >= PLAN_BEATS
+    return t >= BlockAgentOrchestratorData.PLAN_BEATS
       ? $.evolve({
           t,
           beat: ticks,
           leadTokens,
           phase: 'working',
-          works: startFree(m.works, m.limit),
+          works: BlockAgentOrchestratorData.startFree(m.works, m.limit),
           note: 'The plan is ready. Workers have started.',
         })
       : $.evolve({ t, beat: ticks, leadTokens });
   }
   if (phase === 'working') {
     const ticked = m.works.map((w, i): Work => {
-      const def = WORKERS[i];
+      const def = BlockAgentOrchestratorData.WORKERS[i];
       if (w.state !== 'working' || def === undefined) {
         return w;
       }
@@ -85,7 +77,7 @@ const beat = ($: Update) => {
         ? { state: 'done', p: def.dur, tokens: def.total }
         : { state: 'working', p, tokens: Math.round((def.total * p) / def.dur) };
     });
-    const works = startFree(ticked, m.limit);
+    const works = BlockAgentOrchestratorData.startFree(ticked, m.limit);
     const leadTokens = m.leadTokens + 40;
     return works.every((w) => w.state === 'done')
       ? $.evolve({
@@ -98,9 +90,12 @@ const beat = ($: Update) => {
         })
       : $.evolve({ t, beat: ticks, leadTokens, works });
   }
-  const words = Math.min(SUMMARY_WORDS.length, m.words + WORDS_PER_BEAT);
+  const words = Math.min(
+    BlockAgentOrchestratorData.SUMMARY_WORDS.length,
+    m.words + BlockAgentOrchestratorData.WORDS_PER_BEAT,
+  );
   const leadTokens = m.leadTokens + 120;
-  return words >= SUMMARY_WORDS.length
+  return words >= BlockAgentOrchestratorData.SUMMARY_WORDS.length
     ? $.evolve({
         t,
         beat: ticks,
@@ -120,16 +115,16 @@ export const orchestratorState = {
     beat: 0,
     t: 0,
     leadTokens: 0,
-    works: FRESH,
+    works: BlockAgentOrchestratorData.FRESH,
     words: 0,
     open: [],
     note: '',
   }),
   update: ($: Update, m: typeof OrchestratorMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'Start': {
-        return isLive(model.phase)
+    return OrchestratorMessage.match(m, {
+      Start: () =>
+        BlockAgentOrchestratorData.isLive(model.phase)
           ? model
           : $.evolve({
               phase: 'planning',
@@ -137,13 +132,12 @@ export const orchestratorState = {
               beat: 0,
               t: 0,
               leadTokens: 0,
-              works: FRESH,
+              works: BlockAgentOrchestratorData.FRESH,
               words: 0,
               note: 'The lead agent is writing the plan.',
-            });
-      }
-      case 'Stop': {
-        return isLive(model.phase)
+            }),
+      Stop: () =>
+        BlockAgentOrchestratorData.isLive(model.phase)
           ? $.evolve({
               phase: 'stopped',
               works: model.works.map((w): Work =>
@@ -151,22 +145,19 @@ export const orchestratorState = {
               ),
               note: 'Stopped. Finished workers keep their results.',
             })
-          : model;
-      }
-      case 'Limit': {
-        return isLive(model.phase) ? model : $.evolve({ limit: Math.min(4, Math.max(1, m.value)) });
-      }
-      case 'Toggle': {
-        return $.evolve({
-          open: model.open.includes(m.index)
-            ? model.open.filter((i) => i !== m.index)
-            : [...model.open, m.index],
-        });
-      }
-      case 'Beat': {
-        return beat($);
-      }
-    }
+          : model,
+      Limit: ({ value }) =>
+        BlockAgentOrchestratorData.isLive(model.phase)
+          ? model
+          : $.evolve({ limit: Math.min(4, Math.max(1, value)) }),
+      Toggle: ({ index }) =>
+        $.evolve({
+          open: model.open.includes(index)
+            ? model.open.filter((i) => i !== index)
+            : [...model.open, index],
+        }),
+      Beat: () => beat($),
+    });
   },
   /** One beat at a time while the lead plans, works or merges. Stop ends the run and the next beat never comes. */
   subscriptions: ({
@@ -176,9 +167,9 @@ export const orchestratorState = {
     readonly model: Model;
     readonly props: { readonly beatMs: number };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'agent-orchestrator-beat',
-      isLive(model.phase),
+      BlockAgentOrchestratorData.isLive(model.phase),
       [model.run, model.beat],
       props.beatMs,
       OrchestratorMessage.Beat(),

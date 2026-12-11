@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export type Person = {
   readonly id: string;
@@ -8,7 +8,7 @@ export type Person = {
   readonly color: 1 | 2 | 3 | 4 | 5;
 };
 
-export const PEOPLE: Readonly<Record<string, Person>> = {
+export const PEOPLE: Readonly<globalThis.Record<string, Person>> = {
   ines: { id: 'ines', name: 'Ines Varga', first: 'Ines', initials: 'IV', color: 1 },
   tomas: { id: 'tomas', name: 'Tomas Reyes', first: 'Tomas', initials: 'TR', color: 2 },
   noor: { id: 'noor', name: 'Noor Haddad', first: 'Noor', initials: 'NH', color: 3 },
@@ -18,12 +18,12 @@ export const PEOPLE: Readonly<Record<string, Person>> = {
 };
 
 export const PERSON_COLOR: ReadonlyArray<{ readonly fill: string; readonly ink: string }> = [
-  hueColors.sky,
-  hueColors.sky,
-  hueColors.green,
-  hueColors.orange,
-  hueColors.violet,
-  hueColors.pink,
+  BlockColors.hueColors.sky,
+  BlockColors.hueColors.sky,
+  BlockColors.hueColors.green,
+  BlockColors.hueColors.orange,
+  BlockColors.hueColors.violet,
+  BlockColors.hueColors.pink,
 ];
 
 export const DEFAULT_TEXT = '45 minutes with Noor and Kofi next week, in the morning';
@@ -54,7 +54,7 @@ export const DAY_END = 18 * 60;
 
 type Busy = readonly [from: number, to: number, title: string];
 
-const CALENDARS: Readonly<Record<string, ReadonlyArray<ReadonlyArray<Busy>>>> = {
+const CALENDARS: Readonly<globalThis.Record<string, ReadonlyArray<ReadonlyArray<Busy>>>> = {
   ines: [
     [[14, 15, 'Clinic rounds']],
     [[12, 13, 'Team lunch']],
@@ -204,7 +204,7 @@ type Slot = {
 
 function evaluateSlot(p: Parsed, day: number, start: number): Slot {
   const end = start + p.minutes;
-  const hits: Array<string> = [];
+  const hits: string[] = [];
   let buffered = true;
   for (const g of p.guests) {
     if (!g.linked) {
@@ -222,7 +222,7 @@ function evaluateSlot(p: Parsed, day: number, start: number): Slot {
 }
 
 export function suggestTimes(p: Parsed): ReadonlyArray<Suggestion> {
-  const slots: Array<Slot> = [];
+  const slots: Slot[] = [];
   for (const day of p.days) {
     for (let start = p.from; start + p.minutes <= p.to; start += 15) {
       if (!(day === NOW_DAY && start < NOW_MIN)) {
@@ -231,7 +231,7 @@ export function suggestTimes(p: Parsed): ReadonlyArray<Suggestion> {
     }
   }
   const free = slots.filter((s) => s.hits.length === 0);
-  const out: Array<Suggestion> = [];
+  const out: Suggestion[] = [];
   const first = free[0];
   if (first !== undefined) {
     out.push({ day: first.day, start: first.start, kind: 'best', conflicts: [] });

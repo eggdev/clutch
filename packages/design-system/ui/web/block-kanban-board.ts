@@ -1,25 +1,16 @@
-import { KANBAN_COLUMNS, KANBAN_LANES } from '@repo/design-system/ui/block-kanban-board-data';
+import * as BlockKanbanBoardData from '@repo/design-system/ui/block-kanban-board-data';
 import type { KanbanCard } from '@repo/design-system/ui/block-kanban-board-data';
 import type { BlockKanbanBoardOptions } from '@repo/design-system/ui/block-kanban-board-options';
-import {
-  BlockKanbanBoardMessage as Message,
-  blockKanbanBoardSpec,
-  blockKanbanBoardState,
-  blockKanbanBoardView,
-} from '@repo/design-system/ui/block-kanban-board-state';
+import * as BlockKanbanBoardState from '@repo/design-system/ui/block-kanban-board-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Dialog } from '@repo/design-system/ui/web/dialog';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import {
-  kanbanCardView,
-  kanbanDialogContent,
-  kanbanModeSwitch,
-} from '@repo/design-system/ui/web/internal/block-kanban-board-views';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import * as BlockKanbanBoardViews from '@repo/design-system/ui/web/internal/block-kanban-board-views';
 import { blockKanbanBoardWeb as web } from '@repo/design-system/ui/web/internal/block-kanban-board.stylex';
-import { Kanban } from '@repo/design-system/ui/web/kanban';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { kanban } from '@repo/design-system/ui/web/kanban';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Plus } from 'lucide';
@@ -27,13 +18,13 @@ import { Plus } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockKanbanBoardSpec).make({
-  ...blockKanbanBoardState,
+const Control = Html.component(BlockKanbanBoardState.blockKanbanBoardSpec).make({
+  ...BlockKanbanBoardState.blockKanbanBoardState,
   view: (h, model) => {
-    const { opened, statusCount } = blockKanbanBoardView(model);
+    const { opened, statusCount } = BlockKanbanBoardState.blockKanbanBoardView(model);
 
     const buildColumns = (urgentFilter: boolean | null) =>
-      KANBAN_COLUMNS.map((col) => {
+      BlockKanbanBoardData.KANBAN_COLUMNS.map((col) => {
         const count = statusCount(col.id);
         const title =
           col.limit === undefined
@@ -46,15 +37,18 @@ const Control = Html.component(blockKanbanBoardSpec).make({
       });
 
     const renderBoard = (keySuffix: string, urgentFilter: boolean | null) =>
-      Kanban(h, {
+      kanban(h, {
         key: `kanban-${keySuffix}`,
         label: 'Clinic app board',
         columns: buildColumns(urgentFilter),
         getItemId: (c: KanbanCard) => c.id,
         getItemLabel: (c: KanbanCard) => `${c.id}, ${c.title}`,
-        renderItem: (c: KanbanCard) => kanbanCardView(h, c, (id) => Message.Opened({ id })),
+        renderItem: (c: KanbanCard) =>
+          BlockKanbanBoardViews.kanbanCardView(h, c, (id) =>
+            BlockKanbanBoardState.BlockKanbanBoardMessage.Opened({ id }),
+          ),
         onMove: (_move, next) =>
-          Message.ColumnsChanged({
+          BlockKanbanBoardState.BlockKanbanBoardMessage.ColumnsChanged({
             layout: next.map((col) => ({
               id: col.id,
               ids: col.items.map((c) => c.id),
@@ -66,36 +60,40 @@ const Control = Html.component(blockKanbanBoardSpec).make({
     const addBar =
       model.addIn === null
         ? h.div.class(css(web.addBar)).children(
-            KANBAN_COLUMNS.map((col) =>
-              Button(h, {
+            BlockKanbanBoardData.KANBAN_COLUMNS.map((col) =>
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
-                onPress: Message.OpenedAdd({ status: col.id }),
+                onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.OpenedAdd({
+                  status: col.id,
+                }),
               })
                 .key(`add-btn-${col.id}`)
-                .children(Icon(h, { icon: Plus, size: 14 }), `Add to ${col.title}`),
+                .children(icon(h, { icon: Plus, size: 14 }), `Add to ${col.title}`),
             ),
           )
         : h.form
             .class(css(web.addForm))
-            .on('submit', Message.Added(), { preventDefault: true })
+            .on('submit', BlockKanbanBoardState.BlockKanbanBoardMessage.Added(), {
+              preventDefault: true,
+            })
             .children(
-              Input(h, {})
+              input(h, {})
                 .attr('aria-label', 'New card title')
                 .attr('placeholder', 'Card title')
                 .value(model.draft)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.EditedDraft({ value }),
+                  BlockKanbanBoardState.BlockKanbanBoardMessage.EditedDraft({ value }),
                 ),
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
-                onPress: Message.ClosedAdd(),
+                onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.ClosedAdd(),
               }).children('Close'),
-              Button(h, {
+              button(h, {
                 size: 'sm',
                 disabled: model.draft.trim() === '',
-                onPress: Message.Added(),
+                onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.Added(),
               }).children('Add card'),
             );
 
@@ -112,7 +110,7 @@ const Control = Html.component(blockKanbanBoardSpec).make({
               h.span
                 .class(css(web.countMuted))
                 .children(
-                  RollingNumber(h, { key: 'card-count', text: String(model.cards.length) }),
+                  rollingNumber(h, { key: 'card-count', text: String(model.cards.length) }),
                   ' cards',
                 ),
               model.notice === ''
@@ -123,32 +121,36 @@ const Control = Html.component(blockKanbanBoardSpec).make({
                     .class(css(web.noticeText))
                     .children(model.notice),
             ),
-          kanbanModeSwitch(h, model.mode, (mode) => Message.SwitchedMode({ mode })),
+          BlockKanbanBoardViews.kanbanModeSwitch(h, model.mode, (mode) =>
+            BlockKanbanBoardState.BlockKanbanBoardMessage.SwitchedMode({ mode }),
+          ),
         ),
         h.div
           .class(css(web.boardWrap))
           .children(
             model.mode === 'status'
               ? renderBoard('status', null)
-              : KANBAN_LANES.flatMap((lane) => [
+              : BlockKanbanBoardData.KANBAN_LANES.flatMap((lane) => [
                   h.div.key(`lane-${lane.id}`).class(css(web.laneHeading)).children(lane.title),
                   renderBoard(lane.id, lane.id === 'urgent'),
                 ]),
             addBar,
           ),
-        Dialog(h, {
+        WebDialog.dialog(h, {
           key: 'kanban-card-dialog',
           open: opened !== undefined,
-          onClose: Message.Closed(),
+          onClose: BlockKanbanBoardState.BlockKanbanBoardMessage.Closed(),
           title: opened?.title ?? '',
           description: opened?.about ?? '',
-          ...(opened === undefined ? {} : { content: kanbanDialogContent(h, opened) }),
+          ...(opened === undefined
+            ? {}
+            : { content: BlockKanbanBoardViews.kanbanDialogContent(h, opened) }),
         }),
       );
   },
 });
 
-export function BlockKanbanBoard<M>(h: Html.H<M>, options: BlockKanbanBoardOptions = {}) {
+export function blockKanbanBoard<M>(h: Html.H<M>, options: BlockKanbanBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

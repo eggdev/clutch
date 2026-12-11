@@ -1,27 +1,23 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  BlockRolesPermissionsMessage as Message,
-  OWNER_ROLE_ID,
-  peopleLabel,
-} from '@repo/design-system/ui/block-roles-permissions-state';
+import * as BlockRolesPermissionsState from '@repo/design-system/ui/block-roles-permissions-state';
 import type { PermissionRole } from '@repo/design-system/ui/block-roles-permissions-state';
-import { menuItem } from '@repo/design-system/ui/menu-nodes';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Lock, Minus } from 'lucide';
 
-type M = typeof Message.Type;
+type M = typeof BlockRolesPermissionsState.BlockRolesPermissionsMessage.Type;
 
 const cellIcon = (h: ThemedH<M>, state: 'on' | 'mixed' | 'off', locked: boolean) => {
   const t = h.reads.theme;
   const color = locked ? t.fg : t.onAccent;
   if (state === 'on') {
-    return Icon(h, { icon: Check, size: 12, color });
+    return icon(h, { icon: Check, size: 12, color });
   }
   if (state === 'mixed') {
-    return Icon(h, { icon: Minus, size: 12, color });
+    return icon(h, { icon: Minus, size: 12, color });
   }
   return null;
 };
@@ -89,17 +85,16 @@ export function renderNativeGridCell(
           justifyContent: 'center',
         })
         .children(cellIcon(h, state, locked)),
-      changed
-        ? h.view.style({
-            position: 'absolute',
-            right: 8,
-            top: 4,
-            width: 6,
-            height: 6,
-            borderRadius: nativeMetrics.radiusPill,
-            backgroundColor: '#fb923c',
-          })
-        : null,
+      changed &&
+        h.view.style({
+          position: 'absolute',
+          right: 8,
+          top: 4,
+          width: 6,
+          height: 6,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
+          backgroundColor: '#fb923c',
+        }),
     );
 }
 
@@ -109,34 +104,48 @@ export function renderNativeRoleHead(h: ThemedH<M>, r: PermissionRole) {
     .key(r.id)
     .style({ width: 72, alignItems: 'center', gap: 4 })
     .children(
-      r.id === OWNER_ROLE_ID
+      r.id === BlockRolesPermissionsState.OWNER_ROLE_ID
         ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-            Icon(h, { icon: Lock, size: 12, color: t.fgMuted }),
+            icon(h, { icon: Lock, size: 12, color: t.fgMuted }),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 fontWeight: '600',
                 color: t.fg,
               })
               .children(r.name),
           )
-        : DropdownMenu(h, {
+        : dropdownMenu(h, {
             key: `menu-${r.id}`,
             trigger: { label: r.name, variant: 'ghost' },
             nodes: [
-              menuItem(
-                { value: 'duplicate', onSelect: () => Message.Duplicated({ role: r.id }) },
+              MenuNodes.menuItem(
+                {
+                  value: 'duplicate',
+                  onSelect: () =>
+                    BlockRolesPermissionsState.BlockRolesPermissionsMessage.Duplicated({
+                      role: r.id,
+                    }),
+                },
                 'Duplicate role',
               ),
-              menuItem(
-                { value: 'clear', onSelect: () => Message.Cleared({ role: r.id }) },
+              MenuNodes.menuItem(
+                {
+                  value: 'clear',
+                  onSelect: () =>
+                    BlockRolesPermissionsState.BlockRolesPermissionsMessage.Cleared({ role: r.id }),
+                },
                 'Clear all permissions',
               ),
             ],
           }),
       h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 11, color: t.fgMuted })
-        .children(peopleLabel(r.people)),
+        .style({
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: 11,
+          color: t.fgMuted,
+        })
+        .children(BlockRolesPermissionsState.peopleLabel(r.people)),
     );
 }

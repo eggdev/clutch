@@ -86,7 +86,7 @@ function clinicsOf(
   }
   const rand = rng(seed * 104_729);
   const count = 2 + Math.floor(rand() * 3);
-  const shares = Array.from({ length: count }, () => 0.6 + rand() * 0.8);
+  const shares = globalThis.Array.from({ length: count }, () => 0.6 + rand() * 0.8);
   const total = shares.reduce((a, b) => a + b, 0);
   const counts = shares.map((s) => Math.round((s / total) * bookings));
   counts[count - 1] = bookings - counts.slice(0, -1).reduce((a, b) => a + b, 0);

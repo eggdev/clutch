@@ -1,11 +1,11 @@
-import { filterBuilderMessage as Message } from '@repo/design-system/ui/filter-builder-options';
+import * as FilterBuilderOptions from '@repo/design-system/ui/filter-builder-options';
 import type {
   FilterBuilderMessage,
   FilterTone,
 } from '@repo/design-system/ui/filter-builder-options';
 import type { FilterPicker, FilterPickItem } from '@repo/design-system/ui/filter-builder-state';
 import { workspaceViews as styles } from '@repo/design-system/ui/styles/workspace-views';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { workspaceViewsWeb as web } from '@repo/design-system/ui/web/internal/workspace-views.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -15,7 +15,7 @@ import { Ban, Check, CircleDot, Copy, Flag, Search, Trash2, Type } from 'lucide'
 export type Style = false | null | undefined | stylex.StaticStyles;
 export const css = (...parts: ReadonlyArray<Style>) => stylex.props(...parts).className;
 
-const icons: Readonly<Record<string, typeof CircleDot>> = {
+const icons: Readonly<globalThis.Record<string, typeof CircleDot>> = {
   status: CircleDot,
   priority: Flag,
   text: Type,
@@ -26,7 +26,7 @@ const icons: Readonly<Record<string, typeof CircleDot>> = {
 
 export const filterIcon = (key: string | undefined) => icons[key ?? 'status'] ?? CircleDot;
 
-const dots: Record<FilterTone, typeof styles.dotNeutral> = {
+const dots: globalThis.Record<FilterTone, typeof styles.dotNeutral> = {
   neutral: styles.dotNeutral,
   info: styles.dotInfo,
   success: styles.dotSuccess,
@@ -49,10 +49,10 @@ const row = (h: Html.H<FilterBuilderMessage>, item: FilterPickItem) =>
     .class(css(styles.row, web.rowButton, item.danger === true && styles.rowDanger))
     .on('click', item.message)
     .children(
-      item.tone === undefined ? null : toneDot(h, item.tone),
-      item.icon === undefined ? null : Icon(h, { icon: filterIcon(item.icon), size: 16 }),
+      item.tone !== undefined && toneDot(h, item.tone),
+      item.icon !== undefined && icon(h, { icon: filterIcon(item.icon), size: 16 }),
       h.span.class(css(styles.rowLabel)).children(item.label),
-      item.checked ? Icon(h, { icon: Check, size: 16 }) : null,
+      item.checked && icon(h, { icon: Check, size: 16 }),
     );
 
 /**
@@ -61,7 +61,7 @@ const row = (h: Html.H<FilterBuilderMessage>, item: FilterPickItem) =>
  * take Tab, Enter and Space as buttons do.
  */
 const close = ({ key }: { readonly key: string }) =>
-  key === 'Escape' ? Message.Dismissed() : undefined;
+  key === 'Escape' ? FilterBuilderOptions.filterBuilderMessage.Dismissed() : undefined;
 
 export function renderPicker(h: Html.H<FilterBuilderMessage>, picker: FilterPicker, query: string) {
   const panel = h.div
@@ -75,34 +75,35 @@ export function renderPicker(h: Html.H<FilterBuilderMessage>, picker: FilterPick
         .attrs({ type: 'text', 'aria-label': picker.label, placeholder: picker.typeValue })
         .class(css(styles.textInput, web.field))
         .on('input', ({ value }: { readonly value: string }) =>
-          Message.TypedValue({ uid: picker.uid, text: value }),
+          FilterBuilderOptions.filterBuilderMessage.TypedValue({ uid: picker.uid, text: value }),
         )
         .on('keydown', ({ key }: { readonly key: string }) =>
-          key === 'Enter' ? Message.Dismissed() : undefined,
+          key === 'Enter' ? FilterBuilderOptions.filterBuilderMessage.Dismissed() : undefined,
         ),
     );
   }
   const first = picker.items[0];
   const { search } = picker;
   return panel.children(
-    search === undefined
-      ? null
-      : h.label.class(css(styles.panelSearch)).children(
-          Icon(h, { icon: Search, size: 16 }),
-          h.span.class(css(a11y.hidden)).children(picker.label),
-          h.input
-            .value(query)
-            .attrs({
-              placeholder: search.placeholder,
-              autocomplete: 'off',
-              'data-filter-search': '',
-            })
-            .class(css(styles.searchInput, web.field))
-            .on('input', ({ value }: { readonly value: string }) => Message.Searched({ value }))
-            .on('keydown', ({ key }: { readonly key: string }) =>
-              key === 'Enter' ? first?.message : undefined,
-            ),
-        ),
+    search !== undefined &&
+      h.label.class(css(styles.panelSearch)).children(
+        icon(h, { icon: Search, size: 16 }),
+        h.span.class(css(a11y.hidden)).children(picker.label),
+        h.input
+          .value(query)
+          .attrs({
+            placeholder: search.placeholder,
+            autocomplete: 'off',
+            'data-filter-search': '',
+          })
+          .class(css(styles.searchInput, web.field))
+          .on('input', ({ value }: { readonly value: string }) =>
+            FilterBuilderOptions.filterBuilderMessage.Searched({ value }),
+          )
+          .on('keydown', ({ key }: { readonly key: string }) =>
+            key === 'Enter' ? first?.message : undefined,
+          ),
+      ),
     h.div
       .attrs({ role: 'listbox', 'aria-label': picker.label })
       .class(css(web.rowList))

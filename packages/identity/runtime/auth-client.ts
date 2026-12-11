@@ -1,12 +1,12 @@
 import type { AuthResult, AuthUser, SignInInput, SignUpInput } from '@repo/identity/types/auth';
-import { AuthClient } from '@repo/identity/ui/auth';
+import * as Auth from '@repo/identity/ui/auth';
 import { Effect, Layer, Option } from 'effect';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+function isRecord(value: unknown): value is globalThis.Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function readString(record: Record<string, unknown>, key: string): string | undefined {
+function readString(record: globalThis.Record<string, unknown>, key: string): string | undefined {
   const field = record[key];
   return typeof field === 'string' ? field : undefined;
 }
@@ -74,7 +74,7 @@ async function postAuth(url: string, body: object, fallback: string): Promise<Au
  * so zero extra client SDK bundles are added to the first screen.
  */
 export function AuthClientWeb(basePath = '/api/auth') {
-  return Layer.succeed(AuthClient)({
+  return Layer.succeed(Auth.AuthClient)({
     getSession: () =>
       Effect.promise(async (): Promise<Option.Option<AuthUser>> => {
         try {

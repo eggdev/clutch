@@ -1,24 +1,15 @@
-import { withLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import { usageForecastLabels } from '@repo/design-system/ui/block-usage-forecast-options';
 import type { BlockUsageForecastOptions } from '@repo/design-system/ui/block-usage-forecast-options';
-import {
-  BlockUsageForecastMessage as Message,
-  blockUsageForecastEmit,
-  blockUsageForecastProps,
-  blockUsageForecastSpec,
-  budgetFailed,
-  budgetNoteShown,
-  blockUsageForecastState,
-  blockUsageForecastView,
-} from '@repo/design-system/ui/block-usage-forecast-state';
+import * as BlockUsageForecastState from '@repo/design-system/ui/block-usage-forecast-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { renderForecastChart } from '@repo/design-system/ui/web/internal/block-usage-forecast-chart';
 import { blockUsageForecastWeb as web } from '@repo/design-system/ui/web/internal/block-usage-forecast.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleAlert } from 'lucide';
@@ -26,13 +17,13 @@ import { CircleAlert } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockUsageForecastSpec).make({
-  ...blockUsageForecastState,
+const Control = Html.component(BlockUsageForecastState.blockUsageForecastSpec).make({
+  ...BlockUsageForecastState.blockUsageForecastState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockUsageForecastView(p, model);
+    const v = BlockUsageForecastState.blockUsageForecastView(p, model);
     const t = v?.t;
-    const labels = withLabels(usageForecastLabels, p.labels);
+    const labels = BlockAnalytics.withLabels(usageForecastLabels, p.labels);
     const titleId = h.id('usage-forecast-title');
     const stat = (
       id: string,
@@ -50,8 +41,8 @@ const Control = Html.component(blockUsageForecastSpec).make({
           h.span
             .class(css(web.statValue))
             .children(
-              RollingNumber(h, { key: `usage-${id}`, text: value }),
-              unit === '' ? undefined : h.span.key('unit').children(` ${unit}`),
+              rollingNumber(h, { key: `usage-${id}`, text: value }),
+              unit !== '' && h.span.key('unit').children(` ${unit}`),
             ),
           h.span.class(css(web.statSub)).children(sub),
         );
@@ -93,15 +84,15 @@ const Control = Html.component(blockUsageForecastSpec).make({
           h,
           x,
           p.pendingBudget === x.usage.id,
-          budgetFailed(p, x.usage.id) ? errorId : undefined,
+          BlockUsageForecastState.budgetFailed(p, x.usage.id) ? errorId : undefined,
         ),
-        budgetNoteShown(p) &&
+        BlockUsageForecastState.budgetNoteShown(p) &&
           h.p
             .key('budget-error')
             .attr('id', errorId)
             .attr('role', 'alert')
             .class(css(web.budgetError))
-            .children(Icon(h, { icon: CircleAlert, size: 14 }), p.budgetError),
+            .children(icon(h, { icon: CircleAlert, size: 14 }), p.budgetError),
       );
     };
 
@@ -118,18 +109,21 @@ const Control = Html.component(blockUsageForecastSpec).make({
               p.subtitle !== '' && h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
             ),
           p.meters.length > 1 &&
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'usage-forecast-tabs',
               label: labels.meter,
               options: p.meters.map((m) => ({ value: m.id, label: m.label })),
               value: v?.usage.id ?? model.tab,
-              onChange: (value) => Message.PickedTab({ tab: value }),
+              onChange: (value) =>
+                BlockUsageForecastState.BlockUsageForecastMessage.PickedTab({ tab: value }),
             }),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockUsageForecastState.BlockUsageForecastMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: v === null || t === undefined,
           labels,
@@ -145,10 +139,10 @@ const Control = Html.component(blockUsageForecastSpec).make({
  * and a draggable budget line. The caller owns each budget and answers
  * `onBudgetChange`; the crossing date and extra cost follow it.
  */
-export function BlockUsageForecast<M>(h: Html.H<M>, options: BlockUsageForecastOptions<M>) {
+export function blockUsageForecast<M>(h: Html.H<M>, options: BlockUsageForecastOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockUsageForecastProps(options),
-    onEmit: blockUsageForecastEmit(options),
+    props: BlockUsageForecastState.blockUsageForecastProps(options),
+    onEmit: BlockUsageForecastState.blockUsageForecastEmit(options),
   });
 }

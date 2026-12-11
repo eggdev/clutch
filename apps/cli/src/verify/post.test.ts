@@ -1,23 +1,25 @@
 import { expect, test } from 'bun:test';
 
 import { defined } from '@/testing/defined';
-import { fakeGitHub, head, png, shots } from '@/testing/fake-github';
-import { commentBody, parseVerifyMarker, postShots, readShots, verifyMarker } from '@/verify/post';
+import * as FakeGithub from '@/testing/fake-github';
+import * as Post from '@/verify/post';
 
 test('the marker names the head commit, and a reader finds it again', () => {
-  expect(verifyMarker(head)).toBe(`<!-- clutch-verify:${head} -->`);
-  expect(parseVerifyMarker(`${verifyMarker(head)}\ntext`)).toBe(head);
-  expect(parseVerifyMarker('<!-- clutch-verify:abc -->')).toBeUndefined();
-  const body = commentBody({
+  expect(Post.verifyMarker(FakeGithub.head)).toBe(`<!-- clutch-verify:${FakeGithub.head} -->`);
+  expect(Post.parseVerifyMarker(`${Post.verifyMarker(FakeGithub.head)}\ntext`)).toBe(
+    FakeGithub.head,
+  );
+  expect(Post.parseVerifyMarker('<!-- clutch-verify:abc -->')).toBeUndefined();
+  const body = Post.commentBody({
     repo: 'o/r',
-    head,
+    head: FakeGithub.head,
     note: ' Drove the home screen. ',
     images: [{ name: 'mobile', url: 'https://x/mobile.png' }],
   });
   expect(body).toBe(
     [
-      verifyMarker(head),
-      `**Verify** checked the head commit [aaaaaaa](https://github.com/o/r/commit/${head}).`,
+      Post.verifyMarker(FakeGithub.head),
+      `**Verify** checked the head commit [aaaaaaa](https://github.com/o/r/commit/${FakeGithub.head}).`,
       '',
       'Drove the home screen.',
       '',
@@ -32,28 +34,30 @@ test('the marker names the head commit, and a reader finds it again', () => {
 });
 
 test('readShots refuses a file that is not a PNG, a bad name, a second name and no file', async () => {
-  await using files = await shots({
-    'mobile.png': png('m'),
+  await using files = await FakeGithub.shots({
+    'mobile.png': FakeGithub.png('m'),
     'notes.png': Buffer.from('text'),
-    'a b.png': png('x'),
+    'a b.png': FakeGithub.png('x'),
   });
   const [mobile, notes, spaced] = files.files;
-  expect(await readShots([defined(mobile)])).toEqual([{ name: 'mobile', bytes: png('m') }]);
-  await expect(readShots([defined(notes)])).rejects.toThrow('is not a PNG file');
-  await expect(readShots([defined(spaced)])).rejects.toThrow('use only letters');
-  await expect(readShots([defined(mobile), defined(mobile)])).rejects.toThrow(
+  expect(await Post.readShots([defined(mobile)])).toEqual([
+    { name: 'mobile', bytes: FakeGithub.png('m') },
+  ]);
+  await expect(Post.readShots([defined(notes)])).rejects.toThrow('is not a PNG file');
+  await expect(Post.readShots([defined(spaced)])).rejects.toThrow('use only letters');
+  await expect(Post.readShots([defined(mobile), defined(mobile)])).rejects.toThrow(
     'two files have the name mobile',
   );
-  await expect(readShots([])).rejects.toThrow('Name at least one PNG file.');
+  await expect(Post.readShots([])).rejects.toThrow('Name at least one PNG file.');
 });
 
 test('postShots makes the shots branch, commits each shot under the head and posts one comment', async () => {
-  await using files = await shots({
-    'mobile.png': png('m'),
-    'desktop.png': png('d'),
+  await using files = await FakeGithub.shots({
+    'mobile.png': FakeGithub.png('m'),
+    'desktop.png': FakeGithub.png('d'),
   });
-  const github = fakeGitHub();
-  const result = await postShots({
+  const github = FakeGithub.fakeGitHub();
+  const result = await Post.postShots({
     gh: github.gh,
     repo: 'o/r',
     pr: 7,
@@ -65,36 +69,39 @@ test('postShots makes the shots branch, commits each shot under the head and pos
   expect(commit?.parents).toEqual([]);
   expect(commit?.message).toBe('chore(verify): add the screenshots of #7 at aaaaaaa');
   const tree = github.state.trees.get(commit?.tree ?? '') ?? {};
-  expect(Object.keys(tree)).toEqual([`7/${head}/mobile.png`, `7/${head}/desktop.png`]);
-  expect(github.state.blobs.get(defined(tree[`7/${head}/mobile.png`]))).toBe(
-    png('m').toString('base64'),
+  expect(Object.keys(tree)).toEqual([
+    `7/${FakeGithub.head}/mobile.png`,
+    `7/${FakeGithub.head}/desktop.png`,
+  ]);
+  expect(github.state.blobs.get(defined(tree[`7/${FakeGithub.head}/mobile.png`]))).toBe(
+    FakeGithub.png('m').toString('base64'),
   );
 
   expect(result).toEqual({
-    head,
+    head: FakeGithub.head,
     commit: tip,
     images: [
       {
         name: 'mobile',
-        url: `https://github.com/o/r/blob/${tip}/7/${head}/mobile.png?raw=true`,
+        url: `https://github.com/o/r/blob/${tip}/7/${FakeGithub.head}/mobile.png?raw=true`,
       },
       {
         name: 'desktop',
-        url: `https://github.com/o/r/blob/${tip}/7/${head}/desktop.png?raw=true`,
+        url: `https://github.com/o/r/blob/${tip}/7/${FakeGithub.head}/desktop.png?raw=true`,
       },
     ],
     comment: { url: 'https://c/1', edited: false },
   });
   expect(github.state.comments).toHaveLength(1);
   expect(defined(github.state.comments[0]).body).toBe(
-    commentBody({ repo: 'o/r', head, images: result.images }),
+    Post.commentBody({ repo: 'o/r', head: FakeGithub.head, images: result.images }),
   );
 });
 
 test('a second run adds to the branch, and edits the one comment with the new head', async () => {
-  await using files = await shots({ 'mobile.png': png('m') });
-  const github = fakeGitHub();
-  const first = await postShots({
+  await using files = await FakeGithub.shots({ 'mobile.png': FakeGithub.png('m') });
+  const github = FakeGithub.fakeGitHub();
+  const first = await Post.postShots({
     gh: github.gh,
     repo: 'o/r',
     pr: 7,
@@ -108,7 +115,7 @@ test('a second run adds to the branch, and edits the one comment with the new he
     body: 'Looks good.',
   });
 
-  const second = await postShots({
+  const second = await Post.postShots({
     gh: github.gh,
     repo: 'o/r',
     pr: 7,
@@ -118,9 +125,12 @@ test('a second run adds to the branch, and edits the one comment with the new he
   });
   expect(github.state.commits.get(second.commit)?.parents).toEqual([first.commit]);
   const tree = github.state.trees.get(github.state.commits.get(second.commit)?.tree ?? '') ?? {};
-  expect(Object.keys(tree).toSorted()).toEqual([`7/${head}/mobile.png`, `7/${newHead}/mobile.png`]);
+  expect(Object.keys(tree).toSorted()).toEqual([
+    `7/${FakeGithub.head}/mobile.png`,
+    `7/${newHead}/mobile.png`,
+  ]);
   expect(second.comment).toEqual({ url: 'https://c/1', edited: true });
-  expect(github.state.comments.map((comment) => parseVerifyMarker(comment.body))).toEqual([
+  expect(github.state.comments.map((comment) => Post.parseVerifyMarker(comment.body))).toEqual([
     undefined,
     newHead,
   ]);
@@ -128,11 +138,11 @@ test('a second run adds to the branch, and edits the one comment with the new he
 });
 
 test('when another run moves the branch first, it commits again on the new tip', async () => {
-  await using files = await shots({ 'mobile.png': png('m') });
-  const github = fakeGitHub();
-  await postShots({ gh: github.gh, repo: 'o/r', pr: 7, files: files.files });
+  await using files = await FakeGithub.shots({ 'mobile.png': FakeGithub.png('m') });
+  const github = FakeGithub.fakeGitHub();
+  await Post.postShots({ gh: github.gh, repo: 'o/r', pr: 7, files: files.files });
   github.state.refuse = 1;
-  const result = await postShots({
+  const result = await Post.postShots({
     gh: github.gh,
     repo: 'o/r',
     pr: 7,
@@ -144,15 +154,15 @@ test('when another run moves the branch first, it commits again on the new tip',
 
   github.state.refuse = 3;
   await expect(
-    postShots({ gh: github.gh, repo: 'o/r', pr: 7, files: files.files }),
+    Post.postShots({ gh: github.gh, repo: 'o/r', pr: 7, files: files.files }),
   ).rejects.toThrow('Update is not a fast forward (HTTP 422)');
 });
 
 test('a head that the PR moved past posts nothing', async () => {
-  await using files = await shots({ 'mobile.png': png('m') });
-  const github = fakeGitHub();
+  await using files = await FakeGithub.shots({ 'mobile.png': FakeGithub.png('m') });
+  const github = FakeGithub.fakeGitHub();
   expect(
-    postShots({
+    Post.postShots({
       gh: github.gh,
       repo: 'o/r',
       pr: 7,

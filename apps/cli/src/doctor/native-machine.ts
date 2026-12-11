@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { configBase } from '@/config';
+import * as Config from '@/config';
 
 /** Whether this machine has one native setting. `unknown` means doctor cannot tell. */
 type MachineState = 'present' | 'missing' | 'unknown';
@@ -13,7 +13,7 @@ export type NativeMachine = {
 
 /** Where the settings of this machine live. The test passes temporary folders. */
 export type MachinePlace = {
-  env: Record<string, string | undefined>;
+  env: globalThis.Record<string, string | undefined>;
   home: string;
 };
 
@@ -21,8 +21,8 @@ async function readJson(file: string): Promise<unknown> {
   return JSON.parse(await readFile(file, 'utf-8'));
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is globalThis.Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 /** True when an app under `apps/` depends on Expo or React Native. */
 async function hasNativeApp(root: string): Promise<boolean> {
@@ -44,7 +44,7 @@ async function hasNativeApp(root: string): Promise<boolean> {
 
 /** The build machine setting: `{ "ssh": "<host>", "root": "<absolute folder>" }`. */
 const buildMachineFile = (place: MachinePlace) =>
-  path.join(configBase(place.env, place.home), 'clutch', 'build-machine.json');
+  path.join(Config.configBase(place.env, place.home), 'clutch', 'build-machine.json');
 
 /**
  * Text that a shell command holds with no quotes, and that ssh does not read as
@@ -79,7 +79,9 @@ async function devicePool(place: MachinePlace): Promise<MachineState> {
   }
   const hosts = settings['simlockDeviceHosts'];
   const set =
-    Array.isArray(hosts) && hosts.length > 0 && settings['simlockDeviceHostsEnabled'] !== false;
+    globalThis.Array.isArray(hosts) &&
+    hosts.length > 0 &&
+    settings['simlockDeviceHostsEnabled'] !== false;
   return set ? 'present' : 'missing';
 }
 

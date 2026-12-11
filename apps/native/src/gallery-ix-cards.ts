@@ -1,7 +1,7 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { IxPollResults } from '@repo/design-system/ui/native/ix-poll-results';
-import { IxSnapCarousel } from '@repo/design-system/ui/native/ix-snap-carousel';
-import { IxSwipeDeck } from '@repo/design-system/ui/native/ix-swipe-deck';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { ixPollResults } from '@repo/design-system/ui/native/ix-poll-results';
+import { ixSnapCarousel } from '@repo/design-system/ui/native/ix-snap-carousel';
+import { ixSwipeDeck } from '@repo/design-system/ui/native/ix-swipe-deck';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const units = [
@@ -33,7 +33,7 @@ function snapCarouselDemo<M>(h: ThemedH<M>) {
       .style({
         height: 128,
         justifyContent: 'flex-end',
-        borderRadius: nativeMetrics.radiusControl,
+        borderRadius: NativeTokens.nativeMetrics.radiusControl,
         borderWidth: 1,
         borderColor: theme.line,
         backgroundColor: theme.surface,
@@ -41,19 +41,23 @@ function snapCarouselDemo<M>(h: ThemedH<M>) {
       })
       .children(
         h.text
-          .style({ color: theme.fg, fontSize: nativeMetrics.textLabel, fontWeight: '500' })
+          .style({
+            color: theme.fg,
+            fontSize: NativeTokens.nativeMetrics.textLabel,
+            fontWeight: '500',
+          })
           .children(unit.name),
         h.text
-          .style({ color: theme.fgMuted, fontSize: nativeMetrics.textCaption })
+          .style({ color: theme.fgMuted, fontSize: NativeTokens.nativeMetrics.textCaption })
           .children(unit.detail),
       );
   return h.view.style({ width: 420, maxWidth: '100%', gap: 32 }).children(
-    IxSnapCarousel(h, {
+    ixSnapCarousel(h, {
       key: 'plain',
       label: 'Floor plans',
       slides: units.map(slide),
     }),
-    IxSnapCarousel(h, {
+    ixSnapCarousel(h, {
       key: 'peek',
       label: 'Floor plans, peeking',
       peek: 28,
@@ -66,30 +70,32 @@ function snapCarouselDemo<M>(h: ThemedH<M>) {
 function swipeDeckDemo<M>(h: ThemedH<M>) {
   const { theme } = h.reads;
   return h.view.style({ width: 420, maxWidth: '100%' }).children(
-    IxSwipeDeck(h, {
+    ixSwipeDeck(h, {
       key: 'deck',
       items: applicants,
       itemKey: (item) => item.id,
       itemLabel: (item) => item.name,
       label: 'Listings to review',
       children: (item) =>
-        h.view
-          .style({ flex: 1, justifyContent: 'flex-end', padding: 16 })
-          .children(
-            h.text
-              .style({ color: theme.fg, fontSize: nativeMetrics.textLabel, fontWeight: '500' })
-              .children(item.name),
-            h.text
-              .style({ color: theme.fgMuted, fontSize: nativeMetrics.textCaption })
-              .children(item.note),
-          ),
+        h.view.style({ flex: 1, justifyContent: 'flex-end', padding: 16 }).children(
+          h.text
+            .style({
+              color: theme.fg,
+              fontSize: NativeTokens.nativeMetrics.textLabel,
+              fontWeight: '500',
+            })
+            .children(item.name),
+          h.text
+            .style({ color: theme.fgMuted, fontSize: NativeTokens.nativeMetrics.textCaption })
+            .children(item.note),
+        ),
     }),
   );
 }
 
 function pollResultsDemo<M>(h: ThemedH<M>) {
   return h.view.style({ width: 360, maxWidth: '100%' }).children(
-    IxPollResults(h, {
+    ixPollResults(h, {
       key: 'poll',
       label: 'Which space should be refreshed first?',
       options: pollOptions,

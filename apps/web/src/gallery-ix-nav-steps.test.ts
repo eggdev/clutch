@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { IxPagination } from '@repo/design-system/ui/web/ix-pagination';
+import { ixPagination } from '@repo/design-system/ui/web/ix-pagination';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -35,7 +35,7 @@ const SinglePagination = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => IxPagination(h, { key: 'single', label: 'Pages', count: 3, defaultPage: 1 }),
+  view: (h) => ixPagination(h, { key: 'single', label: 'Pages', count: 3, defaultPage: 1 }),
 });
 
 const WizardGallery = Html.component({

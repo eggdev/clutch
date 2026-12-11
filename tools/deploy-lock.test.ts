@@ -3,16 +3,16 @@ import { chmod, mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'no
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { deploy } from '@tools/deploy';
-import { lock, stateDir } from '@tools/deploy-lock';
-import { fake } from '@tools/github/fake-run';
+import * as Deploy from '@tools/deploy';
+import * as DeployLock from '@tools/deploy-lock';
+import * as FakeRun from '@tools/github/fake-run';
 import type { Result } from '@tools/github/stack';
 
 let root = '';
 const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
 
 /** acme/shop on GitHub, and abc1234 on its origin/main, whose clutch.yaml names the deploy. */
-const repo = (): Array<[string, Partial<Result>]> => [
+const repo = (): [string, Partial<Result>][] => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
   [`git -C ${root} show`, { out: configured }],
@@ -37,12 +37,12 @@ afterEach(async () => {
 });
 
 test('one deploy runs at a time on the machine, so no proof sees another deploy', async () => {
-  const github = fake(repo());
+  const github = FakeRun.fake(repo());
   const gate = Promise.withResolvers<null>();
   const shipping = Promise.withResolvers<null>();
   const waiting = Promise.withResolvers<string>();
   let ships = 0;
-  const run: Parameters<typeof deploy>[1] = async (command, options) => {
+  const run: Parameters<typeof Deploy.deploy>[1] = async (command, options) => {
     if (command.join(' ') === 'bun ship') {
       ships += 1;
       if (ships === 1) {
@@ -52,9 +52,9 @@ test('one deploy runs at a time on the machine, so no proof sees another deploy'
     }
     return github.run(command, options);
   };
-  const first = deploy(root, run, 'abc1234', () => {});
+  const first = Deploy.deploy(root, run, 'abc1234', () => {});
   await shipping.promise;
-  const second = deploy(root, run, 'abc1234', (l) => waiting.resolve(l));
+  const second = Deploy.deploy(root, run, 'abc1234', (l) => waiting.resolve(l));
   expect(await waiting.promise).toContain('Another deploy holds');
   // The second deploy waits on the lock while the first one is shipping.
   expect(ships).toBe(1);
@@ -77,33 +77,33 @@ async function deadPid() {
 test('a lock left by a process that is gone is taken over', async () => {
   await mkdir(machineState(), { recursive: true, mode: 0o700 });
   await writeFile(path.join(machineState(), 'deploy.lock'), `old-token ${await deadPid()}\n`);
-  expect(await deploy(root, fake(repo()).run, 'abc1234', () => {})).toBe(0);
+  expect(await Deploy.deploy(root, FakeRun.fake(repo()).run, 'abc1234', () => {})).toBe(0);
   expect(await Bun.file(path.join(machineState(), 'deploy.lock')).exists()).toBe(false);
 });
 
 test('the state folder is keyed by the whole repository, and refuses any other shape', () => {
-  expect(stateDir('Acme/Shop')).toBe(path.join(root, 'state/clutch/acme/shop'));
-  expect(stateDir('other/shop')).not.toBe(stateDir('acme/shop'));
+  expect(DeployLock.stateDir('Acme/Shop')).toBe(path.join(root, 'state/clutch/acme/shop'));
+  expect(DeployLock.stateDir('other/shop')).not.toBe(DeployLock.stateDir('acme/shop'));
   for (const bad of ['shop', 'acme/shop/x', '../shop', 'acme/..', '']) {
-    expect(() => stateDir(bad)).toThrow('is not an owner/name repository');
+    expect(() => DeployLock.stateDir(bad)).toThrow('is not an owner/name repository');
   }
 });
 
 test('the lock is private to the user, and an open state folder is refused', async () => {
-  const release = await lock(machineState(), () => {});
+  const release = await DeployLock.lock(machineState(), () => {});
   const folder = await stat(machineState());
   const file = await stat(path.join(machineState(), 'deploy.lock'));
   expect(folder.mode & 0o777).toBe(0o700);
   expect(file.mode & 0o777).toBe(0o600);
   await release();
   await chmod(machineState(), 0o755);
-  await expect(lock(machineState(), () => {})).rejects.toThrow(
+  await expect(DeployLock.lock(machineState(), () => {})).rejects.toThrow(
     `${machineState()} is open to other users (mode 755). Run chmod 700`,
   );
 });
 
 test('a release removes only a lock that still holds its own token', async () => {
-  const release = await lock(machineState(), () => {});
+  const release = await DeployLock.lock(machineState(), () => {});
   const file = path.join(machineState(), 'deploy.lock');
   // Another contender took the lock over in the meantime.
   await writeFile(file, `their-token ${process.pid}\n`);
@@ -140,7 +140,7 @@ await release();
 }
 
 /** Each section closes before the next one opens, and every contender had one. */
-function expectNoOverlap(lines: Array<string>, count: number) {
+function expectNoOverlap(lines: string[], count: number) {
   expect(lines).toHaveLength(count * 2);
   for (let index = 0; index < lines.length; index += 2) {
     const [enter, pid] = (lines[index] ?? '').split(' ');
@@ -177,7 +177,7 @@ test('a takeover guard whose holder is paused, however long, is never expired', 
   const guard = await staleLockUnderGuard(`their-token ${paused.pid}\n`, 10 * 60_000);
   try {
     const waiting = Promise.withResolvers<string>();
-    const taking = lock(machineState(), (line) => waiting.resolve(line));
+    const taking = DeployLock.lock(machineState(), (line) => waiting.resolve(line));
     // It found the stale lock, could not take the guard, and waits.
     expect(await waiting.promise).toContain('Another deploy holds');
     expect(await readFile(guard, 'utf-8')).toBe(`their-token ${paused.pid}\n`);
@@ -198,7 +198,7 @@ test('a takeover guard whose holder is paused, however long, is never expired', 
 
 test('an empty takeover guard expires only after a minute', async () => {
   await staleLockUnderGuard('', 2 * 60_000);
-  const release = await lock(machineState(), () => {});
+  const release = await DeployLock.lock(machineState(), () => {});
   await release();
   expect(await Bun.file(path.join(machineState(), 'deploy.lock')).exists()).toBe(false);
 });

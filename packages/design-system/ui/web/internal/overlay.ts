@@ -4,16 +4,11 @@ import type {
   OverlaySide,
 } from '@repo/design-system/ui/disclosure-options';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
-import {
-  overlayDismissals,
-  overlayEvent,
-  overlayMessage,
-  overlaySpec,
-} from '@repo/design-system/ui/overlay-state';
+import * as OverlayState from '@repo/design-system/ui/overlay-state';
 import type { OverlayKind } from '@repo/design-system/ui/overlay-state';
 import { button } from '@repo/design-system/ui/styles/button';
 import { overlay } from '@repo/design-system/ui/styles/overlay';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { overlayFocus } from '@repo/design-system/ui/web/internal/overlay-focus';
 import { overlaySelection } from '@repo/design-system/ui/web/internal/overlay-selection.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -22,12 +17,14 @@ import { Html } from 'effect/ui/html';
 import { Dialog as KitDialog } from 'effect/ui/kit';
 import { X } from 'lucide';
 
-const Control = Html.component(overlaySpec).make({
+const Control = Html.component(OverlayState.overlaySpec).make({
   init: ($) => ({ open: $.props.defaultOpen ?? false }),
   update: {
     Shown: ($) => $.model,
     SetOpen: ($, { open }) =>
-      ($.props.open === undefined ? $.evolve({ open }) : $).emit(overlayEvent.Changed({ open })),
+      ($.props.open === undefined ? $.evolve({ open }) : $).emit(
+        OverlayState.overlayEvent.Changed({ open }),
+      ),
   },
   parts: (p, model) =>
     p.child(KitDialog, {
@@ -39,11 +36,11 @@ const Control = Html.component(overlaySpec).make({
         topLayer: p.props.container !== 'parent',
       },
       onEmit: {
-        RequestedOpen: () => overlayMessage.SetOpen({ open: true }),
+        RequestedOpen: () => OverlayState.overlayMessage.SetOpen({ open: true }),
         RequestedClose: ({ reason }) =>
-          p.props.dismissible === false && overlayDismissals.has(reason)
+          p.props.dismissible === false && OverlayState.overlayDismissals.has(reason)
             ? undefined
-            : overlayMessage.SetOpen({ open: false }),
+            : OverlayState.overlayMessage.SetOpen({ open: false }),
         Settled: () => {
           /* Open state already changed on the request. */
         },
@@ -150,7 +147,7 @@ export function renderOverlay<M, R>(
                         .close(h.button)
                         .attrs({ type: 'button', 'aria-label': 'Close' })
                         .class(stylex.props(overlay.close).className)
-                        .children(Icon(h, { icon: X, size: 16 })),
+                        .children(icon(h, { icon: X, size: 16 })),
                   ),
                 ),
             ),

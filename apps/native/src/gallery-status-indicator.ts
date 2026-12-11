@@ -1,4 +1,4 @@
-import { AvatarStatus, StatusIndicator } from '@repo/design-system/ui/native/status-indicator';
+import * as StatusIndicator from '@repo/design-system/ui/native/status-indicator';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function galleryStatusIndicator<M>(h: ThemedH<M>) {
@@ -9,16 +9,19 @@ export function galleryStatusIndicator<M>(h: ThemedH<M>) {
           .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 16 })
           .children(
             ...(['online', 'offline', 'busy', 'away', 'idle'] as const).map((status) =>
-              StatusIndicator(h, { status, showLabel: true }),
+              StatusIndicator.statusIndicator(h, { status, showLabel: true }),
             ),
           ),
-        h.view
-          .style({ flexDirection: 'row', alignItems: 'center', gap: 24 })
-          .children(
-            StatusIndicator(h, { status: 'online', size: 'sm' }),
-            StatusIndicator(h, { status: 'online', size: 'md', pulse: true }),
-            StatusIndicator(h, { status: 'online', size: 'lg', pulse: true, showLabel: true }),
-          ),
+        h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 24 }).children(
+          StatusIndicator.statusIndicator(h, { status: 'online', size: 'sm' }),
+          StatusIndicator.statusIndicator(h, { status: 'online', size: 'md', pulse: true }),
+          StatusIndicator.statusIndicator(h, {
+            status: 'online',
+            size: 'lg',
+            pulse: true,
+            showLabel: true,
+          }),
+        ),
         h.view
           .style({
             position: 'relative',
@@ -33,7 +36,7 @@ export function galleryStatusIndicator<M>(h: ThemedH<M>) {
             h.text
               .style({ color: h.reads.theme.fg, fontSize: 14, fontWeight: '500' })
               .children('AL'),
-            AvatarStatus(h, { status: 'online' }),
+            StatusIndicator.avatarStatus(h, { status: 'online' }),
           ),
       ),
   };

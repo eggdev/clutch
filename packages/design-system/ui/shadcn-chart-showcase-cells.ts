@@ -1,4 +1,4 @@
-import { chartColors } from '@repo/design-system/ui/chart-chrome-options';
+import * as ChartChromeOptions from '@repo/design-system/ui/chart-chrome-options';
 import type {
   MiniAxis,
   MiniChartSpec,
@@ -11,7 +11,7 @@ import type {
   ShowcaseChart,
 } from '@repo/design-system/ui/shadcn-chart-showcase-options';
 
-const [primary, secondary, tertiary, quaternary] = chartColors;
+const [primary, secondary, tertiary, quaternary] = ChartChromeOptions.chartColors;
 const months = [
   ['Jan', 186, 80],
   ['Feb', 305, 200],
@@ -148,7 +148,9 @@ const browsers: PieSpec = {
 };
 
 /** The cards of each page, as the source demos lay them out: their data, series, axes, legend and tooltip. */
-export const showcaseCells: Readonly<Record<ShadcnShowcaseName, ReadonlyArray<ShowcaseCell>>> = {
+export const showcaseCells: Readonly<
+  globalThis.Record<ShadcnShowcaseName, ReadonlyArray<ShowcaseCell>>
+> = {
   'charts-shadcn-axis-label': [
     {
       id: 'csal-a',

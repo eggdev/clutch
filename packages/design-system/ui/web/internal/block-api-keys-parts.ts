@@ -1,15 +1,11 @@
-import {
-  apiKeyCopySpec,
-  apiKeyCopyState,
-  apiKeyCopyView,
-} from '@repo/design-system/ui/block-api-keys-copy';
+import * as BlockApiKeysCopy from '@repo/design-system/ui/block-api-keys-copy';
 import type { ApiKeyCopyLabels } from '@repo/design-system/ui/block-api-keys-copy';
-import { DANGER_INK, PILL } from '@repo/design-system/ui/block-api-keys-data';
+import * as BlockApiKeysData from '@repo/design-system/ui/block-api-keys-data';
 import type { PillTone } from '@repo/design-system/ui/block-api-keys-data';
-import { CopyMessage } from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { blockApiKeys as s } from '@repo/design-system/ui/styles/block-api-keys';
 import { blockApiKeysForm as f } from '@repo/design-system/ui/styles/block-api-keys-form';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { blockApiKeysWeb as web } from '@repo/design-system/ui/web/internal/block-api-keys.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -34,24 +30,27 @@ export const FocusOnMount = Mount.make('BlockApiKeysFocus', {}, (node: unknown) 
 );
 
 /** A rounded status pill: `Live`, `Test`, `Unused for 143 days`. The caller chains its children. */
-export const StatusPill = <M>(h: Html.H<M>, tone: PillTone) =>
-  h.span.class(css(s.pill)).style({ backgroundColor: PILL[tone].bg, color: PILL[tone].ink });
+export const statusPill = <M>(h: Html.H<M>, tone: PillTone) =>
+  h.span.class(css(s.pill)).style({
+    backgroundColor: BlockApiKeysData.PILL[tone].bg,
+    color: BlockApiKeysData.PILL[tone].ink,
+  });
 
 /** A monospace tag: a scope such as `bookings:read`. */
-export const MonoTag = <M>(h: Html.H<M>) => h.span.class(css(s.tag));
+export const monoTag = <M>(h: Html.H<M>) => h.span.class(css(s.tag));
 
-const Copier = Html.component(apiKeyCopySpec).make({
-  ...apiKeyCopyState,
+const Copier = Html.component(BlockApiKeysCopy.apiKeyCopySpec).make({
+  ...BlockApiKeysCopy.apiKeyCopyState,
   view: (h, model) => {
-    const view = apiKeyCopyView(model, h.props.label, h.props.labels);
-    const { ink: successInk } = PILL.success;
+    const view = BlockApiKeysCopy.apiKeyCopyView(model, h.props.label, h.props.labels);
+    const { ink: successInk } = BlockApiKeysData.PILL.success;
     let ink: string | undefined;
     let icon = Copy;
     if (view.copied) {
       ink = successInk;
       icon = Check;
     } else if (view.failed) {
-      ink = DANGER_INK;
+      ink = BlockApiKeysData.DANGER_INK;
       icon = CircleX;
     }
     return h.button
@@ -60,9 +59,9 @@ const Copier = Html.component(apiKeyCopySpec).make({
       .attr('data-copy-state', model.state)
       .class(css(f.copy, blockChromeWeb.buttonReset, blockChromeWeb.interactive, web.copyHover))
       .style(ink === undefined ? {} : { color: ink })
-      .on('click', CopyMessage.Pressed())
+      .on('click', CopyState.CopyMessage.Pressed())
       .children(
-        Icon(h, { icon, size: 14 }),
+        uiIcon(h, { icon, size: 14 }),
         h.span.children(view.word),
         h.span.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(view.status),
       );
@@ -70,7 +69,7 @@ const Copier = Html.component(apiKeyCopySpec).make({
 });
 
 /** A monospace row for a secret with a copy button at the end. */
-export const CodeRow = <M>(
+export const codeRow = <M>(
   h: Html.H<M>,
   options: {
     readonly key: string;

@@ -1,14 +1,14 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { isServerApp, manifestOf, nativeApps } from '@tools/apps';
-import { devApps, urlOf } from '@tools/dev';
-import { deviceFlow, scriptHost } from '@tools/journeys/flow-parts';
+import * as Apps from '@tools/apps';
+import * as Dev from '@tools/dev';
+import * as FlowParts from '@tools/journeys/flow-parts';
 import type { Flow } from '@tools/journeys/flow-parts';
-import { deviceUrl } from '@tools/native/build-machine';
-import { cutDevLink, linkDevServers } from '@tools/native/dev-link';
+import * as BuildMachine from '@tools/native/build-machine';
+import * as DevLink from '@tools/native/dev-link';
 import type { DevServer, LinkOptions } from '@tools/native/dev-link';
-import { DeviceHostError, runFlow } from '@tools/native/device-host';
+import * as NativeDeviceHost from '@tools/native/device-host';
 import type { DeviceHost, Result } from '@tools/native/device-host';
 
 // The native runner runs a flow in parts on a device of the pool. The device pool refuses a
@@ -50,7 +50,7 @@ function local(step: number, act: () => void): Result {
     act();
     return { exitCode: 0, output: `Step ${step} passed.` };
   } catch (error) {
-    if (error instanceof DeviceHostError) {
+    if (error instanceof NativeDeviceHost.DeviceHostError) {
       throw error;
     }
     return { exitCode: 1, output: error instanceof Error ? error.message : String(error) };
@@ -93,7 +93,7 @@ export function runParts(
     appendFileSync(path.join(folder, 'output.txt'), `${output.trimEnd()}\n`);
     log(output);
   };
-  const scripts = scriptHost(
+  const scripts = FlowParts.scriptHost(
     {},
     {
       device: deviceCommands(host),
@@ -123,9 +123,9 @@ export function runParts(
           const commands = part.commands.map((item, index) =>
             scripts.resolved(item, part.first + index),
           );
-          writeFileSync(file, deviceFlow(flow.config, commands));
+          writeFileSync(file, FlowParts.deviceFlow(flow.config, commands));
         });
-        result = result.exitCode === 0 ? runFlow(host, file) : result;
+        result = result.exitCode === 0 ? NativeDeviceHost.runFlow(host, file) : result;
       } else if (part.kind === 'evalScript') {
         result = local(part.step, () => scripts.evalScript(part.script, part.step));
       } else if (part.kind === 'assertTrue') {
@@ -151,8 +151,8 @@ export function runParts(
     const stop = path.join(folder, 'parts', 'stop.maestro.yaml');
     after(
       () => {
-        writeFileSync(stop, deviceFlow(flow.config, ['stopApp']));
-        return runFlow(host, stop);
+        writeFileSync(stop, FlowParts.deviceFlow(flow.config, ['stopApp']));
+        return NativeDeviceHost.runFlow(host, stop);
       },
       `Stopping ${flow.appId}`,
       log,
@@ -196,8 +196,11 @@ export function runFolder(root: string, platform: string, now: Date): string {
 export function runNetwork(
   servers: ReadonlyArray<DevServer>,
   options: LinkOptions,
-  link: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => boolean = linkDevServers,
-  cut: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => void = cutDevLink,
+  link: (
+    servers: ReadonlyArray<DevServer>,
+    options: LinkOptions,
+  ) => boolean = DevLink.linkDevServers,
+  cut: (servers: ReadonlyArray<DevServer>, options: LinkOptions) => void = DevLink.cutDevLink,
 ) {
   const { log } = options;
   let owned = link(servers, options);
@@ -238,14 +241,16 @@ export function runNetwork(
  * its API. A release build, with no `port`, holds its own bundle and API origin.
  */
 export function runSettings(root: string, port: number | undefined, core: boolean) {
-  const [app] = nativeApps(root);
+  const [app] = Apps.nativeApps(root);
   // The dev servers take their names from the root manifest. A repository with none has no dev server.
-  const servers = existsSync(path.join(root, 'package.json')) ? devApps(root) : [];
+  const servers = existsSync(path.join(root, 'package.json')) ? Dev.devApps(root) : [];
   const client = servers.find((item) => item.folder === `apps/${app ?? ''}`);
-  const api = servers.find((item) => isServerApp(manifestOf(root, path.basename(item.folder))));
+  const api = servers.find((item) =>
+    Apps.isServerApp(Apps.manifestOf(root, path.basename(item.folder))),
+  );
   const organization = `journey-${Date.now().toString(36)}`;
   const at = (name: string) =>
-    port === undefined ? undefined : deviceUrl(urlOf(root, name), port);
+    port === undefined ? undefined : BuildMachine.deviceUrl(Dev.urlOf(root, name), port);
   const bundle = client && at(client.name);
   const origin = api && at(api.name);
   return {
@@ -262,7 +267,7 @@ export function runSettings(root: string, port: number | undefined, core: boolea
     ...(api
       ? {
           tools: {
-            url: new URL('/mcp', urlOf(root, api.name)).href,
+            url: new URL('/mcp', Dev.urlOf(root, api.name)).href,
             headers: core ? {} : { 'x-dev-organization-id': organization },
           },
         }

@@ -12,9 +12,9 @@ export const nativeThemeProviderMeta = {
 } satisfies ComponentMeta;
 
 export const headerMeta = {
-  component: 'Header',
+  component: 'header',
   whenNotToUse: [],
   aliases: ['top bar', 'status bar inset'],
   example:
-    "Header(h).children(Button(h, { label: 'Back', variant: 'ghost', size: 'sm', onPress: ClickedBack() }))",
+    "header(h).children(button(h, { label: 'Back', variant: 'ghost', size: 'sm', onPress: ClickedBack() }))",
 } satisfies ComponentMeta;

@@ -1,24 +1,6 @@
-import {
-  addDays,
-  addMonths,
-  addYears,
-  diffDays,
-  diffMonths,
-  endOfBroadcastWeek,
-  endOfMonth,
-  endOfWeek,
-  isoOf,
-  isSameDay,
-  isSameMonth,
-  mk,
-  monthIdOf,
-  startOfBroadcastWeek,
-  startOfDay,
-  startOfMonth,
-  startOfWeek,
-} from '@repo/design-system/ui/calendar-dates';
+import * as CalendarDates from '@repo/design-system/ui/calendar-dates';
 import type { CalendarLib } from '@repo/design-system/ui/calendar-dates';
-import { matches } from '@repo/design-system/ui/calendar-matchers';
+import * as CalendarMatchers from '@repo/design-system/ui/calendar-matchers';
 import type { Matchers } from '@repo/design-system/ui/calendar-matchers';
 import type {
   CalendarMode,
@@ -53,7 +35,7 @@ export type GridConfig = {
   readonly today: Date;
   readonly disabled: Matchers | undefined;
   readonly hidden: Matchers | undefined;
-  readonly modifiers: Readonly<Record<string, Matchers>> | undefined;
+  readonly modifiers: Readonly<globalThis.Record<string, Matchers>> | undefined;
   readonly startMonth: Date | undefined;
   readonly endMonth: Date | undefined;
   readonly month: Date | undefined;
@@ -79,71 +61,77 @@ export type GridConfig = {
 const makeDay = (lib: CalendarLib, date: Date, displayMonth: Date): CalendarDay => ({
   date,
   displayMonth,
-  outside: !isSameMonth(date, displayMonth),
+  outside: !CalendarDates.isSameMonth(date, displayMonth),
   isoDate: lib.format(date, 'yyyy-MM-dd'),
   dateMonthId: lib.format(date, 'yyyy-MM'),
-  key: `${isoOf(date)}_${monthIdOf(displayMonth)}`,
+  key: `${CalendarDates.isoOf(date)}_${CalendarDates.monthIdOf(displayMonth)}`,
 });
 
 /** `getNavMonths`: a year dropdown with no bounds spans the 100 years up to the end of today's year. */
 export function navBounds(config: GridConfig): readonly [Date | undefined, Date | undefined] {
   const years = config.captionLayout === 'dropdown' || config.captionLayout === 'dropdown-years';
   const { today } = config;
-  let start = config.startMonth && startOfMonth(config.startMonth);
+  let start = config.startMonth && CalendarDates.startOfMonth(config.startMonth);
   if (start === undefined && years) {
-    start = mk(today, today.getFullYear() - 100, 0, 1);
+    start = CalendarDates.mk(today, today.getFullYear() - 100, 0, 1);
   }
-  let end = config.endMonth && endOfMonth(config.endMonth);
+  let end = config.endMonth && CalendarDates.endOfMonth(config.endMonth);
   if (end === undefined && years) {
-    end = mk(today, today.getFullYear(), 11, 31);
+    end = CalendarDates.mk(today, today.getFullYear(), 11, 31);
   }
-  return [start && startOfDay(start), end && startOfDay(end)];
+  return [start && CalendarDates.startOfDay(start), end && CalendarDates.startOfDay(end)];
 }
 
 export function initialMonthOf(config: GridConfig): Date {
   const [navStart, navEnd] = navBounds(config);
   let initial = config.month ?? config.defaultMonth ?? config.today;
-  if (navEnd && diffMonths(navEnd, initial) < config.numberOfMonths - 1) {
-    initial = addMonths(navEnd, -(config.numberOfMonths - 1));
+  if (navEnd && CalendarDates.diffMonths(navEnd, initial) < config.numberOfMonths - 1) {
+    initial = CalendarDates.addMonths(navEnd, -(config.numberOfMonths - 1));
   }
-  if (navStart && diffMonths(initial, navStart) < 0) {
+  if (navStart && CalendarDates.diffMonths(initial, navStart) < 0) {
     initial = navStart;
   }
-  return startOfMonth(initial);
+  return CalendarDates.startOfMonth(initial);
 }
 
 const startOfGridWeek = (config: GridConfig, date: Date) =>
-  config.broadcastCalendar ? startOfBroadcastWeek(date) : startOfWeek(date, config.weekStartsOn);
+  config.broadcastCalendar
+    ? CalendarDates.startOfBroadcastWeek(date)
+    : CalendarDates.startOfWeek(date, config.weekStartsOn);
 const endOfGridWeek = (config: GridConfig, date: Date) =>
-  config.broadcastCalendar ? endOfBroadcastWeek(date) : endOfWeek(date, config.weekStartsOn);
+  config.broadcastCalendar
+    ? CalendarDates.endOfBroadcastWeek(date)
+    : CalendarDates.endOfWeek(date, config.weekStartsOn);
 
 const weekNumberOf = (config: GridConfig, date: Date) =>
   config.ISOWeek ? getISOWeek(date) : config.lib.getWeek(date);
 
 export function buildMonths(config: GridConfig, firstMonth: Date): ReadonlyArray<CalendarMonth> {
   const [, navEnd] = navBounds(config);
-  const months: Array<Date> = [];
+  const months: Date[] = [];
   for (let i = 0; i < config.numberOfMonths; i++) {
-    const month = addMonths(firstMonth, i);
+    const month = CalendarDates.addMonths(firstMonth, i);
     if (navEnd && month > navEnd) {
       break;
     }
     months.push(month);
   }
   const constraintWeekEnd = config.endMonth
-    ? endOfGridWeek(config, endOfMonth(config.endMonth))
+    ? endOfGridWeek(config, CalendarDates.endOfMonth(config.endMonth))
     : undefined;
   const gridDays = config.broadcastCalendar ? 35 : 42;
   const grids = months.map((month): CalendarMonth => {
     const first = startOfGridWeek(config, month);
     const natural = config.broadcastCalendar
-      ? endOfBroadcastWeek(month)
-      : endOfWeek(endOfMonth(month), config.weekStartsOn);
+      ? CalendarDates.endOfBroadcastWeek(month)
+      : CalendarDates.endOfWeek(CalendarDates.endOfMonth(month), config.weekStartsOn);
     const last = constraintWeekEnd && natural > constraintWeekEnd ? constraintWeekEnd : natural;
-    const count = diffDays(last, first) + 1;
+    const count = CalendarDates.diffDays(last, first) + 1;
     const total = config.fixedWeeks ? Math.max(count, gridDays) : count;
-    const dates = Array.from({ length: total }, (_, i) => addDays(first, i));
-    const weeks: Array<CalendarWeek> = [];
+    const dates = globalThis.Array.from({ length: total }, (_, i) =>
+      CalendarDates.addDays(first, i),
+    );
+    const weeks: CalendarWeek[] = [];
     for (let i = 0; i < dates.length; i += 7) {
       const week = dates.slice(i, i + 7);
       weeks.push({
@@ -159,13 +147,13 @@ export function buildMonths(config: GridConfig, firstMonth: Date): ReadonlyArray
 export const daysOf = (months: ReadonlyArray<CalendarMonth>) =>
   months.flatMap((month) => month.weeks.flatMap((week) => week.days));
 
-export type Flags = Record<string, boolean | undefined>;
+export type Flags = globalThis.Record<string, boolean | undefined>;
 
 /** `createGetModifiers`: a day's flags, then the custom `modifiers` in the order they first matched a day. */
 export function createGetModifiers(config: GridConfig, days: ReadonlyArray<CalendarDay>) {
   const [navStart, navEnd] = navBounds(config);
-  const computedNavStart = navStart && startOfMonth(navStart);
-  const computedNavEnd = navEnd && endOfMonth(navEnd);
+  const computedNavStart = navStart && CalendarDates.startOfMonth(navStart);
+  const computedNavEnd = navEnd && CalendarDates.endOfMonth(navEnd);
   const internal = {
     disabled: new Set<string>(),
     hidden: new Set<string>(),
@@ -180,22 +168,22 @@ export function createGetModifiers(config: GridConfig, days: ReadonlyArray<Calen
     if (outside) {
       internal.outside.add(day.key);
     }
-    if (config.disabled !== undefined && matches(date, config.disabled)) {
+    if (config.disabled !== undefined && CalendarMatchers.matches(date, config.disabled)) {
       internal.disabled.add(day.key);
     }
     if (
-      (config.hidden !== undefined && matches(date, config.hidden)) ||
+      (config.hidden !== undefined && CalendarMatchers.matches(date, config.hidden)) ||
       beforeStart ||
       afterEnd ||
       (!config.showOutsideDays && outside)
     ) {
       internal.hidden.add(day.key);
     }
-    if (isSameDay(date, config.today)) {
+    if (CalendarDates.isSameDay(date, config.today)) {
       internal.today.add(day.key);
     }
     for (const [name, value] of Object.entries(config.modifiers ?? {})) {
-      if (matches(date, value)) {
+      if (CalendarMatchers.matches(date, value)) {
         custom.set(name, (custom.get(name) ?? new Set<string>()).add(day.key));
       }
     }
@@ -247,11 +235,11 @@ export function focusTargetOf(
 
 export type MoveBy = 'day' | 'week' | 'month' | 'year' | 'startOfWeek' | 'endOfWeek';
 
-const moves: Record<MoveBy, (config: GridConfig, sign: number, from: Date) => Date> = {
-  day: (_, sign, from) => addDays(from, sign),
-  week: (_, sign, from) => addDays(from, 7 * sign),
-  month: (_, sign, from) => addMonths(from, sign),
-  year: (_, sign, from) => addYears(from, sign),
+const moves: globalThis.Record<MoveBy, (config: GridConfig, sign: number, from: Date) => Date> = {
+  day: (_, sign, from) => CalendarDates.addDays(from, sign),
+  week: (_, sign, from) => CalendarDates.addDays(from, 7 * sign),
+  month: (_, sign, from) => CalendarDates.addMonths(from, sign),
+  year: (_, sign, from) => CalendarDates.addYears(from, sign),
   startOfWeek: (config, _, from) => startOfGridWeek(config, from),
   endOfWeek: (config, _, from) => endOfGridWeek(config, from),
 };
@@ -278,8 +266,8 @@ export function nextFocusOf(
     }
     const day = makeDay(config.lib, date, date);
     const blocked =
-      (config.disabled !== undefined && matches(date, config.disabled)) ||
-      (config.hidden !== undefined && matches(date, config.hidden));
+      (config.disabled !== undefined && CalendarMatchers.matches(date, config.disabled)) ||
+      (config.hidden !== undefined && CalendarMatchers.matches(date, config.hidden));
     if (!blocked) {
       return day;
     }
@@ -294,8 +282,10 @@ export function previousMonthOf(config: GridConfig, first: Date): Date | undefin
   }
   const [navStart] = navBounds(config);
   const offset = config.pagedNavigation ? config.numberOfMonths : 1;
-  const month = startOfMonth(first);
-  return navStart && diffMonths(month, navStart) <= 0 ? undefined : addMonths(month, -offset);
+  const month = CalendarDates.startOfMonth(first);
+  return navStart && CalendarDates.diffMonths(month, navStart) <= 0
+    ? undefined
+    : CalendarDates.addMonths(month, -offset);
 }
 
 export function nextMonthOf(config: GridConfig, first: Date): Date | undefined {
@@ -304,19 +294,21 @@ export function nextMonthOf(config: GridConfig, first: Date): Date | undefined {
   }
   const [, navEnd] = navBounds(config);
   const offset = config.pagedNavigation ? config.numberOfMonths : 1;
-  const month = startOfMonth(first);
-  return navEnd && diffMonths(navEnd, first) < config.numberOfMonths
+  const month = CalendarDates.startOfMonth(first);
+  return navEnd && CalendarDates.diffMonths(navEnd, first) < config.numberOfMonths
     ? undefined
-    : addMonths(month, offset);
+    : CalendarDates.addMonths(month, offset);
 }
 
 export function clampMonth(config: GridConfig, date: Date): Date {
   const [navStart, navEnd] = navBounds(config);
-  const month = startOfMonth(date);
-  if (navStart && month < startOfMonth(navStart)) {
-    return startOfMonth(navStart);
+  const month = CalendarDates.startOfMonth(date);
+  if (navStart && month < CalendarDates.startOfMonth(navStart)) {
+    return CalendarDates.startOfMonth(navStart);
   }
-  return navEnd && month > startOfMonth(navEnd) ? startOfMonth(navEnd) : month;
+  return navEnd && month > CalendarDates.startOfMonth(navEnd)
+    ? CalendarDates.startOfMonth(navEnd)
+    : month;
 }
 
 /** A day back from its key: `yyyy-MM-dd_yyyy-MM`, in the zone of the config. */

@@ -5,12 +5,12 @@ import type {
 import { sankeyChartScene } from '@repo/design-system/ui/sankey-chart-scene';
 import { chartsSpecialty as s } from '@repo/design-system/ui/styles/charts-specialty';
 import { specialtyWeb as web } from '@repo/design-system/ui/web/internal/charts-specialty.stylex';
-import { specialtyTip } from '@repo/design-system/ui/web/internal/specialty-tip';
+import * as SpecialtyTip from '@repo/design-system/ui/web/internal/specialty-tip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Public web adapter for the shared Sankey geometry: ribbons and nodes that light the flows they touch. */
-export function SankeyChart<M>(h: Html.H<M>, props: SankeyChartOptions<M>) {
+export function sankeyChart<M>(h: Html.H<M>, props: SankeyChartOptions<M>) {
   const scene = sankeyChartScene(props);
   const tip = scene.tooltip(scene.highlight);
   const mark = (value: SankeyHighlight | null) => () => props.onHighlightChange?.(value);
@@ -81,6 +81,6 @@ export function SankeyChart<M>(h: Html.H<M>, props: SankeyChartOptions<M>) {
               .children(node.name),
           ),
         ),
-      tip && specialtyTip(h, tip, scene),
+      tip && SpecialtyTip.specialtyTip(h, tip, scene),
     );
 }

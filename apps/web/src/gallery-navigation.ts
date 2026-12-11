@@ -1,23 +1,10 @@
-import {
-  controlledLabel,
-  megaMenuItems,
-  NavigationVariantsMessage,
-  navigationComponents,
-  navigationFeatured,
-  navigationGuides,
-  navigationHardware,
-  navigationIntro,
-  navigationReference,
-  navigationSoftware,
-  navigationVariantsSpec,
-  navigationVariantsState,
-} from '@repo/application/ui/gallery-navigation';
+import * as GalleryNavigation from '@repo/application/ui/gallery-navigation';
 import type { NavigationEntry } from '@repo/application/ui/gallery-navigation';
-import { navigationLink, navigationPanel } from '@repo/design-system/ui/navigation-menu-nodes';
+import * as NavigationMenuNodes from '@repo/design-system/ui/navigation-menu-nodes';
 import type { NavigationMenuParts } from '@repo/design-system/ui/navigation-menu-options';
-import { Button } from '@repo/design-system/ui/web/button';
-import { MegaMenu } from '@repo/design-system/ui/web/mega-menu';
-import { NavigationMenu } from '@repo/design-system/ui/web/navigation-menu';
+import { button } from '@repo/design-system/ui/web/button';
+import { megaMenu } from '@repo/design-system/ui/web/mega-menu';
+import { navigationMenu } from '@repo/design-system/ui/web/navigation-menu';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -54,7 +41,7 @@ const flyout = <M>(h: Html.H<M>, parts: Parts<M>, items: ReadonlyArray<Navigatio
     .children(...items.map((entry) => listItem(h, parts, entry)));
 
 const triggerLink = <M>(value: string, label: string) =>
-  navigationLink<M, Anchor<M>, Content<M>>(value, (parts) =>
+  NavigationMenuNodes.navigationLink<M, Anchor<M>, Content<M>>(value, (parts) =>
     parts.link({ href: `#${value}`, look: 'trigger' }).children(label),
   );
 
@@ -64,31 +51,46 @@ const featured = <M>(h: Html.H<M>, parts: Parts<M>) =>
     .class(cls(navigationDemo.featuredCell))
     .children(
       parts
-        .link({ href: navigationFeatured.href, className: cls(navigationDemo.featured) })
+        .link({
+          href: GalleryNavigation.navigationFeatured.href,
+          className: cls(navigationDemo.featured),
+        })
         .children(
-          h.div.class(cls(navigationDemo.featuredTitle)).children(navigationFeatured.title),
-          h.p.class(cls(navigationDemo.featuredText)).children(navigationFeatured.description),
+          h.div
+            .class(cls(navigationDemo.featuredTitle))
+            .children(GalleryNavigation.navigationFeatured.title),
+          h.p
+            .class(cls(navigationDemo.featuredText))
+            .children(GalleryNavigation.navigationFeatured.description),
         ),
     );
 
 const main = <M>(h: Html.H<M>) =>
   h.div.class(cls(navigationDemo.tall)).children(
-    NavigationMenu(h, {
+    navigationMenu(h, {
       key: 'main',
       indicator: true,
       items: [
-        navigationPanel<M, Anchor<M>, Content<M>>('getting-started', 'Getting started', (parts) =>
-          h.ul
-            .class(cls(navigationDemo.gettingStarted))
-            .children(
-              featured(h, parts),
-              ...navigationIntro.map((entry) => listItem(h, parts, entry)),
-            ),
+        NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+          'getting-started',
+          'Getting started',
+          (parts) =>
+            h.ul
+              .class(cls(navigationDemo.gettingStarted))
+              .children(
+                featured(h, parts),
+                ...GalleryNavigation.navigationIntro.map((entry) => listItem(h, parts, entry)),
+              ),
         ),
-        navigationPanel<M, Anchor<M>, Content<M>>('components', 'Components', (parts) =>
-          h.ul
-            .class(cls(navigationDemo.components))
-            .children(...navigationComponents.map((entry) => listItem(h, parts, entry))),
+        NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+          'components',
+          'Components',
+          (parts) =>
+            h.ul
+              .class(cls(navigationDemo.components))
+              .children(
+                ...GalleryNavigation.navigationComponents.map((entry) => listItem(h, parts, entry)),
+              ),
         ),
         triggerLink('documentation', 'Documentation'),
       ],
@@ -101,26 +103,30 @@ const controlled = <M>(h: Html.H<M>, value: string, set: (next: string) => M) =>
     .class(cls(navigationDemo.controlled))
     .children(
       h.div.class(cls(navigationDemo.buttons)).children(
-        Button(h, { variant: 'outline', size: 'sm', label: 'Open guides', onPress: set('guides') }),
-        Button(h, {
+        button(h, { variant: 'outline', size: 'sm', label: 'Open guides', onPress: set('guides') }),
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Open reference',
           onPress: set('reference'),
         }),
-        Button(h, { variant: 'outline', size: 'sm', label: 'Close', onPress: set('') }),
+        button(h, { variant: 'outline', size: 'sm', label: 'Close', onPress: set('') }),
       ),
-      h.p.class(cls(navigationDemo.note)).children(controlledLabel(value)),
-      NavigationMenu(h, {
+      h.p.class(cls(navigationDemo.note)).children(GalleryNavigation.controlledLabel(value)),
+      navigationMenu(h, {
         key: 'ctl',
         value,
         onValueChange: set,
         items: [
-          navigationPanel<M, Anchor<M>, Content<M>>('guides', 'Guides', (parts) =>
-            panel(h, parts, navigationGuides),
+          NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+            'guides',
+            'Guides',
+            (parts) => panel(h, parts, GalleryNavigation.navigationGuides),
           ),
-          navigationPanel<M, Anchor<M>, Content<M>>('reference', 'Reference', (parts) =>
-            panel(h, parts, navigationReference),
+          NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+            'reference',
+            'Reference',
+            (parts) => panel(h, parts, GalleryNavigation.navigationReference),
           ),
           triggerLink('blog', 'Blog'),
         ],
@@ -132,32 +138,35 @@ const subMenu = <M>(h: Html.H<M>) =>
     .key('sub')
     .class(cls(navigationDemo.cell))
     .children(
-      NavigationMenu(h, {
+      navigationMenu(h, {
         key: 'sub-root',
         items: [
-          navigationPanel<M, Anchor<M>, Content<M>>('products', 'Products', (parts) =>
-            h.div.class(cls(navigationDemo.subBox)).children(
-              parts.sub({
-                key: 'products-sub',
-                defaultValue: 'hardware',
-                orientation: 'vertical',
-                listClassName: cls(navigationDemo.subList),
-                items: [
-                  navigationPanel<M, Anchor<M>, Content<M>>(
-                    'hardware',
-                    'Hardware',
-                    (sub) => flyout(h, sub, navigationHardware),
-                    { className: cls(navigationDemo.flyout) },
-                  ),
-                  navigationPanel<M, Anchor<M>, Content<M>>(
-                    'software',
-                    'Software',
-                    (sub) => flyout(h, sub, navigationSoftware),
-                    { className: cls(navigationDemo.flyout) },
-                  ),
-                ],
-              }),
-            ),
+          NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+            'products',
+            'Products',
+            (parts) =>
+              h.div.class(cls(navigationDemo.subBox)).children(
+                parts.sub({
+                  key: 'products-sub',
+                  defaultValue: 'hardware',
+                  orientation: 'vertical',
+                  listClassName: cls(navigationDemo.subList),
+                  items: [
+                    NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+                      'hardware',
+                      'Hardware',
+                      (sub) => flyout(h, sub, GalleryNavigation.navigationHardware),
+                      { className: cls(navigationDemo.flyout) },
+                    ),
+                    NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+                      'software',
+                      'Software',
+                      (sub) => flyout(h, sub, GalleryNavigation.navigationSoftware),
+                      { className: cls(navigationDemo.flyout) },
+                    ),
+                  ],
+                }),
+              ),
           ),
           triggerLink('pricing', 'Pricing'),
         ],
@@ -170,28 +179,34 @@ const direction = <M>(h: Html.H<M>, key: 'rtl' | 'vertical') =>
     .key(key)
     .class(cls(navigationDemo.cell))
     .children(
-      NavigationMenu(h, {
+      navigationMenu(h, {
         key: `${key}-root`,
         ...(key === 'rtl'
           ? { dir: 'rtl' as const }
           : { orientation: 'vertical' as const, indicator: true }),
         items: [
-          navigationPanel<M, Anchor<M>, Content<M>>('overview', 'Overview', (parts) =>
-            panel(h, parts, navigationGuides),
+          NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+            'overview',
+            'Overview',
+            (parts) => panel(h, parts, GalleryNavigation.navigationGuides),
           ),
-          navigationPanel<M, Anchor<M>, Content<M>>('guides', 'Guides', (parts) =>
-            panel(h, parts, navigationReference),
+          NavigationMenuNodes.navigationPanel<M, Anchor<M>, Content<M>>(
+            'guides',
+            'Guides',
+            (parts) => panel(h, parts, GalleryNavigation.navigationReference),
           ),
           triggerLink('pricing', 'Pricing'),
         ],
       }),
     );
 
-const Variants = Html.component(navigationVariantsSpec).make({
-  ...navigationVariantsState,
+const Variants = Html.component(GalleryNavigation.navigationVariantsSpec).make({
+  ...GalleryNavigation.navigationVariantsState,
   view: (h, { value }) =>
     h.div.class(cls(navigationDemo.grid)).children(
-      controlled(h, value, (next) => NavigationVariantsMessage.SetValue({ value: next })),
+      controlled(h, value, (next) =>
+        GalleryNavigation.NavigationVariantsMessage.SetValue({ value: next }),
+      ),
       subMenu(h),
       direction(h, 'rtl'),
       direction(h, 'vertical'),
@@ -205,6 +220,8 @@ export function galleryNavigation<M>(h: Html.H<M>) {
     'mega-menu': () =>
       h.div
         .class(cls(navigationDemo.mega))
-        .children(MegaMenu(h, { key: 'gallery-mega-menu', items: megaMenuItems })),
+        .children(
+          megaMenu(h, { key: 'gallery-mega-menu', items: GalleryNavigation.megaMenuItems }),
+        ),
   };
 }

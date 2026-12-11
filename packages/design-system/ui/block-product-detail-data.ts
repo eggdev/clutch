@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { formatHex8, interpolate } from 'culori';
 
 export const DETAIL_TITLE = 'Willow treatment stool';
@@ -18,11 +18,11 @@ export const DETAIL_SIZES = [
 ] as const;
 
 export const DETAIL_REVIEWS = [
-  { stars: 5, count: 160, color: hueColors.green.fill },
-  { stars: 4, count: 32, color: hueColors.sky.fill },
-  { stars: 3, count: 11, color: hueColors.violet.fill },
-  { stars: 2, count: 5, color: hueColors.pink.fill },
-  { stars: 1, count: 4, color: hueColors.orange.fill },
+  { stars: 5, count: 160, color: BlockColors.hueColors.green.fill },
+  { stars: 4, count: 32, color: BlockColors.hueColors.sky.fill },
+  { stars: 3, count: 11, color: BlockColors.hueColors.violet.fill },
+  { stars: 2, count: 5, color: BlockColors.hueColors.pink.fill },
+  { stars: 1, count: 4, color: BlockColors.hueColors.orange.fill },
 ] as const;
 
 export const DETAIL_REVIEW_TOTAL = DETAIL_REVIEWS.reduce((sum, r) => sum + r.count, 0);

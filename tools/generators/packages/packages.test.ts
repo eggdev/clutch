@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import type { Tree } from '@nx/devkit';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { packagesGenerator } from '@tools/generators/packages/generator.ts';
+import * as GeneratorTs from '@tools/generators/packages/generator.ts';
 
 /** A tree with two packages, the sync engine, a web app, a native app, a server app and the command-line app. */
 function workspace(): Tree {
@@ -36,7 +36,7 @@ function workspace(): Tree {
 
 test('the sync writes the client list of each client app and the server list of each server app, sorted by package', () => {
   const tree = workspace();
-  expect(packagesGenerator(tree)).toMatchObject({
+  expect(GeneratorTs.packagesGenerator(tree)).toMatchObject({
     outOfSyncMessage: expect.stringContaining('apps/web/src/packages.ts'),
   });
   expect(tree.read('apps/web/src/packages.ts', 'utf-8')).toBe(
@@ -63,7 +63,7 @@ test('the sync writes the client list of each client app and the server list of 
 
 test('a native app keeps its list in lib/, and the sync engine is not a package of the list', () => {
   const tree = workspace();
-  packagesGenerator(tree);
+  GeneratorTs.packagesGenerator(tree);
   expect(tree.read('apps/mobile/lib/packages.ts', 'utf-8')).toContain(
     'export const packages = [accessClient, notesClient];',
   );
@@ -73,16 +73,16 @@ test('a native app keeps its list in lib/, and the sync engine is not a package 
 
 test('the sync writes nothing when each list is current, and leaves the command-line app alone', () => {
   const tree = workspace();
-  packagesGenerator(tree);
-  expect(packagesGenerator(tree)).toEqual({});
+  GeneratorTs.packagesGenerator(tree);
+  expect(GeneratorTs.packagesGenerator(tree)).toEqual({});
   expect(tree.exists('apps/cli/src/packages.ts')).toBe(false);
 });
 
 test('a package that gains its client half changes the lists of the client apps only', () => {
   const tree = workspace();
-  packagesGenerator(tree);
+  GeneratorTs.packagesGenerator(tree);
   tree.write('packages/billing/runtime/client.ts', 'export const billingClient = {};\n');
-  expect(packagesGenerator(tree)).toMatchObject({
+  expect(GeneratorTs.packagesGenerator(tree)).toMatchObject({
     outOfSyncMessage: expect.stringContaining('apps/web/src/packages.ts'),
   });
   expect(tree.read('apps/web/src/packages.ts', 'utf-8')).toContain(

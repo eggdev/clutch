@@ -1,24 +1,18 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  PEOPLE,
-  STAGES,
-  TAGS,
-  TEAM,
-  TONE_COLOR,
-} from '@repo/design-system/ui/block-project-board-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockProjectBoardData from '@repo/design-system/ui/block-project-board-data';
 import type { BoardPerson, BoardTask } from '@repo/design-system/ui/block-project-board-data';
-import { BlockProjectBoardMessage as Message } from '@repo/design-system/ui/block-project-board-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as BlockProjectBoardState from '@repo/design-system/ui/block-project-board-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowLeft, ArrowRight, Calendar, MessageSquare } from 'lucide';
 
-export type BoardMessage = typeof Message.Type;
+export type BoardMessage = typeof BlockProjectBoardState.BlockProjectBoardMessage.Type;
 
 function nativeInitials<M>(
   h: ThemedH<M>,
@@ -26,19 +20,19 @@ function nativeInitials<M>(
   person: BoardPerson,
   overlap = false,
 ) {
-  const sp = nativeMetrics.spacing;
-  const toneColor = TONE_COLOR[person.tone];
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const toneColor = BlockProjectBoardData.TONE_COLOR[person.tone];
   return h.view
     .prop('accessible', true)
     .prop('accessibilityLabel', person.name)
     .style({
       width: sp * 7,
       height: sp * 7,
-      borderRadius: nativeMetrics.radiusPill,
+      borderRadius: NativeTokens.nativeMetrics.radiusPill,
       borderWidth: 2,
       borderStyle: 'solid',
       borderColor: nativeColor(toneColor),
-      backgroundColor: nativeColor(withAlpha(toneColor, 0.18)),
+      backgroundColor: nativeColor(BlockColors.withAlpha(toneColor, 0.18)),
       alignItems: 'center',
       justifyContent: 'center',
       marginLeft: overlap ? -6 : 0,
@@ -46,8 +40,8 @@ function nativeInitials<M>(
     .children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
-          fontSize: nativeMetrics.textCaption,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: NativeTokens.nativeMetrics.textCaption,
           fontWeight: '600',
           color: theme.fg,
         })
@@ -56,41 +50,40 @@ function nativeInitials<M>(
 }
 
 export function nativeAvatarRow<M>(h: ThemedH<M>, theme: NativePalette) {
-  const sp = nativeMetrics.spacing;
-  const shown = TEAM.slice(0, 4);
-  const more = TEAM.length - 4;
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const shown = BlockProjectBoardData.TEAM.slice(0, 4);
+  const more = BlockProjectBoardData.TEAM.length - 4;
   return h.view
     .prop('accessible', true)
-    .prop('accessibilityLabel', TEAM.map((p) => p.name).join(', '))
+    .prop('accessibilityLabel', BlockProjectBoardData.TEAM.map((p) => p.name).join(', '))
     .style({ flexDirection: 'row', alignItems: 'center' })
     .children(
       shown.map((p, index) => nativeInitials(h, theme, p, index > 0).key(`row-${p.id}`)),
-      more > 0
-        ? h.view
-            .key('row-more')
-            .style({
-              width: sp * 7,
-              height: sp * 7,
-              borderRadius: nativeMetrics.radiusPill,
-              borderWidth: 2,
-              borderStyle: 'solid',
-              borderColor: theme.line,
-              backgroundColor: theme.surface,
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginLeft: -6,
-            })
-            .children(
-              h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
-                  fontWeight: '500',
-                  color: theme.fgMuted,
-                })
-                .children(`+${more}`),
-            )
-        : undefined,
+      more > 0 &&
+        h.view
+          .key('row-more')
+          .style({
+            width: sp * 7,
+            height: sp * 7,
+            borderRadius: NativeTokens.nativeMetrics.radiusPill,
+            borderWidth: 2,
+            borderStyle: 'solid',
+            borderColor: theme.line,
+            backgroundColor: theme.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginLeft: -6,
+          })
+          .children(
+            h.text
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
+                fontWeight: '500',
+                color: theme.fgMuted,
+              })
+              .children(`+${more}`),
+          ),
     );
 }
 
@@ -100,7 +93,7 @@ export function nativePillSwitch<M>(
   value: string,
   onChange: (next: string) => M,
 ) {
-  const sp = nativeMetrics.spacing;
+  const sp = NativeTokens.nativeMetrics.spacing;
   const options = [
     { value: 'all', label: 'All work' },
     { value: 'mine', label: 'My work' },
@@ -113,7 +106,7 @@ export function nativePillSwitch<M>(
       flexDirection: 'row',
       alignItems: 'center',
       padding: 2,
-      borderRadius: nativeMetrics.radiusPill,
+      borderRadius: NativeTokens.nativeMetrics.radiusPill,
       backgroundColor: theme.press,
     })
     .children(
@@ -128,14 +121,14 @@ export function nativePillSwitch<M>(
           .style({
             paddingHorizontal: sp * 3.5,
             paddingVertical: sp * 1.5,
-            borderRadius: nativeMetrics.radiusPill,
+            borderRadius: NativeTokens.nativeMetrics.radiusPill,
             backgroundColor: on ? theme.bg : 'transparent',
           })
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 fontWeight: '500',
                 color: on ? theme.fg : theme.fgMuted,
               })
@@ -152,21 +145,21 @@ function nativeMoveButton(
   dir: -1 | 1,
 ) {
   const target = task.stage + dir;
-  const disabled = target < 0 || target >= STAGES.length;
-  let label = `Move "${task.title}" to ${STAGES[target]}`;
+  const disabled = target < 0 || target >= BlockProjectBoardData.STAGES.length;
+  let label = `Move "${task.title}" to ${BlockProjectBoardData.STAGES[target]}`;
   if (disabled) {
     label = dir < 0 ? 'Already in the first stage' : 'Already done';
   }
-  return Button(h, {
+  return button(h, {
     variant: 'ghost',
     size: 'icon-sm',
     disabled,
-    onPress: Message.Moved({ id: task.id, dir }),
+    onPress: BlockProjectBoardState.BlockProjectBoardMessage.Moved({ id: task.id, dir }),
   })
     .key(`${task.id}-${dir}`)
     .prop('accessibilityLabel', label)
     .children(
-      Icon(h, {
+      icon(h, {
         icon: dir < 0 ? ArrowLeft : ArrowRight,
         size: 16,
         color: disabled ? theme.fgMuted : theme.fg,
@@ -175,10 +168,10 @@ function nativeMoveButton(
 }
 
 export function nativeTaskCard(h: ThemedH<BoardMessage>, theme: NativePalette, task: BoardTask) {
-  const sp = nativeMetrics.spacing;
-  const tone = TAGS[task.tag] ?? 'blue';
-  const doneTask = task.stage === STAGES.length - 1;
-  const owner = PEOPLE[task.owner];
+  const sp = NativeTokens.nativeMetrics.spacing;
+  const tone = BlockProjectBoardData.TAGS[task.tag] ?? 'blue';
+  const doneTask = task.stage === BlockProjectBoardData.STAGES.length - 1;
+  const owner = BlockProjectBoardData.PEOPLE[task.owner];
 
   return h.view
     .key(task.id)
@@ -200,23 +193,23 @@ export function nativeTaskCard(h: ThemedH<BoardMessage>, theme: NativePalette, t
             h.view.style({
               width: sp * 2,
               height: sp * 2,
-              borderRadius: nativeMetrics.radiusPill,
-              backgroundColor: nativeColor(TONE_COLOR[tone]),
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
+              backgroundColor: nativeColor(BlockProjectBoardData.TONE_COLOR[tone]),
             }),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 color: theme.fgMuted,
               })
               .children(task.tag),
           ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
-            Icon(h, { icon: Calendar, size: 14, color: theme.fgMuted }),
+            icon(h, { icon: Calendar, size: 14, color: theme.fgMuted }),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 color: theme.fgMuted,
               })
               .children(task.date),
@@ -224,21 +217,21 @@ export function nativeTaskCard(h: ThemedH<BoardMessage>, theme: NativePalette, t
         ),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
-          fontSize: nativeMetrics.textLabel,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: NativeTokens.nativeMetrics.textLabel,
           fontWeight: '500',
           color: doneTask ? theme.fgMuted : theme.fg,
           ...(doneTask ? { textDecorationLine: 'line-through' } : {}),
         })
         .children(task.title),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-        owner ? nativeInitials(h, theme, owner) : undefined,
+        owner && nativeInitials(h, theme, owner),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp }).children(
-          Icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
+          icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textCaption,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: NativeTokens.nativeMetrics.textCaption,
               color: theme.fgMuted,
             })
             .children(String(task.comments)),
@@ -251,7 +244,7 @@ export function nativeTaskCard(h: ThemedH<BoardMessage>, theme: NativePalette, t
 }
 
 export function nativeAddForm(h: ThemedH<BoardMessage>, theme: NativePalette, draft: string) {
-  const sp = nativeMetrics.spacing;
+  const sp = NativeTokens.nativeMetrics.spacing;
   return h.view
     .key('add-form')
     .style({
@@ -264,21 +257,23 @@ export function nativeAddForm(h: ThemedH<BoardMessage>, theme: NativePalette, dr
       padding: sp * 2,
     })
     .children(
-      Input(h, {})
+      input(h, {})
         .prop('accessibilityLabel', 'New task title')
         .prop('placeholder', 'What needs doing?')
         .value(draft)
-        .on('input', ({ value }) => Message.EditedDraft({ value })),
+        .on('input', ({ value }) =>
+          BlockProjectBoardState.BlockProjectBoardMessage.EditedDraft({ value }),
+        ),
       h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 }).children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'sm',
-          onPress: Message.ClosedAdd(),
+          onPress: BlockProjectBoardState.BlockProjectBoardMessage.ClosedAdd(),
         }).children('Done'),
-        Button(h, {
+        button(h, {
           size: 'sm',
           disabled: draft.trim() === '',
-          onPress: Message.Added(),
+          onPress: BlockProjectBoardState.BlockProjectBoardMessage.Added(),
         })
           .prop('accessibilityLabel', 'Add')
           .children('Add'),

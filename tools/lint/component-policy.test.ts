@@ -3,15 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { systemIndex, systemModules } from '@tools/design-system/system';
-import {
-  indexFile,
-  isExempt,
-  platformOf,
-  replacement,
-  repositoryOf,
-} from '@tools/lint/component-policy.mjs';
-import { countLines, ruleCode } from '@tools/lint/lint-counts';
+import * as System from '@tools/design-system/system';
+import * as ComponentPolicyMjs from '@tools/lint/component-policy.mjs';
+import * as LintCounts from '@tools/lint/lint-counts';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -90,7 +84,7 @@ const designSystem: Record<string, string> = {
 async function lint(
   files: Record<string, string>,
   env: Record<string, string> = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'component-rule-'));
   try {
     for (const [name, source] of Object.entries({
@@ -103,8 +97,8 @@ async function lint(
     }
     await mkdir(path.join(directory, '.clutch'), { recursive: true });
     await writeFile(
-      path.join(directory, indexFile),
-      JSON.stringify(systemIndex(directory, systemModules(directory))),
+      path.join(directory, ComponentPolicyMjs.indexFile),
+      JSON.stringify(System.systemIndex(directory, System.systemModules(directory))),
     );
     const run = Bun.spawnSync(
       [
@@ -132,7 +126,7 @@ async function lint(
 }
 
 /** `file component` for each `design-system-only` diagnostic: the element and the suggestion. */
-const suggestions = (found: Array<string>) =>
+const suggestions = (found: string[]) =>
   found
     .filter((line) => line.split(' ')[1] === 'design-system-only')
     .map((line) => {
@@ -146,33 +140,35 @@ test('replacement names the first component the system exports for the platform'
     ['IconButton', { web: '@repo/design-system/ui/web/icon-button' }],
     ['Text', { any: '@repo/design-system/ui/text' }],
   ]);
-  expect(replacement(['Button', 'IconButton'], exports, 'web')).toEqual({
+  expect(ComponentPolicyMjs.replacement(['Button', 'IconButton'], exports, 'web')).toEqual({
     name: 'IconButton',
     from: '@repo/design-system/ui/web/icon-button',
   });
-  expect(replacement(['Button'], exports, 'native')?.from).toBe(
+  expect(ComponentPolicyMjs.replacement(['Button'], exports, 'native')?.from).toBe(
     '@repo/design-system/ui/native/button',
   );
-  expect(replacement(['Text'], exports, 'native')?.from).toBe('@repo/design-system/ui/text');
-  expect(replacement(['Textarea'], exports)).toBeNull();
-  expect(replacement(undefined, exports)).toBeNull();
+  expect(ComponentPolicyMjs.replacement(['Text'], exports, 'native')?.from).toBe(
+    '@repo/design-system/ui/text',
+  );
+  expect(ComponentPolicyMjs.replacement(['Textarea'], exports)).toBeNull();
+  expect(ComponentPolicyMjs.replacement(undefined, exports)).toBeNull();
 });
 
 test('platformOf reads a native folder or a native suffix', () => {
-  expect(platformOf('features/notes/native/pages.ts')).toBe('native');
-  expect(platformOf('apps/app/screen.ios.tsx')).toBe('native');
-  expect(platformOf('features/notes/web/pages.ts')).toBe('web');
-  expect(platformOf('apps/web/src/app.ts')).toBe('web');
+  expect(ComponentPolicyMjs.platformOf('features/notes/native/pages.ts')).toBe('native');
+  expect(ComponentPolicyMjs.platformOf('apps/app/screen.ios.tsx')).toBe('native');
+  expect(ComponentPolicyMjs.platformOf('features/notes/web/pages.ts')).toBe('web');
+  expect(ComponentPolicyMjs.platformOf('apps/web/src/app.ts')).toBe('web');
 });
 
 test('the design system and tests may render raw elements', () => {
-  expect(isExempt('packages/design-system/ui/button.tsx')).toBe(true);
-  expect(isExempt('apps/app/lib/command-palette.test.tsx')).toBe(true);
-  expect(isExempt('features/notes/journeys/notes-sync.pw.ts')).toBe(true);
-  expect(isExempt('packages/notes/testing/render.tsx')).toBe(true);
-  expect(isExempt('apps/app/lib/command-palette.tsx')).toBe(false);
-  expect(isExempt('packages/design-system-extra/ui/card.tsx')).toBe(false);
-  expect(isExempt('packages/ui/card.tsx', ['packages/ui'])).toBe(true);
+  expect(ComponentPolicyMjs.isExempt('packages/design-system/ui/button.tsx')).toBe(true);
+  expect(ComponentPolicyMjs.isExempt('apps/app/lib/command-palette.test.tsx')).toBe(true);
+  expect(ComponentPolicyMjs.isExempt('features/notes/journeys/notes-sync.pw.ts')).toBe(true);
+  expect(ComponentPolicyMjs.isExempt('packages/notes/testing/render.tsx')).toBe(true);
+  expect(ComponentPolicyMjs.isExempt('apps/app/lib/command-palette.tsx')).toBe(false);
+  expect(ComponentPolicyMjs.isExempt('packages/design-system-extra/ui/card.tsx')).toBe(false);
+  expect(ComponentPolicyMjs.isExempt('packages/ui/card.tsx', ['packages/ui'])).toBe(true);
 });
 
 test('repositoryOf finds the folder whose package.json declares workspaces', async () => {
@@ -181,7 +177,9 @@ test('repositoryOf finds the folder whose package.json declares workspaces', asy
     await mkdir(path.join(directory, 'apps/app'), { recursive: true });
     await writeFile(path.join(directory, 'package.json'), '{ "workspaces": ["apps/*"] }');
     await writeFile(path.join(directory, 'apps/app/package.json'), '{ "name": "app" }');
-    expect(repositoryOf(path.join(directory, 'apps/app/screen.tsx'))).toBe(directory);
+    expect(ComponentPolicyMjs.repositoryOf(path.join(directory, 'apps/app/screen.tsx'))).toBe(
+      directory,
+    );
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -268,7 +266,7 @@ test('design-system-only flags wrapped JSX and React Native elements, and skips 
 });
 
 /** `file rule` for each diagnostic. */
-const lines = (found: Array<string>) => found.map((line) => line.split(' ').slice(0, 2).join(' '));
+const lines = (found: string[]) => found.map((line) => line.split(' ').slice(0, 2).join(' '));
 
 test('the baseline holds old findings by text and count, and REPO_LINT_ALL reports them all', async () => {
   const files = {
@@ -372,6 +370,10 @@ test('max-per-view counts each value and synonym in one file, beyond the limit',
 test('require-button-variant flags product Button calls without an explicit variant and skips gallery demos', async () => {
   const found = await lint({
     'features/notes/web/bad.ts': screen("Button(h, { label: 'Cancel' })"),
+    'features/notes/web/ns-bad.ts': [
+      "import * as ButtonModule from '@repo/design-system/ui/web/button';",
+      "export const view = (h) => ButtonModule.Button(h, { label: 'Cancel' });",
+    ].join('\n'),
     'features/notes/web/good.ts': screen("Button(h, { label: 'Cancel', variant: 'ghost' })"),
     'apps/web/src/gallery-buttons.ts': screen("Button(h, { label: 'Demo' })"),
   });
@@ -379,15 +381,15 @@ test('require-button-variant flags product Button calls without an explicit vari
     found
       .filter((line) => line.includes(' require-button-variant '))
       .map((line) => line.split(' ')[0]),
-  ).toEqual(['features/notes/web/bad.ts']);
+  ).toEqual(['features/notes/web/bad.ts', 'features/notes/web/ns-bad.ts']);
 });
 
 test('lint-counts prints one path:count line for each file that breaks the rule', () => {
-  expect(ruleCode('repo-components/design-system-only')).toBe(
+  expect(LintCounts.ruleCode('repo-components/design-system-only')).toBe(
     'repo-components(design-system-only)',
   );
   expect(
-    countLines(
+    LintCounts.countLines(
       [
         { code: 'repo-components(design-system-only)', filename: 'apps/b.tsx' },
         { code: 'repo-components(design-system-only)', filename: 'apps/a.tsx' },

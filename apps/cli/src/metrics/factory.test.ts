@@ -1,17 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import {
-  factoryDefinitions,
-  factoryMetrics,
-  humanCommits,
-  isToolCommit,
-  laneStart,
-  openedByPerson,
-  reverts,
-  withAgentReview,
-} from '@/metrics/factory';
+import * as Factory from '@/metrics/factory';
 import type { FactoryPull, PullCommit } from '@/metrics/factory';
-import { issueIdOf } from '@/metrics/factory-reader';
+import * as FactoryReader from '@/metrics/factory-reader';
 
 const repo = 'acme/shop';
 const prefix = 'clutch/cl-';
@@ -83,29 +74,29 @@ const revertOfOne = pull(5, {
 });
 
 test('tool commits and their subjects alone are not a push by a person', () => {
-  expect(isToolCommit('chore(changeset): add a patch changeset for this PR')).toBe(true);
-  expect(isToolCommit('chore(changeset): add an minor changeset for this PR\n')).toBe(true);
-  expect(isToolCommit('chore(tracker): mark CL-025b done')).toBe(true);
-  expect(isToolCommit('chore(tracker): start CL-141')).toBe(false);
-  expect(humanCommits(agentOnly)).toEqual([]);
-  expect(humanCommits(humanFixup).map((item) => item.sha)).toEqual(['b2']);
-  expect(humanCommits(revertOfOne)).toEqual([]);
+  expect(Factory.isToolCommit('chore(changeset): add a patch changeset for this PR')).toBe(true);
+  expect(Factory.isToolCommit('chore(changeset): add an minor changeset for this PR\n')).toBe(true);
+  expect(Factory.isToolCommit('chore(tracker): mark CL-025b done')).toBe(true);
+  expect(Factory.isToolCommit('chore(tracker): start CL-141')).toBe(false);
+  expect(Factory.humanCommits(agentOnly)).toEqual([]);
+  expect(Factory.humanCommits(humanFixup).map((item) => item.sha)).toEqual(['b2']);
+  expect(Factory.humanCommits(revertOfOne)).toEqual([]);
 });
 
 test('a person opened a PR only off an agent branch, with a first commit by no agent or bot', () => {
-  expect(openedByPerson(personOpened, prefix)).toBe(true);
-  expect(openedByPerson(agentOnly, prefix)).toBe(false);
-  expect(openedByPerson(revertOfOne, prefix)).toBe(false);
+  expect(Factory.openedByPerson(personOpened, prefix)).toBe(true);
+  expect(Factory.openedByPerson(agentOnly, prefix)).toBe(false);
+  expect(Factory.openedByPerson(revertOfOne, prefix)).toBe(false);
   // An agent's commit on a branch without the prefix is still an agent's PR.
-  expect(openedByPerson({ ...agentOnly, headRef: 'clutch/fix-it' }, prefix)).toBe(false);
+  expect(Factory.openedByPerson({ ...agentOnly, headRef: 'clutch/fix-it' }, prefix)).toBe(false);
   // A person's first commit on an agent branch is a push, but not the opening.
-  expect(openedByPerson({ ...personOpened, headRef: 'clutch/cl-3-x' }, prefix)).toBe(false);
+  expect(Factory.openedByPerson({ ...personOpened, headRef: 'clutch/cl-3-x' }, prefix)).toBe(false);
 });
 
 test('the lane starts at the first commit, or at the in_progress commit when it is earlier', () => {
-  expect(laneStart(agentOnly)).toBe('2026-10-10T01:00:00Z');
-  expect(laneStart(noReview)).toBe('2026-10-09T20:00:00Z');
-  expect(laneStart({ ...agentOnly, inProgressAt: '2026-10-10T01:30:00Z' })).toBe(
+  expect(Factory.laneStart(agentOnly)).toBe('2026-10-10T01:00:00Z');
+  expect(Factory.laneStart(noReview)).toBe('2026-10-09T20:00:00Z');
+  expect(Factory.laneStart({ ...agentOnly, inProgressAt: '2026-10-10T01:30:00Z' })).toBe(
     '2026-10-10T01:00:00Z',
   );
 });
@@ -114,26 +105,28 @@ test('a revert names its target by branch, number, commit or title', () => {
   const target = pull(1);
   const later = (extra: Partial<FactoryPull>) =>
     pull(6, { headRef: 'jane/undo', commits: [commit('a6', 'undo', '09:00')], ...extra });
-  expect(reverts(revertOfOne, target, repo)).toBe(true);
-  expect(reverts(later({ body: 'Reverts acme/shop#1' }), target, repo)).toBe(true);
-  expect(reverts(later({ body: 'Reverts other/shop#1' }), target, repo)).toBe(false);
-  expect(reverts(later({ body: 'Reverts #12' }), target, repo)).toBe(false);
+  expect(Factory.reverts(revertOfOne, target, repo)).toBe(true);
+  expect(Factory.reverts(later({ body: 'Reverts acme/shop#1' }), target, repo)).toBe(true);
+  expect(Factory.reverts(later({ body: 'Reverts other/shop#1' }), target, repo)).toBe(false);
+  expect(Factory.reverts(later({ body: 'Reverts #12' }), target, repo)).toBe(false);
   expect(
-    reverts(
+    Factory.reverts(
       later({ commits: [commit('a6', 'Revert "x"\n\nThis reverts commit abc1234.', '09:00')] }),
       { ...target, mergeSha: 'abc1234def5678' },
       repo,
     ),
   ).toBe(true);
-  expect(reverts(later({ title: 'Revert "feat: change 1"' }), target, repo)).toBe(true);
-  expect(reverts(later({ title: 'revert: feat: chan...' }), target, repo)).toBe(true);
+  expect(Factory.reverts(later({ title: 'Revert "feat: change 1"' }), target, repo)).toBe(true);
+  expect(Factory.reverts(later({ title: 'revert: feat: chan...' }), target, repo)).toBe(true);
   // A revert merged before its target reverts nothing.
-  expect(reverts({ ...revertOfOne, mergedAt: '2026-10-10T04:00:00Z' }, target, repo)).toBe(false);
+  expect(Factory.reverts({ ...revertOfOne, mergedAt: '2026-10-10T04:00:00Z' }, target, repo)).toBe(
+    false,
+  );
 });
 
 test('the factory numbers follow the definitions, with a count for each', () => {
   const pulls = [agentOnly, humanFixup, personOpened, noReview, revertOfOne];
-  const { pulls: rows, ...factory } = factoryMetrics(pulls, { repo, branchPrefix: prefix });
+  const { pulls: rows, ...factory } = Factory.factoryMetrics(pulls, { repo, branchPrefix: prefix });
   expect(rows[3]).toEqual({
     number: 4,
     laneStart: '2026-10-09T20:00:00Z',
@@ -146,7 +139,7 @@ test('the factory numbers follow the definitions, with a count for each', () => 
   expect(rows.filter((row) => row.humanPush).map((row) => row.number)).toEqual([2, 3]);
   expect(rows.filter((row) => row.reverted).map((row) => row.number)).toEqual([1]);
   expect(factory).toEqual({
-    definitions: factoryDefinitions,
+    definitions: Factory.factoryDefinitions,
     merged: 5,
     autonomy: { autonomous: 3, merged: 5, share: 0.6, humanPushed: [2, 3] },
     cycleTimeHours: {
@@ -162,26 +155,32 @@ test('the factory numbers follow the definitions, with a count for each', () => 
 
 test('a drill does not count as a revert or as a reverted PR, and no PRs give null shares', () => {
   const drill = { ...revertOfOne, labels: ['drill'] };
-  expect(factoryMetrics([agentOnly, drill], { repo, branchPrefix: prefix }).reverts).toMatchObject({
+  expect(
+    Factory.factoryMetrics([agentOnly, drill], { repo, branchPrefix: prefix }).reverts,
+  ).toMatchObject({
     reverted: 0,
     rate: 0,
     overBrake: false,
   });
   const target = { ...agentOnly, labels: ['drill'] };
   expect(
-    factoryMetrics([target, revertOfOne], { repo, branchPrefix: prefix }).reverts.reverted,
+    Factory.factoryMetrics([target, revertOfOne], { repo, branchPrefix: prefix }).reverts.reverted,
   ).toBe(0);
-  const empty = factoryMetrics([], { repo, branchPrefix: prefix });
+  const empty = Factory.factoryMetrics([], { repo, branchPrefix: prefix });
   expect(empty.autonomy.share).toBeNull();
   expect(empty.reverts).toMatchObject({ rate: null, overBrake: false });
   expect(empty.cycleTimeHours.toMerge).toEqual({ p50: null, p90: null, count: 0 });
 });
 
 test('the issue id comes from the end of the title, else from the branch', () => {
-  expect(issueIdOf('feat(metrics): report autonomy (CL-141)', 'clutch/cl-999-x')).toBe('CL-141');
-  expect(issueIdOf('fix: a thing', 'clutch/cl-025b-clutch-binary')).toBe('CL-025b');
-  expect(issueIdOf('docs: name the label (N-49)', 'clutch/cl-n-49-label')).toBe('N-49');
-  expect(issueIdOf('chore: tidy', 'renovate/eslint-monorepo')).toBeUndefined();
+  expect(
+    FactoryReader.issueIdOf('feat(metrics): report autonomy (CL-141)', 'clutch/cl-999-x'),
+  ).toBe('CL-141');
+  expect(FactoryReader.issueIdOf('fix: a thing', 'clutch/cl-025b-clutch-binary')).toBe('CL-025b');
+  expect(FactoryReader.issueIdOf('docs: name the label (N-49)', 'clutch/cl-n-49-label')).toBe(
+    'N-49',
+  );
+  expect(FactoryReader.issueIdOf('chore: tidy', 'renovate/eslint-monorepo')).toBeUndefined();
 });
 
 test('the first review is the earliest submitted review or agent review run on a commit', () => {
@@ -189,9 +188,10 @@ test('the first review is the earliest submitted review or agent review run on a
     ['a1', '2026-10-10T02:30:00Z'],
     ['other', '2026-10-10T00:00:00Z'],
   ]);
-  expect(withAgentReview(agentOnly, runs).firstReviewAt).toBe('2026-10-10T02:30:00Z');
+  expect(Factory.withAgentReview(agentOnly, runs).firstReviewAt).toBe('2026-10-10T02:30:00Z');
   expect(
-    withAgentReview({ ...agentOnly, firstReviewAt: '2026-10-10T02:10:00Z' }, runs).firstReviewAt,
+    Factory.withAgentReview({ ...agentOnly, firstReviewAt: '2026-10-10T02:10:00Z' }, runs)
+      .firstReviewAt,
   ).toBe('2026-10-10T02:10:00Z');
-  expect(withAgentReview(noReview, new Map()).firstReviewAt).toBeUndefined();
+  expect(Factory.withAgentReview(noReview, new Map()).firstReviewAt).toBeUndefined();
 });

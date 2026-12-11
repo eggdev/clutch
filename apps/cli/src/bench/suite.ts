@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { checkReferences, sortProblems } from '@/factory/references';
+import * as References from '@/factory/references';
 import { readTree } from '@/factory/tree';
-import { frontmatter } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 
 export type BenchConfig = { name: string; model: string; harness: string };
 export type BenchTask = { name: string; commit: string; issue: string; check: string };
@@ -14,9 +14,9 @@ export type Suite = {
   agent: string;
   prompt: string;
   /** The runner's setup. Each clone runs its own `worktree.setup` from clutch.yaml after it. */
-  setup: Array<string>;
-  configs: Array<BenchConfig>;
-  tasks: Array<BenchTask>;
+  setup: string[];
+  configs: BenchConfig[];
+  tasks: BenchTask[];
 };
 
 /**
@@ -25,9 +25,9 @@ export type Suite = {
  */
 export async function loadSuite(treeDir: string, name: string): Promise<Suite> {
   const tree = await readTree(treeDir);
-  checkReferences(tree);
+  References.checkReferences(tree);
   if (tree.problems.length > 0) {
-    const lines = sortProblems(tree.problems).map(
+    const lines = References.sortProblems(tree.problems).map(
       (problem) => `${problem.file}: ${problem.key ? `${problem.key}: ` : ''}${problem.reason}`,
     );
     throw new Error(
@@ -41,16 +41,16 @@ export async function loadSuite(treeDir: string, name: string): Promise<Suite> {
   }
   const data = entry.data as {
     agent: string;
-    configs: Array<{ name: string; model: string }>;
-    tasks: Array<BenchTask>;
+    configs: { name: string; model: string }[];
+    tasks: BenchTask[];
   };
   const agentFile = `agents/${data.agent}/agent.md`;
   const agentText = await readFile(path.join(treeDir, agentFile), 'utf-8');
-  const prompt = agentText.slice(frontmatter(agentText)?.end ?? 0).trim();
+  const prompt = agentText.slice(Parse.frontmatter(agentText)?.end ?? 0).trim();
   const agent = tree.agents.find((item) => item.name === data.agent);
   const runner = tree.runners.find((item) => item.name === agent?.data['runner']);
-  const setup = (runner?.data['setup'] as Array<string> | undefined) ?? [];
-  const models = (tree.models?.data['models'] ?? []) as Array<{ id: string; harness: string }>;
+  const setup = (runner?.data['setup'] as string[] | undefined) ?? [];
+  const models = (tree.models?.data['models'] ?? []) as { id: string; harness: string }[];
   const configs = data.configs.map((config) => ({
     ...config,
     harness: models.find((model) => model.id === config.model)?.harness ?? '',
@@ -59,11 +59,7 @@ export async function loadSuite(treeDir: string, name: string): Promise<Suite> {
 }
 
 /** The items of `list` whose name is in `wanted`, or all of them when `wanted` is empty. */
-export function pick<T extends { name: string }>(
-  list: Array<T>,
-  wanted: Array<string>,
-  flag: string,
-) {
+export function pick<T extends { name: string }>(list: T[], wanted: string[], flag: string) {
   for (const item of wanted) {
     if (!list.some((entry) => entry.name === item)) {
       const names = list.map((entry) => entry.name).join(', ');

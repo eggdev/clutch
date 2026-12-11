@@ -2,14 +2,14 @@ import { expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 import { worktreeCommand } from '@/worktree-command';
-import { gitBackend } from '@/worktree/git-backend';
+import * as GitBackend from '@/worktree/git-backend';
 import { newWorktree } from '@/worktree/new';
 import type { NewWorktreeSteps } from '@/worktree/new';
-import { defaultCheck, worktreeSettings } from '@/worktree/settings';
+import * as Settings from '@/worktree/settings';
 
 /** A project whose setup and check write to `order`, so a test sees what ran and when. */
 const config = (check = 'echo check >> order') =>
@@ -44,9 +44,9 @@ const project = (check?: string) => ({
 });
 
 function steps(root: string) {
-  const log: Array<string> = [];
+  const log: string[] = [];
   const value: NewWorktreeSteps = {
-    backend: gitBackend(root),
+    backend: GitBackend.gitBackend(root),
     fetch: () => Promise.resolve({ ok: true, err: '' }),
     shell: (command, cwd) => Bun.spawn(['sh', '-c', command], { cwd }).exited,
     startIssue: () => Promise.resolve(0),
@@ -57,14 +57,14 @@ function steps(root: string) {
 }
 
 test('--runner runs the machine setup, then the project setup, then the check', async () => {
-  await using repo = await gitRepo(project());
+  await using repo = await GitRepo.gitRepo(project());
   const { value, log } = steps(repo.root);
   const made = await newWorktree(
     {
       repoRoot: repo.root,
       slug: 'smoke',
       base: 'main',
-      settings: await worktreeSettings(repo.root),
+      settings: await Settings.worktreeSettings(repo.root),
       runner: 'box',
       check: true,
     },
@@ -80,7 +80,7 @@ test('--runner runs the machine setup, then the project setup, then the check', 
 });
 
 test('the setup and the check come from the new checkout, not the working tree of the main one', async () => {
-  await using repo = await gitRepo(project());
+  await using repo = await GitRepo.gitRepo(project());
   await repo.write({ 'clutch.yaml': config('exit 9').replace('echo project', 'exit 8; echo') });
   const { value } = steps(repo.root);
   const made = await newWorktree(
@@ -88,7 +88,7 @@ test('the setup and the check come from the new checkout, not the working tree o
       repoRoot: repo.root,
       slug: 'fresh',
       base: 'main',
-      settings: await worktreeSettings(repo.root),
+      settings: await Settings.worktreeSettings(repo.root),
       check: true,
     },
     value,
@@ -98,14 +98,14 @@ test('the setup and the check come from the new checkout, not the working tree o
 });
 
 test('a failed check returns its exit code and keeps the checkout', async () => {
-  await using repo = await gitRepo(project('exit 4'));
+  await using repo = await GitRepo.gitRepo(project('exit 4'));
   const { value, log } = steps(repo.root);
   const made = await newWorktree(
     {
       repoRoot: repo.root,
       slug: 'red',
       base: 'main',
-      settings: await worktreeSettings(repo.root),
+      settings: await Settings.worktreeSettings(repo.root),
       check: true,
     },
     value,
@@ -118,12 +118,12 @@ test('a failed check returns its exit code and keeps the checkout', async () => 
 });
 
 test('without --check, nothing runs the check, and the default check is validate', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     ...project(),
     'clutch.yaml': config().replace(/ {2}check.*\n/u, ''),
   });
-  const settings = await worktreeSettings(repo.root);
-  expect(settings.check).toBe(defaultCheck);
+  const settings = await Settings.worktreeSettings(repo.root);
+  expect(settings.check).toBe(Settings.defaultCheck);
   const { value } = steps(repo.root);
   const made = await newWorktree(
     { repoRoot: repo.root, slug: 'quiet', base: 'main', settings },
@@ -134,8 +134,8 @@ test('without --check, nothing runs the check, and the default check is validate
 });
 
 test('a missing, broken or main-checkout runner removes the new checkout and its branch', async () => {
-  await using repo = await gitRepo(project());
-  const settings = await worktreeSettings(repo.root);
+  await using repo = await GitRepo.gitRepo(project());
+  const settings = await Settings.worktreeSettings(repo.root);
   const cases = [
     ['nope', 'No runner nope: factory/runners/nope.yaml does not exist'],
     ['broken', 'factory/runners/broken.yaml breaks the runner schema'],
@@ -153,14 +153,14 @@ test('a missing, broken or main-checkout runner removes the new checkout and its
       newWorktree({ repoRoot: repo.root, slug, base: 'main', settings, runner: name }, value),
     ).rejects.toThrow(reason);
     expect(await Bun.file(path.join(settings.root, slug, '.git')).exists()).toBe(false);
-    expect(await gitOrThrow(repo.root, 'branch', '--list', `shop/${slug}`)).toBe('');
+    expect(await Git.gitOrThrow(repo.root, 'branch', '--list', `shop/${slug}`)).toBe('');
   }
 });
 
 test('new --json prints one line on stdout and exits with the check result', async () => {
-  await using repo = await gitRepo(project('exit 5'));
-  const output: Array<string> = [];
-  const errors: Array<string> = [];
+  await using repo = await GitRepo.gitRepo(project('exit 5'));
+  const output: string[] = [];
+  const errors: string[] = [];
   const { log, error } = console;
   console.log = (line: string) => output.push(line);
   console.error = (line: string) => errors.push(line);

@@ -1,4 +1,4 @@
-import { galaxyRng } from '@repo/design-system/ui/block-customer-galaxy-world';
+import * as BlockCustomerGalaxyWorld from '@repo/design-system/ui/block-customer-galaxy-world';
 import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
 
 type GalaxyCluster = {
@@ -36,8 +36,8 @@ const AREA = 0.056;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 const repelPair = (
-  cx: Array<number>,
-  cy: Array<number>,
+  cx: number[],
+  cy: number[],
   radii: ReadonlyArray<number>,
   i: number,
   j: number,
@@ -57,8 +57,8 @@ const repelPair = (
 };
 
 const relaxClusterCenters = (
-  cx: Array<number>,
-  cy: Array<number>,
+  cx: number[],
+  cy: number[],
   radii: ReadonlyArray<number>,
   count: number,
 ) => {
@@ -85,7 +85,7 @@ const relaxClusterCenters = (
 const buildLayout = (world: GalaxyWorld, group: string): GalaxyLayout => {
   const { accounts } = world;
   const { keys, names, keyOf } = groupOf(world, group);
-  const rawMembers: Array<Array<number>> = keys.map(() => []);
+  const rawMembers: number[][] = keys.map(() => []);
   const of = new Uint8Array(accounts.length);
   for (const [id, a] of accounts.entries()) {
     const k = Math.max(0, keys.indexOf(keyOf(a)));
@@ -116,8 +116,8 @@ const buildLayout = (world: GalaxyWorld, group: string): GalaxyLayout => {
   }
 
   const pos = new Float32Array(accounts.length * 3);
-  const rand = galaxyRng(77 + keys.length);
-  const clusters: Array<GalaxyCluster> = keys.map((key, k) => {
+  const rand = BlockCustomerGalaxyWorld.galaxyRng(77 + keys.length);
+  const clusters: GalaxyCluster[] = keys.map((key, k) => {
     const m = members[k] ?? [];
     const R = radii[k] ?? 0;
     for (const [rank, id] of m.entries()) {

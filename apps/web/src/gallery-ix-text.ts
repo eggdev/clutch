@@ -1,11 +1,8 @@
 import { color, radius, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { IxIconMorph } from '@repo/design-system/ui/web/ix-icon-morph';
-import { IxStreamingText } from '@repo/design-system/ui/web/ix-streaming-text';
-import { IxTextReveal } from '@repo/design-system/ui/web/ix-text-reveal';
-import {
-  IxTypingIndicator,
-  IxTypingPresence,
-} from '@repo/design-system/ui/web/ix-typing-indicator';
+import { ixIconMorph } from '@repo/design-system/ui/web/ix-icon-morph';
+import { ixStreamingText } from '@repo/design-system/ui/web/ix-streaming-text';
+import { ixTextReveal } from '@repo/design-system/ui/web/ix-text-reveal';
+import * as IxTypingIndicator from '@repo/design-system/ui/web/ix-typing-indicator';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -61,13 +58,13 @@ const StreamingDemo = Html.component({
   update: { Finished: ($) => $.evolve({ finished: $.model.finished + 1 }) },
   view: (h, model) =>
     h.div.class(stylex.props(layout.stack).className).children(
-      IxStreamingText(h, {
+      ixStreamingText(h, {
         key: 'answer',
         text: firstStream,
         label: 'Checklist answer',
         onDone: () => StreamDemoMessage.Finished(),
       }),
-      IxStreamingText(h, {
+      ixStreamingText(h, {
         key: 'waiting',
         text: secondStream,
         label: 'Waiting answer',
@@ -86,28 +83,28 @@ function iconMorphDemo<M>(h: Html.H<M>) {
       .key('icons')
       .class(stylex.props(layout.row).className)
       .children(
-        IxIconMorph(h, { key: 'menu', preset: 'menu-close', semantics: 'pressed' }),
-        IxIconMorph(h, { key: 'play', preset: 'play-pause', semantics: 'pressed' }),
-        IxIconMorph(h, { key: 'plus', preset: 'plus-minus' }),
-        IxIconMorph(h, { key: 'check', preset: 'check-close' }),
+        ixIconMorph(h, { key: 'menu', preset: 'menu-close', semantics: 'pressed' }),
+        ixIconMorph(h, { key: 'play', preset: 'play-pause', semantics: 'pressed' }),
+        ixIconMorph(h, { key: 'plus', preset: 'plus-minus' }),
+        ixIconMorph(h, { key: 'check', preset: 'check-close' }),
       ),
     h.div
       .key('labels')
       .class(stylex.props(layout.row).className)
       .children(
-        IxIconMorph(h, {
+        ixIconMorph(h, {
           key: 'menu-label',
           preset: 'menu-close',
           showLabel: true,
           semantics: 'expanded',
         }),
-        IxIconMorph(h, {
+        ixIconMorph(h, {
           key: 'play-label',
           preset: 'play-pause',
           showLabel: true,
           defaultActive: true,
         }),
-        IxIconMorph(h, { key: 'disabled', preset: 'plus-minus', disabled: true }),
+        ixIconMorph(h, { key: 'disabled', preset: 'plus-minus', disabled: true }),
       ),
   );
 }
@@ -118,7 +115,7 @@ function textRevealDemo<M>(h: Html.H<M>) {
       .key('words')
       .class(stylex.props(layout.card).className)
       .children(
-        IxTextReveal(h, {
+        ixTextReveal(h, {
           key: 'words',
           text: 'A calm, well lit lobby greets every visitor at the door.',
           startOnView: false,
@@ -130,7 +127,7 @@ function textRevealDemo<M>(h: Html.H<M>) {
       .key('chars')
       .class(stylex.props(layout.card).className)
       .children(
-        IxTextReveal(h, {
+        ixTextReveal(h, {
           key: 'chars',
           text: 'Quiet hours begin at ten',
           by: 'character',
@@ -144,7 +141,7 @@ function textRevealDemo<M>(h: Html.H<M>) {
 }
 
 function typingIndicatorDemo<M>(h: Html.H<M>) {
-  return IxTypingPresence(h, {
+  return IxTypingIndicator.ixTypingPresence(h, {
     key: 'presence',
     view: (api) =>
       h.div.class(stylex.props(layout.stack).className).children(
@@ -152,7 +149,7 @@ function typingIndicatorDemo<M>(h: Html.H<M>) {
           .key('slot')
           .class(stylex.props(layout.slot).className)
           .children(
-            IxTypingIndicator(h, {
+            IxTypingIndicator.ixTypingIndicator(h, {
               key: 'typing',
               typists: api.typists,
               sending: api.sending,

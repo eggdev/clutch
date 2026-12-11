@@ -1,35 +1,35 @@
 import { expect, test } from 'bun:test';
 
-import { createPool } from '@repo/sync/runtime/pool';
-import { engine } from '@repo/sync/runtime/transport';
-import { SyncRpcs } from '@repo/sync/types/protocol';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as Transport from '@repo/sync/runtime/transport';
+import * as Protocol from '@repo/sync/types/protocol';
 import { Effect, Schedule } from 'effect';
 import { RpcClient } from 'effect/rpc';
 
-import { addItem, probeClient } from '@/test/probe';
-import { socketClient, syncUrl, testServer } from '@/test/socket';
+import * as Probe from '@/test/probe';
+import * as Socket from '@/test/socket';
 
 function sessionStays() {
   // The session does not end in this test.
 }
 
 test('a transaction into a group that the client did not load stops waiting', async () => {
-  const pool = createPool(probeClient.localChanges, probeClient.contract);
+  const pool = Pool.createPool(Probe.probeClient.localChanges, Probe.probeClient.contract);
   // The client loads only its eager groups, so it sees no item of the space.
-  pool.run(addItem, { id: 'n1', spaceId: 'general', title: 'n1' });
+  pool.run(Probe.addItem, { id: 'n1', spaceId: 'general', title: 'n1' });
   const settled = Effect.sync(() => pool.snapshot().pending.length === 0).pipe(
     Effect.repeat({ until: (done) => done, schedule: Schedule.spaced('20 millis') }),
     Effect.as('settled'),
   );
   const result = await Effect.runPromise(
     Effect.gen(function* () {
-      const url = yield* syncUrl;
+      const url = yield* Socket.syncUrl;
       return yield* Effect.gen(function* () {
-        const client = yield* RpcClient.make(SyncRpcs);
-        yield* Effect.forkScoped(engine(pool, client, 'digest', sessionStays));
+        const client = yield* RpcClient.make(Protocol.SyncRpcs);
+        yield* Effect.forkScoped(Transport.engine(pool, client, 'digest', sessionStays));
         return yield* Effect.raceFirst(settled, Effect.as(Effect.sleep('5 seconds'), 'waiting'));
-      }).pipe(Effect.scoped, Effect.provide(socketClient(url)));
-    }).pipe(Effect.provide(testServer)),
+      }).pipe(Effect.scoped, Effect.provide(Socket.socketClient(url)));
+    }).pipe(Effect.provide(Socket.testServer)),
   );
   expect(pool.loadedGroups()).not.toContain('space:general');
   expect(result).toBe('settled');
@@ -37,34 +37,34 @@ test('a transaction into a group that the client did not load stops waiting', as
 }, 30_000);
 
 test('a transaction accepted while no pull heard of it stops waiting on the next connection', async () => {
-  const pool = createPool(probeClient.localChanges, probeClient.contract);
+  const pool = Pool.createPool(Probe.probeClient.localChanges, Probe.probeClient.contract);
   const result = await Effect.runPromise(
     Effect.gen(function* () {
-      const url = yield* syncUrl;
+      const url = yield* Socket.syncUrl;
       // On the first connection, a first write settles, so the client holds
       // a sync ID past 0. Then its socket closes.
-      pool.run(addItem, { id: 'n0', spaceId: 'general', title: 'n0' });
+      pool.run(Probe.addItem, { id: 'n0', spaceId: 'general', title: 'n0' });
       yield* Effect.gen(function* () {
-        const client = yield* RpcClient.make(SyncRpcs);
-        yield* Effect.forkScoped(engine(pool, client, 'digest', sessionStays));
+        const client = yield* RpcClient.make(Protocol.SyncRpcs);
+        yield* Effect.forkScoped(Transport.engine(pool, client, 'digest', sessionStays));
         yield* Effect.sync(() => pool.snapshot().pending.length === 0).pipe(
           Effect.repeat({ until: (done) => done, schedule: Schedule.spaced('20 millis') }),
         );
-      }).pipe(Effect.scoped, Effect.provide(socketClient(url)));
+      }).pipe(Effect.scoped, Effect.provide(Socket.socketClient(url)));
       const before = pool.lastSyncId();
       // The push goes on a socket with no pull, so no pull hears that the
       // server accepted it, as when the socket drops right after the push.
       // The transaction writes only to a group that the client did not load.
-      pool.run(addItem, { id: 'n1', spaceId: 'general', title: 'n1' });
+      pool.run(Probe.addItem, { id: 'n1', spaceId: 'general', title: 'n1' });
       const outcomes = yield* Effect.gen(function* () {
-        const client = yield* RpcClient.make(SyncRpcs);
+        const client = yield* RpcClient.make(Protocol.SyncRpcs);
         const batch = pool.unsent();
         pool.markSent(
           batch.map((transaction) => transaction.id),
           true,
         );
         return yield* client.Push({ transactions: batch });
-      }).pipe(Effect.scoped, Effect.provide(socketClient(url)));
+      }).pipe(Effect.scoped, Effect.provide(Socket.socketClient(url)));
       pool.settle(outcomes);
       const waitingAfterPush = pool.snapshot().pending.length;
       // The next connection pulls from the old position. No event of its
@@ -74,12 +74,12 @@ test('a transaction accepted while no pull heard of it stops waiting on the next
         Effect.as('settled'),
       );
       const end = yield* Effect.gen(function* () {
-        const client = yield* RpcClient.make(SyncRpcs);
-        yield* Effect.forkScoped(engine(pool, client, 'digest', sessionStays));
+        const client = yield* RpcClient.make(Protocol.SyncRpcs);
+        yield* Effect.forkScoped(Transport.engine(pool, client, 'digest', sessionStays));
         return yield* Effect.raceFirst(settled, Effect.as(Effect.sleep('5 seconds'), 'waiting'));
-      }).pipe(Effect.scoped, Effect.provide(socketClient(url)));
+      }).pipe(Effect.scoped, Effect.provide(Socket.socketClient(url)));
       return { before, outcomes, waitingAfterPush, end };
-    }).pipe(Effect.provide(testServer)),
+    }).pipe(Effect.provide(Socket.testServer)),
   );
   expect(result.outcomes).toMatchObject([{ status: 'accepted' }]);
   const accepted = result.outcomes[0]?.syncId ?? 0;

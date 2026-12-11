@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** A figure the map can show. */
@@ -19,7 +19,7 @@ export type ChoroplethMetric = {
 export type ChoroplethPlace = {
   readonly id: string;
   readonly name: string;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 
 /** A region: its hexagon's column and row on the grid, and the places inside it. */
@@ -48,7 +48,7 @@ export type BlockChoroplethExplorerLabels = BlockStatusLabels & {
 };
 
 export const choroplethExplorerLabels: BlockChoroplethExplorerLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   metric: 'Figure on the map',
   allRegions: 'All regions',
   ranked: 'Ranked {rank} of {count} for {metric}',

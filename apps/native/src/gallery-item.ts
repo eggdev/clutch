@@ -1,17 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  loadingSampleMessage,
-  loadingSampleSeconds,
-  loadingSampleSpec,
-  loadingSampleState,
-} from '@repo/application/ui/gallery-loading-state';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Item, ItemList } from '@repo/design-system/ui/native/item';
-import { LoadingState } from '@repo/design-system/ui/native/loading-state';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryLoadingState from '@repo/application/ui/gallery-loading-state';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import * as Item from '@repo/design-system/ui/native/item';
+import { loadingState } from '@repo/design-system/ui/native/loading-state';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 import {
   Bold,
   ChevronRight,
@@ -29,25 +24,27 @@ import {
 
 function itemDemo<M>(h: ThemedH<M>) {
   const { fgMuted } = h.reads.theme;
-  const glyph = (icon: typeof Pencil) => Icon(h, { icon, size: 16, color: fgMuted });
+  const glyph = (icon: typeof Pencil) => uiIcon(h, { icon, size: 16, color: fgMuted });
   return h.view.style({ width: 420, maxWidth: '100%', gap: 24 }).children(
-    ItemList(h, { divided: true }).children(
-      Item(h, {
+    Item.itemList(h, { divided: true }).children(
+      Item.item(h, {
         title: 'Profile',
         subtitle: 'Name, photo and contact details',
         leading: glyph(Pencil),
         trailing: glyph(ChevronRight),
         divider: true,
       }).key('profile'),
-      Item(h, {
+      Item.item(h, {
         title: 'Files',
         subtitle: 'Uploads and exports',
         leading: glyph(Upload),
         trailing: glyph(ChevronRight),
         divider: true,
       }).key('files'),
-      Item(h, { title: 'Search history', leading: glyph(Search), divider: true }).key('search'),
-      Item(h, {
+      Item.item(h, { title: 'Search history', leading: glyph(Search), divider: true }).key(
+        'search',
+      ),
+      Item.item(h, {
         title: 'Gallery',
         subtitle: 'Recent images',
         leading: glyph(Gallery),
@@ -55,8 +52,8 @@ function itemDemo<M>(h: ThemedH<M>) {
         disabled: true,
       }).key('gallery'),
     ),
-    ItemList(h).children(
-      Item(h, {
+    Item.itemList(h).children(
+      Item.item(h, {
         title: 'Docs',
         subtitle: 'Read the guide',
         trailing: glyph(ChevronRight),
@@ -64,32 +61,37 @@ function itemDemo<M>(h: ThemedH<M>) {
           .style({ color: fgMuted, fontSize: 12, lineHeight: 16 })
           .children('Opened in this tab'),
       }).key('docs'),
-      Item(h, { title: 'Not interactive', interactive: false, subtitle: 'No hover state' }).key(
-        'static',
-      ),
+      Item.item(h, {
+        title: 'Not interactive',
+        interactive: false,
+        subtitle: 'No hover state',
+      }).key('static'),
     ),
   );
 }
 
 // The loaders mount on a press, as on web; the gallery's clock passes the seconds.
-const LoadingDemo = Native.component({ ...loadingSampleSpec, reads: nativeThemeReads }).make({
-  ...loadingSampleState,
+const LoadingDemo = Native.component({
+  ...GalleryLoadingState.loadingSampleSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...GalleryLoadingState.loadingSampleState,
   view: (h, model) =>
     model.started
       ? h.view.style({ gap: 24 }).children(
-          LoadingState(h, {
+          loadingState(h, {
             key: 'churning',
             label: 'Churning',
-            elapsed: loadingSampleSeconds(model),
+            elapsed: GalleryLoadingState.loadingSampleSeconds(model),
           }),
-          LoadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
-          LoadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
+          loadingState(h, { key: 'reading', label: 'Reading files', variant: 'Dots' }),
+          loadingState(h, { key: 'indexing', label: 'Indexing', variant: 'Orbit' }),
         )
-      : Button(h, {
+      : button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',
-          onPress: loadingSampleMessage.Started(),
+          onPress: GalleryLoadingState.loadingSampleMessage.Started(),
         }),
 });
 
@@ -112,7 +114,7 @@ function toolbarDemo<M>(h: ThemedH<M>) {
     entries: ReadonlyArray<{ value: string; label: string; icon: typeof Bold }>,
     options: { type: 'single' | 'multiple'; defaultValue?: string },
   ) =>
-    ToggleGroup(h, {
+    toggleGroup(h, {
       key,
       ...options,
       variant: 'toolbar',
@@ -125,7 +127,7 @@ function toolbarDemo<M>(h: ThemedH<M>) {
           .children(
             entries.map((entry) =>
               g.item(entry.value, { attrs: { 'aria-label': entry.label } }).children(
-                Icon(h, {
+                uiIcon(h, {
                   icon: entry.icon,
                   size: 16,
                   strokeWidth: 1.5,

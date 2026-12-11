@@ -1,9 +1,9 @@
 import type { PopoverPlacement } from '@repo/design-system/ui/popover-options';
-import { Button } from '@repo/design-system/ui/web/button';
-import { HoverCard } from '@repo/design-system/ui/web/hover-card';
-import { Input } from '@repo/design-system/ui/web/input';
-import { Popover } from '@repo/design-system/ui/web/popover';
-import { Tooltip, TooltipProvider } from '@repo/design-system/ui/web/tooltip';
+import { button } from '@repo/design-system/ui/web/button';
+import { hoverCard as uiHoverCard } from '@repo/design-system/ui/web/hover-card';
+import { input } from '@repo/design-system/ui/web/input';
+import { popover as uiPopover } from '@repo/design-system/ui/web/popover';
+import * as WebTooltip from '@repo/design-system/ui/web/tooltip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -64,14 +64,14 @@ function simple<M>(
   position: PopoverPlacement,
   arrow = false,
 ) {
-  return Popover(h, {
+  return uiPopover(h, {
     key,
     ...position,
     view: (p) =>
       h.div
         .class(props(view.contents).className)
         .children(
-          p.trigger(Button(h, { variant: 'outline' })).children(label),
+          p.trigger(button(h, { variant: 'outline' })).children(label),
           p
             .content({ width: 224, arrow })
             ?.children(h.p.class(props(view.small).className).children(text)),
@@ -85,17 +85,17 @@ function popover<M>(h: Html.H<M>) {
       .class(props(view.line).className)
       .children(
         h.label.attr('for', id).class(props(view.small).className).children(label),
-        Input(h, { size: 'sm' }).attrs({ id, value }).class(props(view.field).className),
+        input(h, { size: 'sm' }).attrs({ id, value }).class(props(view.field).className),
       );
   return h.div.class(props(view.page).className).children(
     h.div.class(props(view.row).className).children(
-      Popover(h, {
+      uiPopover(h, {
         key: 'dimensions',
         view: (p) =>
           h.div
             .class(props(view.contents).className)
             .children(
-              p.trigger(Button(h, { variant: 'outline' })).children('Open popover'),
+              p.trigger(button(h, { variant: 'outline' })).children('Open popover'),
               p
                 .content()
                 ?.children(
@@ -145,13 +145,13 @@ function popover<M>(h: Html.H<M>) {
         true,
       ),
     ),
-    Button(h, { variant: 'secondary' }).class(props(view.outside).className).children('Outside'),
+    button(h, { variant: 'secondary' }).class(props(view.outside).className).children('Outside'),
   );
 }
 
 function hoverCard<M>(h: Html.H<M>) {
   const card = (key: string, label: string, options: Cards, width: number, body: Block<M>) =>
-    HoverCard(h, {
+    uiHoverCard(h, {
       key,
       ...options,
       view: (c) =>
@@ -217,14 +217,14 @@ function tooltips<M>(h: Html.H<M>) {
     options: PopoverPlacement & { readonly slow?: boolean },
     marked = false,
   ) =>
-    Tooltip(h, {
+    WebTooltip.tooltip(h, {
       key,
       ...options,
       view: (t) =>
         h.span.class(props(view.contents).className).children(
           t
             .trigger(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 className:
                   marked && t.state !== 'closed' ? props(view.tipOpen).className : undefined,
@@ -234,7 +234,7 @@ function tooltips<M>(h: Html.H<M>) {
           t.content({ slow: options.slow }).children(h.p.children(text)),
         ),
     });
-  return TooltipProvider(h, {
+  return WebTooltip.tooltipProvider(h, {
     view: () =>
       h.div.class(props(view.tips).className).children(
         h.div

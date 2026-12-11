@@ -1,9 +1,9 @@
-import { clampColor } from '@repo/design-system/ui/event-calendar-state';
+import * as EventCalendarState from '@repo/design-system/ui/event-calendar-state';
 import { ganttChartLabels } from '@repo/design-system/ui/gantt-chart-options';
 import type { GanttChartOptions, GanttScale } from '@repo/design-system/ui/gantt-chart-options';
-import { ganttScales, steppers, titleOf, windowOf } from '@repo/design-system/ui/gantt-chart-scale';
+import * as GanttChartScale from '@repo/design-system/ui/gantt-chart-scale';
 import type { Span } from '@repo/design-system/ui/gantt-chart-scale';
-import { dayStart, textFor } from '@repo/design-system/ui/scheduling-time';
+import * as SchedulingTime from '@repo/design-system/ui/scheduling-time';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
@@ -23,7 +23,7 @@ const TaskSchema = Schema.Struct({
   progress: Schema.Number,
   color: Schema.Number,
 });
-const ScaleSchema = Schema.Literals(ganttScales);
+const ScaleSchema = Schema.Literals(GanttChartScale.ganttScales);
 export const ganttMessage = UiSchema.TaggedEnum({
   ScaleChosen: { scale: ScaleSchema },
   Zoomed: { direction: Schema.Number },
@@ -103,48 +103,39 @@ const rescale = ($: Update, scale: GanttScale) =>
 export const ganttBehavior = {
   init: ($: { readonly props: Props }): Model => ({
     scale: $.props.defaultScale,
-    anchor: dayStart($.props.defaultDate),
+    anchor: SchedulingTime.dayStart($.props.defaultDate),
     collapsed: [],
     selected: '',
   }),
   update: ($: Update, m: typeof ganttMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'ScaleChosen': {
-        return rescale($, m.scale);
-      }
-      case 'Zoomed': {
-        const at = ganttScales.indexOf(model.scale) + m.direction;
+    return ganttMessage.match(m, {
+      ScaleChosen: ({ scale }) => rescale($, scale),
+      Zoomed: ({ direction }) => {
+        const at = GanttChartScale.ganttScales.indexOf(model.scale) + direction;
         return rescale(
           $,
-          ganttScales[Math.min(ganttScales.length - 1, Math.max(0, at))] ?? model.scale,
+          GanttChartScale.ganttScales[
+            Math.min(GanttChartScale.ganttScales.length - 1, Math.max(0, at))
+          ] ?? model.scale,
         );
-      }
-      case 'Stepped': {
-        return $.evolve({ anchor: steppers[model.scale](model.anchor, m.direction) });
-      }
-      case 'WentToday': {
-        return $.evolve({ anchor: dayStart($.props.today) });
-      }
-      case 'Toggled': {
-        return $.evolve({
-          collapsed: model.collapsed.includes(m.id)
-            ? model.collapsed.filter((id) => id !== m.id)
-            : [...model.collapsed, m.id],
-        });
-      }
-      case 'Retried': {
-        return $.emit(events.RetryPressed());
-      }
-      case 'EmptyActionPressed': {
-        return $.emit(events.EmptyActionPressed());
-      }
-      case 'Selected': {
-        return m.id === model.selected
+      },
+      Stepped: ({ direction }) =>
+        $.evolve({ anchor: GanttChartScale.steppers[model.scale](model.anchor, direction) }),
+      WentToday: () => $.evolve({ anchor: SchedulingTime.dayStart($.props.today) }),
+      Toggled: ({ id }) =>
+        $.evolve({
+          collapsed: model.collapsed.includes(id)
+            ? model.collapsed.filter((item) => item !== id)
+            : [...model.collapsed, id],
+        }),
+      Retried: () => $.emit(events.RetryPressed()),
+      EmptyActionPressed: () => $.emit(events.EmptyActionPressed()),
+      Selected: ({ id }) =>
+        id === model.selected
           ? $.evolve({ selected: '' })
-          : $.evolve({ selected: m.id }).emit(events.TaskSelected({ id: m.id }));
-      }
-    }
+          : $.evolve({ selected: id }).emit(events.TaskSelected({ id })),
+    });
   },
 };
 
@@ -190,7 +181,7 @@ export type GanttRow = {
   readonly group: boolean;
   readonly collapsed: boolean;
   readonly selected: boolean;
-  readonly color: ReturnType<typeof clampColor>;
+  readonly color: ReturnType<typeof EventCalendarState.clampColor>;
   readonly progress: number;
   /** `Jan 3 - Jan 9`, the last day inclusive. */
   readonly range: string;
@@ -209,7 +200,7 @@ type Part = { start: number; end: number; weight: number; done: number };
 
 /** Rows in display order, with each group's span and progress rolled up from its children. */
 function flatten(tasks: Props['tasks']): ReadonlyArray<Flat> {
-  const out: Array<Flat> = [];
+  const out: Flat[] = [];
   const walk = (parent: string, depth: number): Part => {
     let total: Part = { start: Infinity, end: -Infinity, weight: 0, done: 0 };
     for (const t of tasks.filter((x) => x.parent === parent)) {
@@ -245,8 +236,8 @@ function flatten(tasks: Props['tasks']): ReadonlyArray<Flat> {
 /** What the views draw: the heading spans, the visible rows with their bars, and the inspected task. */
 export function ganttScene(props: Props, model: Model) {
   const now = props.today;
-  const t = textFor(props.locale);
-  const win = windowOf(model.scale, model.anchor, t, props.labels);
+  const t = SchedulingTime.textFor(props.locale);
+  const win = GanttChartScale.windowOf(model.scale, model.anchor, t, props.labels);
   const length = win.end - win.start;
   const pct = (ms: number) => ((ms - win.start) / length) * 100;
   const flat = flatten(props.tasks);
@@ -272,7 +263,7 @@ export function ganttScene(props: Props, model: Model) {
         group: row.group,
         collapsed: model.collapsed.includes(row.id),
         selected: row.id === model.selected,
-        color: clampColor(row.color),
+        color: EventCalendarState.clampColor(row.color),
         progress: row.progress,
         range,
         label: `${row.title}, ${range}, ${row.progress}% complete`,
@@ -284,12 +275,12 @@ export function ganttScene(props: Props, model: Model) {
     });
   const widthOf = (c: Span) => ((c.end - c.start) / length) * 100;
   const dailyScale = model.scale === 'week' || model.scale === 'month';
-  const zoom = ganttScales.indexOf(model.scale);
+  const zoom = GanttChartScale.ganttScales.indexOf(model.scale);
   return {
     label: props.label,
     labels: props.labels,
     scale: model.scale,
-    title: titleOf(model.scale, model.anchor, t, props.labels),
+    title: GanttChartScale.titleOf(model.scale, model.anchor, t, props.labels),
     cells: win.cells.map((c, i) => ({
       key: `${i}-${c.start}`,
       label: c.label,
@@ -301,7 +292,7 @@ export function ganttScene(props: Props, model: Model) {
     width: win.cells.length * win.cellPx,
     rows,
     canZoomIn: zoom > 0,
-    canZoomOut: zoom < ganttScales.length - 1,
+    canZoomOut: zoom < GanttChartScale.ganttScales.length - 1,
     today: now >= win.start && now < win.end ? pct(now) : null,
     selected: rows.find((r) => r.selected) ?? null,
   };

@@ -32,12 +32,7 @@ export function breaksOf(text: string, sha: string) {
  * strings is refused, as is any other failure of the read. The merge judge
  * and `pr status` read it, see `blockers` in `tools/github/auto-merge-rules.ts`.
  */
-export async function contractBreaks(
-  run: Run,
-  repo: string,
-  changed: Array<ChangedFile>,
-  sha: string,
-) {
+export async function contractBreaks(run: Run, repo: string, changed: ChangedFile[], sha: string) {
   if (!changed.some((file) => file.filename === 'contract.json')) {
     return [];
   }

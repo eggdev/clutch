@@ -2,54 +2,50 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { DataSlot } from '@repo/design-system/ui/block-colors';
 import type { BlockModelPickerOptions } from '@repo/design-system/ui/block-model-picker-options';
-import {
-  BlockModelPickerMessage as Message,
-  blockModelPickerEmit,
-  blockModelPickerProps,
-  blockModelPickerSpec,
-  blockModelPickerState,
-  blockModelPickerView,
-} from '@repo/design-system/ui/block-model-picker-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { Popover } from '@repo/design-system/ui/native/popover';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import * as BlockModelPickerState from '@repo/design-system/ui/block-model-picker-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { popover } from '@repo/design-system/ui/native/popover';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, ChevronDown } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeReads }).make({
-  ...blockModelPickerState,
+const Control = Native.component({
+  ...BlockModelPickerState.blockModelPickerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockModelPickerState.blockModelPickerState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { props } = h;
-    const v = blockModelPickerView(props);
+    const v = BlockModelPickerState.blockModelPickerView(props);
     const { l, mdl, eff } = v;
     const dot = (slot: DataSlot) => theme[`data${slot}Fill`];
 
     const caption = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
-      lineHeight: nativeMetrics.captionLineHeight,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
+      lineHeight: NativeTokens.nativeMetrics.captionLineHeight,
       color: theme.fgMuted,
     };
     const label = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textLabel,
-      lineHeight: nativeMetrics.labelLineHeight,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textLabel,
+      lineHeight: NativeTokens.nativeMetrics.labelLineHeight,
       color: theme.fg,
     };
 
     const modelRow = (m: (typeof props.models)[number]) => {
       const selected = m.id === props.modelId;
       return Pressable(h, {
-        onPress: Message.PickedModel({ id: m.id }),
+        onPress: BlockModelPickerState.BlockModelPickerMessage.PickedModel({ id: m.id }),
         props: { disabled: props.pending, pressedStyle: { backgroundColor: theme.press } },
       })
         .key(`model-${m.id}`)
@@ -61,17 +57,17 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
           flexDirection: 'row',
           alignItems: 'flex-start',
           gap: sp * 3,
-          minHeight: nativeMetrics.controlHeight,
+          minHeight: NativeTokens.nativeMetrics.controlHeight,
           paddingHorizontal: sp * 3,
           paddingVertical: sp * 2,
-          borderRadius: nativeMetrics.radiusControl,
+          borderRadius: NativeTokens.nativeMetrics.radiusControl,
           backgroundColor: selected ? theme.press : 'transparent',
         })
         .children(
           h.view.style({
             width: sp * 2,
             height: sp * 2,
-            borderRadius: nativeMetrics.radiusPill,
+            borderRadius: NativeTokens.nativeMetrics.radiusPill,
             marginTop: sp * 2,
             backgroundColor: dot(v.slotOf(m.id)),
           }),
@@ -85,9 +81,8 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
               .children(m.name),
             h.text.prop('numberOfLines', 1).style(caption).children(m.blurb),
           ),
-          selected
-            ? Icon(h, { icon: Check, size: 16, color: props.pending ? theme.fgMuted : theme.fg })
-            : undefined,
+          selected &&
+            icon(h, { icon: Check, size: 16, color: props.pending ? theme.fgMuted : theme.fg }),
         );
     };
 
@@ -99,7 +94,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
         gap: sp * 3,
         paddingHorizontal: sp * 4,
         paddingVertical: sp * 2,
-        borderTopWidth: nativeMetrics.hairline,
+        borderTopWidth: NativeTokens.nativeMetrics.hairline,
         borderColor: theme.line,
       })
       .children(
@@ -111,14 +106,14 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
             flexDirection: 'row',
             gap: sp,
             padding: sp,
-            borderRadius: nativeMetrics.radiusControl,
+            borderRadius: NativeTokens.nativeMetrics.radiusControl,
             backgroundColor: theme.press,
           })
           .children(
             props.efforts.map((e) => {
               const on = props.effort === e.id;
               return Pressable(h, {
-                onPress: Message.PickedEffort({ id: e.id }),
+                onPress: BlockModelPickerState.BlockModelPickerMessage.PickedEffort({ id: e.id }),
                 props: { disabled: props.pending, pressedStyle: { opacity: 0.85 } },
               })
                 .key(`effort-${e.id}`)
@@ -127,12 +122,12 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 .prop('accessibilityLabel', `${e.label}, ${e.note}`)
                 .prop('accessibilityState', { checked: on, disabled: props.pending })
                 .style({
-                  minHeight: nativeMetrics.controlHeight,
-                  minWidth: nativeMetrics.controlHeight,
+                  minHeight: NativeTokens.nativeMetrics.controlHeight,
+                  minWidth: NativeTokens.nativeMetrics.controlHeight,
                   alignItems: 'center',
                   justifyContent: 'center',
                   paddingHorizontal: sp * 3,
-                  borderRadius: nativeMetrics.radiusControl,
+                  borderRadius: NativeTokens.nativeMetrics.radiusControl,
                   backgroundColor: on ? theme.bg : 'transparent',
                 })
                 .children(
@@ -148,10 +143,10 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
           ),
       );
 
-    const picker = Popover(h, {
+    const picker = popover(h, {
       key: 'model-picker-popover',
       open: model.open,
-      onOpenChange: (open) => Message.Opened({ open }),
+      onOpenChange: (open) => BlockModelPickerState.BlockModelPickerMessage.Opened({ open }),
       view: (p) =>
         h.view.children(
           p
@@ -163,10 +158,10 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: sp * 2,
-                  minHeight: nativeMetrics.controlHeight,
+                  minHeight: NativeTokens.nativeMetrics.controlHeight,
                   paddingHorizontal: sp * 3,
-                  borderRadius: nativeMetrics.radiusControl,
-                  borderWidth: nativeMetrics.hairline,
+                  borderRadius: NativeTokens.nativeMetrics.radiusControl,
+                  borderWidth: NativeTokens.nativeMetrics.hairline,
                   borderColor: theme.line,
                   alignSelf: 'flex-start',
                   maxWidth: '100%',
@@ -176,7 +171,7 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
               h.view.style({
                 width: sp * 2,
                 height: sp * 2,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 backgroundColor: dot(v.slotOf(mdl?.id ?? '')),
               }),
               h.text
@@ -185,8 +180,8 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 .children(mdl?.name ?? ''),
               h.text.style({ ...label, color: theme.fgMuted }).children(eff?.label ?? ''),
               props.pending
-                ? Spinner(h, { size: 'sm', label: l.saving })
-                : Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+                ? spinner(h, { size: 'sm', label: l.saving })
+                : icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
             ),
           p.content()?.children(
             h.scroll
@@ -208,27 +203,26 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                 ]),
               ),
             effortRow,
-            props.pending
-              ? h.view
-                  .style({
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: sp * 2,
-                    paddingHorizontal: sp * 4,
-                    paddingVertical: sp * 2,
-                    borderTopWidth: nativeMetrics.hairline,
-                    borderColor: theme.line,
-                  })
-                  .children(
-                    Spinner(h, { size: 'sm' })
-                      .prop('accessible', false)
-                      .prop('accessibilityElementsHidden', true),
-                    h.text
-                      .prop('accessibilityLiveRegion', 'polite')
-                      .style(caption)
-                      .children(l.saving),
-                  )
-              : undefined,
+            props.pending &&
+              h.view
+                .style({
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: sp * 2,
+                  paddingHorizontal: sp * 4,
+                  paddingVertical: sp * 2,
+                  borderTopWidth: NativeTokens.nativeMetrics.hairline,
+                  borderColor: theme.line,
+                })
+                .children(
+                  spinner(h, { size: 'sm' })
+                    .prop('accessible', false)
+                    .prop('accessibilityElementsHidden', true),
+                  h.text
+                    .prop('accessibilityLiveRegion', 'polite')
+                    .style(caption)
+                    .children(l.saving),
+                ),
           ),
         ),
     });
@@ -238,8 +232,8 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
         h.text.style({ ...label, color: theme.fgMuted }).children(v.about),
         h.view
           .style({
-            borderRadius: nativeMetrics.radiusSurface,
-            borderWidth: nativeMetrics.hairline,
+            borderRadius: NativeTokens.nativeMetrics.radiusSurface,
+            borderWidth: NativeTokens.nativeMetrics.hairline,
             borderColor: theme.line,
             overflow: 'hidden',
           })
@@ -251,26 +245,27 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
                   paddingHorizontal: sp * 4,
                   paddingVertical: sp * 3,
                   gap: sp,
-                  borderBottomWidth: i < v.stats.length - 1 ? nativeMetrics.hairline : 0,
+                  borderBottomWidth:
+                    i < v.stats.length - 1 ? NativeTokens.nativeMetrics.hairline : 0,
                   borderColor: theme.line,
                 })
                 .children(
                   h.text.style(caption).children(s.label),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textTitle,
-                      lineHeight: nativeMetrics.titleLineHeight,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textTitle,
+                      lineHeight: NativeTokens.nativeMetrics.titleLineHeight,
                       fontWeight: '600',
                       fontVariant: ['tabular-nums'],
                       color: theme.fg,
                     })
-                    .children(RollingNumber(h, { key: `${s.key}-value`, text: s.value })),
+                    .children(rollingNumber(h, { key: `${s.key}-value`, text: s.value })),
                   h.text.style(caption).children(s.sub),
                 ),
             ),
           ),
-        props.note === '' ? undefined : h.text.style(chrome.mutedSmall.text).children(props.note),
+        props.note !== '' && h.text.style(chrome.mutedSmall.text).children(props.note),
       );
 
     return h.view
@@ -284,12 +279,14 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
               .prop('accessibilityRole', 'header')
               .style(chrome.title.text)
               .children(props.title),
-            props.status === 'ready' && mdl !== undefined ? picker : undefined,
+            props.status === 'ready' && mdl !== undefined && picker,
           ),
-        StatusBody(h, {
+        statusBody(h, {
           status: props.status,
           errorMessage: props.errorMessage,
-          retry: props.canRetry ? Message.Retried() : undefined,
+          retry: props.canRetry
+            ? BlockModelPickerState.BlockModelPickerMessage.Retried()
+            : undefined,
           empty: props.empty,
           isEmpty: mdl === undefined,
           labels: l,
@@ -305,10 +302,10 @@ const Control = Native.component({ ...blockModelPickerSpec, reads: nativeThemeRe
  * context window and prices. The caller owns the choice and answers
  * `onModelChange` and `onEffortChange`.
  */
-export function BlockModelPicker<M>(h: ThemedH<M>, options: BlockModelPickerOptions<M>) {
+export function blockModelPicker<M>(h: ThemedH<M>, options: BlockModelPickerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockModelPickerProps(options),
-    onEmit: blockModelPickerEmit(options),
+    props: BlockModelPickerState.blockModelPickerProps(options),
+    onEmit: BlockModelPickerState.blockModelPickerEmit(options),
   });
 }

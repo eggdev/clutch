@@ -1,23 +1,15 @@
-import { PRODUCT_SORTS, plural } from '@repo/design-system/ui/block-product-listing-data';
+import * as BlockProductListingData from '@repo/design-system/ui/block-product-listing-data';
 import type { BlockProductListingOptions } from '@repo/design-system/ui/block-product-listing-options';
-import {
-  BlockProductListingMessage as Message,
-  blockProductListingSpec,
-  blockProductListingState,
-  blockProductListingView,
-} from '@repo/design-system/ui/block-product-listing-state';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
+import * as BlockProductListingState from '@repo/design-system/ui/block-product-listing-state';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  filterPanelWeb,
-  productCardWeb,
-} from '@repo/design-system/ui/web/internal/block-product-listing-views';
+import * as BlockProductListingViews from '@repo/design-system/ui/web/internal/block-product-listing-views';
 import { blockProductListingWeb as web } from '@repo/design-system/ui/web/internal/block-product-listing.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, Funnel, ShoppingBag } from 'lucide';
@@ -25,25 +17,27 @@ import { ChevronDown, Funnel, ShoppingBag } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockProductListingSpec).make({
-  ...blockProductListingState,
+const Control = Html.component(BlockProductListingState.blockProductListingSpec).make({
+  ...BlockProductListingState.blockProductListingState,
   view: (h, model) => {
-    const { shown, dirty, sortLabel } = blockProductListingView(model);
+    const { shown, dirty, sortLabel } = BlockProductListingState.blockProductListingView(model);
 
     const grid =
       shown.length === 0
         ? h.div.class(css(web.emptyState)).children(
             h.p.class(css(web.emptyText)).children('Nothing matches these filters.'),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               disabled: !dirty,
-              onPress: Message.ClearedFilters(),
+              onPress: BlockProductListingState.BlockProductListingMessage.ClearedFilters(),
             }).children('Clear filters'),
           )
         : h.ul
             .class(css(web.productGrid))
-            .children(shown.map((product) => productCardWeb(h, product, model)));
+            .children(
+              shown.map((product) => BlockProductListingViews.productCardWeb(h, product, model)),
+            );
 
     return h.section
       .attr('aria-labelledby', 'product-listing-title')
@@ -59,53 +53,59 @@ const Control = Html.component(blockProductListingSpec).make({
               .class(css(web.countText))
               .attr('aria-live', 'polite')
               .children(
-                RollingNumber(h, { key: 'product-listing-count', text: String(shown.length) }),
+                rollingNumber(h, { key: 'product-listing-count', text: String(shown.length) }),
                 shown.length === 1 ? '\u00A0item' : '\u00A0items',
               ),
           ),
           h.div.class(css(web.headerControls)).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               className: css(web.filterToggleBtn),
-              onPress: Message.ToggledFilterPanel(),
+              onPress: BlockProductListingState.BlockProductListingMessage.ToggledFilterPanel(),
             })
               .attr('aria-expanded', model.panel ? 'true' : 'false')
               .attr('aria-controls', 'product-listing-filters')
-              .children(Icon(h, { icon: Funnel, size: 16 }), 'Filters'),
-            DropdownMenu(h, {
+              .children(icon(h, { icon: Funnel, size: 16 }), 'Filters'),
+            dropdownMenu(h, {
               key: 'product-listing-sort',
               align: 'end',
-              trigger: Button(h, { variant: 'outline', size: 'sm' })
+              trigger: button(h, { variant: 'outline', size: 'sm' })
                 .attr('aria-label', `Sort: ${sortLabel}`)
-                .children(sortLabel, Icon(h, { icon: ChevronDown, size: 16 })),
+                .children(sortLabel, icon(h, { icon: ChevronDown, size: 16 })),
               nodes: [
-                menuRadioGroup(
+                MenuNodes.menuRadioGroup(
                   {
                     value: model.sort,
-                    onValueChange: (sort) => Message.Sorted({ sort }),
+                    onValueChange: (sort) =>
+                      BlockProductListingState.BlockProductListingMessage.Sorted({ sort }),
                   },
-                  ...PRODUCT_SORTS.map((s) => menuRadioItem({ value: s.value }, s.label)),
+                  ...BlockProductListingData.PRODUCT_SORTS.map((s) =>
+                    MenuNodes.menuRadioItem({ value: s.value }, s.label),
+                  ),
                 ),
               ],
             }),
-            Button(h, { variant: 'ghost', size: 'sm' })
-              .attr('aria-label', `Bag, ${plural(model.bag, 'item')}`)
+            button(h, { variant: 'ghost', size: 'sm' })
+              .attr('aria-label', `Bag, ${BlockProductListingData.plural(model.bag, 'item')}`)
               .children(
-                Icon(h, { icon: ShoppingBag, size: 16 }),
-                RollingNumber(h, { key: 'product-listing-bag', text: String(model.bag) }),
+                icon(h, { icon: ShoppingBag, size: 16 }),
+                rollingNumber(h, { key: 'product-listing-bag', text: String(model.bag) }),
               ),
           ),
         ),
         h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.status),
         h.div
           .class(css(web.bodyGrid))
-          .children(filterPanelWeb(h, model, dirty), h.div.class(css(web.gridWrap)).children(grid)),
+          .children(
+            BlockProductListingViews.filterPanelWeb(h, model, dirty),
+            h.div.class(css(web.gridWrap)).children(grid),
+          ),
       );
   },
 });
 
-export function BlockProductListing<M>(h: Html.H<M>, options: BlockProductListingOptions = {}) {
+export function blockProductListing<M>(h: Html.H<M>, options: BlockProductListingOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

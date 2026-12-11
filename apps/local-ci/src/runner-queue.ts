@@ -1,7 +1,7 @@
 import type { RunnerRepoConfig, RunnersConfig, RunnersIo } from '@/runners';
 
 type WorkflowRun = { id: number; event: string; status: string; created_at?: string };
-type WorkflowJob = { id: number; status: string; labels: Array<string>; created_at?: string };
+type WorkflowJob = { id: number; status: string; labels: string[]; created_at?: string };
 type QueuedJob = {
   repo: string;
   rc: RunnerRepoConfig;
@@ -9,7 +9,7 @@ type QueuedJob = {
   tier: number;
   createdAt: string;
 };
-type CachedList = { etag: string; items: Array<unknown> };
+type CachedList = { etag: string; items: unknown[] };
 
 const byPriority = (a: QueuedJob, b: QueuedJob) =>
   a.tier - b.tier || a.createdAt.localeCompare(b.createdAt);
@@ -20,7 +20,7 @@ function limitRequests(
   stop?: AbortSignal,
 ): RunnersIo['fetchJson'] {
   let free = 6;
-  const waiting: Array<() => void> = [];
+  const waiting: (() => void)[] = [];
   return async (token, route, etag) => {
     if (free > 0) {
       free -= 1;
@@ -50,29 +50,25 @@ export function createRunnerQueue(
 ) {
   let cache = new Map<string, CachedList>();
 
-  return async (
-    config: RunnersConfig,
-    token: string,
-    stop?: AbortSignal,
-  ): Promise<Array<QueuedJob>> => {
+  return async (config: RunnersConfig, token: string, stop?: AbortSignal): Promise<QueuedJob[]> => {
     const fetchJson = limitRequests(io, stop);
     // Keep only routes revalidated this poll. A completed run takes its jobs and ETag with it.
     const current = new Map<string, CachedList>();
-    async function list<T>(route: string, key: 'workflow_runs' | 'jobs'): Promise<Array<T>> {
+    async function list<T>(route: string, key: 'workflow_runs' | 'jobs'): Promise<T[]> {
       const previous = cache.get(route);
       const response = await fetchJson(token, route, previous?.etag);
       if (response.status === 304 && previous) {
         current.set(route, previous);
-        return previous.items as Array<T>;
+        return previous.items as T[];
       }
-      const items = (response.data as Record<string, unknown> | undefined)?.[key];
-      if (response.status !== 200 || !Array.isArray(items)) {
+      const items = (response.data as globalThis.Record<string, unknown> | undefined)?.[key];
+      if (response.status !== 200 || !globalThis.Array.isArray(items)) {
         throw new Error(`Invalid GitHub ${key} list`);
       }
       if (response.etag) {
         current.set(route, { etag: response.etag, items });
       }
-      return items as Array<T>;
+      return items as T[];
     }
 
     async function forRepo(repo: string, rc: RunnerRepoConfig) {
@@ -95,7 +91,7 @@ export function createRunnerQueue(
         })),
       );
       const allowed = new Set(rc.labels);
-      const queued: Array<QueuedJob> = [];
+      const queued: QueuedJob[] = [];
       let inProgress = 0;
       for (const result of results) {
         if (result.status === 'rejected') {

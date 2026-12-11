@@ -1,9 +1,4 @@
-import {
-  BoardTaskSchema,
-  INITIAL_TASKS,
-  ME,
-  STAGES,
-} from '@repo/design-system/ui/block-project-board-data';
+import * as BlockProjectBoardData from '@repo/design-system/ui/block-project-board-data';
 import type { BoardTask } from '@repo/design-system/ui/block-project-board-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -21,7 +16,7 @@ export const blockProjectBoardSpec = {
   name: 'DesignSystemBlockProjectBoard',
   props: Schema.Struct({ className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
-    tasks: Schema.Array(BoardTaskSchema),
+    tasks: Schema.Array(BlockProjectBoardData.BoardTaskSchema),
     filter: Schema.String,
     adding: Schema.Boolean,
     draft: Schema.String,
@@ -39,7 +34,7 @@ export type BlockProjectBoardModel = (typeof blockProjectBoardSpec)['model']['Ty
 
 const blockProjectBoardStateRaw = {
   init: definition.init(() => ({
-    tasks: INITIAL_TASKS,
+    tasks: BlockProjectBoardData.INITIAL_TASKS,
     filter: 'all',
     adding: false,
     draft: '',
@@ -55,12 +50,12 @@ const blockProjectBoardStateRaw = {
         return $.model;
       }
       const stage = task.stage + dir;
-      if (stage < 0 || stage >= STAGES.length) {
+      if (stage < 0 || stage >= BlockProjectBoardData.STAGES.length) {
         return $.model;
       }
       return $.evolve({
         tasks: $.model.tasks.map((t) => (t.id === id ? { ...t, stage } : t)),
-        announcement: `Moved "${task.title}" to ${STAGES[stage]}.`,
+        announcement: `Moved "${task.title}" to ${BlockProjectBoardData.STAGES[stage]}.`,
         seq: $.model.seq + 1,
         focus: { id, dir },
       });
@@ -79,7 +74,7 @@ const blockProjectBoardStateRaw = {
         title,
         tag: 'Booking',
         date: 'Nov 27',
-        owner: ME,
+        owner: BlockProjectBoardData.ME,
         comments: 0,
         points: 1,
         stage: 0,
@@ -97,10 +92,13 @@ const blockProjectBoardStateRaw = {
 export function blockProjectBoardView(model: BlockProjectBoardModel) {
   const total = model.tasks.reduce((sum, t) => sum + t.points, 0);
   const done = model.tasks
-    .filter((t) => t.stage === STAGES.length - 1)
+    .filter((t) => t.stage === BlockProjectBoardData.STAGES.length - 1)
     .reduce((sum, t) => sum + t.points, 0);
   const fraction = total === 0 ? 0 : done / total;
-  const visible = model.filter === 'mine' ? model.tasks.filter((t) => t.owner === ME) : model.tasks;
+  const visible =
+    model.filter === 'mine'
+      ? model.tasks.filter((t) => t.owner === BlockProjectBoardData.ME)
+      : model.tasks;
   return { total, done, fraction, visible };
 }
 

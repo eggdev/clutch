@@ -1,19 +1,19 @@
 import type { CapabilityEntry, Rule } from '@/doctor/registry';
-import { context, evaluate } from '@/doctor/rules';
+import * as Rules from '@/doctor/rules';
 import type { Context, RuleResult } from '@/doctor/rules';
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 
 export type Status = 'present' | 'partial' | 'missing' | 'unknown';
-export type Detection = { id: string; status: Status; evidence: Array<string> };
+export type Detection = { id: string; status: Status; evidence: string[] };
 
 /** The files that git tracks in `root`. An untracked file never counts as evidence. */
 export async function trackedFiles(root: string) {
-  const out = await gitOrThrow(root, 'ls-files', '-z');
+  const out = await Git.gitOrThrow(root, 'ls-files', '-z');
   return out.split('\0').filter(Boolean);
 }
 
-function results(rules: Array<Rule>, ctx: Context) {
-  return Promise.all(rules.map((rule) => evaluate(rule, ctx)));
+function results(rules: Rule[], ctx: Context) {
+  return Promise.all(rules.map((rule) => Rules.evaluate(rule, ctx)));
 }
 
 /**
@@ -54,16 +54,16 @@ async function detectOne(entry: CapabilityEntry, ctx: Context): Promise<Detectio
 /** Detects each capability in `root`. Git lists the tracked files once for the whole run. */
 export async function detect(
   root: string,
-  capabilities: Array<CapabilityEntry>,
+  capabilities: CapabilityEntry[],
   options: {
     remote?: boolean;
     probe?: (name: string) => Promise<RuleResult>;
-    listFiles?: (root: string) => Promise<Array<string>>;
+    listFiles?: (root: string) => Promise<string[]>;
   } = {},
 ) {
   const files = await (options.listFiles ?? trackedFiles)(root);
   const ctx = {
-    ...context(root, files, options.remote ?? false),
+    ...Rules.context(root, files, options.remote ?? false),
     ...(options.probe === undefined ? {} : { probe: options.probe }),
   };
   return Promise.all(capabilities.map((entry) => detectOne(entry, ctx)));

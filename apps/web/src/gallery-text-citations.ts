@@ -1,6 +1,6 @@
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { InlineCitations } from '@repo/design-system/ui/web/inline-citations';
-import { TextResponse } from '@repo/design-system/ui/web/text-response';
+import { inlineCitations } from '@repo/design-system/ui/web/inline-citations';
+import { textResponse } from '@repo/design-system/ui/web/text-response';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -27,24 +27,24 @@ export function galleryTextCitations<M>(h: Html.H<M>) {
   return {
     'text-response': () =>
       column().children(
-        TextResponse(h, { key: 'complete', text: answer, onFeedback: ignore }),
-        TextResponse(h, {
+        textResponse(h, { key: 'complete', text: answer, onFeedback: ignore }),
+        textResponse(h, {
           key: 'streaming',
           status: 'streaming',
           text: 'Reading the schema and checking each foreign key',
         }),
-        TextResponse(h, {
+        textResponse(h, {
           key: 'stopped',
           status: 'stopped',
           text: 'The index on the orders table is missing, so',
         }),
-        TextResponse(h, {
+        textResponse(h, {
           key: 'failed',
           status: 'failed',
           text: 'Comparing the two query plans',
           onRetry: ignore,
         }),
-        TextResponse(h, {
+        textResponse(h, {
           key: 'refused',
           status: 'refused',
           refusal: {
@@ -55,7 +55,7 @@ export function galleryTextCitations<M>(h: Html.H<M>) {
       ),
     'inline-citations': () =>
       column().children(
-        InlineCitations(h, {
+        inlineCitations(h, {
           key: 'citations',
           text: 'Transformers scale well with data and compute[1], though attention is quadratic in sequence length[2].',
           refs: [

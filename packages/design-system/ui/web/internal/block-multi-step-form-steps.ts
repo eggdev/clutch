@@ -1,26 +1,20 @@
-import {
-  FORM_DAYS,
-  FORM_KINDS,
-  FORM_PEOPLE,
-  FORM_ROOMS,
-  FORM_TIMES,
-  FORM_VISITS,
-} from '@repo/design-system/ui/block-multi-step-form-data';
-import { BlockMultiStepFormMessage as Message } from '@repo/design-system/ui/block-multi-step-form-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Input } from '@repo/design-system/ui/web/input';
+import * as BlockMultiStepFormData from '@repo/design-system/ui/block-multi-step-form-data';
+import * as BlockMultiStepFormState from '@repo/design-system/ui/block-multi-step-form-state';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockMultiStepFormWeb as web } from '@repo/design-system/ui/web/internal/block-multi-step-form.stylex';
-import { NumberInput } from '@repo/design-system/ui/web/number-input';
-import { RadioGroup } from '@repo/design-system/ui/web/radio-group';
-import { Select } from '@repo/design-system/ui/web/select';
+import { numberInput } from '@repo/design-system/ui/web/number-input';
+import { radioGroup } from '@repo/design-system/ui/web/radio-group';
+import { select } from '@repo/design-system/ui/web/select';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMultiStepFormState.BlockMultiStepFormMessage.Type>;
 
 type FormStepModel = {
   readonly index: number;
@@ -50,16 +44,21 @@ export function renderFormStepBody(
       .class(css(web.fieldCol))
       .children(
         h.label.attr('for', id(name)).class(css(web.fieldLabel)).children(label),
-        Select(h, {
+        select(h, {
           key: id(name),
           id: id(name),
           value: model[name],
           onValueChange: (value) =>
-            name === 'opens' ? Message.SetOpens({ value }) : Message.SetCloses({ value }),
-          items: FORM_TIMES,
+            name === 'opens'
+              ? BlockMultiStepFormState.BlockMultiStepFormMessage.SetOpens({ value })
+              : BlockMultiStepFormState.BlockMultiStepFormMessage.SetCloses({ value }),
+          items: BlockMultiStepFormData.FORM_TIMES,
           view: (s) => [
             s.trigger({ className: css(web.fullWidth) }, s.value()),
-            s.content({}, ...FORM_TIMES.map((t) => s.item({ value: t.value }))),
+            s.content(
+              {},
+              ...BlockMultiStepFormData.FORM_TIMES.map((t) => s.item({ value: t.value })),
+            ),
           ],
         }),
       );
@@ -69,14 +68,14 @@ export function renderFormStepBody(
     label: string,
     value: number,
     range: { readonly min: number; readonly max: number },
-    set: (n: number) => typeof Message.Type,
+    set: (n: number) => typeof BlockMultiStepFormState.BlockMultiStepFormMessage.Type,
   ) =>
     h.div
       .key(`counter-${name}`)
       .class(css(web.fieldCol))
       .children(
         h.label.attr('for', id(name)).class(css(web.fieldLabel)).children(label),
-        NumberInput(h, {
+        numberInput(h, {
           value,
           min: range.min,
           max: range.max,
@@ -88,15 +87,15 @@ export function renderFormStepBody(
         }),
       );
 
-  switch (model.index) {
-    case 0: {
-      return h.div
+  return Match.value(model.index).pipe(
+    Match.when(0, () =>
+      h.div
         .key('fields-clinic')
         .class(css(web.fieldsStack))
         .children(
           h.div.class(css(web.fieldCol)).children(
             h.label.attr('for', id('name')).class(css(web.fieldLabel)).children('Clinic name'),
-            Input(h, { className: css(web.inputHeight) })
+            input(h, { className: css(web.inputHeight) })
               .key('name')
               .attrs({
                 id: id('name'),
@@ -107,7 +106,9 @@ export function renderFormStepBody(
                 'aria-invalid': model.nameError === '' ? undefined : 'true',
               })
               .value(model.name)
-              .on('input', ({ value }) => Message.Named({ value })),
+              .on('input', ({ value }) =>
+                BlockMultiStepFormState.BlockMultiStepFormMessage.Named({ value }),
+              ),
             h.p
               .attr('id', `${id('name')}-error`)
               .class(css(web.errorText))
@@ -121,15 +122,16 @@ export function renderFormStepBody(
                 .attr('id', id('kind-legend'))
                 .class(css(web.legend))
                 .children('Kind of practice'),
-              RadioGroup(h, {
+              radioGroup(h, {
                 key: id('kind'),
                 value: model.kind,
-                onValueChange: (value) => Message.PickedKind({ value }),
+                onValueChange: (value) =>
+                  BlockMultiStepFormState.BlockMultiStepFormMessage.PickedKind({ value }),
                 attrs: { 'aria-labelledby': id('kind-legend') },
                 view: (g) => {
                   const gridCls = css(web.twoColGrid);
                   return g.root(gridCls === undefined ? {} : { className: gridCls }).children(
-                    FORM_KINDS.map((k) =>
+                    BlockMultiStepFormData.FORM_KINDS.map((k) =>
                       h.label
                         .key(k.value)
                         .class(css(web.choiceCard, model.kind === k.value && web.choiceCardOn))
@@ -139,10 +141,10 @@ export function renderFormStepBody(
                 },
               }),
             ),
-        );
-    }
-    case 1: {
-      return h.div
+        ),
+    ),
+    Match.when(1, () =>
+      h.div
         .key('fields-hours')
         .class(css(web.fieldsStack))
         .children(
@@ -153,16 +155,20 @@ export function renderFormStepBody(
             .children(
               h.legend.class(css(web.legend)).children('Open on'),
               h.div.class(css(web.daysWrap)).children(
-                FORM_DAYS.map((day) => {
+                BlockMultiStepFormData.FORM_DAYS.map((day) => {
                   const on = model.days.includes(day);
                   return h.label
                     .key(day)
                     .class(css(web.dayChip, on && web.choiceCardOn))
                     .children(
-                      Checkbox(h, {
+                      WebCheckbox.checkbox(h, {
                         key: id(`day-${day}`),
                         checked: on,
-                        onCheckedChange: (next) => Message.ToggledDay({ day, on: next }),
+                        onCheckedChange: (next) =>
+                          BlockMultiStepFormState.BlockMultiStepFormMessage.ToggledDay({
+                            day,
+                            on: next,
+                          }),
                       }),
                       day,
                     );
@@ -181,19 +187,27 @@ export function renderFormStepBody(
                 .children(timeSelect('opens', 'Opens at'), timeSelect('closes', 'Closes at')),
               h.p.attr('role', 'alert').class(css(web.errorText)).children(model.hoursError),
             ),
-        );
-    }
-    case 2: {
-      return h.div
+        ),
+    ),
+    Match.when(2, () =>
+      h.div
         .key('fields-team')
         .class(css(web.fieldsStack))
         .children(
           h.div.class(css(web.fourGapGrid)).children(
-            counter('rooms', 'Treatment rooms', model.rooms, FORM_ROOMS, (value) =>
-              Message.SetRooms({ value }),
+            counter(
+              'rooms',
+              'Treatment rooms',
+              model.rooms,
+              BlockMultiStepFormData.FORM_ROOMS,
+              (value) => BlockMultiStepFormState.BlockMultiStepFormMessage.SetRooms({ value }),
             ),
-            counter('people', 'Practitioners', model.people, FORM_PEOPLE, (value) =>
-              Message.SetPeople({ value }),
+            counter(
+              'people',
+              'Practitioners',
+              model.people,
+              BlockMultiStepFormData.FORM_PEOPLE,
+              (value) => BlockMultiStepFormState.BlockMultiStepFormMessage.SetPeople({ value }),
             ),
           ),
           h.div
@@ -204,22 +218,26 @@ export function renderFormStepBody(
                 .attr('for', id('visit'))
                 .class(css(web.fieldLabel))
                 .children('Usual visit length'),
-              Select(h, {
+              select(h, {
                 key: id('visit'),
                 id: id('visit'),
                 value: model.visit,
-                onValueChange: (value) => Message.SetVisit({ value }),
-                items: FORM_VISITS,
+                onValueChange: (value) =>
+                  BlockMultiStepFormState.BlockMultiStepFormMessage.SetVisit({ value }),
+                items: BlockMultiStepFormData.FORM_VISITS,
                 view: (s) => [
                   s.trigger({ className: css(web.fullWidth) }, s.value()),
-                  s.content({}, ...FORM_VISITS.map((v) => s.item({ value: v.value }))),
+                  s.content(
+                    {},
+                    ...BlockMultiStepFormData.FORM_VISITS.map((v) => s.item({ value: v.value })),
+                  ),
                 ],
               }),
             ),
-        );
-    }
-    default: {
-      return h.dl
+        ),
+    ),
+    Match.orElse(() =>
+      h.dl
         .key('summary')
         .class(css(web.summaryList))
         .children(
@@ -231,17 +249,19 @@ export function renderFormStepBody(
                 h.dt.class(css(web.summaryTerm)).children(term),
                 h.dd.class(css(web.summaryVal)).children(value),
                 h.dd.children(
-                  Button(h, {
+                  button(h, {
                     variant: 'link',
                     size: 'sm',
-                    onPress: Message.ChangedIndex({ index: step }),
+                    onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.ChangedIndex({
+                      index: step,
+                    }),
                   })
                     .attr('aria-label', `Change ${term.toLowerCase()}`)
                     .children('Change'),
                 ),
               ),
           ),
-        );
-    }
-  }
+        ),
+    ),
+  );
 }

@@ -1,5 +1,5 @@
 import { color } from '@repo/design-system/ui/tokens.stylex';
-import { BlockEnvVariables } from '@repo/design-system/ui/web/block-env-variables';
+import { blockEnvVariables } from '@repo/design-system/ui/web/block-env-variables';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -22,7 +22,7 @@ export function galleryBlockEnvVariables<M>(h: Html.H<M>) {
       blockFrame(h).children(
         h.div
           .class(stylex.props(shell.box).className)
-          .children(BlockEnvVariables(h, { key: 'env-variables' })),
+          .children(blockEnvVariables(h, { key: 'env-variables' })),
       ),
   };
 }

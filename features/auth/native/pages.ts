@@ -1,87 +1,95 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  AuthCommandsLayer,
-  AuthMessage,
-  authScreenDefinition,
-  authScreenLogic,
-} from '@features/auth/model/auth';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Heading } from '@repo/design-system/ui/native/heading';
-import { List, ListItem } from '@repo/design-system/ui/native/list';
-import { Screen } from '@repo/design-system/ui/native/screen';
-import { Text } from '@repo/design-system/ui/native/text';
-import { TextField } from '@repo/design-system/ui/native/text-field';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Auth from '@features/auth/model/auth';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { heading } from '@repo/design-system/ui/native/heading';
+import * as NativeList from '@repo/design-system/ui/native/list';
+import { screen } from '@repo/design-system/ui/native/screen';
+import { text } from '@repo/design-system/ui/native/text';
+import { textField } from '@repo/design-system/ui/native/text-field';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import { Option } from 'effect';
 import { Component } from 'effect/ui';
 
 export const AuthScreen = Native.component({
-  ...authScreenDefinition,
-  reads: nativeThemeReads,
+  ...Auth.authScreenDefinition,
+  reads: Theme.nativeThemeReads,
 })
   .make({
-    ...authScreenLogic,
+    ...Auth.authScreenLogic,
     view: (h, model) => {
       const isSignUp = h.props.mode === 'sign-up';
       const title = isSignUp ? 'Create account' : 'Sign in';
-      if (model.signedInEmail !== null) {
-        return Screen(h).children(
+
+      if (Option.isSome(model.maybeSignedInEmail)) {
+        const signedInEmail = model.maybeSignedInEmail.value;
+
+        return screen(h).children(
           h.view
-            .style({ gap: nativeMetrics.spacing * 4, padding: nativeMetrics.spacing * 4 })
+            .style({
+              gap: NativeTokens.nativeMetrics.spacing * 4,
+              padding: NativeTokens.nativeMetrics.spacing * 4,
+            })
             .children(
-              Heading(h, 1).children('Signed in'),
-              List(h).children(
-                ListItem(h).children(Text(h).children(model.signedInEmail)),
-                ListItem(h).children(
-                  Button(h, {
+              heading(h, 1).children('Signed in'),
+              NativeList.list(h).children(
+                NativeList.listItem(h).children(text(h).children(signedInEmail)),
+                NativeList.listItem(h).children(
+                  button(h, {
                     label: 'Sign out',
                     variant: 'secondary',
                     disabled: model.busy,
-                    onPress: AuthMessage.ClickedSignOut(),
+                    onPress: Auth.AuthMessage.ClickedSignOut(),
                   }),
                 ),
               ),
             ),
         );
       }
+
       const busyLabel = isSignUp ? 'Creating account…' : 'Signing in…';
-      return Screen(h).children(
+
+      return screen(h).children(
         h.view
-          .style({ gap: nativeMetrics.spacing * 4, padding: nativeMetrics.spacing * 4 })
+          .style({
+            gap: NativeTokens.nativeMetrics.spacing * 4,
+            padding: NativeTokens.nativeMetrics.spacing * 4,
+          })
           .children(
-            Heading(h, 1).children(title),
-            model.error !== null && Text(h).prop('role', 'alert').children(model.error),
-            List(h).children(
+            heading(h, 1).children(title),
+            Option.isSome(model.maybeError) &&
+              text(h).prop('role', 'alert').children(model.maybeError.value),
+            NativeList.list(h).children(
               isSignUp &&
-                ListItem(h).children(
-                  TextField(h, {
+                NativeList.listItem(h).children(
+                  textField(h, {
                     label: 'Name',
                     value: model.name,
-                    onUpdate: (value) => AuthMessage.TypedName({ value }),
+                    onUpdate: (value) => Auth.AuthMessage.TypedName({ value }),
                   }),
                 ),
-              ListItem(h).children(
-                TextField(h, {
+              NativeList.listItem(h).children(
+                textField(h, {
                   label: 'Email',
                   kind: 'email',
                   value: model.email,
-                  onUpdate: (value) => AuthMessage.TypedEmail({ value }),
+                  onUpdate: (value) => Auth.AuthMessage.TypedEmail({ value }),
                 }),
               ),
-              ListItem(h).children(
-                TextField(h, {
+              NativeList.listItem(h).children(
+                textField(h, {
                   label: 'Password',
                   kind: 'password',
                   value: model.password,
-                  onUpdate: (value) => AuthMessage.TypedPassword({ value }),
+                  onUpdate: (value) => Auth.AuthMessage.TypedPassword({ value }),
                 }),
               ),
-              ListItem(h).children(
-                Button(h, {
+              NativeList.listItem(h).children(
+                button(h, {
                   label: model.busy ? busyLabel : title,
                   variant: 'primary',
                   disabled: model.busy,
-                  onPress: AuthMessage.Submitted(),
+                  onPress: Auth.AuthMessage.Submitted(),
                 }),
               ),
             ),
@@ -89,4 +97,4 @@ export const AuthScreen = Native.component({
       );
     },
   })
-  .pipe(Component.provide(AuthCommandsLayer));
+  .pipe(Component.provide(Auth.AuthCommandsLayer));

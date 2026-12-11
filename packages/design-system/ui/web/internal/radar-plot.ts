@@ -1,19 +1,14 @@
-import {
-  radarKeyStep,
-  RadarMessage,
-  radarTooltip,
-  radarTooltipSpot,
-} from '@repo/design-system/ui/radar-chart';
+import * as RadarChart from '@repo/design-system/ui/radar-chart';
 import type { RadarChartGeometry } from '@repo/design-system/ui/radar-chart';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { measureRadarTooltip } from '@repo/design-system/ui/web/internal/radar-pointer';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as RadarPointer from '@repo/design-system/ui/web/internal/radar-pointer';
 import { radar } from '@repo/design-system/ui/web/internal/radar-styles';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ArrowDownFromLine, ArrowUpFromLine } from 'lucide';
 
-type H = Html.H<typeof RadarMessage.Type>;
-type Tip = ReturnType<typeof radarTooltip>;
+type H = Html.H<typeof RadarChart.RadarMessage.Type>;
+type Tip = ReturnType<typeof RadarChart.radarTooltip>;
 type Inspect = { readonly index: number; readonly x: number; readonly y: number };
 
 function grid(h: H, scene: RadarChartGeometry) {
@@ -124,7 +119,7 @@ function radiusAxis(h: H, scene: RadarChartGeometry) {
 
 /** The plot: grid, axis labels, one polygon per series, and the inspected points. */
 export function radarSvg(h: H, scene: RadarChartGeometry, model: Inspect) {
-  const tip = radarTooltip(scene, model.index);
+  const tip = RadarChart.radarTooltip(scene, model.index);
   return h.svg
     .class(stylex.props(radar.svg).className)
     .attrs({
@@ -134,10 +129,10 @@ export function radarSvg(h: H, scene: RadarChartGeometry, model: Inspect) {
       'aria-label': `${scene.title}, use arrow keys to inspect the axes`,
     })
     .on('keydown', (event) => {
-      const step = radarKeyStep(scene, model.index, event.key);
-      return step ? RadarMessage.Hover(step) : undefined;
+      const step = RadarChart.radarKeyStep(scene, model.index, event.key);
+      return step ? RadarChart.RadarMessage.Hover(step) : undefined;
     })
-    .on('blur', RadarMessage.Hover({ index: -1, x: 0, y: 0 }))
+    .on('blur', RadarChart.RadarMessage.Hover({ index: -1, x: 0, y: 0 }))
     .children(grid(h, scene), axisLabels(h, scene), series(h, scene, tip), radiusAxis(h, scene));
 }
 
@@ -152,7 +147,7 @@ export function radarLegend(h: H, scene: RadarChartGeometry) {
           .class(stylex.props(radar.legendItem).className)
           .children(
             scene.variant.legend === 'icons'
-              ? Icon(h, {
+              ? icon(h, {
                   icon: item.icon === 'ArrowDownFromLine' ? ArrowDownFromLine : ArrowUpFromLine,
                 })
               : h.span
@@ -174,12 +169,12 @@ export function radarTooltipCard(
     readonly height: number;
   },
 ) {
-  const tip = radarTooltip(scene, model.index);
+  const tip = RadarChart.radarTooltip(scene, model.index);
   const sized = model.width > 0 && model.height > 0;
-  const spot = radarTooltipSpot(scene, model, model);
+  const spot = RadarChart.radarTooltipSpot(scene, model, model);
   return h.div
     .class(stylex.props(radar.tooltip).className)
-    .onMount(measureRadarTooltip({ name: scene.name }))
+    .onMount(RadarPointer.measureRadarTooltip({ name: scene.name }))
     .style({
       visibility: tip && sized ? 'visible' : 'hidden',
       transform: sized ? `translate(${spot.x}px, ${spot.y}px)` : 'none',

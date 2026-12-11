@@ -1,5 +1,5 @@
-import { Button } from '@repo/design-system/ui/web/button';
-import { Gauge } from '@repo/design-system/ui/web/gauge-chart';
+import { button } from '@repo/design-system/ui/web/button';
+import { gauge } from '@repo/design-system/ui/web/gauge-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -16,7 +16,7 @@ const styles = stylex.create({
 const keys = ['base', 'low', 'high'] as const;
 const values = { base: 72, low: 28, high: 91 } as const;
 type Key = keyof typeof values;
-const labels: Record<Key, string> = { base: 'Base', low: 'Low', high: 'High' };
+const labels: globalThis.Record<Key, string> = { base: 'Base', low: 'Low', high: 'High' };
 const Message = UiSchema.TaggedEnum({
   Selected: { key: Schema.Literals(keys) },
 });
@@ -32,7 +32,7 @@ const Demo = Html.component({
     return h.div.class(stylex.props(styles.stack).className).children(
       h.div.class(stylex.props(styles.actions).className).children(
         keys.map((key) =>
-          Button(h, {
+          button(h, {
             label: labels[key],
             onPress: Message.Selected({ key }),
             size: 'sm',
@@ -42,7 +42,7 @@ const Demo = Html.component({
       ),
       h.div.class(stylex.props(styles.arcs).className).children(
         h.div.class(stylex.props(styles.arc).className).children(
-          Gauge(h, {
+          gauge(h, {
             key: 'charts-gauge-arc',
             centerValue: value,
             defaultLabel: 'Score',
@@ -50,7 +50,7 @@ const Demo = Html.component({
             value,
           }),
         ),
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-half',
           centerValue: value,
           defaultLabel: 'Load',
@@ -66,7 +66,7 @@ const Demo = Html.component({
         }),
       ),
       h.div.class(stylex.props(styles.linear).className).children(
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-linear-top',
           centerValue: value,
           defaultLabel: 'Progress',
@@ -76,7 +76,7 @@ const Demo = Html.component({
           suffix: '%',
           value,
         }),
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-linear-right',
           centerValue: value,
           defaultLabel: 'Capacity',

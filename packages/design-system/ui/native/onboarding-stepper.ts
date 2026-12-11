@@ -1,19 +1,13 @@
 import { Animation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { onboardingEaseIn } from '@repo/design-system/ui/ix-onboarding-motion';
-import { DEFAULT_ONBOARDING_MOTION } from '@repo/design-system/ui/ix-onboarding-options';
+import * as IxOnboardingMotion from '@repo/design-system/ui/ix-onboarding-motion';
+import * as IxOnboardingOptions from '@repo/design-system/ui/ix-onboarding-options';
 import type {
   OnboardingMotion,
   OnboardingStepperOptions,
 } from '@repo/design-system/ui/ix-onboarding-options';
-import {
-  onboardingBindings,
-  onboardingBehavior,
-  onboardingSpec,
-  onboardingScene,
-  OnboardingFlowMessage,
-} from '@repo/design-system/ui/ix-onboarding-state';
-import { Card, CardContent, CardFooter, CardHeader } from '@repo/design-system/ui/native/card';
+import * as IxOnboardingState from '@repo/design-system/ui/ix-onboarding-state';
+import * as NativeCard from '@repo/design-system/ui/native/card';
 import { renderOnboardingMarkers } from '@repo/design-system/ui/native/internal/onboarding-markers';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -36,7 +30,10 @@ function panelPresence(
       style: { opacity: 0, transform: [{ translateX: scene.direction * -motion.offset }] },
       transition: reduced
         ? Animation.immediate
-        : Animation.timing({ duration: motion.exitDuration * 1000, easing: onboardingEaseIn }),
+        : Animation.timing({
+            duration: motion.exitDuration * 1000,
+            easing: IxOnboardingMotion.onboardingEaseIn,
+          }),
       from: undefined,
     };
   }
@@ -56,50 +53,56 @@ function panelPresence(
   };
 }
 
-const Control = Native.component(onboardingSpec).make({
-  ...onboardingBehavior,
+const Control = Native.component(IxOnboardingState.onboardingSpec).make({
+  ...IxOnboardingState.onboardingBehavior,
   parts: (p, model) => ({
-    ...onboardingScene(p.props, model),
+    ...IxOnboardingState.onboardingScene(p.props, model),
     panel: p.part('view', (view, motion: PanelMotion) => {
-      const scene = onboardingScene(p.props, model);
+      const scene = IxOnboardingState.onboardingScene(p.props, model);
       const { style, transition, from } = panelPresence(scene, motion);
       const moving = Animation.style(view, style, transition, from);
       return scene.present
         ? moving
-        : moving.on('animationEnd', OnboardingFlowMessage.ExitedPanel());
+        : moving.on('animationEnd', IxOnboardingState.OnboardingFlowMessage.ExitedPanel());
     }),
     previous: p.part('view', (view) =>
-      Pressable({ view }, { onPress: OnboardingFlowMessage.Previous() }),
+      Pressable({ view }, { onPress: IxOnboardingState.OnboardingFlowMessage.Previous() }),
     ),
-    next: p.part('view', (view) => Pressable({ view }, { onPress: OnboardingFlowMessage.Next() })),
+    next: p.part('view', (view) =>
+      Pressable({ view }, { onPress: IxOnboardingState.OnboardingFlowMessage.Next() }),
+    ),
     marker: p.part('view', (view, index: number) =>
       Pressable(
         { view },
         {
-          onPress: OnboardingFlowMessage.Move({ index, intent: 'list' }),
-          props: { disabled: index > onboardingScene(p.props, model).furthest },
+          onPress: IxOnboardingState.OnboardingFlowMessage.Move({ index, intent: 'list' }),
+          props: { disabled: index > IxOnboardingState.onboardingScene(p.props, model).furthest },
         },
       ),
     ),
     navigate: p.part('view', (view) =>
       view.on('accessibilityAction', ({ actionName }) =>
-        OnboardingFlowMessage.Move({
-          index: onboardingScene(p.props, model).index + (actionName === 'decrement' ? -1 : 1),
+        IxOnboardingState.OnboardingFlowMessage.Move({
+          index:
+            IxOnboardingState.onboardingScene(p.props, model).index +
+            (actionName === 'decrement' ? -1 : 1),
           intent: 'list',
         }),
       ),
     ),
-    skip: p.part('view', (view) => Pressable({ view }, { onPress: OnboardingFlowMessage.Skip() })),
+    skip: p.part('view', (view) =>
+      Pressable({ view }, { onPress: IxOnboardingState.OnboardingFlowMessage.Skip() }),
+    ),
   }),
 });
-export function OnboardingStepper<M, R = never>(
+export function onboardingStepper<M, R = never>(
   h: ThemedH<M>,
   options: OnboardingStepperOptions<M, Native.NoTextInput<M, R>>,
 ) {
   const { steps } = options;
-  const motion = { ...DEFAULT_ONBOARDING_MOTION, ...options.motionConfig };
+  const motion = { ...IxOnboardingOptions.DEFAULT_ONBOARDING_MOTION, ...options.motionConfig };
   return Control(h, {
-    ...onboardingBindings(options),
+    ...IxOnboardingState.onboardingBindings(options),
     view: (parts) => {
       const host = h;
       const { index, furthest, complete, shown } = parts;
@@ -141,7 +144,7 @@ export function OnboardingStepper<M, R = never>(
         index === steps.length - 1
           ? (options.finishLabel ?? 'Finish')
           : (options.nextLabel ?? 'Next step');
-      return Card(host)
+      return NativeCard.card(host)
         .style({ width: '100%', overflow: 'hidden', borderRadius: 16 })
         .children(
           complete
@@ -162,7 +165,7 @@ export function OnboardingStepper<M, R = never>(
             : host.view.children(
                 parts
                   .navigate(
-                    CardHeader(host)
+                    NativeCard.cardHeader(host)
                       .prop('accessibilityRole', 'adjustable')
                       .prop('accessible', true)
                       .prop('accessibilityLabel', options.progressLabel ?? 'Onboarding progress')
@@ -180,7 +183,7 @@ export function OnboardingStepper<M, R = never>(
                       decorate: parts.marker,
                     }),
                   ),
-                CardContent(host)
+                NativeCard.cardContent(host)
                   .style({ padding: 20 })
                   .children(
                     parts
@@ -194,21 +197,20 @@ export function OnboardingStepper<M, R = never>(
                         host.text
                           .style({ fontSize: 18, fontWeight: '600', color: theme.fg })
                           .children(shownStep.title),
-                        shownStep.description
-                          ? host.text
-                              .style({
-                                marginTop: 8,
-                                fontSize: 14,
-                                lineHeight: 22,
-                                color: theme.fgMuted,
-                              })
-                              .children(shownStep.description)
-                          : null,
+                        Boolean(shownStep.description) &&
+                          host.text
+                            .style({
+                              marginTop: 8,
+                              fontSize: 14,
+                              lineHeight: 22,
+                              color: theme.fgMuted,
+                            })
+                            .children(shownStep.description),
                         shownStep.content &&
                           host.view.style({ marginTop: 20 }).children(shownStep.content),
                       ),
                   ),
-                CardFooter(host)
+                NativeCard.cardFooter(host)
                   .style({
                     flexDirection: 'row',
                     gap: 12,

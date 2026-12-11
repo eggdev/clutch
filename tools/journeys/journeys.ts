@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { journeyKinds } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 import type { coreJourneys } from '@repo/journeys/types/catalog';
 import ts from 'typescript';
 import { parse } from 'yaml';
@@ -67,7 +67,7 @@ export const coreFailureStates: Readonly<
 export function requiredOutcomes(
   name: (typeof coreJourneys)[number],
   without: ReadonlyArray<string> = [],
-): Array<string> {
+): string[] {
   const leftOut = new Set(coreFailureStates[name].filter((state) => without.includes(state)));
   return [...new Set(['signed-up', ...coreOutcomes[name]])].filter(
     (outcome) => !leftOut.has(outcome),
@@ -117,7 +117,7 @@ export const nativeJourneyCommands = (id: string) => [
   ['mise', 'exec', '--', 'bun', 'run', 'journey', '--native', 'ios', id],
 ];
 
-function folders(root: string, parent: string): Array<string> {
+function folders(root: string, parent: string): string[] {
   const folder = path.join(root, parent);
   return existsSync(folder)
     ? readdirSync(folder, { withFileTypes: true })
@@ -127,14 +127,14 @@ function folders(root: string, parent: string): Array<string> {
 }
 
 /** Each journey file in each feature. */
-export function journeys(root: string): Array<Journey> {
+export function journeys(root: string): Journey[] {
   return folders(root, 'features').flatMap((feature) => {
     const folder = path.join(root, 'features', feature, 'journeys');
     if (!existsSync(folder)) {
       return [];
     }
     return readdirSync(folder).flatMap((name) => {
-      const kind = journeyKinds.find(([suffix]) => name.endsWith(suffix));
+      const kind = Catalog.journeyKinds.find(([suffix]) => name.endsWith(suffix));
       if (kind === undefined) {
         return [];
       }
@@ -150,7 +150,7 @@ export function journeys(root: string): Array<Journey> {
 }
 
 /** The header lines of a journey, without the comment marks. */
-export function headerOf(source: string): Array<string> {
+export function headerOf(source: string): string[] {
   const lines = source.split('\n');
   if (lines[0]?.trim() === '/**') {
     const end = lines.findIndex((line) => line.trim() === '*/');
@@ -178,7 +178,7 @@ export function budgetOf(root: string, journey: Journey): number {
 /** Find contract builders through import/local aliases, including calls nested in wrappers. */
 export function hasContractSteps(source: ts.SourceFile): boolean {
   const names = new Map<string, string>();
-  const aliases: Array<ts.VariableDeclaration> = [];
+  const aliases: ts.VariableDeclaration[] = [];
   function collect(node: ts.Node) {
     if (
       ts.isImportDeclaration(node) &&

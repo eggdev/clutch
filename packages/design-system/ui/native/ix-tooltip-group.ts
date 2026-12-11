@@ -4,18 +4,17 @@ import type {
   IxTooltipGroupOptions,
   IxTooltipOptions,
 } from '@repo/design-system/ui/ix-tooltip-group-options';
-import {
-  ixTooltipGroupMessage,
-  ixTooltipGroupSpec,
-  ixTooltipGroupState,
-} from '@repo/design-system/ui/ix-tooltip-group-state';
-import { ixTooltipGroup } from '@repo/design-system/ui/native/styles/ix-tooltip-group';
+import * as IxTooltipGroupState from '@repo/design-system/ui/ix-tooltip-group-state';
+import { ixTooltipGroup as ixTooltipGroupStyles } from '@repo/design-system/ui/native/styles/ix-tooltip-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-const GroupControl = Native.component({ ...ixTooltipGroupSpec, reads: nativeThemeReads }).make({
-  ...ixTooltipGroupState,
+const GroupControl = Native.component({
+  ...IxTooltipGroupState.ixTooltipGroupSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...IxTooltipGroupState.ixTooltipGroupState,
   parts: (p, model) => ({
     activeId: model.activeId,
     warm: model.warm,
@@ -23,7 +22,11 @@ const GroupControl = Native.component({ ...ixTooltipGroupSpec, reads: nativeThem
       if (disabled) {
         return view;
       }
-      const openMessage = ixTooltipGroupMessage.OpenRequested({ id, immediate: true, order });
+      const openMessage = IxTooltipGroupState.ixTooltipGroupMessage.OpenRequested({
+        id,
+        immediate: true,
+        order,
+      });
       return Pressable({ view }, { onPress: openMessage, onLongPress: openMessage })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button');
@@ -31,11 +34,19 @@ const GroupControl = Native.component({ ...ixTooltipGroupSpec, reads: nativeThem
     backdrop: p.part('view', (view, id: string) =>
       Pressable(
         { view },
-        { onPress: ixTooltipGroupMessage.CloseRequested({ id, immediate: true }) },
+        {
+          onPress: IxTooltipGroupState.ixTooltipGroupMessage.CloseRequested({
+            id,
+            immediate: true,
+          }),
+        },
       ).prop('accessible', false),
     ),
     portal: p.part((builder, id: string) =>
-      builder.on('requestClose', ixTooltipGroupMessage.CloseRequested({ id, immediate: true })),
+      builder.on(
+        'requestClose',
+        IxTooltipGroupState.ixTooltipGroupMessage.CloseRequested({ id, immediate: true }),
+      ),
     ),
   }),
 });
@@ -47,11 +58,11 @@ type NativeContent<M, R> = Exclude<View.Content<M, R>, View.Text>;
  * trigger displays its tooltip in a modal; tapping outside or pressing back
  * dismisses it.
  */
-export function IxTooltipGroup<M, R = never>(
+export function ixTooltipGroup<M, R = never>(
   h: ThemedH<M>,
   options: IxTooltipGroupOptions<M, NativeContent<M, R>>,
 ) {
-  const styles = ixTooltipGroup(h.reads.theme);
+  const styles = ixTooltipGroupStyles(h.reads.theme);
   const groupUid = h.id('ix-tooltip-group', options.key);
   return GroupControl(h, {
     key: options.key,
@@ -83,35 +94,34 @@ export function IxTooltipGroup<M, R = never>(
                 tipOptions.disabled === true,
               )
               .children(tipOptions.children),
-            open
-              ? parts
-                  .portal(
-                    Modal(h, {
-                      onRequestClose: () => {
-                        /* The owned portal part binds the hardware back handler. */
-                      },
-                      transparent: true,
-                      animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                      statusBarTranslucent: true,
-                    }),
-                    tipId,
-                  )
-                  .children(
-                    h.view.style({ flex: 1 }).children(
-                      parts.backdrop(h.view.style(styles.backdrop.view), tipId),
-                      h.view
-                        .prop('pointerEvents', 'box-none')
-                        .style(styles.modal.view)
-                        .children(
-                          h.view
-                            .prop('accessibilityViewIsModal', true)
-                            .prop('role', 'tooltip')
-                            .style(styles.bubble.view)
-                            .children(h.text.style(styles.label.text).children(tipOptions.label)),
-                        ),
-                    ),
-                  )
-              : null,
+            open &&
+              parts
+                .portal(
+                  Modal(h, {
+                    onRequestClose: () => {
+                      /* The owned portal part binds the hardware back handler. */
+                    },
+                    transparent: true,
+                    animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
+                    statusBarTranslucent: true,
+                  }),
+                  tipId,
+                )
+                .children(
+                  h.view.style({ flex: 1 }).children(
+                    parts.backdrop(h.view.style(styles.backdrop.view), tipId),
+                    h.view
+                      .prop('pointerEvents', 'box-none')
+                      .style(styles.modal.view)
+                      .children(
+                        h.view
+                          .prop('accessibilityViewIsModal', true)
+                          .prop('role', 'tooltip')
+                          .style(styles.bubble.view)
+                          .children(h.text.style(styles.label.text).children(tipOptions.label)),
+                      ),
+                  ),
+                ),
           );
       };
       return h.view.style(styles.group.view).children(options.children(tip));
@@ -123,11 +133,11 @@ export function IxTooltipGroup<M, R = never>(
  * A standalone tooltip on native opened by press or long-press and dismissed
  * by tapping outside or pressing back.
  */
-export function IxTooltip<M, R = never>(
+export function ixTooltip<M, R = never>(
   h: ThemedH<M>,
   options: IxTooltipOptions<M, NativeContent<M, R>>,
 ) {
-  return IxTooltipGroup<M, R>(h, {
+  return ixTooltipGroup<M, R>(h, {
     key: options.key ? `solo-${options.key}` : undefined,
     openDelay: options.openDelay,
     closeDelay: options.closeDelay,

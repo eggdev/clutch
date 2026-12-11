@@ -1,18 +1,13 @@
-import { RadialMessage } from '@repo/design-system/ui/radial-chart';
-import {
-  radialKeyStep,
-  radialSummary,
-  radialTooltip,
-  radialTooltipSpot,
-} from '@repo/design-system/ui/radial-chart-geometry';
+import * as RadialChart from '@repo/design-system/ui/radial-chart';
+import * as UiRadialChartGeometry from '@repo/design-system/ui/radial-chart-geometry';
 import type { RadialChartGeometry } from '@repo/design-system/ui/radial-chart-geometry';
 import { radar } from '@repo/design-system/ui/web/internal/radar-styles';
-import { measureRadialTooltip } from '@repo/design-system/ui/web/internal/radial-pointer';
+import * as RadialPointer from '@repo/design-system/ui/web/internal/radial-pointer';
 import { radial } from '@repo/design-system/ui/web/internal/radial-styles';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-type H = Html.H<typeof RadialMessage.Type>;
+type H = Html.H<typeof RadialChart.RadialMessage.Type>;
 type Inspect = { readonly index: number; readonly x: number; readonly y: number };
 
 function grid(h: H, scene: RadialChartGeometry) {
@@ -111,7 +106,7 @@ export function radialSvg(h: H, scene: RadialChartGeometry, model: Inspect) {
     tabindex: interactive ? '0' : undefined,
     'aria-label': interactive
       ? `${scene.title}, use arrow keys to inspect the bars`
-      : `${scene.title}. ${radialSummary(scene)}`,
+      : `${scene.title}. ${UiRadialChartGeometry.radialSummary(scene)}`,
   });
   const body = [grid(h, scene), bars(h, scene), labels(h, scene), center(h, scene)] as const;
   if (!interactive) {
@@ -119,10 +114,10 @@ export function radialSvg(h: H, scene: RadialChartGeometry, model: Inspect) {
   }
   return svg
     .on('keydown', (event) => {
-      const step = radialKeyStep(scene, model.index, event.key);
-      return step ? RadialMessage.Hover(step) : undefined;
+      const step = UiRadialChartGeometry.radialKeyStep(scene, model.index, event.key);
+      return step ? RadialChart.RadialMessage.Hover(step) : undefined;
     })
-    .on('blur', RadialMessage.Hover({ index: -1, x: 0, y: 0 }))
+    .on('blur', RadialChart.RadialMessage.Hover({ index: -1, x: 0, y: 0 }))
     .children(...body);
 }
 
@@ -135,12 +130,12 @@ export function radialTooltipCard(
   if (!scene.variant.tooltip) {
     return;
   }
-  const tip = radialTooltip(scene, model.index);
+  const tip = UiRadialChartGeometry.radialTooltip(scene, model.index);
   const sized = model.width > 0 && model.height > 0;
-  const spot = radialTooltipSpot(scene, model, model);
+  const spot = UiRadialChartGeometry.radialTooltipSpot(scene, model, model);
   return h.div
     .class(stylex.props(radar.tooltip).className)
-    .onMount(measureRadialTooltip({ name: scene.name }))
+    .onMount(RadialPointer.measureRadialTooltip({ name: scene.name }))
     .style({
       visibility: tip && sized ? 'visible' : 'hidden',
       transform: sized ? `translate(${spot.x}px, ${spot.y}px)` : 'none',

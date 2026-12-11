@@ -1,4 +1,4 @@
-import { sha256HexSync } from '@repo/design-system/ui/block-domain-verify-data';
+import * as BlockDomainVerifyData from '@repo/design-system/ui/block-domain-verify-data';
 import { Schema } from 'effect';
 
 const ENV_SAMPLE_NOW = Date.UTC(2026, 10, 11, 14, 40, 0);
@@ -71,7 +71,7 @@ const unescapeDouble = (text: string): string =>
 /** Parses dotenv text into entries with validation problems marked. */
 export const parseEnv = (text: string): ReadonlyArray<EnvEntry> => {
   const lines = text.replace(/^\uFEFF/u, '').split(/\r?\n/u);
-  const out: Array<EnvEntry> = [];
+  const out: EnvEntry[] = [];
   const seen = new Set<string>();
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i] ?? '';
@@ -212,14 +212,14 @@ export const envDiffers = (v: EnvVariable): boolean =>
 
 export const envFingerprintAll = (
   vars: ReadonlyArray<EnvVariable>,
-  existing: Readonly<Record<string, string>>,
-): Record<string, string> => {
-  const next: Record<string, string> = { ...existing };
+  existing: Readonly<globalThis.Record<string, string>>,
+): globalThis.Record<string, string> => {
+  const next: globalThis.Record<string, string> = { ...existing };
   for (const v of vars) {
     for (const e of ENVS) {
       const val = v.values[e.id];
       if (val !== undefined && next[val] === undefined) {
-        next[val] = sha256HexSync(val).slice(0, 6);
+        next[val] = BlockDomainVerifyData.sha256HexSync(val).slice(0, 6);
       }
     }
   }
@@ -227,7 +227,7 @@ export const envFingerprintAll = (
 };
 
 export const envPrintsOrder = (v: EnvVariable): ReadonlyArray<string> => {
-  const order: Array<string> = [];
+  const order: string[] = [];
   for (const e of ENVS) {
     const value = v.values[e.id];
     if (value !== undefined && !order.includes(value)) {

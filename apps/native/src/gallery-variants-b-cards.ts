@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Card, CardContent } from '@repo/design-system/ui/native/card';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as NativeCard from '@repo/design-system/ui/native/card';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { Cloud, Database } from 'lucide';
 
@@ -22,13 +22,13 @@ const panel = (t: NativePalette) => ({
 });
 const pair = { flexDirection: 'row' as const, gap: 8 };
 const caption = (t: NativePalette) => ({
-  fontFamily: nativeMetrics.fontFamily,
+  fontFamily: NativeTokens.nativeMetrics.fontFamily,
   fontSize: 12,
   lineHeight: 16,
   color: t.fgMuted,
 });
 const strong = (t: NativePalette) => ({
-  fontFamily: nativeMetrics.fontFamily,
+  fontFamily: NativeTokens.nativeMetrics.fontFamily,
   fontSize: 12,
   lineHeight: 16,
   fontWeight: '500' as const,
@@ -54,7 +54,7 @@ const pick = <T>(list: ReadonlyArray<T>, index: number): T => {
 const bars = (palette: Palette, dense: boolean) => {
   const { tones } = palettes[palette];
   const step = dense ? 5 : 7;
-  return Array.from({ length: Math.floor(120 / step) }, (_, row) => {
+  return globalThis.Array.from({ length: Math.floor(120 / step) }, (_, row) => {
     const left = 10 + (row % 4) * 6;
     const first = pick(widths, row * 3);
     const second = pick(widths, row * 5 + 2);
@@ -84,7 +84,7 @@ const bars = (palette: Palette, dense: boolean) => {
 // Card - Horizontal: a Card laid out as a row, an icon tile beside a title and a description.
 const HorizontalGallery = Native.component({
   name: 'CardHorizontalGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -93,7 +93,7 @@ const HorizontalGallery = Native.component({
   view: (h) => {
     const t = h.reads.theme;
     const row = (icon: typeof Cloud, title: string, description: string) =>
-      Card(h, { layout: 'row', flat: true })
+      NativeCard.card(h, { layout: 'row', flat: true })
         .key(title)
         .children(
           h.view
@@ -106,7 +106,7 @@ const HorizontalGallery = Native.component({
               borderRadius: 6,
               backgroundColor: `${t.accent}1a`,
             })
-            .children(Icon(h, { icon, size: 16, strokeWidth: 1.5, color: t.accent })),
+            .children(uiIcon(h, { icon, size: 16, strokeWidth: 1.5, color: t.accent })),
           h.view
             .style({ flexDirection: 'column', flexShrink: 1 })
             .children(
@@ -129,7 +129,7 @@ const HorizontalGallery = Native.component({
 
 // Card - Media: a media strip on top, a chip over its corner, and a title and read time under it.
 // The strip is drawn with Views, not SVG, so the native app loads no SVG view.
-const MediaStrip = <M>(
+const mediaStrip = <M>(
   h: ThemedH<M>,
   t: NativePalette,
   palette: Palette,
@@ -174,7 +174,7 @@ const MediaStrip = <M>(
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 9,
               lineHeight: 12,
               fontWeight: '500',
@@ -187,7 +187,7 @@ const MediaStrip = <M>(
 
 const MediaGallery = Native.component({
   name: 'CardMediaGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -202,14 +202,14 @@ const MediaGallery = Native.component({
       palette: Palette,
       dense: boolean,
     ) =>
-      Card(h)
+      NativeCard.card(h)
         .key(title)
         .children(
-          MediaStrip(h, t, palette, chip, dense),
-          CardContent(h, { size: 'sm' }).children(
+          mediaStrip(h, t, palette, chip, dense),
+          NativeCard.cardContent(h, { size: 'sm' }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 12,
                 lineHeight: 15,
                 fontWeight: '600',
@@ -218,7 +218,11 @@ const MediaGallery = Native.component({
               })
               .children(title),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 10, color: t.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 10,
+                color: t.fgMuted,
+              })
               .children(readTime),
           ),
         );
@@ -242,7 +246,7 @@ const MediaGallery = Native.component({
 // Card - Stats: four compact flat Cards in a two-column grid, each a label, a figure and a change.
 const StatsGallery = Native.component({
   name: 'CardStatsGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -252,13 +256,13 @@ const StatsGallery = Native.component({
     const t = h.reads.theme;
     const stat = (label: string, value: string, change: string) =>
       h.view.style({ flex: 1 }).children(
-        Card(h, { flat: true, size: 'sm' })
+        NativeCard.card(h, { flat: true, size: 'sm' })
           .key(label)
           .children(
             h.text.style(caption(t)).children(label),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 18,
                 lineHeight: 22.5,
                 fontWeight: '700',

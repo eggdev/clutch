@@ -1,17 +1,6 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  INITIAL_MOMENT,
-  MOMENTS,
-  STEPS,
-  SUMMARY_TOKENS,
-  lengthOf,
-  momentAt,
-  riskFor,
-} from '@repo/design-system/ui/block-call-insights-data';
-import {
-  defaultCallBeatMs,
-  defaultCallWriteMs,
-} from '@repo/design-system/ui/block-call-insights-options';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockCallInsightsData from '@repo/design-system/ui/block-call-insights-data';
+import * as BlockCallInsightsOptions from '@repo/design-system/ui/block-call-insights-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -58,8 +47,9 @@ type Update = Component.Update<CallModel, typeof Message.Type, never, typeof cal
 
 const definition = Component.define(callSpec);
 
-const lastMoment = MOMENTS.length - 1;
-const endOf = (moment: number) => lengthOf(momentAt(moment)) * 10;
+const lastMoment = BlockCallInsightsData.MOMENTS.length - 1;
+const endOf = (moment: number) =>
+  BlockCallInsightsData.lengthOf(BlockCallInsightsData.momentAt(moment)) * 10;
 const moveTo = ($: Update, moment: number) =>
   $.evolve({
     moment,
@@ -70,19 +60,24 @@ const moveTo = ($: Update, moment: number) =>
 
 const state = {
   init: definition.init(() => ({
-    moment: INITIAL_MOMENT,
+    moment: BlockCallInsightsData.INITIAL_MOMENT,
     focusSeq: 0,
     playing: false,
     pos: 0,
-    done: STEPS.map(() => false),
+    done: BlockCallInsightsData.STEPS.map(() => false),
     writing: false,
-    written: SUMMARY_TOKENS.length,
+    written: BlockCallInsightsData.SUMMARY_TOKENS.length,
     writeRun: 0,
   })),
   update: definition.update({
     Pick: ($, { index }) => moveTo($, Math.max(0, Math.min(lastMoment, index))),
     Step: ($, { delta }) =>
-      moveTo($, ((($.model.moment + delta) % MOMENTS.length) + MOMENTS.length) % MOMENTS.length),
+      moveTo(
+        $,
+        ((($.model.moment + delta) % BlockCallInsightsData.MOMENTS.length) +
+          BlockCallInsightsData.MOMENTS.length) %
+          BlockCallInsightsData.MOMENTS.length,
+      ),
     Toggle: ($, { index }) =>
       $.evolve({ done: $.model.done.map((d, i) => (i === index ? !d : d)) }),
     Play: ($) =>
@@ -113,26 +108,29 @@ const state = {
       if (!$.model.writing) {
         return $.model;
       }
-      const next = $.props.reducedMotion === true ? SUMMARY_TOKENS.length : $.model.written + 1;
-      return next >= SUMMARY_TOKENS.length
-        ? $.evolve({ written: SUMMARY_TOKENS.length, writing: false })
+      const next =
+        $.props.reducedMotion === true
+          ? BlockCallInsightsData.SUMMARY_TOKENS.length
+          : $.model.written + 1;
+      return next >= BlockCallInsightsData.SUMMARY_TOKENS.length
+        ? $.evolve({ written: BlockCallInsightsData.SUMMARY_TOKENS.length, writing: false })
         : $.evolve({ written: next });
     },
   }),
   /** A tenth of a second at a time while a quote plays, and a word at a time while the summary is written. Each restarts at every step and stops at once on Pause, Stop or Escape. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'call-insights-beat',
       model.playing,
       [model.moment, model.pos],
-      props.beatMs ?? defaultCallBeatMs,
+      props.beatMs ?? BlockCallInsightsOptions.defaultCallBeatMs,
       Message.Beat(),
     ),
-    beatSubscription(
+    AgentKit.beatSubscription(
       'call-insights-write',
       model.writing,
       [model.writeRun, model.written],
-      props.writeMs ?? defaultCallWriteMs,
+      props.writeMs ?? BlockCallInsightsOptions.defaultCallWriteMs,
       Message.Wrote(),
     ),
   ]),
@@ -146,15 +144,15 @@ export const callState = {
 
 /** What a view draws from the model. */
 export function callView(model: CallModel) {
-  const moment = momentAt(model.moment);
-  const length = lengthOf(moment);
+  const moment = BlockCallInsightsData.momentAt(model.moment);
+  const length = BlockCallInsightsData.lengthOf(moment);
   const open = model.done.filter((d) => !d).length;
   return {
     moment,
     length,
     seconds: Math.floor(model.pos / 10),
     progress: Math.min(1, model.pos / (length * 10)),
-    risk: riskFor(open),
+    risk: BlockCallInsightsData.riskFor(open),
     /** Playing or writing: Escape stops it. */
     going: model.playing || model.writing,
   };

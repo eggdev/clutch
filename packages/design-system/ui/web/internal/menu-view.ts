@@ -1,17 +1,15 @@
-import { handlersOf, itemsOf } from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import type { MenuContentOptions, MenuNode } from '@repo/design-system/ui/menu-nodes';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { menuParts } from '@repo/design-system/ui/styles/menu-parts';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import {
-  menuSkipDisabled,
-  menuTriggerKeys,
-} from '@repo/design-system/ui/web/internal/menu-behavior';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import * as MenuBehavior from '@repo/design-system/ui/web/internal/menu-behavior';
 import { MenuControl } from '@repo/design-system/ui/web/internal/menu-control';
 import type { MenuFamily } from '@repo/design-system/ui/web/internal/menu-family';
 import { menuWeb } from '@repo/design-system/ui/web/internal/menu-motion.stylex';
-import { physicalSide, positionerClass } from '@repo/design-system/ui/web/internal/popper';
+import * as Popper from '@repo/design-system/ui/web/internal/popper';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
@@ -47,7 +45,7 @@ const stateOf = (open: boolean) => (open ? 'open' : 'closed');
  */
 export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
   const { family, nodes, content: position } = options;
-  const handlers = handlersOf(nodes);
+  const handlers = MenuNodes.handlersOf(nodes);
   const scope = stylex.props(menuParts.scope).className;
   const isModal = options.modal !== false;
 
@@ -60,7 +58,7 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
   }) =>
     MenuControl(h, {
       ...(config.key === undefined ? {} : { key: config.key }),
-      props: { ...config.props, items: [...itemsOf(config.nodes)] },
+      props: { ...config.props, items: [...MenuNodes.itemsOf(config.nodes)] },
       onEmit: {
         OpenChanged: ({ open }) => config.onOpenChange?.(open),
         Picked: ({ value, checked }) => handlers.get(value)?.(checked),
@@ -69,7 +67,7 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     });
 
   const icon = (marks: ReadonlyArray<IconShape>, size: number, className?: string) =>
-    Icon(h, { icon: marks, size, strokeWidth: family.marks.strokeWidth, className });
+    uiIcon(h, { icon: marks, size, strokeWidth: family.marks.strokeWidth, className });
 
   const rowMark = (indicator: Element<M, 'span'> | undefined, glyph: View.Content<M>) =>
     h.span
@@ -80,7 +78,7 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     const view = { open: parts.open, side: parts.side, align: parts.align, nested };
     return parts.popup(h.div.class(family.popup(view), className)).attrs({
       'data-state': stateOf(parts.open),
-      'data-side': physicalSide(parts.side),
+      'data-side': Popper.physicalSide(parts.side),
       inert: undefined,
     });
   };
@@ -97,133 +95,117 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     parts: KitParts<M>,
     list: ReadonlyArray<MenuNode<M>>,
   ): ReadonlyArray<View.Content<M>> =>
-    list.flatMap((node, index): ReadonlyArray<View.Content<M>> => {
-      switch (node.kind) {
-        case 'item': {
-          return [
-            parts
-              .item({
-                element: h.div.class(
-                  family.item({
-                    marked: node.inset,
-                    disabled: node.disabled,
-                    destructive: node.destructive,
-                  }),
-                  node.className,
-                ),
-                value: node.value,
-              })
-              .children(node.label, shortcutOf(node.shortcut)),
-          ];
-        }
-        case 'checkbox': {
-          return [
-            parts
-              .checkboxItem({
-                element: h.div.class(
-                  family.item({ marked: true, disabled: node.disabled }),
-                  node.className,
-                ),
-                value: node.value,
-                closeOnClick: true,
-              })
-              .children(
-                rowMark(
-                  parts.checkboxItemIndicator({ element: h.span, value: node.value }),
-                  icon(family.marks.check, 16),
-                ),
-                node.label,
-                shortcutOf(node.shortcut),
+    list.flatMap((node, index): ReadonlyArray<View.Content<M>> =>
+      Match.value(node).pipe(
+        Match.discriminator('kind')('item', (item) => [
+          parts
+            .item({
+              element: h.div.class(
+                family.item({
+                  marked: item.inset,
+                  disabled: item.disabled,
+                  destructive: item.destructive,
+                }),
+                item.className,
               ),
-          ];
-        }
-        case 'radioGroup': {
-          return [
-            parts.radioGroup(h.div).children(
-              ...node.nodes.map((radio) =>
-                parts
-                  .radioItem({
-                    element: h.div.class(
-                      family.item({ marked: true, disabled: radio.disabled }),
-                      radio.className,
-                    ),
-                    value: radio.value,
-                    closeOnClick: true,
-                  })
-                  .children(
-                    rowMark(
-                      parts.radioItemIndicator({ element: h.span, value: radio.value }),
-                      dot(),
-                    ),
-                    radio.label,
-                  ),
+              value: item.value,
+            })
+            .children(item.label, shortcutOf(item.shortcut)),
+        ]),
+        Match.discriminator('kind')('checkbox', (checkbox) => [
+          parts
+            .checkboxItem({
+              element: h.div.class(
+                family.item({ marked: true, disabled: checkbox.disabled }),
+                checkbox.className,
               ),
+              value: checkbox.value,
+              closeOnClick: true,
+            })
+            .children(
+              rowMark(
+                parts.checkboxItemIndicator({ element: h.span, value: checkbox.value }),
+                icon(family.marks.check, 16),
+              ),
+              checkbox.label,
+              shortcutOf(checkbox.shortcut),
             ),
-          ];
-        }
-        case 'label': {
-          return [h.div.class(family.label(node.inset), node.className).children(node.label)];
-        }
-        case 'separator': {
-          return [parts.separator(h.div.class(family.separator, node.className))];
-        }
-        case 'group': {
-          return [
-            parts
-              .group({ element: h.div, group: `group-${index}` })
-              .children(...renderNodes(parts, node.nodes)),
-          ];
-        }
-        case 'sub': {
-          return [
-            state({
-              key: `sub-${node.value}`,
-              nodes: node.nodes,
-              props: { positionMethod: 'fixed', collisionPadding: 0, parentItem: node.value },
-              onOpenChange: undefined,
-              view: (sub) =>
-                h.div.class(scope).children(
-                  parts
-                    .item({
-                      element: sub.submenuTrigger(
-                        h.div.class(
-                          family.item({
-                            marked: node.inset,
-                            disabled: node.disabled,
-                            open: sub.open,
-                          }),
-                          node.triggerClassName,
-                        ),
-                      ),
-                      value: node.value,
-                    })
-                    .attr('data-state', stateOf(sub.open))
-                    .children(
-                      node.label,
-                      icon(family.marks.chevron, 16, stylex.props(menuParts.chevron).className),
-                    ),
-                  sub.mounted
-                    ? h.div
-                        .class(scope)
-                        .children(
-                          sub
-                            .positioner(h.div.class(positionerClass()))
-                            .children(
-                              popupFor(sub, true, node.contentClassName).children(
-                                ...renderNodes(sub, node.nodes),
-                              ),
-                            ),
-                        )
-                    : undefined,
+        ]),
+        Match.discriminator('kind')('radioGroup', (radioGroup) => [
+          parts.radioGroup(h.div).children(
+            ...radioGroup.nodes.map((radio) =>
+              parts
+                .radioItem({
+                  element: h.div.class(
+                    family.item({ marked: true, disabled: radio.disabled }),
+                    radio.className,
+                  ),
+                  value: radio.value,
+                  closeOnClick: true,
+                })
+                .children(
+                  rowMark(parts.radioItemIndicator({ element: h.span, value: radio.value }), dot()),
+                  radio.label,
                 ),
-            }),
-          ];
-        }
-        default: {
-          return [];
-        }
-      }
-    });
+            ),
+          ),
+        ]),
+        Match.discriminator('kind')('label', (label) => [
+          h.div.class(family.label(label.inset), label.className).children(label.label),
+        ]),
+        Match.discriminator('kind')('separator', (separator) => [
+          parts.separator(h.div.class(family.separator, separator.className)),
+        ]),
+        Match.discriminator('kind')('group', (group) => [
+          parts
+            .group({ element: h.div, group: `group-${index}` })
+            .children(...renderNodes(parts, group.nodes)),
+        ]),
+        Match.discriminator('kind')('sub', (submenu) => [
+          state({
+            key: `sub-${submenu.value}`,
+            nodes: submenu.nodes,
+            props: { positionMethod: 'fixed', collisionPadding: 0, parentItem: submenu.value },
+            onOpenChange: undefined,
+            view: (sub) =>
+              h.div.class(scope).children(
+                parts
+                  .item({
+                    element: sub.submenuTrigger(
+                      h.div.class(
+                        family.item({
+                          marked: submenu.inset,
+                          disabled: submenu.disabled,
+                          open: sub.open,
+                        }),
+                        submenu.triggerClassName,
+                      ),
+                    ),
+                    value: submenu.value,
+                  })
+                  .attr('data-state', stateOf(sub.open))
+                  .children(
+                    submenu.label,
+                    icon(family.marks.chevron, 16, stylex.props(menuParts.chevron).className),
+                  ),
+                sub.mounted &&
+                  h.div
+                    .class(scope)
+                    .children(
+                      sub
+                        .positioner(h.div.class(Popper.positionerClass()))
+                        .children(
+                          popupFor(sub, true, submenu.contentClassName).children(
+                            ...renderNodes(sub, submenu.nodes),
+                          ),
+                        ),
+                    ),
+              ),
+          }),
+        ]),
+        Match.orElse(() => []),
+      ),
+    );
 
   const mountedContent = (parts: KitParts<M>) => {
     const view = { open: parts.open, side: parts.side, align: parts.align, nested: false };
@@ -233,10 +215,10 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     );
     return h.div
       .class(scope)
-      .onMount(menuSkipDisabled())
+      .onMount(MenuBehavior.menuSkipDisabled())
       .children(
-        isModal ? parts.backdrop(h.div.class(stylex.props(menuWeb.backdrop).className)) : undefined,
-        parts.positioner(h.div.class(positionerClass())).children(popup),
+        isModal && parts.backdrop(h.div.class(stylex.props(menuWeb.backdrop).className)),
+        parts.positioner(h.div.class(Popper.positionerClass())).children(popup),
       );
   };
 
@@ -264,10 +246,9 @@ export function renderMenu<M>(h: Html.H<M>, options: MenuRenderOptions<M>) {
     view: (parts) => {
       const trigger = options.trigger(parts).attr('data-state', stateOf(parts.open));
       const root = h.div.class(scope);
-      return (options.triggerKind === 'button' ? root.onMount(menuTriggerKeys()) : root).children(
-        trigger,
-        contentOf(parts),
-      );
+      return (
+        options.triggerKind === 'button' ? root.onMount(MenuBehavior.menuTriggerKeys()) : root
+      ).children(trigger, contentOf(parts));
     },
   });
 }

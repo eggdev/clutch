@@ -5,26 +5,20 @@ import type {
   InsightProse,
   InsightTone,
 } from '@repo/design-system/ui/insight-cards-options';
-import {
-  InsightCardsMessage,
-  insightCardsProps,
-  insightCardsSpec,
-  insightCardsState,
-  insightCardsView,
-} from '@repo/design-system/ui/insight-cards-state';
+import * as InsightCardsState from '@repo/design-system/ui/insight-cards-state';
 import { insightCards as s } from '@repo/design-system/ui/styles/insight-cards';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { insightCardsWeb as w } from '@repo/design-system/ui/web/internal/insight-cards.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide';
 
-type Msg = typeof InsightCardsMessage.Type;
+type Msg = typeof InsightCardsState.InsightCardsMessage.Type;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const toneText: Record<InsightTone, typeof s.toneAccent> = {
+const toneText: globalThis.Record<InsightTone, typeof s.toneAccent> = {
   info: s.toneInfo,
   warn: s.toneWarn,
   success: s.toneSuccess,
@@ -32,7 +26,7 @@ const toneText: Record<InsightTone, typeof s.toneAccent> = {
   accent: s.toneAccent,
 };
 
-const toneFill: Record<InsightTone, typeof s.fillAccent> = {
+const toneFill: globalThis.Record<InsightTone, typeof s.fillAccent> = {
   info: s.fillInfo,
   warn: s.fillWarn,
   success: s.fillSuccess,
@@ -68,7 +62,7 @@ function renderProse(h: Html.H<Msg>, parts: ReadonlyArray<InsightProse>) {
 function renderColumns(h: Html.H<Msg>, columns: ReadonlyArray<InsightColumn>) {
   return h.div
     .class(css(s.plot))
-    .on('pointerleave', InsightCardsMessage.ColumnPicked({ index: null }))
+    .on('pointerleave', InsightCardsState.InsightCardsMessage.ColumnPicked({ index: null }))
     .children(
       columns.map((column) =>
         h.button
@@ -77,10 +71,15 @@ function renderColumns(h: Html.H<Msg>, columns: ReadonlyArray<InsightColumn>) {
           .attr('aria-label', column.label)
           .attr('aria-pressed', column.active ? 'true' : 'false')
           .class(css(s.column, w.interactive, column.active && s.columnActive))
-          .on('pointerenter', InsightCardsMessage.ColumnPicked({ index: column.index }))
+          .on(
+            'pointerenter',
+            InsightCardsState.InsightCardsMessage.ColumnPicked({ index: column.index }),
+          )
           .on(
             'click',
-            InsightCardsMessage.ColumnPicked({ index: column.active ? null : column.index }),
+            InsightCardsState.InsightCardsMessage.ColumnPicked({
+              index: column.active ? null : column.index,
+            }),
           )
           .children(
             column.bars.map((bar, barIndex) =>
@@ -140,7 +139,7 @@ function renderCard(h: Html.H<Msg>, card: InsightCard) {
             .children(
               h.span
                 .class(css(s.toneError))
-                .children(Icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5 })),
+                .children(icon(h, { icon: ArrowUp, size: 12, strokeWidth: 2.5 })),
               h.span.class(css(s.anomalyLabel)).children(card.title),
             ),
           h.span.class(css(s.snapshotTag)).children('Snapshot'),
@@ -155,7 +154,7 @@ function renderCard(h: Html.H<Msg>, card: InsightCard) {
                 .attr('type', 'button')
                 .attr('aria-pressed', card.metric === metric ? 'true' : 'false')
                 .class(css(s.metricButton, w.interactive, card.metric === metric && s.metricActive))
-                .on('click', InsightCardsMessage.MetricChanged({ metric }))
+                .on('click', InsightCardsState.InsightCardsMessage.MetricChanged({ metric }))
                 .children(metric === 'spend' ? 'Spend' : 'Usage'),
             ),
           ),
@@ -200,7 +199,10 @@ function renderCard(h: Html.H<Msg>, card: InsightCard) {
               ),
             )
             .style({ width: `${segment.pct}%` })
-            .on('click', InsightCardsMessage.SegmentPicked({ name: segment.name })),
+            .on(
+              'click',
+              InsightCardsState.InsightCardsMessage.SegmentPicked({ name: segment.name }),
+            ),
         ),
       ),
     h.div.class(css(s.legend)).children(
@@ -210,7 +212,7 @@ function renderCard(h: Html.H<Msg>, card: InsightCard) {
           .attr('type', 'button')
           .attr('aria-pressed', segment.on ? 'true' : 'false')
           .class(css(s.legendButton, w.interactive, segment.on && s.legendActive))
-          .on('click', InsightCardsMessage.SegmentPicked({ name: segment.name }))
+          .on('click', InsightCardsState.InsightCardsMessage.SegmentPicked({ name: segment.name }))
           .children(
             h.span.class(css(s.dotSmall, toneFill[segment.tone])),
             `${segment.name} `,
@@ -227,10 +229,10 @@ function renderCard(h: Html.H<Msg>, card: InsightCard) {
   );
 }
 
-const Control = Html.component(insightCardsSpec).make({
-  ...insightCardsState,
+const Control = Html.component(InsightCardsState.insightCardsSpec).make({
+  ...InsightCardsState.insightCardsState,
   view: (h, model) => {
-    const view = insightCardsView(model);
+    const view = InsightCardsState.insightCardsView(model);
     return h.div.class(css(s.root), h.props.className).children(
       h.div.class(css(s.header)).children(
         h.span
@@ -244,14 +246,14 @@ const Control = Html.component(insightCardsSpec).make({
             .attr('type', 'button')
             .attr('aria-label', 'Previous insight')
             .class(css(s.navButton, w.interactive))
-            .on('click', InsightCardsMessage.Moved({ direction: -1 }))
-            .children(Icon(h, { icon: ChevronLeft, size: 13, strokeWidth: 2.2 })),
+            .on('click', InsightCardsState.InsightCardsMessage.Moved({ direction: -1 }))
+            .children(icon(h, { icon: ChevronLeft, size: 13, strokeWidth: 2.2 })),
           h.button
             .attr('type', 'button')
             .attr('aria-label', 'Next insight')
             .class(css(s.navButton, w.interactive))
-            .on('click', InsightCardsMessage.Moved({ direction: 1 }))
-            .children(Icon(h, { icon: ChevronRight, size: 13, strokeWidth: 2.2 })),
+            .on('click', InsightCardsState.InsightCardsMessage.Moved({ direction: 1 }))
+            .children(icon(h, { icon: ChevronRight, size: 13, strokeWidth: 2.2 })),
         ),
       ),
       h.div
@@ -263,7 +265,7 @@ const Control = Html.component(insightCardsSpec).make({
           h.button
             .attr('type', 'button')
             .class(css(s.pill, w.interactive))
-            .on('click', InsightCardsMessage.Prompted({ prompt: view.pill }))
+            .on('click', InsightCardsState.InsightCardsMessage.Prompted({ prompt: view.pill }))
             .children(view.pill),
         ),
     );
@@ -271,10 +273,10 @@ const Control = Html.component(insightCardsSpec).make({
 });
 
 /** Embedded mini-visualizations in an interactive Insights carousel. */
-export function InsightCards<M>(h: Html.H<M>, options: InsightCardsOptions<M> = {}) {
+export function insightCards<M>(h: Html.H<M>, options: InsightCardsOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: insightCardsProps(options),
+    props: InsightCardsState.insightCardsProps(options),
     onEmit: { Prompt: ({ prompt }) => options.onPrompt?.(prompt) },
   });
 }

@@ -2,15 +2,15 @@ import { expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { gitOrThrow } from '@/git';
-import { commitAll, gitRepo } from '@/testing/git-repo';
+import * as Git from '@/git';
+import * as GitRepo from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 
 const issueFile = (id: string, status: string, dependsOn: string) =>
   `---\nid: ${id}\ntitle: 'Issue ${id}'\nphase: P0\nstatus: ${status}\ndepends_on: [${dependsOn}]\npr: ''\nowner: agent\n---\n\n# ${id}: Issue ${id}\n`;
 
-async function clutch(root: string, ...args: Array<string>) {
+async function clutch(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'issues', ...args], {
     cwd: root,
     stdout: 'pipe',
@@ -25,7 +25,7 @@ async function clutch(root: string, ...args: Array<string>) {
 }
 
 function tracker() {
-  return gitRepo({
+  return GitRepo.gitRepo({
     '.clutch/issues/CL-001.md': issueFile('CL-001', 'done', ''),
     '.clutch/issues/CL-002.md': issueFile('CL-002', 'review', 'CL-001'),
     '.clutch/issues/CL-003.md': issueFile('CL-003', 'todo', 'CL-002'),
@@ -84,12 +84,12 @@ test('set refuses an unknown status and an unknown issue', async () => {
 
 test('new takes the next id across every origin branch, and --range reserves a block', async () => {
   await using upstream = await tracker();
-  await gitOrThrow(upstream.root, 'switch', '--quiet', '--create', 'lane-b');
+  await Git.gitOrThrow(upstream.root, 'switch', '--quiet', '--create', 'lane-b');
   await upstream.write({ '.clutch/issues/CL-005.md': issueFile('CL-005', 'todo', '') });
-  await commitAll(upstream.root, 'File CL-005');
-  await gitOrThrow(upstream.root, 'switch', '--quiet', 'main');
+  await GitRepo.commitAll(upstream.root, 'File CL-005');
+  await Git.gitOrThrow(upstream.root, 'switch', '--quiet', 'main');
   const root = path.join(upstream.parent, 'clone');
-  await gitOrThrow(upstream.parent, 'clone', '--quiet', upstream.root, root);
+  await Git.gitOrThrow(upstream.parent, 'clone', '--quiet', upstream.root, root);
 
   const created = await clutch(root, 'new', '--phase', 'P0', '--title', 'Next one', '--json');
   expect(created.code).toBe(0);

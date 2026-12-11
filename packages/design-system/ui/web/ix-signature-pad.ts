@@ -5,87 +5,79 @@ import type {
   SignaturePadStroke,
   SignaturePadWidthPreset,
 } from '@repo/design-system/ui/ix-signature-pad-options';
-import {
-  SIGNATURE_PAD_COLORS,
-  SIGNATURE_PAD_WIDTHS,
-  appendLiveSignaturePoint,
-  clearSignaturePad,
-  commitSignaturePadStroke,
-  deriveIxSignaturePad,
-  getSignaturePadStrokePath,
-  ixSignaturePadEvents,
-  ixSignaturePadInit,
-  ixSignaturePadMessage,
-  ixSignaturePadSpec,
-  redoSignaturePad,
-  undoSignaturePad,
-} from '@repo/design-system/ui/ix-signature-pad-state';
-import { ixSignaturePad } from '@repo/design-system/ui/styles/ix-signature-pad';
+import * as IxSignaturePadState from '@repo/design-system/ui/ix-signature-pad-state';
+import { ixSignaturePad as ixSignaturePadStyles } from '@repo/design-system/ui/styles/ix-signature-pad';
 import { ixActionsWeb } from '@repo/design-system/ui/web/internal/ix-actions.stylex';
-import {
-  renderSignaturePadPreview,
-  signatureActionButton,
-  signatureLocalPoint,
-  trackSignatureOrigin,
-} from '@repo/design-system/ui/web/internal/ix-signature-pad-input';
+import * as IxSignaturePadInput from '@repo/design-system/ui/web/internal/ix-signature-pad-input';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
+import { evolve } from 'effect/ui/UiStruct';
 
-type StrokeStarted = ReturnType<typeof ixSignaturePadMessage.StrokeStarted>;
-type StrokeMoved = ReturnType<typeof ixSignaturePadMessage.StrokeMoved>;
+type StrokeStarted = ReturnType<typeof IxSignaturePadState.ixSignaturePadMessage.StrokeStarted>;
+type StrokeMoved = ReturnType<typeof IxSignaturePadState.ixSignaturePadMessage.StrokeMoved>;
 type UndoRedo =
-  | ReturnType<typeof ixSignaturePadMessage.Undone>
-  | ReturnType<typeof ixSignaturePadMessage.Redone>;
+  | ReturnType<typeof IxSignaturePadState.ixSignaturePadMessage.Undone>
+  | ReturnType<typeof IxSignaturePadState.ixSignaturePadMessage.Redone>;
 
-const IxSignaturePadControl = Html.component(ixSignaturePadSpec).make({
-  init: ($) => ixSignaturePadInit($.props),
+const IxSignaturePadControl = Html.component(IxSignaturePadState.ixSignaturePadSpec).make({
+  init: ($) => IxSignaturePadState.ixSignaturePadInit($.props),
   update: {
     LayoutMeasured: ($) => $.model,
     StrokeStarted: ($, { x, y, pointerType }) => {
       if ($.props.disabled || $.props.readOnly) {
         return $.model;
       }
-      const nextPoints = appendLiveSignaturePoint($.props, { ...$.model, livePoints: [] }, x, y);
+      const nextPoints = IxSignaturePadState.appendLiveSignaturePoint(
+        $.props,
+        evolve($.model, { livePoints: [] }),
+        x,
+        y,
+      );
       return $.evolve({ drawing: true, livePoints: nextPoints }).emit(
-        ixSignaturePadEvents.StrokeStarted({ pointerType }),
+        IxSignaturePadState.ixSignaturePadEvents.StrokeStarted({ pointerType }),
       );
     },
     StrokeMoved: ($, { x, y }) => {
       if (!$.model.drawing || $.props.disabled || $.props.readOnly) {
         return $.model;
       }
-      const nextPoints = appendLiveSignaturePoint($.props, $.model, x, y);
+      const nextPoints = IxSignaturePadState.appendLiveSignaturePoint($.props, $.model, x, y);
       return nextPoints === $.model.livePoints ? $.model : $.evolve({ livePoints: nextPoints });
     },
     StrokeEnded: ($) => {
-      const { nextModel, stroke, nextStrokes } = commitSignaturePadStroke($.props, $.model);
+      const { nextModel, stroke, nextStrokes } = IxSignaturePadState.commitSignaturePadStroke(
+        $.props,
+        $.model,
+      );
       return stroke && nextStrokes
         ? $.evolve(nextModel).emit(
-            ixSignaturePadEvents.ValueChanged({ value: nextStrokes }),
-            ixSignaturePadEvents.StrokeEnded({ stroke }),
+            IxSignaturePadState.ixSignaturePadEvents.ValueChanged({ value: nextStrokes }),
+            IxSignaturePadState.ixSignaturePadEvents.StrokeEnded({ stroke }),
           )
         : $.evolve({ drawing: false, livePoints: [] });
     },
     StrokeDiscarded: ($) => $.evolve({ drawing: false, livePoints: [] }),
     Cleared: ($) => {
-      const result = clearSignaturePad($.props, $.model);
+      const result = IxSignaturePadState.clearSignaturePad($.props, $.model);
       return result
-        ? $.evolve(result.nextModel).emit(ixSignaturePadEvents.ValueChanged({ value: [] }))
+        ? $.evolve(result.nextModel).emit(
+            IxSignaturePadState.ixSignaturePadEvents.ValueChanged({ value: [] }),
+          )
         : $.model;
     },
     Undone: ($) => {
-      const result = undoSignaturePad($.props, $.model);
+      const result = IxSignaturePadState.undoSignaturePad($.props, $.model);
       return result
         ? $.evolve(result.nextModel).emit(
-            ixSignaturePadEvents.ValueChanged({ value: result.nextStrokes }),
+            IxSignaturePadState.ixSignaturePadEvents.ValueChanged({ value: result.nextStrokes }),
           )
         : $.model;
     },
     Redone: ($) => {
-      const result = redoSignaturePad($.props, $.model);
+      const result = IxSignaturePadState.redoSignaturePad($.props, $.model);
       return result
         ? $.evolve(result.nextModel).emit(
-            ixSignaturePadEvents.ValueChanged({ value: result.nextStrokes }),
+            IxSignaturePadState.ixSignaturePadEvents.ValueChanged({ value: result.nextStrokes }),
           )
         : $.model;
     },
@@ -93,7 +85,7 @@ const IxSignaturePadControl = Html.component(ixSignaturePadSpec).make({
     WidthSelected: ($, { index }) => $.evolve({ selectedWidthIndex: index }),
   },
   parts: (p, model) => {
-    const derived = deriveIxSignaturePad(p.props, model);
+    const derived = IxSignaturePadState.deriveIxSignaturePad(p.props, model);
     const statusId = p.id('status');
     const areaId = p.id('area');
     return {
@@ -101,15 +93,15 @@ const IxSignaturePadControl = Html.component(ixSignaturePadSpec).make({
       statusId,
       area: p.part('div', (element) =>
         element
-          .onMount(trackSignatureOrigin({ id: areaId }))
+          .onMount(IxSignaturePadInput.trackSignatureOrigin({ id: areaId }))
           .on(
             'pointerdown',
             (event): StrokeStarted | undefined => {
               if (!derived.interactive || (event.pointerType === 'mouse' && event.button !== 0)) {
                 return;
               }
-              const { x, y } = signatureLocalPoint(areaId, event);
-              return ixSignaturePadMessage.StrokeStarted({
+              const { x, y } = IxSignaturePadInput.signatureLocalPoint(areaId, event);
+              return IxSignaturePadState.ixSignaturePadMessage.StrokeStarted({
                 x,
                 y,
                 pointerType: event.pointerType || 'mouse',
@@ -121,14 +113,16 @@ const IxSignaturePadControl = Html.component(ixSignaturePadSpec).make({
             if (!derived.isDrawing || !derived.interactive) {
               return;
             }
-            const { x, y } = signatureLocalPoint(areaId, event);
-            return ixSignaturePadMessage.StrokeMoved({ x, y });
+            const { x, y } = IxSignaturePadInput.signatureLocalPoint(areaId, event);
+            return IxSignaturePadState.ixSignaturePadMessage.StrokeMoved({ x, y });
           })
           .on('pointerup', () =>
-            derived.isDrawing ? ixSignaturePadMessage.StrokeEnded() : undefined,
+            derived.isDrawing ? IxSignaturePadState.ixSignaturePadMessage.StrokeEnded() : undefined,
           )
           .on('pointercancel', () =>
-            derived.isDrawing ? ixSignaturePadMessage.StrokeDiscarded() : undefined,
+            derived.isDrawing
+              ? IxSignaturePadState.ixSignaturePadMessage.StrokeDiscarded()
+              : undefined,
           )
           .on(
             'keydown',
@@ -138,23 +132,29 @@ const IxSignaturePadControl = Html.component(ixSignaturePadSpec).make({
               }
               const key = event.key.toLowerCase();
               if (key === 'z' && !event.shift && derived.canUndo) {
-                return ixSignaturePadMessage.Undone();
+                return IxSignaturePadState.ixSignaturePadMessage.Undone();
               }
               return (key === 'y' || (key === 'z' && event.shift)) && derived.canRedo
-                ? ixSignaturePadMessage.Redone()
+                ? IxSignaturePadState.ixSignaturePadMessage.Redone()
                 : undefined;
             },
             { preventDefault: true },
           ),
       ),
-      undo: p.part('button', (button) => button.on('click', ixSignaturePadMessage.Undone())),
-      redo: p.part('button', (button) => button.on('click', ixSignaturePadMessage.Redone())),
-      clear: p.part('button', (button) => button.on('click', ixSignaturePadMessage.Cleared())),
+      undo: p.part('button', (button) =>
+        button.on('click', IxSignaturePadState.ixSignaturePadMessage.Undone()),
+      ),
+      redo: p.part('button', (button) =>
+        button.on('click', IxSignaturePadState.ixSignaturePadMessage.Redone()),
+      ),
+      clear: p.part('button', (button) =>
+        button.on('click', IxSignaturePadState.ixSignaturePadMessage.Cleared()),
+      ),
       selectColor: p.part('button', (button, color: string) =>
-        button.on('click', ixSignaturePadMessage.ColorSelected({ color })),
+        button.on('click', IxSignaturePadState.ixSignaturePadMessage.ColorSelected({ color })),
       ),
       selectWidth: p.part('button', (button, index: number) =>
-        button.on('click', ixSignaturePadMessage.WidthSelected({ index })),
+        button.on('click', IxSignaturePadState.ixSignaturePadMessage.WidthSelected({ index })),
       ),
     };
   },
@@ -163,11 +163,11 @@ const IxSignaturePadControl = Html.component(ixSignaturePadSpec).make({
 type SignaturePadParts = Parameters<Parameters<typeof IxSignaturePadControl>[1]['view']>[0];
 
 function actionBtn<M>(h: Html.H<M>, ariaLabel: string, disabled: boolean) {
-  return signatureActionButton(h, ariaLabel, disabled).class(
+  return IxSignaturePadInput.signatureActionButton(h, ariaLabel, disabled).class(
     stylex.props(
-      ixSignaturePad.actionButton,
+      ixSignaturePadStyles.actionButton,
       ixActionsWeb.interactive,
-      disabled && ixSignaturePad.actionButtonDisabled,
+      disabled && ixSignaturePadStyles.actionButtonDisabled,
       disabled && ixActionsWeb.disabled,
     ).className,
   );
@@ -180,10 +180,10 @@ function renderToolbar<M>(
   widths: ReadonlyArray<SignaturePadWidthPreset>,
   onSave?: (strokes: ReadonlyArray<SignaturePadStroke>) => M | undefined,
 ) {
-  return h.div.class(stylex.props(ixSignaturePad.toolbar).className).children(
+  return h.div.class(stylex.props(ixSignaturePadStyles.toolbar).className).children(
     h.div
       .attrs({ role: 'group', 'aria-label': 'Ink color' })
-      .class(stylex.props(ixSignaturePad.controlGroup).className)
+      .class(stylex.props(ixSignaturePadStyles.controlGroup).className)
       .children(
         colors.map((preset) => {
           const active = parts.selectedColor === preset.value;
@@ -197,10 +197,10 @@ function renderToolbar<M>(
             })
             .class(
               stylex.props(
-                ixSignaturePad.swatchButton,
+                ixSignaturePadStyles.swatchButton,
                 ixActionsWeb.interactive,
-                active && ixSignaturePad.swatchButtonActive,
-                !parts.interactive && ixSignaturePad.actionButtonDisabled,
+                active && ixSignaturePadStyles.swatchButtonActive,
+                !parts.interactive && ixSignaturePadStyles.actionButtonDisabled,
                 !parts.interactive && ixActionsWeb.disabled,
               ).className,
             );
@@ -209,14 +209,14 @@ function renderToolbar<M>(
             .children(
               h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(ixSignaturePad.swatchDot).className)
+                .class(stylex.props(ixSignaturePadStyles.swatchDot).className)
                 .style({ backgroundColor: preset.value }),
             );
         }),
       ),
     h.div
       .attrs({ role: 'group', 'aria-label': 'Stroke width' })
-      .class(stylex.props(ixSignaturePad.controlGroup).className)
+      .class(stylex.props(ixSignaturePadStyles.controlGroup).className)
       .children(
         widths.map((preset, index) => {
           const active = parts.selectedWidthIndex === index;
@@ -232,10 +232,10 @@ function renderToolbar<M>(
                 })
                 .class(
                   stylex.props(
-                    ixSignaturePad.widthButton,
+                    ixSignaturePadStyles.widthButton,
                     ixActionsWeb.interactive,
-                    active && ixSignaturePad.widthButtonActive,
-                    !parts.interactive && ixSignaturePad.actionButtonDisabled,
+                    active && ixSignaturePadStyles.widthButtonActive,
+                    !parts.interactive && ixSignaturePadStyles.actionButtonDisabled,
                     !parts.interactive && ixActionsWeb.disabled,
                   ).className,
                 ),
@@ -246,18 +246,17 @@ function renderToolbar<M>(
       ),
     h.div
       .attrs({ role: 'group', 'aria-label': 'Signature actions' })
-      .class(stylex.props(ixSignaturePad.controlGroup).className)
+      .class(stylex.props(ixSignaturePadStyles.controlGroup).className)
       .children(
         parts.undo(actionBtn(h, 'Undo', !parts.canUndo || !parts.interactive)).children('Undo'),
         parts.redo(actionBtn(h, 'Redo', !parts.canRedo || !parts.interactive)).children('Redo'),
         parts
           .clear(actionBtn(h, 'Clear signature', parts.isEmpty || !parts.interactive))
           .children('Clear'),
-        onSave
-          ? actionBtn(h, 'Save signature', parts.isEmpty || parts.disabled)
-              .on('click', () => onSave(parts.strokes))
-              .children('Save')
-          : null,
+        onSave &&
+          actionBtn(h, 'Save signature', parts.isEmpty || parts.disabled)
+            .on('click', () => onSave(parts.strokes))
+            .children('Save'),
       ),
   );
 }
@@ -286,9 +285,9 @@ function renderArea<M>(
         })
         .class(
           stylex.props(
-            ixSignaturePad.area,
+            ixSignaturePadStyles.area,
             ixActionsWeb.signatureArea,
-            parts.disabled && ixSignaturePad.areaDisabled,
+            parts.disabled && ixSignaturePadStyles.areaDisabled,
             parts.disabled && ixActionsWeb.disabled,
             parts.readOnly && ixActionsWeb.signatureAreaReadOnly,
           ).className,
@@ -296,47 +295,45 @@ function renderArea<M>(
         .style(config.height === undefined ? {} : { height: `${config.height}px` }),
     )
     .children(
-      config.showGuide
-        ? h.div
-            .attr('aria-hidden', 'true')
-            .class(stylex.props(ixSignaturePad.guide, ixActionsWeb.signatureOverlay).className)
-            .children('×')
-        : null,
-      parts.isEmpty && !parts.isDrawing
-        ? h.div
-            .attr('aria-hidden', 'true')
-            .class(
-              stylex.props(ixSignaturePad.placeholder, ixActionsWeb.signatureOverlay).className,
-            )
-            .children(
-              h.span
-                .class(stylex.props(ixSignaturePad.placeholderText).className)
-                .children(config.placeholder),
-            )
-        : null,
+      config.showGuide &&
+        h.div
+          .attr('aria-hidden', 'true')
+          .class(stylex.props(ixSignaturePadStyles.guide, ixActionsWeb.signatureOverlay).className)
+          .children('×'),
+      parts.isEmpty &&
+        !parts.isDrawing &&
+        h.div
+          .attr('aria-hidden', 'true')
+          .class(
+            stylex.props(ixSignaturePadStyles.placeholder, ixActionsWeb.signatureOverlay).className,
+          )
+          .children(
+            h.span
+              .class(stylex.props(ixSignaturePadStyles.placeholderText).className)
+              .children(config.placeholder),
+          ),
       h.svg
         .attrs({ 'data-slot': 'signature-pad-canvas', 'aria-hidden': 'true' })
         .class(stylex.props(ixActionsWeb.signatureCanvas).className)
         .children(
           parts.strokes.map((stroke, index) =>
             h.path.key(`stroke-${index}`).attrs({
-              d: getSignaturePadStrokePath(stroke),
+              d: IxSignaturePadState.getSignaturePadStrokePath(stroke),
               fill: stroke.color ?? 'currentColor',
             }),
           ),
-          parts.liveStroke
-            ? h.path.key('live').attrs({
-                d: getSignaturePadStrokePath(parts.liveStroke),
-                fill: parts.liveStroke.color ?? 'currentColor',
-              })
-            : null,
+          parts.liveStroke &&
+            h.path.key('live').attrs({
+              d: IxSignaturePadState.getSignaturePadStrokePath(parts.liveStroke),
+              fill: parts.liveStroke.color ?? 'currentColor',
+            }),
         ),
     );
 }
 
-export function IxSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M>) {
-  const colors = options.colors ?? SIGNATURE_PAD_COLORS;
-  const widths = options.widths ?? SIGNATURE_PAD_WIDTHS;
+export function ixSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M>) {
+  const colors = options.colors ?? IxSignaturePadState.SIGNATURE_PAD_COLORS;
+  const widths = options.widths ?? IxSignaturePadState.SIGNATURE_PAD_WIDTHS;
   const showControls = options.showControls ?? true;
   const areaConfig = {
     label: options.label ?? 'Signature pad',
@@ -373,9 +370,9 @@ export function IxSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M
           'data-disabled': parts.disabled ? 'true' : undefined,
           'data-readonly': parts.readOnly ? 'true' : undefined,
         })
-        .class(stylex.props(ixSignaturePad.root).className, options.className)
+        .class(stylex.props(ixSignaturePadStyles.root).className, options.className)
         .children(
-          showControls ? renderToolbar(h, parts, colors, widths, options.onSave) : null,
+          showControls && renderToolbar(h, parts, colors, widths, options.onSave),
           renderArea(h, parts, areaConfig),
           h.span
             .id(parts.statusId)
@@ -387,6 +384,6 @@ export function IxSignaturePad<M>(h: Html.H<M>, options: IxSignaturePadOptions<M
   });
 }
 
-export function IxSignaturePadPreview<M>(h: Html.H<M>, options: IxSignaturePadPreviewOptions) {
-  return renderSignaturePadPreview(h, options);
+export function ixSignaturePadPreview<M>(h: Html.H<M>, options: IxSignaturePadPreviewOptions) {
+  return IxSignaturePadInput.renderSignaturePadPreview(h, options);
 }

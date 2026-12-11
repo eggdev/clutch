@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import { effectTraitRules } from './effect-trait-rules.mjs';
 import { pureComponentCallbacks } from './pure-component-callbacks.mjs';
 
 /**
@@ -181,5 +182,6 @@ export default {
         };
       },
     },
+    ...effectTraitRules,
   },
 };

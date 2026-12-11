@@ -2,14 +2,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Detection } from '@/doctor/detect';
-import { backwardMoves, refuseBackward } from '@/doctor/one-way';
+import * as OneWay from '@/doctor/one-way';
 
 export const baselineFile = '.clutch/doctor-baseline.json';
 
-const rank: Record<string, number> = { missing: 0, partial: 1, present: 2 };
+const rank: globalThis.Record<string, number> = { missing: 0, partial: 1, present: 2 };
 
 /** The detected status of each capability when the baseline was last raised, or nothing. */
-export async function readBaseline(root: string): Promise<Record<string, string> | undefined> {
+export async function readBaseline(
+  root: string,
+): Promise<globalThis.Record<string, string> | undefined> {
   try {
     return JSON.parse(await readFile(path.join(root, baselineFile), 'utf-8'));
   } catch (error) {
@@ -26,11 +28,11 @@ export async function readBaseline(root: string): Promise<Record<string, string>
  * refuses it unless `allowDowngrade` is set.
  */
 export function nextBaseline(
-  detections: Array<Pick<Detection, 'id' | 'status'>>,
-  old: Record<string, string> = {},
+  detections: Pick<Detection, 'id' | 'status'>[],
+  old: globalThis.Record<string, string> = {},
   allowDowngrade = false,
 ) {
-  const next: Record<string, string> = {};
+  const next: globalThis.Record<string, string> = {};
   for (const { id, status } of detections.toSorted((a, b) => a.id.localeCompare(b.id))) {
     // An unknown detection keeps its old value.
     if (status !== 'unknown') {
@@ -39,8 +41,8 @@ export function nextBaseline(
       next[id] = old[id];
     }
   }
-  refuseBackward(
-    backwardMoves(old, next, (before, after) => {
+  OneWay.refuseBackward(
+    OneWay.backwardMoves(old, next, (before, after) => {
       const from = rank[before];
       const to = rank[after];
       return from !== undefined && to !== undefined && from > to;
@@ -52,6 +54,6 @@ export function nextBaseline(
   return next;
 }
 
-export async function writeBaseline(root: string, baseline: Record<string, string>) {
+export async function writeBaseline(root: string, baseline: globalThis.Record<string, string>) {
   await writeFile(path.join(root, baselineFile), `${JSON.stringify(baseline, null, 2)}\n`);
 }

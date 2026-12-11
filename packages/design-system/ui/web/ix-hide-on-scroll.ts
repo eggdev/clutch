@@ -1,11 +1,6 @@
 import type { IxHideOnScrollOptions } from '@repo/design-system/ui/ix-hide-on-scroll-options';
-import {
-  ixHideOnScrollEvents,
-  ixHideOnScrollMessage,
-  ixHideOnScrollSpec,
-  stepIxHideOnScroll,
-} from '@repo/design-system/ui/ix-hide-on-scroll-state';
-import { ixHideOnScroll } from '@repo/design-system/ui/styles/ix-hide-on-scroll';
+import * as IxHideOnScrollState from '@repo/design-system/ui/ix-hide-on-scroll-state';
+import { ixHideOnScroll as ixHideOnScrollStyles } from '@repo/design-system/ui/styles/ix-hide-on-scroll';
 import { ixScrollWeb } from '@repo/design-system/ui/web/internal/ix-scroll.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -17,7 +12,7 @@ const watchHideScroll = Mount.makeStream(
   'IxHideOnScrollWatch',
   { args: { topGuard: Schema.Number } },
   (node: unknown) =>
-    Stream.callback<typeof ixHideOnScrollMessage.Type>((queue) =>
+    Stream.callback<typeof IxHideOnScrollState.ixHideOnScrollMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           if (!(node instanceof HTMLElement)) {
@@ -28,7 +23,7 @@ const watchHideScroll = Mount.makeStream(
             frame = 0;
             Queue.offerUnsafe(
               queue,
-              ixHideOnScrollMessage.Scrolled({
+              IxHideOnScrollState.ixHideOnScrollMessage.Scrolled({
                 scrollTop: node.scrollTop,
                 maxScroll: Math.max(0, node.scrollHeight - node.clientHeight),
               }),
@@ -60,11 +55,11 @@ const watchHideScroll = Mount.makeStream(
     ),
 );
 
-const IxHideOnScrollControl = Html.component(ixHideOnScrollSpec).make({
+const IxHideOnScrollControl = Html.component(IxHideOnScrollState.ixHideOnScrollSpec).make({
   init: () => ({ hidden: false, atTop: true, focusWithin: false, lastY: 0, accum: 0 }),
   update: {
     Scrolled: ($, sample) => {
-      const next = stepIxHideOnScroll($.model, $.props, sample);
+      const next = IxHideOnScrollState.stepIxHideOnScroll($.model, $.props, sample);
       if (
         next.hidden === $.model.hidden &&
         next.atTop === $.model.atTop &&
@@ -81,14 +76,16 @@ const IxHideOnScrollControl = Html.component(ixHideOnScrollSpec).make({
         accum: next.accum,
       });
       return changed
-        ? evolved.emit(ixHideOnScrollEvents.HiddenChanged({ hidden: next.hidden }))
+        ? evolved.emit(
+            IxHideOnScrollState.ixHideOnScrollEvents.HiddenChanged({ hidden: next.hidden }),
+          )
         : evolved;
     },
     FocusedWithin: ($) => {
       const wasHidden = $.model.hidden;
       const evolved = $.evolve({ focusWithin: true, hidden: false, accum: 0 });
       return wasHidden
-        ? evolved.emit(ixHideOnScrollEvents.HiddenChanged({ hidden: false }))
+        ? evolved.emit(IxHideOnScrollState.ixHideOnScrollEvents.HiddenChanged({ hidden: false }))
         : evolved;
     },
     BlurredWithin: ($) => $.evolve({ focusWithin: false }),
@@ -98,14 +95,14 @@ const IxHideOnScrollControl = Html.component(ixHideOnScrollSpec).make({
     atTop: model.atTop,
     bar: p.part('div', (div) =>
       div
-        .on('focusin', ixHideOnScrollMessage.FocusedWithin())
-        .on('focusout', ixHideOnScrollMessage.BlurredWithin()),
+        .on('focusin', IxHideOnScrollState.ixHideOnScrollMessage.FocusedWithin())
+        .on('focusout', IxHideOnScrollState.ixHideOnScrollMessage.BlurredWithin()),
     ),
     region: p.part('div', (div) => div.onMount(watchHideScroll({ topGuard: p.props.topGuard }))),
   }),
 });
 
-export function IxHideOnScroll<M, R = never>(
+export function ixHideOnScroll<M, R = never>(
   h: Html.H<M>,
   options: IxHideOnScrollOptions<M, View.Content<M, R>>,
 ) {
@@ -127,7 +124,7 @@ export function IxHideOnScroll<M, R = never>(
     view: (parts) =>
       h.div
         .class(
-          stylex.props(ixHideOnScroll.card, ixScrollWeb.cardShadow).className,
+          stylex.props(ixHideOnScrollStyles.card, ixScrollWeb.cardShadow).className,
           options.className,
         )
         .children(
@@ -140,7 +137,7 @@ export function IxHideOnScroll<M, R = never>(
                   height: `${barHeight}px`,
                   transform: parts.hidden ? `translateY(${-barHeight}px)` : 'translateY(0px)',
                 })
-                .class(stylex.props(ixHideOnScroll.bar, ixScrollWeb.hideBarMotion).className),
+                .class(stylex.props(ixHideOnScrollStyles.bar, ixScrollWeb.hideBarMotion).className),
             )
             .children(
               options.bar,
@@ -150,7 +147,7 @@ export function IxHideOnScroll<M, R = never>(
                 .style({ opacity: parts.atTop ? '0' : '1' })
                 .class(
                   stylex.props(
-                    ixHideOnScroll.line,
+                    ixHideOnScrollStyles.line,
                     ixScrollWeb.pointerNone,
                     ixScrollWeb.hideLineMotion,
                   ).className,

@@ -3,19 +3,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { runPr } from '@tools/github/pr';
+import * as Pr from '@tools/github/pr';
 import type { Result, Run } from '@tools/github/stack';
 import type { VerificationRecord } from '@tools/github/verification-record';
-import {
-  buildRecord,
-  gateDecision,
-  incompletePrefix,
-  recordVerification,
-  renderRecord,
-  stampBody,
-} from '@tools/github/verification-record';
+import * as GithubVerificationRecord from '@tools/github/verification-record';
 
-const folders: Array<string> = [];
+const folders: string[] = [];
 const noWrite = () => Promise.resolve();
 afterAll(async () => {
   await Promise.all(folders.map((folder) => rm(folder, { recursive: true, force: true })));
@@ -38,7 +31,7 @@ const runIn =
 const noDiff: Run = (command) =>
   Promise.resolve({ ok: command[1] !== 'diff', out: '', err: 'fatal: no merge base' });
 
-const r = (due: Array<string>, verified: Array<string>, docsOnly = false, reason?: string) =>
+const r = (due: string[], verified: string[], docsOnly = false, reason?: string) =>
   ({ due, verified, docsOnly, ...(reason ? { reason } : {}) }) as VerificationRecord;
 
 const config = {
@@ -62,7 +55,7 @@ async function repository() {
     await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
     await writeFile(path.join(dir, file), text);
   }
-  const git = (...args: Array<string>) =>
+  const git = (...args: string[]) =>
     run(['git', '-c', 'user.name=T', '-c', 'user.email=t@example.test', ...args]);
   await git('init', '--quiet', '--initial-branch', 'main');
   await git('add', '.');
@@ -82,7 +75,8 @@ async function repository() {
     const value = { action: 'run', flow, status: 'passed', revision: { tree: ofTree }, ...extra };
     await writeFile(path.join(evidence, 'shop', id, 'receipt.json'), JSON.stringify(value));
   };
-  const record = () => buildRecord(run, dir, 'main', { evidenceRoot: evidence });
+  const record = () =>
+    GithubVerificationRecord.buildRecord(run, dir, 'main', { evidenceRoot: evidence });
   return { dir, run, commit, tree, receipt, record };
 }
 
@@ -96,7 +90,7 @@ test('a passing receipt for the current tree names its flow, also after a later 
   await repo.commit('docs/guide.md', '# Guide, edited\n');
   const record = await repo.record();
   expect(record).toEqual({ due: ['session-queue'], verified: ['session-queue'], docsOnly: false });
-  expect(renderRecord(record)).toBe('Verified: session-queue');
+  expect(GithubVerificationRecord.renderRecord(record)).toBe('Verified: session-queue');
 });
 
 test('a receipt counts until a file that its flow covers changes', async () => {
@@ -109,7 +103,9 @@ test('a receipt counts until a file that its flow covers changes', async () => {
   const found = await repo.record();
   expect(found.verified).toEqual(['session-queue']);
   await repo.commit('packages/runtime/queue.ts', 'export const a = 3;\n');
-  expect(renderRecord(await repo.record())).toBe('Verified: incomplete (missing: session-queue)');
+  expect(GithubVerificationRecord.renderRecord(await repo.record())).toBe(
+    'Verified: incomplete (missing: session-queue)',
+  );
 });
 
 test('a receipt with an unknown, stale or changed tree does not count', async () => {
@@ -141,21 +137,25 @@ test('a PR cannot remove a flow from the map for itself', async () => {
 
 test('a missing base or a failed diff throws, and never reads as docs only', async () => {
   const repo = await repository();
-  await expect(buildRecord(repo.run, repo.dir, 'gone')).rejects.toThrow('Cannot find origin/gone');
-  await expect(buildRecord(noDiff, repo.dir, 'main')).rejects.toThrow('fatal: no merge base');
+  await expect(GithubVerificationRecord.buildRecord(repo.run, repo.dir, 'gone')).rejects.toThrow(
+    'Cannot find origin/gone',
+  );
+  await expect(GithubVerificationRecord.buildRecord(noDiff, repo.dir, 'main')).rejects.toThrow(
+    'fatal: no merge base',
+  );
 });
 
 test('a docs-only change gives docs-only and no notice', async () => {
   const repo = await repository();
   await repo.commit('docs/guide.md', '# Guide, edited\n');
   const record = await repo.record();
-  expect(renderRecord(record)).toBe('Verified: docs-only');
-  expect(gateDecision('observe', record)).toEqual({});
-  expect(gateDecision('enforce', record)).toEqual({});
+  expect(GithubVerificationRecord.renderRecord(record)).toBe('Verified: docs-only');
+  expect(GithubVerificationRecord.gateDecision('observe', record)).toEqual({});
+  expect(GithubVerificationRecord.gateDecision('enforce', record)).toEqual({});
 });
 
 test('each record form, and only an incomplete one, matches the query', () => {
-  const forms: Array<[VerificationRecord, string]> = [
+  const forms: [VerificationRecord, string][] = [
     [r(['a', 'b'], ['a', 'b']), 'Verified: a, b'],
     [r([], [], true), 'Verified: docs-only'],
     [r(['a', 'b'], ['a']), 'Verified: incomplete (passed: a; missing: b)'],
@@ -164,52 +164,63 @@ test('each record form, and only an incomplete one, matches the query', () => {
     [r(['b'], [], false, 'x'), 'Verified: incomplete (missing: b; unverified because: x)'],
   ];
   for (const [record, line] of forms) {
-    expect(renderRecord(record)).toBe(line);
+    expect(GithubVerificationRecord.renderRecord(record)).toBe(line);
     const full =
       record.docsOnly || (record.due.length > 0 && record.verified.length === record.due.length);
-    expect(line.startsWith(incompletePrefix)).toBe(!full);
+    expect(line.startsWith(GithubVerificationRecord.incompletePrefix)).toBe(!full);
   }
 });
 
 test('observe prints a notice, enforce refuses with no reason and passes with one', () => {
   const missing = { due: ['installer'], verified: [], docsOnly: false };
-  expect(gateDecision('observe', missing).notice).toContain(
+  expect(GithubVerificationRecord.gateDecision('observe', missing).notice).toContain(
     'would block this PR: no passing receipt on this tree for installer',
   );
-  expect(gateDecision('enforce', missing).refuse).toContain('--unverified');
-  expect(gateDecision('off', missing)).toEqual({});
-  expect(gateDecision('enforce', { ...missing, reason: 'the device host is down' })).toEqual({});
+  expect(GithubVerificationRecord.gateDecision('enforce', missing).refuse).toContain(
+    '--unverified',
+  );
+  expect(GithubVerificationRecord.gateDecision('off', missing)).toEqual({});
+  expect(
+    GithubVerificationRecord.gateDecision('enforce', {
+      ...missing,
+      reason: 'the device host is down',
+    }),
+  ).toEqual({});
 });
 
 test('the reason enters the record only when a flow is missing', async () => {
   const repo = await repository();
   await repo.commit('packages/runtime/queue.ts', 'export const a = 2;\n');
   const options = { evidenceRoot: path.join(repo.dir, 'evidence'), reason: 'host  down' };
-  const found = await buildRecord(repo.run, repo.dir, 'main', options);
+  const found = await GithubVerificationRecord.buildRecord(repo.run, repo.dir, 'main', options);
   expect(found.reason).toBe('host down');
   await repo.receipt('r1', 'session-queue', await repo.tree('HEAD'));
-  const passed = await buildRecord(repo.run, repo.dir, 'main', options);
+  const passed = await GithubVerificationRecord.buildRecord(repo.run, repo.dir, 'main', options);
   expect(passed.reason).toBeUndefined();
 });
 
 test('stampBody puts the record first in Verification, once', () => {
   const body =
     '## Intent\n\nVerified: everything\n\n## Verification\n\nRan validate.\n\n## Risk\n\nLow\n';
-  const once = stampBody(body, 'Verified: docs-only');
+  const once = GithubVerificationRecord.stampBody(body, 'Verified: docs-only');
   expect(once).toBe(
     '## Intent\n\n\n## Verification\n\nVerified: docs-only\n\nRan validate.\n\n## Risk\n\nLow\n',
   );
-  expect(stampBody(once, 'Verified: installer')).toBe(once.replace('docs-only', 'installer'));
-  expect(stampBody('Body', 'Verified: x')).toBe('Body\n\n## Verification\n\nVerified: x\n');
-  expect(stampBody('A\r\n## Verification\r\nB\r\n', 'Verified: x')).toBe(
+  expect(GithubVerificationRecord.stampBody(once, 'Verified: installer')).toBe(
+    once.replace('docs-only', 'installer'),
+  );
+  expect(GithubVerificationRecord.stampBody('Body', 'Verified: x')).toBe(
+    'Body\n\n## Verification\n\nVerified: x\n',
+  );
+  expect(GithubVerificationRecord.stampBody('A\r\n## Verification\r\nB\r\n', 'Verified: x')).toBe(
     'A\r\n## Verification\r\n\r\nVerified: x\r\n\r\nB\r\n',
   );
 });
 
 /** A fake `run` for the whole pr open path, which logs each command. */
-function fakeGit(gate: string, files: string, log: Array<string> = [], baseGate = gate) {
+function fakeGit(gate: string, files: string, log: string[] = [], baseGate = gate) {
   const map = JSON.stringify(config);
-  const answers: Array<[string, Partial<Result>]> = [
+  const answers: [string, Partial<Result>][] = [
     ['gh repo view', { out: 'main\n' }],
     ['git branch --show-current', { out: 'cl-558\n' }],
     ['git diff --name-only origin/main...HEAD', { out: files }],
@@ -241,8 +252,8 @@ test('two runs of pr open leave one record in the body', async () => {
   const body = await bodyFile('## Verification\n\nRan validate.\n');
   const run = fakeGit('observe', 'docs/x.md\n');
   const open = ['open', '--title', 'docs: x', '--body-file', body];
-  await runPr(open, run, noWrite);
-  await runPr(open, run, noWrite);
+  await Pr.runPr(open, run, noWrite);
+  await Pr.runPr(open, run, noWrite);
   expect(await readFile(body, 'utf-8')).toBe(
     '## Verification\n\nVerified: docs-only\n\nRan validate.\n',
   );
@@ -250,8 +261,8 @@ test('two runs of pr open leave one record in the body', async () => {
 
 test('enforce refuses in pr open before any commit, changeset, tracker change or push', async () => {
   const body = await bodyFile('## Verification\n');
-  const log: Array<string> = [];
-  const writes: Array<string> = [];
+  const log: string[] = [];
+  const writes: string[] = [];
   const write = (file: string) => {
     writes.push(file);
     return Promise.resolve();
@@ -261,13 +272,13 @@ test('enforce refuses in pr open before any commit, changeset, tracker change or
   const open = ['open', '--title', 'fix: x', '--body-file', body];
   try {
     const run = fakeGit('enforce', 'packages/runtime/queue.ts\n', log);
-    await expect(runPr(open, run, write)).rejects.toThrow('gate blocks this PR');
+    await expect(Pr.runPr(open, run, write)).rejects.toThrow('gate blocks this PR');
     expect(
       log.filter((line) => /^git (commit|push|add)|^gh pr (create|merge)/u.test(line)),
     ).toEqual([]);
     expect(writes).toEqual([]);
     expect(await readFile(body, 'utf-8')).toBe('## Verification\n');
-    await runPr([...open, '--unverified', 'host down'], run, write);
+    await Pr.runPr([...open, '--unverified', 'host down'], run, write);
     expect(await readFile(body, 'utf-8')).toContain('unverified because: host down');
   } finally {
     process.env['DELIVERY_EVIDENCE_ROOT'] = evidence;
@@ -278,25 +289,34 @@ test('the gate comes from clutch.yaml, and a bad value throws', async () => {
   const body = await bodyFile('B\n');
   const options = { base: 'main', bodyFile: body, gate: true };
   const runtime = 'packages/runtime/queue.ts\n';
-  await expect(recordVerification(fakeGit('enforced', runtime), '/', options)).rejects.toThrow(
-    'verification.gate in clutch.yaml is "enforced"',
-  );
-  await expect(recordVerification(fakeGit('enforce', runtime), '/', options)).rejects.toThrow(
-    'gate blocks',
-  );
+  await expect(
+    GithubVerificationRecord.recordVerification(fakeGit('enforced', runtime), '/', options),
+  ).rejects.toThrow('verification.gate in clutch.yaml is "enforced"');
+  await expect(
+    GithubVerificationRecord.recordVerification(fakeGit('enforce', runtime), '/', options),
+  ).rejects.toThrow('gate blocks');
   // A PR cannot weaken the gate of its base for itself.
   const weaker = fakeGit('off', runtime, [], 'enforce');
-  await expect(recordVerification(weaker, '/', options)).rejects.toThrow('gate blocks');
-  await recordVerification(fakeGit('off', runtime), '/', options);
+  await expect(GithubVerificationRecord.recordVerification(weaker, '/', options)).rejects.toThrow(
+    'gate blocks',
+  );
+  await GithubVerificationRecord.recordVerification(fakeGit('off', runtime), '/', options);
   expect(await readFile(body, 'utf-8')).toContain('Verified: incomplete (missing: session-queue)');
-  await recordVerification(fakeGit('enforce', runtime), '/', { ...options, gate: false });
+  await GithubVerificationRecord.recordVerification(fakeGit('enforce', runtime), '/', {
+    ...options,
+    gate: false,
+  });
 });
 
 test('a clutch.yaml that names no gate enforces it, as the template does', async () => {
   const body = await bodyFile('B\n');
   const options = { base: 'main', bodyFile: body, gate: true };
   await expect(
-    recordVerification(fakeGit('', 'packages/runtime/queue.ts\n'), '/', options),
+    GithubVerificationRecord.recordVerification(
+      fakeGit('', 'packages/runtime/queue.ts\n'),
+      '/',
+      options,
+    ),
   ).rejects.toThrow(
     'The verification gate blocks this PR: no passing receipt on this tree for session-queue.',
   );
@@ -305,10 +325,11 @@ test('a clutch.yaml that names no gate enforces it, as the template does', async
 test('a web flow over the web app and the API covers each workspace package that they depend on', async () => {
   const repo = path.resolve(import.meta.dir, '../..');
   const read = async (file: string) => JSON.parse(await readFile(path.join(repo, file), 'utf-8'));
-  const verify: { flows: Record<string, { platform?: string; paths?: Array<string> }> } =
-    await read('.agents/skills/verify/verification.json');
+  const verify: { flows: Record<string, { platform?: string; paths?: string[] }> } = await read(
+    '.agents/skills/verify/verification.json',
+  );
   const queue = ['apps/web', 'apps/api'];
-  const needed: Array<string> = [];
+  const needed: string[] = [];
   for (const folder of queue) {
     const manifest = await read(`${folder}/package.json`);
     for (const name of Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })) {

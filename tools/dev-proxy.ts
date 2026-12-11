@@ -15,7 +15,7 @@ export function portlessCA(env = process.env): string | undefined {
   return existsSync(file) ? file : undefined;
 }
 
-function tailscaleJson(executable: string, ...args: Array<string>): string | undefined {
+function tailscaleJson(executable: string, ...args: string[]): string | undefined {
   const result = Bun.spawnSync([executable, ...args], { timeout: 5000 });
   return result.exitCode === 0 ? result.stdout.toString() : undefined;
 }

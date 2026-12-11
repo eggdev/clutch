@@ -1,59 +1,44 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
-import {
-  BlockLoginMessage as Message,
-  LOGIN_CODE_LENGTH,
-  blockLoginEmit,
-  blockLoginProps,
-  blockLoginSpec,
-  blockLoginState,
-  loginCodeStatus,
-  loginLabels,
-  loginPending,
-} from '@repo/design-system/ui/block-login-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { InputOTP } from '@repo/design-system/ui/native/input-otp';
+import * as BlockLoginState from '@repo/design-system/ui/block-login-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
+import * as InputOtp from '@repo/design-system/ui/native/input-otp';
 import { loginNativeSignupFlow } from '@repo/design-system/ui/native/internal/block-login-signup';
-import {
-  loginNativeCalendarArt,
-  loginNativeDoneView,
-  loginNativeField,
-  loginNativeImmersiveArt,
-  loginNativeLogoTile,
-  loginNativeMethodBtn,
-  loginNativePasswordInput,
-  loginNativePrimaryBtn,
-  loginNativeServerNote,
-  loginNativeTextInput,
-} from '@repo/design-system/ui/native/internal/block-login-views';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import * as BlockLoginViews from '@repo/design-system/ui/native/internal/block-login-views';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import { ArrowRight, Building2, KeyRound, ShieldCheck } from 'lucide';
 
-const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads }).make({
-  ...blockLoginState,
+const Control = Native.component({
+  ...BlockLoginState.blockLoginSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockLoginState.blockLoginState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { props } = h;
-    const l = loginLabels(props);
+    const l = BlockLoginState.loginLabels(props);
     const err = (key: string) => model.errors[key];
-    const pending = (intent: Parameters<typeof loginPending>[1]) => loginPending(props, intent);
-    const serverNote = () => loginNativeServerNote(h, theme, props.error, props.notice);
+    const pending = (intent: Parameters<typeof BlockLoginState.loginPending>[1]) =>
+      BlockLoginState.loginPending(props, intent);
+    const serverNote = () =>
+      BlockLoginViews.loginNativeServerNote(h, theme, props.error, props.notice);
 
     const titleText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 18,
       lineHeight: 26,
       fontWeight: '500' as const,
       color: theme.fg,
     };
     const ledeText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fgMuted,
@@ -61,7 +46,12 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
 
     // A link is 44pt high, as touch needs. While its intent is pending it draws a spinner,
     // reads as busy and takes no press, as web's does.
-    const linkBtn = (key: string, label: string, onPress: typeof Message.Type, busy = false) =>
+    const linkBtn = (
+      key: string,
+      label: string,
+      onPress: typeof BlockLoginState.BlockLoginMessage.Type,
+      busy = false,
+    ) =>
       (busy
         ? h.view
         : Pressable(h, {
@@ -78,13 +68,13 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
-          minHeight: nativeMetrics.spacing * 11,
+          minHeight: NativeTokens.nativeMetrics.spacing * 11,
         })
         .children(
-          busy ? Spinner(h, { size: 'sm', label }) : null,
+          busy && spinner(h, { size: 'sm', label }),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 14,
               fontWeight: '600',
               color: busy ? theme.fgMuted : theme.accent,
@@ -99,18 +89,18 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
         .children(
           h.text.style(titleText).children(heading),
           h.text.style({ ...ledeText, marginTop: 4 }).children(l.codeLede),
-          loginNativeField(
+          BlockLoginViews.loginNativeField(
             h,
             theme,
             { label: l.workEmail, error: err('email'), marginTop: 18 },
-            loginNativeTextInput(h, 'email', model.email, l.emailPlaceholder),
+            BlockLoginViews.loginNativeTextInput(h, 'email', model.email, l.emailPlaceholder),
           ),
           serverNote(),
-          loginNativePrimaryBtn(
+          BlockLoginViews.loginNativePrimaryBtn(
             h,
             'continue-email',
             l.continue,
-            Message.ContinuedEmail(),
+            BlockLoginState.BlockLoginMessage.ContinuedEmail(),
             10,
             pending('email'),
           ),
@@ -119,43 +109,43 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
             .children(
               h.view.style({
                 flex: 1,
-                height: nativeMetrics.hairline,
+                height: NativeTokens.nativeMetrics.hairline,
                 backgroundColor: theme.line,
               }),
               h.text.style({ fontSize: 12, color: theme.fgMuted }).children(l.or),
               h.view.style({
                 flex: 1,
-                height: nativeMetrics.hairline,
+                height: NativeTokens.nativeMetrics.hairline,
                 backgroundColor: theme.line,
               }),
             ),
           h.view
             .style({ gap: 8 })
             .children(
-              loginNativeMethodBtn(
+              BlockLoginViews.loginNativeMethodBtn(
                 h,
                 'passkey',
                 l.passkey,
                 KeyRound,
-                Message.UsedPasskey(),
+                BlockLoginState.BlockLoginMessage.UsedPasskey(),
                 true,
                 pending('passkey'),
               ),
-              loginNativeMethodBtn(
+              BlockLoginViews.loginNativeMethodBtn(
                 h,
                 'work',
                 l.workAccount,
                 Building2,
-                Message.UsedWorkAccount(),
+                BlockLoginState.BlockLoginMessage.UsedWorkAccount(),
                 false,
                 pending('workAccount'),
               ),
-              loginNativeMethodBtn(
+              BlockLoginViews.loginNativeMethodBtn(
                 h,
                 'sso',
                 l.sso,
                 ShieldCheck,
-                Message.UsedSso(),
+                BlockLoginState.BlockLoginMessage.UsedSso(),
                 false,
                 pending('sso'),
               ),
@@ -163,7 +153,7 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
         );
 
     const codeStep = () => {
-      const check = loginCodeStatus(props, model);
+      const check = BlockLoginState.loginCodeStatus(props, model);
       return h.view
         .key('code-code')
         .style({ gap: 0 })
@@ -173,9 +163,9 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
             .style({ ...ledeText, marginTop: 4 })
             .children(`${l.checkLede} ${props.codeSentTo ?? ''}. ${l.checkLedeEnd}`),
           h.view.style({ marginTop: 16 }).children(
-            InputOTP(h, {
+            InputOtp.inputOTP(h, {
               key: 'login-otp',
-              maxLength: LOGIN_CODE_LENGTH,
+              maxLength: BlockLoginState.LOGIN_CODE_LENGTH,
               mode: 'numeric',
               groupEvery: 3,
               label: l.codeLabel,
@@ -186,16 +176,17 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
               errorMessage: check.message,
               pending: pending('code'),
               labels: { pending: l.checking },
-              onChange: (value: string) => Message.CodeEdited({ value }),
-              onComplete: (value: string) => Message.VerifiedCode({ value }),
+              onChange: (value: string) => BlockLoginState.BlockLoginMessage.CodeEdited({ value }),
+              onComplete: (value: string) =>
+                BlockLoginState.BlockLoginMessage.VerifiedCode({ value }),
             }),
           ),
           serverNote(),
-          loginNativePrimaryBtn(
+          BlockLoginViews.loginNativePrimaryBtn(
             h,
             'verify-code',
             l.verify,
-            Message.VerifiedCode({ value: null }),
+            BlockLoginState.BlockLoginMessage.VerifiedCode({ value: null }),
             14,
             pending('code'),
             ArrowRight,
@@ -208,27 +199,36 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
               marginTop: 16,
             })
             .children(
-              linkBtn('change-email', l.changeEmail, Message.ChangedEmail()),
+              linkBtn(
+                'change-email',
+                l.changeEmail,
+                BlockLoginState.BlockLoginMessage.ChangedEmail(),
+              ),
               props.resendInSeconds > 0
                 ? h.text
                     .key('resend-wait')
                     .style({ ...ledeText, fontVariant: ['tabular-nums'] })
                     .children(`${l.resendIn} ${props.resendInSeconds} ${l.seconds}`)
-                : linkBtn('resend-now', l.resend, Message.ResentCode(), pending('resend')),
+                : linkBtn(
+                    'resend-now',
+                    l.resend,
+                    BlockLoginState.BlockLoginMessage.ResentCode(),
+                    pending('resend'),
+                  ),
             ),
         );
     };
 
     const codeFlow = (heading: string) => {
       if (props.done) {
-        return loginNativeDoneView(h, theme, 'code', l.doneTitle, l.doneLede);
+        return BlockLoginViews.loginNativeDoneView(h, theme, 'code', l.doneTitle, l.doneLede);
       }
       return props.codeSentTo === undefined ? emailStep(heading) : codeStep();
     };
 
     const passwordFlow = () =>
       props.done
-        ? loginNativeDoneView(h, theme, 'password', l.doneTitle, l.doneLede)
+        ? BlockLoginViews.loginNativeDoneView(h, theme, 'password', l.doneTitle, l.doneLede)
         : h.view
             .key('password-form')
             .style({ gap: 0 })
@@ -236,21 +236,34 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
               h.view
                 .style({ alignItems: 'center', gap: 4 })
                 .children(
-                  loginNativeLogoTile(theme, h),
+                  BlockLoginViews.loginNativeLogoTile(theme, h),
                   h.text.style({ ...titleText, marginTop: 16 }).children(l.passwordTitle),
                   h.text.style({ ...ledeText, textAlign: 'center' }).children(l.passwordLede),
                 ),
-              loginNativeField(
+              BlockLoginViews.loginNativeField(
                 h,
                 theme,
                 { label: l.email, error: err('pwEmail'), marginTop: 18 },
-                loginNativeTextInput(h, 'pwEmail', model.pwEmail, l.emailPlaceholder),
+                BlockLoginViews.loginNativeTextInput(
+                  h,
+                  'pwEmail',
+                  model.pwEmail,
+                  l.emailPlaceholder,
+                ),
               ),
-              loginNativeField(
+              BlockLoginViews.loginNativeField(
                 h,
                 theme,
                 { label: l.password, error: err('pw'), marginTop: 8 },
-                loginNativePasswordInput(h, theme, 'pw', model.pw, model.showPw, 'showPw', l),
+                BlockLoginViews.loginNativePasswordInput(
+                  h,
+                  theme,
+                  'pw',
+                  model.pw,
+                  model.showPw,
+                  'showPw',
+                  l,
+                ),
               ),
               h.view
                 .style({
@@ -260,20 +273,26 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
                   marginTop: 8,
                 })
                 .children(
-                  Checkbox(h, {
+                  NativeCheckbox.checkbox(h, {
                     key: 'login-keep',
                     label: l.keepSignedIn,
                     checked: model.keep,
-                    onCheckedChange: (on) => Message.Flagged({ field: 'keep', on }),
+                    onCheckedChange: (on) =>
+                      BlockLoginState.BlockLoginMessage.Flagged({ field: 'keep', on }),
                   }),
-                  linkBtn('forgot-pw', l.forgot, Message.ForgotPassword(), pending('reset')),
+                  linkBtn(
+                    'forgot-pw',
+                    l.forgot,
+                    BlockLoginState.BlockLoginMessage.ForgotPassword(),
+                    pending('reset'),
+                  ),
                 ),
               serverNote(),
-              loginNativePrimaryBtn(
+              BlockLoginViews.loginNativePrimaryBtn(
                 h,
                 'submit-pw',
                 l.signIn,
-                Message.SubmittedPassword(),
+                BlockLoginState.BlockLoginMessage.SubmittedPassword(),
                 12,
                 pending('password'),
               ),
@@ -281,32 +300,36 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
 
     const signupFlow = () =>
       props.done
-        ? loginNativeDoneView(h, theme, 'signup', l.signupDoneTitle, l.signupDoneLede)
+        ? BlockLoginViews.loginNativeDoneView(
+            h,
+            theme,
+            'signup',
+            l.signupDoneTitle,
+            l.signupDoneLede,
+          )
         : loginNativeSignupFlow(h, theme, model, l, pending('signup'), props);
 
-    const body = (layout: string) => {
-      switch (layout) {
-        case 'centred': {
-          return h.view.style({ padding: 20 }).children(passwordFlow());
-        }
-        case 'split': {
-          return h.view
+    const body = (layout: string) =>
+      Match.value(layout).pipe(
+        Match.when('centred', () => h.view.style({ padding: 20 }).children(passwordFlow())),
+        Match.when('split', () =>
+          h.view
             .style({ padding: 20, gap: 16 })
             .children(
               h.view
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
                 .children(
-                  loginNativeLogoTile(theme, h, true),
+                  BlockLoginViews.loginNativeLogoTile(theme, h, true),
                   h.text
                     .style({ fontSize: 14, fontWeight: '600', color: theme.fg })
                     .children(props.brandName),
                 ),
-              loginNativeCalendarArt(h, theme),
+              BlockLoginViews.loginNativeCalendarArt(h, theme),
               codeFlow(l.codeTitle),
-            );
-        }
-        case 'immersive': {
-          return h.view
+            ),
+        ),
+        Match.when('immersive', () =>
+          h.view
             .style({
               position: 'relative',
               overflow: 'hidden',
@@ -314,27 +337,22 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
               padding: 20,
             })
             .children(
-              loginNativeImmersiveArt(theme),
+              BlockLoginViews.loginNativeImmersiveArt(theme),
               h.view
                 .style({
                   borderRadius: 12,
-                  borderWidth: nativeMetrics.hairline,
+                  borderWidth: NativeTokens.nativeMetrics.hairline,
                   borderStyle: 'solid',
                   borderColor: theme.line,
                   backgroundColor: theme.surface,
                   padding: 20,
                 })
                 .children(codeFlow(l.codeTitle)),
-            );
-        }
-        case 'signup': {
-          return h.view.style({ padding: 20 }).children(signupFlow());
-        }
-        default: {
-          return h.view.style({ padding: 20 }).children(codeFlow(l.codeTitle));
-        }
-      }
-    };
+            ),
+        ),
+        Match.when('signup', () => h.view.style({ padding: 20 }).children(signupFlow())),
+        Match.orElse(() => h.view.style({ padding: 20 }).children(codeFlow(l.codeTitle))),
+      );
 
     return h.view.style(chrome.card.view).children(body(props.layout));
   },
@@ -345,10 +363,10 @@ const Control = Native.component({ ...blockLoginSpec, reads: nativeThemeReads })
  * art, or over art), a password, and sign up. The block checks an address's
  * shape and a password's length, and sends each intent for the caller to answer.
  */
-export function BlockLogin<M>(h: ThemedH<M>, options: BlockLoginOptions<M> = {}) {
+export function blockLogin<M>(h: ThemedH<M>, options: BlockLoginOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLoginProps(options),
-    onEmit: blockLoginEmit(options),
+    props: BlockLoginState.blockLoginProps(options),
+    onEmit: BlockLoginState.blockLoginEmit(options),
   });
 }

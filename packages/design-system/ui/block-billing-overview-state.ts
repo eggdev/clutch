@@ -1,12 +1,4 @@
-import {
-  PLANS,
-  cardDigits,
-  metersFor,
-  nextPlan,
-  parseExpiry,
-  planById,
-  usageState,
-} from '@repo/design-system/ui/block-billing-overview-data';
+import * as BlockBillingOverviewData from '@repo/design-system/ui/block-billing-overview-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -63,7 +55,7 @@ const state = {
     OpenedPlans: ($, { plan }) => $.evolve({ panel: 'plans', pick: plan, notice: null }),
     PickedPlan: ($, { plan }) => $.evolve({ pick: plan }),
     ConfirmedPlan: ($) => {
-      const picked = PLANS.find((p) => p.id === $.model.pick);
+      const picked = BlockBillingOverviewData.PLANS.find((p) => p.id === $.model.pick);
       if (picked === undefined) {
         return $.model;
       }
@@ -90,8 +82,8 @@ const state = {
     EditedExpiry: ($, { value }) => $.evolve({ draftExpiry: value, cardError: null }),
     EditedHolder: ($, { value }) => $.evolve({ draftHolder: value, cardError: null }),
     SavedCard: ($) => {
-      const digits = cardDigits($.model.draftNumber);
-      const expiry = parseExpiry($.model.draftExpiry);
+      const digits = BlockBillingOverviewData.cardDigits($.model.draftNumber);
+      const expiry = BlockBillingOverviewData.parseExpiry($.model.draftExpiry);
       if (digits.length < 12 || digits.length > 19) {
         return $.evolve({ cardError: 'Enter the card number.' });
       }
@@ -129,15 +121,15 @@ const blockBillingOverviewStateRaw = {
 
 /** The plan on the account, the plan Upgrade goes to, and each meter with its state. */
 export function blockBillingOverviewView(model: Model) {
-  const plan = planById(model.plan);
-  const upgrade = nextPlan(plan);
+  const plan = BlockBillingOverviewData.planById(model.plan);
+  const upgrade = BlockBillingOverviewData.nextPlan(plan);
   return {
     plan,
     upgrade,
     atTop: upgrade.id === plan.id,
-    meters: metersFor(plan).map((meter) => ({
+    meters: BlockBillingOverviewData.metersFor(plan).map((meter) => ({
       ...meter,
-      ...usageState(meter.used, meter.limit),
+      ...BlockBillingOverviewData.usageState(meter.used, meter.limit),
     })),
     cardLabel: `Visa card ending ${model.last4}, expires ${model.expiry}`,
   };

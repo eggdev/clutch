@@ -4,37 +4,33 @@ import type {
   IxLogoMarqueeItemOption,
   IxLogoMarqueeOptions,
 } from '@repo/design-system/ui/ix-logo-marquee-options';
-import {
-  ixLogoMarqueeEvents,
-  ixLogoMarqueeMessage,
-  ixLogoMarqueeSpec,
-} from '@repo/design-system/ui/ix-logo-marquee-state';
-import { ixLogoMarquee } from '@repo/design-system/ui/native/styles/ix-logo-marquee';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxLogoMarqueeState from '@repo/design-system/ui/ix-logo-marquee-state';
+import { ixLogoMarquee as ixLogoMarqueeStyles } from '@repo/design-system/ui/native/styles/ix-logo-marquee';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxLogoMarqueeControl = Native.component({
-  ...ixLogoMarqueeSpec,
-  reads: nativeThemeReads,
+  ...IxLogoMarqueeState.ixLogoMarqueeSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ copies: 2, held: false }),
   update: {
     MeasuredCopies: ($, { copies }) => ($.model.copies === copies ? $.model : $.evolve({ copies })),
     HeldChanged: ($, { held }) => ($.model.held === held ? $.model : $.evolve({ held })),
-    Selected: ($, { id }) => $.emit(ixLogoMarqueeEvents.Selected({ id })),
+    Selected: ($, { id }) => $.emit(IxLogoMarqueeState.ixLogoMarqueeEvents.Selected({ id })),
   },
   parts: (p, model) => ({
     copies: model.copies,
     held: model.held,
     select: p.part('view', (view, id: string) =>
-      Pressable({ view }, { onPress: ixLogoMarqueeMessage.Selected({ id }) }),
+      Pressable({ view }, { onPress: IxLogoMarqueeState.ixLogoMarqueeMessage.Selected({ id }) }),
     ),
   }),
 });
 
 /** A looping row of logos that pauses cleanly on interaction or reduced motion. */
-export function IxLogoMarquee<M, R = never>(
+export function ixLogoMarquee<M, R = never>(
   h: ThemedH<M>,
   options: IxLogoMarqueeOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -45,7 +41,7 @@ export function IxLogoMarquee<M, R = never>(
   const direction = options.direction ?? 'left';
   const { items, mark, onSelect } = options;
   const byId = new Map(items.map((item) => [item.id, item]));
-  const styles = ixLogoMarquee(h.reads.theme);
+  const styles = ixLogoMarqueeStyles(h.reads.theme);
 
   return IxLogoMarqueeControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),

@@ -1,4 +1,4 @@
-import { Combobox } from '@repo/design-system/ui/web/combobox';
+import { combobox } from '@repo/design-system/ui/web/combobox';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -27,15 +27,15 @@ const Demo = Html.component({
   update: {},
   view: (h) =>
     h.div.class(stylex.props(layout.combo).className).children(
-      Combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
-      Combobox(h, {
+      combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
+      combobox(h, {
         key: 'starter',
         ...frameworkCopy,
         label: 'Starter framework',
         error: 'Choose a framework to create the project.',
         options: frameworks,
       }),
-      Combobox(h, {
+      combobox(h, {
         key: 'team',
         ...frameworkCopy,
         label: 'Team framework',

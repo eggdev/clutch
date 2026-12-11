@@ -3,22 +3,13 @@ import type {
   SelectOptions,
   SelectParts,
 } from '@repo/design-system/ui/select-options';
-import {
-  legacyBindings,
-  legacyEmpty,
-  selectBindings,
-  selectCheck,
-  selectChevron,
-  SelectMessage,
-  selectSpec,
-  selectState,
-} from '@repo/design-system/ui/select-state';
+import * as SelectState from '@repo/design-system/ui/select-state';
 import { field } from '@repo/design-system/ui/styles/field';
 import { selectInput as s } from '@repo/design-system/ui/styles/select-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { selectOpening } from '@repo/design-system/ui/web/internal/select-opening';
 import { selectList } from '@repo/design-system/ui/web/internal/select.stylex';
-import { Label } from '@repo/design-system/ui/web/label';
+import { label } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import { constUndefined } from 'effect/Function';
 import type { View } from 'effect/ui';
@@ -34,8 +25,8 @@ type Parts<M, R> = SelectParts<
   R
 >;
 type Options<M, R> = CompoundSelectOptions<M, Parts<M, R>, View.Input<M, R>>;
-const Control = Html.component(selectSpec).make({
-  ...selectState,
+const Control = Html.component(SelectState.selectSpec).make({
+  ...SelectState.selectState,
   parts: (p, m) =>
     p.child(Kit, {
       props: {
@@ -49,10 +40,10 @@ const Control = Html.component(selectSpec).make({
         collisionPadding: p.props.collisionPadding ?? 10,
       },
       onEmit: {
-        RequestedOpen: () => SelectMessage.SetOpen({ open: true }),
-        RequestedClose: () => SelectMessage.SetOpen({ open: false }),
+        RequestedOpen: () => SelectState.SelectMessage.SetOpen({ open: true }),
+        RequestedClose: () => SelectState.SelectMessage.SetOpen({ open: false }),
         Picked: ({ value }) =>
-          typeof value === 'string' ? SelectMessage.Pick({ value }) : undefined,
+          typeof value === 'string' ? SelectState.SelectMessage.Pick({ value }) : undefined,
         Settled: constUndefined,
       },
       parts: (kit) => kit,
@@ -61,7 +52,7 @@ const Control = Html.component(selectSpec).make({
 function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
   const items = new Map(options.items.map((item) => [item.value, item]));
   return Control(h, {
-    ...selectBindings(options),
+    ...SelectState.selectBindings(options),
     view: (p) => {
       const state = p.open ? 'open' : 'closed';
       return h.div.class(stylex.props(s.scope).className).children(
@@ -84,7 +75,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                 ...children,
                 p
                   .icon(h.span.class(stylex.props(s.chevron).className))
-                  .children(Icon(h, { icon: selectChevron, size: 16 })),
+                  .children(icon(h, { icon: SelectState.selectChevron, size: 16 })),
               ),
           value: () => p.value(h.span.class(stylex.props(s.value).className)),
           content: (o = {}, ...children) =>
@@ -135,16 +126,15 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
                   .children(
                     p
                       .itemIndicator({ element: h.span, value: o.value })
-                      ?.children(Icon(h, { icon: selectCheck, size: 16 })),
+                      ?.children(icon(h, { icon: SelectState.selectCheck, size: 16 })),
                   ),
                 p
                   .itemText(h.div)
                   .children(
                     ...(children.length ? children : [items.get(o.value)?.label ?? o.value]),
                   ),
-                items.get(o.value)?.hint === undefined
-                  ? false
-                  : h.span.class(stylex.props(s.hint).className).children(items.get(o.value)?.hint),
+                items.get(o.value)?.hint !== undefined &&
+                  h.span.class(stylex.props(s.hint).className).children(items.get(o.value)?.hint),
               ),
           separator: (o = {}) =>
             p.separator(h.div.class(stylex.props(s.line, selectList.line).className, o.className)),
@@ -153,7 +143,7 @@ function compound<M, R>(h: Html.H<M>, options: Options<M, R>) {
     },
   });
 }
-export function Select<M, R = never>(
+export function select<M, R = never>(
   h: Html.H<M>,
   options: SelectOptions<M, Parts<M, R>, View.Input<M, R>>,
 ) {
@@ -162,17 +152,21 @@ export function Select<M, R = never>(
   }
   const id = h.id('select', options.label);
   return compound<M, never>(h, {
-    ...legacyBindings(options, id),
+    ...SelectState.legacyBindings(options, id),
     view: (p) =>
       h.div
         .class(stylex.props(field.item).className)
         .children(
-          Label(h, { htmlFor: id, disabled: options.disabled }).children(options.label),
+          label(h, { htmlFor: id, disabled: options.disabled }).children(options.label),
           p.trigger({}, p.value()),
           p.content(
             {},
             ...(options.options.length === 0
-              ? [h.div.class(stylex.props(s.empty).className).children(legacyEmpty(options))]
+              ? [
+                  h.div
+                    .class(stylex.props(s.empty).className)
+                    .children(SelectState.legacyEmpty(options)),
+                ]
               : options.options.map((item) => p.item({ value: item.value }))),
           ),
         ),

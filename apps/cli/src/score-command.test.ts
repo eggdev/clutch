@@ -2,7 +2,7 @@ import { afterEach, expect, spyOn, test } from 'bun:test';
 
 import type { Gh } from '@/doctor/remote';
 import { scoreCommand } from '@/score-command';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const sha = 'c'.repeat(40);
 const tree = {
@@ -46,7 +46,7 @@ afterEach(() => {
 const printed = () => out.mock.calls.map((call) => String(call[0])).join('\n');
 
 test('clutch score finds the tree from clutch.yaml and prints the score', async () => {
-  await using repo = await gitRepo(tree);
+  await using repo = await GitRepo.gitRepo(tree);
   const deps = { gh, fetch: judge };
   expect(await scoreCommand(['fit', '--pr', '3', '--repo', 'o/r'], repo.root, deps)).toBe(0);
   expect(printed()).toBe(
@@ -68,14 +68,14 @@ test('clutch score finds the tree from clutch.yaml and prints the score', async 
 });
 
 test('--sample skips a PR outside the rate, and --root reads another tree', async () => {
-  await using repo = await gitRepo(tree);
+  await using repo = await GitRepo.gitRepo(tree);
   const args = ['fit', '--pr', '3', '--repo', 'o/r', '--sample', '--root', `${repo.root}/factory`];
   expect(await scoreCommand(args, '/', { gh, fetch: judge })).toBe(0);
   expect(printed()).toBe('fit skips o/r#3: it is outside the 0% sample.');
 });
 
 test('a bad argument or a missing scorer exits 1 with the reason', async () => {
-  await using repo = await gitRepo(tree);
+  await using repo = await GitRepo.gitRepo(tree);
   expect(await scoreCommand(['--pr', '3'], repo.root, { gh })).toBe(1);
   expect(await scoreCommand(['fit', '--pr', 'x'], repo.root, { gh })).toBe(1);
   expect(

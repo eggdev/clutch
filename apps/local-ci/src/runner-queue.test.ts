@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { allowConsole } from '@tools/testing/console-guard';
+import * as ConsoleGuard from '@tools/testing/console-guard';
 
 import { createRunnerQueue } from '@/runner-queue';
 import type { RunnersConfig } from '@/runners';
@@ -29,10 +29,10 @@ const job = (id: number, labels = ['linux'], status = 'queued') => ({ id, status
 
 test('a slow repository overlaps job discovery under one six-request cap, with one GET per route', async () => {
   const release = Promise.withResolvers<null>();
-  const routes: Array<string> = [];
+  const routes: string[] = [];
   let pending = 0;
   let peak = 0;
-  const active = Array.from({ length: 8 }, (_, index) => run(index + 1));
+  const active = globalThis.Array.from({ length: 8 }, (_, index) => run(index + 1));
   const queue = createRunnerQueue(
     {
       async fetchJson(_token, route) {
@@ -70,7 +70,7 @@ test('a slow repository overlaps job discovery under one six-request cap, with o
 });
 
 test('labels and booting runners are scoped to a repository before global push and age ordering', async () => {
-  const data: Record<string, unknown> = {
+  const data: globalThis.Record<string, unknown> = {
     [runs(first)]: { workflow_runs: [run(2), run(8, 'push', 'in_progress')] },
     [runs(second)]: { workflow_runs: [run(1), run(9, 'push')] },
     [jobs(first, 2)]: {
@@ -102,7 +102,7 @@ test('labels and booting runners are scoped to a repository before global push a
 });
 
 test('304 revalidates each list independently and completed runs take their job ETags with them', async () => {
-  const seen: Array<[string, string | undefined]> = [];
+  const seen: [string, string | undefined][] = [];
   let poll = 0;
   const queue = createRunnerQueue(
     {
@@ -144,7 +144,7 @@ test('304 revalidates each list independently and completed runs take their job 
 });
 
 test('an incomplete repository contributes no jobs, leaks no credentials and recovers next poll', async () => {
-  allowConsole('error', `runners poll ${first}: could not read the GitHub queue`);
+  ConsoleGuard.allowConsole('error', `runners poll ${first}: could not read the GitHub queue`);
   let poll = 0;
   const queue = createRunnerQueue(
     {

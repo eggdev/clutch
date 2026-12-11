@@ -17,7 +17,7 @@ const definition = /^\s{0,3}\[[^\]]+\]:\s*<?(\S+?)>?(?:\s|$)/u;
 
 /** The link targets in a Markdown body, outside fenced code blocks. */
 export function linkTargets(body: string) {
-  const targets: Array<string> = [];
+  const targets: string[] = [];
   let fenced = false;
   for (const line of body.split('\n')) {
     if (fence.test(line)) {
@@ -82,12 +82,12 @@ async function checkAgent(agent: Entry, root: string, project: string, tree: Tre
   const flagged = tree.problems.some(
     (problem) => problem.file === agent.file && /^reads(?:$|\[)/u.test(problem.key),
   );
-  if (!Array.isArray(reads) || flagged) {
+  if (!globalThis.Array.isArray(reads) || flagged) {
     return;
   }
   const dir = path.dirname(path.join(root, agent.file));
   const linked = linkedPaths(agent.body, dir, project);
-  for (const [index, read] of (reads as Array<string>).entries()) {
+  for (const [index, read] of (reads as string[]).entries()) {
     const key = `reads[${index}]`;
     const shown = JSON.stringify(read);
     if (!(await exists(path.join(project, read)))) {

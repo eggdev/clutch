@@ -1,7 +1,7 @@
-import { dataColors } from '@repo/design-system/ui/block-colors';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 
-const tokens = nativeTokens.dark;
+const tokens = NativeTokens.nativeTokens.dark;
 
 /**
  * The first five categorical data roles as palette values, for the charts
@@ -9,11 +9,11 @@ const tokens = nativeTokens.dark;
  * the data API names the role instead (`data-1`), so it follows the theme.
  */
 export const palette = [
-  dataColors(1).fill,
-  dataColors(2).fill,
-  dataColors(3).fill,
-  dataColors(4).fill,
-  dataColors(5).fill,
+  BlockColors.dataColors(1).fill,
+  BlockColors.dataColors(2).fill,
+  BlockColors.dataColors(3).fill,
+  BlockColors.dataColors(4).fill,
+  BlockColors.dataColors(5).fill,
 ] as const;
 
 /** The one-measure scale, low to high, as palette values: `data-scale-1` to `data-scale-5`. */

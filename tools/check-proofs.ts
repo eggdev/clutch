@@ -12,8 +12,8 @@ export const manifestFile = 'LemmaScript-files.txt';
 export const machineSuffix = '.machine.ts';
 
 /** Parses non-empty, non-comment file paths from `LemmaScript-files.txt`. */
-export function parseProofManifest(text: string): Array<string> {
-  const files: Array<string> = [];
+export function parseProofManifest(text: string): string[] {
+  const files: string[] = [];
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) {
@@ -38,7 +38,7 @@ function proofEntries(root: string) {
 
 /** Each `*.machine.ts` file under `machineFolders`, sorted, outside node_modules. */
 function machineFiles(root: string) {
-  const found: Array<string> = [];
+  const found: string[] = [];
   for (const folder of machineFolders.filter((item) => existsSync(path.join(root, item)))) {
     for (const file of new Bun.Glob(`**/*${machineSuffix}`).scanSync({
       cwd: path.join(root, folder),
@@ -57,7 +57,7 @@ function machineFiles(root: string) {
  * only when a workflow machine exists under `machineFolders`: a project that
  * declined the factory has no proofs, and `skipsProofs` says so.
  */
-export function checkProofManifest(root: string): Array<string> {
+export function checkProofManifest(root: string): string[] {
   const files = proofEntries(root);
   if (files.length === 0) {
     const machines = machineFiles(root);
@@ -67,7 +67,7 @@ export function checkProofManifest(root: string): Array<string> {
           `${manifestFile}: lists no proof, but ${machines.join(', ')} ${machines.length === 1 ? 'exists' : 'exist'}. Add each verified \`*.machine.ts\` workflow kernel to ${manifestFile}, one path per line.`,
         ];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const seen = new Set<string>();
   for (const file of files) {
     if (seen.has(file)) {
@@ -182,14 +182,14 @@ export function writeProofReceipt(
   );
 }
 
-function commandOutput(command: Array<string>): string | null {
+function commandOutput(command: string[]): string | null {
   const run = Bun.spawnSync(command, { stdout: 'pipe', stderr: 'ignore' });
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
 }
 
 /** Resolves how to invoke `lsc check --backend=dafny --slow` and its toolchain version signature. */
 function resolveDafny(root: string): {
-  readonly command: Array<string>;
+  readonly command: string[];
   readonly signature: string;
 } {
   const lscPkg = path.join(root, 'node_modules/lemmascript/package.json');

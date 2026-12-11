@@ -1,21 +1,16 @@
-import { notesHref, OpenNotes } from '@features/notes/gate';
-import {
-  HomeMessage,
-  notesHomeDefinition,
-  notesHomeLogic,
-  notesHomeTagline,
-  notesSpaceId,
-} from '@features/notes/model/home';
+import * as Gate from '@features/notes/gate';
+import * as ModelHome from '@features/notes/model/home';
 import { landingPage } from '@features/notes/model/landing-page';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
-import { Screen } from '@repo/design-system/ui/web/screen';
-import { SectionHeader } from '@repo/design-system/ui/web/section-header';
-import { Separator } from '@repo/design-system/ui/web/separator';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
-import { H1, Lead } from '@repo/design-system/ui/web/typography';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button as uiButton } from '@repo/design-system/ui/web/button';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import { screen } from '@repo/design-system/ui/web/screen';
+import { sectionHeader } from '@repo/design-system/ui/web/section-header';
+import { separator } from '@repo/design-system/ui/web/separator';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import * as Typography from '@repo/design-system/ui/web/typography';
+import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
@@ -38,44 +33,49 @@ const foundations = [
 
 /** A plain click opens notes through the gate, which loads the space first; a modified click opens a tab. */
 const openNotesOnPlainClick = ({ button, ctrl, meta, shift, alt }: Html.PointerPayload) =>
-  button === 0 && !ctrl && !meta && !shift && !alt ? HomeMessage.ClickedOpenNotes() : undefined;
+  button === 0 && !ctrl && !meta && !shift && !alt
+    ? ModelHome.HomeMessage.ClickedOpenNotes()
+    : undefined;
 
-export const Home = Html.component(notesHomeDefinition)
+export const Home = Html.component(ModelHome.notesHomeDefinition)
   .make({
-    ...notesHomeLogic,
+    ...ModelHome.notesHomeLogic,
     view: (h) =>
-      Screen(h).children(
+      screen(h).children(
         h.section.class('flex flex-col items-start gap-5 pt-2').children(
-          Badge(h, { label: 'Local-first workspace', variant: 'secondary', size: 'sm', dot: true }),
+          badge(h, { label: 'Local-first workspace', variant: 'secondary', size: 'sm', dot: true }),
           h.div
             .class('flex max-w-xl flex-col gap-2')
-            .children(H1(h).children(landing.title), Lead(h).children(notesHomeTagline)),
-          Button(h, {
+            .children(
+              Typography.h1(h).children(landing.title),
+              Typography.lead(h).children(ModelHome.notesHomeTagline),
+            ),
+          uiButton(h, {
             label: landing.action,
             variant: 'primary',
             element: h.a
-              .attr('href', notesHref(notesSpaceId()))
+              .attr('href', Gate.notesHref(ModelHome.notesSpaceId()))
               .on('click', openNotesOnPlainClick, { preventDefault: true }),
           }),
         ),
-        Separator(h),
+        separator(h),
         h.section
           .attr('aria-label', 'Workspace highlights')
           .class('@container')
           .children(
             h.div.class('grid grid-cols-1 gap-4 @md:grid-cols-3').children(
               foundations.map((item) =>
-                Card(h, { size: 'sm' })
+                WebCard.card(h, { size: 'sm' })
                   .key(item.title)
                   .children(
-                    SectionHeader(h, { title: item.title, description: item.detail, size: 'sm' }),
+                    sectionHeader(h, { title: item.title, description: item.detail, size: 'sm' }),
                   ),
               ),
             ),
           ),
       ),
   })
-  .pipe(Component.provide(OpenNotes.layer));
+  .pipe(Component.provide(Gate.OpenNotes.layer));
 
 const NotesScreen = Component.lazy('NotesScreen', async () => {
   const feature = await import('@features/notes/web/notes-screen');
@@ -84,7 +84,7 @@ const NotesScreen = Component.lazy('NotesScreen', async () => {
 
 /** The notes screen in its own shape while its code loads: the title, the new-note card, the list and the spaces. */
 const notesLoading = <M>(h: Html.H<M>) =>
-  Screen(h)
+  screen(h)
     .class('@container')
     .children(
       h.div
@@ -95,23 +95,23 @@ const notesLoading = <M>(h: Html.H<M>) =>
           h.div
             .class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1')
             .children(
-              Skeleton(h, { height: 10, width: 40 }),
-              Skeleton(h, { height: 20 }),
-              Skeleton(h, { height: 40 }),
+              skeleton(h, { height: 10, width: 40 }),
+              skeleton(h, { height: 20 }),
+              skeleton(h, { height: 40 }),
             ),
-          h.div.class('@xl:w-64 @xl:shrink-0').children(Skeleton(h, { height: 32 })),
+          h.div.class('@xl:w-64 @xl:shrink-0').children(skeleton(h, { height: 32 })),
         ),
     );
 
 /** The notes of a space. The screen's code loads on the first visit. */
 export const notesPage = <M>(h: Html.H<M>, space: string | undefined) =>
   NotesScreen(h, {
-    key: notesSpaceId(space),
-    props: { spaceId: notesSpaceId(space) },
+    key: ModelHome.notesSpaceId(space),
+    props: { spaceId: ModelHome.notesSpaceId(space) },
     fallback: (result) =>
-      result._tag === 'Failure'
-        ? Screen(h).children(
-            Alert(h, {
+      AsyncResult.isFailure(result)
+        ? screen(h).children(
+            WebAlert.alert(h, {
               variant: 'destructive',
               title: 'Could not load notes',
               description: 'Reload the app to try again.',

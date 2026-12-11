@@ -2,13 +2,13 @@ import { expect, test } from 'bun:test';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { changesIn, maxRows, parseLog, sheet } from '@tools/journeys/visual-digest';
+import * as VisualDigest from '@tools/journeys/visual-digest';
 import type { Change } from '@tools/journeys/visual-digest';
 import { inRepo } from '@tools/testing/in-repo';
 
 const shots = 'features/notes/journeys/__screenshots__';
 
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   const run = Bun.spawnSync(['git', '-C', root, ...args], {
     env: {
       ...process.env,
@@ -36,7 +36,7 @@ async function commit(root: string, message: string, files: Record<string, strin
 
 test('parseLog keeps each baseline change with its commit', () => {
   const log = `\0aaa\tfeat: blue buttons\n\nM\t${shots}/home-mobile-light.png\nM\tfeatures/notes/screens/notes-screen.tsx\n\0bbb\tfeat: notes\n\nA\t${shots}/notes-open-mobile-dark.png\nD\t${shots}/old-desktop-light.png\n`;
-  expect(parseLog(log)).toEqual([
+  expect(VisualDigest.parseLog(log)).toEqual([
     {
       sha: 'aaa',
       subject: 'feat: blue buttons',
@@ -68,7 +68,7 @@ test('changesIn reads the baseline changes of the checkout, newest first', async
     await commit(root, 'fix: home spacing', { [`${shots}/home-mobile-light.png`]: 'two' });
     await commit(root, 'docs: readme', { 'README.md': 'y' });
     await commit(root, 'refactor: drop home', { [`${shots}/home-mobile-light.png`]: null });
-    const changes = await changesIn(root, 7);
+    const changes = await VisualDigest.changesIn(root, 7);
     expect(changes.map((change) => `${change.status} ${change.subject}`)).toEqual([
       'removed refactor: drop home',
       'changed fix: home spacing',
@@ -78,7 +78,7 @@ test('changesIn reads the baseline changes of the checkout, newest first', async
 });
 
 test('the sheet shows before at the parent commit and after at the commit', () => {
-  const changes: Array<Change> = [
+  const changes: Change[] = [
     {
       sha: 'abcdef1234',
       subject: 'fix: a | b',
@@ -92,7 +92,7 @@ test('the sheet shows before at the parent commit and after at the commit', () =
       status: 'added',
     },
   ];
-  const text = sheet(changes, 'eggdev/neighborhood', 7);
+  const text = VisualDigest.sheet(changes, 'eggdev/neighborhood', 7);
   expect(text).toContain('### Visual changes (last 7 days)');
   expect(text).toContain('2 baseline(s) changed in 1 commit(s).');
   expect(text).toContain(
@@ -102,15 +102,17 @@ test('the sheet shows before at the parent commit and after at the commit', () =
   expect(text).toContain(
     '[abcdef1](https://github.com/eggdev/neighborhood/commit/abcdef1234) fix: a \\| b',
   );
-  expect(sheet([], 'eggdev/neighborhood', 7)).toContain('No screenshot baseline changed.');
+  expect(VisualDigest.sheet([], 'eggdev/neighborhood', 7)).toContain(
+    'No screenshot baseline changed.',
+  );
 });
 
 test('the sheet counts the changes past its row limit', () => {
-  const many = Array.from({ length: maxRows + 3 }, (_, index) => ({
+  const many = Array.from({ length: VisualDigest.maxRows + 3 }, (_, index) => ({
     sha: `sha${index}`,
     subject: 's',
     path: `${shots}/s${index}-mobile-light.png`,
     status: 'changed' as const,
   }));
-  expect(sheet(many, 'eggdev/clutch', 7)).toContain('3 more change(s) are not shown.');
+  expect(VisualDigest.sheet(many, 'eggdev/clutch', 7)).toContain('3 more change(s) are not shown.');
 });

@@ -1,40 +1,38 @@
 import { expect, test } from 'bun:test';
 
 import { gaugeGeometry } from '@repo/design-system/ui/gauge-chart';
-import {
-  gaugeCenterBox,
-  gaugeMinWidth,
-  gaugeMode,
-  gaugeResponsiveSize,
-} from '@repo/design-system/ui/gauge-layout';
-import { gaugeSpring, gaugeSpringSeconds } from '@repo/design-system/ui/gauge-spring';
+import * as GaugeLayout from '@repo/design-system/ui/gauge-layout';
+import * as GaugeSpring from '@repo/design-system/ui/gauge-spring';
 
 test('a gauge pins its box with a width and height, or a width for a track, else it fills its parent', () => {
-  expect(gaugeMode({ value: 1 })).toBe('arc-responsive');
-  expect(gaugeMode({ value: 1, width: 260 })).toBe('arc-responsive');
-  expect(gaugeMode({ value: 1, width: 260, height: 190 })).toBe('arc');
-  expect(gaugeMode({ value: 1, orientation: 'linear' })).toBe('linear-responsive');
-  expect(gaugeMode({ value: 1, orientation: 'linear', width: 420 })).toBe('linear');
-  expect(gaugeMinWidth({ value: 1 })).toBe(300);
-  expect(gaugeMinWidth({ value: 1, orientation: 'linear' })).toBe(200);
-  expect(gaugeMinWidth({ value: 1, minWidth: 120 })).toBe(120);
+  expect(GaugeLayout.gaugeMode({ value: 1 })).toBe('arc-responsive');
+  expect(GaugeLayout.gaugeMode({ value: 1, width: 260 })).toBe('arc-responsive');
+  expect(GaugeLayout.gaugeMode({ value: 1, width: 260, height: 190 })).toBe('arc');
+  expect(GaugeLayout.gaugeMode({ value: 1, orientation: 'linear' })).toBe('linear-responsive');
+  expect(GaugeLayout.gaugeMode({ value: 1, orientation: 'linear', width: 420 })).toBe('linear');
+  expect(GaugeLayout.gaugeMinWidth({ value: 1 })).toBe(300);
+  expect(GaugeLayout.gaugeMinWidth({ value: 1, orientation: 'linear' })).toBe(200);
+  expect(GaugeLayout.gaugeMinWidth({ value: 1, minWidth: 120 })).toBe(120);
 });
 
 test('a responsive gauge draws nothing until its box is measured', () => {
-  expect(gaugeResponsiveSize({ value: 1 }, { width: 0, height: 0 })).toBeUndefined();
-  expect(gaugeResponsiveSize({ value: 1 }, { width: 320, height: 0 })).toBeUndefined();
-  expect(gaugeResponsiveSize({ value: 1 }, { width: 320, height: 240 })).toEqual({
+  expect(GaugeLayout.gaugeResponsiveSize({ value: 1 }, { width: 0, height: 0 })).toBeUndefined();
+  expect(GaugeLayout.gaugeResponsiveSize({ value: 1 }, { width: 320, height: 0 })).toBeUndefined();
+  expect(GaugeLayout.gaugeResponsiveSize({ value: 1 }, { width: 320, height: 240 })).toEqual({
     width: 320,
     height: 240,
   });
   expect(
-    gaugeResponsiveSize({ value: 1, orientation: 'linear' }, { width: 420, height: 99 }),
+    GaugeLayout.gaugeResponsiveSize(
+      { value: 1, orientation: 'linear' },
+      { width: 420, height: 99 },
+    ),
   ).toEqual({
     width: 420,
     height: 24,
   });
   expect(
-    gaugeResponsiveSize(
+    GaugeLayout.gaugeResponsiveSize(
       { value: 1, orientation: 'linear', linearHeight: 16 },
       { width: 420, height: 0 },
     ),
@@ -42,10 +40,13 @@ test('a responsive gauge draws nothing until its box is measured', () => {
 });
 
 test('the center statistic sits in the donut hole less 16px, 8% of the size below the middle', () => {
-  expect(gaugeCenterBox(243.8095238095238)).toEqual({ size: 88, offset: 243.8095238095238 * 0.08 });
+  expect(GaugeLayout.gaugeCenterBox(243.8095238095238)).toEqual({
+    size: 88,
+    offset: 243.8095238095238 * 0.08,
+  });
   // The hole never shrinks below a 52px radius.
-  expect(gaugeCenterBox(190).size).toBe(88);
-  expect(gaugeCenterBox(400).size).toBe(144);
+  expect(GaugeLayout.gaugeCenterBox(190).size).toBe(88);
+  expect(GaugeLayout.gaugeCenterBox(400).size).toBe(144);
 });
 
 const slots = (uniformWidth?: boolean) =>
@@ -81,11 +82,11 @@ test('the center statistic is written to whole numbers with its prefix and suffi
 });
 
 test('the entry spring starts at nothing, overshoots by a tenth and rests at one', () => {
-  expect(gaugeSpring(-1)).toBe(0);
-  expect(gaugeSpring(0)).toBe(0);
-  expect(gaugeSpring(gaugeSpringSeconds)).toBe(1);
-  expect(gaugeSpring(5)).toBe(1);
-  const samples = Array.from({ length: 80 }, (_, i) => gaugeSpring(i / 100));
+  expect(GaugeSpring.gaugeSpring(-1)).toBe(0);
+  expect(GaugeSpring.gaugeSpring(0)).toBe(0);
+  expect(GaugeSpring.gaugeSpring(GaugeSpring.gaugeSpringSeconds)).toBe(1);
+  expect(GaugeSpring.gaugeSpring(5)).toBe(1);
+  const samples = globalThis.Array.from({ length: 80 }, (_, i) => GaugeSpring.gaugeSpring(i / 100));
   const peak = Math.max(...samples);
   expect(peak).toBeGreaterThan(1.09);
   expect(peak).toBeLessThan(1.12);
@@ -95,5 +96,5 @@ test('the entry spring starts at nothing, overshoots by a tenth and rests at one
     true,
   );
   // And it is within a hundredth of rest by half a second.
-  expect(Math.abs(gaugeSpring(0.5) - 1)).toBeLessThan(0.01);
+  expect(Math.abs(GaugeSpring.gaugeSpring(0.5) - 1)).toBeLessThan(0.01);
 });

@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { BuildConfiguration } from '@tools/native/build-identity';
-import { buildMachineOf, remote, spawnRunner } from '@tools/native/build-machine';
+import * as NativeBuildMachine from '@tools/native/build-machine';
 import type { BuildMachine, Runner } from '@tools/native/build-machine';
-import { agentDeviceOf, DeviceHostError, poolHost } from '@tools/native/device-host';
+import * as NativeDeviceHost from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
 
 /** Strict absolute path pattern safe to interpolate into remote shell commands. */
@@ -66,7 +66,7 @@ async function defaultFingerprint(appRoot: string): Promise<PreflightFingerprint
   try {
     entry = Bun.resolveSync('@expo/fingerprint', appRoot);
   } catch (error) {
-    throw new DeviceHostError(
+    throw new NativeDeviceHost.DeviceHostError(
       `${appRoot} cannot load @expo/fingerprint. Add it to the app's devDependencies at an exact version.`,
       { cause: error },
     );
@@ -140,13 +140,15 @@ async function checkRemoteDiskSpace(
   volume: string,
   minFreeGb: number,
   runner: Pick<Runner, 'capture'>,
-): Promise<Array<PreflightCheck>> {
+): Promise<PreflightCheck[]> {
   if (!safeAbsolutePathPattern.test(volume)) {
     const fix =
       'Set native_build.build_volume to an absolute path using only letters, digits, ".", "_", "/", "@" and "-".';
     return [result('build-host', 'fail', `Unsafe build volume path "${volume}".`, fix)];
   }
-  const probe = await runner.capture(remote(machine.ssh, `df -kP "${volume}"`), { cwd: root });
+  const probe = await runner.capture(NativeBuildMachine.remote(machine.ssh, `df -kP "${volume}"`), {
+    cwd: root,
+  });
   if (probe.code !== 0) {
     const why = probe.stderr.trim() || `exit ${probe.code}`;
     const detail = `Build host ${machine.ssh} could not be reached or ${volume} does not exist: ${why}.`;
@@ -204,8 +206,8 @@ export async function checkBuildHost(
   appRoot: string,
   config: RunnerNativeConfig,
   options: PreflightOptions,
-): Promise<Array<PreflightCheck>> {
-  const runner = options.runner ?? spawnRunner;
+): Promise<PreflightCheck[]> {
+  const runner = options.runner ?? NativeBuildMachine.spawnRunner;
   const localDisk = config.deviceHostKind === 'local' ? config.deviceHostMinFreeGb : undefined;
   if (config.strategy === 'eas') {
     const checks = [await checkEasBuildHost(root, appRoot, config, runner)];
@@ -216,7 +218,7 @@ export async function checkBuildHost(
   }
   let machine: BuildMachine;
   try {
-    machine = (options.machine ?? buildMachineOf)(options.env);
+    machine = (options.machine ?? NativeBuildMachine.buildMachineOf)(options.env);
   } catch (error) {
     const fix =
       'Write ~/.config/clutch/build-machine.json with { "ssh": "<host>", "root": "<absolute folder>" }.';
@@ -294,7 +296,7 @@ async function checkLocalDeviceHost(
   platform: Platform,
   options: PreflightOptions,
 ): Promise<PreflightCheck> {
-  const runner = options.runner ?? spawnRunner;
+  const runner = options.runner ?? NativeBuildMachine.spawnRunner;
   const cmd =
     platform === 'ios' ? ['xcrun', 'simctl', 'list', 'devices', 'available'] : ['adb', 'devices'];
   const tool = platform === 'ios' ? 'Xcode command line tools' : 'Android platform-tools (adb)';
@@ -369,9 +371,9 @@ export function checkDeviceHost(
   }
   let host: DeviceHost;
   try {
-    host = options.host ? options.host() : poolHost({ env });
+    host = options.host ? options.host() : NativeDeviceHost.poolHost({ env });
     if (!options.host) {
-      agentDeviceOf(env);
+      NativeDeviceHost.agentDeviceOf(env);
     }
   } catch (error) {
     const provider = config.deviceHostKind === 'simlock' ? 'SimLock' : 'T3 Code device_open';

@@ -1,43 +1,38 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { CLINICS, LAYOUTS, SIDEBAR_HUE_RING } from '@repo/design-system/ui/block-sidebar-data';
+import * as BlockSidebarData from '@repo/design-system/ui/block-sidebar-data';
 import type { SidebarGroupItem, SidebarLink } from '@repo/design-system/ui/block-sidebar-data';
 import type { BlockSidebarOptions } from '@repo/design-system/ui/block-sidebar-options';
-import {
-  BlockSidebarMessage as Message,
-  blockSidebarSpec,
-  blockSidebarState,
-  blockSidebarView,
-} from '@repo/design-system/ui/block-sidebar-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as BlockSidebarState from '@repo/design-system/ui/block-sidebar-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  renderNativeSidebarDocsPage,
-  renderNativeSidebarMailPage,
-  renderNativeSidebarStatsPage,
-} from '@repo/design-system/ui/native/internal/block-sidebar-pages';
+import * as BlockSidebarPages from '@repo/design-system/ui/native/internal/block-sidebar-pages';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { tabs } from '@repo/design-system/ui/native/tabs';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, Menu, PanelLeft, X } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads }).make({
-  ...blockSidebarState,
+const Control = Native.component({
+  ...BlockSidebarState.blockSidebarSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSidebarState.blockSidebarState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { layout, meta, sections, current, clinic, crumbs, brandTitle } = blockSidebarView(model);
+    const { layout, meta, sections, current, clinic, crumbs, brandTitle } =
+      BlockSidebarState.blockSidebarView(model);
     const clinicName = clinic?.name ?? 'Harbour Street';
 
     const navLink = (item: SidebarLink, sub: boolean) => {
       const on = item.id === current;
       return Pressable(h, {
-        onPress: Message.Picked({ id: item.id }),
+        onPress: BlockSidebarState.BlockSidebarMessage.Picked({ id: item.id }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .key(item.id)
@@ -55,37 +50,34 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           backgroundColor: on ? theme.press : 'transparent',
         })
         .children(
-          item.icon
-            ? Icon(h, { icon: item.icon, size: 16, color: on ? theme.fg : theme.fgMuted })
-            : null,
+          item.icon && icon(h, { icon: item.icon, size: 16, color: on ? theme.fg : theme.fgMuted }),
           h.text
             .prop('numberOfLines', 1)
             .style({
               flex: 1,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: sub ? '400' : '500',
               color: on ? theme.fg : theme.fgMuted,
             })
             .children(item.label),
-          item.badge
-            ? h.view
-                .style({
-                  borderRadius: nativeMetrics.radiusPill,
-                  backgroundColor: theme.press,
-                  paddingHorizontal: sp * 1.5,
-                })
-                .children(
-                  h.text
-                    .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: sp * 3,
-                      color: theme.fgMuted,
-                      fontVariant: ['tabular-nums'],
-                    })
-                    .children(item.badge),
-                )
-            : null,
+          Boolean(item.badge) &&
+            h.view
+              .style({
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                backgroundColor: theme.press,
+                paddingHorizontal: sp * 1.5,
+              })
+              .children(
+                h.text
+                  .style({
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: sp * 3,
+                    color: theme.fgMuted,
+                    fontVariant: ['tabular-nums'],
+                  })
+                  .children(item.badge),
+              ),
         );
     };
 
@@ -96,7 +88,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
         .style({ gap: sp * 0.5 })
         .children(
           Pressable(h, {
-            onPress: Message.ToggledGroup({ id: item.id }),
+            onPress: BlockSidebarState.BlockSidebarMessage.ToggledGroup({ id: item.id }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -112,45 +104,45 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
               borderRadius: sp * 2,
             })
             .children(
-              Icon(h, { icon: item.icon, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: item.icon, size: 16, color: theme.fgMuted }),
               h.text
                 .prop('numberOfLines', 1)
                 .style({
                   flex: 1,
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: '500',
                   color: theme.fgMuted,
                 })
                 .children(item.label),
-              Icon(h, { icon: ChevronDown, size: 16, color: theme.fgMuted }),
+              icon(h, { icon: ChevronDown, size: 16, color: theme.fgMuted }),
             ),
-          open
-            ? h.view
-                .style({
-                  marginLeft: sp * 4.5,
-                  paddingLeft: sp * 2,
-                  borderLeftWidth: 1,
-                  borderStyle: 'solid',
-                  borderLeftColor: theme.line,
-                  gap: sp * 0.5,
-                })
-                .children(item.children.map((c) => navLink(c, true)))
-            : null,
+          open &&
+            h.view
+              .style({
+                marginLeft: sp * 4.5,
+                paddingLeft: sp * 2,
+                borderLeftWidth: 1,
+                borderStyle: 'solid',
+                borderLeftColor: theme.line,
+                gap: sp * 0.5,
+              })
+              .children(item.children.map((c) => navLink(c, true))),
         );
     };
 
     const navList = h.view.style({ padding: sp * 3, gap: sp * 4 }).children(
       layout === 'workspace'
-        ? DropdownMenu(h, {
+        ? dropdownMenu(h, {
             key: 'clinic-switcher',
             trigger: { label: clinicName, variant: 'ghost' },
             nodes: [
               {
                 kind: 'radioGroup',
                 value: model.clinic,
-                onValueChange: (id: string) => Message.PickedClinic({ id }),
-                nodes: CLINICS.map((c) => ({
+                onValueChange: (id: string) =>
+                  BlockSidebarState.BlockSidebarMessage.PickedClinic({ id }),
+                nodes: BlockSidebarData.CLINICS.map((c) => ({
                   kind: 'radio',
                   value: c.id,
                   label: c.name,
@@ -168,14 +160,14 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                 borderRadius: sp * 2,
                 borderWidth: 2,
                 borderStyle: 'solid',
-                borderColor: nativeColor(SIDEBAR_HUE_RING.green),
+                borderColor: nativeColor(BlockSidebarData.SIDEBAR_HUE_RING.green),
                 alignItems: 'center',
                 justifyContent: 'center',
               })
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3,
                     fontWeight: '600',
                     color: theme.fg,
@@ -184,7 +176,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
               ),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 fontWeight: '600',
                 color: theme.fg,
@@ -196,18 +188,17 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           .key(`section-${si}`)
           .style({ gap: sp * 0.5 })
           .children(
-            s.label
-              ? h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: sp * 3,
-                    fontWeight: '500',
-                    color: theme.fgMuted,
-                    paddingHorizontal: sp * 3,
-                    paddingBottom: sp * 1,
-                  })
-                  .children(s.label)
-              : null,
+            Boolean(s.label) &&
+              h.text
+                .style({
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: sp * 3,
+                  fontWeight: '500',
+                  color: theme.fgMuted,
+                  paddingHorizontal: sp * 3,
+                  paddingBottom: sp * 1,
+                })
+                .children(s.label),
             ...s.items.map((i) => (i.kind === 'group' ? navGroup(i) : navLink(i, false))),
           ),
       ),
@@ -226,7 +217,7 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
       })
       .children(
         Pressable(h, {
-          onPress: Message.ToggledSheet(),
+          onPress: BlockSidebarState.BlockSidebarMessage.ToggledSheet(),
           props: { pressedStyle: { opacity: 0.85 } },
         })
           .prop('accessible', true)
@@ -239,9 +230,9 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: Menu, size: 16, color: theme.fg })),
+          .children(icon(h, { icon: Menu, size: 16, color: theme.fg })),
         Pressable(h, {
-          onPress: Message.ToggledFold(),
+          onPress: BlockSidebarState.BlockSidebarMessage.ToggledFold(),
           props: { pressedStyle: { opacity: 0.85 } },
         })
           .prop('accessible', true)
@@ -254,12 +245,12 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: PanelLeft, size: 16, color: theme.fg })),
+          .children(icon(h, { icon: PanelLeft, size: 16, color: theme.fg })),
         h.text
           .prop('numberOfLines', 1)
           .style({
             flex: 1,
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 3.5,
             fontWeight: '500',
             color: theme.fg,
@@ -267,13 +258,19 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
           .children(crumbs.join(' / ')),
       );
 
-    let pageContent: ReturnType<typeof renderNativeSidebarMailPage>;
+    let pageContent: ReturnType<typeof BlockSidebarPages.renderNativeSidebarMailPage>;
     if (layout === 'inbox') {
-      pageContent = renderNativeSidebarMailPage(h, model, current);
+      pageContent = BlockSidebarPages.renderNativeSidebarMailPage(h, model, current);
     } else if (layout === 'docs') {
-      pageContent = renderNativeSidebarDocsPage(h, model, current);
+      pageContent = BlockSidebarPages.renderNativeSidebarDocsPage(h, model, current);
     } else {
-      pageContent = renderNativeSidebarStatsPage(h, layout, sections, current, clinicName);
+      pageContent = BlockSidebarPages.renderNativeSidebarStatsPage(
+        h,
+        layout,
+        sections,
+        current,
+        clinicName,
+      );
     }
 
     const frame = h.view
@@ -304,77 +301,76 @@ const Control = Native.component({ ...blockSidebarSpec, reads: nativeThemeReads 
                 h.text.style(chrome.subtitle.text).children(meta?.blurb ?? ''),
               ),
           ),
-        Tabs(h, {
+        tabs(h, {
           key: 'sidebar-layouts',
           value: layout,
-          onSelect: (value) => Message.SetLayout({ layout: value }),
-          tabs: LAYOUTS.map((l) => ({
+          onSelect: (value) => BlockSidebarState.BlockSidebarMessage.SetLayout({ layout: value }),
+          tabs: BlockSidebarData.LAYOUTS.map((l) => ({
             value: l.id,
             label: l.label,
             content: h.view.style({ padding: sp * 3 }).children(frame),
           })),
         }),
-        model.sheet
-          ? Modal(h, {
-              transparent: true,
-              onRequestClose: () => Message.ClosedSheet(),
-            }).children(
-              h.view
-                .style({
-                  flex: 1,
-                  backgroundColor: theme.scrim,
-                  justifyContent: 'flex-start',
-                })
-                .children(
-                  h.view
-                    .prop('accessibilityLabel', `${brandTitle} navigation`)
-                    .style({
-                      width: '80%',
-                      flex: 1,
-                      backgroundColor: theme.surfaceRaised,
-                      borderRightWidth: 1,
-                      borderStyle: 'solid',
-                      borderRightColor: theme.line,
-                    })
-                    .children(
-                      h.view
-                        .style({
-                          flexDirection: 'row',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          height: sp * 12,
-                          paddingHorizontal: sp * 4,
-                          borderBottomWidth: 1,
-                          borderStyle: 'solid',
-                          borderBottomColor: theme.line,
-                        })
-                        .children(
-                          h.text
-                            .style({
-                              fontFamily: nativeMetrics.fontFamily,
-                              fontSize: sp * 3.5,
-                              fontWeight: '500',
-                              color: theme.fg,
-                            })
-                            .children(brandTitle),
-                          Pressable(h, {
-                            onPress: Message.ClosedSheet(),
-                            props: { pressedStyle: { opacity: 0.85 } },
+        model.sheet &&
+          Modal(h, {
+            transparent: true,
+            onRequestClose: () => BlockSidebarState.BlockSidebarMessage.ClosedSheet(),
+          }).children(
+            h.view
+              .style({
+                flex: 1,
+                backgroundColor: theme.scrim,
+                justifyContent: 'flex-start',
+              })
+              .children(
+                h.view
+                  .prop('accessibilityLabel', `${brandTitle} navigation`)
+                  .style({
+                    width: '80%',
+                    flex: 1,
+                    backgroundColor: theme.surfaceRaised,
+                    borderRightWidth: 1,
+                    borderStyle: 'solid',
+                    borderRightColor: theme.line,
+                  })
+                  .children(
+                    h.view
+                      .style({
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        height: sp * 12,
+                        paddingHorizontal: sp * 4,
+                        borderBottomWidth: 1,
+                        borderStyle: 'solid',
+                        borderBottomColor: theme.line,
+                      })
+                      .children(
+                        h.text
+                          .style({
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                            fontSize: sp * 3.5,
+                            fontWeight: '500',
+                            color: theme.fg,
                           })
-                            .prop('accessible', true)
-                            .prop('accessibilityRole', 'button')
-                            .prop('accessibilityLabel', 'Close navigation')
-                            .children(Icon(h, { icon: X, size: 16, color: theme.fg })),
-                        ),
-                      navList,
-                    ),
-                ),
-            )
-          : null,
+                          .children(brandTitle),
+                        Pressable(h, {
+                          onPress: BlockSidebarState.BlockSidebarMessage.ClosedSheet(),
+                          props: { pressedStyle: { opacity: 0.85 } },
+                        })
+                          .prop('accessible', true)
+                          .prop('accessibilityRole', 'button')
+                          .prop('accessibilityLabel', 'Close navigation')
+                          .children(icon(h, { icon: X, size: 16, color: theme.fg })),
+                      ),
+                    navList,
+                  ),
+              ),
+          ),
       );
   },
 });
 
-export function BlockSidebar<M>(h: ThemedH<M>, options: BlockSidebarOptions = {}) {
+export function blockSidebar<M>(h: ThemedH<M>, options: BlockSidebarOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

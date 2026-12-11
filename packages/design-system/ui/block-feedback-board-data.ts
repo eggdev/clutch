@@ -7,7 +7,7 @@ export const FeedbackStatus = Schema.Literals(['review', 'planned', 'progress', 
 export type FeedbackStatus = typeof FeedbackStatus.Type;
 
 export const FEEDBACK_STATUS: Readonly<
-  Record<
+  globalThis.Record<
     FeedbackStatus,
     {
       readonly label: string;

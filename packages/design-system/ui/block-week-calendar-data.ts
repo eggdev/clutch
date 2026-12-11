@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
 import { Schema } from 'effect';
 
@@ -38,7 +38,7 @@ export const HOUR_PX = 56;
 export const STEP = 15;
 export const DEFAULT_LENGTH = 45;
 
-export const HOURS: ReadonlyArray<number> = Array.from(
+export const HOURS: ReadonlyArray<number> = globalThis.Array.from(
   { length: LAST_HOUR - FIRST_HOUR },
   (_, i) => FIRST_HOUR + i,
 );
@@ -63,7 +63,7 @@ export const parseCalendarView = (value: string): CalendarView => {
 export const rangeDays = (view: CalendarView, anchor: number): ReadonlyArray<number> => {
   const first = weekStart(anchor);
   const count = view === 'work' ? 5 : 7;
-  return view === 'day' ? [anchor] : Array.from({ length: count }, (_, i) => first + i);
+  return view === 'day' ? [anchor] : globalThis.Array.from({ length: count }, (_, i) => first + i);
 };
 
 export const rangeLabel = (view: CalendarView, days: ReadonlyArray<number>): string => {
@@ -81,14 +81,14 @@ export const CALENDARS: ReadonlyArray<{ readonly name: string; readonly hue: Hue
   { name: 'Clinic admin', hue: 'violet' },
 ];
 
-export const NOW_COLOR = hueColors.pink.fill;
+export const NOW_COLOR = BlockColors.hueColors.pink.fill;
 
 export const calendarColors = (calIndex: number) => {
   const cal = CALENDARS[calIndex] ?? CALENDARS[0];
-  const hue = cal ? hueColors[cal.hue] : hueColors.sky;
+  const hue = cal ? BlockColors.hueColors[cal.hue] : BlockColors.hueColors.sky;
   return {
     solid: hue.fill,
-    tint: withAlpha(hue.fill, 0.2),
+    tint: BlockColors.withAlpha(hue.fill, 0.2),
     name: cal?.name ?? 'Clinic',
   };
 };
@@ -171,8 +171,8 @@ export const lanesFor = (
 ): Map<string, { readonly lane: number; readonly lanes: number }> => {
   const sorted = visits.toSorted((a, b) => a.start - b.start || a.end - b.end);
   const out = new Map<string, { lane: number; lanes: number }>();
-  let cluster: Array<{ lane: number; lanes: number }> = [];
-  let laneEnds: Array<number> = [];
+  let cluster: { lane: number; lanes: number }[] = [];
+  let laneEnds: number[] = [];
   let clusterEnd = -1;
   const close = () => {
     for (const member of cluster) {
@@ -201,7 +201,7 @@ export const lanesFor = (
 
 /** Lays out multi-day all-day bars onto non-overlapping rows within `[first, last]`. */
 export const allDayLayout = (allDay: ReadonlyArray<AllDay>, first: number, last: number) => {
-  const rows: Array<number> = [];
+  const rows: number[] = [];
   return allDay
     .filter((a) => a.to >= first && a.from <= last)
     .map((a) => {

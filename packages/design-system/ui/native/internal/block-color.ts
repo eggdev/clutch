@@ -1,7 +1,7 @@
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { formatHex8, parse } from 'culori';
 
-const palette: Readonly<Record<string, string>> = nativeTokens.dark;
+const palette: Readonly<globalThis.Record<string, string>> = NativeTokens.nativeTokens.dark;
 const camel = (name: string) =>
   name.replaceAll(/-([a-z\d])/gu, (_, letter: string) => letter.toUpperCase());
 

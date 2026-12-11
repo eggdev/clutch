@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { StreamingCode } from '@repo/design-system/ui/native/streaming-code';
-import { StreamingText } from '@repo/design-system/ui/native/streaming-text';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { streamingCode } from '@repo/design-system/ui/native/streaming-code';
+import { streamingText } from '@repo/design-system/ui/native/streaming-text';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -10,8 +10,8 @@ import { expect, test } from 'vitest';
 
 import { galleryStreaming } from '@/src/gallery-streaming';
 
-const written: Array<string> = [];
-const followed: Array<string> = [];
+const written: string[] = [];
+const followed: string[] = [];
 const record = (item: string): undefined => {
   followed.push(item);
 };
@@ -24,14 +24,14 @@ const Inner = (name: string, view: (h: ThemedH<never>) => unknown) =>
     name: `${name}Inner`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => view(h as ThemedH<never>) as never });
 const Root = (name: string, view: (h: ThemedH<never>) => unknown) => {
   const inner = Inner(name, view);
   return Native.component({ name, model: Schema.Null, message: Schema.Never }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => inner(h, {}) }),
   });
 };
 const accessible = (label: string) =>
@@ -72,16 +72,16 @@ const press = (play: Played, label: string) =>
   });
 
 const Code = Root('NativeStreamingCode', (h) =>
-  StreamingCode(h, { key: 'code', autoplay: false, reducedMotion: false, writeText }),
+  streamingCode(h, { key: 'code', autoplay: false, reducedMotion: false, writeText }),
 );
 const CodeAuto = Root('NativeStreamingCodeAuto', (h) =>
-  StreamingCode(h, { key: 'auto', startMs: 15, lineMs: 15, holdMs: 15, loop: false }),
+  streamingCode(h, { key: 'auto', startMs: 15, lineMs: 15, holdMs: 15, loop: false }),
 );
 const CodeReduced = Root('NativeStreamingCodeReduced', (h) =>
-  StreamingCode(h, { key: 'reduced', reducedMotion: true, writeText }),
+  streamingCode(h, { key: 'reduced', reducedMotion: true, writeText }),
 );
 const Text = Root('NativeStreamingText', (h) =>
-  StreamingText(h, {
+  streamingText(h, {
     key: 'text',
     autoplay: false,
     text: 'Pistachio is **fastest** growing in `retail` now.',

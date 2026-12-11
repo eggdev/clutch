@@ -28,7 +28,7 @@ export const accountSummaries: ReadonlyArray<string> = [
 ];
 
 type Sample = Omit<AccountSignal, 'change' | 'trend'> & {
-  readonly change: Readonly<Record<string, number>>;
+  readonly change: Readonly<globalThis.Record<string, number>>;
   readonly seed: number;
 };
 
@@ -84,7 +84,7 @@ const SAMPLES: ReadonlyArray<Sample> = [
 const trendOf = (seed: number, days: number, change: number): ReadonlyArray<number> => {
   const next = rng(seed);
   const end = change >= 0 ? 1 + Math.min(change, 60) / 100 : 1 / (1 + Math.abs(change) / 100);
-  return Array.from(
+  return globalThis.Array.from(
     { length: days },
     (_, i) => 1 + ((end - 1) * i) / (days - 1) + (next() - 0.5) * 0.09,
   );

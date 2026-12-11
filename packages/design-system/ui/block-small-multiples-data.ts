@@ -37,7 +37,7 @@ export function sortedClinics(clinics: ReadonlyArray<Clinic>, by: string): Reado
 
 /** The sum of every series each period, and the shared scale of all cells. */
 export const totalsOf = (clinics: ReadonlyArray<Clinic>, periods: number) => {
-  const totals = Array.from({ length: periods }, (_, k) => {
+  const totals = globalThis.Array.from({ length: periods }, (_, k) => {
     let sum = 0;
     for (const c of clinics) {
       sum += c.values[k] ?? 0;

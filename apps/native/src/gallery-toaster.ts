@@ -1,11 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
-import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
-import { Button } from '@repo/design-system/ui/native/button';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryToastTones from '@repo/application/ui/gallery-toast-tones';
+import { button } from '@repo/design-system/ui/native/button';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Toaster } from '@repo/design-system/ui/native/toaster';
+import { toaster } from '@repo/design-system/ui/native/toaster';
 import type { ToasterHost, ToasterParts } from '@repo/design-system/ui/native/toaster';
-import { dismissToast, toast } from '@repo/design-system/ui/toast-store';
+import * as ToastStore from '@repo/design-system/ui/toast-store';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -27,82 +27,65 @@ const Message = UiSchema.TaggedEnum({ Raise: { kind: Schema.Literals(kinds) } })
 const LONG = 30_000;
 
 /** Each button raises one toast, as the original demo does. */
-const raise = (kind: Kind) => {
-  switch (kind) {
-    case 'show': {
-      return toast({
-        title: 'Scheduled: Catch up',
-        description: 'Friday, February 10, 2023 at 5:57 PM',
-      });
-    }
-    case 'destructive': {
-      return toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem with your request.',
-      });
-    }
-    case 'action': {
-      return toast({
-        title: 'Undo available',
-        description: 'Your changes were saved.',
-        action: { altText: 'Undo the change', label: 'Undo' },
-      });
-    }
-    case 'title': {
-      return toast({ title: 'Title only' });
-    }
-    case 'rich': {
-      return toast<ToasterHost, ToasterParts>({
-        title: (h) =>
-          h.text
-            .style({ color: h.reads.theme.fg, fontSize: 14, fontWeight: '700' })
-            .children('Build finished'),
-        description: (h) =>
-          h.text
-            .style({ color: h.reads.theme.fg, fontSize: 12, fontFamily: 'Menlo' })
-            .children('Deployed v2.4.1 to production'),
-      });
-    }
-    case 'view': {
-      return toast<ToasterHost, ToasterParts>({
-        title: 'File shared',
-        description: 'Anyone with the link can view it.',
-        action: (h, t) =>
-          t
-            .action({ altText: 'Open the file' })
-            .style({ backgroundColor: h.reads.theme.accent, borderWidth: 0 })
-            .children(
-              h.text.style({ color: h.reads.theme.onAccent, fontSize: 14 }).children('Open'),
-            ),
-      });
-    }
-    case 'background': {
-      return toast({
-        title: 'Background toast',
-        description: 'Announced politely.',
-        type: 'background',
-        duration: LONG,
-      });
-    }
-    case 'success': {
-      return toast.success(toastToneCopy.saved);
-    }
-    case 'error': {
-      return toast.error(toastToneCopy.failed);
-    }
-    case 'promise': {
-      return toast.promise(simulatedUpload(), {
-        loading: toastToneCopy.uploading,
-        success: toastToneCopy.uploaded,
-        error: toastToneCopy.refused,
-      });
-    }
-    case 'dismiss': {
-      return dismissToast();
-    }
-  }
+const raiseByKind: globalThis.Record<Kind, () => unknown> = {
+  show: () =>
+    ToastStore.toast({
+      title: 'Scheduled: Catch up',
+      description: 'Friday, February 10, 2023 at 5:57 PM',
+    }),
+  destructive: () =>
+    ToastStore.toast({
+      variant: 'destructive',
+      title: 'Uh oh! Something went wrong.',
+      description: 'There was a problem with your request.',
+    }),
+  action: () =>
+    ToastStore.toast({
+      title: 'Undo available',
+      description: 'Your changes were saved.',
+      action: { altText: 'Undo the change', label: 'Undo' },
+    }),
+  title: () => ToastStore.toast({ title: 'Title only' }),
+  rich: () =>
+    ToastStore.toast<ToasterHost, ToasterParts>({
+      title: (h) =>
+        h.text
+          .style({ color: h.reads.theme.fg, fontSize: 14, fontWeight: '700' })
+          .children('Build finished'),
+      description: (h) =>
+        h.text
+          .style({ color: h.reads.theme.fg, fontSize: 12, fontFamily: 'Menlo' })
+          .children('Deployed v2.4.1 to production'),
+    }),
+  view: () =>
+    ToastStore.toast<ToasterHost, ToasterParts>({
+      title: 'File shared',
+      description: 'Anyone with the link can view it.',
+      action: (h, t) =>
+        t
+          .action({ altText: 'Open the file' })
+          .style({ backgroundColor: h.reads.theme.accent, borderWidth: 0 })
+          .children(h.text.style({ color: h.reads.theme.onAccent, fontSize: 14 }).children('Open')),
+    }),
+  background: () =>
+    ToastStore.toast({
+      title: 'Background toast',
+      description: 'Announced politely.',
+      type: 'background',
+      duration: LONG,
+    }),
+  success: () => ToastStore.toast.success(GalleryToastTones.toastToneCopy.saved),
+  error: () => ToastStore.toast.error(GalleryToastTones.toastToneCopy.failed),
+  promise: () =>
+    ToastStore.toast.promise(GalleryToastTones.simulatedUpload(), {
+      loading: GalleryToastTones.toastToneCopy.uploading,
+      success: GalleryToastTones.toastToneCopy.uploaded,
+      error: GalleryToastTones.toastToneCopy.refused,
+    }),
+  dismiss: () => ToastStore.dismissToast(),
 };
+
+const raise = (kind: Kind) => raiseByKind[kind]();
 
 const run = Command.make('ToastDemoRaise', { args: { kind: Schema.Literals(kinds) } }, ({ kind }) =>
   Effect.sync(() => raise(kind)).pipe(Effect.as(Component.noop)),
@@ -123,11 +106,11 @@ const labels: ReadonlyArray<readonly [Kind, string]> = [
 
 const Demo = Native.component({
   name: 'ToastGallery',
-  reads: nativeThemeReads,
-  model: Schema.Struct({}),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Null,
   message: Message,
 }).make({
-  init: () => ({}),
+  init: () => null,
   update: { Raise: ($, { kind }) => $.run(run.make({ kind })) },
   view: (h) =>
     h.view.style({ gap: 24 }).children(
@@ -135,7 +118,7 @@ const Demo = Native.component({
         .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
         .children(
           labels.map(([kind, label]) =>
-            Button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }).key(
+            button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }).key(
               `raise-${kind}`,
             ),
           ),
@@ -151,7 +134,7 @@ const Demo = Native.component({
           borderColor: h.reads.theme.line,
           borderRadius: 8,
         })
-        .children(Toaster(h, { visibleToasts: 3 })),
+        .children(toaster(h, { visibleToasts: 3 })),
     ),
 });
 

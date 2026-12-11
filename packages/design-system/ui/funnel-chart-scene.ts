@@ -1,4 +1,4 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import type { FunnelProps } from '@repo/design-system/ui/funnel-chart-options';
 
 export type FunnelStageScene = {
@@ -75,7 +75,7 @@ function verticalStagePath(
 
 /** Diagonal hatch lines clipped cleanly to a stage's bounding box for native/web parity. */
 function diagonalStripes(x: number, y: number, w: number, h: number, step = 10): string {
-  const segs: Array<string> = [];
+  const segs: string[] = [];
   for (let offset = -h; offset < w + h; offset += step) {
     const x1 = x + Math.max(0, offset);
     const y1 = y + Math.max(0, -offset);
@@ -108,7 +108,7 @@ function buildHorizontalStages(
   const segW = (innerW - Math.max(0, count - 1) * props.gap) / count;
   const midY = padY + innerH / 2;
   const curved = props.edges === 'curved';
-  const stages: Array<FunnelStageScene> = [];
+  const stages: FunnelStageScene[] = [];
 
   for (let i = 0; i < count; i++) {
     const cur = props.data[i];
@@ -131,7 +131,7 @@ function buildHorizontalStages(
       index: i,
       label: cur.label,
       value: cur.value,
-      displayValue: cur.displayValue ?? groupedInteger(cur.value),
+      displayValue: cur.displayValue ?? Format.groupedInteger(cur.value),
       color: cur.color,
       gradient: cur.gradient,
       path: horizontalStagePath(x0, x1, top0, bot0, top1, bot1, curved),
@@ -159,7 +159,7 @@ function buildVerticalStages(
   const segH = (innerH - Math.max(0, count - 1) * props.gap) / count;
   const midX = padX + innerW / 2;
   const curved = props.edges === 'curved';
-  const stages: Array<FunnelStageScene> = [];
+  const stages: FunnelStageScene[] = [];
 
   for (let i = 0; i < count; i++) {
     const cur = props.data[i];
@@ -182,7 +182,7 @@ function buildVerticalStages(
       index: i,
       label: cur.label,
       value: cur.value,
-      displayValue: cur.displayValue ?? groupedInteger(cur.value),
+      displayValue: cur.displayValue ?? Format.groupedInteger(cur.value),
       color: cur.color,
       gradient: cur.gradient,
       path: verticalStagePath(y0, y1, left0, right0, left1, right1, curved),
@@ -219,7 +219,7 @@ export function funnelScene(props: FunnelProps, containerWidth: number): FunnelS
 
   let gridPath = '';
   if (props.grid) {
-    const lines: Array<string> = [];
+    const lines: string[] = [];
     for (let i = 0; i <= 4; i++) {
       const y = padY + (innerH * i) / 4;
       lines.push(`M${padX},${y} H${padX + innerW}`);

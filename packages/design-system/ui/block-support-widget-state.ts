@@ -1,9 +1,4 @@
-import {
-  CHAT_REPLIES,
-  CHAT_START,
-  EXPORT_ARTICLES,
-  searchArticles,
-} from '@repo/design-system/ui/block-support-widget-data';
+import * as BlockSupportWidgetData from '@repo/design-system/ui/block-support-widget-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -69,7 +64,7 @@ const state = {
     pick: -1,
     article: '',
     helpful: '',
-    chat: [...CHAT_START],
+    chat: [...BlockSupportWidgetData.CHAT_START],
     draft: '',
     typing: false,
     replies: 0,
@@ -94,7 +89,10 @@ const state = {
     Cleared: ($) =>
       $.evolve({ query: '', pick: -1, focusSeq: $.model.focusSeq + 1, focusTarget: 'search' }),
     Picked: ($, { delta }) => {
-      const hits = searchArticles(EXPORT_ARTICLES, $.model.query).length;
+      const hits = BlockSupportWidgetData.searchArticles(
+        BlockSupportWidgetData.EXPORT_ARTICLES,
+        $.model.query,
+      ).length;
       if (hits === 0) {
         return $.model;
       }
@@ -139,8 +137,11 @@ const state = {
       if (!$.model.typing || token !== $.model.chat.length) {
         return $.model;
       }
-      const replyIndex = Math.min($.model.replies, CHAT_REPLIES.length - 1);
-      const text = CHAT_REPLIES[replyIndex] ?? CHAT_REPLIES[0] ?? '';
+      const replyIndex = Math.min($.model.replies, BlockSupportWidgetData.CHAT_REPLIES.length - 1);
+      const text =
+        BlockSupportWidgetData.CHAT_REPLIES[replyIndex] ??
+        BlockSupportWidgetData.CHAT_REPLIES[0] ??
+        '';
       return $.evolve({
         chat: [...$.model.chat, { id: `a${$.model.chat.length}`, from: 'agent', text }],
         typing: false,
@@ -174,8 +175,10 @@ const blockSupportWidgetStateRaw = {
 
 export function blockSupportWidgetView(model: Model) {
   const searching = model.query.trim() !== '';
-  const hits = searching ? searchArticles(EXPORT_ARTICLES, model.query) : EXPORT_ARTICLES;
-  const article = EXPORT_ARTICLES.find((a) => a.id === model.article);
+  const hits = searching
+    ? BlockSupportWidgetData.searchArticles(BlockSupportWidgetData.EXPORT_ARTICLES, model.query)
+    : BlockSupportWidgetData.EXPORT_ARTICLES;
+  const article = BlockSupportWidgetData.EXPORT_ARTICLES.find((a) => a.id === model.article);
   return { searching, hits, article };
 }
 

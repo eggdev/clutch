@@ -5,14 +5,14 @@ import type {
   CommandShortcutOptions,
 } from '@repo/design-system/ui/command-options';
 import type { CommandConfig } from '@repo/design-system/ui/command-state';
-import { commandChildren } from '@repo/design-system/ui/command-state';
-import { Dialog } from '@repo/design-system/ui/native/dialog';
-import { Control, commandPart } from '@repo/design-system/ui/native/internal/command-parts';
+import * as CommandState from '@repo/design-system/ui/command-state';
+import * as NativeDialog from '@repo/design-system/ui/native/dialog';
+import * as CommandParts from '@repo/design-system/ui/native/internal/command-parts';
 import type {
   NativeCommandParts,
   NativeInline,
 } from '@repo/design-system/ui/native/internal/command-parts';
-import { command } from '@repo/design-system/ui/native/styles/command';
+import { command as commandStyles } from '@repo/design-system/ui/native/styles/command';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 function renderCommand<M>(
@@ -32,8 +32,8 @@ function renderCommand<M>(
     shouldFilter: options.shouldFilter !== false,
     selects,
   };
-  const s = command(h.reads.theme);
-  return Control(h, {
+  const s = commandStyles(h.reads.theme);
+  return CommandParts.Control(h, {
     key: options.key,
     props: { value: options.value, defaultValue: options.defaultValue },
     onEmit: {
@@ -41,7 +41,10 @@ function renderCommand<M>(
       Selected: ({ value }) => selects.get(value)?.(value),
     },
     view: (parts) => {
-      const { children } = commandChildren(commandPart<M>(h, parts, config, dialog), options.view);
+      const { children } = CommandState.commandChildren(
+        CommandParts.commandPart<M>(h, parts, config, dialog),
+        options.view,
+      );
       return h.view
         .prop('accessibilityLabel', options.label)
         .style({ ...s.root.view, ...(dialog && { flexGrow: 1 }) })
@@ -55,7 +58,7 @@ function renderCommand<M>(
  * of items that the search filters and sorts by score. A press selects an
  * item.
  */
-export function Command<M>(
+export function command<M>(
   h: ThemedH<M>,
   options: CommandOptions<
     M,
@@ -69,13 +72,13 @@ export function Command<M>(
 }
 
 /** `CommandShortcut`: a keyboard hint at the end of an item. */
-export function CommandShortcut<M>(h: ThemedH<M>, _options: CommandShortcutOptions = {}) {
-  const s = command(h.reads.theme);
+export function commandShortcut<M>(h: ThemedH<M>, _options: CommandShortcutOptions = {}) {
+  const s = commandStyles(h.reads.theme);
   return h.text.style({ ...s.shortcut.view, ...s.shortcut.text });
 }
 
 /** `CommandDialog`: a command inside a modal that a backdrop tap or a back request closes. */
-export function CommandDialog<M>(
+export function commandDialog<M>(
   h: ThemedH<M>,
   options: CommandDialogOptions<
     M,
@@ -86,8 +89,8 @@ export function CommandDialog<M>(
   >,
 ) {
   const { key, open, defaultOpen, onOpenChange, ...rest } = options;
-  const s = command(h.reads.theme);
-  return Dialog(h, {
+  const s = commandStyles(h.reads.theme);
+  return NativeDialog.dialog(h, {
     ...(key === undefined ? {} : { key }),
     ...(open === undefined ? {} : { open }),
     ...(defaultOpen === undefined ? {} : { defaultOpen }),

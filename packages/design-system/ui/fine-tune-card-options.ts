@@ -11,7 +11,7 @@ export type FineTuneFieldSpec = {
 };
 
 /** Parameter ranges and defaults for `FineTuneCard`. */
-export const fineTuneFields: Record<FineTuneFieldName, FineTuneFieldSpec> = {
+export const fineTuneFields: globalThis.Record<FineTuneFieldName, FineTuneFieldSpec> = {
   width: { label: 'W', min: 40, max: 999, start: 324, suffix: '' },
   height: { label: 'H', min: 24, max: 999, start: 96, suffix: '' },
   radius: { label: 'Radius', min: 0, max: 64, start: 28, suffix: '' },

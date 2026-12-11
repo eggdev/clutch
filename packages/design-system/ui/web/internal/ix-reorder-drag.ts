@@ -1,7 +1,4 @@
-import {
-  ixReorderListMessage,
-  moveReorderItem,
-} from '@repo/design-system/ui/ix-reorder-list-state';
+import * as IxReorderListState from '@repo/design-system/ui/ix-reorder-list-state';
 import type { IxReorderListMessage } from '@repo/design-system/ui/ix-reorder-list-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -66,7 +63,10 @@ export const ixReorderDrag = Mount.makeStream(
               return;
             }
             drag.active = true;
-            Queue.offerUnsafe(queue, ixReorderListMessage.DragStarted({ id: drag.id }));
+            Queue.offerUnsafe(
+              queue,
+              IxReorderListState.ixReorderListMessage.DragStarted({ id: drag.id }),
+            );
           }
           if (!isReducedMotion()) {
             drag.el.style.transform = `translate3d(0, ${dy}px, 0)`;
@@ -86,11 +86,18 @@ export const ixReorderDrag = Mount.makeStream(
           const midpoint = rect.top + rect.height / 2;
           const crossed = dy > 0 ? event.clientY > midpoint : event.clientY < midpoint;
           if (crossed) {
-            const nextIds = moveReorderItem(current.ids, currentIndex, neighborIndex);
+            const nextIds = IxReorderListState.moveReorderItem(
+              current.ids,
+              currentIndex,
+              neighborIndex,
+            );
             current = { ...current, ids: nextIds };
             drag.startY = event.clientY;
             clearStyle(drag.el);
-            Queue.offerUnsafe(queue, ixReorderListMessage.Swapped({ ids: nextIds }));
+            Queue.offerUnsafe(
+              queue,
+              IxReorderListState.ixReorderListMessage.Swapped({ ids: nextIds }),
+            );
           }
         };
 
@@ -105,7 +112,10 @@ export const ixReorderDrag = Mount.makeStream(
           window.removeEventListener('pointercancel', endDrag);
           clearStyle(finished.el);
           if (finished.active) {
-            Queue.offerUnsafe(queue, ixReorderListMessage.DragEnded({ id: finished.id }));
+            Queue.offerUnsafe(
+              queue,
+              IxReorderListState.ixReorderListMessage.DragEnded({ id: finished.id }),
+            );
           }
         };
 
@@ -137,23 +147,26 @@ export const ixReorderDrag = Mount.makeStream(
             event.preventDefault();
             if (held === id) {
               held = null;
-              Queue.offerUnsafe(queue, ixReorderListMessage.Drop({ id }));
+              Queue.offerUnsafe(queue, IxReorderListState.ixReorderListMessage.Drop({ id }));
             } else {
               held = id;
-              Queue.offerUnsafe(queue, ixReorderListMessage.Grab({ id }));
+              Queue.offerUnsafe(queue, IxReorderListState.ixReorderListMessage.Grab({ id }));
             }
             return;
           }
           if (event.key === 'Escape' && held !== null) {
             event.preventDefault();
             held = null;
-            Queue.offerUnsafe(queue, ixReorderListMessage.Cancel());
+            Queue.offerUnsafe(queue, IxReorderListState.ixReorderListMessage.Cancel());
             return;
           }
           if (held === id && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
             event.preventDefault();
             const delta = event.key === 'ArrowUp' ? -1 : 1;
-            Queue.offerUnsafe(queue, ixReorderListMessage.Step({ id, delta, commit: false }));
+            Queue.offerUnsafe(
+              queue,
+              IxReorderListState.ixReorderListMessage.Step({ id, delta, commit: false }),
+            );
           }
         };
 

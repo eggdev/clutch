@@ -1,5 +1,4 @@
 import { Database as SqliteDatabase } from 'bun:sqlite';
-import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -11,6 +10,7 @@ import type { Actor } from '@repo/identity/types/actor';
 import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { Effect, Layer, Option } from 'effect';
+import { SecureRandom } from 'effect/crypto';
 
 export type AuthConfig = {
   /** Path to the SQLite database file, or `':memory:'` for tests. */
@@ -35,7 +35,7 @@ export function resolveAuthSecret(databasePath: string, explicit?: string): stri
     return explicit;
   }
   if (databasePath === ':memory:') {
-    return randomBytes(32).toString('hex');
+    return Buffer.from(SecureRandom.randomBytesUnsafe(32)).toString('hex');
   }
   const secretFile = path.join(path.dirname(databasePath), 'auth-secret');
   if (existsSync(secretFile)) {
@@ -45,7 +45,7 @@ export function resolveAuthSecret(databasePath: string, explicit?: string): stri
     }
   }
   mkdirSync(path.dirname(secretFile), { recursive: true });
-  const generated = randomBytes(32).toString('hex');
+  const generated = Buffer.from(SecureRandom.randomBytesUnsafe(32)).toString('hex');
   writeFileSync(secretFile, `${generated}\n`, { mode: 0o600 });
   return generated;
 }
@@ -77,7 +77,7 @@ function readOrganizationId(value: object): string | undefined {
   return typeof field === 'string' && field.length > 0 ? field : undefined;
 }
 
-function defaultTrustedOrigins(baseURL?: string, allowLocalhost = true): Array<string> {
+function defaultTrustedOrigins(baseURL?: string, allowLocalhost = true): string[] {
   const origins = allowLocalhost
     ? ['http://localhost:*', 'http://127.0.0.1:*', 'http://*.localhost:*', 'https://*.localhost:*']
     : [];
@@ -136,7 +136,7 @@ export function AuthBetterAuth(config: AuthConfig) {
           user: {
             create: {
               before: (created) => {
-                const organizationId = readOrganizationId(created) ?? crypto.randomUUID();
+                const organizationId = readOrganizationId(created) ?? SecureRandom.uuidV4Unsafe();
                 return Promise.resolve({
                   data: {
                     ...created,

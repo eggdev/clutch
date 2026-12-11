@@ -1,9 +1,4 @@
-import {
-  pivotDimensions,
-  pivotMeasures,
-  pivotRecords,
-  pivotZones,
-} from '@repo/design-system/fixtures/pivot-builder';
+import * as PivotBuilder from '@repo/design-system/fixtures/pivot-builder';
 
 /** What the gallery passes the pivot builder: the clinics' sample bookings, or none while loading. */
 export const pivotOptions = (loaded = true) => ({
@@ -11,10 +6,10 @@ export const pivotOptions = (loaded = true) => ({
   subtitle: 'August to October, five clinics',
   locale: 'en-US',
   currency: 'USD',
-  dimensions: pivotDimensions,
-  measures: pivotMeasures,
-  records: loaded ? pivotRecords : [],
-  defaultZones: pivotZones,
+  dimensions: PivotBuilder.pivotDimensions,
+  measures: PivotBuilder.pivotMeasures,
+  records: loaded ? PivotBuilder.pivotRecords : [],
+  defaultZones: PivotBuilder.pivotZones,
   labels: { fileName: 'bookings-pivot.csv' },
   empty: {
     title: 'No bookings yet',

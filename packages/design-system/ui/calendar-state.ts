@@ -1,26 +1,8 @@
 import { TZDate } from '@date-fns/tz';
-import { makeLib, mk, startOfDay, toZone } from '@repo/design-system/ui/calendar-dates';
+import * as CalendarDates from '@repo/design-system/ui/calendar-dates';
 import type { GridConfig, MoveBy } from '@repo/design-system/ui/calendar-grid';
-import {
-  buildMonths,
-  clampMonth,
-  createGetModifiers,
-  dayFromKey,
-  daysOf,
-  focusTargetOf,
-  initialMonthOf,
-  nextFocusOf,
-  nextMonthOf,
-  previousMonthOf,
-} from '@repo/design-system/ui/calendar-grid';
-import {
-  convertMatchers,
-  isSelectedOn,
-  selectionFromTimes,
-  selectionToTimes,
-  selectValue,
-  zonedSelection,
-} from '@repo/design-system/ui/calendar-matchers';
+import * as CalendarGrid from '@repo/design-system/ui/calendar-grid';
+import * as CalendarMatchers from '@repo/design-system/ui/calendar-matchers';
 import type { Matchers, SelectionTimes } from '@repo/design-system/ui/calendar-matchers';
 import type {
   CalendarOptions,
@@ -108,27 +90,27 @@ type Props = { readonly settings: CalendarSettings };
 export function configOf(settings: CalendarSettings): GridConfig {
   const { timeZone } = settings;
   const zoned = (date: Date | undefined) =>
-    date === undefined || timeZone === undefined ? date : toZone(date, timeZone);
+    date === undefined || timeZone === undefined ? date : CalendarDates.toZone(date, timeZone);
   const broadcastCalendar = settings.broadcastCalendar === true;
   const ISOWeek = settings.ISOWeek === true;
-  const lib = makeLib(
+  const lib = CalendarDates.makeLib(
     settings.locale,
     broadcastCalendar ? 1 : settings.weekStartsOn,
     timeZone,
     settings.numerals,
   );
-  const modifiers: Record<string, Matchers> = {};
+  const modifiers: globalThis.Record<string, Matchers> = {};
   for (const [name, value] of Object.entries(settings.modifiers ?? {})) {
-    modifiers[name] = convertMatchers(value, timeZone) ?? false;
+    modifiers[name] = CalendarMatchers.convertMatchers(value, timeZone) ?? false;
   }
   return {
     lib,
     mode: settings.mode,
     numberOfMonths: settings.numberOfMonths ?? 1,
     showOutsideDays: settings.showOutsideDays ?? true,
-    today: startOfDay(zoned(settings.today) ?? settings.today),
-    disabled: convertMatchers(settings.disabled, timeZone),
-    hidden: convertMatchers(settings.hidden, timeZone),
+    today: CalendarDates.startOfDay(zoned(settings.today) ?? settings.today),
+    disabled: CalendarMatchers.convertMatchers(settings.disabled, timeZone),
+    hidden: CalendarMatchers.convertMatchers(settings.hidden, timeZone),
     modifiers: settings.modifiers === undefined ? undefined : modifiers,
     startMonth: zoned(settings.startMonth),
     endMonth: zoned(settings.endMonth),
@@ -147,7 +129,7 @@ export function configOf(settings: CalendarSettings): GridConfig {
     min: settings.min,
     max: settings.max,
     controlled: settings.onSelect !== undefined,
-    selected: zonedSelection(settings.selected, timeZone),
+    selected: CalendarMatchers.zonedSelection(settings.selected, timeZone),
   };
 }
 
@@ -157,18 +139,20 @@ export const dateIn = (config: GridConfig) => (time: number) =>
 
 /** The first month shown: the controlled month, or the month the model holds. */
 export const firstMonthOf = (config: GridConfig, modelMonth: number): Date =>
-  config.month === undefined ? dateIn(config)(modelMonth) : initialMonthOf(config);
+  config.month === undefined ? dateIn(config)(modelMonth) : CalendarGrid.initialMonthOf(config);
 
 /** The selection shown: the caller's, or the one the calendar keeps. */
 export const selectionOf = (config: GridConfig, selected: SelectionTimes): CalendarSelection =>
-  config.controlled ? config.selected : selectionFromTimes(selected, dateIn(config));
+  config.controlled
+    ? config.selected
+    : CalendarMatchers.selectionFromTimes(selected, dateIn(config));
 
 const navKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'PageUp', 'PageDown']);
 /** The keys that move the focused day: the day buttons cancel their default. */
 export const isNavKey = (key: string) => navKeys.has(key) || key === 'Home' || key === 'End';
 
 type KeyMove = readonly [MoveBy, 'before' | 'after'];
-const keyMoves: Readonly<Record<string, (shift: boolean, rtl: boolean) => KeyMove>> = {
+const keyMoves: Readonly<globalThis.Record<string, (shift: boolean, rtl: boolean) => KeyMove>> = {
   ArrowLeft: (shift, rtl) => [shift ? 'month' : 'day', rtl ? 'after' : 'before'],
   ArrowRight: (shift, rtl) => [shift ? 'month' : 'day', rtl ? 'before' : 'after'],
   ArrowDown: (shift) => [shift ? 'year' : 'week', 'after'],
@@ -198,12 +182,15 @@ function goToMonth($: Update, step: Step, month: Date): Step {
 function stepMonth($: Update, which: 'previous' | 'next'): Step | Model {
   const config = configOf($.props.settings);
   const first = firstMonthOf(config, $.model.month);
-  const target = which === 'previous' ? previousMonthOf(config, first) : nextMonthOf(config, first);
+  const target =
+    which === 'previous'
+      ? CalendarGrid.previousMonthOf(config, first)
+      : CalendarGrid.nextMonthOf(config, first);
   if (target === undefined) {
     return $.model;
   }
   // react-day-picker: `goToMonth(target)`, then `onPrevClick(target)` / `onNextClick(target)`.
-  const moved = goToMonth($, $.evolve({}), clampMonth(config, target));
+  const moved = goToMonth($, $.evolve({}), CalendarGrid.clampMonth(config, target));
   return moved.emit(
     which === 'previous'
       ? calendarEvents.PreviousClicked({ month: target })
@@ -212,21 +199,27 @@ function stepMonth($: Update, which: 'previous' | 'next'): Step | Model {
 }
 
 const shownKeys = (config: GridConfig, modelMonth: number) =>
-  new Set(daysOf(buildMonths(config, firstMonthOf(config, modelMonth))).map((day) => day.key));
+  new Set(
+    CalendarGrid.daysOf(CalendarGrid.buildMonths(config, firstMonthOf(config, modelMonth))).map(
+      (day) => day.key,
+    ),
+  );
 
 function pressDay($: Update, key: string, disabled: boolean, modifiers: DayModifiers) {
   const next = $.evolve({ focused: key });
   const config = configOf($.props.settings);
-  const { date } = dayFromKey(config, key);
+  const { date } = CalendarGrid.dayFromKey(config, key);
   const clicked = calendarEvents.DayClicked({ date, modifiers, key: '' });
   if (disabled) {
     return next;
   }
-  const picked = selectValue(config, selectionOf(config, $.model.selected), date);
+  const picked = CalendarMatchers.selectValue(config, selectionOf(config, $.model.selected), date);
   if (picked === null) {
     return next.emit(clicked);
   }
-  const kept = config.controlled ? next : next.evolve({ selected: selectionToTimes(picked.value) });
+  const kept = config.controlled
+    ? next
+    : next.evolve({ selected: CalendarMatchers.selectionToTimes(picked.value) });
   return kept.emit(
     calendarEvents.Selected({ value: picked.value, date, modifiers, key: '' }),
     clicked,
@@ -235,13 +228,22 @@ function pressDay($: Update, key: string, disabled: boolean, modifiers: DayModif
 
 function pressKey($: Update, key: string, shift: boolean, day: string, modifiers: DayModifiers) {
   const config = configOf($.props.settings);
-  const notify = calendarEvents.DayKeyDown({ date: dayFromKey(config, day).date, modifiers, key });
+  const notify = calendarEvents.DayKeyDown({
+    date: CalendarGrid.dayFromKey(config, day).date,
+    modifiers,
+    key,
+  });
   const move = keyMove(key, shift, $.props.settings.dir === 'rtl');
   const { focused } = $.model;
   const next =
     move === undefined || focused === null
       ? undefined
-      : nextFocusOf(config, move[0], move[1], dayFromKey(config, focused));
+      : CalendarGrid.nextFocusOf(
+          config,
+          move[0],
+          move[1],
+          CalendarGrid.dayFromKey(config, focused),
+        );
   if (next === undefined) {
     return $.evolve({}).emit(notify);
   }
@@ -251,7 +253,9 @@ function pressKey($: Update, key: string, shift: boolean, day: string, modifiers
     return $.evolve({}).emit(notify);
   }
   const moved = $.evolve({ focused: next.key });
-  return (inCalendar ? moved : goToMonth($, moved, clampMonth(config, next.date))).emit(notify);
+  return (
+    inCalendar ? moved : goToMonth($, moved, CalendarGrid.clampMonth(config, next.date))
+  ).emit(notify);
 }
 
 function blurDay($: Update, key: string, modifiers: DayModifiers) {
@@ -264,7 +268,11 @@ function blurDay($: Update, key: string, modifiers: DayModifiers) {
       : $.evolve({});
   return shownKeys(config, $.model.month).has(key)
     ? step.emit(
-        calendarEvents.DayBlurred({ date: dayFromKey(config, key).date, modifiers, key: '' }),
+        calendarEvents.DayBlurred({
+          date: CalendarGrid.dayFromKey(config, key).date,
+          modifiers,
+          key: '',
+        }),
       )
     : step;
 }
@@ -273,74 +281,51 @@ function changeCaption($: Update, time: number, month: number | undefined, year?
   const config = configOf($.props.settings);
   const base = dateIn(config)(time);
   // date-fns `setYear` keeps the month and clamps the day: the first of a month never moves.
-  const target = mk(base, year ?? base.getFullYear(), month ?? base.getMonth(), 1);
-  return goToMonth($, $.evolve({ sheet: null }), clampMonth(config, target));
+  const target = CalendarDates.mk(base, year ?? base.getFullYear(), month ?? base.getMonth(), 1);
+  return goToMonth($, $.evolve({ sheet: null }), CalendarGrid.clampMonth(config, target));
 }
 
 export const calendarState = {
   init: ($: { readonly props: Props }): Model => {
     const config = configOf($.props.settings);
-    const first = initialMonthOf(config);
+    const first = CalendarGrid.initialMonthOf(config);
     let focused: string | null = null;
     if ($.props.settings.autoFocus === true) {
-      const days = daysOf(buildMonths(config, first));
-      const getModifiers = createGetModifiers(config, days);
-      const isSelected = (date: Date) => isSelectedOn(config.mode, config.selected, date);
-      focused = focusTargetOf(days, getModifiers, isSelected, null)?.key ?? null;
+      const days = CalendarGrid.daysOf(CalendarGrid.buildMonths(config, first));
+      const getModifiers = CalendarGrid.createGetModifiers(config, days);
+      const isSelected = (date: Date) =>
+        CalendarMatchers.isSelectedOn(config.mode, config.selected, date);
+      focused = CalendarGrid.focusTargetOf(days, getModifiers, isSelected, null)?.key ?? null;
     }
     return {
       month: first.getTime(),
-      selected: selectionToTimes(config.selected),
+      selected: CalendarMatchers.selectionToTimes(config.selected),
       focused,
       lastFocused: null,
       sheet: null,
     };
   },
   update: ($: Update, m: CalendarMessage): Step | Model => {
-    const day = (key: string) => dayFromKey(configOf($.props.settings), key).date;
-    switch (m._tag) {
-      case 'ClickedPrevious': {
-        return stepMonth($, 'previous');
-      }
-      case 'ClickedNext': {
-        return stepMonth($, 'next');
-      }
-      case 'ClickedDay': {
-        return pressDay($, m.key, m.disabled, m.modifiers);
-      }
-      case 'FocusedDay': {
-        return $.evolve({ focused: m.key }).emit(
-          calendarEvents.DayFocused({ date: day(m.key), modifiers: m.modifiers, key: '' }),
-        );
-      }
-      case 'BlurredDay': {
-        return blurDay($, m.key, m.modifiers);
-      }
-      case 'EnteredDay': {
-        return $.emit(
-          calendarEvents.DayMouseEnter({ date: day(m.key), modifiers: m.modifiers, key: '' }),
-        );
-      }
-      case 'LeftDay': {
-        return $.emit(
-          calendarEvents.DayMouseLeave({ date: day(m.key), modifiers: m.modifiers, key: '' }),
-        );
-      }
-      case 'PressedKey': {
-        return pressKey($, m.key, m.shift, m.day, m.modifiers);
-      }
-      case 'ChangedMonth': {
-        return changeCaption($, m.time, m.value);
-      }
-      case 'ChangedYear': {
-        return changeCaption($, m.time, undefined, m.value);
-      }
-      case 'OpenedSheet': {
-        return $.evolve({ sheet: m.name });
-      }
-      case 'ClosedSheet': {
-        return $.evolve({ sheet: null });
-      }
-    }
+    const day = (key: string) => CalendarGrid.dayFromKey(configOf($.props.settings), key).date;
+    return calendarMessage.match(m, {
+      ClickedPrevious: () => stepMonth($, 'previous'),
+      ClickedNext: () => stepMonth($, 'next'),
+      ClickedDay: ({ key, disabled, modifiers }) => pressDay($, key, disabled, modifiers),
+      FocusedDay: ({ key, modifiers }) =>
+        $.evolve({ focused: key }).emit(
+          calendarEvents.DayFocused({ date: day(key), modifiers, key: '' }),
+        ),
+      BlurredDay: ({ key, modifiers }) => blurDay($, key, modifiers),
+      EnteredDay: ({ key, modifiers }) =>
+        $.emit(calendarEvents.DayMouseEnter({ date: day(key), modifiers, key: '' })),
+      LeftDay: ({ key, modifiers }) =>
+        $.emit(calendarEvents.DayMouseLeave({ date: day(key), modifiers, key: '' })),
+      PressedKey: ({ key, shift, day: targetDay, modifiers }) =>
+        pressKey($, key, shift, targetDay, modifiers),
+      ChangedMonth: ({ time, value }) => changeCaption($, time, value),
+      ChangedYear: ({ time, value }) => changeCaption($, time, undefined, value),
+      OpenedSheet: ({ name }) => $.evolve({ sheet: name }),
+      ClosedSheet: () => $.evolve({ sheet: null }),
+    });
   },
 };

@@ -1,27 +1,19 @@
-import {
-  COMMAND_SECTIONS,
-  COMMAND_SETTINGS,
-  commandSectionLabel,
-} from '@repo/design-system/ui/block-settings-command-data';
+import * as BlockSettingsCommandData from '@repo/design-system/ui/block-settings-command-data';
 import type { SettingItem } from '@repo/design-system/ui/block-settings-command-data';
 import type { BlockSettingsCommandOptions } from '@repo/design-system/ui/block-settings-command-options';
-import {
-  BlockSettingsCommandMessage as Message,
-  blockSettingsCommandSpec,
-  blockSettingsCommandState,
-} from '@repo/design-system/ui/block-settings-command-state';
+import * as BlockSettingsCommandState from '@repo/design-system/ui/block-settings-command-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { CommandDialog } from '@repo/design-system/ui/web/command';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import * as WebCommand from '@repo/design-system/ui/web/command';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSettingsCommandWeb as web } from '@repo/design-system/ui/web/internal/block-settings-command.stylex';
-import { Select } from '@repo/design-system/ui/web/select';
-import { Switch } from '@repo/design-system/ui/web/switch';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { select } from '@repo/design-system/ui/web/select';
+import { switchControl } from '@repo/design-system/ui/web/switch';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Match, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Search } from 'lucide';
@@ -30,7 +22,13 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 const onSlashKey =
-  (queue: Queue.Queue<typeof Message.Type, Cause.Done>) => (event: KeyboardEvent) => {
+  (
+    queue: Queue.Queue<
+      typeof BlockSettingsCommandState.BlockSettingsCommandMessage.Type,
+      Cause.Done
+    >,
+  ) =>
+  (event: KeyboardEvent) => {
     if (event.metaKey || event.ctrlKey || event.altKey || event.key !== '/') {
       return;
     }
@@ -42,12 +40,15 @@ const onSlashKey =
       return;
     }
     event.preventDefault();
-    Queue.offerUnsafe(queue, Message.SetOpen({ open: true }));
+    Queue.offerUnsafe(
+      queue,
+      BlockSettingsCommandState.BlockSettingsCommandMessage.SetOpen({ open: true }),
+    );
   };
 
 /** "/" opens the search from anywhere on the page unless a field has focus. */
 const SlashOpens = Mount.makeStream('BlockSettingsCommandSlash', { args: {} }, (node: unknown) =>
-  Stream.callback<typeof Message.Type>((queue) =>
+  Stream.callback<typeof BlockSettingsCommandState.BlockSettingsCommandMessage.Type>((queue) =>
     Effect.gen(function* () {
       if (!(node instanceof HTMLElement)) {
         return;
@@ -63,7 +64,7 @@ const SlashOpens = Mount.makeStream('BlockSettingsCommandSlash', { args: {} }, (
 
 /** The nav follows the scrolling pane: the last section whose top has passed. */
 const ScrollSpy = Mount.makeStream('BlockSettingsCommandSpy', { args: {} }, (node: unknown) =>
-  Stream.callback<typeof Message.Type>((queue) =>
+  Stream.callback<typeof BlockSettingsCommandState.BlockSettingsCommandMessage.Type>((queue) =>
     Effect.gen(function* () {
       if (!(node instanceof HTMLElement)) {
         return;
@@ -84,7 +85,10 @@ const ScrollSpy = Mount.makeStream('BlockSettingsCommandSpy', { args: {} }, (nod
         }
         if (active !== last) {
           last = active;
-          Queue.offerUnsafe(queue, Message.Spied({ section: active }));
+          Queue.offerUnsafe(
+            queue,
+            BlockSettingsCommandState.BlockSettingsCommandMessage.Spied({ section: active }),
+          );
         }
       };
       node.addEventListener('scroll', onScroll, { passive: true });
@@ -143,71 +147,79 @@ const Jumper = Mount.make(
     ).pipe(Effect.as(Component.noop)),
 );
 
-const Control = Html.component(blockSettingsCommandSpec).make({
-  ...blockSettingsCommandState,
+const Control = Html.component(BlockSettingsCommandState.blockSettingsCommandSpec).make({
+  ...BlockSettingsCommandState.blockSettingsCommandState,
   view: (h, model) => {
     const v = (id: string) => model.values[id] ?? '';
 
     const control = (s: SettingItem) => {
-      const c = s.control;
       const label = s.title;
-      switch (c.kind) {
-        case 'text': {
-          return Input(h, { className: css(web.controlWidth) })
-            .attr('type', 'text')
-            .attr('aria-label', label)
-            .attr('aria-describedby', `sc-${s.id}-hint`)
-            .value(v(s.id))
-            .on('input', ({ value }) => Message.SetValue({ id: s.id, value }));
-        }
-        case 'select': {
-          return Select(h, {
-            key: `sc-${s.id}`,
-            value: v(s.id),
-            onValueChange: (value) => Message.SetValue({ id: s.id, value }),
-            items: c.options.map((o) => ({ value: o, label: o })),
-            view: (sel) => [
-              sel.trigger(
-                { className: css(web.controlWidth), attrs: { 'aria-label': label } },
-                sel.value(),
+      return Match.value(s.control).pipe(
+        Match.discriminatorsExhaustive('kind')({
+          text: () =>
+            input(h, { className: css(web.controlWidth) })
+              .attr('type', 'text')
+              .attr('aria-label', label)
+              .attr('aria-describedby', `sc-${s.id}-hint`)
+              .value(v(s.id))
+              .on('input', ({ value }) =>
+                BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({ id: s.id, value }),
               ),
-              sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
-            ],
-          });
-        }
-        case 'segment': {
-          const rootCls = css(web.segmentRoot);
-          const itemCls = css(web.segmentItem);
-          return ToggleGroup(h, {
-            key: `sc-${s.id}`,
-            type: 'single',
-            value: v(s.id),
-            onValueChange: (value) =>
-              value === '' || Array.isArray(value)
-                ? undefined
-                : Message.SetValue({ id: s.id, value }),
-            ...(rootCls === undefined ? {} : { className: rootCls }),
-            attrs: { 'aria-label': label },
-            view: (g) =>
-              g
-                .root()
-                .children(
-                  c.options.map((o) =>
-                    g.item(o, itemCls === undefined ? {} : { className: itemCls }).children(o),
-                  ),
+          select: (c) =>
+            select(h, {
+              key: `sc-${s.id}`,
+              value: v(s.id),
+              onValueChange: (value) =>
+                BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({ id: s.id, value }),
+              items: c.options.map((o) => ({ value: o, label: o })),
+              view: (sel) => [
+                sel.trigger(
+                  { className: css(web.controlWidth), attrs: { 'aria-label': label } },
+                  sel.value(),
                 ),
-          });
-        }
-        case 'switch': {
-          return Switch(h, {
-            key: `sc-${s.id}`,
-            id: `sc-${s.id}`,
-            checked: v(s.id) === '1',
-            onCheckedChange: (on) => Message.SetValue({ id: s.id, value: on ? '1' : '0' }),
-            attrs: { 'aria-label': label, 'aria-describedby': `sc-${s.id}-hint` },
-          });
-        }
-      }
+                sel.content({}, ...c.options.map((o) => sel.item({ value: o }))),
+              ],
+            }),
+          segment: (c) => {
+            const rootCls = css(web.segmentRoot);
+            const itemCls = css(web.segmentItem);
+            return toggleGroup(h, {
+              key: `sc-${s.id}`,
+              type: 'single',
+              value: v(s.id),
+              onValueChange: (value) =>
+                value === '' || globalThis.Array.isArray(value)
+                  ? undefined
+                  : BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({
+                      id: s.id,
+                      value,
+                    }),
+              ...(rootCls === undefined ? {} : { className: rootCls }),
+              attrs: { 'aria-label': label },
+              view: (g) =>
+                g
+                  .root()
+                  .children(
+                    c.options.map((o) =>
+                      g.item(o, itemCls === undefined ? {} : { className: itemCls }).children(o),
+                    ),
+                  ),
+            });
+          },
+          switch: () =>
+            switchControl(h, {
+              key: `sc-${s.id}`,
+              id: `sc-${s.id}`,
+              checked: v(s.id) === '1',
+              onCheckedChange: (on) =>
+                BlockSettingsCommandState.BlockSettingsCommandMessage.SetValue({
+                  id: s.id,
+                  value: on ? '1' : '0',
+                }),
+              attrs: { 'aria-label': label, 'aria-describedby': `sc-${s.id}-hint` },
+            }),
+        }),
+      );
     };
 
     const row = (s: SettingItem) =>
@@ -229,7 +241,7 @@ const Control = Html.component(blockSettingsCommandSpec).make({
       .attr('aria-label', 'Settings sections')
       .class(css(web.nav))
       .children(
-        COMMAND_SECTIONS.map((s) =>
+        BlockSettingsCommandData.COMMAND_SECTIONS.map((s) =>
           h.button
             .key(s.id)
             .attr('type', 'button')
@@ -242,7 +254,12 @@ const Control = Html.component(blockSettingsCommandSpec).make({
                 model.section === s.id && web.navButtonActive,
               ),
             )
-            .on('click', Message.Jumped({ target: `section:${s.id}` }))
+            .on(
+              'click',
+              BlockSettingsCommandState.BlockSettingsCommandMessage.Jumped({
+                target: `section:${s.id}`,
+              }),
+            )
             .children(s.label),
         ),
       );
@@ -253,7 +270,7 @@ const Control = Html.component(blockSettingsCommandSpec).make({
       .class(css(web.pane))
       .onMount(ScrollSpy({}))
       .children(
-        COMMAND_SECTIONS.map((sec) =>
+        BlockSettingsCommandData.COMMAND_SECTIONS.map((sec) =>
           h.section
             .key(sec.id)
             .attr('data-section', sec.id)
@@ -264,7 +281,9 @@ const Control = Html.component(blockSettingsCommandSpec).make({
                 .attr('id', `sc-sec-${sec.id}`)
                 .class(css(web.sectionHeading))
                 .children(sec.label),
-              COMMAND_SETTINGS.filter((s) => s.section === sec.id).map(row),
+              BlockSettingsCommandData.COMMAND_SETTINGS.filter((s) => s.section === sec.id).map(
+                row,
+              ),
             ),
         ),
       );
@@ -288,9 +307,12 @@ const Control = Html.component(blockSettingsCommandSpec).make({
             .attr('aria-haspopup', 'dialog')
             .attr('aria-keyshortcuts', '/')
             .class(css(blockChromeWeb.buttonReset, web.searchTrigger, blockChromeWeb.hoverFill))
-            .on('click', Message.SetOpen({ open: true }))
+            .on(
+              'click',
+              BlockSettingsCommandState.BlockSettingsCommandMessage.SetOpen({ open: true }),
+            )
             .children(
-              Icon(h, { icon: Search, size: 16 }),
+              icon(h, { icon: Search, size: 16 }),
               h.span.class(css(web.searchLabel)).children('Search settings'),
               h.kbd.class(css(web.slashKbd)).children('/'),
             ),
@@ -299,20 +321,24 @@ const Control = Html.component(blockSettingsCommandSpec).make({
           .class(css(web.body))
           .onMount(Jumper({ nonce: model.nonce, target: model.target }))
           .children(nav, pane),
-        CommandDialog(h, {
+        WebCommand.commandDialog(h, {
           key: 'settings-command-dialog',
           open: model.open,
-          onOpenChange: (open) => Message.SetOpen({ open }),
+          onOpenChange: (open) =>
+            BlockSettingsCommandState.BlockSettingsCommandMessage.SetOpen({ open }),
           view: (c) => [
             c.input({ placeholder: 'Search settings' }),
             c.list(
               {},
               c.empty({}, 'No settings match.'),
-              ...COMMAND_SETTINGS.map((s) =>
+              ...BlockSettingsCommandData.COMMAND_SETTINGS.map((s) =>
                 c.item(
                   {
-                    value: `${s.title} ${s.hint} ${commandSectionLabel(s.section)}`,
-                    onSelect: () => Message.Jumped({ target: s.id }),
+                    value: `${s.title} ${s.hint} ${BlockSettingsCommandData.commandSectionLabel(s.section)}`,
+                    onSelect: () =>
+                      BlockSettingsCommandState.BlockSettingsCommandMessage.Jumped({
+                        target: s.id,
+                      }),
                   },
                   h.span
                     .class(css(web.commandItemCopy))
@@ -322,7 +348,7 @@ const Control = Html.component(blockSettingsCommandSpec).make({
                     ),
                   h.span
                     .class(css(web.commandItemSection))
-                    .children(commandSectionLabel(s.section)),
+                    .children(BlockSettingsCommandData.commandSectionLabel(s.section)),
                 ),
               ),
             ),
@@ -332,6 +358,6 @@ const Control = Html.component(blockSettingsCommandSpec).make({
   },
 });
 
-export function BlockSettingsCommand<M>(h: Html.H<M>, options: BlockSettingsCommandOptions = {}) {
+export function blockSettingsCommand<M>(h: Html.H<M>, options: BlockSettingsCommandOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

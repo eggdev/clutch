@@ -1,5 +1,5 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import { LEADS, LEADS_NOW, LEAD_FACTORS } from '@repo/design-system/fixtures/lead-scoring';
+import * as LeadScoring from '@repo/design-system/fixtures/lead-scoring';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -87,7 +87,7 @@ export const leadSample = simulator({
     }),
 });
 
-const leads = LEADS.map((lead) => ({ ...lead, scoring: false }));
+const leads = LeadScoring.LEADS.map((lead) => ({ ...lead, scoring: false }));
 
 export const leadInitial: typeof leadSample.spec.props.Type = {
   initial: { leads, rescoring: false, sentIds: [], runs: 0 },
@@ -97,8 +97,8 @@ export const leadInitial: typeof leadSample.spec.props.Type = {
 export const leadData = {
   title: 'Inbound leads',
   leads,
-  factors: LEAD_FACTORS,
-  now: LEADS_NOW,
+  factors: LeadScoring.LEAD_FACTORS,
+  now: LeadScoring.LEADS_NOW,
   destination: 'Pipeway',
   sentNote: 'Deal created in the New leads stage',
   defaultOpenId: 'hannah',

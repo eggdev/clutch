@@ -1,7 +1,7 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { InputGroupOptions } from '@repo/design-system/ui/input-group-options';
-import { inputGroup } from '@repo/design-system/ui/native/styles/input-group';
+import { inputGroup as inputGroupStyles } from '@repo/design-system/ui/native/styles/input-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Option, Schema } from 'effect';
 import { Command, Component, Renderer, UiSchema } from 'effect/ui';
@@ -47,11 +47,11 @@ const Control = Native.component({
   },
 });
 type Contents<M, R> = string | number | Native.NoTextInput<M, R>;
-export function InputGroup<M, R = never>(
+export function inputGroup<M, R = never>(
   h: ThemedH<M>,
   options: InputGroupOptions<Contents<M, R>, ReturnType<ThemedH<M>['input']['attr']>>,
 ) {
-  const s = inputGroup(h.reads.theme);
+  const s = inputGroupStyles(h.reads.theme);
   const size = options.size === 'sm' ? 'compact' : 'regular';
   return Control(h, {
     key:

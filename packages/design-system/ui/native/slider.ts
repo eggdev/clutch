@@ -3,20 +3,12 @@ import * as Native from '@effect/ui-native/Native';
 import type { SliderOptions, SliderDetentsOptions } from '@repo/design-system/ui/choice-options';
 import { range } from '@repo/design-system/ui/native/styles/range';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  rangeSpec,
-  rangeState,
-  RangeMessage,
-  rangeProps,
-  percent,
-  thumbLabel,
-  detentDetails,
-} from '@repo/design-system/ui/range-state';
+import * as RangeState from '@repo/design-system/ui/range-state';
 import { Command, Component } from 'effect/ui';
 
-const definition = Native.component(rangeSpec);
+const definition = Native.component(RangeState.rangeSpec);
 const withHaptics = definition.update(($, msg) => {
-  const next = rangeState.update($, msg);
+  const next = RangeState.rangeState.update($, msg);
   if (
     $.props.haptic &&
     'emitted' in next &&
@@ -29,7 +21,7 @@ const withHaptics = definition.update(($, msg) => {
   return next;
 });
 const Control = definition.make({
-  init: rangeState.init,
+  init: RangeState.rangeState.init,
   update: withHaptics,
   parts: (p, m) => ({
     values: p.props.values ?? m.values,
@@ -41,7 +33,7 @@ const Control = definition.make({
       const travel = Math.max(0, m.length - 2 * inset);
       const points = (n: number) => (travel > 0 ? (n - inset) / travel : 0);
       const track = view.on('layout', ({ layout }) =>
-        RangeMessage.Measure({ length: vertical ? layout.height : layout.width }),
+        RangeState.RangeMessage.Measure({ length: vertical ? layout.height : layout.width }),
       );
       if (disabled) {
         return track;
@@ -52,39 +44,42 @@ const Control = definition.make({
           props: { threshold: 0, axis: vertical ? 'y' : 'x', capture: true },
 
           onMove: (g) =>
-            RangeMessage.Delta({
+            RangeState.RangeMessage.Delta({
               points: travel > 0 ? ((vertical ? g.dy : g.dx) * m.length) / travel : 0,
             }),
-          onEnd: () => RangeMessage.End(),
-          onCancel: () => RangeMessage.Cancel(),
+          onEnd: () => RangeState.RangeMessage.End(),
+          onCancel: () => RangeState.RangeMessage.Cancel(),
         },
       )
         .on('pointerDown', (e) =>
-          RangeMessage.Down({ fraction: points(vertical ? e.offsetY : e.offsetX), index: -1 }),
+          RangeState.RangeMessage.Down({
+            fraction: points(vertical ? e.offsetY : e.offsetX),
+            index: -1,
+          }),
         )
         .on('pointerMove', (e) =>
-          RangeMessage.Move({ fraction: points(vertical ? e.offsetY : e.offsetX) }),
+          RangeState.RangeMessage.Move({ fraction: points(vertical ? e.offsetY : e.offsetX) }),
         )
-        .on('pointerUp', () => RangeMessage.End())
-        .on('pointerCancel', () => RangeMessage.Cancel());
+        .on('pointerUp', () => RangeState.RangeMessage.End())
+        .on('pointerCancel', () => RangeState.RangeMessage.Cancel());
     }),
     thumb: p.part('view', (view, index: number) =>
       view.on('accessibilityAction', ({ actionName }) =>
         actionName === 'increment' || actionName === 'decrement'
-          ? RangeMessage.Key({ index, key: actionName, shift: false })
+          ? RangeState.RangeMessage.Key({ index, key: actionName, shift: false })
           : undefined,
       ),
     ),
   }),
 });
-export function Slider<M>(
+export function slider<M>(
   h: ThemedH<M>,
   options: SliderOptions<M>,
   detent?: SliderDetentsOptions<M>,
 ) {
-  const props = rangeProps(options, detent);
+  const props = RangeState.rangeProps(options, detent);
   const styles = range(h.reads.theme);
-  const info = detent && detentDetails(detent);
+  const info = detent && RangeState.detentDetails(detent);
   return Control(h, {
     key: options.key,
     props,
@@ -93,7 +88,7 @@ export function Slider<M>(
       Committed: ({ values }) => options.onValueCommit?.([...values]),
     },
     view: (p) => {
-      const positions = p.values.map((n) => percent(n, props.min, props.max));
+      const positions = p.values.map((n) => RangeState.percent(n, props.min, props.max));
       // One thumb unless `thumbs` asks for more, as on the web; the fill still spans every value.
       const drawn = Math.max(1, Math.min(options.thumbs ?? 1, positions.length));
       const near = positions.length > 1 ? Math.min(...positions) : 0;
@@ -133,7 +128,7 @@ export function Slider<M>(
               .prop('accessibilityRole', 'adjustable')
               .prop(
                 'accessibilityLabel',
-                thumbLabel(options.attrs?.['aria-label'], index, positions.length),
+                RangeState.thumbLabel(options.attrs?.['aria-label'], index, positions.length),
               )
               .prop('accessibilityState', { disabled: props.disabled })
               .prop('accessibilityValue', {
@@ -161,7 +156,8 @@ export function Slider<M>(
                   .prop('accessible', false)
                   .style({
                     ...styles.tick.view,
-                    left: 8 + ((p.length - 18) * percent(stop, props.min, props.max)) / 100,
+                    left:
+                      8 + ((p.length - 18) * RangeState.percent(stop, props.min, props.max)) / 100,
                   }),
               )
             : []),

@@ -20,12 +20,12 @@ owner: agent
 # CL-001: Ship the shop
 `;
 
-function run(cmd: Array<string>, cwd: string, PATH: string, env: Record<string, string> = {}) {
+function run(cmd: string[], cwd: string, PATH: string, env: Record<string, string> = {}) {
   const proc = Bun.spawnSync(cmd, { cwd, env: { ...process.env, ...env, PATH } });
   return { code: proc.exitCode, out: `${proc.stdout}${proc.stderr}` };
 }
 
-const git = (cwd: string, ...args: Array<string>) =>
+const git = (cwd: string, ...args: string[]) =>
   run(
     ['git', '-c', 'user.name=t', '-c', 'user.email=t@t', ...args],
     cwd,
@@ -70,7 +70,7 @@ test('a project runs the clutch commands through the launcher and the release bi
     );
     const dir = await project(parent);
     const PATH = `${bin}${path.delimiter}${process.env['PATH']}`;
-    const clutch = (...args: Array<string>) =>
+    const clutch = (...args: string[]) =>
       run([process.execPath, 'tools/clutch.ts', ...args], dir, PATH);
 
     const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf-8'));
@@ -108,7 +108,7 @@ test('a project runs the clutch commands through the launcher and the release bi
     // The binary reports each capability of the registry that it carries.
     const registry = Bun.YAML.parse(
       await readFile(path.join(root, 'docs/contributing/capabilities/registry.yaml'), 'utf-8'),
-    ) as { capabilities: Array<unknown> };
+    ) as { capabilities: unknown[] };
     expect(JSON.parse(doctor.out).results).toHaveLength(registry.capabilities.length);
 
     const install = clutch('install', '--yes');

@@ -1,5 +1,5 @@
 import type { DropdownMenuOptions } from '@repo/design-system/ui/menu-options';
-import { dropdownFamily } from '@repo/design-system/ui/web/internal/menu-family';
+import * as MenuFamily from '@repo/design-system/ui/web/internal/menu-family';
 import { renderMenu } from '@repo/design-system/ui/web/internal/menu-view';
 import type { Html } from 'effect/ui/html';
 
@@ -11,7 +11,7 @@ type Trigger<M> = ReturnType<Html.H<M>['button']['attr']>;
  * keys, Home, End and typing move the highlight, Enter picks, and Escape
  * closes it and gives focus back to the button.
  */
-export function DropdownMenu<M>(h: Html.H<M>, options: DropdownMenuOptions<M, Trigger<M>>) {
+export function dropdownMenu<M>(h: Html.H<M>, options: DropdownMenuOptions<M, Trigger<M>>) {
   const { key, open, defaultOpen, onOpenChange, modal, trigger, nodes, ...content } = options;
   return renderMenu(h, {
     key,
@@ -23,6 +23,6 @@ export function DropdownMenu<M>(h: Html.H<M>, options: DropdownMenuOptions<M, Tr
     nodes,
     trigger: (parts) => parts.trigger({ element: trigger }),
     triggerKind: 'button',
-    family: dropdownFamily,
+    family: MenuFamily.dropdownFamily,
   });
 }

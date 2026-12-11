@@ -1,6 +1,6 @@
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card, CardContent } from '@repo/design-system/ui/web/card';
-import { Carousel } from '@repo/design-system/ui/web/carousel';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import { carousel } from '@repo/design-system/ui/web/carousel';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -20,8 +20,8 @@ const slideCard = <M>(h: Html.H<M>, text: string, shape: typeof demo.short | typ
   h.div
     .class(css(demo.slide))
     .children(
-      Card(h).children(
-        CardContent(h, { className: css(demo.cardBody, shape) }).children(
+      WebCard.card(h).children(
+        WebCard.cardContent(h, { className: css(demo.cardBody, shape) }).children(
           h.span.class(css(demo.letter)).children(text),
         ),
       ),
@@ -41,7 +41,7 @@ const Demo = Html.component({
     h.div.class(css(demo.stack)).children(
       // A controlled carousel: the demo holds the selected slide, dims the others and moves it.
       h.div.class(css(demo.frame, demo.column)).children(
-        Carousel(h, {
+        carousel(h, {
           key: 'carousel-api',
           count: letters.length,
           index: model.current,
@@ -62,13 +62,13 @@ const Demo = Html.component({
         }),
         h.p.class(css(demo.note)).children(`Slide ${model.current + 1} of ${letters.length}`),
         h.div.class(css(demo.row)).children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Go to last',
             onPress: Message.GoTo({ index: letters.length - 1 }),
           }),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Go to first',
@@ -76,7 +76,7 @@ const Demo = Html.component({
           }),
         ),
       ),
-      Carousel(h, {
+      carousel(h, {
         key: 'carousel-no-drag',
         className: css(demo.frame),
         count: 3,
@@ -94,7 +94,7 @@ const Demo = Html.component({
           c.next(),
         ],
       }),
-      Carousel(h, {
+      carousel(h, {
         key: 'carousel-basic',
         className: css(demo.frame),
         count: 5,
@@ -111,7 +111,7 @@ const Demo = Html.component({
           c.next(),
         ],
       }),
-      Carousel(h, {
+      carousel(h, {
         key: 'carousel-vertical',
         orientation: 'vertical',
         className: css(demo.frame),

@@ -1,20 +1,13 @@
-import { DROP_SLOT, NODE_W, STEP_SLOT } from '@repo/design-system/ui/block-journey-flow-data';
+import * as BlockJourneyFlowData from '@repo/design-system/ui/block-journey-flow-data';
 import type { JourneyLink, JourneyNode } from '@repo/design-system/ui/block-journey-flow-data';
 import type { BlockJourneyFlowOptions } from '@repo/design-system/ui/block-journey-flow-options';
-import {
-  BlockJourneyFlowMessage as Message,
-  blockJourneyFlowEmit,
-  blockJourneyFlowProps,
-  blockJourneyFlowSpec,
-  blockJourneyFlowState,
-  blockJourneyFlowView,
-} from '@repo/design-system/ui/block-journey-flow-state';
+import * as BlockJourneyFlowState from '@repo/design-system/ui/block-journey-flow-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockJourneyFlowWeb as web } from '@repo/design-system/ui/web/internal/block-journey-flow.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -38,11 +31,11 @@ const MINUS = '\u2212';
 const fillOf = (slot: number) => `var(--data-${slot}-fill)`;
 const inkOf = (slot: number) => `var(--data-${slot}-ink)`;
 
-const Control = Html.component(blockJourneyFlowSpec).make({
-  ...blockJourneyFlowState,
+const Control = Html.component(BlockJourneyFlowState.blockJourneyFlowSpec).make({
+  ...BlockJourneyFlowState.blockJourneyFlowState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockJourneyFlowView(p, model);
+    const v = BlockJourneyFlowState.blockJourneyFlowView(p, model);
     const { j, labels: words, tab, trace, tracedChannel } = v;
     const titleId = h.id('journey-flow-title');
     const optionId = (hit: string) => h.id(`journey-${hit.replace(':', '-')}`);
@@ -72,9 +65,9 @@ const Control = Html.component(blockJourneyFlowSpec).make({
         h.path
           .key(`link-${l.hit}-${l.to}`)
           .attrs({ d: j.linkPath(l), fill: fillOf(l.slot), 'fill-opacity': String(dim) })
-          .on('pointerenter', Message.Hovered({ hit: l.hit }))
-          .on('pointerleave', Message.Hovered({ hit: '' }))
-          .on('click', Message.Clicked({ hit: l.hit })),
+          .on('pointerenter', BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit: l.hit }))
+          .on('pointerleave', BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit: '' }))
+          .on('click', BlockJourneyFlowState.BlockJourneyFlowMessage.Clicked({ hit: l.hit })),
       ];
       if (tracedChannel !== undefined) {
         const d = j.subPath(l, tracedChannel);
@@ -83,9 +76,15 @@ const Control = Html.component(blockJourneyFlowSpec).make({
             h.path
               .key(`sub-${l.hit}-${l.to}`)
               .attrs({ d, fill: fillOf(l.slot), 'fill-opacity': '0.55' })
-              .on('pointerenter', Message.Hovered({ hit: l.hit }))
-              .on('pointerleave', Message.Hovered({ hit: '' }))
-              .on('click', Message.Clicked({ hit: l.hit })),
+              .on(
+                'pointerenter',
+                BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit: l.hit }),
+              )
+              .on(
+                'pointerleave',
+                BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit: '' }),
+              )
+              .on('click', BlockJourneyFlowState.BlockJourneyFlowMessage.Clicked({ hit: l.hit })),
           );
         }
       }
@@ -103,13 +102,13 @@ const Control = Html.component(blockJourneyFlowSpec).make({
         .style({
           left: `${n.x}%`,
           top: `${n.top}%`,
-          width: `${NODE_W}%`,
+          width: `${BlockJourneyFlowData.NODE_W}%`,
           height: `${n.height}%`,
           background: color,
         })
-        .on('pointerenter', Message.Hovered({ hit: n.hit }))
-        .on('pointerleave', Message.Hovered({ hit: '' }))
-        .on('click', Message.Clicked({ hit: n.hit }));
+        .on('pointerenter', BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit: n.hit }))
+        .on('pointerleave', BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit: '' }))
+        .on('click', BlockJourneyFlowState.BlockJourneyFlowMessage.Clicked({ hit: n.hit }));
 
     const valueLine = (count: string, pct: string | undefined) =>
       h.span
@@ -121,20 +120,20 @@ const Control = Html.component(blockJourneyFlowSpec).make({
 
     const labelBox = (
       hit: string,
-      posStyle: Record<string, string>,
+      posStyle: globalThis.Record<string, string>,
       rightAlign: boolean,
       name: string,
       color: string | undefined,
-      value: View.Content<typeof Message.Type, never>,
+      value: View.Content<typeof BlockJourneyFlowState.BlockJourneyFlowMessage.Type, never>,
     ) =>
       h.div
         .key(`label-${hit}`)
         .attr('aria-hidden', 'true')
         .class(css(web.labelBox, rightAlign ? web.textRight : web.textLeft))
         .style(posStyle)
-        .on('pointerenter', Message.Hovered({ hit }))
-        .on('pointerleave', Message.Hovered({ hit: '' }))
-        .on('click', Message.Clicked({ hit }))
+        .on('pointerenter', BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit }))
+        .on('pointerleave', BlockJourneyFlowState.BlockJourneyFlowMessage.Hovered({ hit: '' }))
+        .on('click', BlockJourneyFlowState.BlockJourneyFlowMessage.Clicked({ hit }))
         .children(
           h.span
             .class(css(web.labelName))
@@ -167,13 +166,13 @@ const Control = Html.component(blockJourneyFlowSpec).make({
           ? labelBox(
               n.hit,
               {
-                left: `calc(${n.x + NODE_W}% - 6px)`,
+                left: `calc(${n.x + BlockJourneyFlowData.NODE_W}% - 6px)`,
                 top: `${n.top}%`,
                 transform: 'translate(-100%, calc(-100% - 6px))',
               },
               true,
               j.stepNames[k] ?? '',
-              k === 0 ? undefined : inkOf(STEP_SLOT),
+              k === 0 ? undefined : inkOf(BlockJourneyFlowData.STEP_SLOT),
               valueLine(
                 j.fmt(j.totals[k] ?? 0),
                 k === 0 ? undefined : j.percent(j.totals[k] ?? 0, j.totals[0] ?? 0),
@@ -182,13 +181,13 @@ const Control = Html.component(blockJourneyFlowSpec).make({
           : labelBox(
               n.hit,
               {
-                left: `calc(${n.x + NODE_W}% + 10px)`,
+                left: `calc(${n.x + BlockJourneyFlowData.NODE_W}% + 10px)`,
                 top: `${n.top + n.height / 2}%`,
                 transform: 'translateY(-50%)',
               },
               false,
               j.stepNames[k] ?? '',
-              inkOf(STEP_SLOT),
+              inkOf(BlockJourneyFlowData.STEP_SLOT),
               valueLine(j.fmt(j.totals[k] ?? 0), j.percent(j.totals[k] ?? 0, j.totals[0] ?? 0)),
             ),
       ),
@@ -196,13 +195,13 @@ const Control = Html.component(blockJourneyFlowSpec).make({
         labelBox(
           n.hit,
           {
-            left: `calc(${n.x + NODE_W}% + 10px)`,
+            left: `calc(${n.x + BlockJourneyFlowData.NODE_W}% + 10px)`,
             top: `${n.top + n.height / 2}%`,
             transform: 'translateY(-50%)',
           },
           false,
           j.dropNames[k] ?? '',
-          inkOf(DROP_SLOT),
+          inkOf(BlockJourneyFlowData.DROP_SLOT),
           valueLine(
             `${MINUS}${j.fmt((j.totals[k] ?? 0) - (j.totals[k + 1] ?? 0))}`,
             j.dropPercent(j.totals[k + 1] ?? 0, j.totals[k] ?? 1),
@@ -219,7 +218,7 @@ const Control = Html.component(blockJourneyFlowSpec).make({
           h.p.class(css(web.kpiLabel)).children(label),
           h.p
             .class(css(web.kpiValue, blockChromeWeb.tabular))
-            .children(RollingNumber(h, { key: `kpi-${key}`, text })),
+            .children(rollingNumber(h, { key: `kpi-${key}`, text })),
         );
 
     const header = h.header.class(css(blockChrome.header)).children(
@@ -230,12 +229,13 @@ const Control = Html.component(blockJourneyFlowSpec).make({
           p.subtitle === '' ? '' : h.p.class(css(blockChrome.subtitle)).children(p.subtitle),
         ),
       p.channels.length > 1 &&
-        BlockRangePicker(h, {
+        blockRangePicker(h, {
           key: 'journey-channel',
           label: words.channel,
           options: v.channelOptions,
           value: tab,
-          onChange: (value) => Message.PickedChannel({ value }),
+          onChange: (value) =>
+            BlockJourneyFlowState.BlockJourneyFlowMessage.PickedChannel({ value }),
         }),
     );
     if (p.status !== 'ready' || v.isEmpty) {
@@ -246,10 +246,10 @@ const Control = Html.component(blockJourneyFlowSpec).make({
         .class(css(blockChrome.card), p.className)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry ? BlockJourneyFlowState.BlockJourneyFlowMessage.Retried() : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -301,14 +301,16 @@ const Control = Html.component(blockJourneyFlowSpec).make({
                     model.focused && model.active !== '' ? optionId(model.active) : '',
                   )
                   .class(css(web.listbox))
-                  .on('focus', Message.Focused())
-                  .on('blur', Message.Blurred())
+                  .on('focus', BlockJourneyFlowState.BlockJourneyFlowMessage.Focused())
+                  .on('blur', BlockJourneyFlowState.BlockJourneyFlowMessage.Blurred())
                   .on(
                     'keydown',
                     ({ key }: { readonly key: string }) => {
-                      let msg: typeof Message.Type | undefined;
+                      let msg:
+                        | typeof BlockJourneyFlowState.BlockJourneyFlowMessage.Type
+                        | undefined;
                       if (NAV_KEYS.has(key)) {
-                        msg = Message.Key({ key });
+                        msg = BlockJourneyFlowState.BlockJourneyFlowMessage.Key({ key });
                       }
                       return msg;
                     },
@@ -322,8 +324,12 @@ const Control = Html.component(blockJourneyFlowSpec).make({
                         ...j.sourceNodes.map((n, i) =>
                           nodeOption(n, fillOf(j.channels[j.channelIds[i] ?? '']?.slot ?? 1)),
                         ),
-                        ...j.stepNodes.map((n) => nodeOption(n, fillOf(STEP_SLOT))),
-                        ...j.dropNodes.map((n) => nodeOption(n, fillOf(DROP_SLOT))),
+                        ...j.stepNodes.map((n) =>
+                          nodeOption(n, fillOf(BlockJourneyFlowData.STEP_SLOT)),
+                        ),
+                        ...j.dropNodes.map((n) =>
+                          nodeOption(n, fillOf(BlockJourneyFlowData.DROP_SLOT)),
+                        ),
                       ),
                   ),
                 h.div
@@ -340,10 +346,10 @@ const Control = Html.component(blockJourneyFlowSpec).make({
  * A booking or sign-up funnel as a flow: people from each channel through
  * each step, with the drop before each step. Arrow keys trace a node.
  */
-export function BlockJourneyFlow<M>(h: Html.H<M>, options: BlockJourneyFlowOptions<M>) {
+export function blockJourneyFlow<M>(h: Html.H<M>, options: BlockJourneyFlowOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockJourneyFlowProps(options),
-    onEmit: blockJourneyFlowEmit(options),
+    props: BlockJourneyFlowState.blockJourneyFlowProps(options),
+    onEmit: BlockJourneyFlowState.blockJourneyFlowEmit(options),
   });
 }

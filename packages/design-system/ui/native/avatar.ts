@@ -1,7 +1,7 @@
 import { Image } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { AvatarOptions } from '@repo/design-system/ui/avatar-options';
-import { avatar } from '@repo/design-system/ui/native/styles/avatar';
+import { avatar as avatarStyles } from '@repo/design-system/ui/native/styles/avatar';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect, Schema, Stream } from 'effect';
 import { Subscription, UiSchema } from 'effect/ui';
@@ -43,12 +43,12 @@ type Root<M> = ReturnType<Native.H<M>['view']['attr']>;
 type Text<M> = ReturnType<Native.H<M>['text']['attr']>;
 type Picture<M> = ReturnType<typeof Image<M>>;
 
-export function Avatar<M, R = never>(
+export function avatar<M, R = never>(
   h: ThemedH<M>,
   options: AvatarOptions<Root<M>, Picture<M>, Text<M>, View.Content<M, R>>,
 ) {
   const { key, src, fallbackDelay = 0 } = options;
-  const styles = avatar(h.reads.theme);
+  const styles = avatarStyles(h.reads.theme);
   return Control(h, {
     key: JSON.stringify([key, src]),
     props: { src, delay: fallbackDelay },

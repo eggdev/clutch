@@ -70,7 +70,7 @@ export const INITIAL_ROLES: ReadonlyArray<PermissionRole> = [
   { id: 'billing', name: 'Billing', people: 1 },
 ];
 
-export const INITIAL_GRANTS: Record<string, ReadonlyArray<string>> = {
+export const INITIAL_GRANTS: globalThis.Record<string, ReadonlyArray<string>> = {
   [OWNER_ROLE_ID]: ALL_PERMISSIONS,
   admin: [
     'view-schedule',

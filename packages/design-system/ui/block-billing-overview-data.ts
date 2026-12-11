@@ -1,4 +1,4 @@
-import { withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 /** The plans an account can switch between. */
 export const PLANS = [
@@ -133,7 +133,7 @@ export const CARD_ART = {
 /** The web gradient of the card art: corner to corner, mixed in OKLab as the source does. */
 export const cardGradientCss = (): string => {
   const stops = CARD_ART.stops
-    .map(([c, at, alpha]) => `${alpha === 1 ? c : withAlpha(c, alpha)} ${at * 100}%`)
+    .map(([c, at, alpha]) => `${alpha === 1 ? c : BlockColors.withAlpha(c, alpha)} ${at * 100}%`)
     .join(', ');
   return `linear-gradient(to bottom right in oklab, ${stops})`;
 };

@@ -1,5 +1,5 @@
-import { git, gitOrThrow } from '@/git';
-import { branch, manifestPath } from '@/install-template';
+import * as Git from '@/git';
+import * as InstallTemplate from '@/install-template';
 
 export type Stage = 'survey' | 'interview' | 'migrate' | 'done';
 export type Step = { step: 'install' } | { step: Stage };
@@ -11,14 +11,24 @@ export type Step = { step: 'install' } | { step: Stage };
  * manifest when it ends, so no manifest means done.
  */
 export async function nextStep(root: string): Promise<Step> {
-  const exists = await git(root, 'rev-parse', '--verify', '--quiet', `refs/heads/${branch}`);
+  const exists = await Git.git(
+    root,
+    'rev-parse',
+    '--verify',
+    '--quiet',
+    `refs/heads/${InstallTemplate.branch}`,
+  );
   if (!exists.ok) {
     return { step: 'install' };
   }
-  if ((await gitOrThrow(root, 'branch', '--show-current')) !== branch) {
-    await gitOrThrow(root, 'switch', '--quiet', branch);
+  if ((await Git.gitOrThrow(root, 'branch', '--show-current')) !== InstallTemplate.branch) {
+    await Git.gitOrThrow(root, 'switch', '--quiet', InstallTemplate.branch);
   }
-  const manifest = await git(root, 'show', `${branch}:${manifestPath}`);
+  const manifest = await Git.git(
+    root,
+    'show',
+    `${InstallTemplate.branch}:${InstallTemplate.manifestPath}`,
+  );
   if (!manifest.ok) {
     return { step: 'done' };
   }

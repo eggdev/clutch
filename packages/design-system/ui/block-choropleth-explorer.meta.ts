@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockChoroplethExplorerMeta = {
-  component: 'BlockChoroplethExplorer',
+  component: 'blockChoroplethExplorer',
   whenNotToUse: [
     {
       when: 'Places with real borders, or a reader who needs the map to look like the land.',
@@ -11,5 +11,5 @@ export const blockChoroplethExplorerMeta = {
   ],
   aliases: ['hex map', 'tile map', 'region map', 'choropleth'],
   example:
-    "BlockChoroplethExplorer(h, { key: 'choropleth-explorer', title: 'Service regions', regions: choroplethRegions, metrics: choroplethMetrics, empty: { title: 'No regions yet' } })",
+    "blockChoroplethExplorer(h, { key: 'choropleth-explorer', title: 'Service regions', regions: choroplethRegions, metrics: choroplethMetrics, empty: { title: 'No regions yet' } })",
 } satisfies ComponentMeta;

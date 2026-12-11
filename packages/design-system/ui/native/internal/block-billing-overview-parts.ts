@@ -1,34 +1,25 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  apiKeyCopySpec,
-  apiKeyCopyState,
-  apiKeyCopyView,
-} from '@repo/design-system/ui/block-api-keys-copy';
-import {
-  CARD_ART,
-  LIMIT_PILL,
-  METER_FILL,
-  usd0,
-} from '@repo/design-system/ui/block-billing-overview-data';
+import * as BlockApiKeysCopy from '@repo/design-system/ui/block-api-keys-copy';
+import * as BlockBillingOverviewData from '@repo/design-system/ui/block-billing-overview-data';
 import type {
   Invoice,
   Meter,
   UsageState,
 } from '@repo/design-system/ui/block-billing-overview-data';
-import { CopyMessage } from '@repo/design-system/ui/copy-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as CopyState from '@repo/design-system/ui/copy-state';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { cardArtSurface } from '@repo/design-system/ui/native/internal/block-billing-card-art';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockBillingLists } from '@repo/design-system/ui/native/styles/block-billing-lists';
 import { blockBillingOverview } from '@repo/design-system/ui/native/styles/block-billing-overview';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, CircleCheck, Copy, TriangleAlert } from 'lucide';
 
 /** The payment card: a gradient with the brand, the last four digits, the holder and the expiry. */
-export const CardArt = <M>(
+export const cardArt = <M>(
   h: ThemedH<M>,
   card: {
     readonly label: string;
@@ -38,7 +29,7 @@ export const CardArt = <M>(
   },
 ) => {
   const s = blockBillingOverview(h.reads.theme);
-  const ink = { color: nativeColor(CARD_ART.ink) };
+  const ink = { color: nativeColor(BlockBillingOverviewData.CARD_ART.ink) };
   return h.view
     .prop('accessible', true)
     .prop('accessibilityRole', 'image')
@@ -66,13 +57,13 @@ export const CardArt = <M>(
     );
 };
 
-const LIMIT_TEXT: Readonly<Record<Exclude<UsageState, 'ok'>, string>> = {
+const LIMIT_TEXT: Readonly<globalThis.Record<Exclude<UsageState, 'ok'>, string>> = {
   near: 'Near the limit',
   over: 'Over the limit',
 };
 
 /** One usage meter: the label, the figures, a filled track and a pill when it nears or passes the limit. */
-export const MeterRow = <M>(
+export const meterRow = <M>(
   h: ThemedH<M>,
   meter: Meter & { readonly pct: number; readonly state: UsageState },
 ) => {
@@ -107,34 +98,46 @@ export const MeterRow = <M>(
           h.view.style({
             ...l.fill.view,
             width: `${meter.pct}%`,
-            backgroundColor: nativeColor(METER_FILL[meter.id]),
+            backgroundColor: nativeColor(BlockBillingOverviewData.METER_FILL[meter.id]),
           }),
         ),
-      meter.state === 'ok'
-        ? null
-        : h.view
-            .style({ ...l.limit.view, backgroundColor: nativeColor(LIMIT_PILL.bg) })
-            .children(
-              Icon(h, { icon: TriangleAlert, size: 12, color: nativeColor(LIMIT_PILL.ink) }),
-              h.text
-                .style({ ...l.limit.text, color: nativeColor(LIMIT_PILL.ink) })
-                .children(LIMIT_TEXT[meter.state]),
-            ),
+      meter.state !== 'ok' &&
+        h.view
+          .style({
+            ...l.limit.view,
+            backgroundColor: nativeColor(BlockBillingOverviewData.LIMIT_PILL.bg),
+          })
+          .children(
+            icon(h, {
+              icon: TriangleAlert,
+              size: 12,
+              color: nativeColor(BlockBillingOverviewData.LIMIT_PILL.ink),
+            }),
+            h.text
+              .style({
+                ...l.limit.text,
+                color: nativeColor(BlockBillingOverviewData.LIMIT_PILL.ink),
+              })
+              .children(LIMIT_TEXT[meter.state]),
+          ),
     );
 };
 
 /** The receipt of an invoice as plain text, the same the web downloads. */
 const receiptText = (inv: Invoice): string =>
-  `Invoice ${inv.date}\n${inv.plan}\nAmount ${usd0(inv.amount)}\nStatus Paid\n`;
+  `Invoice ${inv.date}\n${inv.plan}\nAmount ${BlockBillingOverviewData.usd0(inv.amount)}\nStatus Paid\n`;
 
 /** An icon button that copies a receipt: native has no file download, so the text goes to the clipboard. */
-const ReceiptCopier = Native.component({ ...apiKeyCopySpec, reads: nativeThemeReads }).make({
-  ...apiKeyCopyState,
+const ReceiptCopier = Native.component({
+  ...BlockApiKeysCopy.apiKeyCopySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockApiKeysCopy.apiKeyCopyState,
   view: (h, model) => {
     const l = blockBillingLists(h.reads.theme);
-    const view = apiKeyCopyView(model, h.props.label);
+    const view = BlockApiKeysCopy.apiKeyCopyView(model, h.props.label);
     return Pressable(h, {
-      onPress: CopyMessage.Pressed(),
+      onPress: CopyState.CopyMessage.Pressed(),
       props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
     })
       .prop('accessible', true)
@@ -142,7 +145,7 @@ const ReceiptCopier = Native.component({ ...apiKeyCopySpec, reads: nativeThemeRe
       .prop('accessibilityLabel', view.name)
       .style(l.download.view)
       .children(
-        Icon(h, {
+        icon(h, {
           icon: view.copied ? Check : Copy,
           size: 16,
           color: view.copied ? h.reads.theme.successFg : h.reads.theme.fgMuted,
@@ -152,7 +155,7 @@ const ReceiptCopier = Native.component({ ...apiKeyCopySpec, reads: nativeThemeRe
 });
 
 /** One invoice: its date, the amount, a Paid mark and a button that copies the receipt. */
-export const InvoiceRow = <M>(h: ThemedH<M>, inv: Invoice) => {
+export const invoiceRow = <M>(h: ThemedH<M>, inv: Invoice) => {
   const l = blockBillingLists(h.reads.theme);
   return h.view
     .key(inv.id)
@@ -166,13 +169,16 @@ export const InvoiceRow = <M>(h: ThemedH<M>, inv: Invoice) => {
             .style(l.invoiceDate.text)
             .children(inv.date),
         ),
-      h.text
-        .style(l.invoiceAmount.text)
-        .children(RollingNumber(h, { key: `invoice-amount-${inv.id}`, text: usd0(inv.amount) })),
+      h.text.style(l.invoiceAmount.text).children(
+        rollingNumber(h, {
+          key: `invoice-amount-${inv.id}`,
+          text: BlockBillingOverviewData.usd0(inv.amount),
+        }),
+      ),
       h.view
         .style(l.paid.view)
         .children(
-          Icon(h, { icon: CircleCheck, size: 14, color: h.reads.theme.successFg }),
+          icon(h, { icon: CircleCheck, size: 14, color: h.reads.theme.successFg }),
           h.text.style(l.paid.text).children('Paid'),
         ),
       ReceiptCopier(h, {

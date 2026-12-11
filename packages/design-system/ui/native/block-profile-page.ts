@@ -1,42 +1,35 @@
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { PROFILE_PROJECTS, PROFILE_STATS } from '@repo/design-system/ui/block-profile-page-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockProfilePageData from '@repo/design-system/ui/block-profile-page-data';
 import type { BlockProfilePageOptions } from '@repo/design-system/ui/block-profile-page-options';
-import {
-  BlockProfilePageMessage as Message,
-  blockProfilePageSpec,
-  blockProfilePageState,
-  profileInitials,
-} from '@repo/design-system/ui/block-profile-page-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as BlockProfilePageState from '@repo/design-system/ui/block-profile-page-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  nativeActivityList,
-  nativeEditProfileSheet,
-  nativeProfileBanner,
-  nativeProjectsList,
-} from '@repo/design-system/ui/native/internal/block-profile-page-views';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockProfilePageViews from '@repo/design-system/ui/native/internal/block-profile-page-views';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { tabs as uiTabs } from '@repo/design-system/ui/native/tabs';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CalendarDays, Globe, MapPin, Share2 } from 'lucide';
 
-const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeReads }).make({
-  ...blockProfilePageState,
+const Control = Native.component({
+  ...BlockProfilePageState.blockProfilePageSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockProfilePageState.blockProfilePageState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
+    const sp = NativeTokens.nativeMetrics.spacing;
     const { profile } = model;
     const name = profile['name'] ?? '';
-    const initials = profileInitials(name);
+    const initials = BlockProfilePageState.profileInitials(name);
     const site = profile['site'] ?? '';
 
-    const stat = (s: (typeof PROFILE_STATS)[number], index: number) =>
+    const stat = (s: (typeof BlockProfilePageData.PROFILE_STATS)[number], index: number) =>
       h.view
         .key(s.id)
         .style({
@@ -51,31 +44,32 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textCaption,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: NativeTokens.nativeMetrics.textCaption,
               color: theme.fgMuted,
             })
             .children(s.label),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textTitle,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: NativeTokens.nativeMetrics.textTitle,
               fontWeight: '600',
               color: theme.fg,
             })
             .children(
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: `stat-${s.id}`,
                 text: model.statsReady ? s.text : s.text.replaceAll(/\d/gu, '0'),
               }),
             ),
         );
 
-    const tabs = Tabs(h, {
+    const tabs = uiTabs(h, {
       key: 'profile-tabs',
       value: model.tab,
       variant: 'underline',
-      onValueChange: (value) => Message.SelectedTab({ value }),
+      onValueChange: (value) =>
+        BlockProfilePageState.BlockProfilePageMessage.SelectedTab({ value }),
       tabs: [{ value: 'activity' }, { value: 'projects' }],
       view: (t) =>
         t
@@ -85,10 +79,14 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
               .list()
               .children(
                 t.trigger('activity').children('Activity'),
-                t.trigger('projects').children(`Projects ${PROFILE_PROJECTS.length}`),
+                t
+                  .trigger('projects')
+                  .children(`Projects ${BlockProfilePageData.PROFILE_PROJECTS.length}`),
               ),
-            t.content('activity')?.children(nativeActivityList(h, theme)),
-            t.content('projects')?.children(nativeProjectsList(h, theme, model.starred)),
+            t.content('activity')?.children(BlockProfilePageViews.nativeActivityList(h, theme)),
+            t
+              .content('projects')
+              ?.children(BlockProfilePageViews.nativeProjectsList(h, theme, model.starred)),
           ),
     });
 
@@ -97,7 +95,7 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
       .prop('accessibilityLabel', name)
       .style(chrome.card.view)
       .children(
-        nativeProfileBanner(h),
+        BlockProfilePageViews.nativeProfileBanner(h),
         h.view
           .style({
             flexDirection: 'column',
@@ -121,18 +119,20 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
                     marginTop: -40,
                     width: sp * 20,
                     height: sp * 20,
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     borderWidth: 4,
                     borderStyle: 'solid',
                     borderColor: theme.surface,
-                    backgroundColor: nativeColor(withAlpha(hueColors.green.fill, 0.22)),
+                    backgroundColor: nativeColor(
+                      BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.22),
+                    ),
                     alignItems: 'center',
                     justifyContent: 'center',
                   })
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 24,
                         fontWeight: '600',
                         color: theme.fg,
@@ -140,25 +140,28 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
                       .children(initials),
                   ),
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-                  Button(h, { variant: 'outline', onPress: Message.Shared() })
+                  button(h, {
+                    variant: 'outline',
+                    onPress: BlockProfilePageState.BlockProfilePageMessage.Shared(),
+                  })
                     .prop('accessibilityLabel', 'Share')
-                    .children(Icon(h, { icon: Share2, size: 14, color: theme.fg }), 'Share'),
-                  nativeEditProfileSheet(h, theme, model),
+                    .children(icon(h, { icon: Share2, size: 14, color: theme.fg }), 'Share'),
+                  BlockProfilePageViews.nativeEditProfileSheet(h, theme, model),
                 ),
               ),
             h.view.style({ flexDirection: 'column' }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textTitle,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textTitle,
                   fontWeight: '600',
                   color: theme.fg,
                 })
                 .children(name),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textLabel,
                   color: theme.fgMuted,
                 })
                 .children(
@@ -167,8 +170,8 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
             ),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 color: theme.fg,
               })
               .children(profile['bio'] ?? ''),
@@ -176,32 +179,32 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
               .style({ flexDirection: 'row', flexWrap: 'wrap', columnGap: sp * 4, rowGap: 6 })
               .children(
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                  Icon(h, { icon: MapPin, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: MapPin, size: 14, color: theme.fgMuted }),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textLabel,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textLabel,
                       color: theme.fgMuted,
                     })
                     .children(profile['place'] ?? ''),
                 ),
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                  Icon(h, { icon: Globe, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: Globe, size: 14, color: theme.fgMuted }),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textLabel,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textLabel,
                       fontWeight: '600',
                       color: theme.accent,
                     })
                     .children(site),
                 ),
                 h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                  Icon(h, { icon: CalendarDays, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: CalendarDays, size: 14, color: theme.fgMuted }),
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textLabel,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textLabel,
                       color: theme.fgMuted,
                     })
                     .children('Joined March 2021'),
@@ -216,14 +219,14 @@ const Control = Native.component({ ...blockProfilePageSpec, reads: nativeThemeRe
                 borderStyle: 'solid',
                 borderColor: theme.line,
               })
-              .children(PROFILE_STATS.map((s, i) => stat(s, i))),
+              .children(BlockProfilePageData.PROFILE_STATS.map((s, i) => stat(s, i))),
           ),
         h.view.style({ paddingHorizontal: sp * 5, paddingBottom: sp * 5 }).children(tabs),
       );
   },
 });
 
-export function BlockProfilePage<M>(h: ThemedH<M>, options: BlockProfilePageOptions = {}) {
+export function blockProfilePage<M>(h: ThemedH<M>, options: BlockProfilePageOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

@@ -1,4 +1,4 @@
-import { isRange } from '@repo/design-system/ui/calendar-matchers';
+import * as CalendarMatchers from '@repo/design-system/ui/calendar-matchers';
 import type { CalendarSelection, DateRange } from '@repo/design-system/ui/calendar-options';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
 
@@ -26,9 +26,9 @@ export const label = (date: Date | undefined) =>
 
 export const asDate = (value: CalendarSelection) => (value instanceof Date ? value : undefined);
 export const asRange = (value: CalendarSelection): DateRange | undefined =>
-  isRange(value) ? value : undefined;
+  CalendarMatchers.isRange(value) ? value : undefined;
 export const asDates = (value: CalendarSelection): ReadonlyArray<Date> | undefined =>
-  Array.isArray(value) ? value.filter((d) => d instanceof Date) : undefined;
+  globalThis.Array.isArray(value) ? value.filter((d) => d instanceof Date) : undefined;
 
 /** `rounded-md border`. */
 export const framed = (theme: NativePalette) => ({

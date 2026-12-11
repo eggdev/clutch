@@ -4,7 +4,12 @@ import type { CapabilityEntry } from '@/doctor/registry';
 
 const detectedStates = ['present', 'partial', 'missing', 'unknown'] as const;
 const declaredStates = ['adopted', 'waived', 'n/a', 'undeclared'] as const;
-const icons: Record<string, string> = { present: '✓', partial: '~', missing: '✗', unknown: '?' };
+const icons: globalThis.Record<string, string> = {
+  present: '✓',
+  partial: '~',
+  missing: '✗',
+  unknown: '?',
+};
 
 type ReportRow = {
   id: string;
@@ -17,17 +22,17 @@ type ReportRow = {
   reason: string | null;
   issue: string | null;
   until: string | null;
-  evidence: Array<string>;
+  evidence: string[];
 };
 
 /** One row per capability: what the repository shows, and what its clutch.yaml declares. */
 export function buildReport(
-  entries: Array<CapabilityEntry>,
-  detections: Array<Detection>,
+  entries: CapabilityEntry[],
+  detections: Detection[],
   config: ClutchConfig | undefined,
 ) {
   const byId = new Map(detections.map((item) => [item.id, item]));
-  const results: Array<ReportRow> = entries.map((entry) => {
+  const results: ReportRow[] = entries.map((entry) => {
     const found = byId.get(entry.id);
     const declared = config?.capabilities[entry.id];
     return {
@@ -61,7 +66,7 @@ export function buildReport(
 export function renderReport(report: ReturnType<typeof buildReport>) {
   const width = Math.max(...report.results.map((row) => row.id.length));
   const categories = [...new Set(report.results.map((row) => row.category))];
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   for (const category of categories) {
     lines.push(category);
     for (const row of report.results.filter((item) => item.category === category)) {

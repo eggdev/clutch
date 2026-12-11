@@ -1,6 +1,6 @@
 import { afterAll, expect, test } from 'bun:test';
 
-import { journeys } from '@tools/journeys/journeys';
+import * as Journeys from '@tools/journeys/journeys';
 import { productionJourneys } from '@tools/journeys/production-proof';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -55,7 +55,7 @@ function selected(
   url = publicDeployment.url.href,
 ) {
   return inRepo(files, async (root) => {
-    const web = journeys(root).filter((item) => item.platform === 'web');
+    const web = Journeys.journeys(root).filter((item) => item.platform === 'web');
     const result = await productionJourneys(root, web, env, url);
     return typeof result === 'string' ? result : result.map((item) => item.id);
   });
@@ -147,7 +147,7 @@ test('several visitor journeys each import in compile mode', async () => {
     // restored the variable after its own load would leave them outside
     // compile mode.
     const order = ['faq', 'about', 'terms'];
-    const web = journeys(root)
+    const web = Journeys.journeys(root)
       .filter((item) => item.platform === 'web')
       .toSorted((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
     const result = await productionJourneys(root, web, publicMode, publicDeployment.url.href);

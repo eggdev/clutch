@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { BlockMultiStepForm } from '@repo/design-system/ui/native/block-multi-step-form';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { blockMultiStepForm } from '@repo/design-system/ui/native/block-multi-step-form';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -11,7 +11,7 @@ import { galleryBlockMultiStepForm } from '@/src/gallery-block-multi-step-form';
 
 const Inner = Native.component({
   name: 'NativeMultiStepFormInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -22,13 +22,13 @@ const Inner = Native.component({
 
 const FastInner = Native.component({
   name: 'NativeMultiStepFormFastInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockMultiStepForm(h, { key: 'multi-step-form-fast', createMs: 50 }),
+  view: (h) => blockMultiStepForm(h, { key: 'multi-step-form-fast', createMs: 50 }),
 });
 
 const wrap = (inner: typeof Inner | typeof FastInner) =>
@@ -39,7 +39,7 @@ const wrap = (inner: typeof Inner | typeof FastInner) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => inner(h, {}) }),
   });
 
 const labelled = (label: string) =>

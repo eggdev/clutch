@@ -10,7 +10,7 @@ const configFile = 'clutch.yaml';
 
 export type LoadedConfig =
   | { kind: 'not-adopted' }
-  | { kind: 'invalid'; errors: Array<ConfigError> }
+  | { kind: 'invalid'; errors: ConfigError[] }
   | { kind: 'loaded'; config: ClutchConfig };
 
 /** Reads `clutch.yaml` at `root`. A repository without one has not adopted Clutch. */

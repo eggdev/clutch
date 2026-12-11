@@ -1,4 +1,4 @@
-import { unmatched } from '@repo/sync/contract/define';
+import * as Define from '@repo/sync/contract/define';
 
 /**
  * Checks a list of halves against the declarations of a contract: each job or
@@ -12,7 +12,7 @@ export function checkHalves(
   declared: ReadonlyArray<string>,
   halves: ReadonlyArray<string>,
 ): void {
-  const { missing, extra } = unmatched(declared, halves);
+  const { missing, extra } = Define.unmatched(declared, halves);
   if (missing.length || extra.length) {
     throw new Error(
       [

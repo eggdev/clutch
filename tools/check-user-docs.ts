@@ -18,7 +18,7 @@ const types = new Set([
   'reference',
 ]);
 
-export function findPageErrors(file: string, content: string): Array<string> {
+export function findPageErrors(file: string, content: string): string[] {
   const match = /^---\n([\s\S]*?)\n---\n/u.exec(content);
   if (!match) {
     return [`${file}: the page has no frontmatter.`];
@@ -33,7 +33,7 @@ export function findPageErrors(file: string, content: string): Array<string> {
     return [`${file}: the frontmatter is not a map of fields.`];
   }
   const fields = data as Record<string, unknown>;
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   for (const field of required) {
     if (typeof fields[field] !== 'string' || !(fields[field] as string).trim()) {
       errors.push(`${file}: \`${field}\` is missing or empty.`);
@@ -57,8 +57,8 @@ export function findPageErrors(file: string, content: string): Array<string> {
   return errors;
 }
 
-export async function checkUserDocs(root: string): Promise<Array<string>> {
-  const errors: Array<string> = [];
+export async function checkUserDocs(root: string): Promise<string[]> {
+  const errors: string[] = [];
   const owners = new Map<string, string>();
   const found = await Array.fromAsync(new Bun.Glob(`${folder}/*.md`).scan({ cwd: root }));
   const files = found.toSorted();

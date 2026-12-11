@@ -1,4 +1,4 @@
-import { browserVisitors, monthlyVisitors } from '@repo/design-system/fixtures/charts';
+import * as Charts from '@repo/design-system/fixtures/charts';
 import { dailyTraffic } from '@repo/design-system/fixtures/daily-traffic';
 import type {
   AreaChartOptions,
@@ -43,7 +43,7 @@ const other: ChartSeries = { key: 'other', label: 'Other', token: 'data-3' };
 const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
 const months = {
   description: 'January - June 2024',
-  data: monthlyVisitors,
+  data: Charts.monthlyVisitors,
   xKey: 'month',
   formatTick: (month: string) => month.slice(0, 3),
   footer: {
@@ -55,7 +55,7 @@ const months = {
 } satisfies Partial<LineExample>;
 const browsers = {
   ...months,
-  data: browserVisitors,
+  data: Charts.browserVisitors,
   xKey: 'browser',
   formatTick: (browser: string) => browser,
   series: [{ key: 'visitors', label: 'Visitors', token: 'data-1' }],
@@ -68,7 +68,7 @@ const daily = {
   emptyMessage: 'No visitors in this period',
 } satisfies Partial<LineExample>;
 
-const lines: Record<
+const lines: globalThis.Record<
   Exclude<(typeof lineChartNames)[number], 'chart-line-interactive'>,
   LineExample
 > = {
@@ -117,7 +117,7 @@ const lines: Record<
   'chart-line-step': { ...months, title: 'Line Chart - Step', series: [desktop], curve: 'step' },
 };
 
-const areas: Record<
+const areas: globalThis.Record<
   Exclude<(typeof areaChartNames)[number], 'chart-area-interactive'>,
   AreaExample
 > = {

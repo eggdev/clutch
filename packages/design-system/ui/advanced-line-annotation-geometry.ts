@@ -1,22 +1,22 @@
-import { seriesLinePath } from '@repo/design-system/ui/advanced-cartesian/geometry';
+import * as Geometry from '@repo/design-system/ui/advanced-cartesian/geometry';
 import type { Point } from '@repo/design-system/ui/advanced-cartesian/geometry';
-import { dateValue } from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import type {
   AdvancedLineAnnotationOptions,
   AnnotationPoint,
 } from '@repo/design-system/ui/advanced-line-annotation-options';
-import { chartPalette } from '@repo/design-system/ui/advanced-line-annotation-options';
+import * as UiAdvancedLineAnnotationOptions from '@repo/design-system/ui/advanced-line-annotation-options';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const shortDateLabel = (iso: string): string => {
-  const d = dateValue(iso);
+  const d = Scales.dateValue(iso);
   return d ? `${MONTHS[d.getUTCMonth()] ?? 'Jan'} ${d.getUTCDate()}` : iso;
 };
 
 export const fullDateLabel = (iso: string): string => {
-  const d = dateValue(iso);
+  const d = Scales.dateValue(iso);
   return d
     ? `${DAYS[d.getUTCDay()] ?? ''}, ${MONTHS[d.getUTCMonth()] ?? ''} ${d.getUTCDate()}`
     : iso;
@@ -36,7 +36,7 @@ export function diagonalHatchPath(x: number, y: number, w: number, h: number, st
   if (w <= 0 || h <= 0) {
     return '';
   }
-  const cmds: Array<string> = [];
+  const cmds: string[] = [];
   for (let d = -h; d <= w; d += step) {
     const x1 = Math.max(0, d);
     const y1 = Math.max(0, -d);
@@ -52,8 +52,8 @@ export function diagonalHatchPath(x: number, y: number, w: number, h: number, st
 }
 
 function splitProfitLoss(points: ReadonlyArray<Point>, zeroY: number) {
-  const profit: Array<string> = [];
-  const loss: Array<string> = [];
+  const profit: string[] = [];
+  const loss: string[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const a = points[i];
     const b = points[i + 1];
@@ -97,7 +97,7 @@ export function linearRegression(values: ReadonlyArray<number>) {
 }
 
 export function collectValues(options: AdvancedLineAnnotationOptions): ReadonlyArray<number> {
-  const values: Array<number> = [
+  const values: number[] = [
     ...(options.highlightYValues ?? []),
     ...(options.projection?.endValue === undefined ? [] : [options.projection.endValue]),
     ...(options.referenceAreas ?? []).flatMap((a) => [a.y1, a.y2]),
@@ -130,16 +130,16 @@ export function buildProjection(
     p.mode === 'target' && p.endValue !== undefined
       ? p.endValue
       : lastVal + slope * p.horizonPoints;
-  const pts = Array.from({ length: p.horizonPoints + 1 }, (_, step) => {
+  const pts = globalThis.Array.from({ length: p.horizonPoints + 1 }, (_, step) => {
     const t = step / p.horizonPoints;
     const eased = p.curveKind === 'bezier' ? t * t * (3 - 2 * t) : t;
     return { x: xOf(n - 1 + step), y: yOf(lastVal + (targetVal - lastVal) * eased) };
   });
   return {
-    line: seriesLinePath('line', pts),
+    line: Geometry.seriesLinePath('line', pts),
     endPoint: pts.at(-1) ?? { x: 0, y: 0 },
-    color: p.color ?? chartPalette.primary,
-    endMarkerColor: p.endMarkerColor ?? chartPalette.accent,
+    color: p.color ?? UiAdvancedLineAnnotationOptions.chartPalette.primary,
+    endMarkerColor: p.endMarkerColor ?? UiAdvancedLineAnnotationOptions.chartPalette.accent,
     dashed: p.dashed !== false,
   };
 }
@@ -150,7 +150,7 @@ export function buildMilestones(
 ) {
   const grouped = new Map<
     string,
-    Array<{ icon: string; title: string; description?: string | undefined; color: string }>
+    { icon: string; title: string; description?: string | undefined; color: string }[]
   >();
   for (const m of options.milestones ?? []) {
     const list = grouped.get(m.date) ?? [];
@@ -158,7 +158,7 @@ export function buildMilestones(
       icon: m.icon,
       title: m.title,
       description: m.description,
-      color: m.color ?? chartPalette.primary,
+      color: m.color ?? UiAdvancedLineAnnotationOptions.chartPalette.primary,
     });
     grouped.set(m.date, list);
   }
@@ -185,7 +185,7 @@ export function buildXTicks(
 ) {
   const n = xs.length;
   const step = Math.max(1, Math.floor(Math.max(1, n - 1) / 4));
-  const ticks: Array<{ readonly index: number; readonly x: number; readonly label: string }> = [];
+  const ticks: { readonly index: number; readonly x: number; readonly label: string }[] = [];
   for (let i = 0; i < n; i += step) {
     ticks.push({ index: i, x: xs[i] ?? 0, label: labels[i] ?? '' });
   }
@@ -210,8 +210,8 @@ export function buildProfitLossScene(
   return {
     ...splitProfitLoss(pts, zeroY),
     zeroY,
-    profitColor: pl.profitColor ?? chartPalette.profit,
-    lossColor: pl.lossColor ?? chartPalette.loss,
+    profitColor: pl.profitColor ?? UiAdvancedLineAnnotationOptions.chartPalette.profit,
+    lossColor: pl.lossColor ?? UiAdvancedLineAnnotationOptions.chartPalette.loss,
     highlightSide: pl.highlightSide ?? null,
   };
 }
@@ -229,7 +229,7 @@ export function buildSegment(
   return {
     x1: xs[Math.max(0, Math.min(n - 1, seg.fromIndex))] ?? 0,
     x2: xs[Math.max(0, Math.min(n - 1, seg.toIndex))] ?? innerWidth,
-    color: seg.color ?? chartPalette.primary,
+    color: seg.color ?? UiAdvancedLineAnnotationOptions.chartPalette.primary,
     label: seg.label,
   };
 }

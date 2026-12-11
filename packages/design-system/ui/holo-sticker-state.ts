@@ -69,7 +69,7 @@ export function deriveHoloSticker(props: HoloStickerProps, model: HoloStickerMod
 /** A dot of the "BD" mark: its column and row, and whether it is lit. */
 export type HoloDot = { readonly col: number; readonly row: number; readonly on: boolean };
 
-const GLYPHS: Readonly<Record<'B' | 'D', ReadonlyArray<string>>> = {
+const GLYPHS: Readonly<globalThis.Record<'B' | 'D', ReadonlyArray<string>>> = {
   B: ['11110', '10001', '11110', '10001', '10001', '10001', '11110'],
   D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
 };
@@ -77,7 +77,7 @@ const GLYPHS: Readonly<Record<'B' | 'D', ReadonlyArray<string>>> = {
 /** The dot matrix of the sticker's mark: two glyphs, five columns each, seven rows. */
 export const HOLO_DOTS: ReadonlyArray<HoloDot> = (['B', 'D'] as const).flatMap((letter, index) =>
   GLYPHS[letter].flatMap((line, row) =>
-    Array.from(line, (cell, column) => ({
+    globalThis.Array.from(line, (cell, column) => ({
       col: index * 6 + column,
       row,
       on: cell === '1',

@@ -2,7 +2,7 @@
 export type ScrollAreaType = 'hover' | 'scroll' | 'auto' | 'always';
 
 /** A style the root takes: web gets a class, native a style object (numbers are points). */
-export type ScrollAreaStyle = Readonly<Record<string, string | number>>;
+export type ScrollAreaStyle = Readonly<globalThis.Record<string, string | number>>;
 
 /**
  * The scroll area's options on both hosts. The web draws Radix's scroll area

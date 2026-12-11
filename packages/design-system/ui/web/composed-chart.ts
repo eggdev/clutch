@@ -1,11 +1,6 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import type { ComposedChartOptions } from '@repo/design-system/ui/composed-chart-options';
-import {
-  composedMargin,
-  composedRowSummary,
-  composedScene,
-  composedSeriesOpacity,
-} from '@repo/design-system/ui/composed-chart-scene';
+import * as ComposedChartScene from '@repo/design-system/ui/composed-chart-scene';
 import { chartsFinance as styles } from '@repo/design-system/ui/styles/charts-finance';
 import { chartsFinanceWeb as webStyles } from '@repo/design-system/ui/web/internal/charts-finance.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -44,9 +39,9 @@ function nextHoveredIndex(current: number, delta: number, count: number): number
 
 function computeTooltipLeft(cx: number, innerWidth: number, width: number): number {
   if (cx > innerWidth * 0.55) {
-    return Math.max(8, composedMargin.left + cx - 180);
+    return Math.max(8, ComposedChartScene.composedMargin.left + cx - 180);
   }
-  return Math.min(width - 176, composedMargin.left + cx + 14);
+  return Math.min(width - 176, ComposedChartScene.composedMargin.left + cx + 14);
 }
 
 const InnerComposed = Html.component({
@@ -68,7 +63,7 @@ const InnerComposed = Html.component({
     },
   },
   view: (h, model) => {
-    const scene = composedScene(
+    const scene = ComposedChartScene.composedScene(
       {
         title: h.props.title,
         data: h.props.data.map((row) => ({
@@ -94,7 +89,9 @@ const InnerComposed = Html.component({
       .attrs({
         role: 'img',
         tabindex: '0',
-        'aria-label': active ? `${h.props.title}. ${composedRowSummary(active)}` : h.props.title,
+        'aria-label': active
+          ? `${h.props.title}. ${ComposedChartScene.composedRowSummary(active)}`
+          : h.props.title,
         'data-mode': h.props.stacked ? 'stacked' : 'grouped',
         'data-reveal': h.props.revealSignature ?? '0',
       })
@@ -117,7 +114,10 @@ const InnerComposed = Html.component({
           .children(
             h.g
               .class(stylex.props(webStyles.hit).className)
-              .attr('transform', `translate(${composedMargin.left},${composedMargin.top})`)
+              .attr(
+                'transform',
+                `translate(${ComposedChartScene.composedMargin.left},${ComposedChartScene.composedMargin.top})`,
+              )
               .on('pointerleave', Message.Hovered({ index: -1 }))
               .children(
                 ...scene.yTicks.map((tick) =>
@@ -146,7 +146,10 @@ const InnerComposed = Html.component({
                     ]
                   : []),
                 ...h.props.bars.map((barSeries, barIdx) => {
-                  const opacity = composedSeriesOpacity(barIdx, h.props.legendHoveredIndex);
+                  const opacity = ComposedChartScene.composedSeriesOpacity(
+                    barIdx,
+                    h.props.legendHoveredIndex,
+                  );
                   const rects = scene.bars.filter((b) => b.seriesIndex === barIdx);
                   return h.g
                     .key(`bar-series-${barSeries.key}`)
@@ -166,7 +169,7 @@ const InnerComposed = Html.component({
                     );
                 }),
                 ...scene.lines.map((line) => {
-                  const opacity = composedSeriesOpacity(
+                  const opacity = ComposedChartScene.composedSeriesOpacity(
                     line.seriesIndex,
                     h.props.legendHoveredIndex,
                   );
@@ -219,14 +222,14 @@ const InnerComposed = Html.component({
             h.div
               .key(`ytick-${tick.label}`)
               .class(stylex.props(styles.yTick).className)
-              .style({ top: `${composedMargin.top + tick.position}px` })
+              .style({ top: `${ComposedChartScene.composedMargin.top + tick.position}px` })
               .children(h.span.class(stylex.props(styles.tickText).className).children(tick.label)),
           ),
           ...scene.xTicks.map((tick) =>
             h.div
               .key(`xtick-${tick.label}`)
               .class(stylex.props(styles.xTick).className)
-              .style({ left: `${composedMargin.left + tick.position}px` })
+              .style({ left: `${ComposedChartScene.composedMargin.left + tick.position}px` })
               .children(h.span.class(stylex.props(styles.tickText).className).children(tick.label)),
           ),
         ),
@@ -234,7 +237,7 @@ const InnerComposed = Html.component({
           h.div
             .key('tooltip')
             .class(stylex.props(styles.tooltipAnchor).className)
-            .style({ left: `${tooltipLeft}px`, top: `${composedMargin.top}px` })
+            .style({ left: `${tooltipLeft}px`, top: `${ComposedChartScene.composedMargin.top}px` })
             .children(
               h.div.class(stylex.props(styles.tooltipPanel).className).children(
                 h.div.class(stylex.props(styles.tooltipHeader).className).children(active.fullDate),
@@ -256,7 +259,7 @@ const InnerComposed = Html.component({
                           ),
                         h.span
                           .class(stylex.props(styles.tooltipValue).className)
-                          .children(groupedInteger(entry.value)),
+                          .children(Format.groupedInteger(entry.value)),
                       ),
                   ),
                 ),
@@ -267,7 +270,7 @@ const InnerComposed = Html.component({
 });
 
 /** Composed bar + line dual-series chart supporting grouped and stacked layouts. */
-export function ComposedChart<M>(h: Html.H<M>, options: ComposedChartOptions) {
+export function composedChart<M>(h: Html.H<M>, options: ComposedChartOptions) {
   return InnerComposed(h, {
     key: `composed-${options.title}-${options.revealSignature ?? '0'}`,
     props: {

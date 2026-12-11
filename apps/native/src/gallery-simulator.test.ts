@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import { Button } from '@repo/design-system/ui/native/button';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { UiSchema } from 'effect/ui';
@@ -20,11 +20,11 @@ const notes = simulator({
   answer: (data, { text }) => ({ data: { notes: [...data.notes, text] } }),
 });
 
-const Page = Native.component({ ...notes.spec, reads: nativeThemeReads }).make({
+const Page = Native.component({ ...notes.spec, reads: Theme.nativeThemeReads }).make({
   ...notes.state,
   view: (h, model) =>
     h.view.children(
-      Button(h, {
+      button(h, {
         label: 'Save',
         variant: 'secondary',
         loading: notes.pending(model, () => true),
@@ -41,7 +41,7 @@ const Root = Native.component({
   init: () => null,
   update: {},
   view: (h) =>
-    NativeThemeProvider(h, { view: () => Page(h, { props: { initial: { notes: [] } } }) }),
+    Theme.NativeThemeProvider(h, { view: () => Page(h, { props: { initial: { notes: [] } } }) }),
 });
 
 const save = Locator.make('Save', (root) =>

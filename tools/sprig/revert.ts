@@ -2,13 +2,13 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { must } from '@tools/github/github';
-import { changesetDir, changesetText, packageName } from '@tools/release/changeset';
-import { ghGit, movedBranch } from '@tools/release/publish';
+import * as Github from '@tools/github/github';
+import * as Changeset from '@tools/release/changeset';
+import * as Publish from '@tools/release/publish';
 import type { Context } from '@tools/sprig/context';
-import { short } from '@tools/sprig/context';
+import * as SprigContext from '@tools/sprig/context';
 import type { Commit } from '@tools/sprig/history';
-import { pullOf } from '@tools/sprig/history';
+import * as History from '@tools/sprig/history';
 
 /**
  * The revert that the promoter pushes straight to the default branch when a
@@ -21,7 +21,7 @@ const attempts = 3;
 
 /** What the changelog says about the revert: the PR's title for a PR merge, or the subject. */
 function titleOf(commit: Commit) {
-  if (pullOf(commit)) {
+  if (History.pullOf(commit)) {
     const title = commit.message
       .split('\n')
       .slice(1)
@@ -53,7 +53,7 @@ async function attempt(
 ): Promise<RevertOutcome | 'moved'> {
   const { run, trunk } = context;
   const { culprit, reason } = change;
-  const git = (...args: Array<string>) => ghGit('-C', dir, ...args);
+  const git = (...args: string[]) => Publish.ghGit('-C', dir, ...args);
   // A merge commit names its first parent, the default branch, as the side to keep.
   const mainline = culprit.parents.length > 1 ? ['-m', '1'] : [];
   const reverted = await run(git('revert', '--no-commit', ...mainline, culprit.sha));
@@ -61,22 +61,30 @@ async function attempt(
     await run(git('revert', '--abort'));
     return { outcome: 'conflict' };
   }
-  const changeset = path.join(dir, changesetDir, `sprig-revert-${short(culprit.sha)}.md`);
+  const changeset = path.join(
+    dir,
+    Changeset.changesetDir,
+    `sprig-revert-${SprigContext.short(culprit.sha)}.md`,
+  );
   await mkdir(path.dirname(changeset), { recursive: true });
   await writeFile(
     changeset,
-    changesetText(await packageName(dir), 'patch', `Revert "${titleOf(culprit)}"`),
+    Changeset.changesetText(
+      await Changeset.packageName(dir),
+      'patch',
+      `Revert "${titleOf(culprit)}"`,
+    ),
   );
-  await must(run, git('add', '--all'));
-  await must(run, git('commit', '--quiet', '--message', revertMessage(culprit, reason)));
+  await Github.must(run, git('add', '--all'));
+  await Github.must(run, git('commit', '--quiet', '--message', revertMessage(culprit, reason)));
   const pushed = await run(git('push', 'origin', `HEAD:refs/heads/${trunk}`));
   if (!pushed.ok) {
-    if (movedBranch.test(pushed.err)) {
+    if (Publish.movedBranch.test(pushed.err)) {
       return 'moved';
     }
     throw new Error(`The push of the revert failed: ${(pushed.err || pushed.out).trim()}`);
   }
-  return { outcome: 'pushed', sha: await must(run, git('rev-parse', 'HEAD')) };
+  return { outcome: 'pushed', sha: await Github.must(run, git('rev-parse', 'HEAD')) };
 }
 
 /**
@@ -91,7 +99,7 @@ export async function revertOnMain(
 ): Promise<RevertOutcome> {
   const { run, root, trunk, log } = context;
   for (let tries = 1; tries <= attempts; tries += 1) {
-    await must(run, [
+    await Github.must(run, [
       'git',
       '-C',
       root,
@@ -102,7 +110,7 @@ export async function revertOnMain(
     ]);
     const dir = await mkdtemp(path.join(tmpdir(), 'clutch-sprig-revert-'));
     try {
-      await must(run, [
+      await Github.must(run, [
         'git',
         '-C',
         root,
@@ -117,13 +125,15 @@ export async function revertOnMain(
       if (outcome !== 'moved') {
         return outcome;
       }
-      log(`${trunk} moved before the revert of ${short(change.culprit.sha)} landed. Trying again.`);
+      log(
+        `${trunk} moved before the revert of ${SprigContext.short(change.culprit.sha)} landed. Trying again.`,
+      );
     } finally {
       await run(['git', '-C', root, 'worktree', 'remove', '--force', dir]);
       await rm(dir, { recursive: true, force: true });
     }
   }
   throw new Error(
-    `${trunk} moved under each of ${attempts} pushes of the revert of ${short(change.culprit.sha)}. The next tick tries again.`,
+    `${trunk} moved under each of ${attempts} pushes of the revert of ${SprigContext.short(change.culprit.sha)}. The next tick tries again.`,
   );
 }

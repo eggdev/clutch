@@ -1,24 +1,13 @@
 import type { DataGridOptions } from '@repo/design-system/ui/data-grid-options';
 import type { DataGridColumnProps, DataGridRowProps } from '@repo/design-system/ui/data-grid-state';
-import {
-  dataGridAriaSort,
-  dataGridEmit,
-  dataGridMessage,
-  dataGridPage,
-  dataGridProps,
-  dataGridSortIcon,
-  dataGridSpec,
-  dataGridState,
-  dataGridText,
-  dataGridWindow,
-} from '@repo/design-system/ui/data-grid-state';
+import * as DataGridState from '@repo/design-system/ui/data-grid-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { dataGrid } from '@repo/design-system/ui/styles/data-grid';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { dataError } from '@repo/design-system/ui/web/internal/data-state';
+import { dataGrid as dataGridStyles } from '@repo/design-system/ui/styles/data-grid';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { Select } from '@repo/design-system/ui/web/select';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { select } from '@repo/design-system/ui/web/select';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight } from 'lucide';
@@ -26,56 +15,60 @@ import { ChevronLeft, ChevronRight } from 'lucide';
 type Style = false | null | undefined | stylex.StaticStyles;
 const styles = (...values: ReadonlyArray<Style>) => stylex.props(...values).className;
 
-const Control = Html.component(dataGridSpec).make({
-  ...dataGridState,
+const Control = Html.component(DataGridState.dataGridSpec).make({
+  ...DataGridState.dataGridState,
   view: (h, model) => {
     const { columns, pageSizes, label, className, labels, status } = h.props;
     const format = { locale: h.props.locale, currency: h.props.currency };
     const id = h.id('data-grid');
-    const { visible, pages, page, range } = dataGridPage(h.props, model);
+    const { visible, pages, page, range } = DataGridState.dataGridPage(h.props, model);
     const cell = (column: DataGridColumnProps, row: DataGridRowProps) => {
       const value = row[column.id];
       if (column.kind === 'stack') {
         return h.div
-          .class(styles(dataGrid.stack))
+          .class(styles(dataGridStyles.stack))
           .children(
-            h.span.class(styles(dataGrid.strong)).children(String(value ?? '')),
+            h.span.class(styles(dataGridStyles.strong)).children(String(value ?? '')),
             column.secondary === ''
               ? ''
-              : h.span.class(styles(dataGrid.muted)).children(String(row[column.secondary] ?? '')),
+              : h.span
+                  .class(styles(dataGridStyles.muted))
+                  .children(String(row[column.secondary] ?? '')),
           );
       }
       if (column.kind === 'currency' || column.kind === 'number') {
-        return h.span.class(styles(dataGrid.numeric)).children(dataGridText(column, value, format));
+        return h.span
+          .class(styles(dataGridStyles.numeric))
+          .children(DataGridState.dataGridText(column, value, format));
       }
-      return dataGridText(column, value, format);
+      return DataGridState.dataGridText(column, value, format);
     };
     const pageButton = (key: string, ...extra: ReadonlyArray<Style>) =>
       h.button
         .key(key)
         .attr('type', 'button')
-        .class(styles(dataGrid.pageButton, ...extra));
+        .class(styles(dataGridStyles.pageButton, ...extra));
 
     if (status === 'error') {
-      return h.div.class(styles(dataGrid.root), className).children(
-        dataError(h, {
+      return h.div.class(styles(dataGridStyles.root), className).children(
+        DataState.dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: h.props.canRetry ? dataGridMessage.Retried() : undefined,
+          onRetry: h.props.canRetry ? DataGridState.dataGridMessage.Retried() : undefined,
         }),
       );
     }
     const loading = status === 'loading';
-    return h.div.class(styles(dataGrid.root), className).children(
+    return h.div.class(styles(dataGridStyles.root), className).children(
       h.div
         .attr('data-slot', 'data-grid')
-        .class(styles(dataGrid.frame))
+        .class(styles(dataGridStyles.frame))
         .children(
-          h.div.class(styles(dataGrid.scroll)).children(
+          h.div.class(styles(dataGridStyles.scroll)).children(
             h.table
               .attr('aria-label', label)
               .attr('aria-busy', loading ? 'true' : undefined)
-              .class(styles(dataGrid.table))
+              .class(styles(dataGridStyles.table))
               .children(
                 h.colgroup.children(
                   ...columns.map((c) =>
@@ -88,41 +81,50 @@ const Control = Html.component(dataGridSpec).make({
                       h.th
                         .key(c.id)
                         .attr('scope', 'col')
-                        .attr('aria-sort', c.sortable ? dataGridAriaSort(c.id, model) : undefined)
+                        .attr(
+                          'aria-sort',
+                          c.sortable ? DataGridState.dataGridAriaSort(c.id, model) : undefined,
+                        )
                         .attr('data-col-id', c.id)
-                        .class(styles(dataGrid.head))
+                        .class(styles(dataGridStyles.head))
                         .children(
                           c.sortable
-                            ? h.div.class(styles(dataGrid.headBox, dataGrid.headBoxSort)).children(
-                                h.button
-                                  .attr('type', 'button')
-                                  .class(styles(dataGrid.sort))
-                                  .on('click', dataGridMessage.Sorted({ column: c.id }))
-                                  .children(
-                                    c.label,
-                                    Icon(h, {
-                                      icon: dataGridSortIcon[dataGridAriaSort(c.id, model)],
-                                      size: 13,
-                                    }),
-                                  ),
-                              )
-                            : h.div.class(styles(dataGrid.headBox)).children(c.label),
+                            ? h.div
+                                .class(styles(dataGridStyles.headBox, dataGridStyles.headBoxSort))
+                                .children(
+                                  h.button
+                                    .attr('type', 'button')
+                                    .class(styles(dataGridStyles.sort))
+                                    .on(
+                                      'click',
+                                      DataGridState.dataGridMessage.Sorted({ column: c.id }),
+                                    )
+                                    .children(
+                                      c.label,
+                                      icon(h, {
+                                        icon: DataGridState.dataGridSortIcon[
+                                          DataGridState.dataGridAriaSort(c.id, model)
+                                        ],
+                                        size: 13,
+                                      }),
+                                    ),
+                                )
+                            : h.div.class(styles(dataGridStyles.headBox)).children(c.label),
                         ),
                     ),
                   ),
                 ),
                 h.tbody.children(
                   ...(loading
-                    ? Array.from({ length: model.size }, (_, index) =>
+                    ? globalThis.Array.from({ length: model.size }, (_, index) =>
                         h.tr.key(`${id}-skeleton-${index}`).children(
                           h.td
                             .attr('colspan', String(columns.length))
-                            .class(styles(dataGrid.cell))
+                            .class(styles(dataGridStyles.cell))
                             .children(
-                              Skeleton(h, { className: styles(dataGrid.skeleton) }),
-                              index === 0
-                                ? h.span.class(styles(a11y.hidden)).children(labels.loading)
-                                : null,
+                              skeleton(h, { className: styles(dataGridStyles.skeleton) }),
+                              index === 0 &&
+                                h.span.class(styles(a11y.hidden)).children(labels.loading),
                             ),
                         ),
                       )
@@ -134,7 +136,7 @@ const Control = Html.component(dataGridSpec).make({
                           .children(
                             h.td
                               .attr('colspan', String(columns.length))
-                              .class(styles(dataGrid.cell, dataGrid.muted))
+                              .class(styles(dataGridStyles.cell, dataGridStyles.muted))
                               .style({ textAlign: 'center' })
                               .children(labels.empty),
                           ),
@@ -144,15 +146,15 @@ const Control = Html.component(dataGridSpec).make({
                     h.tr
                       .key(`${id}-row-${String(row['id'])}`)
                       .attr('data-row-id', String(row['id']))
-                      .class(styles(dataGrid.row))
+                      .class(styles(dataGridStyles.row))
                       .children(
                         ...columns.map((c) =>
                           h.td
                             .key(c.id)
                             .class(
                               styles(
-                                dataGrid.cell,
-                                index < visible.length - 1 && dataGrid.cellRule,
+                                dataGridStyles.cell,
+                                index < visible.length - 1 && dataGridStyles.cellRule,
                               ),
                             )
                             .children(cell(c, row)),
@@ -165,15 +167,16 @@ const Control = Html.component(dataGridSpec).make({
         ),
       h.div
         .attr('data-slot', 'data-grid-pagination')
-        .class(styles(dataGrid.footer))
+        .class(styles(dataGridStyles.footer))
         .children(
-          h.div.class(styles(dataGrid.footerRows)).children(
-            h.div.class(styles(dataGrid.label)).children(labels.rowsPerPage),
-            h.div.class(styles(dataGrid.selectBox)).children(
-              Select(h, {
+          h.div.class(styles(dataGridStyles.footerRows)).children(
+            h.div.class(styles(dataGridStyles.label)).children(labels.rowsPerPage),
+            h.div.class(styles(dataGridStyles.selectBox)).children(
+              select(h, {
                 key: `${id}-size`,
                 value: String(model.size),
-                onValueChange: (value) => dataGridMessage.ResizedPage({ size: Number(value) }),
+                onValueChange: (value) =>
+                  DataGridState.dataGridMessage.ResizedPage({ size: Number(value) }),
                 items: pageSizes.map((n) => ({ value: String(n), label: String(n) })),
                 view: (s) => [
                   s.trigger({ size: 'sm', attrs: { 'aria-label': labels.rowsPerPage } }, s.value()),
@@ -182,29 +185,33 @@ const Control = Html.component(dataGridSpec).make({
               }),
             ),
           ),
-          h.div.class(styles(dataGrid.footerPages)).children(
-            h.div.attr('aria-live', 'polite').class(styles(dataGrid.range)).children(range),
-            h.div.class(styles(dataGrid.pager)).children(
-              pageButton('prev', dataGrid.pageIcon, page === 0 && dataGrid.pageDisabled)
+          h.div.class(styles(dataGridStyles.footerPages)).children(
+            h.div.attr('aria-live', 'polite').class(styles(dataGridStyles.range)).children(range),
+            h.div.class(styles(dataGridStyles.pager)).children(
+              pageButton('prev', dataGridStyles.pageIcon, page === 0 && dataGridStyles.pageDisabled)
                 .attr('disabled', page === 0 ? '' : undefined)
-                .on('click', dataGridMessage.WentTo({ page: page - 1 }))
+                .on('click', DataGridState.dataGridMessage.WentTo({ page: page - 1 }))
                 .children(
                   h.span.class(styles(a11y.hidden)).children(labels.previousPage),
-                  Icon(h, { icon: ChevronLeft, size: 16 }),
+                  icon(h, { icon: ChevronLeft, size: 16 }),
                 ),
-              ...dataGridWindow(page, pages).map((p) =>
-                pageButton(`page-${p}`, p === page && dataGrid.pageCurrent)
+              ...DataGridState.dataGridWindow(page, pages).map((p) =>
+                pageButton(`page-${p}`, p === page && dataGridStyles.pageCurrent)
                   .attr('aria-label', fillLabel(labels.goToPage, { page: p + 1 }))
                   .attr('aria-current', p === page ? 'page' : undefined)
-                  .on('click', dataGridMessage.WentTo({ page: p }))
+                  .on('click', DataGridState.dataGridMessage.WentTo({ page: p }))
                   .children(String(p + 1)),
               ),
-              pageButton('next', dataGrid.pageIcon, page >= pages - 1 && dataGrid.pageDisabled)
+              pageButton(
+                'next',
+                dataGridStyles.pageIcon,
+                page >= pages - 1 && dataGridStyles.pageDisabled,
+              )
                 .attr('disabled', page >= pages - 1 ? '' : undefined)
-                .on('click', dataGridMessage.WentTo({ page: page + 1 }))
+                .on('click', DataGridState.dataGridMessage.WentTo({ page: page + 1 }))
                 .children(
                   h.span.class(styles(a11y.hidden)).children(labels.nextPage),
-                  Icon(h, { icon: ChevronRight, size: 16 }),
+                  icon(h, { icon: ChevronRight, size: 16 }),
                 ),
             ),
           ),
@@ -217,10 +224,10 @@ const Control = Html.component(dataGridSpec).make({
  * A table with sortable column headers and pagination. A header button cycles
  * ascending, descending, off; the footer picks rows per page and walks the pages.
  */
-export function DataGrid<M>(h: Html.H<M>, options: DataGridOptions<M>) {
+export function dataGrid<M>(h: Html.H<M>, options: DataGridOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: dataGridProps(options),
-    onEmit: dataGridEmit(options),
+    props: DataGridState.dataGridProps(options),
+    onEmit: DataGridState.dataGridEmit(options),
   });
 }

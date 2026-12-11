@@ -40,7 +40,7 @@ const sparkRow = (row: number) =>
 const runWeb = (
   route: Route,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, unknown>,
 ) =>
   Effect.runPromise(

@@ -1,6 +1,6 @@
-import { ClientApplication } from '@repo/application/ui/client';
+import * as Client from '@repo/application/ui/client';
 import { ClientConfigurationError } from '@repo/application/ui/client-error';
-import { webCacheLayer } from '@repo/sync/runtime/cache';
+import * as Cache from '@repo/sync/runtime/cache';
 import { Effect, Layer } from 'effect';
 
 import { connectionReady } from '@/lib/connection-schedule';
@@ -11,8 +11,8 @@ import { syncUrl } from '@/lib/server';
 export const application = Layer.unwrap(
   Effect.try({
     try: () =>
-      ClientApplication.layer(packages, { url: syncUrl(), connectionReady }).pipe(
-        Layer.provide(webCacheLayer),
+      Client.ClientApplication.layer(packages, { url: syncUrl(), connectionReady }).pipe(
+        Layer.provide(Cache.webCacheLayer),
       ),
     catch: (cause) => new ClientConfigurationError({ cause }),
   }),

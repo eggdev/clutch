@@ -1,31 +1,17 @@
-import {
-  ENVS,
-  envDiffers,
-  envFirstValue,
-  envRelativeTime,
-} from '@repo/design-system/ui/block-env-variables-data';
+import * as BlockEnvVariablesData from '@repo/design-system/ui/block-env-variables-data';
 import type { EnvVariable } from '@repo/design-system/ui/block-env-variables-data';
 import type { BlockEnvVariablesOptions } from '@repo/design-system/ui/block-env-variables-options';
-import {
-  BlockEnvVariablesMessage as Message,
-  blockEnvVariablesSpec,
-  blockEnvVariablesState,
-  blockEnvVariablesView,
-} from '@repo/design-system/ui/block-env-variables-state';
+import * as BlockEnvVariablesState from '@repo/design-system/ui/block-env-variables-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import { PillTabs } from '@repo/design-system/ui/web/internal/agent-kit';
-import { FocusOnMount } from '@repo/design-system/ui/web/internal/block-api-keys-parts';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
+import * as BlockApiKeysParts from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  renderEnvAddForm,
-  renderEnvCompare,
-  renderEnvImportForm,
-} from '@repo/design-system/ui/web/internal/block-env-variables-forms';
+import * as BlockEnvVariablesForms from '@repo/design-system/ui/web/internal/block-env-variables-forms';
 import { blockEnvVariablesUi as ui } from '@repo/design-system/ui/web/internal/block-env-variables-ui.stylex';
 import { blockEnvVariablesWeb as web } from '@repo/design-system/ui/web/internal/block-env-variables.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -45,12 +31,12 @@ const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
     ...looks,
   );
 
-const Control = Html.component(blockEnvVariablesSpec).make({
-  ...blockEnvVariablesState,
+const Control = Html.component(BlockEnvVariablesState.blockEnvVariablesSpec).make({
+  ...BlockEnvVariablesState.blockEnvVariablesState,
   view: (h, model) => {
-    const { shown } = blockEnvVariablesView(model);
+    const { shown } = BlockEnvVariablesState.blockEnvVariablesView(model);
 
-    const envBox = (v: EnvVariable, e: (typeof ENVS)[number]) => {
+    const envBox = (v: EnvVariable, e: (typeof BlockEnvVariablesData.ENVS)[number]) => {
       const on = v.values[e.id] !== undefined;
       const id = `env-vars-${v.key}-${e.id}`;
       return h.label
@@ -58,13 +44,18 @@ const Control = Html.component(blockEnvVariablesSpec).make({
         .attr('for', id)
         .class(css(web.envCheckLabel))
         .children(
-          Checkbox(h, {
+          WebCheckbox.checkbox(h, {
             key: id,
             id,
             checked: on,
             className: css(ui.checkbox),
             attrs: { 'aria-label': `${v.key} in ${e.label}` },
-            onCheckedChange: (next) => Message.ToggledEnv({ key: v.key, env: e.id, on: next }),
+            onCheckedChange: (next) =>
+              BlockEnvVariablesState.BlockEnvVariablesMessage.ToggledEnv({
+                key: v.key,
+                env: e.id,
+                on: next,
+              }),
           }),
           h.span.class(css(web.envShort, on && web.envShortOn)).children(e.short),
         );
@@ -73,7 +64,9 @@ const Control = Html.component(blockEnvVariablesSpec).make({
     const iconButton = (
       name: string,
       icon: typeof Pencil,
-      msg: ReturnType<typeof Message.Revealed> | ReturnType<typeof Message.OpenedEdit>,
+      msg:
+        | ReturnType<typeof BlockEnvVariablesState.BlockEnvVariablesMessage.Revealed>
+        | ReturnType<typeof BlockEnvVariablesState.BlockEnvVariablesMessage.OpenedEdit>,
       pressed?: boolean,
     ) => {
       let ariaPressed: 'true' | 'false' | undefined;
@@ -93,7 +86,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
           ),
         )
         .on('click', msg)
-        .children(Icon(h, { icon, size: 14 }));
+        .children(uiIcon(h, { icon, size: 14 }));
     };
 
     const variableRow = (v: EnvVariable) => {
@@ -113,14 +106,16 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                     v.key,
                     v.sensitive
                       ? [
-                          Icon(h, { icon: Lock, size: 12, className: css(ui.lock) }),
+                          uiIcon(h, { icon: Lock, size: 12, className: css(ui.lock) }),
                           h.span
                             .class(css(blockChromeWeb.srOnly))
                             .children(', sensitive, write-only'),
                         ]
                       : '',
                   ),
-                h.span.class(css(web.varSub)).children(`${v.owner}, ${envRelativeTime(v.updated)}`),
+                h.span
+                  .class(css(web.varSub))
+                  .children(`${v.owner}, ${BlockEnvVariablesData.envRelativeTime(v.updated)}`),
               ),
             v.sensitive
               ? h.span.class(css(web.varValue)).children('Write-only value')
@@ -129,8 +124,8 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                   .children(
                     shownValue
                       ? [
-                          envFirstValue(v),
-                          envDiffers(v)
+                          BlockEnvVariablesData.envFirstValue(v),
+                          BlockEnvVariablesData.envDiffers(v)
                             ? h.span
                                 .class(css(web.varDiffNote))
                                 .children('  (differs by environment, see Compare)')
@@ -145,30 +140,38 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                     iconButton(
                       `${shownValue ? 'Hide' : 'Reveal'} ${v.key}`,
                       shownValue ? EyeOff : Eye,
-                      Message.Revealed({ key: v.key }),
+                      BlockEnvVariablesState.BlockEnvVariablesMessage.Revealed({ key: v.key }),
                       shownValue,
                     ),
-                    CopyButton(h, {
+                    copyButton(h, {
                       key: `env-copy-${v.key}`,
-                      value: envFirstValue(v),
+                      value: BlockEnvVariablesData.envFirstValue(v),
                       label: `Copy ${v.key}`,
                       variant: 'plain',
                       className: css(ui.copyBtn),
                     }),
                   ],
-              iconButton(`Edit ${v.key}`, Pencil, Message.OpenedEdit({ key: v.key })),
+              iconButton(
+                `Edit ${v.key}`,
+                Pencil,
+                BlockEnvVariablesState.BlockEnvVariablesMessage.OpenedEdit({ key: v.key }),
+              ),
             ),
-            h.div.class(css(web.envBoxes)).children(ENVS.map((e) => envBox(v, e))),
+            h.div
+              .class(css(web.envBoxes))
+              .children(BlockEnvVariablesData.ENVS.map((e) => envBox(v, e))),
           ),
           editing
             ? h.form
                 .class(css(web.editForm))
                 .attr('aria-label', `Edit ${v.key}`)
-                .on('submit', () => Message.SavedEdit(), { preventDefault: true })
+                .on('submit', () => BlockEnvVariablesState.BlockEnvVariablesMessage.SavedEdit(), {
+                  preventDefault: true,
+                })
                 .on('keydown', ({ key }: { readonly key: string }) => {
-                  let msg: typeof Message.Type | undefined;
+                  let msg: typeof BlockEnvVariablesState.BlockEnvVariablesMessage.Type | undefined;
                   if (key === 'Escape') {
-                    msg = Message.ClosedEdit();
+                    msg = BlockEnvVariablesState.BlockEnvVariablesMessage.ClosedEdit();
                   }
                   return msg;
                 })
@@ -182,7 +185,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                           ? 'New value, saved write-only in every environment it is set in'
                           : 'Value in every environment it is set in',
                       ),
-                    Input(h, { className: css(web.monoInput) })
+                    input(h, { className: css(web.monoInput) })
                       .attrs({
                         id: 'env-vars-edit',
                         type: v.sensitive ? 'password' : 'text',
@@ -190,17 +193,19 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                         placeholder: v.sensitive ? 'Enter a new value' : '',
                       })
                       .value(
-                        model.editValue === '' && !v.sensitive ? envFirstValue(v) : model.editValue,
+                        model.editValue === '' && !v.sensitive
+                          ? BlockEnvVariablesData.envFirstValue(v)
+                          : model.editValue,
                       )
                       .on('input', ({ value }: { readonly value: string }) =>
-                        Message.TypedEdit({ value }),
+                        BlockEnvVariablesState.BlockEnvVariablesMessage.TypedEdit({ value }),
                       )
-                      .onMount(FocusOnMount({})),
+                      .onMount(BlockApiKeysParts.FocusOnMount({})),
                   ),
                   h.button
                     .attr('type', 'button')
                     .class(button(blockChrome.ghostOnFg, ui.h10, blockChromeWeb.hoverFill))
-                    .on('click', Message.ClosedEdit())
+                    .on('click', BlockEnvVariablesState.BlockEnvVariablesMessage.ClosedEdit())
                     .children('Cancel'),
                   h.button
                     .attr('type', 'submit')
@@ -221,7 +226,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
 
     const listBody =
       model.tab === 'compare'
-        ? renderEnvCompare(h, model, shown)
+        ? BlockEnvVariablesForms.renderEnvCompare(h, model, shown)
         : h.ul
             .attr('aria-label', 'Variables')
             .class(css(web.list))
@@ -238,7 +243,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
               .class(css(web.subtitle))
               .children(
                 h.span.class(css(web.mono)).children('booking-api'),
-                `, ${model.vars.length} ${model.vars.length === 1 ? 'key' : 'keys'} in ${ENVS.length} environments`,
+                `, ${model.vars.length} ${model.vars.length === 1 ? 'key' : 'keys'} in ${BlockEnvVariablesData.ENVS.length} environments`,
               ),
           ),
           h.div.class(css(web.headerActions)).children(
@@ -253,21 +258,21 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                   model.importing && blockChrome.disabled,
                 ),
               )
-              .on('click', Message.OpenedImport())
-              .children(Icon(h, { icon: Upload, size: 14 }), 'Import .env'),
+              .on('click', BlockEnvVariablesState.BlockEnvVariablesMessage.OpenedImport())
+              .children(uiIcon(h, { icon: Upload, size: 14 }), 'Import .env'),
             h.button
               .attr('type', 'button')
               .disabled(model.adding)
               .class(button(blockChrome.primary, ui.h10, model.adding && blockChrome.disabled))
-              .on('click', Message.OpenedAdd())
-              .children(Icon(h, { icon: Plus, size: 14 }), 'Add variable'),
+              .on('click', BlockEnvVariablesState.BlockEnvVariablesMessage.OpenedAdd())
+              .children(uiIcon(h, { icon: Plus, size: 14 }), 'Add variable'),
           ),
         ),
-        model.adding ? renderEnvAddForm(h, model) : '',
-        model.importing ? renderEnvImportForm(h, model) : '',
+        model.adding ? BlockEnvVariablesForms.renderEnvAddForm(h, model) : '',
+        model.importing ? BlockEnvVariablesForms.renderEnvImportForm(h, model) : '',
         h.div.class(css(web.toolbar)).children(
           h.div.class(css(web.searchWrap)).children(
-            h.span.class(css(web.searchIcon)).children(Icon(h, { icon: Search, size: 14 })),
+            h.span.class(css(web.searchIcon)).children(uiIcon(h, { icon: Search, size: 14 })),
             h.input
               .class(
                 stylex.props(textField.field, textField.regular, ui.searchInput).className ?? '',
@@ -279,9 +284,11 @@ const Control = Html.component(blockEnvVariablesSpec).make({
                 autocomplete: 'off',
               })
               .value(model.query)
-              .on('input', ({ value }: { readonly value: string }) => Message.Searched({ value })),
+              .on('input', ({ value }: { readonly value: string }) =>
+                BlockEnvVariablesState.BlockEnvVariablesMessage.Searched({ value }),
+              ),
           ),
-          PillTabs(h, {
+          AgentKit.pillTabs(h, {
             key: 'env-vars-tab',
             label: 'View',
             raised: true,
@@ -290,7 +297,8 @@ const Control = Html.component(blockEnvVariablesSpec).make({
               { value: 'variables', label: 'Variables' },
               { value: 'compare', label: 'Compare' },
             ],
-            onChange: (value) => Message.PickedTab({ value }),
+            onChange: (value) =>
+              BlockEnvVariablesState.BlockEnvVariablesMessage.PickedTab({ value }),
           }),
         ),
         shown.length === 0
@@ -301,7 +309,7 @@ const Control = Html.component(blockEnvVariablesSpec).make({
   },
 });
 
-export function BlockEnvVariables<M>(h: Html.H<M>, options: BlockEnvVariablesOptions = {}) {
+export function blockEnvVariables<M>(h: Html.H<M>, options: BlockEnvVariablesOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

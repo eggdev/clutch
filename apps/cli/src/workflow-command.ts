@@ -3,18 +3,18 @@ import { parseArgs } from 'node:util';
 import { Effect } from 'effect';
 
 import { commandResult } from '@/command-result';
-import { originRepo, runGh } from '@/doctor/remote';
+import * as Remote from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
-import { treeRoot } from '@/factory-command';
-import { listWorkflowFiles, loadWorkflowByName, loadWorkflowModule } from '@/workflow/discover';
-import { buildDefaultHandlers, buildWorkflowHooks } from '@/workflow/handlers';
+import * as FactoryCommand from '@/factory-command';
+import * as Discover from '@/workflow/discover';
+import * as Handlers from '@/workflow/handlers';
 import type { ExecutionMode } from '@/workflow/kernel.machine';
-import { runWorkflow } from '@/workflow/runner';
+import * as Runner from '@/workflow/runner';
 import type { StepHandlerMap } from '@/workflow/runner';
 
 export type WorkflowDeps = {
   readonly gh?: Gh;
-  readonly env?: Record<string, string | undefined>;
+  readonly env?: globalThis.Record<string, string | undefined>;
   readonly handlers?: StepHandlerMap<string, unknown>;
 };
 
@@ -23,7 +23,7 @@ const usageText = [
   'clutch workflow run <name> [--issue CL-NNN] [--ticket CL-1000] [--pr <number>] [--execution parallel|sequential] [--dry-run] [--root DIR] [--repo OWNER/NAME] [--json]',
 ].join('\n');
 
-function parse(args: Array<string>) {
+function parse(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -63,11 +63,11 @@ function parse(args: Array<string>) {
 }
 
 async function runList(cwd: string, rootFlag: string | undefined, json: boolean) {
-  const root = await treeRoot(cwd, rootFlag);
-  const files = await listWorkflowFiles(root.dir);
+  const root = await FactoryCommand.treeRoot(cwd, rootFlag);
+  const files = await Discover.listWorkflowFiles(root.dir);
   const items = [];
   for (const entry of files) {
-    const { config, problems } = await loadWorkflowModule(entry.file, entry.name);
+    const { config, problems } = await Discover.loadWorkflowModule(entry.file, entry.name);
     items.push({
       name: entry.name,
       file: entry.relativeFile,
@@ -102,14 +102,14 @@ async function repoForPull(cwd: string, flag: string | undefined, pr: number | u
   if (pr === undefined) {
     return;
   }
-  const repo = flag ?? (await originRepo(cwd));
+  const repo = flag ?? (await Remote.originRepo(cwd));
   if (!repo) {
     throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
   }
   return repo;
 }
 
-async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) {
+async function runCommand(args: string[], cwd: string, deps: WorkflowDeps) {
   const [sub, ...rest] = args;
   const options = parse(rest);
   const { values, pr, execution, positionals } = options;
@@ -122,9 +122,9 @@ async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) 
     throw new Error(`Usage:\n${usageText}`);
   }
 
-  const root = await treeRoot(cwd, values.root);
-  const definition = await loadWorkflowByName(root.dir, name);
-  const gh = deps.gh ?? runGh;
+  const root = await FactoryCommand.treeRoot(cwd, values.root);
+  const definition = await Discover.loadWorkflowByName(root.dir, name);
+  const gh = deps.gh ?? Remote.runGh;
   const repo = await repoForPull(cwd, values.repo, pr);
   const handlerOptions = {
     factoryRoot: root.dir,
@@ -134,13 +134,13 @@ async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) 
     ...(repo === undefined ? {} : { repo }),
     env: deps.env ?? process.env,
   };
-  const handlers = deps.handlers ?? buildDefaultHandlers(definition, handlerOptions);
+  const handlers = deps.handlers ?? Handlers.buildDefaultHandlers(definition, handlerOptions);
 
   const result = await Effect.runPromise(
-    runWorkflow({
+    Runner.runWorkflow({
       definition,
       handlers,
-      ...buildWorkflowHooks(definition, handlerOptions),
+      ...Handlers.buildWorkflowHooks(definition, handlerOptions),
       root: root.project,
       ...(execution === undefined ? {} : { execution }),
       ...(values.issue === undefined ? {} : { issue: values.issue }),
@@ -175,7 +175,7 @@ async function runCommand(args: Array<string>, cwd: string, deps: WorkflowDeps) 
  * locally through the LemmaScript-verified state machine and Effect runner.
  */
 export function workflowCommand(
-  args: Array<string>,
+  args: string[],
   cwd: string,
   deps: WorkflowDeps = {},
 ): Promise<number> {

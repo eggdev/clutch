@@ -1,4 +1,5 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import { Match } from 'effect';
 
 /**
  * What the chat and the prompt box share: the sample models, a small rich-text
@@ -35,9 +36,9 @@ const dotOf = {
   blue: 'oklch(70.7% 0.165 254.624)',
   green: 'oklch(79.2% 0.209 151.711)',
   orange: 'oklch(75% 0.183 55.934)',
-  violet: hueColors.violet.ink,
+  violet: BlockColors.hueColors.violet.ink,
   pink: 'oklch(71.8% 0.202 349.761)',
-  amber: hueColors.amber.ink,
+  amber: BlockColors.hueColors.amber.ink,
 };
 
 export const MODELS: ReadonlyArray<ReplyModel> = [
@@ -106,19 +107,14 @@ export const runUnits = (runs: ReadonlyArray<Run>): number =>
   runs.reduce((sum, run) => sum + (typeof run === 'string' ? words(run).length : 1), 0);
 
 /** How many units a block streams as: a word, a citation or a code line each. */
-export const blockUnits = (block: Block): number => {
-  switch (block.kind) {
-    case 'p': {
-      return runUnits(block.runs);
-    }
-    case 'ol': {
-      return block.items.reduce((sum, item) => sum + runUnits(item), 0);
-    }
-    case 'code': {
-      return block.lines.length;
-    }
-  }
-};
+export const blockUnits = (block: Block): number =>
+  Match.value(block).pipe(
+    Match.discriminatorsExhaustive('kind')({
+      p: (b) => runUnits(b.runs),
+      ol: (b) => b.items.reduce((sum, item) => sum + runUnits(item), 0),
+      code: (b) => b.lines.length,
+    }),
+  );
 
 export const totalUnits = (blocks: ReadonlyArray<Block>): number =>
   blocks.reduce((sum, b) => sum + blockUnits(b), 0);
@@ -156,21 +152,24 @@ export type SourceTone = 'blue' | 'green' | 'orange';
 
 /** The colors of a source: its tile wash and ink, and its dot. Data colors with no token. */
 export const SOURCE_COLORS: Readonly<
-  Record<SourceTone, { readonly wash: string; readonly ink: string; readonly dot: string }>
+  globalThis.Record<
+    SourceTone,
+    { readonly wash: string; readonly ink: string; readonly dot: string }
+  >
 > = {
   blue: {
-    wash: withAlpha('oklch(62.3% 0.214 259.815)', 0.25),
+    wash: BlockColors.withAlpha('oklch(62.3% 0.214 259.815)', 0.25),
     ink: 'oklch(80.9% 0.105 251.813)',
     dot: dotOf.blue,
   },
   green: {
-    wash: withAlpha(hueColors.emerald.fill, 0.25),
-    ink: hueColors.emerald.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.emerald.fill, 0.25),
+    ink: BlockColors.hueColors.emerald.ink,
     dot: dotOf.green,
   },
   orange: {
-    wash: withAlpha(hueColors.orange.fill, 0.25),
-    ink: hueColors.orange.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.orange.fill, 0.25),
+    ink: BlockColors.hueColors.orange.ink,
     dot: dotOf.orange,
   },
 };

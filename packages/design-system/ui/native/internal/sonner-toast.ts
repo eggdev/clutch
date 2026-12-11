@@ -1,15 +1,10 @@
 import { ActivityIndicator, Animation, Pan, Pressable } from '@effect/ui-native/kit';
 import type { Gesture } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { sonner as sonnerStyles } from '@repo/design-system/ui/native/styles/sonner';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  sonner,
-  sonnerSwipeAmount,
-  sonnerSwipeDismisses,
-  sonnerSwipeWay,
-} from '@repo/design-system/ui/sonner-geometry';
+import * as SonnerGeometry from '@repo/design-system/ui/sonner-geometry';
 import type { SonnerFrame, SonnerShift } from '@repo/design-system/ui/sonner-geometry';
 import type {
   SonnerActionEvent,
@@ -20,11 +15,11 @@ import type {
 } from '@repo/design-system/ui/sonner-options';
 import { toastFrame } from '@repo/design-system/ui/sonner-scene';
 import type { SonnerScene } from '@repo/design-system/ui/sonner-scene';
-import { SonnerMessage } from '@repo/design-system/ui/sonner-state';
+import * as SonnerState from '@repo/design-system/ui/sonner-state';
 import type { SonnerEntry } from '@repo/design-system/ui/sonner-state';
 import { CircleCheck, Info, OctagonAlert, TriangleAlert, X } from 'lucide';
 
-type Message = typeof SonnerMessage.Type;
+type Message = typeof SonnerState.SonnerMessage.Type;
 type Host = ThemedH<Message>;
 type Content = Native.NoTextInput<Message>;
 type Styles = ReturnType<typeof sonnerStyles>;
@@ -79,7 +74,10 @@ function transformOf(frame: SonnerFrame, entry: SonnerEntry, top: boolean, heigh
   if (frame.motion === 'swipe-out' && frame.swipeOutShift !== undefined) {
     const sideways = entry.swipeDirection === 'left' || entry.swipeDirection === 'right';
     return sideways
-      ? [{ translateY: lift }, { translateX: shiftPx(frame.swipeOutShift, sonner.width) }]
+      ? [
+          { translateY: lift },
+          { translateX: shiftPx(frame.swipeOutShift, SonnerGeometry.sonner.width) },
+        ]
       : [{ translateY: lift + shiftPx(frame.swipeOutShift, height) }];
   }
   const anchor = ((top ? -1 : 1) * (1 - frame.scale) * height) / 2;
@@ -129,7 +127,7 @@ function iconBlock(h: Host, entry: SonnerEntry, scene: SonnerScene, styles: Styl
     const loader = icons.loading === undefined ? null : drawn(h, icons.loading, tone);
     lead = own ?? loader ?? ActivityIndicator(h, { props: { size: 16, color, animating: true } });
   } else if (named === null && isMark(toast.type)) {
-    lead = Icon(h, { icon: marks[toast.type], size: 16, color });
+    lead = icon(h, { icon: marks[toast.type], size: 16, color });
   }
   return h.view.key('icon').style(styles.icon.view).children(lead);
 }
@@ -142,12 +140,11 @@ function textBlock(h: Host, entry: SonnerEntry, styles: Styles, color: string | 
     .style(styles.content.view)
     .children(
       drawn(h, toast.jsx ?? toast.title, { ...tone, ...styles.title.text }),
-      toast.description
-        ? h.view
-            .key('description')
-            .style(styles.description.view)
-            .children(drawn(h, toast.description, { ...tone, ...styles.description.text }))
-        : null,
+      Boolean(toast.description) &&
+        h.view
+          .key('description')
+          .style(styles.description.view)
+          .children(drawn(h, toast.description, { ...tone, ...styles.description.text })),
     );
 }
 
@@ -176,7 +173,7 @@ function cancelBlock(h: Host, entry: SonnerEntry, styles: Styles, dismissible: b
     if (dismissible) {
       cancel.onClick?.(actionEvent());
     }
-    return dismissible ? SonnerMessage.Closed({ id, reason: 'quiet' }) : undefined;
+    return dismissible ? SonnerState.SonnerMessage.Closed({ id, reason: 'quiet' }) : undefined;
   });
 }
 
@@ -189,7 +186,9 @@ function actionBlock(h: Host, entry: SonnerEntry, styles: Styles) {
   return buttonBlock(h, styles, { key: 'action', label: action.label, cancel: false }, () => {
     const event = actionEvent();
     action.onClick?.(event);
-    return event.defaultPrevented ? undefined : SonnerMessage.Closed({ id, reason: 'quiet' });
+    return event.defaultPrevented
+      ? undefined
+      : SonnerState.SonnerMessage.Closed({ id, reason: 'quiet' });
   });
 }
 
@@ -202,7 +201,10 @@ function closeBlock(h: Host, entry: SonnerEntry, scene: SonnerScene, styles: Sty
   }
   const mark = options.icons?.close;
   return Pressable(h, {
-    onPress: toast.dismissible === false ? undefined : SonnerMessage.PressedClose({ id: toast.id }),
+    onPress:
+      toast.dismissible === false
+        ? undefined
+        : SonnerState.SonnerMessage.PressedClose({ id: toast.id }),
     props: { hitSlop: 8 },
   })
     .key('close')
@@ -212,7 +214,7 @@ function closeBlock(h: Host, entry: SonnerEntry, scene: SonnerScene, styles: Sty
     .style({ ...styles.close.view, transform: [{ translateX: -7 }, { translateY: -7 }] })
     .children(
       mark === undefined
-        ? Icon(h, { icon: X, size: 12, color: h.reads.theme.bg })
+        ? icon(h, { icon: X, size: 12, color: h.reads.theme.bg })
         : drawn(h, mark, styles.close.text),
     );
 }
@@ -224,16 +226,16 @@ function swipeHandlers(scene: SonnerScene, entry: SonnerEntry) {
     const axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
     return {
       axis,
-      x: axis === 'x' ? sonnerSwipeAmount('x', dx, scene.directions) : 0,
-      y: axis === 'y' ? sonnerSwipeAmount('y', dy, scene.directions) : 0,
+      x: axis === 'x' ? SonnerGeometry.sonnerSwipeAmount('x', dx, scene.directions) : 0,
+      y: axis === 'y' ? SonnerGeometry.sonnerSwipeAmount('y', dy, scene.directions) : 0,
     } as const;
   };
   return {
     props: { threshold: 5, capture: false },
-    onStart: () => SonnerMessage.SwipeStart({ id }),
+    onStart: () => SonnerState.SonnerMessage.SwipeStart({ id }),
     onMove: ({ dx, dy }: Gesture) => {
       const { x, y } = amounts(dx, dy);
-      return SonnerMessage.SwipeMove({ id, x, y });
+      return SonnerState.SonnerMessage.SwipeMove({ id, x, y });
     },
     onEnd: ({ dx, dy, vx, vy }: Gesture) => {
       const { axis, x, y } = amounts(dx, dy);
@@ -241,11 +243,14 @@ function swipeHandlers(scene: SonnerScene, entry: SonnerEntry) {
       const velocity = Math.abs(axis === 'x' ? vx : vy);
       // The geometry reads a time: the distance at this speed took that long.
       const elapsed = velocity === 0 ? Number.POSITIVE_INFINITY : Math.abs(distance) / velocity;
-      return sonnerSwipeDismisses(axis, distance, elapsed, scene.directions)
-        ? SonnerMessage.SwipedAway({ id, direction: sonnerSwipeWay(axis, distance) })
-        : SonnerMessage.SwipeCancel({ id });
+      return SonnerGeometry.sonnerSwipeDismisses(axis, distance, elapsed, scene.directions)
+        ? SonnerState.SonnerMessage.SwipedAway({
+            id,
+            direction: SonnerGeometry.sonnerSwipeWay(axis, distance),
+          })
+        : SonnerState.SonnerMessage.SwipeCancel({ id });
     },
-    onCancel: () => SonnerMessage.SwipeCancel({ id }),
+    onCancel: () => SonnerState.SonnerMessage.SwipeCancel({ id }),
   };
 }
 
@@ -281,16 +286,20 @@ function cardView(h: Host, scene: SonnerScene, entry: SonnerEntry, frame: Sonner
       ...(frame.height === undefined ? {} : { height: frame.height }),
     })
     .on('layout', ({ layout }) =>
-      SonnerMessage.Measured({ id: toast.id, height: layout.height, initial: !entry.mounted }),
+      SonnerState.SonnerMessage.Measured({
+        id: toast.id,
+        height: layout.height,
+        initial: !entry.mounted,
+      }),
     );
   const fallbackLabel = scene.model.expanded ? 'Collapse notifications' : 'Expand notifications';
   const label =
     typeof toast.title === 'string' && toast.title.length > 0 ? toast.title : fallbackLabel;
   const pressed = Pressable(h, {
     element: card,
-    onPress: SonnerMessage.Expanded({ expanded: !scene.model.expanded }),
-    onPressIn: SonnerMessage.Interacting({ interacting: true }),
-    onPressOut: SonnerMessage.Interacting({ interacting: false }),
+    onPress: SonnerState.SonnerMessage.Expanded({ expanded: !scene.model.expanded }),
+    onPressIn: SonnerState.SonnerMessage.Interacting({ interacting: true }),
+    onPressOut: SonnerState.SonnerMessage.Interacting({ interacting: false }),
     props: { disabled: !frame.interactive },
   })
     .prop('accessibilityRole', 'button')
@@ -319,10 +328,10 @@ export function nativeSonnerToast(h: Host, scene: SonnerScene, entry: SonnerEntr
       gap: styles.toast.view.gap,
     })
     .children(
-      styled ? iconBlock(h, entry, scene, styles) : null,
+      styled && iconBlock(h, entry, scene, styles),
       textBlock(h, entry, styles, lookOf(styles, scene, entry).color),
-      styled ? cancelBlock(h, entry, styles, toast.dismissible !== false) : null,
-      styled ? actionBlock(h, entry, styles) : null,
+      styled && cancelBlock(h, entry, styles, toast.dismissible !== false),
+      styled && actionBlock(h, entry, styles),
     );
   return h.view
     .key(`toast-${toast.id}`)
@@ -330,7 +339,7 @@ export function nativeSonnerToast(h: Host, scene: SonnerScene, entry: SonnerEntr
     .style({
       position: 'absolute',
       width: '100%',
-      maxWidth: sonner.width,
+      maxWidth: SonnerGeometry.sonner.width,
       [top ? 'top' : 'bottom']: 0,
       zIndex: scene.length - index,
     })

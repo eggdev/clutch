@@ -1,9 +1,9 @@
 import type { IxLogoMarqueeItemOption } from '@repo/design-system/ui/ix-logo-marquee-options';
 import { color, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxBlurUpImage } from '@repo/design-system/ui/web/ix-blur-up-image';
-import { IxLogoMarquee } from '@repo/design-system/ui/web/ix-logo-marquee';
-import { IxSkeletonSwap } from '@repo/design-system/ui/web/ix-skeleton-swap';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixBlurUpImage } from '@repo/design-system/ui/web/ix-blur-up-image';
+import { ixLogoMarquee } from '@repo/design-system/ui/web/ix-logo-marquee';
+import { ixSkeletonSwap } from '@repo/design-system/ui/web/ix-skeleton-swap';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -116,7 +116,7 @@ const BlurUpImageDemo = Html.component({
       h.div.class(stylex.props(layout.grid).className).children(
         h.div.class(stylex.props(layout.card).className).children(
           h.p.class(stylex.props(layout.caption).className).children('With placeholder'),
-          IxBlurUpImage(h, {
+          ixBlurUpImage(h, {
             key: `placeholder-${model.generation}-${model.version}`,
             src: `${DUSK_IMAGE}#v=${model.version}`,
             alt: 'Mountains at dusk',
@@ -127,7 +127,7 @@ const BlurUpImageDemo = Html.component({
         ),
         h.div.class(stylex.props(layout.card).className).children(
           h.p.class(stylex.props(layout.caption).className).children('Color only'),
-          IxBlurUpImage(h, {
+          ixBlurUpImage(h, {
             key: `color-${model.generation}`,
             src: TEAL_IMAGE,
             alt: 'Teal shapes',
@@ -139,7 +139,7 @@ const BlurUpImageDemo = Html.component({
         ),
         h.div.class(stylex.props(layout.card).className).children(
           h.p.class(stylex.props(layout.caption).className).children('Failed to load'),
-          IxBlurUpImage(h, {
+          ixBlurUpImage(h, {
             key: `error-${model.generation}`,
             src: BROKEN,
             alt: 'Broken image preview',
@@ -150,13 +150,13 @@ const BlurUpImageDemo = Html.component({
         ),
       ),
       h.div.class(stylex.props(layout.actions).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reload first image',
           onPress: BlurUpMessage.ClickedReload(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Remount all',
@@ -179,7 +179,7 @@ const SkeletonSwapDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.skeletonWrap).className).children(
-      IxSkeletonSwap(h, {
+      ixSkeletonSwap(h, {
         key: 'unit',
         ready: model.ready,
         lines: 3,
@@ -193,7 +193,7 @@ const SkeletonSwapDemo = Html.component({
           ),
       }),
       h.div.class(stylex.props(layout.actions).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: model.ready ? 'Show skeleton' : 'Show content',
@@ -224,7 +224,7 @@ const LogoMarqueeDemo = Html.component({
             .children(h.span.class(stylex.props(layout.markBadge).className), item.label)
         : null;
     return h.div.class(stylex.props(layout.stack).className).children(
-      IxLogoMarquee(h, {
+      ixLogoMarquee(h, {
         key: 'customers',
         items: customers,
         mark,
@@ -232,7 +232,7 @@ const LogoMarqueeDemo = Html.component({
         label: 'Customers',
         onSelect: (item) => MarqueeMessage.SelectedItem({ label: item.label }),
       }),
-      IxLogoMarquee(h, {
+      ixLogoMarquee(h, {
         key: 'press',
         items: press,
         paused: true,
@@ -263,14 +263,14 @@ const LogoMarqueeLoopDemo = Html.component({
   view: (h, model) =>
     model.started
       ? h.div.class(stylex.props(layout.stack).className).children(
-          IxLogoMarquee(h, {
+          ixLogoMarquee(h, {
             key: 'customers-loop',
             items: customers,
             speed: 11,
             paused: model.paused,
             label: 'Customers',
           }),
-          IxLogoMarquee(h, {
+          ixLogoMarquee(h, {
             key: 'press-loop',
             items: press,
             direction: 'right',
@@ -280,7 +280,7 @@ const LogoMarqueeLoopDemo = Html.component({
             label: 'Press',
           }),
           h.div.class(stylex.props(layout.actions).className).children(
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: model.paused ? 'Resume' : 'Pause',
@@ -288,7 +288,7 @@ const LogoMarqueeLoopDemo = Html.component({
             }),
           ),
         )
-      : Button(h, {
+      : button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',

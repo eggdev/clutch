@@ -1,17 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import {
-  samplePipelineCards,
-  samplePipelineStages,
-} from '@repo/design-system/fixtures/pipeline-board';
-import { applyPipelineMove } from '@repo/design-system/ui/pipeline-board-options';
-import {
-  pipelineAnnouncement,
-  pipelineBoardMessage,
-  pipelineBoardProps,
-  pipelineDropMessage,
-  pipelineMove,
-} from '@repo/design-system/ui/pipeline-board-state';
+import * as PipelineBoard from '@repo/design-system/fixtures/pipeline-board';
+import * as PipelineBoardOptions from '@repo/design-system/ui/pipeline-board-options';
+import * as PipelineBoardState from '@repo/design-system/ui/pipeline-board-state';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -97,31 +88,38 @@ test('pipeline moves keep the order of every stage', () => {
     { id: 'a', cardIds: ['1', '2'] },
     { id: 'b', cardIds: ['3'] },
   ];
-  const across = pipelineMove(layout, '1', 'b', 0);
+  const across = PipelineBoardState.pipelineMove(layout, '1', 'b', 0);
   expect(across?.layout).toEqual([
     { id: 'a', cardIds: ['2'] },
     { id: 'b', cardIds: ['1', '3'] },
   ]);
   expect(across?.move).toEqual({ id: '1', from: 'a', to: 'b', index: 0 });
-  expect(pipelineMove(layout, '1', 'a', 0)).toBeNull();
-  expect(pipelineMove(layout, '1', 'missing', 0)).toBeNull();
-  expect(pipelineMove(layout, '2', 'a', 0)?.layout[0]?.cardIds).toEqual(['2', '1']);
+  expect(PipelineBoardState.pipelineMove(layout, '1', 'a', 0)).toBeNull();
+  expect(PipelineBoardState.pipelineMove(layout, '1', 'missing', 0)).toBeNull();
+  expect(PipelineBoardState.pipelineMove(layout, '2', 'a', 0)?.layout[0]?.cardIds).toEqual([
+    '2',
+    '1',
+  ]);
   expect(
-    pipelineDropMessage([{ id: 'b', items: [{ id: '1' }, { id: '3' }] }], {
+    PipelineBoardState.pipelineDropMessage([{ id: 'b', items: [{ id: '1' }, { id: '3' }] }], {
       itemId: '1',
       toColumnId: 'b',
       toIndex: 0,
     }),
-  ).toEqual(pipelineBoardMessage.Dropped({ id: '1', to: 'b', before: '3' }));
-  expect(pipelineDropMessage([])).toBeUndefined();
+  ).toEqual(PipelineBoardState.pipelineBoardMessage.Dropped({ id: '1', to: 'b', before: '3' }));
+  expect(PipelineBoardState.pipelineDropMessage([])).toBeUndefined();
 });
 
-const stageOf = (cards: typeof samplePipelineCards, stage: string) =>
+const stageOf = (cards: typeof PipelineBoard.samplePipelineCards, stage: string) =>
   cards.filter((c) => c.stage === stage).map((c) => c.id);
 
 test('applyPipelineMove places the card at its index in the new stage', () => {
-  expect(samplePipelineStages.map((s) => s.id)).toEqual(['new', 'called', 'qualified']);
-  const moved = applyPipelineMove(samplePipelineCards, {
+  expect(PipelineBoard.samplePipelineStages.map((s) => s.id)).toEqual([
+    'new',
+    'called',
+    'qualified',
+  ]);
+  const moved = PipelineBoardOptions.applyPipelineMove(PipelineBoard.samplePipelineCards, {
     id: 'c1',
     from: 'new',
     to: 'called',
@@ -129,14 +127,14 @@ test('applyPipelineMove places the card at its index in the new stage', () => {
   });
   expect(stageOf(moved, 'called')).toEqual(['c4', 'c1', 'c5']);
   expect(stageOf(moved, 'new')).toEqual(['c2', 'c3']);
-  const last = applyPipelineMove(samplePipelineCards, {
+  const last = PipelineBoardOptions.applyPipelineMove(PipelineBoard.samplePipelineCards, {
     id: 'c1',
     from: 'new',
     to: 'qualified',
     index: 2,
   });
   expect(stageOf(last, 'qualified')).toEqual(['c6', 'c7', 'c1']);
-  const within = applyPipelineMove(samplePipelineCards, {
+  const within = PipelineBoardOptions.applyPipelineMove(PipelineBoard.samplePipelineCards, {
     id: 'c3',
     from: 'new',
     to: 'new',
@@ -146,21 +144,21 @@ test('applyPipelineMove places the card at its index in the new stage', () => {
 });
 
 test('a move is announced once the cards show it, and a board without onMove is read-only', () => {
-  const props = pipelineBoardProps({
+  const props = PipelineBoardState.pipelineBoardProps({
     title: 'Sales pipeline',
-    stages: samplePipelineStages,
-    cards: samplePipelineCards,
+    stages: PipelineBoard.samplePipelineStages,
+    cards: PipelineBoard.samplePipelineCards,
   });
   expect(props.readOnly).toBe(true);
   const model = { view: 'list', query: '', moved: { id: 'c1', to: 'called', index: 0 } };
-  expect(pipelineAnnouncement(props, model)).toBe('');
+  expect(PipelineBoardState.pipelineAnnouncement(props, model)).toBe('');
   // A declined reorder inside one stage keeps the card where it was: silent too.
   const reorder = { view: 'list', query: '', moved: { id: 'c2', to: 'new', index: 0 } };
-  expect(pipelineAnnouncement(props, reorder)).toBe('');
-  const stored = pipelineBoardProps({
+  expect(PipelineBoardState.pipelineAnnouncement(props, reorder)).toBe('');
+  const stored = PipelineBoardState.pipelineBoardProps({
     title: 'Sales pipeline',
-    stages: samplePipelineStages,
-    cards: applyPipelineMove(samplePipelineCards, {
+    stages: PipelineBoard.samplePipelineStages,
+    cards: PipelineBoardOptions.applyPipelineMove(PipelineBoard.samplePipelineCards, {
       id: 'c1',
       from: 'new',
       to: 'called',
@@ -170,7 +168,9 @@ test('a move is announced once the cards show it, and a board without onMove is 
   });
   expect(stored.readOnly).toBe(false);
   expect(stored.canRetry).toBe(false);
-  expect(pipelineAnnouncement(stored, model)).toBe('Maren Voss moved to Called, position 1.');
+  expect(PipelineBoardState.pipelineAnnouncement(stored, model)).toBe(
+    'Maren Voss moved to Called, position 1.',
+  );
   // While the move is being saved, the live region waits.
-  expect(pipelineAnnouncement({ ...stored, pending: ['c1'] }, model)).toBe('');
+  expect(PipelineBoardState.pipelineAnnouncement({ ...stored, pending: ['c1'] }, model)).toBe('');
 });

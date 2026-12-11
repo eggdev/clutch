@@ -1,11 +1,5 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import {
-  accountHealthAccount,
-  accountHealthPeriods,
-  accountScoreChange,
-  accountSignalsFor,
-  accountSummaries,
-} from '@repo/design-system/fixtures/account-health';
+import * as AccountHealth from '@repo/design-system/fixtures/account-health';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -53,7 +47,7 @@ export const accountSimulator = (name: string) =>
         Rewrite: () => ({
           ...data,
           writing: false,
-          summary: (data.summary + 1) % accountSummaries.length,
+          summary: (data.summary + 1) % AccountHealth.accountSummaries.length,
         }),
         TaskAdded: () =>
           data.taskTries === 0
@@ -86,13 +80,13 @@ export const accountInitial = (status: 'ready' | 'error' = 'ready') => ({
 export const accountOptions = (data: AccountData = accountInitial().initial) => {
   const loaded = data.status === 'ready';
   return {
-    ...accountHealthAccount,
+    ...AccountHealth.accountHealthAccount,
     locale: 'en-US',
-    periods: accountHealthPeriods,
+    periods: AccountHealth.accountHealthPeriods,
     period: data.period,
-    scoreChange: accountScoreChange(data.period),
-    signals: loaded ? accountSignalsFor(data.period) : [],
-    summary: accountSummaries[data.summary] ?? '',
+    scoreChange: AccountHealth.accountScoreChange(data.period),
+    signals: loaded ? AccountHealth.accountSignalsFor(data.period) : [],
+    summary: AccountHealth.accountSummaries[data.summary] ?? '',
     writing: data.writing,
     taskAdded: data.taskAdded,
     addingTask: data.addingTask,

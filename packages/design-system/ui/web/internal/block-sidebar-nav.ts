@@ -3,12 +3,12 @@ import type {
   SidebarLink,
   SidebarSection,
 } from '@repo/design-system/ui/block-sidebar-data';
-import { BlockSidebarMessage as Message } from '@repo/design-system/ui/block-sidebar-state';
+import * as BlockSidebarState from '@repo/design-system/ui/block-sidebar-state';
 import type { BlockSidebarModel } from '@repo/design-system/ui/block-sidebar-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSidebarWeb as web } from '@repo/design-system/ui/web/internal/block-sidebar.stylex';
-import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -18,14 +18,14 @@ import { ChevronDown } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockSidebarState.BlockSidebarMessage.Type>;
 
 /** `[` folds the sidebar to its icon rail, or opens the sheet when narrow. Escape closes the sheet. */
 export const BracketKey = Mount.makeStream(
   'BlockSidebarBracketKey',
   { args: {} },
   (node: unknown) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockSidebarState.BlockSidebarMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -43,7 +43,7 @@ export const BracketKey = Mount.makeStream(
           }
           if (event.key === 'Escape') {
             if (node.querySelector('[role=dialog]')) {
-              Queue.offerUnsafe(queue, Message.ClosedSheet());
+              Queue.offerUnsafe(queue, BlockSidebarState.BlockSidebarMessage.ClosedSheet());
             }
             return;
           }
@@ -56,7 +56,12 @@ export const BracketKey = Mount.makeStream(
           }
           event.preventDefault();
           const shown = getComputedStyle(aside).display !== 'none';
-          Queue.offerUnsafe(queue, shown ? Message.ToggledFold() : Message.ToggledSheet());
+          Queue.offerUnsafe(
+            queue,
+            shown
+              ? BlockSidebarState.BlockSidebarMessage.ToggledFold()
+              : BlockSidebarState.BlockSidebarMessage.ToggledSheet(),
+          );
         };
         document.addEventListener('keydown', onKey);
         yield* Effect.addFinalizer(() =>
@@ -93,9 +98,9 @@ export function renderSidebarNav(
             on && web.navButtonActive,
           ),
         )
-        .on('click', Message.Picked({ id: item.id }))
+        .on('click', BlockSidebarState.BlockSidebarMessage.Picked({ id: item.id }))
         .children(
-          item.icon ? Icon(h, { icon: item.icon, size: 16 }) : '',
+          item.icon ? icon(h, { icon: item.icon, size: 16 }) : '',
           isFolded
             ? ''
             : h.span
@@ -135,9 +140,9 @@ export function renderSidebarNav(
             hasCurrent && isFolded && web.navButtonActive,
           ),
         )
-        .on('click', Message.ToggledGroup({ id: item.id }))
+        .on('click', BlockSidebarState.BlockSidebarMessage.ToggledGroup({ id: item.id }))
         .children(
-          Icon(h, { icon: item.icon, size: 16 }),
+          icon(h, { icon: item.icon, size: 16 }),
           isFolded
             ? ''
             : h.span
@@ -145,7 +150,7 @@ export function renderSidebarNav(
                 .class(css(web.navLabelText, web.brandRow))
                 .children(
                   h.span.class(css(web.navLabelText, blockChromeWeb.truncate)).children(item.label),
-                  Icon(h, {
+                  icon(h, {
                     icon: ChevronDown,
                     size: 16,
                     className: css(!open && web.chevronRotated),
@@ -171,7 +176,7 @@ export function renderSidebarNav(
             .key(`section-${si}`)
             .class(css(web.navSection))
             .children(
-              s.label && !folded ? SidebarGroupLabel(h).children(s.label) : '',
+              s.label && !folded ? WebSidebar.sidebarGroupLabel(h).children(s.label) : '',
               h.ul
                 .class(css(web.navList))
                 .children(

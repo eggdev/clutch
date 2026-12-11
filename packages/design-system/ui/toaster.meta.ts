@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const toasterMeta = {
-  component: 'Toaster',
+  component: 'toaster',
   whenNotToUse: [],
   aliases: ['toast stack', 'toast viewport'],
-  example: 'Toaster(h, { visibleToasts: 3 })',
+  example: 'toaster(h, { visibleToasts: 3 })',
 } satisfies ComponentMeta;

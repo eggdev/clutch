@@ -1,17 +1,5 @@
-import {
-  blockStatusProps,
-  count as countOf,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  addDays,
-  clamp,
-  sortedHorizonSeries,
-  withGap,
-} from '@repo/design-system/ui/block-horizon-chart-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockHorizonChartData from '@repo/design-system/ui/block-horizon-chart-data';
 import { horizonChartLabels } from '@repo/design-system/ui/block-horizon-chart-options';
 import type { BlockHorizonChartOptions } from '@repo/design-system/ui/block-horizon-chart-options';
 import { Schema } from 'effect';
@@ -50,7 +38,7 @@ export const blockHorizonChartSpec = {
     gridLabel: Schema.String,
     defaultSort: Schema.String,
     defaultBands: Schema.Number,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     sort: Schema.String,
@@ -89,7 +77,8 @@ export const blockHorizonChartState = {
   update: ($: Update, message: typeof Message.Type) =>
     Message.match(message, {
       PickedSort: ({ value }) => $.evolve({ sort: value }),
-      PickedBands: ({ value }) => $.evolve({ bands: clamp(Number(value) || 3, 1, 4) }),
+      PickedBands: ({ value }) =>
+        $.evolve({ bands: BlockHorizonChartData.clamp(Number(value) || 3, 1, 4) }),
       Hovered: ({ day, row }) => $.evolve({ cursor: { day, row } }),
       Left: () => $.evolve({ cursor: null }),
       Focused: () =>
@@ -99,8 +88,8 @@ export const blockHorizonChartState = {
       Moved: ({ day, row }) =>
         $.evolve({
           cursor: {
-            day: clamp(day, 0, daysOf($.props) - 1),
-            row: clamp(row, 0, $.props.series.length - 1),
+            day: BlockHorizonChartData.clamp(day, 0, daysOf($.props) - 1),
+            row: BlockHorizonChartData.clamp(row, 0, $.props.series.length - 1),
           },
         }),
       Blurred: () => $.evolve({ cursor: null }),
@@ -124,7 +113,7 @@ export const blockHorizonChartProps = <M>(options: BlockHorizonChartOptions<M>):
   gridLabel: options.gridLabel,
   defaultSort: options.defaultSort ?? 'name',
   defaultBands: options.defaultBands ?? 3,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -139,9 +128,9 @@ const dayOf = (iso: string) => {
 };
 
 export function blockHorizonChartView(props: Props, model: BlockHorizonChartModel) {
-  const labels = withLabels(horizonChartLabels, props.labels);
-  const int = countOf(props.locale);
-  const pct = percent(props.locale, 0);
+  const labels = BlockAnalytics.withLabels(horizonChartLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
+  const pct = BlockAnalytics.percent(props.locale, 0);
   const monthDay = new Intl.DateTimeFormat(props.locale, { month: 'short', day: 'numeric' });
   const longDay = new Intl.DateTimeFormat(props.locale, {
     weekday: 'short',
@@ -150,8 +139,11 @@ export function blockHorizonChartView(props: Props, model: BlockHorizonChartMode
   });
   const days = daysOf(props);
   const start = dayOf(props.start);
-  const dateAt = (day: number) => addDays(start, day);
-  const rows = sortedHorizonSeries(props.series.map(withGap), model.sort);
+  const dateAt = (day: number) => BlockHorizonChartData.addDays(start, day);
+  const rows = BlockHorizonChartData.sortedHorizonSeries(
+    props.series.map(BlockHorizonChartData.withGap),
+    model.sort,
+  );
   const count = model.bands;
   const { cursor } = model;
   const day = cursor?.day ?? days - 1;
@@ -161,7 +153,7 @@ export function blockHorizonChartView(props: Props, model: BlockHorizonChartMode
     const p = Math.round(Math.abs(gap) * 100);
     return p === 0
       ? labels.atAverage
-      : fill(gap > 0 ? labels.aboveBy : labels.belowBy, { pct: pct(p) });
+      : BlockAnalytics.fill(gap > 0 ? labels.aboveBy : labels.belowBy, { pct: pct(p) });
   };
   const signed = (gap: number) => {
     const p = Math.round(gap * 100);
@@ -184,7 +176,7 @@ export function blockHorizonChartView(props: Props, model: BlockHorizonChartMode
   const summary =
     rows.length === 0
       ? ''
-      : fill(labels.summary, {
+      : BlockAnalytics.fill(labels.summary, {
           date: monthDay.format(date),
           n: String(aboveCount),
           total: String(rows.length),
@@ -207,7 +199,10 @@ export function blockHorizonChartView(props: Props, model: BlockHorizonChartMode
     day,
     date,
     aboveCount,
-    aboveText: fill(labels.aboveCount, { n: String(aboveCount), total: String(rows.length) }),
+    aboveText: BlockAnalytics.fill(labels.aboveCount, {
+      n: String(aboveCount),
+      total: String(rows.length),
+    }),
     summary,
     cursorSeries: cursor === null ? null : (rows[cursor.row] ?? null),
     crosshairX: (day / Math.max(1, days - 1)) * 100,

@@ -1,9 +1,9 @@
 import type { RuleResult } from '@/doctor/rules';
-import { git } from '@/git';
-import { compareRulesets } from '@/ruleset/ruleset';
+import * as Git from '@/git';
+import * as Ruleset from '@/ruleset/ruleset';
 
 /** Runs `gh` with these arguments. Probes only ever pass `api <path>`, which is a GET. */
-export type Gh = (args: Array<string>) => Promise<{ ok: boolean; out: string; err: string }>;
+export type Gh = (args: string[]) => Promise<{ ok: boolean; out: string; err: string }>;
 
 type Response =
   | { status: 200; body: unknown }
@@ -15,7 +15,7 @@ const fail: RuleResult = { outcome: 'fail', evidence: [] };
 const unknown = (reason: string): RuleResult => ({ outcome: 'unknown', evidence: [reason] });
 
 /** Runs the `gh` on PATH. */
-export async function runGh(args: Array<string>) {
+export async function runGh(args: string[]) {
   const proc = Bun.spawn(['gh', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -27,17 +27,17 @@ export async function runGh(args: Array<string>) {
 
 /** The owner/name of the origin remote, or nothing. */
 export async function originRepo(root: string) {
-  const url = await git(root, 'remote', 'get-url', 'origin');
+  const url = await Git.git(root, 'remote', 'get-url', 'origin');
   return /github\.com[:/]([\w.-]+\/[\w.-]+?)(?:\.git)?$/u.exec(url.out)?.[1];
 }
 
 /** The ruleset file for the default branch, which sync brings to each project. */
 const mainRulesetFile = '.github/rulesets/main.json';
 
-type Rule = { type: string; parameters?: { required_status_checks?: Array<{ context: string }> } };
+type Rule = { type: string; parameters?: { required_status_checks?: { context: string }[] } };
 
 /** The status checks that the branch rules require. */
-function requiredChecks(rules: Array<Rule>) {
+function requiredChecks(rules: Rule[]) {
   return rules.flatMap(
     (rule) => rule.parameters?.required_status_checks?.map((check) => check.context) ?? [],
   );
@@ -82,14 +82,14 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
       : ({ status: 0, reason: 'no GitHub origin remote' } as Response);
   };
   /** The active rules on the default branch, or a reason they are unknown. */
-  const branchRules = async (): Promise<Array<Rule> | string> => {
+  const branchRules = async (): Promise<Rule[] | string> => {
     const repoResponse = await settings();
     if (repoResponse.status !== 200) {
       return repoResponse.reason;
     }
     const branch = (repoResponse.body as { default_branch: string }).default_branch;
     const rules = await get(`repos/${await repo()}/rules/branches/${branch}`);
-    return rules.status === 200 ? (rules.body as Array<Rule>) : rules.reason;
+    return rules.status === 200 ? (rules.body as Rule[]) : rules.reason;
   };
   /**
    * The older branch protection, which the rules endpoint does not report.
@@ -103,14 +103,14 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
     const branch = (repoResponse.body as { default_branch: string }).default_branch;
     const response = await get(`repos/${await repo()}/branches/${branch}/protection`);
     if (response.status === 404) {
-      return { reviews: false, checks: [] as Array<string> };
+      return { reviews: false, checks: [] as string[] };
     }
     if (response.status !== 200) {
       return response.reason;
     }
     const body = response.body as {
       required_pull_request_reviews?: object;
-      required_status_checks?: { contexts?: Array<string> };
+      required_status_checks?: { contexts?: string[] };
     };
     return {
       reviews: body.required_pull_request_reviews !== undefined,
@@ -128,7 +128,7 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
       return 'no GitHub origin remote';
     }
     try {
-      const states = await compareRulesets(options.root, name, options.gh);
+      const states = await Ruleset.compareRulesets(options.root, name, options.gh);
       return states.find((item) => item.file === mainRulesetFile);
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
@@ -139,8 +139,9 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
     if (response.status !== 200) {
       return unknown(response.reason);
     }
-    const status = (response.body as { security_and_analysis?: Record<string, { status: string }> })
-      .security_and_analysis?.[key]?.status;
+    const status = (
+      response.body as { security_and_analysis?: globalThis.Record<string, { status: string }> }
+    ).security_and_analysis?.[key]?.status;
     if (status === undefined) {
       return unknown(`${key} is not visible to this token`);
     }
@@ -157,7 +158,7 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
     if (pulls.status !== 200) {
       return pulls.reason;
     }
-    const numbers = (pulls.body as Array<{ number: number }>).map((pull) => pull.number);
+    const numbers = (pulls.body as { number: number }[]).map((pull) => pull.number);
     const pages = await Promise.all(
       numbers.flatMap((number) => [
         get(`repos/${name}/pulls/${number}/reviews`),
@@ -166,13 +167,13 @@ export function remoteProber(options: { root: string; repo?: string; gh: Gh }) {
     );
     const logins = pages.flatMap((page) =>
       page.status === 200
-        ? (page.body as Array<{ user?: { login?: string } }>).map((item) => item.user?.login ?? '')
+        ? (page.body as { user?: { login?: string } }[]).map((item) => item.user?.login ?? '')
         : [],
     );
     return new Set(logins.map((login) => login.replace(/\[bot\]$/u, '')));
   };
 
-  const probes: Record<string, (argument?: string) => Promise<RuleResult>> = {
+  const probes: globalThis.Record<string, (argument?: string) => Promise<RuleResult>> = {
     /** `bot_review:a|b`: bot a or b reviewed or commented on one of the 10 latest pull requests. */
     bot_review: async (logins) => {
       const seen = await reviewers();

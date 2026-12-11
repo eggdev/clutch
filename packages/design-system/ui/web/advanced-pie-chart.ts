@@ -1,6 +1,6 @@
 import type { AdvancedPieChartOptions } from '@repo/design-system/ui/chart-options';
-import { advancedPieScene } from '@repo/design-system/ui/pie-geometry';
-import { AdvancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
+import * as PieGeometry from '@repo/design-system/ui/pie-geometry';
+import { advancedPieCenter } from '@repo/design-system/ui/web/advanced-pie-center';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -24,8 +24,8 @@ const styles = stylex.create({
 });
 
 /** Public renderer adapter for the shared pie and donut geometry: slices that react to hover, and a centered label. */
-export function AdvancedPieChart<M>(h: Html.H<M>, props: AdvancedPieChartOptions<M>) {
-  const scene = advancedPieScene(props);
+export function advancedPieChart<M>(h: Html.H<M>, props: AdvancedPieChartOptions<M>) {
+  const scene = PieGeometry.advancedPieScene(props);
   const hovered = props.hoveredIndex ?? null;
   const grow = props.hoverEffect === 'grow';
   const hover = (index: number | null) => () => props.onHoverChange?.(index);
@@ -80,6 +80,6 @@ export function AdvancedPieChart<M>(h: Html.H<M>, props: AdvancedPieChartOptions
         scene.innerRadius > 0 &&
         h.div
           .class(stylex.props(styles.center).className)
-          .children(AdvancedPieCenter(h, { ...props.center, innerRadius: scene.innerRadius })),
+          .children(advancedPieCenter(h, { ...props.center, innerRadius: scene.innerRadius })),
     );
 }

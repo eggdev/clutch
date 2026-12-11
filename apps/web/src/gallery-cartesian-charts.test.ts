@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { tooltipExamples } from '@repo/application/ui/gallery-bar-charts';
-import { BarChart } from '@repo/design-system/ui/web/bar-chart';
+import * as GalleryBarCharts from '@repo/application/ui/gallery-bar-charts';
+import { barChart } from '@repo/design-system/ui/web/bar-chart';
 import { Effect, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -21,7 +21,10 @@ const Charts = Html.component({
     h.div.children(
       h.section.children(galleryTraceCharts(h)['chart-area-stacked-expand']()),
       h.section.children(
-        BarChart(h, { key: 'tooltip', ...tooltipExamples['chart-tooltip-label-custom'] }),
+        barChart(h, {
+          key: 'tooltip',
+          ...GalleryBarCharts.tooltipExamples['chart-tooltip-label-custom'],
+        }),
       ),
     ),
 });

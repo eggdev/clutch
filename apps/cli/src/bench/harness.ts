@@ -84,7 +84,7 @@ export type ClaudeSummary = {
 
 /** Reads why a `claude --output-format json` run stopped, and its turn count. */
 export function readAgentOutput(code: number, timedOut: boolean, stdout: string) {
-  let summary: Partial<Record<keyof ClaudeSummary, unknown>> = {};
+  let summary: Partial<globalThis.Record<keyof ClaudeSummary, unknown>> = {};
   try {
     summary = JSON.parse(stdout.trim().split('\n').at(-1) ?? '');
   } catch {
@@ -108,7 +108,7 @@ export function readAgentOutput(code: number, timedOut: boolean, stdout: string)
  * `CLAUDE_EFFORT`, so each config runs with the same defaults.
  */
 export function agentEnv(env: NodeJS.ProcessEnv) {
-  const clean: Record<string, string> = {};
+  const clean: globalThis.Record<string, string> = {};
   for (const [key, value] of Object.entries(env)) {
     const session = (key.startsWith('CLAUDE') && key !== 'CLAUDE_CONFIG_DIR') || key === 'AI_AGENT';
     const apiKey = key === 'ANTHROPIC_API_KEY' || key === 'ANTHROPIC_AUTH_TOKEN';

@@ -1,21 +1,15 @@
 import * as Native from '@effect/ui-native/Native';
 import type { IxStickyHeaderOptions } from '@repo/design-system/ui/ix-sticky-header-options';
-import {
-  condenseProgress,
-  ixStickyHeaderMessage,
-  ixStickyHeaderSpec,
-  stickyHeaderFrame,
-  stickyHeaderMetrics,
-} from '@repo/design-system/ui/ix-sticky-header-state';
-import { ixStickyHeader } from '@repo/design-system/ui/native/styles/ix-sticky-header';
+import * as IxStickyHeaderState from '@repo/design-system/ui/ix-sticky-header-state';
+import { ixStickyHeader as ixStickyHeaderStyles } from '@repo/design-system/ui/native/styles/ix-sticky-header';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-const IxStickyHeaderControl = Native.component(ixStickyHeaderSpec).make({
+const IxStickyHeaderControl = Native.component(IxStickyHeaderState.ixStickyHeaderSpec).make({
   init: () => ({ condensed: false, progress: 0 }),
   update: {
     Scrolled: ($, { scrollTop }) => {
-      const progress = condenseProgress(scrollTop, $.props.range);
+      const progress = IxStickyHeaderState.condenseProgress(scrollTop, $.props.range);
       const condensed = progress >= 1;
       if (progress === $.model.progress && condensed === $.model.condensed) {
         return $.model;
@@ -33,17 +27,19 @@ const IxStickyHeaderControl = Native.component(ixStickyHeaderSpec).make({
     scroller: p.part('scroll', (scroll) =>
       scroll
         .scrollEventThrottle(16)
-        .on('scroll', ({ y }) => ixStickyHeaderMessage.Scrolled({ scrollTop: y })),
+        .on('scroll', ({ y }) =>
+          IxStickyHeaderState.ixStickyHeaderMessage.Scrolled({ scrollTop: y }),
+        ),
     ),
   }),
 });
 
-export function IxStickyHeader<M, R = never>(
+export function ixStickyHeader<M, R = never>(
   h: ThemedH<M>,
   options: IxStickyHeaderOptions<Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = ixStickyHeader(h.reads.theme);
-  const { tall, travel, range } = stickyHeaderMetrics(
+  const styles = ixStickyHeaderStyles(h.reads.theme);
+  const { tall, travel, range } = IxStickyHeaderState.stickyHeaderMetrics(
     options.expandedHeight ?? 68,
     options.compactHeight ?? 48,
   );
@@ -53,7 +49,7 @@ export function IxStickyHeader<M, R = never>(
     key: options.key,
     props: { tall, travel, range },
     view: (parts) => {
-      const frame = stickyHeaderFrame(parts.progress, tall, travel);
+      const frame = IxStickyHeaderState.stickyHeaderFrame(parts.progress, tall, travel);
       const plateHeight = tall * frame.plateScaleY;
 
       return h.view.style(styles.card.view).children(
@@ -92,9 +88,8 @@ export function IxStickyHeader<M, R = never>(
               .prop('pointerEvents', 'box-none')
               .style(styles.row.view)
               .children(
-                options.leading === undefined
-                  ? null
-                  : h.view.key('leading').style(styles.leading.view).children(options.leading),
+                options.leading !== undefined &&
+                  h.view.key('leading').style(styles.leading.view).children(options.leading),
                 h.view
                   .key('titles')
                   .style(styles.titles.view)
@@ -110,12 +105,11 @@ export function IxStickyHeader<M, R = never>(
                           .prop('numberOfLines', 1)
                           .style(styles.titleBig.text)
                           .children(options.title),
-                        options.subtitle === undefined
-                          ? null
-                          : h.text
-                              .prop('numberOfLines', 1)
-                              .style(styles.subtitle.text)
-                              .children(options.subtitle),
+                        options.subtitle !== undefined &&
+                          h.text
+                            .prop('numberOfLines', 1)
+                            .style(styles.subtitle.text)
+                            .children(options.subtitle),
                       ),
                     h.text
                       .key('small')
@@ -128,9 +122,8 @@ export function IxStickyHeader<M, R = never>(
                       })
                       .children(options.title),
                   ),
-                options.actions === undefined
-                  ? null
-                  : h.view.key('actions').style(styles.actions.view).children(options.actions),
+                options.actions !== undefined &&
+                  h.view.key('actions').style(styles.actions.view).children(options.actions),
               ),
           ),
       );

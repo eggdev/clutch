@@ -1,15 +1,6 @@
 import type { IxIconMorphOptions } from '@repo/design-system/ui/ix-icon-morph-options';
-import {
-  clampIconMorphIndex,
-  ixIconMorphEvents,
-  ixIconMorphMessage,
-  ixIconMorphSpec,
-  nextIconMorphIndex,
-  normalizeIconMorph,
-  resolveIconMorph,
-  toIconMorphIndex,
-} from '@repo/design-system/ui/ix-icon-morph-state';
-import { ixIconMorph } from '@repo/design-system/ui/styles/ix-icon-morph';
+import * as IxIconMorphState from '@repo/design-system/ui/ix-icon-morph-state';
+import { ixIconMorph as ixIconMorphStyles } from '@repo/design-system/ui/styles/ix-icon-morph';
 import { ixTextWeb } from '@repo/design-system/ui/web/internal/ix-text.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -21,35 +12,40 @@ function labelSlotMotion(slot: number, current: number) {
   return slot < current ? ixTextWeb.labelAbove : ixTextWeb.labelBelow;
 }
 
-const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
+const IxIconMorphControl = Html.component(IxIconMorphState.ixIconMorphSpec).make({
   init: ($) => ({
-    internal: toIconMorphIndex($.props.defaultActive ?? 0),
+    internal: IxIconMorphState.toIconMorphIndex($.props.defaultActive ?? 0),
   }),
   update: {
     ClickedToggle: ($) => {
       if ($.props.disabled) {
         return $.model;
       }
-      const { source } = resolveIconMorph($.props);
+      const { source } = IxIconMorphState.resolveIconMorph($.props);
       const count = source.length;
       if (count === 0) {
         return $.model;
       }
       const raw =
-        $.props.active === undefined ? $.model.internal : toIconMorphIndex($.props.active);
-      const wrapped = nextIconMorphIndex(raw, count);
+        $.props.active === undefined
+          ? $.model.internal
+          : IxIconMorphState.toIconMorphIndex($.props.active);
+      const wrapped = IxIconMorphState.nextIconMorphIndex(raw, count);
       return $.props.active === undefined
-        ? $.evolve({ internal: wrapped }).emit(ixIconMorphEvents.ActiveChanged({ index: wrapped }))
-        : $.emit(ixIconMorphEvents.ActiveChanged({ index: wrapped }));
+        ? $.evolve({ internal: wrapped }).emit(
+            IxIconMorphState.ixIconMorphEvents.ActiveChanged({ index: wrapped }),
+          )
+        : $.emit(IxIconMorphState.ixIconMorphEvents.ActiveChanged({ index: wrapped }));
     },
   },
   view: (h, model) => {
     const { props } = h;
-    const { source, names, mode } = resolveIconMorph(props);
+    const { source, names, mode } = IxIconMorphState.resolveIconMorph(props);
     const count = source.length;
-    const raw = props.active === undefined ? model.internal : toIconMorphIndex(props.active);
-    const index = clampIconMorphIndex(raw, count);
-    const frames = normalizeIconMorph(source);
+    const raw =
+      props.active === undefined ? model.internal : IxIconMorphState.toIconMorphIndex(props.active);
+    const index = IxIconMorphState.clampIconMorphIndex(raw, count);
+    const frames = IxIconMorphState.normalizeIconMorph(source);
     const slots = frames[index] ?? [];
     const rotate = source[index]?.rotate ?? 0;
     const label = names[index] ?? '';
@@ -67,19 +63,19 @@ const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
       })
       .class(
         stylex.props(
-          ixIconMorph.button,
-          props.showLabel ? ixIconMorph.withLabel : ixIconMorph.iconOnly,
+          ixIconMorphStyles.button,
+          props.showLabel ? ixIconMorphStyles.withLabel : ixIconMorphStyles.iconOnly,
           ixTextWeb.interactive,
-          props.disabled && ixIconMorph.disabled,
+          props.disabled && ixIconMorphStyles.disabled,
           props.disabled && ixTextWeb.disabled,
         ).className,
         props.className,
       )
-      .on('click', ixIconMorphMessage.ClickedToggle())
+      .on('click', IxIconMorphState.ixIconMorphMessage.ClickedToggle())
       .children(
         h.span
           .attr('aria-hidden', 'true')
-          .class(stylex.props(ixIconMorph.iconFrame, ixTextWeb.iconSpin).className)
+          .class(stylex.props(ixIconMorphStyles.iconFrame, ixTextWeb.iconSpin).className)
           .style({
             width: `${props.size}px`,
             height: `${props.size}px`,
@@ -107,28 +103,28 @@ const IxIconMorphControl = Html.component(ixIconMorphSpec).make({
                 ),
               ),
           ),
-        props.showLabel
-          ? h.span
-              .attr('aria-hidden', 'true')
-              .class(stylex.props(ixTextWeb.labelStack).className)
-              .children(
-                names.map((text, i) => {
-                  const slotMotion = labelSlotMotion(i, index);
-                  return h.span
-                    .key(String(i))
-                    .class(
-                      stylex.props(ixIconMorph.label, ixTextWeb.labelSlot, slotMotion).className,
-                    )
-                    .children(text);
-                }),
-              )
-          : null,
+        props.showLabel &&
+          h.span
+            .attr('aria-hidden', 'true')
+            .class(stylex.props(ixTextWeb.labelStack).className)
+            .children(
+              names.map((text, i) => {
+                const slotMotion = labelSlotMotion(i, index);
+                return h.span
+                  .key(String(i))
+                  .class(
+                    stylex.props(ixIconMorphStyles.label, ixTextWeb.labelSlot, slotMotion)
+                      .className,
+                  )
+                  .children(text);
+              }),
+            ),
       );
   },
 });
 
 /** A toggle button whose icon morphs between SVG glyph states. */
-export function IxIconMorph<M>(h: Html.H<M>, options: IxIconMorphOptions<M>) {
+export function ixIconMorph<M>(h: Html.H<M>, options: IxIconMorphOptions<M>) {
   return IxIconMorphControl(h, {
     key: options.key,
     props: {

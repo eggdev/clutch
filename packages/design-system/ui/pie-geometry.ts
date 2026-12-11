@@ -151,7 +151,7 @@ export function pieGeometry(options: PieGeometryOptions = {}) {
     Number.isFinite(item.value) && item.value > 0 ? item.value : 0,
   );
   const slices = layout(values, startAngle, endAngle, padAngle);
-  const boundedArcs: Array<PieArc> = data.map((item, index) => {
+  const boundedArcs: PieArc[] = data.map((item, index) => {
     const slice = slices[index] ?? { start: startAngle, end: startAngle, pad: 0 };
     const mid = (slice.start + slice.end) / 2;
     const color =

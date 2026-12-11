@@ -1,5 +1,5 @@
 import type { RadioGroupOptions } from '@repo/design-system/ui/choice-options';
-import { radioProps } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { ChoiceControl } from '@repo/design-system/ui/native/internal/choice-control';
 import type { ChoiceView } from '@repo/design-system/ui/native/internal/choice-control';
 import { groupCaption } from '@repo/design-system/ui/native/internal/group-caption';
@@ -8,7 +8,7 @@ import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-export function RadioGroup<M, R = never>(
+export function radioGroup<M, R = never>(
   h: ThemedH<M>,
   options: RadioGroupOptions<
     M,
@@ -22,7 +22,7 @@ export function RadioGroup<M, R = never>(
   const caption = groupCaption(h, options.key, options);
   const group = ChoiceControl(h, {
     key: options.key,
-    props: radioProps(options),
+    props: ChoiceState.radioProps(options),
     onEmit: {
       Changed: ({ values }) =>
         values[0] === undefined ? undefined : options.onValueChange?.(values[0]),
@@ -62,14 +62,13 @@ export function RadioGroup<M, R = never>(
                   h.text
                     .style({ ...styles.cardTitle.text, ...(disabled && styles.disabled.text) })
                     .children(opt.label ?? ''),
-                  opt.description === undefined
-                    ? null
-                    : h.text
-                        .style({
-                          ...styles.cardDescription.text,
-                          ...(disabled && styles.disabledText.text),
-                        })
-                        .children(opt.description),
+                  opt.description !== undefined &&
+                    h.text
+                      .style({
+                        ...styles.cardDescription.text,
+                        ...(disabled && styles.disabledText.text),
+                      })
+                      .children(opt.description),
                 ),
               );
           }

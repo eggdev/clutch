@@ -42,7 +42,7 @@ const styles = stylex.create({
 });
 
 /** The legend of an advanced pie: a marker, a name and a value per slice, hovering one highlights its slice. */
-export function AdvancedPieLegend<M>(h: Html.H<M>, options: AdvancedPieLegendOptions<M>) {
+export function advancedPieLegend<M>(h: Html.H<M>, options: AdvancedPieLegendOptions<M>) {
   const hovered = options.hoveredIndex ?? null;
   const hover = (index: number | null) => () => options.onHoverChange?.(index);
   return h.div

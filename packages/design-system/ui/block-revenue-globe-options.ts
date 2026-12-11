@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** A region of the world; its cities take its categorical slot, in the order given. */
@@ -42,7 +42,7 @@ export type BlockRevenueGlobeLabels = BlockStatusLabels & {
 };
 
 export const revenueGlobeLabels: BlockRevenueGlobeLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   live: 'Live',
   replay: 'Replay',
   replayToday: 'Replay today',

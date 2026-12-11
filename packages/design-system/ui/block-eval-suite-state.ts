@@ -1,11 +1,4 @@
-import {
-  EVAL_DEFAULTS,
-  EVAL_HISTORY,
-  EVAL_RANK,
-  EVAL_STEP,
-  EVAL_TOTAL,
-  evalOutcomes,
-} from '@repo/design-system/ui/block-eval-suite-data';
+import * as BlockEvalSuiteData from '@repo/design-system/ui/block-eval-suite-data';
 import type { EvalCase } from '@repo/design-system/ui/block-eval-suite-data';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount, UiSchema } from 'effect/ui';
@@ -54,9 +47,9 @@ const blockEvalSuiteStateRaw = {
     phase: 'idle' as const,
     n: 0,
     run: 0,
-    cand: EVAL_DEFAULTS.cand,
-    base: EVAL_DEFAULTS.base,
-    judge: EVAL_DEFAULTS.judge,
+    cand: BlockEvalSuiteData.EVAL_DEFAULTS.cand,
+    base: BlockEvalSuiteData.EVAL_DEFAULTS.base,
+    judge: BlockEvalSuiteData.EVAL_DEFAULTS.judge,
     tab: 'all',
     open: [],
     more: false,
@@ -68,8 +61,8 @@ const blockEvalSuiteStateRaw = {
       if ($.model.phase !== 'running') {
         return $.model;
       }
-      const n = Math.min(EVAL_TOTAL, $.model.n + EVAL_STEP);
-      return n >= EVAL_TOTAL
+      const n = Math.min(BlockEvalSuiteData.EVAL_TOTAL, $.model.n + BlockEvalSuiteData.EVAL_STEP);
+      return n >= BlockEvalSuiteData.EVAL_TOTAL
         ? $.evolve({ n, phase: 'done' as const, ran: true, note: 'The suite finished.' })
         : $.evolve({ n });
     },
@@ -90,7 +83,7 @@ const blockEvalSuiteStateRaw = {
       $.model.phase === 'running'
         ? $.evolve({
             phase: 'stopped' as const,
-            note: `Stopped after ${$.model.n} of ${EVAL_TOTAL} cases.`,
+            note: `Stopped after ${$.model.n} of ${BlockEvalSuiteData.EVAL_TOTAL} cases.`,
           })
         : $.model,
     Cand: ($, { value }) =>
@@ -170,19 +163,21 @@ export const blockEvalSuiteView = (model: BlockEvalSuiteModel) => {
   const { phase } = model;
   const running = phase === 'running';
   const started = phase !== 'idle';
-  const cases = evalOutcomes(model.cand, model.base, model.judge);
-  const finished = (c: EvalCase) => (EVAL_RANK[c.id] ?? 0) < model.n;
+  const cases = BlockEvalSuiteData.evalOutcomes(model.cand, model.base, model.judge);
+  const finished = (c: EvalCase) => (BlockEvalSuiteData.EVAL_RANK[c.id] ?? 0) < model.n;
   const seen = cases.filter(finished);
   const passed = seen.filter((c) => c.cand).length;
   const score = seen.length === 0 ? 0 : (passed / seen.length) * 100;
-  const baseScore = (cases.filter((c) => c.base).length / EVAL_TOTAL) * 100;
+  const baseScore = (cases.filter((c) => c.base).length / BlockEvalSuiteData.EVAL_TOTAL) * 100;
   const delta = score - baseScore;
   const changes = seen
     .filter((c) => c.base !== c.cand)
     .map((c) => ({ c, kind: c.cand ? ('fixed' as const) : ('worse' as const) }))
     .toSorted((a, b) => {
       if (a.kind === b.kind) {
-        return (EVAL_RANK[a.c.id] ?? 0) - (EVAL_RANK[b.c.id] ?? 0);
+        return (
+          (BlockEvalSuiteData.EVAL_RANK[a.c.id] ?? 0) - (BlockEvalSuiteData.EVAL_RANK[b.c.id] ?? 0)
+        );
       }
       return a.kind === 'worse' ? -1 : 1;
     });
@@ -190,7 +185,9 @@ export const blockEvalSuiteView = (model: BlockEvalSuiteModel) => {
   const fixed = changes.length - worse;
   const shown = model.tab === 'all' ? changes : changes.filter((x) => x.kind === model.tab);
   const visible = model.more ? shown : shown.slice(0, 4);
-  const sparkValues = model.ran ? [...EVAL_HISTORY.slice(1), score] : EVAL_HISTORY;
+  const sparkValues = model.ran
+    ? [...BlockEvalSuiteData.EVAL_HISTORY.slice(1), score]
+    : BlockEvalSuiteData.EVAL_HISTORY;
 
   return {
     phase,

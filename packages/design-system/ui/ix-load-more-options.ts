@@ -1,6 +1,6 @@
 export type IxLoadMoreStatus = 'idle' | 'loading' | 'error' | 'end';
 
-export type IxLoadMoreLabels = Partial<Record<IxLoadMoreStatus, string>>;
+export type IxLoadMoreLabels = Partial<globalThis.Record<IxLoadMoreStatus, string>>;
 
 export type IxLoadMoreOptions<M> = {
   readonly key: string;

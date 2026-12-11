@@ -1,43 +1,33 @@
 import * as Native from '@effect/ui-native/Native';
 import type { BlockSeatManagerOptions } from '@repo/design-system/ui/block-seat-manager-options';
-import {
-  AVATAR_COLORS,
-  BlockSeatManagerMessage as Message,
-  DAYS_IN_PERIOD,
-  DAYS_LEFT,
-  MAX_SEATS,
-  MEMBERS,
-  PEOPLE,
-  SEAT_PRICE,
-  blockSeatManagerSpec,
-  blockSeatManagerState,
-  seatCharge,
-  usd,
-} from '@repo/design-system/ui/block-seat-manager-state';
+import * as BlockSeatManagerState from '@repo/design-system/ui/block-seat-manager-state';
 import type { SeatInvite } from '@repo/design-system/ui/block-seat-manager-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Avatar } from '@repo/design-system/ui/native/avatar';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { NumberInput } from '@repo/design-system/ui/native/number-input';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
-import { Separator } from '@repo/design-system/ui/native/separator';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { avatar } from '@repo/design-system/ui/native/avatar';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { numberInput } from '@repo/design-system/ui/native/number-input';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { separator } from '@repo/design-system/ui/native/separator';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Mail } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeReads }).make({
-  ...blockSeatManagerState,
+const Control = Native.component({
+  ...BlockSeatManagerState.blockSeatManagerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSeatManagerState.blockSeatManagerState,
   view: (h, model) => {
     const t = h.reads.theme;
     const chrome = blockChrome(t);
     const invited = model.invites.length;
-    const used = MEMBERS + invited;
+    const used = BlockSeatManagerState.MEMBERS + invited;
     const open = Math.max(0, model.paid - used);
-    const charge = seatCharge(model.paid, model.target);
+    const charge = BlockSeatManagerState.seatCharge(model.paid, model.target);
     const changed = model.target !== model.paid;
     const diff = model.target - model.paid;
 
@@ -46,14 +36,14 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
         h.view.style({
           width: 8,
           height: 8,
-          borderRadius: nativeMetrics.radiusPill,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
           backgroundColor: color ?? 'transparent',
           ...(color === null ? { borderWidth: 1, borderStyle: 'solid', borderColor: t.line } : {}),
         }),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
-            fontSize: nativeMetrics.textCaption,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: NativeTokens.nativeMetrics.textCaption,
             color: t.fgMuted,
           })
           .children(label),
@@ -69,48 +59,48 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
             .style({
               width: 32,
               height: 32,
-              borderRadius: nativeMetrics.radiusPill,
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
               backgroundColor: '#fb923c',
               alignItems: 'center',
               justifyContent: 'center',
             })
-            .children(Icon(h, { icon: Mail, size: 14, color: '#ffffff' })),
+            .children(icon(h, { icon: Mail, size: 14, color: '#ffffff' })),
           h.view.style({ flex: 1, minWidth: 0 }).children(
             h.text
               .prop('numberOfLines', 1)
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.spacing * 3.5,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
                 fontWeight: '500',
                 color: t.fg,
               })
               .children(inv.email),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textCaption,
                 color: t.fgMuted,
               })
               .children(`Invited by ${inv.by}, ${inv.when}`),
           ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'sm',
             disabled: sent,
             label: sent ? 'Sent' : 'Resend',
-            onPress: Message.Resent({ id: inv.id }),
+            onPress: BlockSeatManagerState.BlockSeatManagerMessage.Resent({ id: inv.id }),
           }).prop('accessibilityLabel', `Resend invite to ${inv.email}`),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             size: 'sm',
             label: 'Revoke',
-            onPress: Message.Revoked({ id: inv.id }),
+            onPress: BlockSeatManagerState.BlockSeatManagerMessage.Revoked({ id: inv.id }),
           }).prop('accessibilityLabel', `Revoke invite for ${inv.email}`),
         );
     };
 
     const chipBg = (i: number) => {
-      if (i < MEMBERS) {
+      if (i < BlockSeatManagerState.MEMBERS) {
         return '#60a5fa';
       }
       if (i < used) {
@@ -123,7 +113,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
       h.view.style({ gap: sp * 2 }).children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: 18,
             fontWeight: '500',
             color: t.fg,
@@ -131,12 +121,12 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
           .children('Seats'),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
-            fontSize: nativeMetrics.spacing * 3.5,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
             color: t.fgMuted,
           })
           .children(
-            `Harbour Street Clinic, Practice plan, $${SEAT_PRICE} a seat a month, renews Dec 1`,
+            `Harbour Street Clinic, Practice plan, $${BlockSeatManagerState.SEAT_PRICE} a seat a month, renews Dec 1`,
           ),
       ),
       h.view.style({ gap: sp * 3 }).children(
@@ -144,19 +134,22 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
           .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
-              PEOPLE.slice(0, 5).map((p, i) =>
+              BlockSeatManagerState.PEOPLE.slice(0, 5).map((p, i) =>
                 h.view
                   .key(`person-${p}`)
                   .style({ marginLeft: i > 0 ? -6 : 0 })
                   .children(
-                    Avatar(h, {
+                    avatar(h, {
                       key: `seat-person-${p}`,
                       view: (a) =>
                         a.root().children(
                           a
                             .fallback()
                             ?.style({
-                              backgroundColor: AVATAR_COLORS[i % AVATAR_COLORS.length],
+                              backgroundColor:
+                                BlockSeatManagerState.AVATAR_COLORS[
+                                  i % BlockSeatManagerState.AVATAR_COLORS.length
+                                ],
                             })
                             .children(p),
                         ),
@@ -166,27 +159,30 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
               h.text
                 .style({
                   marginLeft: sp * 2,
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   fontWeight: '600',
                   color: t.fg,
                 })
-                .children(`+${PEOPLE.length - 5}`),
+                .children(`+${BlockSeatManagerState.PEOPLE.length - 5}`),
             ),
             h.text
               .prop('accessibilityLiveRegion', 'polite')
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.spacing * 3.5,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
                 color: t.fgMuted,
               })
               .children(`${used} of ${model.paid} seats used`),
           ),
         h.view
-          .prop('accessibilityLabel', `${MEMBERS} members, ${invited} invited, ${open} open`)
+          .prop(
+            'accessibilityLabel',
+            `${BlockSeatManagerState.MEMBERS} members, ${invited} invited, ${open} open`,
+          )
           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp })
           .children(
-            Array.from({ length: model.paid }, (_, i) =>
+            globalThis.Array.from({ length: model.paid }, (_, i) =>
               h.view.key(`chip-${i}`).style({
                 height: 24,
                 width: 18,
@@ -199,12 +195,12 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
         h.view
           .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 4 })
           .children(
-            legend('#60a5fa', `${MEMBERS} members`),
+            legend('#60a5fa', `${BlockSeatManagerState.MEMBERS} members`),
             legend('#fb923c', `${invited} invited`),
             legend(null, `${open} open`),
           ),
       ),
-      Separator(h),
+      separator(h),
       h.view.style({ gap: sp * 4 }).children(
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
@@ -212,28 +208,29 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
             h.view.style({ gap: 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.spacing * 3.5,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
                   fontWeight: '500',
                   color: t.fg,
                 })
                 .children('Seats on the plan'),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   color: t.fgMuted,
                 })
                 .children(`${model.paid} seats paid for now`),
             ),
-            NumberInput(h, {
+            numberInput(h, {
               value: model.target,
               min: used,
-              max: MAX_SEATS,
+              max: BlockSeatManagerState.MAX_SEATS,
               variant: 'pill',
               decrementLabel: 'Fewer seats',
               incrementLabel: 'More seats',
-              onChange: (seats) => Message.ChangedSeats({ seats }),
+              onChange: (seats) =>
+                BlockSeatManagerState.BlockSeatManagerMessage.ChangedSeats({ seats }),
             }),
           ),
         h.view
@@ -246,112 +243,115 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
             h.view.style({ gap: 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.spacing * 3.5,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
                   color: t.fgMuted,
                 })
                 .children('Due today'),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   color: t.fgMuted,
                 })
-                .children(`Prorated for ${DAYS_LEFT} of ${DAYS_IN_PERIOD} days`),
+                .children(
+                  `Prorated for ${BlockSeatManagerState.DAYS_LEFT} of ${BlockSeatManagerState.DAYS_IN_PERIOD} days`,
+                ),
             ),
-            RollingNumber(h, { key: 'due-today', text: usd(charge.dueToday) }),
+            rollingNumber(h, {
+              key: 'due-today',
+              text: BlockSeatManagerState.usd(charge.dueToday),
+            }),
           ),
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' })
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.spacing * 3.5,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
                 color: t.fgMuted,
               })
               .children('From Dec 1'),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-              RollingNumber(h, { key: 'monthly', text: usd(charge.monthly) }),
+              rollingNumber(h, { key: 'monthly', text: BlockSeatManagerState.usd(charge.monthly) }),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.spacing * 3.5,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
                   color: t.fgMuted,
                 })
                 .children('a month'),
             ),
           ),
-        model.reviewing
-          ? h.view
-              .style({
-                borderRadius: sp * 2,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: t.line,
-                backgroundColor: t.press,
-                padding: sp * 3,
-                gap: sp * 3,
-              })
-              .children(
-                h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.spacing * 3.5,
-                    color: t.fg,
-                  })
-                  .children(
-                    diff > 0
-                      ? `Add ${diff} ${diff === 1 ? 'seat' : 'seats'} for ${usd(charge.dueToday)} today, then ${usd(charge.monthly)} a month from Dec 1.`
-                      : `Remove ${-diff} ${diff === -1 ? 'seat' : 'seats'}. You keep them until Dec 1, then pay ${usd(charge.monthly)} a month.`,
-                  ),
-                h.view
-                  .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
-                  .children(
-                    Button(h, {
-                      variant: 'ghost',
-                      size: 'sm',
-                      label: 'Back',
-                      onPress: Message.Cancelled(),
-                    }),
-                    Button(h, {
-                      size: 'sm',
-                      label: 'Confirm change',
-                      onPress: Message.Confirmed(),
-                    }),
-                  ),
-              )
-          : null,
-        model.notice === null
-          ? null
-          : h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textCaption,
-                color: t.successFg,
-              })
-              .children(model.notice),
+        model.reviewing &&
+          h.view
+            .style({
+              borderRadius: sp * 2,
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: t.line,
+              backgroundColor: t.press,
+              padding: sp * 3,
+              gap: sp * 3,
+            })
+            .children(
+              h.text
+                .style({
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
+                  color: t.fg,
+                })
+                .children(
+                  diff > 0
+                    ? `Add ${diff} ${diff === 1 ? 'seat' : 'seats'} for ${BlockSeatManagerState.usd(charge.dueToday)} today, then ${BlockSeatManagerState.usd(charge.monthly)} a month from Dec 1.`
+                    : `Remove ${-diff} ${diff === -1 ? 'seat' : 'seats'}. You keep them until Dec 1, then pay ${BlockSeatManagerState.usd(charge.monthly)} a month.`,
+                ),
+              h.view
+                .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
+                .children(
+                  button(h, {
+                    variant: 'ghost',
+                    size: 'sm',
+                    label: 'Back',
+                    onPress: BlockSeatManagerState.BlockSeatManagerMessage.Cancelled(),
+                  }),
+                  button(h, {
+                    size: 'sm',
+                    label: 'Confirm change',
+                    onPress: BlockSeatManagerState.BlockSeatManagerMessage.Confirmed(),
+                  }),
+                ),
+            ),
+        model.notice !== null &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: NativeTokens.nativeMetrics.textCaption,
+              color: t.successFg,
+            })
+            .children(model.notice),
         h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 }).children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             disabled: !changed,
             label: 'Reset',
-            onPress: Message.Reset(),
+            onPress: BlockSeatManagerState.BlockSeatManagerMessage.Reset(),
           }),
-          Button(h, {
+          button(h, {
             disabled: !changed || model.reviewing,
             label: 'Review change',
-            onPress: Message.Reviewed(),
+            onPress: BlockSeatManagerState.BlockSeatManagerMessage.Reviewed(),
           }),
         ),
       ),
-      Separator(h),
+      separator(h),
       h.view.style({ gap: sp * 3 }).children(
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
-            fontSize: nativeMetrics.spacing * 3.5,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
             fontWeight: '500',
             color: t.fg,
           })
@@ -359,8 +359,8 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
         invited === 0
           ? h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.spacing * 3.5,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.spacing * 3.5,
                 color: t.fgMuted,
               })
               .children('No pending invites.')
@@ -370,7 +370,7 @@ const Control = Native.component({ ...blockSeatManagerSpec, reads: nativeThemeRe
   },
 });
 
-export function BlockSeatManager<M>(h: ThemedH<M>, options: BlockSeatManagerOptions = {}) {
+export function blockSeatManager<M>(h: ThemedH<M>, options: BlockSeatManagerOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

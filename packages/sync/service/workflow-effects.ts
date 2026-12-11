@@ -5,7 +5,7 @@ import type {
   WorkflowDeclaration,
   WorkflowEffectPayloadFields,
 } from '@repo/sync/contract/workflow';
-import { defineJob } from '@repo/sync/service/jobs';
+import * as Jobs from '@repo/sync/service/jobs';
 import type { Job, JobContext } from '@repo/sync/service/jobs';
 import type { Effect } from 'effect';
 
@@ -29,7 +29,7 @@ export type WorkflowSnapshot<Name extends string = string, State extends string 
   readonly state: State;
   readonly version: number;
   readonly terminal: boolean;
-  readonly data: Readonly<Record<string, unknown>>;
+  readonly data: Readonly<globalThis.Record<string, unknown>>;
   readonly updatedAt: string;
 };
 
@@ -46,7 +46,7 @@ export type WorkflowEffectPayload<
   readonly toState: State;
   readonly effect: EffectName;
   readonly version: number;
-  readonly data: Readonly<Record<string, unknown>>;
+  readonly data: Readonly<globalThis.Record<string, unknown>>;
 };
 
 /** Exhaustive typed handler map covering every effect declared by a workflow machine. */
@@ -56,7 +56,7 @@ export type WorkflowEffectHandlers<
   EffectName extends string,
   R = never,
 > = Readonly<
-  Record<
+  globalThis.Record<
     EffectName,
     (
       payload: WorkflowEffectPayload<State, Event, EffectName>,
@@ -93,7 +93,9 @@ export function defineWorkflowEffects<
   handlers: Handlers & NoExtraHandlers<EffectName, Handlers>,
 ): Job<WorkflowEffectPayload<State, Event, EffectName>, R> & { readonly name: `${Name}-effect` } {
   checkHalves(declared.name, 'effect handler', declared.effects, Object.keys(handlers));
-  return defineJob(effectJob, (payload, context) => handlers[payload.effect](payload, context));
+  return Jobs.defineJob(effectJob, (payload, context) =>
+    handlers[payload.effect](payload, context),
+  );
 }
 
 /** Builds the standard synced `WorkflowState` row when no extra record fields exist. */

@@ -1,15 +1,15 @@
 import type { Clock } from '@tools/github/github';
 import type { AfterMerge } from '@tools/github/merge';
 import type { Result, Run } from '@tools/github/stack';
-import { ownerLogin } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 import type { Released } from '@tools/release/publish';
 
 /**
  * A fake runner for `gh` and `git`. Each answer matches a command by prefix,
  * the first match wins, and a list of answers is used in turn. Calls are kept.
  */
-export function fake(answers: Array<[string, Partial<Result> | Array<Partial<Result>>]>) {
-  const calls: Array<string> = [];
+export function fake(answers: [string, Partial<Result> | Partial<Result>[]][]) {
+  const calls: string[] = [];
   const used = new Map<string, number>();
   const run: Run = (command) => {
     const line = command.join(' ');
@@ -56,7 +56,7 @@ export function fakeShip(
     throws?: 'release' | 'deploy';
   } = {},
 ) {
-  const calls: Array<string> = [];
+  const calls: string[] = [];
   const after: AfterMerge = {
     release: () => {
       calls.push('release');
@@ -90,7 +90,7 @@ export const trunk: [string, Partial<Result>] = ['gh repo view', { out: 'main\n'
  * An agent review comment, as the local agent review posts it. See
  * docs/contributing/agent-review.md. With no findings it says `No findings.`
  */
-export const agentReview = (head: string, findings: Array<string> = []) =>
+export const agentReview = (head: string, findings: string[] = []) =>
   [
     '## Agent review',
     '<!-- clutch-agent-review -->',
@@ -113,7 +113,7 @@ export const commentUrl = (number: string, index: number) =>
   `https://github.com/acme/shop/pull/${number}#issuecomment-${index}`;
 
 /** The comments of PR `number` with `bodies`, as the issues comments API lists them. */
-export const commentsOf = (number: string, ...bodies: Array<string>): [string, Partial<Result>] => [
+export const commentsOf = (number: string, ...bodies: string[]): [string, Partial<Result>] => [
   `gh api --paginate repos/{owner}/{repo}/issues/${number}/comments`,
   {
     out: bodies
@@ -133,7 +133,7 @@ export function trustReview(review: {
   head: string;
   index?: number;
   blocking?: number;
-}): Array<[string, Partial<Result>]> {
+}): [string, Partial<Result>][] {
   const { number, head, index = 1, blocking = 0 } = review;
   const status = {
     id: 1,
@@ -153,17 +153,14 @@ export function trustReview(review: {
 export type Reviewed = { login: string; state: string; commit: string };
 
 /** The reviews on PR `number`, oldest first. */
-export const reviewsOf = (
-  number: string,
-  ...reviews: Array<Reviewed>
-): [string, Partial<Result>] => [
+export const reviewsOf = (number: string, ...reviews: Reviewed[]): [string, Partial<Result>] => [
   `gh api --paginate repos/{owner}/{repo}/pulls/${number}/reviews`,
   { out: reviews.map((review) => JSON.stringify(review)).join('\n') },
 ];
 
 /** The owner's login, from clutch.yaml or CODEOWNERS, so the tests follow the repository. */
 export async function repoOwner() {
-  const login = await ownerLogin();
+  const login = await Status.ownerLogin();
   if (!login) {
     throw new Error('This repository names no owner to test against.');
   }

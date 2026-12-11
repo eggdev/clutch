@@ -1,16 +1,7 @@
 import type { IxDrawerOptions } from '@repo/design-system/ui/ix-drawer-options';
-import {
-  clampIxDrawerDrag,
-  ixDrawerDefaults,
-  ixDrawerEvent,
-  ixDrawerMessage,
-  ixDrawerScrimOpacity,
-  ixDrawerSpec,
-  shouldDismissIxDrawerDrag,
-  shouldDismissIxDrawerReason,
-} from '@repo/design-system/ui/ix-drawer-state';
-import { ixDrawer } from '@repo/design-system/ui/styles/ix-drawer';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as IxDrawerState from '@repo/design-system/ui/ix-drawer-state';
+import { ixDrawer as ixDrawerStyles } from '@repo/design-system/ui/styles/ix-drawer';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixOverlaysWeb } from '@repo/design-system/ui/web/internal/ix-overlays.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { constUndefined } from 'effect/Function';
@@ -19,25 +10,30 @@ import { Html } from 'effect/ui/html';
 import { Dialog as KitDialog } from 'effect/ui/kit';
 import { X } from 'lucide';
 
-const Control = Html.component(ixDrawerSpec).make({
+const Control = Html.component(IxDrawerState.ixDrawerSpec).make({
   init: () => ({ dragOffset: 0, dragging: false }),
   update: {
     Shown: ($) => $.model,
     DismissRequested: ($, { reason }) =>
-      shouldDismissIxDrawerReason(reason, $.props.dismissOnScrimClick)
+      IxDrawerState.shouldDismissIxDrawerReason(reason, $.props.dismissOnScrimClick)
         ? $.evolve({ dragOffset: 0, dragging: false }).emit(
-            ixDrawerEvent.OpenChanged({ open: false }),
+            IxDrawerState.ixDrawerEvent.OpenChanged({ open: false }),
           )
         : $.model,
     DragMove: ($, { delta }) =>
       $.evolve({
-        dragOffset: clampIxDrawerDrag($.props.side, delta),
+        dragOffset: IxDrawerState.clampIxDrawerDrag($.props.side, delta),
         dragging: true,
       }),
     DragEnd: ($, { delta, velocity }) => {
-      const dismiss = shouldDismissIxDrawerDrag($.props.side, delta, velocity, $.props.width);
+      const dismiss = IxDrawerState.shouldDismissIxDrawerDrag(
+        $.props.side,
+        delta,
+        velocity,
+        $.props.width,
+      );
       const next = $.evolve({ dragOffset: 0, dragging: false });
-      return dismiss ? next.emit(ixDrawerEvent.OpenChanged({ open: false })) : next;
+      return dismiss ? next.emit(IxDrawerState.ixDrawerEvent.OpenChanged({ open: false })) : next;
     },
     DragCancel: ($) => $.evolve({ dragOffset: 0, dragging: false }),
   },
@@ -51,18 +47,18 @@ const Control = Html.component(ixDrawerSpec).make({
       },
       onEmit: {
         RequestedOpen: constUndefined,
-        RequestedClose: ({ reason }) => ixDrawerMessage.DismissRequested({ reason }),
+        RequestedClose: ({ reason }) => IxDrawerState.ixDrawerMessage.DismissRequested({ reason }),
         Settled: constUndefined,
       },
       parts: (kit) => ({ kit, dragOffset: model.dragOffset, dragging: model.dragging }),
     }),
 });
 
-export function IxDrawer<M, R = never>(
+export function ixDrawer<M, R = never>(
   h: Html.H<M>,
   options: IxDrawerOptions<M, View.Content<M, R>>,
 ): View.Content<M, R> {
-  const defaults = ixDrawerDefaults(options);
+  const defaults = IxDrawerState.ixDrawerDefaults(options);
   const hintId = h.id('ix-drawer-hint', options.key ?? '');
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -85,13 +81,13 @@ export function IxDrawer<M, R = never>(
         defaults.container === 'viewport'
           ? ixOverlaysWeb.fixedViewport
           : ixOverlaysWeb.parentViewport;
-      const opacity = ixDrawerScrimOpacity(dragOffset, defaults.width);
+      const opacity = IxDrawerState.ixDrawerScrimOpacity(dragOffset, defaults.width);
       const popup = kit
         .popup(
           h.div.class(
             stylex.props(
-              ixDrawer.panel,
-              ixDrawer[defaults.side],
+              ixDrawerStyles.panel,
+              ixDrawerStyles[defaults.side],
               ixOverlaysWeb.panelWeb,
               ixOverlaysWeb.pointerAuto,
             ).className,
@@ -115,35 +111,35 @@ export function IxDrawer<M, R = never>(
           h.header
             .class(
               stylex.props(
-                ixDrawer.header,
+                ixDrawerStyles.header,
                 dragging ? ixOverlaysWeb.drawerHeaderDragging : ixOverlaysWeb.drawerHeaderWeb,
               ).className,
             )
             .children(
               h.div
-                .class(stylex.props(ixDrawer.headerText).className)
+                .class(stylex.props(ixDrawerStyles.headerText).className)
                 .children(
                   kit
-                    .title(h.h2.class(stylex.props(ixDrawer.title).className))
+                    .title(h.h2.class(stylex.props(ixDrawerStyles.title).className))
                     .children(options.title),
-                  options.description === undefined
-                    ? false
-                    : kit
-                        .description(h.p.class(stylex.props(ixDrawer.description).className))
-                        .children(options.description),
+                  options.description !== undefined &&
+                    kit
+                      .description(h.p.class(stylex.props(ixDrawerStyles.description).className))
+                      .children(options.description),
                 ),
               kit
                 .close(h.button)
                 .attrs({ type: 'button', 'aria-label': defaults.closeLabel })
-                .class(stylex.props(ixDrawer.closeButton, ixOverlaysWeb.iconButtonWeb).className)
-                .children(Icon(h, { icon: X, size: 14 })),
+                .class(
+                  stylex.props(ixDrawerStyles.closeButton, ixOverlaysWeb.iconButtonWeb).className,
+                )
+                .children(icon(h, { icon: X, size: 14 })),
             ),
           h.div
-            .class(stylex.props(ixDrawer.body, ixOverlaysWeb.scrollBody).className)
+            .class(stylex.props(ixDrawerStyles.body, ixOverlaysWeb.scrollBody).className)
             .children(options.children),
-          options.footer === undefined
-            ? false
-            : h.div.class(stylex.props(ixDrawer.footer).className).children(options.footer),
+          options.footer !== undefined &&
+            h.div.class(stylex.props(ixDrawerStyles.footer).className).children(options.footer),
           h.span
             .attr('id', hintId)
             .class(stylex.props(ixOverlaysWeb.srOnly).className)
@@ -154,13 +150,14 @@ export function IxDrawer<M, R = never>(
           kit.backdrop(
             h.div
               .attr('aria-hidden', 'true')
-              .class(stylex.props(ixDrawer.backdrop, ixOverlaysWeb.backdropWeb).className)
+              .class(stylex.props(ixDrawerStyles.backdrop, ixOverlaysWeb.backdropWeb).className)
               .style({ opacity: String(opacity) }),
           ),
           kit
             .viewport(
               h.div.class(
-                stylex.props(ixDrawer.root, viewportStyle, ixOverlaysWeb.pointerNone).className,
+                stylex.props(ixDrawerStyles.root, viewportStyle, ixOverlaysWeb.pointerNone)
+                  .className,
               ),
             )
             .children(popup),

@@ -1,8 +1,8 @@
-import { coreJourneys } from '@repo/journeys/types/catalog';
-import { Effect, Schema, SchemaGetter } from 'effect';
+import * as Catalog from '@repo/journeys/types/catalog';
+import { Effect, Result, Schema, SchemaGetter } from 'effect';
 
-import { BudgetsSchema, CoreDecisionSchema } from '@/clutch-config/core-journeys';
-import { IntakeSchema } from '@/clutch-config/intake';
+import * as CoreJourneys from '@/clutch-config/core-journeys';
+import * as Intake from '@/clutch-config/intake';
 import { schemaErrors } from '@/schema-errors';
 
 const { optional } = Schema;
@@ -122,13 +122,13 @@ const Input = Schema.Struct({
   pr_size: optional(
     Schema.Struct({
       warn: positive.pipe(Schema.withDecodingDefaultKey(Effect.succeed(300))),
+      // Legacy keys kept optional so downstream clutch.yaml files stay valid; check-scope does not cap PR size.
       max: optional(positive),
       exceptions: optional(
         Schema.Array(
           Schema.Struct({ repository: repo, pr: positive, max: positive, reason: text }),
         ),
       ),
-      // Read by tools/check-scope.ts: the maximum of a PR whose every changed file matches `paths`.
       path_limits: optional(
         Schema.Array(
           Schema.Struct({
@@ -141,8 +141,10 @@ const Input = Schema.Struct({
       exclude: strings.pipe(Schema.withDecodingDefaultKey(Effect.sync(() => []))),
     }),
   ),
-  coreJourneys: optional(Schema.Record(Schema.Literals(coreJourneys), CoreDecisionSchema)),
-  budgets: optional(BudgetsSchema),
+  coreJourneys: optional(
+    Schema.Record(Schema.Literals(Catalog.coreJourneys), CoreJourneys.CoreDecisionSchema),
+  ),
+  budgets: optional(CoreJourneys.BudgetsSchema),
   journeys: optional(
     Schema.Struct({
       webApp: optional(string.check(Schema.isPattern(/^apps\/[\w.-]+$/u))),
@@ -167,7 +169,7 @@ const Input = Schema.Struct({
           ),
         ),
       ),
-      intake: optional(IntakeSchema),
+      intake: optional(Intake.IntakeSchema),
     }),
   ),
   agentReview: optional(Schema.Unknown),
@@ -179,7 +181,7 @@ function normalized(input: typeof Input.Type) {
 }
 type Mutable<T> =
   T extends ReadonlyArray<infer A>
-    ? Array<Mutable<A>>
+    ? Mutable<A>[]
     : T extends object
       ? { -readonly [K in keyof T]: Mutable<T[K]> }
       : T;
@@ -188,12 +190,12 @@ export type ConfigError = { path: string; message: string };
 
 export function validateClutchConfig(data: unknown): {
   config?: ClutchConfig;
-  errors: Array<ConfigError>;
+  errors: ConfigError[];
 } {
   const decoded = Schema.decodeUnknownResult(Input, { errors: 'all', onExcessProperty: 'error' })(
     data,
   );
-  if (decoded._tag === 'Success') {
+  if (Result.isSuccess(decoded)) {
     // Configuration editors mutate the decoded YAML; Schema's readonly view has no runtime freeze.
     return { config: normalized(decoded.success) as ClutchConfig, errors: [] };
   }

@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { bunTests, excludePattern, quarantined } from '@tools/flaky';
+import * as Flaky from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
 import { testCases } from '@tools/junit';
 
@@ -32,9 +32,9 @@ export function budgetError(elapsedMs: number, budgetSeconds: number): string | 
   ].join('\n');
 }
 
-export function parseArgs(args: Array<string>): {
+export function parseArgs(args: string[]): {
   budgetSeconds: number;
-  command: Array<string>;
+  command: string[];
   report: boolean;
 } {
   const report = args[0] === '--report';
@@ -51,11 +51,11 @@ export function parseArgs(args: Array<string>): {
   return { budgetSeconds, command, report };
 }
 
-const isBunTest = (command: Array<string>) => command[0] === 'bun' && command[1] === 'test';
+const isBunTest = (command: string[]) => command[0] === 'bun' && command[1] === 'test';
 
 /** `command` with a `-t` pattern that leaves out the quarantined tests, when it is a `bun test` run. */
-export function withQuarantine(command: Array<string>, tests: ReadonlyArray<FlakyTest>) {
-  const pattern = excludePattern(tests);
+export function withQuarantine(command: string[], tests: ReadonlyArray<FlakyTest>) {
+  const pattern = Flaky.excludePattern(tests);
   if (!pattern || !isBunTest(command)) {
     return command;
   }
@@ -63,7 +63,7 @@ export function withQuarantine(command: Array<string>, tests: ReadonlyArray<Flak
 }
 
 /** `command` with a JUnit report written to `junitFile`, when it is a `bun test` run that sets no reporter. */
-export function withTimings(command: Array<string>, junitFile: string): Array<string> {
+export function withTimings(command: string[], junitFile: string): string[] {
   if (!isBunTest(command) || command.some((arg) => arg.startsWith('--reporter'))) {
     return command;
   }
@@ -72,7 +72,7 @@ export function withTimings(command: Array<string>, junitFile: string): Array<st
 
 export type FileTiming = { readonly file: string; readonly seconds: number };
 export type TestTiming = { readonly file: string; readonly name: string; readonly seconds: number };
-export type Timings = { readonly files: Array<FileTiming>; readonly tests: Array<TestTiming> };
+export type Timings = { readonly files: FileTiming[]; readonly tests: TestTiming[] };
 
 /**
  * The time of each test in a bun JUnit report, and the total time of each file,
@@ -80,7 +80,7 @@ export type Timings = { readonly files: Array<FileTiming>; readonly tests: Array
  * `describe` block is named with its block: `inner > outer > name`.
  */
 export function parseTimings(junit: string): Timings {
-  const tests: Array<TestTiming> = [];
+  const tests: TestTiming[] = [];
   for (const { file, name, classname, seconds } of testCases(junit)) {
     tests.push({ file, name: classname ? `${classname} > ${name}` : name, seconds });
   }
@@ -119,7 +119,7 @@ export function timingReport(timings: Timings | null, limit = 10): string {
 
 if (import.meta.main) {
   const { budgetSeconds, command: plain, report } = parseArgs(Bun.argv.slice(2));
-  const tests = bunTests(quarantined(process.cwd()));
+  const tests = Flaky.bunTests(Flaky.quarantined(process.cwd()));
   const quarantine = withQuarantine(plain, tests);
   if (quarantine !== plain) {
     console.log(

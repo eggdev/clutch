@@ -1,27 +1,27 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { MarketFormats } from '@repo/design-system/ui/block-market-terminal-format';
 import type {
   BlockMarketTerminalLabels,
   MarketInstrument,
   MarketOrder,
 } from '@repo/design-system/ui/block-market-terminal-options';
-import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Input } from '@repo/design-system/ui/native/input';
-import { marketSparklineSvg } from '@repo/design-system/ui/native/internal/block-market-terminal-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockMarketTerminalState from '@repo/design-system/ui/block-market-terminal-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { input } from '@repo/design-system/ui/native/input';
+import * as BlockMarketTerminalSvg from '@repo/design-system/ui/native/internal/block-market-terminal-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockMarketTerminalState.BlockMarketTerminalMessage.Type>;
 
 export function nativePillPicker(
   h: H,
   label: string,
   options: ReadonlyArray<{ readonly value: string; readonly label: string }>,
   current: string,
-  onSelect: (value: string) => typeof Message.Type,
+  onSelect: (value: string) => typeof BlockMarketTerminalState.BlockMarketTerminalMessage.Type,
 ) {
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
@@ -73,20 +73,20 @@ export function renderNativeWatchlistRow(
   const ch = b.previousClose === 0 ? 0 : ((price - b.previousClose) / b.previousClose) * 100;
   const col = ch >= 0 ? theme.successFg : theme.errorFg;
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
   };
 
   return Pressable(h, {
-    onPress: Message.Selected({ symbol: b.id }),
+    onPress: BlockMarketTerminalState.BlockMarketTerminalMessage.Selected({ symbol: b.id }),
     props: { pressedStyle: { opacity: 0.85 } },
   })
     .key(b.id)
@@ -94,7 +94,7 @@ export function renderNativeWatchlistRow(
     .prop('accessibilityRole', 'button')
     .prop(
       'accessibilityLabel',
-      fill(words.watchRow, {
+      BlockAnalytics.fill(words.watchRow, {
         symbol: b.id,
         name: b.name,
         price: f.money(price),
@@ -118,13 +118,13 @@ export function renderNativeWatchlistRow(
           h.text.style({ ...bodyText, fontWeight: '500' }).children(b.id),
           h.text.prop('numberOfLines', 1).style(smallMuted).children(b.name),
         ),
-      marketSparklineSvg(history, col),
+      BlockMarketTerminalSvg.marketSparklineSvg(history, col),
       h.view
         .style({ alignItems: 'flex-end', gap: 2 })
         .children(
           h.text
             .style({ ...bodyText, fontWeight: '500' })
-            .children(RollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
+            .children(rollingNumber(h, { key: `w-${b.id}`, text: f.money(price) })),
           h.text
             .style({ ...smallMuted, color: col, fontVariant: ['tabular-nums'] })
             .children(f.pct(ch)),
@@ -156,13 +156,13 @@ export function renderNativeOrderTicket(
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
@@ -182,7 +182,7 @@ export function renderNativeOrderTicket(
       .children(
         h.text
           .style({ ...bodyText, fontWeight: '500' })
-          .children(fill(words.order, { symbol: args.symbol })),
+          .children(BlockAnalytics.fill(words.order, { symbol: args.symbol })),
         nativePillPicker(
           h,
           words.side,
@@ -191,7 +191,7 @@ export function renderNativeOrderTicket(
             { value: 'sell', label: words.sell },
           ],
           args.side,
-          (side) => Message.Sided({ side }),
+          (side) => BlockMarketTerminalState.BlockMarketTerminalMessage.Sided({ side }),
         ),
         nativePillPicker(
           h,
@@ -201,30 +201,34 @@ export function renderNativeOrderTicket(
             { value: 'limit', label: words.limit },
           ],
           args.kind,
-          (kind) => Message.Kinded({ kind }),
+          (kind) => BlockMarketTerminalState.BlockMarketTerminalMessage.Kinded({ kind }),
         ),
         h.view.style({ flexDirection: 'row', gap: 12 }).children(
           h.view.style({ flex: 1, gap: 6 }).children(
             h.text.style(smallMuted).children(words.shares),
-            Input(h, {})
+            input(h, {})
               .prop('keyboardType', 'numeric')
               .prop('accessibilityLabel', words.shares)
               .prop('value', args.shares)
-              .on('input', ({ value }) => Message.TypedShares({ value })),
+              .on('input', ({ value }) =>
+                BlockMarketTerminalState.BlockMarketTerminalMessage.TypedShares({ value }),
+              ),
           ),
           h.view.style({ flex: 1, gap: 6 }).children(
             h.text
               .style(smallMuted)
               .children(args.kind === 'limit' ? words.limitPrice : words.marketPrice),
             args.kind === 'limit'
-              ? Input(h, {})
+              ? input(h, {})
                   .prop('keyboardType', 'decimal-pad')
                   .prop('accessibilityLabel', words.limitPrice)
                   .prop('value', args.limit)
-                  .on('input', ({ value }) => Message.TypedLimit({ value }))
+                  .on('input', ({ value }) =>
+                    BlockMarketTerminalState.BlockMarketTerminalMessage.TypedLimit({ value }),
+                  )
               : h.view.style({ height: 40, justifyContent: 'center' }).children(
                   h.text.style({ ...bodyText, fontWeight: '500' }).children(
-                    RollingNumber(h, {
+                    rollingNumber(h, {
                       key: 'mt-market-price',
                       text: args.f.money(args.price),
                     }),
@@ -232,22 +236,18 @@ export function renderNativeOrderTicket(
                 ),
           ),
         ),
-        args.sErr === null
-          ? undefined
-          : h.text.style({ ...smallMuted, color: coralHex }).children(args.sErr),
-        args.lErr === null
-          ? undefined
-          : h.text.style({ ...smallMuted, color: coralHex }).children(args.lErr),
+        args.sErr !== null && h.text.style({ ...smallMuted, color: coralHex }).children(args.sErr),
+        args.lErr !== null && h.text.style({ ...smallMuted, color: coralHex }).children(args.lErr),
         h.view
           .style({ flexDirection: 'row', justifyContent: 'space-between' })
           .children(
             h.text.style({ ...bodyText, color: theme.fgMuted }).children(words.estimatedTotal),
             h.text
               .style({ ...bodyText, fontWeight: '500' })
-              .children(RollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
+              .children(rollingNumber(h, { key: 'mt-total', text: args.f.money(args.total) })),
           ),
         Pressable(h, {
-          onPress: ready ? Message.Placed() : undefined,
+          onPress: ready ? BlockMarketTerminalState.BlockMarketTerminalMessage.Placed() : undefined,
           props: { pressedStyle: { opacity: 0.9 } },
         })
           .prop('accessible', true)
@@ -272,12 +272,8 @@ export function renderNativeOrderTicket(
       .style({ paddingTop: 14, gap: 8 })
       .children(
         h.text.style({ ...bodyText, fontWeight: '500' }).children(words.orders),
-        args.notice === ''
-          ? null
-          : h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style(smallMuted)
-              .children(args.notice),
+        args.notice !== '' &&
+          h.text.prop('accessibilityLiveRegion', 'polite').style(smallMuted).children(args.notice),
         args.orders.length === 0
           ? h.text.style({ ...bodyText, color: theme.fgMuted }).children(words.noOrders)
           : args.orders.map((o) =>
@@ -296,14 +292,14 @@ export function renderNativeOrderTicket(
                 .children(
                   h.view.children(
                     h.text.style({ ...bodyText, fontWeight: '500' }).children(
-                      fill(words.orderLine, {
+                      BlockAnalytics.fill(words.orderLine, {
                         side: o.side === 'buy' ? words.buy : words.sell,
                         shares: String(o.shares),
                         symbol: o.symbol,
                       }),
                     ),
                     h.text.style({ ...smallMuted, fontVariant: ['tabular-nums'] }).children(
-                      fill(
+                      BlockAnalytics.fill(
                         o.kind === 'limit' && o.status === 'open' ? words.limitAt : words.filledAt,
                         {
                           price: args.f.money(o.price),

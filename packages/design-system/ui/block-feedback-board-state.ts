@@ -1,14 +1,9 @@
-import {
-  FEEDBACK_FILTERS,
-  FEEDBACK_ME,
-  FeedbackItem,
-  INITIAL_FEEDBACK_ITEMS,
-} from '@repo/design-system/ui/block-feedback-board-data';
+import * as BlockFeedbackBoardData from '@repo/design-system/ui/block-feedback-board-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
 export const BlockFeedbackBoardModel = Schema.Struct({
-  items: Schema.Array(FeedbackItem),
+  items: Schema.Array(BlockFeedbackBoardData.FeedbackItem),
   filter: Schema.String,
   sort: Schema.String,
   open: Schema.Array(Schema.String),
@@ -49,7 +44,7 @@ const definition = Component.define(blockFeedbackBoardSpec);
 
 const blockFeedbackBoardStateRaw = {
   init: definition.init((): BlockFeedbackBoardModel => ({
-    items: INITIAL_FEEDBACK_ITEMS,
+    items: BlockFeedbackBoardData.INITIAL_FEEDBACK_ITEMS,
     filter: 'all',
     sort: 'top',
     open: [],
@@ -93,7 +88,7 @@ const blockFeedbackBoardStateRaw = {
         return $.model;
       }
       const id = `i${$.model.nextId}`;
-      const item: FeedbackItem = {
+      const item: BlockFeedbackBoardData.FeedbackItem = {
         id,
         title,
         desc: 'Posted from the board.',
@@ -102,7 +97,7 @@ const blockFeedbackBoardStateRaw = {
         votes: 1,
         voted: true,
         comments: 0,
-        author: FEEDBACK_ME,
+        author: BlockFeedbackBoardData.FEEDBACK_ME,
         when: 'today',
         age: 0,
         voters: [],
@@ -139,7 +134,10 @@ const blockFeedbackBoardStateRaw = {
             ? {
                 ...i,
                 comments: i.comments + 1,
-                thread: [...i.thread, { who: FEEDBACK_ME, when: 'today', text }],
+                thread: [
+                  ...i.thread,
+                  { who: BlockFeedbackBoardData.FEEDBACK_ME, when: 'today', text },
+                ],
               }
             : i,
         ),
@@ -152,7 +150,8 @@ const blockFeedbackBoardStateRaw = {
 export function blockFeedbackBoardView(model: BlockFeedbackBoardModel) {
   const count = (value: string) =>
     value === 'all' ? model.items.length : model.items.filter((i) => i.status === value).length;
-  const filterLabel = FEEDBACK_FILTERS.find((f) => f.value === model.filter)?.label ?? 'All';
+  const filterLabel =
+    BlockFeedbackBoardData.FEEDBACK_FILTERS.find((f) => f.value === model.filter)?.label ?? 'All';
   const visible = model.items
     .filter((i) => model.filter === 'all' || i.status === model.filter)
     .map((item, index) => ({ item, index }))

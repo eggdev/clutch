@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { DeviceClipboard } from '@repo/design-system/ui/copy-state';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as CopyState from '@repo/design-system/ui/copy-state';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -11,7 +11,7 @@ import { galleryBlockTwoFactorSetup } from '@/src/gallery-block-two-factor-setup
 
 const Inner = Native.component({
   name: 'NativeTwoFactorSetupInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -27,7 +27,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const labelled = (label: string) =>
@@ -86,7 +86,7 @@ test('native two-factor setup copies the key, checks the code with the server an
           TestHost.layer(),
           TestClock.layer(),
           TestDevice.layer('ios'),
-          Layer.succeed(DeviceClipboard, (value: string) => {
+          Layer.succeed(CopyState.DeviceClipboard, (value: string) => {
             copied = value;
             return Promise.resolve();
           }),

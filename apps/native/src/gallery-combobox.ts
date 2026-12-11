@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
-import { Combobox } from '@repo/design-system/ui/native/combobox';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { combobox } from '@repo/design-system/ui/native/combobox';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 
@@ -19,7 +19,7 @@ const frameworks = [
 ];
 const Demo = Native.component({
   name: 'ComboboxGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -27,15 +27,15 @@ const Demo = Native.component({
   update: {},
   view: (h) =>
     h.view.style({ height: 360, gap: 32 }).children(
-      Combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
-      Combobox(h, {
+      combobox(h, { key: 'first', ...frameworkCopy, options: frameworks }),
+      combobox(h, {
         key: 'starter',
         ...frameworkCopy,
         label: 'Starter framework',
         error: 'Choose a framework to create the project.',
         options: frameworks,
       }),
-      Combobox(h, {
+      combobox(h, {
         key: 'team',
         ...frameworkCopy,
         label: 'Team framework',

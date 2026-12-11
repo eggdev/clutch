@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { dialogSampleCopy as copy } from '@repo/application/ui/gallery-dialog';
-import { Button } from '@repo/design-system/ui/native/button';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryDialog from '@repo/application/ui/gallery-dialog';
+import { button } from '@repo/design-system/ui/native/button';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { Upload } from 'lucide';
@@ -18,7 +18,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => DialogStates(h, { key: 'states' }) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => DialogStates(h, { key: 'states' }) }),
 });
 
 const byLabel = (label: string) =>
@@ -32,57 +32,73 @@ test('native whole dialogs: a small destructive confirm, and a large one only it
   await Effect.runPromise(
     Effect.gen(function* () {
       const play = yield* Play.make(Root, {});
-      yield* play.fire(byLabel(copy.deleteTrigger), 'press');
+      yield* play.fire(byLabel(GalleryDialog.dialogSampleCopy.deleteTrigger), 'press');
       yield* TestHost.settle;
-      expect(texts(play.root.container, copy.deleteTitle)).toHaveLength(1);
+      expect(texts(play.root.container, GalleryDialog.dialogSampleCopy.deleteTitle)).toHaveLength(
+        1,
+      );
       const modal = Locator.elements(play.root.container).find((el) => el.tag === 'modal');
       expect(modal?.props?.['transparent']).toBe(true);
       const panel = Locator.elements(play.root.container).find(
         (el) => el.props?.['accessibilityViewIsModal'] === true,
       );
       const small = panel?.props?.['maxWidth'];
-      expect(Locator.all(play.root.container, byLabel(copy.cancel))).toHaveLength(1);
-      const confirms = Locator.all(play.root.container, byLabel(copy.deleteTrigger));
-      yield* play.fire(byLabel(copy.cancel), 'press');
+      expect(
+        Locator.all(play.root.container, byLabel(GalleryDialog.dialogSampleCopy.cancel)),
+      ).toHaveLength(1);
+      const confirms = Locator.all(
+        play.root.container,
+        byLabel(GalleryDialog.dialogSampleCopy.deleteTrigger),
+      );
+      yield* play.fire(byLabel(GalleryDialog.dialogSampleCopy.cancel), 'press');
       yield* TestHost.settle;
-      expect(texts(play.root.container, copy.deleteTitle)).toHaveLength(0);
+      expect(texts(play.root.container, GalleryDialog.dialogSampleCopy.deleteTitle)).toHaveLength(
+        0,
+      );
       expect(confirms.length).toBe(2);
 
       // A confirmed delete is pending: Cancel takes no press until the server answers.
-      yield* play.fire(byLabel(copy.deleteTrigger), 'press');
+      yield* play.fire(byLabel(GalleryDialog.dialogSampleCopy.deleteTrigger), 'press');
       yield* TestHost.settle;
       yield* play.fire(
         Locator.make('confirm', (node) =>
           Locator.elements(node)
-            .filter((el) => el.props?.['accessibilityLabel'] === copy.deleteTrigger)
+            .filter(
+              (el) =>
+                el.props?.['accessibilityLabel'] === GalleryDialog.dialogSampleCopy.deleteTrigger,
+            )
             .slice(-1),
         ),
         'press',
       );
       yield* TestHost.settle;
       expect(
-        Locator.get(play.root.container, byLabel(copy.cancel)).props?.['accessibilityState'],
+        Locator.get(play.root.container, byLabel(GalleryDialog.dialogSampleCopy.cancel)).props?.[
+          'accessibilityState'
+        ],
       ).toMatchObject({ disabled: true });
-      yield* play.fire(byLabel(copy.answer), 'press');
+      yield* play.fire(byLabel(GalleryDialog.dialogSampleCopy.answer), 'press');
       yield* TestHost.settle;
-      expect(texts(play.root.container, copy.deleteTitle)).toHaveLength(0);
-      expect(texts(play.root.container, copy.deleted)).toHaveLength(1);
+      expect(texts(play.root.container, GalleryDialog.dialogSampleCopy.deleteTitle)).toHaveLength(
+        0,
+      );
+      expect(texts(play.root.container, GalleryDialog.dialogSampleCopy.deleted)).toHaveLength(1);
 
-      yield* play.fire(byLabel(copy.renameTrigger), 'press');
+      yield* play.fire(byLabel(GalleryDialog.dialogSampleCopy.renameTrigger), 'press');
       yield* TestHost.settle;
       const large = Locator.elements(play.root.container).find(
         (el) => el.props?.['accessibilityViewIsModal'] === true,
       )?.props?.['maxWidth'];
       expect(Number(large)).toBeGreaterThan(Number(small));
       expect(Locator.all(play.root.container, byLabel('Close'))).toHaveLength(0);
-      yield* play.fire(byLabel(copy.save), 'press');
+      yield* play.fire(byLabel(GalleryDialog.dialogSampleCopy.save), 'press');
       yield* TestHost.settle;
       expect(
         Locator.elements(play.root.container).filter(
           (el) => el.props?.['accessibilityViewIsModal'] === true,
         ),
       ).toHaveLength(0);
-      expect(texts(play.root.container, copy.saved)).toHaveLength(1);
+      expect(texts(play.root.container, GalleryDialog.dialogSampleCopy.saved)).toHaveLength(1);
     }).pipe(Effect.scoped, provide),
   );
 });
@@ -91,14 +107,14 @@ const States = Native.component({
   name: 'ButtonStatesSample',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
     h.view.children(
       ...buttonStates(h, undefined as never),
-      Button(h, {
+      button(h, {
         variant: 'ghost',
         size: 'icon',
         icon: Upload,
@@ -120,7 +136,7 @@ const StatesRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => States(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => States(h, {}) }),
 });
 
 test('native button results: the label names the result, and a failure shows the error color', async () => {

@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { docsFindings, metaFindings, metaShapeProblems } from '@tools/design-system/checks';
-import { inventoryFindings } from '@tools/design-system/inventory';
-import { systemModules } from '@tools/design-system/system';
+import * as Checks from '@tools/design-system/checks';
+import * as Inventory from '@tools/design-system/inventory';
+import * as System from '@tools/design-system/system';
 
 /** A scratch repository with `files`, removed after `use`. */
 async function withRepository<T>(files: Record<string, string>, use: (root: string) => T) {
@@ -39,9 +39,9 @@ const valid = {
 
 test('metaShapeProblems accepts the ComponentMeta shape and names each break', () => {
   const components = new Set(['Button', 'IconButton']);
-  expect(metaShapeProblems(valid, components)).toEqual([]);
+  expect(Checks.metaShapeProblems(valid, components)).toEqual([]);
   expect(
-    metaShapeProblems(
+    Checks.metaShapeProblems(
       {
         component: 'Link',
         whenNotToUse: [{ when: 'Navigating', why: '' }],
@@ -83,7 +83,9 @@ const system = {
 };
 
 test('metaFindings holds a missing meta for the baseline and fails a broken or orphan meta', async () => {
-  const found = await withRepository(system, (root) => metaFindings(root, systemModules(root)));
+  const found = await withRepository(system, (root) =>
+    Checks.metaFindings(root, System.systemModules(root)),
+  );
   expect(found.baselined.map(({ file, rule, text }) => `${file} ${rule} ${text}`)).toEqual([
     'packages/design-system/ui/web/card.ts design-system/missing-meta packages/design-system/ui/card.meta.ts',
   ]);
@@ -104,7 +106,7 @@ test('docsFindings names a component that a doc lists, calls or imports and the 
     'A placeholder: `<Workspace> ↕` and `Escape` closes it.',
   ].join('\n');
   const found = await withRepository({ ...system, 'docs/design/components.md': docs }, (root) =>
-    docsFindings(root, systemModules(root)),
+    Checks.docsFindings(root, System.systemModules(root)),
   );
   expect(found.map(({ file, line, text }) => `${file}:${line} ${text}`)).toEqual([
     'docs/design/components.md:3 Stack',
@@ -125,7 +127,7 @@ test('docsFindings reads the backticked name that starts a table cell, and skips
     'Prose with `Chip` alone is not a table cell.',
   ].join('\n');
   const found = await withRepository({ ...system, 'docs/design/components.md': docs }, (root) =>
-    docsFindings(root, systemModules(root)),
+    Checks.docsFindings(root, System.systemModules(root)),
   );
   expect(found.map(({ file, line, text }) => `${file}:${line} ${text}`)).toEqual([
     'docs/design/components.md:4 Pill',
@@ -141,7 +143,7 @@ test('inventoryFindings holds the inventory to every web module and the block co
   const page = (text: string) => ({ ...modules, 'docs/design/inventory.md': text });
   const gaps = await withRepository(
     page('Core:\n\n```text\nbutton dialog\n```\n\nThe 2 `block-*` modules.\n'),
-    inventoryFindings,
+    Inventory.inventoryFindings,
   );
   expect(gaps.map(({ line, problem, fix }) => `${line ?? '-'} ${problem} ${fix}`)).toEqual([
     '- `sheet` is a module of `packages/design-system/ui/web/` that the inventory leaves out. Add it to the group of its kind.',
@@ -151,8 +153,8 @@ test('inventoryFindings holds the inventory to every web module and the block co
   expect(
     await withRepository(
       page('```text\nbutton sheet\n```\nThe 1 `block-*` modules.\n'),
-      inventoryFindings,
+      Inventory.inventoryFindings,
     ),
   ).toEqual([]);
-  expect(await withRepository(modules, inventoryFindings)).toEqual([]);
+  expect(await withRepository(modules, Inventory.inventoryFindings)).toEqual([]);
 });

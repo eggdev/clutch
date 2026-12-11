@@ -1,13 +1,5 @@
 import type { ScrambleTextOptions } from '@repo/design-system/ui/scramble-text-options';
-import {
-  ScrambleMessage,
-  ScrambleModel,
-  scrambleAdvance,
-  scrambleProps,
-  scrambleShown,
-  scrambleStart,
-  scrambleSubscriptions,
-} from '@repo/design-system/ui/scramble-text-state';
+import * as ScrambleTextState from '@repo/design-system/ui/scramble-text-state';
 import { textEffects } from '@repo/design-system/ui/styles/text-effects';
 import { textEffectsWeb } from '@repo/design-system/ui/web/internal/text-effects.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -18,16 +10,17 @@ const prefersReducedMotion = () =>
 
 const Control = Html.component({
   name: 'ScrambleText',
-  props: scrambleProps,
-  model: ScrambleModel,
-  message: ScrambleMessage,
+  props: ScrambleTextState.scrambleProps,
+  model: ScrambleTextState.ScrambleModel,
+  message: ScrambleTextState.ScrambleMessage,
 }).make({
-  init: ($) => scrambleStart($.props.text),
+  init: ($) => ScrambleTextState.scrambleStart($.props.text),
   update: {
-    Restarted: ($, { text }) => $.evolve(scrambleStart(text)),
-    Stepped: ($, { text, from }) => $.evolve(scrambleAdvance($.model, text, from)),
+    Restarted: ($, { text }) => $.evolve(ScrambleTextState.scrambleStart(text)),
+    Stepped: ($, { text, from }) =>
+      $.evolve(ScrambleTextState.scrambleAdvance($.model, text, from)),
   },
-  subscriptions: ({ model, props }) => scrambleSubscriptions(model, props),
+  subscriptions: ({ model, props }) => ScrambleTextState.scrambleSubscriptions(model, props),
   view: (h, model) =>
     h.span
       .class(
@@ -38,7 +31,7 @@ const Control = Html.component({
         h.span
           .key('shown')
           .attr('aria-hidden', 'true')
-          .children(scrambleShown(model, h.props.text, h.props.reducedMotion)),
+          .children(ScrambleTextState.scrambleShown(model, h.props.text, h.props.reducedMotion)),
         h.span
           .key('live')
           .attr('aria-live', 'polite')
@@ -49,7 +42,7 @@ const Control = Html.component({
 });
 
 /** Text that resolves out of noise, one character at a time, on mount and whenever `text` changes. */
-export const ScrambleText = <M>(h: Html.H<M>, options: ScrambleTextOptions) =>
+export const scrambleText = <M>(h: Html.H<M>, options: ScrambleTextOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

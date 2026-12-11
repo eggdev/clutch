@@ -1,5 +1,5 @@
-import { botKind, revertedPr } from '@tools/github/bot-rule';
-import { defaultBranchPrefix } from '@tools/github/branch-prefix';
+import * as BotRule from '@tools/github/bot-rule';
+import * as BranchPrefix from '@tools/github/branch-prefix';
 import { Option } from 'effect';
 
 /**
@@ -42,7 +42,7 @@ export type Config = {
   owner?: string;
   branchPrefix?: string;
   /** `sprig.main_checks`: the checks beside the required ones that verify main, and hold merges while red. */
-  mainChecks?: Array<string>;
+  mainChecks?: string[];
 };
 
 export type Pr = {
@@ -66,23 +66,23 @@ export type Facts = {
   /** The conclusions of the native journey jobs that ran on the head. */
   native: Record<string, string>;
   /** Why the PR weakens a journey or a budget, from `weakerJourneys`. */
-  weakerJourneys: Array<string>;
+  weakerJourneys: string[];
   /**
    * Each one-way change that the contract snapshot of the head names under
    * `breaks`, when the PR's own diff changes `contract.json`. The owner agrees
    * to a break, so each one holds the PR for the owner, whatever its risk tier.
    */
-  breaks: Array<string>;
+  breaks: string[];
   /**
    * Why the PR is a major change, from `majorChange`: a title with `!`, or a
    * changeset in its diff that names a major bump. The owner signs off a major
    * change, so it holds the PR for the owner, whatever its risk tier.
    */
-  major: Array<string>;
+  major: string[];
   /** Why a bot PR fails its bot rule: a diff that is more than a version, or a revert that may not merge. Empty for an agent PR. */
-  botProblems: Array<string>;
+  botProblems: string[];
   /** Each required check that failed on the default branch's latest commit. */
-  mainRed: Array<string>;
+  mainRed: string[];
   /**
    * Whether `automerge.owner` approved the head commit, and gave no later
    * review that asks for changes. The owner's approval is the review that a
@@ -103,10 +103,10 @@ export type Facts = {
  */
 export function isAgentPr(
   pr: Pick<Pr, 'headRefName' | 'author'>,
-  branchPrefix = defaultBranchPrefix,
+  branchPrefix = BranchPrefix.defaultBranchPrefix,
 ) {
   return (
-    botKind(pr.headRefName) === null &&
+    BotRule.botKind(pr.headRefName) === null &&
     (pr.headRefName.startsWith(branchPrefix) ||
       maintenanceBranches.some((prefix) => pr.headRefName.startsWith(prefix)) ||
       pr.author.is_bot)
@@ -120,8 +120,12 @@ export function isAgentPr(
  * PR. Either still passes its bot rule. That proof is only as strong as the
  * login's own credentials.
  */
-export function kindProblem(pr: Pr, trusted?: string, branchPrefix = defaultBranchPrefix) {
-  const bot = botKind(pr.headRefName);
+export function kindProblem(
+  pr: Pr,
+  trusted?: string,
+  branchPrefix = BranchPrefix.defaultBranchPrefix,
+) {
+  const bot = BotRule.botKind(pr.headRefName);
   const byTrusted = trusted !== undefined && pr.author.login === trusted;
   if (
     byTrusted &&
@@ -147,11 +151,11 @@ export async function revertProblems(
   tier: string,
   wasAutoMerged: (pr: string) => Promise<boolean>,
 ) {
-  const reverted = revertedPr(headRefName);
+  const reverted = BotRule.revertedPr(headRefName);
   if (!reverted) {
     return ['The branch does not name the reverted pull request.'];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   if (!(await wasAutoMerged(reverted))) {
     problems.push(`#${reverted} was not merged by auto-merge, so a person merges its revert.`);
   }
@@ -162,7 +166,7 @@ export async function revertProblems(
 }
 
 /** Why the PR's kind and tier are not in reach at `step`. */
-function stepProblems(facts: Facts, step: Step): Array<string> {
+function stepProblems(facts: Facts, step: Step): string[] {
   const { pr, tier, botProblems } = facts;
   if (!isAgentPr(pr, facts.branchPrefix)) {
     return botProblems;
@@ -178,9 +182,9 @@ function stepProblems(facts: Facts, step: Step): Array<string> {
 }
 
 /** The reasons the pull request may not merge without a person at `step`. None means it may. */
-export function blockers(facts: Facts, step: Step): Array<string> {
+export function blockers(facts: Facts, step: Step): string[] {
   const { pr, defaultBranch, checks, mainRed } = facts;
-  const reasons: Array<string> = [];
+  const reasons: string[] = [];
   if (pr.state !== 'OPEN') {
     reasons.push(`The pull request is ${pr.state.toLowerCase()}.`);
   }
@@ -220,7 +224,7 @@ export function blockers(facts: Facts, step: Step): Array<string> {
     }
   }
   // A revert is how a red main turns green, so the red main does not hold it.
-  if (botKind(pr.headRefName) !== 'revert') {
+  if (BotRule.botKind(pr.headRefName) !== 'revert') {
     for (const name of mainRed) {
       reasons.push(
         `The check ${name} is red on ${defaultBranch}. Nothing merges until it is green.`,
@@ -234,7 +238,7 @@ export function blockers(facts: Facts, step: Step): Array<string> {
  * The verdict that a run prints: whether the PR would auto-merge at `step`, and
  * the reasons when it would not.
  */
-export function verdictText(reasons: Array<string>, step: Step, ownerApproved = false) {
+export function verdictText(reasons: string[], step: Step, ownerApproved = false) {
   const approved = ownerApproved ? ' The owner approved this head.' : '';
   return reasons.length > 0
     ? `Would not auto-merge at the step ${step}:\n${reasons.map((reason) => `- ${reason}`).join('\n')}`
@@ -259,7 +263,7 @@ export const reactionRequest = 'Owner: react 👍 if you agree with this verdict
  * The dry-run comment: the verdict, the facts or the reasons behind it, and
  * the reaction request. `reasons` is empty when the PR would auto-merge.
  */
-export function dryRunComment(facts: Facts, reasons: Array<string>, step: Step) {
+export function dryRunComment(facts: Facts, reasons: string[], step: Step) {
   const sha = facts.pr.headRefOid.slice(0, 7);
   const details =
     reasons.length > 0

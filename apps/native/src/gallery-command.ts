@@ -1,13 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  commandSearchSample,
-  commandSearchTasks,
-} from '@repo/application/ui/gallery-command-search';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Command, CommandDialog, CommandShortcut } from '@repo/design-system/ui/native/command';
-import { CommandSearch } from '@repo/design-system/ui/native/command-search';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryCommandSearch from '@repo/application/ui/gallery-command-search';
+import { button } from '@repo/design-system/ui/native/button';
+import * as NativeCommand from '@repo/design-system/ui/native/command';
+import { commandSearch } from '@repo/design-system/ui/native/command-search';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -20,7 +17,7 @@ const Message = UiSchema.TaggedEnum({
 });
 const Demo = Native.component({
   name: 'CommandGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ open: Schema.Boolean, picked: Schema.String }),
   message: Message,
 }).make({
@@ -33,9 +30,9 @@ const Demo = Native.component({
   view: (h, model) => {
     const { theme } = h.reads;
     const row = (size: number, icon: typeof Calendar, label: string, shortcut?: string) => [
-      h.view.style({ marginRight: 8 }).children(Icon(h, { icon, size })),
+      h.view.style({ marginRight: 8 }).children(uiIcon(h, { icon, size })),
       h.text.style({ color: theme.fg }).children(label),
-      ...(shortcut === undefined ? [] : [CommandShortcut(h).children(shortcut)]),
+      ...(shortcut === undefined ? [] : [NativeCommand.commandShortcut(h).children(shortcut)]),
     ];
     return h.view.style({ gap: 24, width: '100%', maxWidth: 450, padding: 16 }).children(
       h.view
@@ -46,7 +43,7 @@ const Demo = Native.component({
           overflow: 'hidden',
         })
         .children(
-          Command(h, {
+          NativeCommand.command(h, {
             key: 'inline',
             view: (c) => [
               c.input({ placeholder: 'Type a command or search...' }),
@@ -92,13 +89,13 @@ const Demo = Native.component({
         .style({ color: theme.fgMuted, fontSize: 14, lineHeight: 20 })
         .children(`Picked: ${model.picked}`),
       h.view.style({ alignSelf: 'flex-start' }).children(
-        Button(h, {
+        button(h, {
           label: 'Open command palette',
           variant: 'outline',
           onPress: Message.SetOpen({ open: true }),
         }),
       ),
-      CommandDialog(h, {
+      NativeCommand.commandDialog(h, {
         key: 'palette',
         open: model.open,
         onOpenChange: (open) => Message.SetOpen({ open }),
@@ -139,8 +136,8 @@ export function galleryCommand<M>(h: ThemedH<M>) {
       h.view
         .style({ gap: 24, padding: 16, alignItems: 'center' })
         .children(
-          CommandSearch(h, { key: 'default', ...commandSearchSample }),
-          CommandSearch(h, { key: 'custom', ...commandSearchTasks }),
+          commandSearch(h, { key: 'default', ...GalleryCommandSearch.commandSearchSample }),
+          commandSearch(h, { key: 'custom', ...GalleryCommandSearch.commandSearchTasks }),
         ),
   };
 }

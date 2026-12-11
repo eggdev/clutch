@@ -1,21 +1,12 @@
 import type { IxScrollSpyOptions } from '@repo/design-system/ui/ix-scroll-spy-options';
-import {
-  currentIxScrollSpyActiveId,
-  findIxScrollSpyLabel,
-  ixScrollSpyEvents,
-  ixScrollSpyMessage,
-  ixScrollSpySpec,
-} from '@repo/design-system/ui/ix-scroll-spy-state';
-import { ixScrollSpy } from '@repo/design-system/ui/styles/ix-scroll-spy';
-import {
-  keepChipInView,
-  watchScrollSpy,
-} from '@repo/design-system/ui/web/internal/ix-scroll-spy-mounts';
+import * as IxScrollSpyState from '@repo/design-system/ui/ix-scroll-spy-state';
+import { ixScrollSpy as ixScrollSpyStyles } from '@repo/design-system/ui/styles/ix-scroll-spy';
+import * as IxScrollSpyMounts from '@repo/design-system/ui/web/internal/ix-scroll-spy-mounts';
 import { ixScrollWeb } from '@repo/design-system/ui/web/internal/ix-scroll.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const IxScrollSpyControl = Html.component(ixScrollSpySpec).make({
+const IxScrollSpyControl = Html.component(IxScrollSpyState.ixScrollSpySpec).make({
   init: ($) => ({
     activeId: $.props.activeId ?? $.props.sections[0]?.id ?? '',
     announce: '',
@@ -23,65 +14,73 @@ const IxScrollSpyControl = Html.component(ixScrollSpySpec).make({
   }),
   update: {
     Started: ($) => {
-      const activeId = currentIxScrollSpyActiveId($.props, $.model);
-      return activeId === '' ? $.model : $.emit(ixScrollSpyEvents.Changed({ id: activeId }));
+      const activeId = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
+      return activeId === ''
+        ? $.model
+        : $.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id: activeId }));
     },
     Selected: ($, { id }) => {
-      const current = currentIxScrollSpyActiveId($.props, $.model);
+      const current = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
       if (id === current) {
         return $.model;
       }
-      const label = findIxScrollSpyLabel($.props.sections, id);
+      const label = IxScrollSpyState.findIxScrollSpyLabel($.props.sections, id);
       const next =
         $.props.activeId === undefined
           ? $.evolve({ activeId: id, announce: label, seq: (n: number) => n + 1 })
           : $.evolve({ announce: label, seq: (n: number) => n + 1 });
-      return next.emit(ixScrollSpyEvents.Changed({ id }));
+      return next.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id }));
     },
     Active: ($, { id }) => {
-      const current = currentIxScrollSpyActiveId($.props, $.model);
+      const current = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
       if (id === current) {
         return $.model;
       }
-      const label = findIxScrollSpyLabel($.props.sections, id);
+      const label = IxScrollSpyState.findIxScrollSpyLabel($.props.sections, id);
       const next =
         $.props.activeId === undefined
           ? $.evolve({ activeId: id, announce: label, seq: (n: number) => n + 1 })
           : $.evolve({ announce: label, seq: (n: number) => n + 1 });
-      return next.emit(ixScrollSpyEvents.Changed({ id }));
+      return next.emit(IxScrollSpyState.ixScrollSpyEvents.Changed({ id }));
     },
     Announced: ($, { token }) => {
       if (token !== String($.model.seq)) {
         return $.model;
       }
-      const activeId = currentIxScrollSpyActiveId($.props, $.model);
-      return $.evolve({ announce: findIxScrollSpyLabel($.props.sections, activeId) });
+      const activeId = IxScrollSpyState.currentIxScrollSpyActiveId($.props, $.model);
+      return $.evolve({
+        announce: IxScrollSpyState.findIxScrollSpyLabel($.props.sections, activeId),
+      });
     },
   },
   parts: (p, model) => {
-    const activeId = currentIxScrollSpyActiveId(p.props, model);
+    const activeId = IxScrollSpyState.currentIxScrollSpyActiveId(p.props, model);
     return {
       activeId,
       announce: model.announce,
       activeIndex: p.props.sections.findIndex((section) => section.id === activeId),
       nav: p.part('nav', (nav) =>
         nav.onMount(
-          watchScrollSpy({
+          IxScrollSpyMounts.watchScrollSpy({
             ids: p.props.sections.map((section) => section.id),
             offset: p.props.offset,
             rootId: p.props.rootId,
           }),
         ),
       ),
-      list: p.part('ol', (list, index: number) => list.onMount(keepChipInView({ index }))),
+      list: p.part('ol', (list, index: number) =>
+        list.onMount(IxScrollSpyMounts.keepChipInView({ index })),
+      ),
       link: p.part('a', (anchor, id: string) =>
-        anchor.on('click', ixScrollSpyMessage.Selected({ id }), { preventDefault: true }),
+        anchor.on('click', IxScrollSpyState.ixScrollSpyMessage.Selected({ id }), {
+          preventDefault: true,
+        }),
       ),
     };
   },
 });
 
-export function IxScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
+export function ixScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
   return IxScrollSpyControl(h, {
     key: options.key,
     props: {
@@ -99,13 +98,13 @@ export function IxScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
         .nav(
           h.nav
             .attr('aria-label', options.label ?? 'On this page')
-            .class(stylex.props(ixScrollSpy.nav).className, options.className),
+            .class(stylex.props(ixScrollSpyStyles.nav).className, options.className),
         )
         .children(
-          h.div.class(stylex.props(ixScrollSpy.track).className).children(
+          h.div.class(stylex.props(ixScrollSpyStyles.track).className).children(
             parts
               .list(
-                h.ol.class(stylex.props(ixScrollSpy.list, ixScrollWeb.spyList).className),
+                h.ol.class(stylex.props(ixScrollSpyStyles.list, ixScrollWeb.spyList).className),
                 parts.activeIndex,
               )
               .children(
@@ -113,14 +112,15 @@ export function IxScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
                   const active = section.id === parts.activeId;
                   return h.li
                     .key(section.id)
-                    .class(stylex.props(ixScrollSpy.item).className)
+                    .class(stylex.props(ixScrollSpyStyles.item).className)
                     .children(
-                      active
-                        ? h.span
-                            .key('thumb')
-                            .attr('aria-hidden', 'true')
-                            .class(stylex.props(ixScrollSpy.thumb, ixScrollWeb.spyThumb).className)
-                        : null,
+                      active &&
+                        h.span
+                          .key('thumb')
+                          .attr('aria-hidden', 'true')
+                          .class(
+                            stylex.props(ixScrollSpyStyles.thumb, ixScrollWeb.spyThumb).className,
+                          ),
                       parts
                         .link(
                           h.a
@@ -131,7 +131,7 @@ export function IxScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
                             })
                             .class(
                               stylex.props(
-                                ixScrollSpy.link,
+                                ixScrollSpyStyles.link,
                                 ixScrollWeb.spyLink,
                                 active && ixScrollWeb.spyLinkActive,
                               ).className,
@@ -144,7 +144,7 @@ export function IxScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
                               .key('widest')
                               .attr('aria-hidden', 'true')
                               .class(
-                                stylex.props(ixScrollSpy.label, ixScrollWeb.spyLabelWidest)
+                                stylex.props(ixScrollSpyStyles.label, ixScrollWeb.spyLabelWidest)
                                   .className,
                               )
                               .children(section.label),
@@ -152,7 +152,7 @@ export function IxScrollSpy<M>(h: Html.H<M>, options: IxScrollSpyOptions<M>) {
                               .key('label')
                               .class(
                                 stylex.props(
-                                  active ? ixScrollSpy.labelActive : ixScrollSpy.label,
+                                  active ? ixScrollSpyStyles.labelActive : ixScrollSpyStyles.label,
                                   ixScrollWeb.spyLabelText,
                                 ).className,
                               )

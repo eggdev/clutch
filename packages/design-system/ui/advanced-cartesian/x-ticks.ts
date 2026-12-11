@@ -21,11 +21,11 @@ function binomial(n: number, k: number) {
   return result;
 }
 
-function compositions(sum: number, parts: number): Array<Array<number>> {
+function compositions(sum: number, parts: number): number[][] {
   if (parts === 1) {
     return sum >= 1 ? [[sum]] : [];
   }
-  const layouts: Array<Array<number>> = [];
+  const layouts: number[][] = [];
   for (let gap = 1; gap <= sum - (parts - 1); gap++) {
     for (const tail of compositions(sum - gap, parts - 1)) {
       layouts.push([gap, ...tail]);
@@ -49,12 +49,12 @@ function rounded(length: number, count: number) {
   const indices = new Set([
     0,
     span,
-    ...Array.from({ length: count }, (_, i) => Math.round((i / (count - 1)) * span)),
+    ...globalThis.Array.from({ length: count }, (_, i) => Math.round((i / (count - 1)) * span)),
   ]);
   return [...indices].toSorted((a, b) => a - b);
 }
 
-function candidates(length: number, count: number): Array<Array<number>> {
+function candidates(length: number, count: number): number[][] {
   const span = length - 1;
   if (count - 1 <= 0) {
     return [[0]];
@@ -106,7 +106,7 @@ export function selectEvenlySpacedIndices(length: number, target: number): Reado
     return [];
   }
   if (length <= target) {
-    return Array.from({ length }, (_, i) => i);
+    return globalThis.Array.from({ length }, (_, i) => i);
   }
   let best = rounded(length, target);
   let bestScore = score(best, target);

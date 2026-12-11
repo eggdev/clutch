@@ -1,4 +1,4 @@
-import { gh } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -25,7 +25,7 @@ export const actionsApp = 'github-actions';
  */
 export async function ciLogin(run: Run, env: Record<string, string | undefined> = process.env) {
   const configured = env['CLUTCH_CI_LOGIN']?.trim();
-  return configured || (await gh(run, 'api', 'user', '--jq', '.login'));
+  return configured || (await Github.gh(run, 'api', 'user', '--jq', '.login'));
 }
 
 type Status = { id: number; context: string; state: string; creator: string | null; at: string };
@@ -89,11 +89,11 @@ export async function checkConclusions(
   run: Run,
   repo: string,
   sha: string,
-  names: Array<string>,
+  names: string[],
   login: string,
 ) {
   const statuses = lines<Status>(
-    await gh(
+    await Github.gh(
       run,
       'api',
       '--paginate',
@@ -103,7 +103,7 @@ export async function checkConclusions(
     ),
   );
   const runs = lines<CheckRun>(
-    await gh(
+    await Github.gh(
       run,
       'api',
       '--paginate',
@@ -113,7 +113,7 @@ export async function checkConclusions(
     ),
   );
   // A status from another login, or a check run of another app, is no proof.
-  const proofs = (name: string): Array<Proof> => [
+  const proofs = (name: string): Proof[] => [
     ...statuses
       .filter((status) => status.creator === login && status.context === name)
       .toSorted((a, b) => a.id - b.id)

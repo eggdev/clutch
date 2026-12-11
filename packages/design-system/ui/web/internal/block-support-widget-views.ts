@@ -1,22 +1,13 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  AGENT,
-  EXPORTS,
-  NAV,
-  STATE_BADGE,
-  plural,
-} from '@repo/design-system/ui/block-support-widget-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockSupportWidgetData from '@repo/design-system/ui/block-support-widget-data';
 import type { ExportArticle } from '@repo/design-system/ui/block-support-widget-data';
-import { BlockSupportWidgetMessage as Message } from '@repo/design-system/ui/block-support-widget-state';
+import * as BlockSupportWidgetState from '@repo/design-system/ui/block-support-widget-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  enterToSend,
-  stickToBottom,
-} from '@repo/design-system/ui/web/internal/block-support-widget-mount';
+import * as BlockSupportWidgetMount from '@repo/design-system/ui/web/internal/block-support-widget-mount';
 import { blockSupportWidgetWeb as web } from '@repo/design-system/ui/web/internal/block-support-widget.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -25,15 +16,15 @@ import { ChevronRight, MessageSquare, Search, Send, ThumbsDown, ThumbsUp, X } fr
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockSupportWidgetState.BlockSupportWidgetMessage.Type>;
 
 function agentAvatar(h: H, small = false) {
-  const agentTone = hueColors[AGENT.hue];
+  const agentTone = BlockColors.hueColors[BlockSupportWidgetData.AGENT.hue];
   return h.span
     .attr('aria-hidden', 'true')
     .class(css(web.avatar, small && web.avatarSm))
-    .style({ backgroundColor: withAlpha(agentTone.fill, 0.2), color: agentTone.ink })
-    .children(AGENT.initials);
+    .style({ backgroundColor: BlockColors.withAlpha(agentTone.fill, 0.2), color: agentTone.ink })
+    .children(BlockSupportWidgetData.AGENT.initials);
 }
 
 export function widgetPageView(h: H) {
@@ -43,7 +34,7 @@ export function widgetPageView(h: H) {
       .class(css(web.nav))
       .children(
         h.span.class(css(web.navBrand)).children('Fernhill'),
-        ...NAV.map((n) =>
+        ...BlockSupportWidgetData.NAV.map((n) =>
           h.span
             .key(`nav-${n}`)
             .attr('aria-current', n === 'Exports' ? 'page' : undefined)
@@ -63,7 +54,7 @@ export function widgetPageView(h: H) {
             ),
         ),
       h.ul.class(css(web.exportList)).children(
-        EXPORTS.map((e) =>
+        BlockSupportWidgetData.EXPORTS.map((e) =>
           h.li
             .key(e.name)
             .class(css(web.exportRow))
@@ -74,7 +65,11 @@ export function widgetPageView(h: H) {
                   h.p.class(css(web.exportName, blockChromeWeb.truncate)).children(e.name),
                   h.p.class(css(web.exportWhen, blockChromeWeb.truncate)).children(e.when),
                 ),
-              Badge(h, { variant: STATE_BADGE[e.state].variant, size: 'lg', label: e.state }),
+              badge(h, {
+                variant: BlockSupportWidgetData.STATE_BADGE[e.state].variant,
+                size: 'lg',
+                label: e.state,
+              }),
             ),
         ),
       ),
@@ -101,8 +96,8 @@ export function widgetHomeView(
       h.div.class(css(web.homeScroll)).children(
         h.h3.class(css(web.greeting)).children('Hi Lena, how can we help?'),
         h.div.class(css(web.searchWrap)).children(
-          Icon(h, { icon: Search, size: 16, className: css(web.searchIcon) }),
-          Input(h, {})
+          icon(h, { icon: Search, size: 16, className: css(web.searchIcon) }),
+          input(h, {})
             .attrs({
               type: 'search',
               role: 'combobox',
@@ -117,48 +112,48 @@ export function widgetHomeView(
             })
             .class(css(web.searchInput))
             .value(opts.query)
-            .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }))
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockSupportWidgetState.BlockSupportWidgetMessage.Typed({ value }),
+            )
             .on('keydown', ({ key }: { readonly key: string }) => {
-              let msg: typeof Message.Type | undefined;
+              let msg: typeof BlockSupportWidgetState.BlockSupportWidgetMessage.Type | undefined;
               if (key === 'ArrowDown') {
-                msg = Message.Picked({ delta: 1 });
+                msg = BlockSupportWidgetState.BlockSupportWidgetMessage.Picked({ delta: 1 });
               } else if (key === 'ArrowUp') {
-                msg = Message.Picked({ delta: -1 });
+                msg = BlockSupportWidgetState.BlockSupportWidgetMessage.Picked({ delta: -1 });
               } else if (key === 'Enter' && opts.pick >= 0) {
                 const hit = opts.hits[opts.pick];
                 if (hit !== undefined) {
-                  msg = Message.Opened({ id: hit.id });
+                  msg = BlockSupportWidgetState.BlockSupportWidgetMessage.Opened({ id: hit.id });
                 }
               }
               return msg;
             }),
-          opts.searching
-            ? h.button
-                .key('clear')
-                .attrs({ type: 'button', 'aria-label': 'Clear search' })
-                .class(
-                  css(
-                    blockChrome.button,
-                    blockChrome.ghost,
-                    blockChromeWeb.interactive,
-                    blockChromeWeb.buttonReset,
-                    web.clearBtn,
-                  ),
-                )
-                .on('click', Message.Cleared())
-                .children(Icon(h, { icon: X, size: 16 }))
-            : null,
-        ),
-        opts.searching
-          ? h.p
-              .attr('role', 'status')
-              .class(css(web.statusText))
-              .children(
-                opts.hits.length === 0
-                  ? `No articles match "${opts.query.trim()}".`
-                  : `${plural(opts.hits.length, 'article')} found`,
+          opts.searching &&
+            h.button
+              .key('clear')
+              .attrs({ type: 'button', 'aria-label': 'Clear search' })
+              .class(
+                css(
+                  blockChrome.button,
+                  blockChrome.ghost,
+                  blockChromeWeb.interactive,
+                  blockChromeWeb.buttonReset,
+                  web.clearBtn,
+                ),
               )
-          : null,
+              .on('click', BlockSupportWidgetState.BlockSupportWidgetMessage.Cleared())
+              .children(icon(h, { icon: X, size: 16 })),
+        ),
+        opts.searching &&
+          h.p
+            .attr('role', 'status')
+            .class(css(web.statusText))
+            .children(
+              opts.hits.length === 0
+                ? `No articles match "${opts.query.trim()}".`
+                : `${BlockSupportWidgetData.plural(opts.hits.length, 'article')} found`,
+            ),
         h.ul
           .attrs({ id: 'support-widget-hits', role: 'listbox', 'aria-label': 'Help articles' })
           .class(css(web.hitList))
@@ -183,7 +178,10 @@ export function widgetHomeView(
                         opts.pick === i && web.hitPicked,
                       ),
                     )
-                    .on('click', Message.Opened({ id: a.id }))
+                    .on(
+                      'click',
+                      BlockSupportWidgetState.BlockSupportWidgetMessage.Opened({ id: a.id }),
+                    )
                     .children(
                       h.span
                         .class(css(web.hitText))
@@ -195,7 +193,7 @@ export function widgetHomeView(
                             .class(css(web.hitBlurb, blockChromeWeb.truncate))
                             .children(a.blurb),
                         ),
-                      Icon(h, { icon: ChevronRight, size: 16 }),
+                      icon(h, { icon: ChevronRight, size: 16 }),
                     ),
                 ),
             ),
@@ -204,14 +202,14 @@ export function widgetHomeView(
       h.button
         .attr('type', 'button')
         .class(css(blockChromeWeb.interactive, blockChromeWeb.buttonReset, web.chatCta))
-        .on('click', Message.OpenedChat())
+        .on('click', BlockSupportWidgetState.BlockSupportWidgetMessage.OpenedChat())
         .children(
           h.span.class(css(web.avatarWrap)).children(
             agentAvatar(h),
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.avatarBadge))
-              .children(Icon(h, { icon: MessageSquare, size: 10 })),
+              .children(icon(h, { icon: MessageSquare, size: 10 })),
           ),
           h.span
             .class(css(web.hitText, web.pane))
@@ -219,14 +217,13 @@ export function widgetHomeView(
               h.span.class(css(web.hitTitle)).children('Chat with the team'),
               h.span.class(css(web.hitBlurb)).children('Usually replies in 4 minutes'),
             ),
-          opts.unread > 0
-            ? h.span
-                .class(css(web.unreadPill))
-                .children(
-                  String(opts.unread),
-                  h.span.class(css(blockChromeWeb.srOnly)).children(' unread'),
-                )
-            : null,
+          opts.unread > 0 &&
+            h.span
+              .class(css(web.unreadPill))
+              .children(
+                String(opts.unread),
+                h.span.class(css(blockChromeWeb.srOnly)).children(' unread'),
+              ),
         ),
     );
 }
@@ -265,13 +262,19 @@ export function widgetArticleView(h: H, article: ExportArticle | undefined, help
                   h.button
                     .attr('type', 'button')
                     .class(btnCls)
-                    .on('click', Message.Helpful({ value: 'yes' }))
-                    .children(Icon(h, { icon: ThumbsUp, size: 16 }), 'Yes'),
+                    .on(
+                      'click',
+                      BlockSupportWidgetState.BlockSupportWidgetMessage.Helpful({ value: 'yes' }),
+                    )
+                    .children(icon(h, { icon: ThumbsUp, size: 16 }), 'Yes'),
                   h.button
                     .attr('type', 'button')
                     .class(btnCls)
-                    .on('click', Message.Helpful({ value: 'no' }))
-                    .children(Icon(h, { icon: ThumbsDown, size: 16 }), 'No'),
+                    .on(
+                      'click',
+                      BlockSupportWidgetState.BlockSupportWidgetMessage.Helpful({ value: 'no' }),
+                    )
+                    .children(icon(h, { icon: ThumbsDown, size: 16 }), 'No'),
                 ),
               )
           : h.p
@@ -306,44 +309,53 @@ export function widgetChatView(
       h.div
         .attrs({ role: 'log', 'aria-label': 'Messages', 'aria-live': 'polite' })
         .class(css(web.chatLog, blockChromeWeb.noScrollbar))
-        .onMount(stickToBottom({ count: opts.chat.length + (opts.typing ? 1 : 0) }))
+        .onMount(
+          BlockSupportWidgetMount.stickToBottom({
+            count: opts.chat.length + (opts.typing ? 1 : 0),
+          }),
+        )
         .children(
           ...opts.chat.map((c) =>
             h.div
               .key(c.id)
               .class(css(web.msgRow, c.from === 'me' ? web.msgMine : web.msgAgent))
               .children(
-                c.from === 'agent' ? agentAvatar(h, true) : null,
+                c.from === 'agent' && agentAvatar(h, true),
                 h.div
                   .class(css(web.bubble, c.from === 'me' ? web.bubbleMine : web.bubbleAgent))
                   .children(
                     h.span
                       .class(css(blockChromeWeb.srOnly))
-                      .children(c.from === 'me' ? 'You: ' : `${AGENT.first}: `),
+                      .children(
+                        c.from === 'me' ? 'You: ' : `${BlockSupportWidgetData.AGENT.first}: `,
+                      ),
                     c.text,
                   ),
               ),
           ),
-          opts.typing
-            ? h.div
-                .key('typing')
-                .attr('role', 'status')
-                .class(css(web.msgRow, web.msgAgent))
-                .children(
-                  agentAvatar(h, true),
-                  h.span.class(css(web.typingBubble)).children(`${AGENT.first} is writing`),
-                )
-            : null,
+          opts.typing &&
+            h.div
+              .key('typing')
+              .attr('role', 'status')
+              .class(css(web.msgRow, web.msgAgent))
+              .children(
+                agentAvatar(h, true),
+                h.span
+                  .class(css(web.typingBubble))
+                  .children(`${BlockSupportWidgetData.AGENT.first} is writing`),
+              ),
         ),
       h.form
         .class(css(web.chatForm))
-        .on('submit', Message.ChatSent(), { preventDefault: true })
+        .on('submit', BlockSupportWidgetState.BlockSupportWidgetMessage.ChatSent(), {
+          preventDefault: true,
+        })
         .children(
           h.label
             .attr('for', 'support-widget-message')
             .class(css(blockChromeWeb.srOnly))
             .children('Message the team'),
-          Input(h, {})
+          input(h, {})
             .attrs({
               id: 'support-widget-message',
               'data-focus': 'chat',
@@ -352,8 +364,10 @@ export function widgetChatView(
             })
             .class(css(web.chatInput))
             .value(opts.draft)
-            .on('input', ({ value }: { readonly value: string }) => Message.ChatTyped({ value }))
-            .onMount(enterToSend({ enabled: opts.draft.trim() !== '' })),
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockSupportWidgetState.BlockSupportWidgetMessage.ChatTyped({ value }),
+            )
+            .onMount(BlockSupportWidgetMount.enterToSend({ enabled: opts.draft.trim() !== '' })),
           h.button
             .attrs({ type: 'submit', 'aria-label': 'Send' })
             .disabled(opts.draft.trim() === '')
@@ -367,7 +381,7 @@ export function widgetChatView(
                 opts.draft.trim() === '' && blockChrome.disabled,
               ),
             )
-            .children(Icon(h, { icon: Send, size: 16 })),
+            .children(icon(h, { icon: Send, size: 16 })),
         ),
     );
 }

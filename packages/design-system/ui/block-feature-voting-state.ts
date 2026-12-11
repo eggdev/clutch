@@ -1,13 +1,9 @@
-import {
-  FeatureIdea,
-  INITIAL_FEATURE_IDEAS,
-  similarFeatureIdeas,
-} from '@repo/design-system/ui/block-feature-voting-data';
+import * as BlockFeatureVotingData from '@repo/design-system/ui/block-feature-voting-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
 export const BlockFeatureVotingModel = Schema.Struct({
-  ideas: Schema.Array(FeatureIdea),
+  ideas: Schema.Array(BlockFeatureVotingData.FeatureIdea),
   sort: Schema.String,
   composing: Schema.Boolean,
   idea: Schema.String,
@@ -42,7 +38,7 @@ const definition = Component.define(blockFeatureVotingSpec);
 
 const blockFeatureVotingStateRaw = {
   init: definition.init((): BlockFeatureVotingModel => ({
-    ideas: INITIAL_FEATURE_IDEAS,
+    ideas: BlockFeatureVotingData.INITIAL_FEATURE_IDEAS,
     sort: 'top',
     composing: false,
     idea: '',
@@ -89,7 +85,7 @@ const blockFeatureVotingStateRaw = {
       }
       const title = raw.charAt(0).toUpperCase() + raw.slice(1);
       const id = `i${$.model.nextId}`;
-      const idea: FeatureIdea = {
+      const idea: BlockFeatureVotingData.FeatureIdea = {
         id,
         title,
         status: 'review',
@@ -144,7 +140,9 @@ export function blockFeatureVotingView(model: BlockFeatureVotingModel) {
       return by || a.index - b.index;
     })
     .map((x) => x.idea);
-  const similar = model.composing ? similarFeatureIdeas(model.idea, model.ideas) : [];
+  const similar = model.composing
+    ? BlockFeatureVotingData.similarFeatureIdeas(model.idea, model.ideas)
+    : [];
   const typedEnough = model.idea.trim().length >= 4;
   return { total, votedCount, sorted, similar, typedEnough };
 }

@@ -4,16 +4,16 @@ import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import type { Browser, BrowserContext, Page, WebSocketRoute } from '@playwright/test';
 import { accessible } from '@repo/journeys/testing/a11y';
-import { appInboxLink, arrived, cleanInbox } from '@repo/journeys/testing/inbox';
-import { coreOf, recordMotion } from '@repo/journeys/testing/measure';
-import { expectMotion, pressOf } from '@repo/journeys/testing/motion';
+import * as Inbox from '@repo/journeys/testing/inbox';
+import * as Measure from '@repo/journeys/testing/measure';
+import * as Motion from '@repo/journeys/testing/motion';
 import { ownOrganization } from '@repo/journeys/testing/organization';
 import { outcomes } from '@repo/journeys/testing/outcome';
-import { records, settled } from '@repo/journeys/testing/pool';
+import * as Pool from '@repo/journeys/testing/pool';
 import type { PoolRow } from '@repo/journeys/testing/pool';
 import { test } from '@repo/journeys/testing/test';
 import { callTool } from '@repo/journeys/testing/tools';
-import { snap } from '@repo/journeys/testing/visual';
+import * as Visual from '@repo/journeys/testing/visual';
 import type { Device, JourneyData, Step, Target } from '@repo/journeys/types/steps';
 
 /**
@@ -72,9 +72,9 @@ const onePage = 200;
 async function serverValues(
   page: Page,
   step: Extract<Step, { do: 'server-holds' }>,
-): Promise<Array<string>> {
+): Promise<string[]> {
   const answer = await callTool(page, step.tool, { id: step.id, limit: onePage });
-  const items: Array<unknown> = Array.isArray(answer['items']) ? answer['items'] : [];
+  const items: unknown[] = globalThis.Array.isArray(answer['items']) ? answer['items'] : [];
   return items
     .map((item) => {
       const value: unknown =
@@ -103,23 +103,23 @@ async function runEmail(step: EmailStep, page: Page, identity: RunIdentity, appU
       throw new Error('Use email() before an inbox step.');
     }
     identity.inboxUsed = true;
-    const value = await arrived(identity.email, step.do === 'inbox-code' ? 'code' : 'link');
+    const value = await Inbox.arrived(identity.email, step.do === 'inbox-code' ? 'code' : 'link');
     await (step.do === 'inbox-code'
       ? locate(page, step.target).fill(value)
-      : page.goto(appInboxLink(value, identity.origin ?? 'about:blank')));
+      : page.goto(Inbox.appInboxLink(value, identity.origin ?? 'about:blank')));
   }
 }
 
 /** Proves a motion step, and keeps its numbers in the measures. */
 async function runMotion(step: Extract<Step, { do: 'motion' }>, page: Page) {
   const element = locate(page, step.target);
-  const report = await expectMotion(page, {
+  const report = await Motion.expectMotion(page, {
     name: step.name,
     element,
     axis: step.axis,
-    ...pressOf(page, element),
+    ...Motion.pressOf(page, element),
   });
-  recordMotion(page, report);
+  Measure.recordMotion(page, report);
 }
 
 /** Runs one step on its page. */
@@ -150,16 +150,16 @@ async function runStep(
   } else if (step.do === 'tool') {
     await callTool(page, step.name, step.input);
   } else if (step.do === 'settled') {
-    await settled(page);
+    await Pool.settled(page);
   } else if (step.do === 'server-holds') {
     // A write of the device reaches the server a moment later, so the runner asks again until it matches.
     await expect.poll(() => serverValues(page, step)).toEqual([...step.values].toSorted());
   } else if (step.do === 'holds') {
-    const rows = await records(page, step.model);
+    const rows = await Pool.records(page, step.model);
     const values = rows.map((row) => valueText(row, step.field));
     expect(values.toSorted()).toEqual([...step.values].toSorted());
   } else if (step.do === 'shot') {
-    await snap(page, step.name, step.style === undefined ? {} : { style: step.style });
+    await Visual.snap(page, step.name, step.style === undefined ? {} : { style: step.style });
   } else if (step.do === 'accessible') {
     await accessible(page, step.name);
   } else {
@@ -274,7 +274,7 @@ export async function runSteps(steps: ReadonlyArray<Step>, devices: Devices): Pr
       await second?.close();
     } finally {
       if (identity.email && (identity.inboxUsed || hasInboxCommand())) {
-        cleanInbox(identity.email);
+        Inbox.cleanInbox(identity.email);
       }
     }
   }
@@ -289,7 +289,7 @@ export function journey(title: string, steps: ReadonlyArray<Step>): JourneyData 
     // The test is registered here, so its location is this file. The measures need the journey file, which is the first `.journey.ts` on the stack.
     const stack = new Error('The journey call, for its file.').stack ?? '';
     const file = /(?:file:\/\/)?([^\s()]+\.journey\.ts)/u.exec(stack)?.[1];
-    const core = file !== undefined && coreOf(readFileSync(file, 'utf-8')) !== null;
+    const core = file !== undefined && Measure.coreOf(readFileSync(file, 'utf-8')) !== null;
     const annotation = file === undefined ? [] : [{ type: 'journey-file', description: file }];
     test(title, { annotation }, async ({ page, browser, baseURL }) => {
       await runSteps(steps, {

@@ -1,8 +1,11 @@
 import { formatHex8, interpolate } from 'culori';
+import { Match } from 'effect';
 
 export type ToneId = 'sage' | 'navy' | 'plum' | 'teal' | 'sand' | 'graphite';
 
-export const TONES: Readonly<Record<ToneId, { readonly name: string; readonly css: string }>> = {
+export const TONES: Readonly<
+  globalThis.Record<ToneId, { readonly name: string; readonly css: string }>
+> = {
   sage: { name: 'Sage', css: 'oklch(0.72 0.08 150)' },
   navy: { name: 'Navy', css: 'oklch(0.42 0.1 260)' },
   plum: { name: 'Plum', css: 'oklch(0.5 0.13 340)' },
@@ -171,20 +174,12 @@ export function visibleProducts(filters: ProductFilters, sort: string): Readonly
       (filters.sizes.length === 0 || p.sizes.some((s) => filters.sizes.includes(s))) &&
       (!filters.inStock || p.inStock),
   );
-  switch (sort) {
-    case 'price-asc': {
-      return kept.toSorted((a, b) => a.price - b.price);
-    }
-    case 'price-desc': {
-      return kept.toSorted((a, b) => b.price - a.price);
-    }
-    case 'newest': {
-      return kept.toSorted((a, b) => a.newest - b.newest);
-    }
-    default: {
-      return kept;
-    }
-  }
+  return Match.value(sort).pipe(
+    Match.when('price-asc', () => kept.toSorted((a, b) => a.price - b.price)),
+    Match.when('price-desc', () => kept.toSorted((a, b) => b.price - a.price)),
+    Match.when('newest', () => kept.toSorted((a, b) => a.newest - b.newest)),
+    Match.orElse(() => kept),
+  );
 }
 
 export type GarmentPart =
@@ -213,7 +208,7 @@ const TROUSERS = 'M33 22 H67 L72 104 H54 L50 52 L46 104 H28 Z';
 const SOCK_A = 'M34 20 H52 V78 Q52 92 38 96 L24 98 Q16 98 16 90 Q16 82 26 80 L34 76 Z';
 
 export const GARMENTS: Readonly<
-  Record<GarmentKind, readonly [ReadonlyArray<GarmentPart>, ReadonlyArray<GarmentPart>]>
+  globalThis.Record<GarmentKind, readonly [ReadonlyArray<GarmentPart>, ReadonlyArray<GarmentPart>]>
 > = {
   top: [
     [

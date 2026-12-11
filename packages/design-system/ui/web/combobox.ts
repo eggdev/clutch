@@ -1,28 +1,22 @@
-import {
-  comboboxBindings,
-  comboboxMessage,
-  comboboxSpec,
-  comboboxState,
-  comboboxValue,
-} from '@repo/design-system/ui/combobox-state';
+import * as ComboboxState from '@repo/design-system/ui/combobox-state';
 import type { ComboboxOptions } from '@repo/design-system/ui/select-options';
 import { combobox as styles } from '@repo/design-system/ui/styles/combobox';
 import { field } from '@repo/design-system/ui/styles/field';
 import { selectInput } from '@repo/design-system/ui/styles/select-input';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { constUndefined } from 'effect/Function';
 import { Html } from 'effect/ui/html';
 import { Popover } from 'effect/ui/kit';
 import { Check, ChevronsUpDown, CircleAlert, Search } from 'lucide';
 
-const Control = Html.component(comboboxSpec).make({
-  ...comboboxState,
+const Control = Html.component(ComboboxState.comboboxSpec).make({
+  ...ComboboxState.comboboxState,
   view: (h, model) => {
     const { options, placeholder, searchPlaceholder, emptyText, className, label, error } = h.props;
     const disabled = h.props.disabled === true;
-    const current = comboboxValue(h.props, model);
+    const current = ComboboxState.comboboxValue(h.props, model);
     const matches = options.filter((o) =>
       o.label.toLowerCase().includes(model.query.toLowerCase()),
     );
@@ -38,8 +32,8 @@ const Control = Html.component(comboboxSpec).make({
         finalFocus: true,
       },
       onEmit: {
-        RequestedOpen: () => comboboxMessage.Open(),
-        RequestedClose: () => comboboxMessage.Close(),
+        RequestedOpen: () => ComboboxState.comboboxMessage.Open(),
+        RequestedClose: () => ComboboxState.comboboxMessage.Close(),
         Settled: constUndefined,
       },
       view: (p) =>
@@ -51,7 +45,7 @@ const Control = Html.component(comboboxSpec).make({
             .children(label),
           h.div.class(stylex.props(selectInput.scope).className).children(
             p
-              .trigger({ element: Button(h, { variant: 'outline', disabled }) })
+              .trigger({ element: button(h, { variant: 'outline', disabled }) })
               .class(
                 stylex.props(styles.trigger, error !== undefined && selectInput.error).className,
                 className,
@@ -68,7 +62,7 @@ const Control = Html.component(comboboxSpec).make({
                 options.find((o) => o.value === current)?.label ?? placeholder,
                 h.span
                   .class(stylex.props(selectInput.chevron).className)
-                  .children(Icon(h, { icon: ChevronsUpDown, size: 16 })),
+                  .children(icon(h, { icon: ChevronsUpDown, size: 16 })),
               ),
             p.portal(h.div)?.children(
               p.positioner(h.div.class(stylex.props(styles.positioner).className)).children(
@@ -79,7 +73,7 @@ const Control = Html.component(comboboxSpec).make({
                     h.div.class(stylex.props(styles.searchRow).className).children(
                       h.span
                         .class(stylex.props(styles.glyph).className)
-                        .children(Icon(h, { icon: Search, size: 16 })),
+                        .children(icon(h, { icon: Search, size: 16 })),
                       p
                         .initialFocus(h.input)
                         .attrs({
@@ -93,7 +87,7 @@ const Control = Html.component(comboboxSpec).make({
                         })
                         .class(stylex.props(styles.search).className)
                         .value(model.query)
-                        .on('input', ({ value }) => comboboxMessage.Query({ value })),
+                        .on('input', ({ value }) => ComboboxState.comboboxMessage.Query({ value })),
                     ),
                     h.div
                       .attrs({ role: 'listbox', id: listId, 'aria-label': label })
@@ -108,14 +102,14 @@ const Control = Html.component(comboboxSpec).make({
                               'aria-selected': current === o.value ? 'true' : 'false',
                             })
                             .class(stylex.props(styles.choice).className)
-                            .on('click', comboboxMessage.Pick({ value: o.value }))
+                            .on('click', ComboboxState.comboboxMessage.Pick({ value: o.value }))
                             .children(
                               h.span
                                 .class(
                                   stylex.props(styles.check, current !== o.value && styles.hidden)
                                     .className,
                                 )
-                                .children(Icon(h, { icon: Check, size: 16 })),
+                                .children(icon(h, { icon: Check, size: 16 })),
                               o.label,
                             ),
                         ),
@@ -134,11 +128,11 @@ const Control = Html.component(comboboxSpec).make({
               .id(noteId)
               .attr('role', 'alert')
               .class(stylex.props(field.note, field.error, field.errorRow).className)
-              .children(Icon(h, { icon: CircleAlert, size: 12 }), error),
+              .children(icon(h, { icon: CircleAlert, size: 12 }), error),
         ),
     });
   },
 });
-export function Combobox<M>(h: Html.H<M>, options: ComboboxOptions<M>) {
-  return Control(h, comboboxBindings(options));
+export function combobox<M>(h: Html.H<M>, options: ComboboxOptions<M>) {
+  return Control(h, ComboboxState.comboboxBindings(options));
 }

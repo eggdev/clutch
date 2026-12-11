@@ -3,16 +3,16 @@ import { lstat, readFile, readlink, symlink } from 'node:fs/promises';
 import path from 'node:path';
 
 import { writeEntry } from '@/install/write';
-import { fingerprint } from '@/review-source';
-import { gitRepo } from '@/testing/git-repo';
+import * as ReviewSource from '@/review-source';
+import * as GitRepo from '@/testing/git-repo';
 
 const file = (mode: string, text: string) => {
   const content = Buffer.from(text);
-  return { mode, content, hash: fingerprint(mode, content) };
+  return { mode, content, hash: ReviewSource.fingerprint(mode, content) };
 };
 
 test('fresh install preserves executable modes and relative skill links', async () => {
-  await using project = await gitRepo({});
+  await using project = await GitRepo.gitRepo({});
   await writeEntry(project.root, 'tools/run', file('100755', '#!/bin/sh\n'));
   const stat = await lstat(path.join(project.root, 'tools/run'));
   expect(stat.mode & 0o777).toBe(0o755);
@@ -27,7 +27,7 @@ test('fresh install preserves executable modes and relative skill links', async 
 });
 
 test('fresh install refuses escaping links and symlinked parent directories', async () => {
-  await using project = await gitRepo({ 'owned.txt': 'keep' });
+  await using project = await GitRepo.gitRepo({ 'owned.txt': 'keep' });
   await expect(writeEntry(project.root, 'escape', file('120000', '../outside'))).rejects.toThrow(
     'Review symlink escapes project',
   );

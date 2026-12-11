@@ -1,19 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import {
-  otpSampleLines,
-  otpSampleMessage,
-  otpSampleSpec,
-  otpSampleCode,
-  otpSampleState,
-  otpSignInCopy,
-} from '@repo/application/ui/gallery-input-otp';
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
-} from '@repo/design-system/ui/web/input-otp';
+import * as GalleryInputOtp from '@repo/application/ui/gallery-input-otp';
+import * as InputOtp from '@repo/design-system/ui/web/input-otp';
 import { OtpInput } from '@repo/design-system/ui/web/internal/input-otp-input';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -45,23 +33,23 @@ const Root = Html.component({
   },
   view: (h, model) =>
     h.div.children(
-      InputOTP(h, {
+      InputOtp.inputOTP(h, {
         maxLength: 6,
         value: model.value,
         onChange: (value) => Message.Changed({ value }),
         onComplete: (value) => Message.Completed({ value }),
         attrs: { 'aria-label': 'Verification code' },
         view: (otp) => [
-          InputOTPGroup(h).children(
-            InputOTPSlot(h, otp, 0),
-            InputOTPSlot(h, otp, 1),
-            InputOTPSlot(h, otp, 2),
+          InputOtp.inputOTPGroup(h).children(
+            InputOtp.inputOTPSlot(h, otp, 0),
+            InputOtp.inputOTPSlot(h, otp, 1),
+            InputOtp.inputOTPSlot(h, otp, 2),
           ),
-          InputOTPSeparator(h),
-          InputOTPGroup(h).children(
-            InputOTPSlot(h, otp, 3),
-            InputOTPSlot(h, otp, 4),
-            InputOTPSlot(h, otp, 5),
+          InputOtp.inputOTPSeparator(h),
+          InputOtp.inputOTPGroup(h).children(
+            InputOtp.inputOTPSlot(h, otp, 3),
+            InputOtp.inputOTPSlot(h, otp, 4),
+            InputOtp.inputOTPSlot(h, otp, 5),
           ),
         ],
       }),
@@ -191,19 +179,21 @@ test('web input-otp gallery shows every variant and its fill and clear buttons',
     }),
   ));
 
-const Digits = Html.component(otpSampleSpec).make({
-  ...otpSampleState,
+const Digits = Html.component(GalleryInputOtp.otpSampleSpec).make({
+  ...GalleryInputOtp.otpSampleState,
   view: (h, model) =>
     h.div.children(
-      InputOTP(h, {
+      InputOtp.inputOTP(h, {
         maxLength: 6,
         value: model.digits,
-        onChange: (value) => otpSampleMessage.TriedDigits({ value }),
+        onChange: (value) => GalleryInputOtp.otpSampleMessage.TriedDigits({ value }),
         attrs: { 'aria-label': 'Digits only' },
         view: (otp) =>
-          InputOTPGroup(h).children(otp.slots.map((_, index) => InputOTPSlot(h, otp, index))),
+          InputOtp.inputOTPGroup(h).children(
+            otp.slots.map((_, index) => InputOtp.inputOTPSlot(h, otp, index)),
+          ),
       }),
-      h.p.children(otpSampleLines(model).digits),
+      h.p.children(GalleryInputOtp.otpSampleLines(model).digits),
     ),
 });
 
@@ -224,21 +214,21 @@ test('web input-otp controlled by a digits-only parent shows the parent value af
     }),
   ));
 
-const SignIn = Html.component(otpSampleSpec).make({
-  ...otpSampleState,
+const SignIn = Html.component(GalleryInputOtp.otpSampleSpec).make({
+  ...GalleryInputOtp.otpSampleState,
   view: (h, model) =>
-    InputOTP(h, {
+    InputOtp.inputOTP(h, {
       key: 'sign-in',
       maxLength: 6,
-      label: otpSignInCopy.label,
-      hint: otpSignInCopy.hint,
+      label: GalleryInputOtp.otpSignInCopy.label,
+      hint: GalleryInputOtp.otpSignInCopy.hint,
       groupEvery: 3,
       value: model.signIn,
       status: model.signInStatus,
-      errorMessage: otpSignInCopy.errorMessage,
-      successMessage: otpSignInCopy.successMessage,
-      onChange: (value) => otpSampleMessage.SignInChanged({ value }),
-      onComplete: (value) => otpSampleMessage.SignInCompleted({ value }),
+      errorMessage: GalleryInputOtp.otpSignInCopy.errorMessage,
+      successMessage: GalleryInputOtp.otpSignInCopy.successMessage,
+      onChange: (value) => GalleryInputOtp.otpSampleMessage.SignInChanged({ value }),
+      onComplete: (value) => GalleryInputOtp.otpSampleMessage.SignInCompleted({ value }),
     }),
 });
 
@@ -247,12 +237,12 @@ test('web input-otp ties a visible label and a hint to its input and groups its 
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(SignIn, {});
       const label = play.root.get(Locator.tag('label'));
-      expect(Locator.textOf(label)).toBe(otpSignInCopy.label);
+      expect(Locator.textOf(label)).toBe(GalleryInputOtp.otpSignInCopy.label);
       const input = play.root.get(Locator.tag('input'));
       expect(label.attrs?.['for']).toBe(input.attrs?.['id']);
       expect(input.attrs?.['aria-labelledby']).toBe(label.attrs?.['id']);
       const note = play.root.get(Locator.attr('id', input.attrs?.['aria-describedby'] ?? '-'));
-      expect(Locator.textOf(note)).toBe(otpSignInCopy.hint);
+      expect(Locator.textOf(note)).toBe(GalleryInputOtp.otpSignInCopy.hint);
       expect(note.attrs?.['role']).toBeUndefined();
       expect(input.attrs?.['aria-invalid']).toBeUndefined();
       expect(slotsOf(play.root.container).length).toBe(6);
@@ -269,15 +259,17 @@ test('web input-otp shows the error and success messages its status names', () =
       const input = play.root.get(Locator.tag('input'));
       expect(input.attrs?.['aria-invalid']).toBe('true');
       const alert = play.root.get(Locator.attr('role', 'alert'));
-      expect(Locator.textOf(alert)).toContain(otpSignInCopy.errorMessage);
+      expect(Locator.textOf(alert)).toContain(GalleryInputOtp.otpSignInCopy.errorMessage);
       expect(alert.attrs?.['id']).toBe(input.attrs?.['aria-describedby']);
-      expect(Locator.textOf(play.root.get(Locator.tag('label')))).toBe(otpSignInCopy.label);
-      yield* play.mounted(OtpInput, { _tag: 'Changed', value: otpSampleCode });
+      expect(Locator.textOf(play.root.get(Locator.tag('label')))).toBe(
+        GalleryInputOtp.otpSignInCopy.label,
+      );
+      yield* play.mounted(OtpInput, { _tag: 'Changed', value: GalleryInputOtp.otpSampleCode });
       expect(play.root.get(Locator.tag('input')).attrs?.['aria-invalid']).toBeUndefined();
-      expect(play.root.text()).toContain(otpSignInCopy.hint);
-      yield* play.mounted(OtpInput, { _tag: 'Completed', value: otpSampleCode });
+      expect(play.root.text()).toContain(GalleryInputOtp.otpSignInCopy.hint);
+      yield* play.mounted(OtpInput, { _tag: 'Completed', value: GalleryInputOtp.otpSampleCode });
       const status = play.root.get(Locator.attr('role', 'status'));
-      expect(Locator.textOf(status)).toContain(otpSignInCopy.successMessage);
+      expect(Locator.textOf(status)).toContain(GalleryInputOtp.otpSignInCopy.successMessage);
     }),
   ));
 
@@ -285,11 +277,15 @@ test('web input-otp in alphanumeric mode takes letters and asks for a text keybo
   run(
     Effect.gen(function* () {
       const play = yield* HtmlPlay.make(Gallery, {});
-      const recovery = play.root.get(labelledBy(play.root.container, otpSignInCopy.recoveryLabel));
+      const recovery = play.root.get(
+        labelledBy(play.root.container, GalleryInputOtp.otpSignInCopy.recoveryLabel),
+      );
       expect(recovery.attrs?.['pattern']).toBe('^[0-9a-zA-Z]+$');
       expect(recovery.attrs?.['inputmode']).toBe('text');
       expect(recovery.attrs?.['maxlength']).toBe('8');
-      const signIn = play.root.get(labelledBy(play.root.container, otpSignInCopy.label));
+      const signIn = play.root.get(
+        labelledBy(play.root.container, GalleryInputOtp.otpSignInCopy.label),
+      );
       expect(signIn.attrs?.['inputmode']).toBe('numeric');
       expect(signIn.attrs?.['pattern']).toBeUndefined();
     }),
@@ -303,7 +299,13 @@ const Checking = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    InputOTP(h, { maxLength: 6, label: 'Code', value: '123456', status: 'error', pending: true }),
+    InputOtp.inputOTP(h, {
+      maxLength: 6,
+      label: 'Code',
+      value: '123456',
+      status: 'error',
+      pending: true,
+    }),
 });
 
 test('web input-otp says it is busy and takes no edit while its code is checked', () =>

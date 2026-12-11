@@ -1,8 +1,8 @@
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { simulatorTools } from '@tools/agent-hooks/simulator-tools';
-import { codeownersFile, expectedCodeowners } from '@tools/codeowners';
+import * as SimulatorTools from '@tools/agent-hooks/simulator-tools';
+import * as Codeowners from '@tools/codeowners';
 
 /**
  * Claude Code and Codex run the same agent hooks. Each tool has its own
@@ -20,13 +20,13 @@ const scripts = '.agents/hooks';
 const script = /\.agents\/hooks\/([\w-]+)\.ts\s+(\w+)/u;
 
 type Config = {
-  hooks?: Record<string, Array<{ matcher?: string; hooks?: Array<{ command?: string }> }>>;
+  hooks?: Record<string, { matcher?: string; hooks?: { command?: string }[] }[]>;
 };
 
 /** Each `<event> <script>` pair that a config file registers, and each command with the wrong agent. */
 function registrations(config: Config, agent: string) {
   const pairs = new Set<string>();
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   for (const [event, groups] of Object.entries(config.hooks ?? {})) {
     for (const handler of groups.flatMap((group) => group.hooks ?? [])) {
       const match = script.exec(handler.command ?? '');
@@ -48,7 +48,7 @@ function registrations(config: Config, agent: string) {
  * Claude Code alone has the iOS Simulator tools, so only its config sends them
  * to `guard-dev-servers`. Its matcher must name each one.
  */
-function simulatorProblems(config: Config): Array<string> {
+function simulatorProblems(config: Config): string[] {
   const matchers = (config.hooks?.['PreToolUse'] ?? [])
     .filter((group) =>
       group.hooks?.some((handler) => handler.command?.includes('/guard-dev-servers.ts')),
@@ -57,7 +57,7 @@ function simulatorProblems(config: Config): Array<string> {
   if (matchers.length === 0) {
     return [];
   }
-  return Object.values(simulatorTools)
+  return Object.values(SimulatorTools.simulatorTools)
     .filter((tool) => !matchers.some((matcher) => matcher.test(tool)))
     .map(
       (tool) =>
@@ -65,24 +65,24 @@ function simulatorProblems(config: Config): Array<string> {
     );
 }
 
-async function codeownerProblems(root: string): Promise<Array<string>> {
-  if (!existsSync(path.join(root, codeownersFile))) {
-    return [`${codeownersFile}: the file is missing. Restore it from Clutch.`];
+async function codeownerProblems(root: string): Promise<string[]> {
+  if (!existsSync(path.join(root, Codeowners.codeownersFile))) {
+    return [`${Codeowners.codeownersFile}: the file is missing. Restore it from Clutch.`];
   }
-  const expected = expectedCodeowners(root);
+  const expected = Codeowners.expectedCodeowners(root);
   if ('problem' in expected) {
     return [expected.problem];
   }
-  const actual = await Bun.file(path.join(root, codeownersFile)).text();
+  const actual = await Bun.file(path.join(root, Codeowners.codeownersFile)).text();
   return actual === expected.text
     ? []
     : [
-        `${codeownersFile}: it does not match the one-way-door paths in .clutch/risk.yaml. Run: mise exec -- bun tools/codeowners.ts --write`,
+        `${Codeowners.codeownersFile}: it does not match the one-way-door paths in .clutch/risk.yaml. Run: mise exec -- bun tools/codeowners.ts --write`,
       ];
 }
 
-export async function checkAgentHooks(root: string): Promise<Array<string>> {
-  const problems: Array<string> = [];
+export async function checkAgentHooks(root: string): Promise<string[]> {
+  const problems: string[] = [];
   const found: Record<string, Set<string>> = {};
   for (const [agent, file] of Object.entries(configs)) {
     if (!existsSync(path.join(root, file))) {

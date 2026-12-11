@@ -1,25 +1,15 @@
-import { DEMO_DOMAIN, DOMAIN_RESOLVERS } from '@repo/design-system/ui/block-domain-verify-data';
+import * as BlockDomainVerifyData from '@repo/design-system/ui/block-domain-verify-data';
 import type { DnsFinding } from '@repo/design-system/ui/block-domain-verify-data';
 import type { BlockDomainVerifyOptions } from '@repo/design-system/ui/block-domain-verify-options';
-import {
-  BlockDomainVerifyMessage as Message,
-  blockDomainVerifySpec,
-  blockDomainVerifyState,
-  blockDomainVerifyView,
-  domainVerifyProbeClock,
-} from '@repo/design-system/ui/block-domain-verify-state';
+import * as BlockDomainVerifyState from '@repo/design-system/ui/block-domain-verify-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import {
-  CodeRow,
-  FocusOnMount,
-  StatusPill,
-} from '@repo/design-system/ui/web/internal/block-api-keys-parts';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import * as BlockApiKeysParts from '@repo/design-system/ui/web/internal/block-api-keys-parts';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockDomainVerifyWeb as web } from '@repo/design-system/ui/web/internal/block-domain-verify.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, CircleX, Globe, RotateCw, Trash2, TriangleAlert } from 'lucide';
@@ -49,23 +39,24 @@ function domainSummaryText(checking: boolean, live: boolean, left: number): stri
   return `${left} ${left === 1 ? 'record needs' : 'records need'} a fix`;
 }
 
-const Control = Html.component(blockDomainVerifySpec).make({
-  ...blockDomainVerifyState,
+const Control = Html.component(BlockDomainVerifyState.blockDomainVerifySpec).make({
+  ...BlockDomainVerifyState.blockDomainVerifyState,
   view: (h, model) => {
-    const { checking, pass, left, live, resolvers, records } = blockDomainVerifyView(model);
+    const { checking, pass, left, live, resolvers, records } =
+      BlockDomainVerifyState.blockDomainVerifyView(model);
 
     const statusCell = (finding: DnsFinding) => {
       if (checking) {
         return h.span
           .class(css(web.statusInline))
           .style({ color: 'var(--fg-muted)' })
-          .children(Icon(h, { icon: RotateCw, size: 14 }), 'Checking');
+          .children(uiIcon(h, { icon: RotateCw, size: 14 }), 'Checking');
       }
       const { icon, word } = STATUS_META[finding.status];
       return h.span
         .class(css(web.statusInline))
         .style({ color: STATUS_INK[finding.status] })
-        .children(Icon(h, { icon, size: 14 }), word);
+        .children(uiIcon(h, { icon, size: 14 }), word);
     };
 
     const header = h.div
@@ -80,14 +71,14 @@ const Control = Html.component(blockDomainVerifySpec).make({
     const empty = h.form
       .class(css(web.emptyForm))
       .attr('aria-label', 'Add a domain')
-      .on('submit', () => Message.SubmittedDraft())
+      .on('submit', () => BlockDomainVerifyState.BlockDomainVerifyMessage.SubmittedDraft())
       .children(
         h.div.class(css(web.fieldCol)).children(
           h.label.attr('for', 'domain-verify-input').class(css(web.fieldLabel)).children('Domain'),
-          Input(h, { className: css(web.monoInput) })
+          input(h, { className: css(web.monoInput) })
             .attrs({
               id: 'domain-verify-input',
-              placeholder: DEMO_DOMAIN,
+              placeholder: BlockDomainVerifyData.DEMO_DOMAIN,
               autocomplete: 'off',
               autocapitalize: 'none',
               spellcheck: 'false',
@@ -95,8 +86,10 @@ const Control = Html.component(blockDomainVerifySpec).make({
               'aria-describedby': model.error === '' ? undefined : 'domain-verify-error',
             })
             .value(model.draft)
-            .on('input', ({ value }: { readonly value: string }) => Message.TypedDraft({ value }))
-            .onMount(FocusOnMount({})),
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockDomainVerifyState.BlockDomainVerifyMessage.TypedDraft({ value }),
+            )
+            .onMount(BlockApiKeysParts.FocusOnMount({})),
           model.error === ''
             ? h.p.class(css(web.hint)).children('Use a subdomain you own, without https://.')
             : h.p
@@ -107,7 +100,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
         h.div
           .class(css(web.addBtnWrap))
           .children(
-            Button(h, { onPress: Message.SubmittedDraft() })
+            button(h, { onPress: BlockDomainVerifyState.BlockDomainVerifyMessage.SubmittedDraft() })
               .attr('type', 'submit')
               .children('Add domain'),
           ),
@@ -118,7 +111,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
         h.span
           .attr('aria-hidden', 'true')
           .class(css(web.globeBox))
-          .children(Icon(h, { icon: Globe, size: 18 })),
+          .children(uiIcon(h, { icon: Globe, size: 18 })),
         h.div
           .class(css(web.domainTextCol))
           .children(
@@ -127,14 +120,16 @@ const Control = Html.component(blockDomainVerifySpec).make({
           ),
       ),
       h.div.class(css(web.domainActions)).children(
-        StatusPill(h, live ? 'success' : 'warning').children(live ? 'Live' : 'Waiting for DNS'),
-        Button(h, {
+        BlockApiKeysParts.statusPill(h, live ? 'success' : 'warning').children(
+          live ? 'Live' : 'Waiting for DNS',
+        ),
+        button(h, {
           variant: 'ghost',
           size: 'icon-sm',
-          onPress: Message.Removed(),
+          onPress: BlockDomainVerifyState.BlockDomainVerifyMessage.Removed(),
         })
           .attr('aria-label', `Remove ${model.domain}`)
-          .children(Icon(h, { icon: Trash2, size: 14 })),
+          .children(uiIcon(h, { icon: Trash2, size: 14 })),
       ),
     );
 
@@ -162,7 +157,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
                 .attr('role', 'cell')
                 .class(css(web.cellValue))
                 .children(
-                  CodeRow(h, {
+                  BlockApiKeysParts.codeRow(h, {
                     key: `domain-verify-copy-${record.type}`,
                     text: record.value,
                     label: `Copy ${record.type} record value`,
@@ -184,35 +179,35 @@ const Control = Html.component(blockDomainVerifySpec).make({
                 role: 'progressbar',
                 'aria-label': 'Resolvers that see the change',
                 'aria-valuemin': '0',
-                'aria-valuemax': String(DOMAIN_RESOLVERS),
+                'aria-valuemax': String(BlockDomainVerifyData.DOMAIN_RESOLVERS),
                 'aria-valuenow': String(resolvers),
               })
               .class(css(web.progressTrack))
               .children(
-                h.div
-                  .class(css(web.progressFill))
-                  .style({ width: `${(resolvers / DOMAIN_RESOLVERS) * 100}%` }),
+                h.div.class(css(web.progressFill)).style({
+                  width: `${(resolvers / BlockDomainVerifyData.DOMAIN_RESOLVERS) * 100}%`,
+                }),
               ),
             h.span
               .class(css(web.progressCopy))
               .children(
-                RollingNumber(h, { key: 'domain-verify-resolvers', text: String(resolvers) }),
-                ` of ${DOMAIN_RESOLVERS} resolvers see the change`,
+                rollingNumber(h, { key: 'domain-verify-resolvers', text: String(resolvers) }),
+                ` of ${BlockDomainVerifyData.DOMAIN_RESOLVERS} resolvers see the change`,
               ),
           ),
         ),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           disabled: checking,
-          onPress: Message.CheckStarted(),
-        }).children(Icon(h, { icon: RotateCw, size: 14 }), checking ? 'Checking' : 'Check again'),
+          onPress: BlockDomainVerifyState.BlockDomainVerifyMessage.CheckStarted(),
+        }).children(uiIcon(h, { icon: RotateCw, size: 14 }), checking ? 'Checking' : 'Check again'),
       ),
     ];
 
     return h.section
       .attr('aria-label', 'Custom domain')
       .class(css(blockChrome.card))
-      .onMount(domainVerifyProbeClock({ running: checking }))
+      .onMount(BlockDomainVerifyState.domainVerifyProbeClock({ running: checking }))
       .children(
         header,
         ...(model.domain === '' ? [empty] : [domainRow, ...table]),
@@ -221,7 +216,7 @@ const Control = Html.component(blockDomainVerifySpec).make({
   },
 });
 
-export function BlockDomainVerify<M>(h: Html.H<M>, options: BlockDomainVerifyOptions = {}) {
+export function blockDomainVerify<M>(h: Html.H<M>, options: BlockDomainVerifyOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

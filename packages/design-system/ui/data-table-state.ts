@@ -39,7 +39,7 @@ type Update = Component.Update<
   DataTableModel,
   typeof DataTableMessage.Type,
   typeof dataTableEvents.Type,
-  Record<never, never>
+  globalThis.Record<never, never>
 >;
 
 export const dataTableState = {
@@ -109,7 +109,7 @@ export function dataTableAriaSort(active: boolean, dir: DataTableSortDir) {
   return dir === 'asc' ? 'ascending' : 'descending';
 }
 
-export function dataTableRowKey<T extends Record<string, DataTableCell>>(
+export function dataTableRowKey<T extends globalThis.Record<string, DataTableCell>>(
   row: T,
   columns: ReadonlyArray<{ readonly key: keyof T & string }>,
   index: number,
@@ -125,7 +125,7 @@ export function dataTableRowKey<T extends Record<string, DataTableCell>>(
   return String(row[firstKey] ?? index);
 }
 
-export function dataTableRows<T extends Record<string, DataTableCell>>(
+export function dataTableRows<T extends globalThis.Record<string, DataTableCell>>(
   data: ReadonlyArray<T>,
   columns: ReadonlyArray<{ readonly key: keyof T & string }>,
   state: Pick<DataTableModel, 'query' | 'sortKey' | 'sortDir' | 'page'>,

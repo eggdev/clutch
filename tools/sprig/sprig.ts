@@ -3,16 +3,16 @@ import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { lock, stateDir } from '@tools/deploy-lock';
-import { ciLogin } from '@tools/github/auto-merge-checks';
-import { retrying } from '@tools/github/command';
-import { defaultBranch, duration, must, realClock } from '@tools/github/github';
+import * as DeployLock from '@tools/deploy-lock';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
+import * as GithubCommand from '@tools/github/command';
+import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
-import { ask } from '@tools/github/needs-owner';
-import { release } from '@tools/release/publish';
+import * as NeedsOwner from '@tools/github/needs-owner';
+import * as Publish from '@tools/release/publish';
 import type { Context } from '@tools/sprig/context';
-import { reason } from '@tools/sprig/context';
-import { status, tick } from '@tools/sprig/promote';
+import * as SprigContext from '@tools/sprig/context';
+import * as Promote from '@tools/sprig/promote';
 
 /**
  * `bun run sprig tick | watch [--interval 30s] [--for 1h] | status`: the
@@ -32,8 +32,8 @@ const localCiBin = path.join(homedir(), '.local/share/local-ci/local-ci');
 
 /** The real commands of a tick, from the clone at `root`. */
 export async function liveContext(log: (line: string) => void): Promise<Context> {
-  const run = retrying;
-  const repo = await must(run, [
+  const run = GithubCommand.retrying;
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -46,12 +46,12 @@ export async function liveContext(log: (line: string) => void): Promise<Context>
     run,
     root,
     repo,
-    trunk: await defaultBranch(run),
-    login: await ciLogin(run),
-    clock: realClock,
+    trunk: await Github.defaultBranch(run),
+    login: await AutoMergeChecks.ciLogin(run),
+    clock: Github.realClock,
     log,
     localCi: (sha, jobs) => run([localCiBin, 'test', repo, sha, ...jobs]),
-    release: (sha) => release({ root, expect: sha, log }),
+    release: (sha) => Publish.release({ root, expect: sha, log }),
     deploy: async (sha) => {
       const { deploy, spawnRun } = await import('@tools/deploy');
       return deploy(root, spawnRun, sha, log);
@@ -60,7 +60,7 @@ export async function liveContext(log: (line: string) => void): Promise<Context>
       const file = path.join(tmpdir(), `sprig-ask-${process.pid}-${Date.now()}.md`);
       await writeFile(file, body);
       try {
-        await ask(run, title, file);
+        await NeedsOwner.ask(run, title, file);
       } finally {
         await rm(file, { force: true });
       }
@@ -70,9 +70,9 @@ export async function liveContext(log: (line: string) => void): Promise<Context>
 
 /** One tick under the machine's Sprig lock of the repository. */
 export async function lockedTick(context: Context): Promise<boolean> {
-  const unlock = await lock(stateDir(context.repo), context.log, 'sprig');
+  const unlock = await DeployLock.lock(DeployLock.stateDir(context.repo), context.log, 'sprig');
   try {
-    return await tick(context);
+    return await Promote.tick(context);
   } finally {
     await unlock();
   }
@@ -103,7 +103,7 @@ export async function watch(
     try {
       active = (await step()) !== false;
     } catch (error) {
-      options.log(`The tick failed: ${reason(error)}`);
+      options.log(`The tick failed: ${SprigContext.reason(error)}`);
     }
     if (options.stop?.aborted) {
       return;
@@ -141,14 +141,14 @@ async function watchUntilStopped(context: Context, timing: { interval: number; s
   await watch(step, {
     ...timing,
     maxInterval: Math.max(timing.interval, 300_000),
-    clock: realClock,
+    clock: Github.realClock,
     log: context.log,
     stop: stop.signal,
   });
 }
 
 /** Runs `bun run sprig <command>`. Returns the exit code. */
-export async function runSprig(args: Array<string>, log: (line: string) => void = console.log) {
+export async function runSprig(args: string[], log: (line: string) => void = console.log) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -162,12 +162,12 @@ export async function runSprig(args: Array<string>, log: (line: string) => void 
   if (command === 'tick') {
     await lockedTick(context);
   } else if (command === 'watch') {
-    const interval = duration(values.interval);
+    const interval = Github.duration(values.interval);
     log(`Sprig watches ${context.repo} every ${values.interval}.`);
-    const span = values.for === undefined ? {} : { span: duration(values.for) };
+    const span = values.for === undefined ? {} : { span: Github.duration(values.for) };
     await watchUntilStopped(context, { interval, ...span });
   } else {
-    for (const line of await status(context)) {
+    for (const line of await Promote.status(context)) {
       log(line);
     }
   }
@@ -178,7 +178,7 @@ if (import.meta.main) {
   try {
     process.exitCode = await runSprig(process.argv.slice(2));
   } catch (error) {
-    console.error(reason(error));
+    console.error(SprigContext.reason(error));
     process.exitCode = 1;
   }
 }

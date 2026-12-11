@@ -1,13 +1,16 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { toggle } from '@repo/design-system/ui/native/styles/toggle';
+import { toggle as toggleStyles } from '@repo/design-system/ui/native/styles/toggle';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ToggleOptions } from '@repo/design-system/ui/options';
-import { toggleSpec, ToggleMessage, ToggleEvent } from '@repo/design-system/ui/toggle-state';
+import * as ToggleState from '@repo/design-system/ui/toggle-state';
 import type { View } from 'effect/ui';
 
-const ToggleControl = Native.component({ ...toggleSpec, reads: nativeThemeReads }).make({
+const ToggleControl = Native.component({
+  ...ToggleState.toggleSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
   init: ($) => ({ pressed: $.props.defaultPressed ?? false }),
   update: {
     Pressed: ($) => {
@@ -16,7 +19,7 @@ const ToggleControl = Native.component({ ...toggleSpec, reads: nativeThemeReads 
       }
       const pressed = !($.props.pressed ?? $.model.pressed);
       return ($.props.pressed === undefined ? $.evolve({ pressed }) : $).emit(
-        ToggleEvent.Changed({ pressed }),
+        ToggleState.ToggleEvent.Changed({ pressed }),
       );
     },
   },
@@ -25,8 +28,8 @@ const ToggleControl = Native.component({ ...toggleSpec, reads: nativeThemeReads 
     const disabled = h.props.disabled ?? false;
     const outline = h.props.variant === 'outline';
     const size = h.props.size === 'default' ? 'regular' : (h.props.size ?? 'regular');
-    const styles = toggle(h.reads.theme);
-    return Pressable(h, { props: { disabled }, onPress: ToggleMessage.Pressed() })
+    const styles = toggleStyles(h.reads.theme);
+    return Pressable(h, { props: { disabled }, onPress: ToggleState.ToggleMessage.Pressed() })
       .prop('accessible', true)
       .prop('accessibilityRole', 'togglebutton')
       .prop('accessibilityState', { checked: pressed, disabled })
@@ -50,7 +53,7 @@ const ToggleControl = Native.component({ ...toggleSpec, reads: nativeThemeReads 
   },
 });
 
-export function Toggle<M, R = never>(h: ThemedH<M>, options: ToggleOptions<M, View.Input<M, R>>) {
+export function toggle<M, R = never>(h: ThemedH<M>, options: ToggleOptions<M, View.Input<M, R>>) {
   const { key, onPressedChange, children, ...props } = options;
   return ToggleControl(h, {
     key,

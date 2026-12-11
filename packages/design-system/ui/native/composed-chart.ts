@@ -1,21 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import type { ComposedChartOptions } from '@repo/design-system/ui/composed-chart-options';
-import {
-  composedIndexAt,
-  composedMargin,
-  composedRowSummary,
-  composedScene,
-  composedSeriesOpacity,
-} from '@repo/design-system/ui/composed-chart-scene';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as ComposedChartScene from '@repo/design-system/ui/composed-chart-scene';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { chartsFinance } from '@repo/design-system/ui/native/styles/charts-finance';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -66,14 +57,14 @@ function stepIndex(index: number, action: string, count: number): number {
 
 function computeTooltipLeft(cx: number, innerWidth: number, width: number): number {
   if (cx > innerWidth * 0.55) {
-    return Math.max(8, composedMargin.left + cx - 170);
+    return Math.max(8, ComposedChartScene.composedMargin.left + cx - 170);
   }
-  return Math.min(Math.max(8, width - 170), composedMargin.left + cx + 10);
+  return Math.min(Math.max(8, width - 170), ComposedChartScene.composedMargin.left + cx + 10);
 }
 
 const InnerComposed = Native.component({
   name: 'DesignSystemComposedChart',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   props: Props,
   model: Schema.Struct({ width: Schema.Number, height: Schema.Number, hovered: Schema.Int }),
   message: Message,
@@ -85,9 +76,9 @@ const InnerComposed = Native.component({
         ? $.evolve({ width, height })
         : $.model,
     Hovered: ($, { index }) => (index === $.model.hovered ? $.model : $.evolve({ hovered: index })),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x }) => {
-      const scene = composedScene(
+      const scene = ComposedChartScene.composedScene(
         {
           title: $.props.title,
           data: $.props.data.map((row) => ({
@@ -105,14 +96,17 @@ const InnerComposed = Native.component({
         $.model.height,
       );
       return $.evolve({
-        hovered: composedIndexAt(scene, x * scene.width - composedMargin.left),
+        hovered: ComposedChartScene.composedIndexAt(
+          scene,
+          x * scene.width - ComposedChartScene.composedMargin.left,
+        ),
       });
     },
   },
   view: (h, model) => {
     const t = h.reads.theme;
     const s = chartsFinance(t);
-    const scene = composedScene(
+    const scene = ComposedChartScene.composedScene(
       {
         title: h.props.title,
         data: h.props.data.map((row) => ({
@@ -139,17 +133,17 @@ const InnerComposed = Native.component({
       .children(
         ...(model.width > 0
           ? [
-              chartSurface
+              ChartSvg.chartSurface
                 .key('svg')
                 .style(fill)
-                .prop('minX', -composedMargin.left)
-                .prop('minY', -composedMargin.top)
+                .prop('minX', -ComposedChartScene.composedMargin.left)
+                .prop('minY', -ComposedChartScene.composedMargin.top)
                 .prop('vbWidth', scene.width)
                 .prop('vbHeight', scene.height)
                 .prop('bbWidth', '100%')
                 .prop('bbHeight', '100%')
                 .children(
-                  chartPath
+                  ChartSvg.chartPath
                     .key('grid')
                     .prop(
                       'd',
@@ -166,7 +160,7 @@ const InnerComposed = Native.component({
                     .prop('strokeDasharray', [4, 4]),
                   ...(active
                     ? [
-                        chartPath
+                        ChartSvg.chartPath
                           .key('crosshair')
                           .prop('d', `M${active.cx.toFixed(1)},0 V${scene.innerHeight.toFixed(1)}`)
                           .prop('fill', 'none')
@@ -176,23 +170,26 @@ const InnerComposed = Native.component({
                       ]
                     : []),
                   ...scene.bars.map((bar) =>
-                    chartPath
+                    ChartSvg.chartPath
                       .key(`bar-${bar.seriesKey}-${bar.rowIndex}`)
                       .prop('d', rectPath(bar.x, bar.y, bar.width, bar.height))
                       .prop('fill', bar.color)
                       .prop(
                         'fillOpacity',
-                        composedSeriesOpacity(bar.seriesIndex, h.props.legendHoveredIndex),
+                        ComposedChartScene.composedSeriesOpacity(
+                          bar.seriesIndex,
+                          h.props.legendHoveredIndex,
+                        ),
                       ),
                   ),
                   ...scene.lines.flatMap((line) => {
-                    const opacity = composedSeriesOpacity(
+                    const opacity = ComposedChartScene.composedSeriesOpacity(
                       line.seriesIndex,
                       h.props.legendHoveredIndex,
                     );
                     const pt = active ? (line.points[active.index] ?? null) : null;
                     return [
-                      chartPath
+                      ChartSvg.chartPath
                         .key(`line-${line.key}`)
                         .prop('d', line.path)
                         .prop('fill', 'none')
@@ -202,7 +199,7 @@ const InnerComposed = Native.component({
                         .prop('strokeOpacity', opacity),
                       ...(pt
                         ? [
-                            chartPath
+                            ChartSvg.chartPath
                               .key(`dot-${line.key}`)
                               .prop('d', circlePath(pt.x, pt.y, 4.5))
                               .prop('fill', line.color),
@@ -218,13 +215,19 @@ const InnerComposed = Native.component({
                   ...scene.yTicks.map((tick) =>
                     h.view
                       .key(`ytick-${tick.label}`)
-                      .style({ ...s.yTick.view, top: composedMargin.top + tick.position })
+                      .style({
+                        ...s.yTick.view,
+                        top: ComposedChartScene.composedMargin.top + tick.position,
+                      })
                       .children(h.text.style(s.tickText.text).children(tick.label)),
                   ),
                   ...scene.xTicks.map((tick) =>
                     h.view
                       .key(`xtick-${tick.label}`)
-                      .style({ ...s.xTick.view, left: composedMargin.left + tick.position })
+                      .style({
+                        ...s.xTick.view,
+                        left: ComposedChartScene.composedMargin.left + tick.position,
+                      })
                       .children(h.text.style(s.tickText.text).children(tick.label)),
                   ),
                 ),
@@ -235,7 +238,7 @@ const InnerComposed = Native.component({
                       .style({
                         ...s.tooltipAnchor.view,
                         left: tooltipLeft,
-                        top: composedMargin.top,
+                        top: ComposedChartScene.composedMargin.top,
                       })
                       .children(
                         h.view.style(s.tooltipPanel.view).children(
@@ -257,7 +260,7 @@ const InnerComposed = Native.component({
                                   ),
                                   h.text
                                     .style(s.tooltipValue.text)
-                                    .children(groupedInteger(entry.value)),
+                                    .children(Format.groupedInteger(entry.value)),
                                 ),
                             ),
                           ),
@@ -269,13 +272,13 @@ const InnerComposed = Native.component({
           : []),
         h.view
           .key('touch')
-          .ref(chartTouchSurface)
+          .ref(ChartTouch.chartTouchSurface)
           .style(fill)
           .prop('accessible', true)
           .prop('accessibilityRole', 'adjustable')
           .prop('accessibilityLabel', h.props.title)
           .prop('accessibilityValue', {
-            text: active ? composedRowSummary(active) : scene.rangeLabel,
+            text: active ? ComposedChartScene.composedRowSummary(active) : scene.rangeLabel,
           })
           .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
           .on('press', ({ x, y }) => Message.Touched({ x, y }))
@@ -283,7 +286,12 @@ const InnerComposed = Native.component({
             Message.Hovered({ index: stepIndex(model.hovered, actionName, scene.rows.length) }),
           )
           .on('pointerMove', ({ offsetX }) =>
-            Message.Hovered({ index: composedIndexAt(scene, offsetX - composedMargin.left) }),
+            Message.Hovered({
+              index: ComposedChartScene.composedIndexAt(
+                scene,
+                offsetX - ComposedChartScene.composedMargin.left,
+              ),
+            }),
           )
           .on('pointerLeave', Message.Hovered({ index: -1 })),
       );
@@ -291,7 +299,7 @@ const InnerComposed = Native.component({
 });
 
 /** Native Fabric-safe composed bar + line chart supporting grouped and stacked layouts. */
-export function ComposedChart<M>(h: ThemedH<M>, options: ComposedChartOptions) {
+export function composedChart<M>(h: ThemedH<M>, options: ComposedChartOptions) {
   return InnerComposed(h, {
     key: `composed-${options.title}-${options.revealSignature ?? '0'}`,
     props: {

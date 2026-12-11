@@ -1,26 +1,21 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  disclosureEvent,
-  disclosureMessage,
-  disclosureSpec,
-  toggleDisclosure,
-} from '@repo/design-system/ui/disclosure-state';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
+import * as Theme from '@repo/design-system/ui/native/theme';
 
 export const DisclosureControl = Native.component({
-  ...disclosureSpec,
-  reads: nativeThemeReads,
+  ...DisclosureState.disclosureSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({ value: $.props.defaultValue ?? [] }),
   update: {
     Toggle: ($, { item }) => {
-      const value = toggleDisclosure($.props, $.model, item);
+      const value = DisclosureState.toggleDisclosure($.props, $.model, item);
       if (!value) {
         return $.model;
       }
       const next = ($.props.value === undefined ? $.evolve({ value }) : $).emit(
-        disclosureEvent.Change({ value }),
+        DisclosureState.disclosureEvent.Change({ value }),
       );
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
@@ -30,7 +25,10 @@ export const DisclosureControl = Native.component({
     press: p.part(
       'view',
       (view, item: string, disabled: boolean, expanded: boolean, locked = false) =>
-        (disabled ? view : Pressable({ view }, { onPress: disclosureMessage.Toggle({ item }) }))
+        (disabled
+          ? view
+          : Pressable({ view }, { onPress: DisclosureState.disclosureMessage.Toggle({ item }) })
+        )
           .prop('accessibilityRole', 'button')
           .prop('accessible', true)
           .prop('accessibilityState', { disabled: disabled || locked, expanded }),

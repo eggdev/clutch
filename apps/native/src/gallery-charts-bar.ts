@@ -1,24 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  barAnnotationsHorizontalOptions,
-  barAnnotationsVerticalOptions,
-  barBasicLegend,
-  barBasicOptions,
-  barDepthOptions,
-  barHorizontalOptions,
-  barLoadingOptions,
-  barPulseOptions,
-  barSquaresOptions,
-  barStackedLegend,
-  barStackedOptions,
-} from '@repo/design-system/ui/advanced-bar-demos';
-import {
-  AdvancedBarChart,
-  AdvancedBarLegend,
-} from '@repo/design-system/ui/native/advanced-bar-chart';
-import { Button } from '@repo/design-system/ui/native/button';
+import * as AdvancedBarDemos from '@repo/design-system/ui/advanced-bar-demos';
+import * as AdvancedBarChart from '@repo/design-system/ui/native/advanced-bar-chart';
+import { button } from '@repo/design-system/ui/native/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -36,7 +21,7 @@ const dualKey = (key: string) => (key === 'shuffle' ? 'shuffle' : 'base');
 
 const ChartsBarDemo = Native.component({
   name: 'GalleryChartsBar',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     key: Schema.String,
     replay: Schema.Number,
@@ -61,7 +46,7 @@ const ChartsBarDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -69,9 +54,12 @@ const ChartsBarDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barBasicOptions(basicKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
-        items: barBasicLegend,
+      AdvancedBarChart.advancedBarChart(
+        h,
+        AdvancedBarDemos.barBasicOptions(basicKey(model.key), model.replay, model.hovered),
+      ),
+      AdvancedBarChart.advancedBarLegend(h, {
+        items: AdvancedBarDemos.barBasicLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),
       }),
@@ -80,7 +68,7 @@ const ChartsBarDemo = Native.component({
 
 const ChartsBarAnnotationsDemo = Native.component({
   name: 'GalleryChartsBarAnnotations',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ dataset: Schema.Number }),
   message: ToggleMsg,
 }).make({
@@ -89,21 +77,27 @@ const ChartsBarAnnotationsDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Change data',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barAnnotationsVerticalOptions(model.dataset)),
-      AdvancedBarChart(h, barAnnotationsHorizontalOptions(model.dataset)),
+      AdvancedBarChart.advancedBarChart(
+        h,
+        AdvancedBarDemos.barAnnotationsVerticalOptions(model.dataset),
+      ),
+      AdvancedBarChart.advancedBarChart(
+        h,
+        AdvancedBarDemos.barAnnotationsHorizontalOptions(model.dataset),
+      ),
     ),
 });
 
 const ChartsBarDepthDemo = Native.component({
   name: 'GalleryChartsBarDepth',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ key: Schema.String, replay: Schema.Number }),
   message: BarMsg,
 }).make({
@@ -123,7 +117,7 @@ const ChartsBarDepthDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -131,16 +125,19 @@ const ChartsBarDepthDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(
+      AdvancedBarChart.advancedBarChart(
         h,
-        barDepthOptions(model.key === 'stacked' ? 'stacked' : 'single', model.replay),
+        AdvancedBarDemos.barDepthOptions(
+          model.key === 'stacked' ? 'stacked' : 'single',
+          model.replay,
+        ),
       ),
     ),
 });
 
 const ChartsBarHorizontalDemo = Native.component({
   name: 'GalleryChartsBarHorizontal',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     key: Schema.String,
     replay: Schema.Number,
@@ -164,7 +161,7 @@ const ChartsBarHorizontalDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -172,9 +169,12 @@ const ChartsBarHorizontalDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barHorizontalOptions(dualKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
-        items: barBasicLegend,
+      AdvancedBarChart.advancedBarChart(
+        h,
+        AdvancedBarDemos.barHorizontalOptions(dualKey(model.key), model.replay, model.hovered),
+      ),
+      AdvancedBarChart.advancedBarLegend(h, {
+        items: AdvancedBarDemos.barBasicLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),
       }),
@@ -183,7 +183,7 @@ const ChartsBarHorizontalDemo = Native.component({
 
 const ChartsBarLoadingDemo = Native.component({
   name: 'GalleryChartsBarLoading',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ loaded: Schema.Boolean }),
   message: ToggleMsg,
 }).make({
@@ -192,20 +192,20 @@ const ChartsBarLoadingDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: model.loaded ? 'Unload' : 'Load',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barLoadingOptions(model.loaded)),
+      AdvancedBarChart.advancedBarChart(h, AdvancedBarDemos.barLoadingOptions(model.loaded)),
     ),
 });
 
 const ChartsBarPulseDemo = Native.component({
   name: 'GalleryChartsBarPulse',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ running: Schema.Boolean }),
   message: ToggleMsg,
 }).make({
@@ -214,20 +214,20 @@ const ChartsBarPulseDemo = Native.component({
   view: (h, model) =>
     h.view.style(rootStyle).children(
       h.view.style(controlsStyle).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: model.running ? 'Pause pulse' : 'Run pulse',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      AdvancedBarChart(h, barPulseOptions(model.running)),
+      AdvancedBarChart.advancedBarChart(h, AdvancedBarDemos.barPulseOptions(model.running)),
     ),
 });
 
 const ChartsBarSquaresDemo = Native.component({
   name: 'GalleryChartsBarSquares',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ key: Schema.String, replay: Schema.Number }),
   message: BarMsg,
 }).make({
@@ -247,7 +247,7 @@ const ChartsBarSquaresDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -255,13 +255,16 @@ const ChartsBarSquaresDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barSquaresOptions(dualKey(model.key), model.replay)),
+      AdvancedBarChart.advancedBarChart(
+        h,
+        AdvancedBarDemos.barSquaresOptions(dualKey(model.key), model.replay),
+      ),
     ),
 });
 
 const ChartsBarStackedDemo = Native.component({
   name: 'GalleryChartsBarStacked',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     key: Schema.String,
     replay: Schema.Number,
@@ -285,7 +288,7 @@ const ChartsBarStackedDemo = Native.component({
             ['replay', 'Replay'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -293,9 +296,12 @@ const ChartsBarStackedDemo = Native.component({
           }).key(id),
         ),
       ),
-      AdvancedBarChart(h, barStackedOptions(dualKey(model.key), model.replay, model.hovered)),
-      AdvancedBarLegend(h, {
-        items: barStackedLegend,
+      AdvancedBarChart.advancedBarChart(
+        h,
+        AdvancedBarDemos.barStackedOptions(dualKey(model.key), model.replay, model.hovered),
+      ),
+      AdvancedBarChart.advancedBarLegend(h, {
+        items: AdvancedBarDemos.barStackedLegend,
         hoveredIndex: model.hovered,
         onHoverChange: (index) => BarMsg.Hovered({ index }),
       }),

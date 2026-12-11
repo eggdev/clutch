@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { journeys } from '@tools/journeys/journeys';
-import { parseRegistry, readRegistry, registryFile } from '@tools/lint/import-policy.mjs';
+import * as Journeys from '@tools/journeys/journeys';
+import * as ImportPolicyMjs from '@tools/lint/import-policy.mjs';
 import { Option } from 'effect';
 
 /**
@@ -20,7 +20,7 @@ export const notWritten = 'not-written';
 export const journeyRatchet = 'invariants-without-journey';
 const ratchetsFile = '.clutch/ratchets.json';
 const countCommand = 'bun tools/check-primitives.ts --count';
-const addRatchet = `mise exec -- bun run clutch ratchet add ${journeyRatchet} --command '${countCommand}' --files ${registryFile}`;
+const addRatchet = `mise exec -- bun run clutch ratchet add ${journeyRatchet} --command '${countCommand}' --files ${ImportPolicyMjs.registryFile}`;
 
 type Entry = {
   id?: string;
@@ -28,22 +28,22 @@ type Entry = {
   name?: string;
   kind?: string;
   summary?: string;
-  code?: Array<string>;
-  docs?: Array<string>;
+  code?: string[];
+  docs?: string[];
   journey?: unknown;
-  vendors?: Array<unknown>;
-  primitives?: Array<string>;
+  vendors?: unknown[];
+  primitives?: string[];
 };
 type Registry = {
-  groups?: Array<Entry>;
-  primitives?: Array<Entry>;
-  languages?: Array<Entry>;
+  groups?: Entry[];
+  primitives?: Entry[];
+  languages?: Entry[];
   layers?: unknown;
-  invariants?: Array<Entry>;
+  invariants?: Entry[];
 };
 
 /** The duplicate ids in a list, each named once. */
-function duplicates(entries: Array<Entry>): Array<string> {
+function duplicates(entries: Entry[]): string[] {
   const ids = entries.map((entry) => String(entry.id));
   return [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
 }
@@ -63,7 +63,7 @@ function summaryProblem(summary: string | undefined): string | null {
 }
 
 /** Each folder under `apps/`, `features/` and `packages/` that has a package.json. */
-function projectFolders(root: string): Array<string> {
+function projectFolders(root: string): string[] {
   return ['apps', 'features', 'packages'].flatMap((parent) =>
     existsSync(path.join(root, parent))
       ? readdirSync(path.join(root, parent), { withFileTypes: true })
@@ -75,14 +75,14 @@ function projectFolders(root: string): Array<string> {
 }
 
 /** The problems with the paths that do not exist under `root`. A `#anchor` is ignored. */
-function missingPaths(root: string, targets: Array<string>): Array<string> {
+function missingPaths(root: string, targets: string[]): string[] {
   return targets
     .filter((target) => !existsSync(path.join(root, target.replace(/#.*$/u, ''))))
     .map((target) => `names \`${target}\`, which does not exist. Fix the path, or remove it.`);
 }
 
 /** The problems with one primitive. */
-function primitiveProblems(root: string, primitive: Entry, groups: Set<unknown>): Array<string> {
+function primitiveProblems(root: string, primitive: Entry, groups: Set<unknown>): string[] {
   return [
     !groups.has(primitive.group) &&
       `names the unknown group \`${primitive.group}\`. Add it under \`groups\`, or use one there.`,
@@ -110,7 +110,7 @@ function journeyProblem(invariant: Entry, journeyIds: Set<string>): string | nul
 }
 
 /** The problems with one invariant. */
-function invariantProblems(root: string, invariant: Entry, journeyIds: Set<string>): Array<string> {
+function invariantProblems(root: string, invariant: Entry, journeyIds: Set<string>): string[] {
   return [
     summaryProblem(invariant.summary),
     !invariant.docs?.length &&
@@ -150,7 +150,7 @@ function countProblem(root: string, count: number): string | null {
   if (!ratchet) {
     return `${entries(count)}, and ${ratchetsFile} has no \`${journeyRatchet}\` ratchet to hold that count. Add it: ${addRatchet}`;
   }
-  const baseline = ratchet.counts?.[registryFile] ?? 0;
+  const baseline = ratchet.counts?.[ImportPolicyMjs.registryFile] ?? 0;
   if (count > baseline) {
     return `${entries(count)}, but the \`${journeyRatchet}\` ratchet allows ${baseline}. The count only goes down. Write the journey of each new invariant first.`;
   }
@@ -158,7 +158,7 @@ function countProblem(root: string, count: number): string | null {
 }
 
 /** Each error in the registry, after its exceptions and patterns parse. */
-function registryProblems(root: string, registry: Registry): Array<string> {
+function registryProblems(root: string, registry: Registry): string[] {
   const groups = registry.groups ?? [];
   const primitives = registry.primitives ?? [];
   const invariants = registry.invariants ?? [];
@@ -191,7 +191,7 @@ function registryProblems(root: string, registry: Registry): Array<string> {
       ]);
     }
   }
-  const journeyIds = new Set(journeys(root).map((journey) => journey.id));
+  const journeyIds = new Set(Journeys.journeys(root).map((journey) => journey.id));
   for (const invariant of invariants) {
     for (const problem of invariantProblems(root, invariant, journeyIds)) {
       problems.push([`invariant \`${invariant.id}\``, problem]);
@@ -210,18 +210,18 @@ function registryProblems(root: string, registry: Registry): Array<string> {
       ]);
     }
   }
-  return problems.map(([entry, problem]) => `${registryFile}: ${entry} ${problem}`);
+  return problems.map(([entry, problem]) => `${ImportPolicyMjs.registryFile}: ${entry} ${problem}`);
 }
 
 /** The problems of the registry in `root`. A project with no registry has nothing to check. */
-export function checkPrimitives(root: string): Array<string> {
-  const registry: Registry | null = readRegistry(root);
+export function checkPrimitives(root: string): string[] {
+  const registry: Registry | null = ImportPolicyMjs.readRegistry(root);
   if (!registry) {
     return [];
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   try {
-    parseRegistry(registry);
+    ImportPolicyMjs.parseRegistry(registry);
   } catch (error) {
     errors.push(error instanceof Error ? error.message : String(error));
   }
@@ -233,10 +233,10 @@ export function checkPrimitives(root: string): Array<string> {
  * registry and how many of its invariants have no journey yet. It prints
  * nothing when the count is 0.
  */
-export function journeyCount(root: string): Array<string> {
-  const registry: Registry | null = readRegistry(root);
+export function journeyCount(root: string): string[] {
+  const registry: Registry | null = ImportPolicyMjs.readRegistry(root);
   const count = registry ? countNotWritten(registry) : 0;
-  return count > 0 ? [`${registryFile}:${count}`] : [];
+  return count > 0 ? [`${ImportPolicyMjs.registryFile}:${count}`] : [];
 }
 
 if (import.meta.main && process.argv.includes('--count')) {
@@ -250,7 +250,7 @@ if (import.meta.main && process.argv.includes('--count')) {
     console.error(
       [
         `Primitives check failed (${errors.length}).`,
-        `Fix each entry below in ${registryFile}. See docs/contributing/architecture/index.md#modules.`,
+        `Fix each entry below in ${ImportPolicyMjs.registryFile}. See docs/contributing/architecture/index.md#modules.`,
         '',
         ...errors,
       ].join('\n'),

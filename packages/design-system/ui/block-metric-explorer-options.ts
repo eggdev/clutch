@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 import type { BlockRangeOption } from '@repo/design-system/ui/block-range-picker-options';
 
@@ -42,7 +42,7 @@ export type BlockMetricExplorerLabels = BlockStatusLabels & {
 };
 
 export const metricExplorerLabels: BlockMetricExplorerLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   range: 'Range',
   metric: 'Metric',
   chartHelp: '{title}. Arrow keys read each week, Enter pins the week, Escape clears the pin.',

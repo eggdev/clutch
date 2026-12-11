@@ -3,7 +3,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ColorSwatchOptions, ColorPaletteOptions } from '@repo/design-system/ui/options';
 import { formatHex8, parse } from 'culori';
 
-export function ColorSwatch<M>(h: ThemedH<M>, options: ColorSwatchOptions) {
+export function colorSwatch<M>(h: ThemedH<M>, options: ColorSwatchOptions) {
   const styles = swatch(h.reads.theme);
   const { color, label, size = 'md', showHex } = options;
   return h.view.style(styles.root.view).children(
@@ -21,13 +21,13 @@ export function ColorSwatch<M>(h: ThemedH<M>, options: ColorSwatchOptions) {
   );
 }
 
-export function ColorPalette<M>(h: ThemedH<M>, options: ColorPaletteOptions) {
+export function colorPalette<M>(h: ThemedH<M>, options: ColorPaletteOptions) {
   const styles = swatch(h.reads.theme);
   return h.view
     .style(styles.palette.view)
     .children(
       options.colors.map((item, index) =>
-        ColorSwatch(h, { ...item, size: options.size, showHex: options.showHex }).key(
+        colorSwatch(h, { ...item, size: options.size, showHex: options.showHex }).key(
           String(index),
         ),
       ),

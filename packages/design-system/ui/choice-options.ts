@@ -15,7 +15,7 @@ export type SwitchOptions<M> = {
   readonly name?: string;
   readonly value?: string;
   readonly className?: string;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 export type CheckboxOptions<M> = Omit<SwitchOptions<M>, 'checked' | 'defaultChecked'> & {
@@ -55,11 +55,11 @@ export type CheckboxGroupOptions<M, R = never> = GroupCaption & {
     readonly disabled?: boolean;
   }>;
   readonly value: ReadonlyArray<string>;
-  readonly onValueChange: (value: Array<string>) => M | undefined;
+  readonly onValueChange: (value: string[]) => M | undefined;
   readonly orientation?: 'vertical' | 'horizontal';
   readonly name?: string;
   readonly className?: string;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 type ChoiceRootOptions = {
@@ -72,14 +72,14 @@ export type ChoiceItemOptions = ChoiceRootOptions & {
   /** Under the label of an item in a `card` radio group. */
   readonly description?: string;
   readonly disabled?: boolean;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 type ChoiceGroupOptions<Value, Root, Item, Content> = {
   readonly key: string;
   readonly className?: string;
   readonly disabled?: boolean;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
   readonly view: (group: {
     readonly value: Value;
     readonly root: (options?: ChoiceRootOptions) => Root;
@@ -114,7 +114,7 @@ export type ToggleGroupOptions<M, Root, Item, Content> = ChoiceGroupOptions<
   readonly spacing?: string;
   readonly value?: string | ReadonlyArray<string>;
   readonly defaultValue?: string | ReadonlyArray<string>;
-  readonly onValueChange?: (value: string | Array<string>) => M | undefined;
+  readonly onValueChange?: (value: string | string[]) => M | undefined;
   /** `toolbar` is a flat group of square icon buttons: a hairline frame, and a flat accent fill behind the pressed one. `pill` is a frameless rounded group that fits its choices, each a wide pill. */
   readonly variant?: 'default' | 'outline' | 'toolbar' | 'pill';
   readonly size?: 'default' | 'sm' | 'lg';
@@ -125,8 +125,8 @@ export type SliderOptions<M> = {
   readonly className?: string;
   readonly value?: ReadonlyArray<number>;
   readonly defaultValue?: ReadonlyArray<number>;
-  readonly onValueChange?: (value: Array<number>) => M | undefined;
-  readonly onValueCommit?: (value: Array<number>) => M | undefined;
+  readonly onValueChange?: (value: number[]) => M | undefined;
+  readonly onValueCommit?: (value: number[]) => M | undefined;
   readonly min?: number;
   readonly max?: number;
   readonly step?: number;
@@ -140,7 +140,7 @@ export type SliderOptions<M> = {
   readonly thumbs?: number;
   readonly name?: string;
   readonly form?: string;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
 };
 
 export type SliderDetentsOptions<M> = {

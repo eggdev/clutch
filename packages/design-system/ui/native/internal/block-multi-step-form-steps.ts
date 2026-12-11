@@ -1,20 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  FORM_DAYS,
-  FORM_KINDS,
-  FORM_PEOPLE,
-  FORM_ROOMS,
-  FORM_TIMES,
-  FORM_VISITS,
-} from '@repo/design-system/ui/block-multi-step-form-data';
-import { BlockMultiStepFormMessage as Message } from '@repo/design-system/ui/block-multi-step-form-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Input } from '@repo/design-system/ui/native/input';
-import { NumberInput } from '@repo/design-system/ui/native/number-input';
-import { RadioGroup } from '@repo/design-system/ui/native/radio-group';
-import { Select } from '@repo/design-system/ui/native/select';
+import * as BlockMultiStepFormData from '@repo/design-system/ui/block-multi-step-form-data';
+import * as BlockMultiStepFormState from '@repo/design-system/ui/block-multi-step-form-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
+import { input } from '@repo/design-system/ui/native/input';
+import { numberInput } from '@repo/design-system/ui/native/number-input';
+import { radioGroup } from '@repo/design-system/ui/native/radio-group';
+import { select } from '@repo/design-system/ui/native/select';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 
 type FormStepModel = {
   readonly index: number;
@@ -32,27 +26,27 @@ type FormStepModel = {
 };
 
 export function renderNativeFormStepBody(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockMultiStepFormState.BlockMultiStepFormMessage.Type>,
   model: FormStepModel,
   summaryRows: ReadonlyArray<readonly [string, string, number]>,
 ) {
   const { theme } = h.reads;
   const labelStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: '500' as const,
     color: theme.fg,
   };
   const bodyStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const mutedStyle = { ...bodyStyle, color: theme.fgMuted };
   const errorStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: '#ef4444',
@@ -64,15 +58,20 @@ export function renderNativeFormStepBody(
       .style({ flex: 1, gap: 6 })
       .children(
         h.text.style(labelStyle).children(label),
-        Select(h, {
+        select(h, {
           key: `multi-step-form-${name}`,
           value: model[name],
           onValueChange: (value) =>
-            name === 'opens' ? Message.SetOpens({ value }) : Message.SetCloses({ value }),
-          items: FORM_TIMES,
+            name === 'opens'
+              ? BlockMultiStepFormState.BlockMultiStepFormMessage.SetOpens({ value })
+              : BlockMultiStepFormState.BlockMultiStepFormMessage.SetCloses({ value }),
+          items: BlockMultiStepFormData.FORM_TIMES,
           view: (s) => [
             s.trigger({ attrs: { 'aria-label': label } }, s.value()),
-            s.content({}, ...FORM_TIMES.map((t) => s.item({ value: t.value }))),
+            s.content(
+              {},
+              ...BlockMultiStepFormData.FORM_TIMES.map((t) => s.item({ value: t.value })),
+            ),
           ],
         }),
       );
@@ -82,14 +81,14 @@ export function renderNativeFormStepBody(
     label: string,
     value: number,
     range: { readonly min: number; readonly max: number },
-    set: (n: number) => typeof Message.Type,
+    set: (n: number) => typeof BlockMultiStepFormState.BlockMultiStepFormMessage.Type,
   ) =>
     h.view
       .key(`counter-${name}`)
       .style({ gap: 6 })
       .children(
         h.text.style(labelStyle).children(label),
-        NumberInput(h, {
+        numberInput(h, {
           value,
           min: range.min,
           max: range.max,
@@ -100,36 +99,39 @@ export function renderNativeFormStepBody(
         }),
       );
 
-  switch (model.index) {
-    case 0: {
-      return h.view
+  return Match.value(model.index).pipe(
+    Match.when(0, () =>
+      h.view
         .key('fields-clinic')
         .style({ gap: 16 })
         .children(
           h.view.style({ gap: 6 }).children(
             h.text.style(labelStyle).children('Clinic name'),
-            Input(h)
+            input(h)
               .key('name')
               .prop('accessibilityLabel', 'Clinic name')
               .prop('placeholder', 'Harbour Street Physio')
               .style({ height: 42 })
               .value(model.name)
-              .on('input', ({ value }) => Message.Named({ value })),
-            model.nameError === '' ? undefined : h.text.style(errorStyle).children(model.nameError),
+              .on('input', ({ value }) =>
+                BlockMultiStepFormState.BlockMultiStepFormMessage.Named({ value }),
+              ),
+            model.nameError !== '' && h.text.style(errorStyle).children(model.nameError),
           ),
           h.view
             .key('kind')
             .style({ gap: 8 })
             .children(
               h.text.style(labelStyle).children('Kind of practice'),
-              RadioGroup(h, {
+              radioGroup(h, {
                 key: 'multi-step-form-kind',
                 value: model.kind,
-                onValueChange: (value) => Message.PickedKind({ value }),
+                onValueChange: (value) =>
+                  BlockMultiStepFormState.BlockMultiStepFormMessage.PickedKind({ value }),
                 attrs: { 'aria-label': 'Kind of practice' },
                 view: (g) =>
                   g.root().children(
-                    FORM_KINDS.map((k) =>
+                    BlockMultiStepFormData.FORM_KINDS.map((k) =>
                       h.view
                         .key(k.value)
                         .style({
@@ -144,10 +146,10 @@ export function renderNativeFormStepBody(
                   ),
               }),
             ),
-        );
-    }
-    case 1: {
-      return h.view
+        ),
+    ),
+    Match.when(1, () =>
+      h.view
         .key('fields-hours')
         .style({ gap: 16 })
         .children(
@@ -157,7 +159,7 @@ export function renderNativeFormStepBody(
             .children(
               h.text.style(labelStyle).children('Open on'),
               h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-                FORM_DAYS.map((day) => {
+                BlockMultiStepFormData.FORM_DAYS.map((day) => {
                   const on = model.days.includes(day);
                   return h.view
                     .key(day)
@@ -169,18 +171,20 @@ export function renderNativeFormStepBody(
                       paddingVertical: 6,
                     })
                     .children(
-                      Checkbox(h, {
+                      NativeCheckbox.checkbox(h, {
                         key: `multi-step-form-day-${day}`,
                         checked: on,
                         label: day,
-                        onCheckedChange: (next) => Message.ToggledDay({ day, on: next }),
+                        onCheckedChange: (next) =>
+                          BlockMultiStepFormState.BlockMultiStepFormMessage.ToggledDay({
+                            day,
+                            on: next,
+                          }),
                       }),
                     );
                 }),
               ),
-              model.daysError === ''
-                ? undefined
-                : h.text.style(errorStyle).children(model.daysError),
+              model.daysError !== '' && h.text.style(errorStyle).children(model.daysError),
             ),
           h.view
             .style({ gap: 6 })
@@ -188,43 +192,53 @@ export function renderNativeFormStepBody(
               h.view
                 .style({ flexDirection: 'row', gap: 12 })
                 .children(timeSelect('opens', 'Opens at'), timeSelect('closes', 'Closes at')),
-              model.hoursError === ''
-                ? undefined
-                : h.text.style(errorStyle).children(model.hoursError),
+              model.hoursError !== '' && h.text.style(errorStyle).children(model.hoursError),
             ),
-        );
-    }
-    case 2: {
-      return h.view
+        ),
+    ),
+    Match.when(2, () =>
+      h.view
         .key('fields-team')
         .style({ gap: 16 })
         .children(
-          counter('rooms', 'Treatment rooms', model.rooms, FORM_ROOMS, (value) =>
-            Message.SetRooms({ value }),
+          counter(
+            'rooms',
+            'Treatment rooms',
+            model.rooms,
+            BlockMultiStepFormData.FORM_ROOMS,
+            (value) => BlockMultiStepFormState.BlockMultiStepFormMessage.SetRooms({ value }),
           ),
-          counter('people', 'Practitioners', model.people, FORM_PEOPLE, (value) =>
-            Message.SetPeople({ value }),
+          counter(
+            'people',
+            'Practitioners',
+            model.people,
+            BlockMultiStepFormData.FORM_PEOPLE,
+            (value) => BlockMultiStepFormState.BlockMultiStepFormMessage.SetPeople({ value }),
           ),
           h.view
             .key('visit')
             .style({ gap: 6 })
             .children(
               h.text.style(labelStyle).children('Usual visit length'),
-              Select(h, {
+              select(h, {
                 key: 'multi-step-form-visit',
                 value: model.visit,
-                onValueChange: (value) => Message.SetVisit({ value }),
-                items: FORM_VISITS,
+                onValueChange: (value) =>
+                  BlockMultiStepFormState.BlockMultiStepFormMessage.SetVisit({ value }),
+                items: BlockMultiStepFormData.FORM_VISITS,
                 view: (s) => [
                   s.trigger({ attrs: { 'aria-label': 'Usual visit length' } }, s.value()),
-                  s.content({}, ...FORM_VISITS.map((v) => s.item({ value: v.value }))),
+                  s.content(
+                    {},
+                    ...BlockMultiStepFormData.FORM_VISITS.map((v) => s.item({ value: v.value })),
+                  ),
                 ],
               }),
             ),
-        );
-    }
-    default: {
-      return h.view
+        ),
+    ),
+    Match.orElse(() =>
+      h.view
         .key('summary')
         .style({
           borderRadius: 8,
@@ -247,7 +261,9 @@ export function renderNativeFormStepBody(
                 h.text.style({ ...mutedStyle, width: 105 }).children(term),
                 h.text.style({ ...bodyStyle, flex: 1 }).children(value),
                 Pressable(h, {
-                  onPress: Message.ChangedIndex({ index: step }),
+                  onPress: BlockMultiStepFormState.BlockMultiStepFormMessage.ChangedIndex({
+                    index: step,
+                  }),
                   props: { pressedStyle: { opacity: 0.7 } },
                 })
                   .prop('accessible', true)
@@ -260,7 +276,7 @@ export function renderNativeFormStepBody(
                   ),
               ),
           ),
-        );
-    }
-  }
+        ),
+    ),
+  );
 }

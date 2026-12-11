@@ -1,24 +1,16 @@
-import { SEAT_STOPS, SEAT_TICKS } from '@repo/design-system/ui/block-pricing-calculator-data';
+import * as BlockPricingCalculatorData from '@repo/design-system/ui/block-pricing-calculator-data';
 import type { BlockPricingCalculatorOptions } from '@repo/design-system/ui/block-pricing-calculator-options';
-import {
-  BlockPricingCalculatorMessage as Message,
-  blockPricingCalculatorSpec,
-  blockPricingCalculatorState,
-  blockPricingCalculatorView,
-} from '@repo/design-system/ui/block-pricing-calculator-state';
-import { count, money, plural } from '@repo/design-system/ui/block-usage-pricing-data';
-import { toggleProps } from '@repo/design-system/ui/choice-state';
+import * as BlockPricingCalculatorState from '@repo/design-system/ui/block-pricing-calculator-state';
+import * as BlockUsagePricingData from '@repo/design-system/ui/block-usage-pricing-data';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockPricingCalculatorWeb as web } from '@repo/design-system/ui/web/internal/block-pricing-calculator.stylex';
-import {
-  ChoiceControl,
-  choiceNavigation,
-} from '@repo/design-system/ui/web/internal/choice-control';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import * as InternalChoiceControl from '@repo/design-system/ui/web/internal/choice-control';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, Minus, Plus } from 'lucide';
@@ -26,20 +18,28 @@ import { Check, Minus, Plus } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const pos = (i: number) => (i / (SEAT_STOPS.length - 1)) * 100;
+const pos = (i: number) => (i / (BlockPricingCalculatorData.SEAT_STOPS.length - 1)) * 100;
 
-const Control = Html.component(blockPricingCalculatorSpec).make({
-  ...blockPricingCalculatorState,
+const Control = Html.component(BlockPricingCalculatorState.blockPricingCalculatorSpec).make({
+  ...BlockPricingCalculatorState.blockPricingCalculatorState,
   view: (h, model) => {
-    const { seats, chosen, chosenCents, cards } = blockPricingCalculatorView(model);
+    const { seats, chosen, chosenCents, cards } =
+      BlockPricingCalculatorState.blockPricingCalculatorView(model);
 
-    const billingToggle = ChoiceControl(h, {
+    const billingToggle = InternalChoiceControl.ChoiceControl(h, {
       key: 'pricing-calculator-period',
-      props: toggleProps({ type: 'single', value: model.yearly ? 'yearly' : 'monthly' }),
+      props: ChoiceState.toggleProps({
+        type: 'single',
+        value: model.yearly ? 'yearly' : 'monthly',
+      }),
       onEmit: {
         Changed: ({ values }) => {
           const [value = ''] = values;
-          return value === '' ? undefined : Message.ChangedPeriod({ yearly: value === 'yearly' });
+          return value === ''
+            ? undefined
+            : BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedPeriod({
+                yearly: value === 'yearly',
+              });
         },
       },
       view: (p) =>
@@ -51,7 +51,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
             'data-choice-group': '',
             tabindex: '0',
           })
-          .onMount(choiceNavigation({ mode: 'single' }))
+          .onMount(InternalChoiceControl.choiceNavigation({ mode: 'single' }))
           .children(
             (['monthly', 'yearly'] as const).map((period) => {
               const checked = p.values.includes(period);
@@ -82,9 +82,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                     .class(css(web.toggleLabel))
                     .children(
                       period === 'monthly' ? 'Monthly' : 'Yearly',
-                      period === 'yearly'
-                        ? h.span.class(css(web.saveNote)).children('Save 20%')
-                        : undefined,
+                      period === 'yearly' && h.span.class(css(web.saveNote)).children('Save 20%'),
                     ),
                 );
             }),
@@ -111,15 +109,17 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
             ),
           h.div.class(css(web.controlsGrid)).children(
             h.div.class(css(web.sliderGroup)).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon',
                 disabled: model.index === 0,
                 className: css(web.stepButton),
-                onPress: Message.ChangedSeats({ index: model.index - 1 }),
+                onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedSeats({
+                  index: model.index - 1,
+                }),
               })
                 .attr('aria-label', 'Fewer practitioners')
-                .children(Icon(h, { icon: Minus, size: 16 })),
+                .children(icon(h, { icon: Minus, size: 16 })),
               h.div.class(css(web.sliderWrap)).children(
                 h.div.class(css(web.control)).children(
                   h.div
@@ -128,19 +128,23 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                       h.span.class(css(web.controlLabel)).children('Practitioners on your team'),
                       h.span
                         .class(css(web.controlValue))
-                        .children(plural(seats, 'practitioner', 'practitioners')),
+                        .children(
+                          BlockUsagePricingData.plural(seats, 'practitioner', 'practitioners'),
+                        ),
                     ),
-                  Slider(h, {
+                  slider(h, {
                     key: 'pricing-calculator-seats',
                     value: [model.index],
                     min: 0,
-                    max: SEAT_STOPS.length - 1,
+                    max: BlockPricingCalculatorData.SEAT_STOPS.length - 1,
                     step: 1,
                     onValueChange: (values) => {
                       const first = values[0];
                       return first === undefined
                         ? undefined
-                        : Message.ChangedSeats({ index: first });
+                        : BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedSeats({
+                            index: first,
+                          });
                     },
                     attrs: { 'aria-label': 'Practitioners on your team' },
                   }),
@@ -149,29 +153,33 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                   .attr('aria-hidden', 'true')
                   .class(css(web.scale))
                   .children(
-                    SEAT_TICKS.map((i) =>
+                    BlockPricingCalculatorData.SEAT_TICKS.map((i) =>
                       h.span
                         .key(`tick-${i}`)
                         .class(
                           css(
                             web.tick,
-                            i === SEAT_STOPS.length - 1 ? web.tickEnd : i > 0 && web.tickCenter,
+                            i === BlockPricingCalculatorData.SEAT_STOPS.length - 1
+                              ? web.tickEnd
+                              : i > 0 && web.tickCenter,
                           ),
                         )
                         .attr('style', `left:${pos(i)}%`)
-                        .children(String(SEAT_STOPS[i])),
+                        .children(String(BlockPricingCalculatorData.SEAT_STOPS[i])),
                     ),
                   ),
               ),
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon',
-                disabled: model.index === SEAT_STOPS.length - 1,
+                disabled: model.index === BlockPricingCalculatorData.SEAT_STOPS.length - 1,
                 className: css(web.stepButton),
-                onPress: Message.ChangedSeats({ index: model.index + 1 }),
+                onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedSeats({
+                  index: model.index + 1,
+                }),
               })
                 .attr('aria-label', 'More practitioners')
-                .children(Icon(h, { icon: Plus, size: 16 })),
+                .children(icon(h, { icon: Plus, size: 16 })),
             ),
             billingToggle,
           ),
@@ -179,29 +187,33 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
             .attr('aria-live', 'polite')
             .class(css(blockChromeWeb.srOnly))
             .children(
-              `${chosen.name} for ${plural(seats, 'practitioner', 'practitioners')}: ${money(chosenCents)} a month.`,
+              `${chosen.name} for ${BlockUsagePricingData.plural(seats, 'practitioner', 'practitioners')}: ${BlockUsagePricingData.money(chosenCents)} a month.`,
             ),
           h.div.class(css(web.plansGrid)).children(
             cards.map((card) => {
               let actionBtn;
               if (!card.fit) {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'secondary',
                   className: css(web.mutedBtn),
-                  onPress: Message.UsedSeats({ seats: card.plan.cap }),
-                }).children(`Use ${count(card.plan.cap)} seats`);
+                  onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.UsedSeats({
+                    seats: card.plan.cap,
+                  }),
+                }).children(`Use ${BlockUsagePricingData.count(card.plan.cap)} seats`);
               } else if (card.isChosen) {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'primary',
                   className: css(web.fullWidthBtn),
                 })
                   .attr('aria-pressed', 'true')
-                  .children(Icon(h, { icon: Check, size: 16 }), `${card.plan.name} chosen`);
+                  .children(icon(h, { icon: Check, size: 16 }), `${card.plan.name} chosen`);
               } else {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'outline',
                   className: css(web.fullWidthBtn),
-                  onPress: Message.ChosePlan({ plan: card.plan.id }),
+                  onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChosePlan({
+                    plan: card.plan.id,
+                  }),
                 })
                   .attr('aria-pressed', 'false')
                   .children(`Choose ${card.plan.name}`);
@@ -222,18 +234,19 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                         h.h3.class(css(web.planTitle)).children(card.plan.name),
                         h.p.class(css(web.planTagline)).children(card.copy.tagline),
                       ),
-                    card.isRecommended
-                      ? Badge(h, {
-                          label: 'Recommended',
-                          className: css(web.recommendedBadge),
-                        })
-                      : undefined,
+                    card.isRecommended &&
+                      badge(h, {
+                        label: 'Recommended',
+                        className: css(web.recommendedBadge),
+                      }),
                   ),
                   h.div.children(
                     h.p
                       .class(css(web.priceRow))
                       .children(
-                        h.span.class(css(web.priceValue)).children(money(card.perSeat, true)),
+                        h.span
+                          .class(css(web.priceValue))
+                          .children(BlockUsagePricingData.money(card.perSeat, true)),
                         h.span.class(css(web.priceUnit)).children('per seat a month'),
                       ),
                     h.div
@@ -244,19 +257,21 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                               h.p
                                 .class(css(web.billingPrimary))
                                 .children(
-                                  `${money(card.total)} a month for ${plural(seats, 'seat', 'seats')}`,
+                                  `${BlockUsagePricingData.money(card.total)} a month for ${BlockUsagePricingData.plural(seats, 'seat', 'seats')}`,
                                 ),
                               h.p
                                 .class(css(web.billingSecondary))
                                 .children(
                                   model.yearly
-                                    ? `Billed ${money(card.total * 12)} a year`
+                                    ? `Billed ${BlockUsagePricingData.money(card.total * 12)} a year`
                                     : 'Billed every month',
                                 ),
                             )
                           : h.p
                               .class(css(web.billingSecondary))
-                              .children(`Holds up to ${count(card.plan.cap)} practitioners.`),
+                              .children(
+                                `Holds up to ${BlockUsagePricingData.count(card.plan.cap)} practitioners.`,
+                              ),
                       ),
                   ),
                   actionBtn,
@@ -267,7 +282,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
                       card.features.map((f) =>
                         h.li.key(f).children(
                           h.span.class(css(web.featureRow)).children(
-                            Icon(h, {
+                            icon(h, {
                               icon: Check,
                               size: 16,
                               className: css(web.featureIcon),
@@ -289,7 +304,7 @@ const Control = Html.component(blockPricingCalculatorSpec).make({
  * Team-size pricing calculator: step or slide through practitioner counts, switch
  * monthly/yearly billing, and compare or pick the plan that fits.
  */
-export function BlockPricingCalculator<M>(
+export function blockPricingCalculator<M>(
   h: Html.H<M>,
   options: BlockPricingCalculatorOptions = {},
 ) {

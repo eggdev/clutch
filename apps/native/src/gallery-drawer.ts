@@ -1,13 +1,13 @@
 import * as Native from '@effect/ui-native/Native';
-import { galleryDrawerMessage, galleryDrawerSpec } from '@repo/application/ui/gallery-drawer';
+import * as GalleryDrawer from '@repo/application/ui/gallery-drawer';
 import type { DrawerSnapPoint } from '@repo/design-system/ui/disclosure-options';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Drawer, DrawerFooter, DrawerHeader } from '@repo/design-system/ui/native/drawer';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import * as NativeDrawer from '@repo/design-system/ui/native/drawer';
 import { button } from '@repo/design-system/ui/native/styles/button';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const rows = Array.from({ length: 12 }, (_, i) => `Activity ${i + 1}`);
+const rows = globalThis.Array.from({ length: 12 }, (_, i) => `Activity ${i + 1}`);
 
 function renderDrawer<M>(
   h: ThemedH<M>,
@@ -15,7 +15,7 @@ function renderDrawer<M>(
   onSnapPointChange: (value: DrawerSnapPoint | null) => M | undefined,
 ) {
   const buttonControl = (label: string, small = false, onPress?: M, primary = false) =>
-    Button(h, {
+    uiButton(h, {
       label,
       variant: primary ? 'primary' : 'outline',
       size: small ? 'sm' : 'default',
@@ -30,7 +30,7 @@ function renderDrawer<M>(
       .style({ ...surface.base.view, ...look.view, ...size.view })
       .children(h.text.style({ ...surface.base.text, ...look.text, ...size.text }).children(label));
   };
-  const flow = (children: Array<Native.NoTextInput<M>>) => h.view.children(...children);
+  const flow = (children: Native.NoTextInput<M>[]) => h.view.children(...children);
   const centered = { width: '100%' as const, maxWidth: 384, alignSelf: 'center' as const };
   const rowsView = () =>
     h.view
@@ -63,14 +63,14 @@ function renderDrawer<M>(
           backgroundColor: h.reads.theme.bg,
         })
         .children(
-          Drawer(h, {
+          NativeDrawer.drawer(h, {
             key: 'goal',
             view: (d) =>
               flow([
                 d.trigger(drawerButton('Open Drawer')),
                 d.content()?.children(
                   h.view.style(centered).children(
-                    DrawerHeader(h).children(
+                    NativeDrawer.drawerHeader(h).children(
                       d.title().children('Move Goal'),
                       d.description().children('Set your daily activity goal.'),
                     ),
@@ -92,7 +92,7 @@ function renderDrawer<M>(
                         })
                         .children('Calories/day'),
                     ),
-                    DrawerFooter(h).children(
+                    NativeDrawer.drawerFooter(h).children(
                       buttonControl('Submit', false, undefined, true),
                       d.close(drawerButton('Cancel')),
                     ),
@@ -100,7 +100,7 @@ function renderDrawer<M>(
                 ),
               ]),
           }),
-          Drawer(h, {
+          NativeDrawer.drawer(h, {
             key: 'right',
             direction: 'right',
             view: (d) =>
@@ -109,16 +109,16 @@ function renderDrawer<M>(
                 d
                   .content()
                   ?.children(
-                    DrawerHeader(h).children(
+                    NativeDrawer.drawerHeader(h).children(
                       d.title().children('Activity'),
                       d.description().children('Everything from this week.'),
                     ),
                     rowsView(),
-                    DrawerFooter(h).children(d.close(drawerButton('Close'))),
+                    NativeDrawer.drawerFooter(h).children(d.close(drawerButton('Close'))),
                   ),
               ]),
           }),
-          Drawer(h, {
+          NativeDrawer.drawer(h, {
             key: 'snap',
             snapPoints: ['200px', 0.6, 1],
             activeSnapPoint: snap,
@@ -130,7 +130,7 @@ function renderDrawer<M>(
                   .content()
                   ?.children(
                     d.handle(),
-                    DrawerHeader(h).children(
+                    NativeDrawer.drawerHeader(h).children(
                       d.title().children('Snap points'),
                       d.description().children(`Snap: ${String(snap)}`),
                     ),
@@ -145,18 +145,18 @@ function renderDrawer<M>(
                   ),
               ]),
           }),
-          Drawer(h, {
+          NativeDrawer.drawer(h, {
             key: 'parent',
             view: (d) =>
               flow([
                 d.trigger(drawerButton('Open parent')),
                 d.content()?.children(
                   h.view.style(centered).children(
-                    DrawerHeader(h).children(
+                    NativeDrawer.drawerHeader(h).children(
                       d.title().children('Parent drawer'),
                       d.description().children('Open the nested drawer from here.'),
                     ),
-                    DrawerFooter(h).children(
+                    NativeDrawer.drawerFooter(h).children(
                       d.nested({
                         key: 'nested',
                         view: (n) =>
@@ -168,11 +168,13 @@ function renderDrawer<M>(
                                 h.view
                                   .style({ ...centered, marginTop: 96, height: '40%' })
                                   .children(
-                                    DrawerHeader(h).children(
+                                    NativeDrawer.drawerHeader(h).children(
                                       n.title().children('Nested drawer'),
                                       n.description().children('Drag it away or close it.'),
                                     ),
-                                    DrawerFooter(h).children(n.close(drawerButton('Done'))),
+                                    NativeDrawer.drawerFooter(h).children(
+                                      n.close(drawerButton('Done')),
+                                    ),
                                   ),
                               ),
                           ]),
@@ -183,7 +185,7 @@ function renderDrawer<M>(
                 ),
               ]),
           }),
-          Drawer(h, {
+          NativeDrawer.drawer(h, {
             key: 'handle-only',
             handleOnly: true,
             view: (d) =>
@@ -196,11 +198,11 @@ function renderDrawer<M>(
                     h.view
                       .style(centered)
                       .children(
-                        DrawerHeader(h).children(
+                        NativeDrawer.drawerHeader(h).children(
                           d.title().children('Handle only'),
                           d.description().children('Only the handle drags this drawer.'),
                         ),
-                        DrawerFooter(h).children(d.close(drawerButton('Close'))),
+                        NativeDrawer.drawerFooter(h).children(d.close(drawerButton('Close'))),
                       ),
                   ),
               ]),
@@ -209,11 +211,16 @@ function renderDrawer<M>(
   };
 }
 
-const Demo = Native.component({ ...galleryDrawerSpec, reads: nativeThemeReads }).make({
+const Demo = Native.component({
+  ...GalleryDrawer.galleryDrawerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
   init: (): { snap: DrawerSnapPoint | null } => ({ snap: '200px' }),
   update: { Snapped: ($, { snap }) => $.evolve({ snap }) },
   view: (h, model) =>
-    renderDrawer(h, model.snap, (snap) => galleryDrawerMessage.Snapped({ snap })).drawer(),
+    renderDrawer(h, model.snap, (snap) =>
+      GalleryDrawer.galleryDrawerMessage.Snapped({ snap }),
+    ).drawer(),
 });
 export function galleryDrawer<M>(h: ThemedH<M>) {
   return { drawer: () => Demo(h, {}) };

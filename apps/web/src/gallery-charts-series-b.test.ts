@@ -36,7 +36,7 @@ const Sample = (name: RouteName) =>
 const run = <E>(
   name: RouteName,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, E, TestHost.TestHost>,
 ) =>
   Effect.runPromise(

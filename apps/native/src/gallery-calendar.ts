@@ -1,12 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
-import { Calendar } from '@repo/design-system/ui/native/calendar';
-import { DatePicker } from '@repo/design-system/ui/native/date-picker';
-import { DateRangePicker } from '@repo/design-system/ui/native/date-range-picker';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
+import { calendar } from '@repo/design-system/ui/native/calendar';
+import { datePicker } from '@repo/design-system/ui/native/date-picker';
+import { dateRangePicker } from '@repo/design-system/ui/native/date-range-picker';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { TimePicker } from '@repo/design-system/ui/native/time-picker';
-import { Muted } from '@repo/design-system/ui/native/typography';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import { timePicker } from '@repo/design-system/ui/native/time-picker';
+import * as Typography from '@repo/design-system/ui/native/typography';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -23,16 +23,16 @@ import {
 import { CalendarVariantsDemo } from '@/src/gallery-calendar-variants';
 
 const Message = UiSchema.TaggedEnum({
-  PickedDate: { date: CalendarSelectionSchema },
-  PickedRange: { range: CalendarSelectionSchema },
+  PickedDate: { date: CalendarState.CalendarSelectionSchema },
+  PickedRange: { range: CalendarState.CalendarSelectionSchema },
   Changed: { value: Schema.String },
 });
 const CalendarDemo = Native.component({
   name: 'CalendarGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
-    date: CalendarSelectionSchema,
-    range: CalendarSelectionSchema,
+    date: CalendarState.CalendarSelectionSchema,
+    range: CalendarState.CalendarSelectionSchema,
     last: Schema.String,
   }),
   message: Message,
@@ -50,7 +50,7 @@ const CalendarDemo = Native.component({
     return h.scroll.style({ flex: 1 }).children(
       h.view.style({ gap: 32, padding: 16 }).children(
         h.view.style({ gap: 12 }).children(
-          Calendar(h, {
+          calendar(h, {
             key: 'single',
             mode: 'single',
             today,
@@ -63,7 +63,7 @@ const CalendarDemo = Native.component({
         ),
         h.view.style({ gap: 12 }).children(
           h.scroll.prop('horizontal', true).children(
-            Calendar(h, {
+            calendar(h, {
               key: 'range',
               mode: 'range',
               today,
@@ -82,8 +82,8 @@ const CalendarDemo = Native.component({
 
 const PickerDemo = Native.component({
   name: 'DatePickerGallery',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ date: CalendarSelectionSchema }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ date: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ date: undefined }),
@@ -95,19 +95,19 @@ const PickerDemo = Native.component({
   view: (h, model) => {
     const date = asDate(model.date);
     return h.view.style({ width: 280, gap: 16, padding: 16 }).children(
-      DatePicker(h, {
+      datePicker(h, {
         key: 'main',
         today,
         value: date,
         onChange: (value) => Message.PickedDate({ date: value }),
       }),
-      DatePicker(h, {
+      datePicker(h, {
         key: 'preset',
         today,
         value: new Date(2026, 5, 21),
         placeholder: 'Preset',
       }),
-      DatePicker(h, { key: 'locked', today, disabled: true, placeholder: 'Locked' }),
+      datePicker(h, { key: 'locked', today, disabled: true, placeholder: 'Locked' }),
       h.text.style(note(h.reads.theme)).children(`Picked: ${date ? date.toDateString() : 'none'}`),
     );
   },
@@ -116,8 +116,8 @@ const PickerDemo = Native.component({
 /** The caller side of the range picker: it stores each change and shows the stored range. */
 const RangeDemo = Native.component({
   name: 'DateRangePickerGallery',
-  reads: nativeThemeReads,
-  model: Schema.Struct({ range: CalendarSelectionSchema }),
+  reads: Theme.nativeThemeReads,
+  model: Schema.Struct({ range: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ range: undefined }),
@@ -129,7 +129,7 @@ const RangeDemo = Native.component({
   view: (h, model) => {
     const range = asRange(model.range);
     return h.view.style({ width: 300, gap: 16, padding: 16 }).children(
-      DateRangePicker(h, {
+      dateRangePicker(h, {
         key: 'main',
         label: 'Report period',
         today,
@@ -138,21 +138,21 @@ const RangeDemo = Native.component({
         presets: rangePresets(today),
         max: today,
       }),
-      DateRangePicker(h, {
+      dateRangePicker(h, {
         key: 'locked',
         label: 'Billing period',
         today,
         value: rangePresets(today)[0]?.range,
         disabled: true,
       }),
-      Muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
+      Typography.muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
     );
   },
 });
 
 const TimeDemo = Native.component({
   name: 'TimePickerGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ last: Schema.String }),
   message: Message,
 }).make({
@@ -166,9 +166,9 @@ const TimeDemo = Native.component({
     h.view
       .style({ width: 320, gap: 16, padding: 16, alignItems: 'flex-start' })
       .children(
-        TimePicker(h, { key: 'default', onChange: (value) => Message.Changed({ value }) }),
-        TimePicker(h, { key: 'evening', value: '17:45' }),
-        TimePicker(h, { key: 'disabled', value: '09:30', disabled: true }),
+        timePicker(h, { key: 'default', onChange: (value) => Message.Changed({ value }) }),
+        timePicker(h, { key: 'evening', value: '17:45' }),
+        timePicker(h, { key: 'disabled', value: '09:30', disabled: true }),
         h.text.style(note(h.reads.theme)).children(`Last: ${model.last}`),
       ),
 });

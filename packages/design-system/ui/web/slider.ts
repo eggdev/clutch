@@ -1,13 +1,5 @@
 import type { SliderOptions, SliderDetentsOptions } from '@repo/design-system/ui/choice-options';
-import {
-  rangeSpec,
-  rangeState,
-  RangeMessage,
-  rangeProps,
-  percent,
-  thumbLabel,
-  detentDetails,
-} from '@repo/design-system/ui/range-state';
+import * as RangeState from '@repo/design-system/ui/range-state';
 import { range } from '@repo/design-system/ui/styles/range';
 import { rangeDetent } from '@repo/design-system/ui/web/internal/range-detent.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -26,7 +18,7 @@ const Drag = Mount.makeStream(
     },
   },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof RangeMessage.Type>((queue) =>
+    Stream.callback<typeof RangeState.RangeMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -73,11 +65,11 @@ const Drag = Mount.makeStream(
             }
           }
           nearest?.focus({ preventScroll: true });
-          Queue.offerUnsafe(queue, RangeMessage.Down({ fraction: fraction(e), index }));
+          Queue.offerUnsafe(queue, RangeState.RangeMessage.Down({ fraction: fraction(e), index }));
         };
         const move = (e: PointerEvent) => {
           if (e.pointerId === pointer) {
-            Queue.offerUnsafe(queue, RangeMessage.Move({ fraction: fraction(e) }));
+            Queue.offerUnsafe(queue, RangeState.RangeMessage.Move({ fraction: fraction(e) }));
           }
         };
         const release = (e: PointerEvent) => {
@@ -87,7 +79,9 @@ const Drag = Mount.makeStream(
           pointer = undefined;
           Queue.offerUnsafe(
             queue,
-            e.type === 'pointercancel' ? RangeMessage.Cancel() : RangeMessage.End(),
+            e.type === 'pointercancel'
+              ? RangeState.RangeMessage.Cancel()
+              : RangeState.RangeMessage.End(),
           );
         };
         node.addEventListener('pointerdown', down);
@@ -125,8 +119,8 @@ const keyboardKeys = new Set([
   'PageUp',
   'PageDown',
 ]);
-const Control = Html.component(rangeSpec).make({
-  ...rangeState,
+const Control = Html.component(RangeState.rangeSpec).make({
+  ...RangeState.rangeState,
   parts: (p, m) => ({
     values: p.props.values ?? m.values,
     held: m.active >= 0,
@@ -146,19 +140,19 @@ const Control = Html.component(rangeSpec).make({
       b.on(
         'keydown',
         ({ key, shift }) =>
-          keyboardKeys.has(key) ? RangeMessage.Key({ index, key, shift }) : undefined,
+          keyboardKeys.has(key) ? RangeState.RangeMessage.Key({ index, key, shift }) : undefined,
         { preventDefault: true },
       ),
     ),
   }),
 });
-export function Slider<M>(
+export function slider<M>(
   h: Html.H<M>,
   options: SliderOptions<M>,
   detent?: SliderDetentsOptions<M>,
 ) {
-  const props = rangeProps(options, detent);
-  const info = detent && detentDetails(detent);
+  const props = RangeState.rangeProps(options, detent);
+  const info = detent && RangeState.detentDetails(detent);
 
   return Control(h, {
     key: options.key,
@@ -169,7 +163,7 @@ export function Slider<M>(
     },
     view: (p) => {
       const { vertical, reversed } = props;
-      const positions = p.values.map((v) => percent(v, props.min, props.max));
+      const positions = p.values.map((v) => RangeState.percent(v, props.min, props.max));
       // One thumb unless `thumbs` asks for more, as the source draws it: a range slider
       // is `thumbs: 2`. The fill still spans every value.
       const drawn = Math.max(1, Math.min(options.thumbs ?? 1, positions.length));
@@ -229,7 +223,7 @@ export function Slider<M>(
               )
               .attrs({
                 role: 'slider',
-                'aria-label': thumbLabel(ariaLabel, index, positions.length),
+                'aria-label': RangeState.thumbLabel(ariaLabel, index, positions.length),
                 'aria-valuetext': info?.valueText ?? ariaValueText,
                 'aria-valuemin': String(props.min),
                 'aria-valuemax': String(props.max),
@@ -246,7 +240,7 @@ export function Slider<M>(
           }),
           ...(detent
             ? props.stops.map((value) => {
-                const at = percent(value, props.min, props.max);
+                const at = RangeState.percent(value, props.min, props.max);
                 return h.span
                   .key(`stop-${value}`)
                   .attr('aria-hidden', 'true')

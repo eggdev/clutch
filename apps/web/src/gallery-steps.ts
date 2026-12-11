@@ -1,5 +1,5 @@
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { Steps } from '@repo/design-system/ui/web/steps';
+import { steps as uiSteps } from '@repo/design-system/ui/web/steps';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -19,8 +19,8 @@ export function gallerySteps<M>(h: Html.H<M>) {
       h.div
         .class(stylex.props(layout.root).className)
         .children(
-          Steps(h, { steps, currentStep: 1 }),
-          Steps(h, { steps: steps.slice(0, 3), currentStep: 2, orientation: 'vertical' }),
+          uiSteps(h, { steps, currentStep: 1 }),
+          uiSteps(h, { steps: steps.slice(0, 3), currentStep: 2, orientation: 'vertical' }),
         ),
   };
 }

@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { coreJourneys } from '@repo/journeys/types/catalog';
-import { isAgentPr } from '@tools/github/auto-merge-rules';
-import { branchPrefix } from '@tools/github/branch';
+import * as Catalog from '@repo/journeys/types/catalog';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
+import * as Branch from '@tools/github/branch';
 import { parse, parseDocument } from 'yaml';
 
 /**
@@ -40,7 +40,7 @@ function stepEnv(scratch: string) {
 }
 
 /** Runs `command` in `cwd`, appends its output to `log`, and throws with its tail when it fails. */
-async function sh(log: string, cwd: string, command: Array<string>, input?: Uint8Array) {
+async function sh(log: string, cwd: string, command: string[], input?: Uint8Array) {
   const scratch = path.dirname(log);
   await appendFile(log, `\n$ ${command.join(' ')}\n`);
   const child = Bun.spawn(command, {
@@ -85,7 +85,7 @@ async function recordDecisions(file: string) {
   doc.set(
     'coreJourneys',
     Object.fromEntries(
-      coreJourneys.map((name) => [
+      Catalog.coreJourneys.map((name) => [
         name,
         { status: 'n/a', reason: 'The kickoff proof ships one catalog screen and no accounts.' },
       ]),
@@ -134,13 +134,13 @@ async function checkIdentity(shop: string) {
   if (!manifest.includes('factory/workflows/implement.machine.ts')) {
     throw new Error('LemmaScript-files.txt lost factory/workflows/implement.machine.ts.');
   }
-  const prefix = await branchPrefix(shop);
+  const prefix = await Branch.branchPrefix(shop);
   const author = { login: 'kickoff-proof', is_bot: false };
   for (const [headRefName, agent] of [
     ['shop/shop-1000-catalog', true],
     ['clutch/cl-1000-catalog', false],
   ] as const) {
-    if (isAgentPr({ headRefName, author }, prefix) !== agent) {
+    if (AutoMergeRules.isAgentPr({ headRefName, author }, prefix) !== agent) {
       throw new Error(
         `With the prefix ${prefix}, ${headRefName} ${agent ? 'is not' : 'is'} an agent's branch.`,
       );
@@ -149,11 +149,11 @@ async function checkIdentity(shop: string) {
 }
 
 /** The steps of the proof in `scratch`. */
-function steps(scratch: string, log: string): Array<Step> {
+function steps(scratch: string, log: string): Step[] {
   const shop = path.join(scratch, 'shop');
   const origin = path.join(scratch, 'example', 'shop.git');
   const bun = process.execPath;
-  const git = (...args: Array<string>) =>
+  const git = (...args: string[]) =>
     sh(log, shop, [
       'git',
       '-c',
@@ -166,8 +166,8 @@ function steps(scratch: string, log: string): Array<Step> {
       'core.hooksPath=/dev/null',
       ...args,
     ]);
-  const run = (...command: Array<string>) => sh(log, shop, command);
-  const exec = async (...command: Array<string>) => {
+  const run = (...command: string[]) => sh(log, shop, command);
+  const exec = async (...command: string[]) => {
     await sh(log, shop, command);
   };
   /** Commits every change. Like the pre-commit hook, it formats the staged files first. */
@@ -294,7 +294,7 @@ export async function proof(options: {
   keep: boolean;
   log: (line: string) => void;
   /** The steps to run. Tests pass their own. */
-  steps?: (scratch: string, log: string) => Array<Step>;
+  steps?: (scratch: string, log: string) => Step[];
 }) {
   const scratch = await mkdtemp(path.join(tmpdir(), 'kickoff-proof-'));
   const log = path.join(scratch, 'proof.log');

@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AnimatedSignature } from '@repo/design-system/ui/native/animated-signature';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { animatedSignature } from '@repo/design-system/ui/native/animated-signature';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -22,7 +22,7 @@ type Route = 'animated-signature' | 'apple-hello' | 'logo-trace-loader';
 const route = (name: Route) => {
   const Inner = Native.component({
     name: `NativeGallerySvgTracesInner-${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({ init: () => null, update: {}, view: (h) => gallerySvgTraces(h)[name]() });
@@ -33,7 +33,7 @@ const route = (name: Route) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 
@@ -59,9 +59,9 @@ const strokes = Locator.make('trace stroke', (root) =>
 );
 
 const number = (value: unknown) => (typeof value === 'number' ? value : Number.NaN);
-const dash = (node: { readonly props?: Record<string, unknown> | undefined }) => {
+const dash = (node: { readonly props?: globalThis.Record<string, unknown> | undefined }) => {
   const array = node.props?.['strokeDasharray'];
-  return Array.isArray(array) ? array.map(number) : [];
+  return globalThis.Array.isArray(array) ? array.map(number) : [];
 };
 
 test('native animated signature draws one Fabric stroke: hidden at first, whole once played', () =>
@@ -112,14 +112,14 @@ test('native animated signature draws its strokes one after the other, in the vi
     Effect.gen(function* () {
       const Page = Native.component({
         name: 'NativeGallerySvgTracesTwoStrokes',
-        reads: nativeThemeReads,
+        reads: Theme.nativeThemeReads,
         model: Schema.Null,
         message: Schema.Never,
       }).make({
         init: () => null,
         update: {},
         view: (h) =>
-          AnimatedSignature(h, {
+          animatedSignature(h, {
             paths: ['M0 0L30 40', 'M0 40L30 0'],
             viewBox: '0 0 30 40',
             duration: 1,
@@ -134,7 +134,7 @@ test('native animated signature draws its strokes one after the other, in the vi
       }).make({
         init: () => null,
         update: {},
-        view: (h) => NativeThemeProvider(h, { view: () => Page(h, {}) }),
+        view: (h) => Theme.NativeThemeProvider(h, { view: () => Page(h, {}) }),
       });
       const play = yield* Play.make(Root, {});
       yield* TestHost.settle;

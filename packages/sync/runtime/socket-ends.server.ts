@@ -1,4 +1,4 @@
-import { sessionEndedCode } from '@repo/sync/types/session-ended';
+import * as SessionEnded from '@repo/sync/types/session-ended';
 import { Context, Effect, Layer } from 'effect';
 import type { Scope } from 'effect';
 import type { RpcServer } from 'effect/rpc';
@@ -17,7 +17,7 @@ const ServedSocket = Context.Reference<Served | null>('sync/ServedSocket', {
 
 /** Closes a socket with code 4401. A client of every build reads it as an ended session. */
 export const closeAsEnded = (writer: Socket.Writer) =>
-  writer.write(new Socket.CloseEvent(sessionEndedCode, 'The session ended.'));
+  writer.write(new Socket.CloseEvent(SessionEnded.sessionEndedCode, 'The session ended.'));
 
 /**
  * The socket of each RPC client of the sync server, so a call can end its own

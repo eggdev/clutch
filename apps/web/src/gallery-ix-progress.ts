@@ -1,9 +1,9 @@
 import { color, radius, size, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxProgressBar } from '@repo/design-system/ui/web/ix-progress-bar';
-import { IxReadingProgress } from '@repo/design-system/ui/web/ix-reading-progress';
-import { IxTaskSteps } from '@repo/design-system/ui/web/ix-task-steps';
-import { IxValueFlash } from '@repo/design-system/ui/web/ix-value-flash';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixProgressBar } from '@repo/design-system/ui/web/ix-progress-bar';
+import { ixReadingProgress } from '@repo/design-system/ui/web/ix-reading-progress';
+import { ixTaskSteps } from '@repo/design-system/ui/web/ix-task-steps';
+import { ixValueFlash } from '@repo/design-system/ui/web/ix-value-flash';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -70,28 +70,28 @@ const ProgressBarDemo = Html.component({
   update: { SetValue: ($, { value }) => $.evolve({ value }) },
   view: (h, model) =>
     h.div.class(stylex.props(layout.column).className).children(
-      IxProgressBar(h, { key: 'main', value: model.value, label: 'Uploading' }),
-      IxProgressBar(h, { key: 'fixed', value: 60, label: 'Storage' }),
+      ixProgressBar(h, { key: 'main', value: model.value, label: 'Uploading' }),
+      ixProgressBar(h, { key: 'fixed', value: 60, label: 'Storage' }),
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '0%',
           onPress: ProgressMessage.SetValue({ value: 0 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '65%',
           onPress: ProgressMessage.SetValue({ value: 65 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '100%',
           onPress: ProgressMessage.SetValue({ value: 100 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Indeterminate',
@@ -101,7 +101,7 @@ const ProgressBarDemo = Html.component({
     ),
 });
 
-const paragraphs = Array.from(
+const paragraphs = globalThis.Array.from(
   { length: 14 },
   (_, index) =>
     `Paragraph ${index + 1}. The quick brown fox jumps over the lazy dog while the reader scrolls through a long passage of text.`,
@@ -122,13 +122,13 @@ const ReadingProgressDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.column).className).children(
-      IxReadingProgress(h, {
+      ixReadingProgress(h, {
         key: 'article',
         scroller: '#ix-reader',
         words: 440,
         progress: model.progress,
       }),
-      IxReadingProgress(h, {
+      ixReadingProgress(h, {
         key: 'bare',
         scroller: '#ix-reader',
         label: 'Bare reading progress',
@@ -144,19 +144,19 @@ const ReadingProgressDemo = Html.component({
           ),
         ),
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',
           onPress: ReadingMessage.SetProgress({ progress: 0 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Halfway',
           onPress: ReadingMessage.SetProgress({ progress: 0.5 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Finish',
@@ -200,7 +200,7 @@ const TaskStepsDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.compactColumn).className).children(
-      IxTaskSteps(h, {
+      ixTaskSteps(h, {
         key: 'run',
         steps: taskStepItems,
         current: model.current,
@@ -208,19 +208,19 @@ const TaskStepsDemo = Html.component({
         onToggleStep: (_id, index) => TaskStepsMessage.ToggledStep({ index }),
       }),
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Advance',
           onPress: TaskStepsMessage.Advanced(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Fail',
           onPress: TaskStepsMessage.Failed(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reset',
@@ -251,7 +251,7 @@ const ValueFlashDemo = Html.component({
     h.div.class(stylex.props(layout.compactColumn).className).children(
       h.div.class(stylex.props(layout.flashRow).className).children(
         h.span.class(stylex.props(layout.mutedLabel).className).children('Visitors'),
-        IxValueFlash(h, {
+        ixValueFlash(h, {
           key: 'visitors',
           value: model.value,
           label: 'Visitors',
@@ -260,19 +260,19 @@ const ValueFlashDemo = Html.component({
         }),
       ),
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '+35',
           onPress: ValueFlashMessage.Increase(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '-331',
           onPress: ValueFlashMessage.Decrease(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reset',

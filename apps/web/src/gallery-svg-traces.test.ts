@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { AnimatedSignature } from '@repo/design-system/ui/web/animated-signature';
-import { AppleHello } from '@repo/design-system/ui/web/apple-hello';
-import { LogoTraceLoader } from '@repo/design-system/ui/web/logo-trace-loader';
+import { animatedSignature } from '@repo/design-system/ui/web/animated-signature';
+import { appleHello } from '@repo/design-system/ui/web/apple-hello';
+import { logoTraceLoader } from '@repo/design-system/ui/web/logo-trace-loader';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -39,7 +39,7 @@ const paths = Locator.make('trace path', (root) =>
   Locator.elements(root).filter((node) => node.tag === 'path'),
 );
 
-const style = (node: { readonly attrs?: Record<string, unknown> | undefined }) =>
+const style = (node: { readonly attrs?: globalThis.Record<string, unknown> | undefined }) =>
   String(node.attrs?.['style']);
 
 test('web animated signature is a named image with one stroke that draws from its start', () =>
@@ -71,7 +71,7 @@ test('web animated signature spaces strokes by duration and gap and takes a labe
         init: () => null,
         update: {},
         view: (h) =>
-          AnimatedSignature(h, {
+          animatedSignature(h, {
             paths: ['M0 0L10 10', 'M10 0L0 10'],
             viewBox: '0 0 10 10',
             duration: 1,
@@ -118,7 +118,7 @@ test('web apple hello takes a label, a duration and a class', () =>
       }).make({
         init: () => null,
         update: {},
-        view: (h) => AppleHello(h, { label: 'Welcome', duration: 2, className: 'extra' }),
+        view: (h) => appleHello(h, { label: 'Welcome', duration: 2, className: 'extra' }),
       });
       const play = yield* HtmlPlay.make(Page, {});
       const drawing = play.root.get(HtmlLocator.role('img', { name: 'Welcome' }));
@@ -160,7 +160,7 @@ test('web logo trace loader sizes its square and hides the drawing from assistiv
       }).make({
         init: () => null,
         update: {},
-        view: (h) => LogoTraceLoader(h, { loading: true, size: 56 }),
+        view: (h) => logoTraceLoader(h, { loading: true, size: 56 }),
       });
       const play = yield* HtmlPlay.make(Page, {});
       const status = play.root.get(HtmlLocator.role('status', { name: 'Loading' }));

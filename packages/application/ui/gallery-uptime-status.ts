@@ -1,10 +1,5 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import {
-  uptimeDays,
-  uptimeResponseTimes,
-  uptimeSample,
-  uptimeStart,
-} from '@repo/design-system/fixtures/uptime-status';
+import * as UptimeStatus from '@repo/design-system/fixtures/uptime-status';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -31,15 +26,15 @@ export const uptimeSimulator = (name: string) =>
 
 /** What the gallery passes the status page: fixture services and copy, with or without the outage. */
 export const uptimeOptions = (simulating: boolean, loaded = true) => {
-  const sample = uptimeSample(simulating);
+  const sample = UptimeStatus.uptimeSample(simulating);
   return {
     subtitle: simulating ? 'Simulation, no clinic is affected' : 'Fernhill status, last 90 days',
     locale: 'en-US',
     services: loaded ? sample.services : [],
     incidents: loaded ? sample.incidents : [],
-    start: uptimeStart,
-    days: uptimeDays,
-    responseTimes: uptimeResponseTimes,
+    start: UptimeStatus.uptimeStart,
+    days: UptimeStatus.uptimeDays,
+    responseTimes: UptimeStatus.uptimeResponseTimes,
     ...(simulating ? { defaultService: 'reminders' } : {}),
     empty: { title: 'No services yet', description: 'Each monitored service gets a strip here.' },
   };

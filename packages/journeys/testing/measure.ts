@@ -3,9 +3,9 @@ import path from 'node:path';
 import { stripVTControlCharacters as plain } from 'node:util';
 
 import type { BrowserContext, Page, TestInfo } from '@playwright/test';
-import { binding, pageScript } from '@repo/journeys/testing/measure-page';
+import * as MeasurePage from '@repo/journeys/testing/measure-page';
 import type { Motion } from '@repo/journeys/testing/motion';
-import { budgetsFrom, clickBudgetAt, clickBudgetMessage } from '@repo/journeys/types/budget';
+import * as Budget from '@repo/journeys/types/budget';
 import type { Budgets } from '@repo/journeys/types/budget';
 
 /**
@@ -25,7 +25,7 @@ export type Shift = {
   at: number;
   doc: string;
   page: string;
-  elements: Array<string>;
+  elements: string[];
 };
 
 type OutcomeMark = {
@@ -42,7 +42,7 @@ type AxeMark = {
   where: string;
   /** Milliseconds from the start of the test. */
   elapsedMs: number;
-  violations: Array<{ id: string; impact: string | null; nodes: number }>;
+  violations: { id: string; impact: string | null; nodes: number }[];
 };
 
 /**
@@ -75,7 +75,7 @@ export type Measure = {
   retry: number;
   budgets: Budgets;
   startedAt: number;
-  shifts: Array<Shift>;
+  shifts: Shift[];
   /**
    * Each activation: a click that a pointer or a key such as Space or Enter
    * fires, a choice in a `<select>`, or a form sent with Enter. A press and
@@ -86,8 +86,8 @@ export type Measure = {
   keys: number;
   /** What a click budget counts: each activation. */
   steps: number;
-  outcomes: Array<OutcomeMark>;
-  axe: Array<AxeMark>;
+  outcomes: OutcomeMark[];
+  axe: AxeMark[];
   /** The first thing that failed the try, or null. */
   failure: Failure | null;
   /** The click budget, once the outcome where it ends holds. */
@@ -100,17 +100,17 @@ export type Measure = {
   /** The layout problems of the last page of a passed try, or null. They are reported and never fail a try. */
   screen?: ScreenFindings | null;
   /** The numbers of each motion step that held, for a pull request to quote. */
-  motion?: Array<Motion>;
+  motion?: Motion[];
 };
 
 /** The layout problems of the last page, one sentence each: as the person sees it, and at the largest text size. */
-export type ScreenFindings = { asShown: Array<string>; largestText: Array<string> };
+export type ScreenFindings = { asShown: string[]; largestText: string[] };
 
 /** What a run writes: its measures, its result and its layout shift. */
 export type Attempt = Omit<Measure, 'startedAt'> & {
   status: 'passed' | 'failed';
   durationMs: number;
-  layoutShift: { value: number; page: string | null; elements: Array<string> };
+  layoutShift: { value: number; page: string | null; elements: string[] };
 };
 
 const measures = new WeakMap<BrowserContext, Measure>();
@@ -164,7 +164,7 @@ export function coreOf(source: string): string | null {
 
 /** The budgets of `JOURNEY_BUDGETS`, over the defaults. */
 export function budgetsOf(text?: string): Budgets {
-  return budgetsFrom((text ? JSON.parse(text) : {}) as Partial<Budgets>);
+  return Budget.budgetsFrom((text ? JSON.parse(text) : {}) as Partial<Budgets>);
 }
 
 /** Starts the measure of a journey run on the context: the binding, then the page script. */
@@ -193,8 +193,10 @@ export async function startMeasure(context: BrowserContext, info: MeasureInfo): 
     clickBudget: null,
     screen: null,
   };
-  await context.exposeBinding(binding, (_source, event: PageEvent) => count(measure, event));
-  await context.addInitScript(pageScript);
+  await context.exposeBinding(MeasurePage.binding, (_source, event: PageEvent) =>
+    count(measure, event),
+  );
+  await context.addInitScript(MeasurePage.pageScript);
   measures.set(context, measure);
   return measure;
 }
@@ -214,10 +216,10 @@ export async function flush(page: Page) {
  * The value is not rounded, so the budget check compares the real sum.
  */
 export function layoutShift(shifts: ReadonlyArray<Shift>): Attempt['layoutShift'] {
-  let worst: { value: number; window: Array<Shift> } = { value: 0, window: [] };
+  let worst: { value: number; window: Shift[] } = { value: 0, window: [] };
   const docs = Map.groupBy(shifts, (shift) => shift.doc);
   for (const list of docs.values()) {
-    let window: Array<Shift> = [];
+    let window: Shift[] = [];
     let sum = 0;
     for (const shift of list.toSorted((a, b) => a.at - b.at)) {
       const first = window[0];
@@ -254,7 +256,7 @@ export function checkClickBudget(measure: Measure, name: string) {
   const { core } = measure;
   const mark = measure.outcomes.findLast((item) => item.name === name);
   const start = measure.outcomes.find((item) => item.name === 'signed-up');
-  const check = clickBudgetAt(
+  const check = Budget.clickBudgetAt(
     core,
     measure.budgets,
     name,
@@ -266,7 +268,7 @@ export function checkClickBudget(measure: Measure, name: string) {
   }
   measure.clickBudget = { budget: check.budget, used: check.used, from: check.from, to: name };
   if (check.over) {
-    const message = clickBudgetMessage(core, check);
+    const message = Budget.clickBudgetMessage(core, check);
     markFailure(measure, 'click-budget', message);
     throw new Error(message);
   }

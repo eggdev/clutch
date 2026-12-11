@@ -1,11 +1,6 @@
-import {
-  actionsApp,
-  newest,
-  runConclusion,
-  statusConclusion,
-} from '@tools/github/auto-merge-checks';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
 import type { Conclusion } from '@tools/github/auto-merge-checks';
-import { gh } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run as Runner } from '@tools/github/stack';
 
 /**
@@ -67,7 +62,7 @@ function stateOf(conclusion: Conclusion): CheckState {
 }
 
 /** The query that reads the statuses and check runs of `shas`, one alias for each commit. */
-function query(repo: string, shas: Array<string>) {
+function query(repo: string, shas: string[]) {
   const [owner, name] = repo.split('/');
   const fields =
     '__typename ... on StatusContext { context state createdAt creator { login } } ... on CheckRun { name status conclusion startedAt completedAt checkSuite { app { slug } } }';
@@ -82,7 +77,7 @@ function query(repo: string, shas: Array<string>) {
  * One check of a commit: the latest status of its context when `login` posted
  * it, or the latest check run of the GitHub Actions app, whichever is newer.
  */
-function checkOf(nodes: Array<Context | Run>, name: string, login: string): Check {
+function checkOf(nodes: (Context | Run)[], name: string, login: string): Check {
   const status = nodes.findLast(
     (node): node is Context =>
       node.__typename !== 'CheckRun' && 'context' in node && node.context === name,
@@ -91,14 +86,14 @@ function checkOf(nodes: Array<Context | Run>, name: string, login: string): Chec
     (node): node is Run =>
       node.__typename === 'CheckRun' &&
       node.name === name &&
-      node.checkSuite?.app?.slug === actionsApp,
+      node.checkSuite?.app?.slug === AutoMergeChecks.actionsApp,
   );
-  const proof = newest([
+  const proof = AutoMergeChecks.newest([
     ...(status && status.creator?.login === login
-      ? [{ conclusion: statusConclusion(status.state), at: status.createdAt }]
+      ? [{ conclusion: AutoMergeChecks.statusConclusion(status.state), at: status.createdAt }]
       : []),
     ...runs.map((check) => ({
-      conclusion: runConclusion(check.status, check.conclusion),
+      conclusion: AutoMergeChecks.runConclusion(check.status, check.conclusion),
       at: check.completedAt ?? check.startedAt ?? '',
     })),
   ]);
@@ -115,19 +110,19 @@ const batch = 50;
 export async function readChecks(
   run: Runner,
   repo: string,
-  shas: Array<string>,
-  names: Array<string>,
+  shas: string[],
+  names: string[],
   login: string,
 ) {
   const found = new Map<string, Checks>();
   for (let start = 0; start < shas.length; start += batch) {
     const part = shas.slice(start, start + batch);
-    const out = await gh(run, 'api', 'graphql', '-f', `query=${query(repo, part)}`);
+    const out = await Github.gh(run, 'api', 'graphql', '-f', `query=${query(repo, part)}`);
     const { data } = JSON.parse(out) as {
       data: {
         repository: Record<
           string,
-          { statusCheckRollup: { contexts: { nodes: Array<Context | Run> } } | null } | null
+          { statusCheckRollup: { contexts: { nodes: (Context | Run)[] } } | null } | null
         >;
       };
     };
@@ -160,7 +155,7 @@ export function failedChecks(checks: Checks) {
  * The verdict of checks `jobs` posted after `since`: red when one failed,
  * green when all passed, and otherwise pending.
  */
-export function verdictSince(checks: Checks, jobs: Array<string>, since: string): Verdict {
+export function verdictSince(checks: Checks, jobs: string[], since: string): Verdict {
   const fresh = jobs.map((job) => checks[job]).filter((check) => check && check.at > since);
   if (fresh.some((check) => check?.state === 'failure')) {
     return 'red';

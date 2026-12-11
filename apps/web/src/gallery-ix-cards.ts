@@ -1,7 +1,7 @@
 import { color, font, radius, space, text, weight } from '@repo/design-system/ui/tokens.stylex';
-import { IxPollResults } from '@repo/design-system/ui/web/ix-poll-results';
-import { IxSnapCarousel } from '@repo/design-system/ui/web/ix-snap-carousel';
-import { IxSwipeDeck } from '@repo/design-system/ui/web/ix-swipe-deck';
+import { ixPollResults } from '@repo/design-system/ui/web/ix-poll-results';
+import { ixSnapCarousel } from '@repo/design-system/ui/web/ix-snap-carousel';
+import { ixSwipeDeck } from '@repo/design-system/ui/web/ix-swipe-deck';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -81,12 +81,12 @@ function snapCarouselDemo<M>(h: Html.H<M>) {
         h.span.class(stylex.props(layout.detail).className).children(unit.detail),
       );
   return h.div.class(stylex.props(layout.carouselColumn).className).children(
-    IxSnapCarousel(h, {
+    ixSnapCarousel(h, {
       key: 'plain',
       label: 'Floor plans',
       slides: units.map(slide),
     }),
-    IxSnapCarousel(h, {
+    ixSnapCarousel(h, {
       key: 'peek',
       label: 'Floor plans, peeking',
       peek: 28,
@@ -98,7 +98,7 @@ function snapCarouselDemo<M>(h: Html.H<M>) {
 
 function swipeDeckDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.deckWrap).className).children(
-    IxSwipeDeck(h, {
+    ixSwipeDeck(h, {
       key: 'deck',
       items: applicants,
       itemKey: (item) => item.id,
@@ -117,7 +117,7 @@ function swipeDeckDemo<M>(h: Html.H<M>) {
 
 function pollResultsDemo<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(layout.pollWrap).className).children(
-    IxPollResults(h, {
+    ixPollResults(h, {
       key: 'poll',
       label: 'Which space should be refreshed first?',
       options: pollOptions,

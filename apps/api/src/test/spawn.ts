@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { generalSpaceId } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 
 /** The API's folder, where its commands run. */
 export const apiFolder = path.join(import.meta.dir, '..', '..');
@@ -10,7 +10,7 @@ export const apiFolder = path.join(import.meta.dir, '..', '..');
 /** Starts the API's own composition root with the probe package added, so it offers the probe's tools. */
 export const probeCommand = ['bun', 'src/test/probe-main.ts'];
 
-const folders: Array<string> = [];
+const folders: string[] = [];
 
 /** Deletes the data folders of each API that `start` started. A test file runs it after each test. */
 export function removeFolders() {
@@ -34,7 +34,10 @@ function freePort() {
  * Starts the real API with `command`, in the API's folder, with only these
  * API variables, over a SQLite file of its own.
  */
-export function start(variables: Record<string, string>, command = ['bun', 'src/main.ts']) {
+export function start(
+  variables: globalThis.Record<string, string>,
+  command = ['bun', 'src/main.ts'],
+) {
   const folder = mkdtempSync(path.join(tmpdir(), 'clutch-main-'));
   folders.push(folder);
   // The API reads only the variables that the test names.
@@ -62,7 +65,7 @@ export function start(variables: Record<string, string>, command = ['bun', 'src/
 }
 
 /** The exit code and output of a start that must fail. */
-export async function refusal(variables: Record<string, string>) {
+export async function refusal(variables: globalThis.Record<string, string>) {
   const { child } = start(variables);
   const [code, stdout, stderr] = await Promise.all([
     child.exited,
@@ -100,8 +103,8 @@ const itemId = 'visitor-item';
 export function callTool(
   port: number,
   name: string,
-  input: Record<string, string>,
-  headers: Record<string, string> = claim,
+  input: globalThis.Record<string, string>,
+  headers: globalThis.Record<string, string> = claim,
 ) {
   return fetch(`http://127.0.0.1:${port}/mcp`, {
     method: 'POST',
@@ -137,7 +140,7 @@ async function visitorView(port: number) {
   socket.close();
   const call = await callTool(port, 'probe_add_item', {
     id: itemId,
-    spaceId: generalSpaceId,
+    spaceId: Access.generalSpaceId,
     title: 'A visitor item',
   });
   return {
@@ -151,7 +154,7 @@ async function visitorView(port: number) {
 /** Whether the general space holds the visitor's item, read through the probe's read tool as the development actor. */
 async function itemAdded(port: number) {
   const call = await callTool(port, 'probe_items_of_space_get', {
-    id: generalSpaceId,
+    id: Access.generalSpaceId,
     record: itemId,
   });
   const answer: { result?: { isError?: boolean } } = JSON.parse(await call.text());
@@ -179,7 +182,7 @@ export async function whileRunning<A>(
  * first one stops, so a visitor who may not read still shows that nothing was
  * written.
  */
-export async function visitThenRead(variables: Record<string, string>) {
+export async function visitThenRead(variables: globalThis.Record<string, string>) {
   const visit = start(variables, probeCommand);
   const view = await whileRunning(visit, visitorView);
   const reader = start(

@@ -3,7 +3,7 @@ import { swatch } from '@repo/design-system/ui/styles/color-swatch';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-export function ColorSwatch<M>(h: Html.H<M>, options: ColorSwatchOptions) {
+export function colorSwatch<M>(h: Html.H<M>, options: ColorSwatchOptions) {
   const { color, label, size = 'md', showHex } = options;
   return h.div
     .class(stylex.props(swatch.root).className, options.className)
@@ -22,12 +22,12 @@ export function ColorSwatch<M>(h: Html.H<M>, options: ColorSwatchOptions) {
     );
 }
 
-export function ColorPalette<M>(h: Html.H<M>, options: ColorPaletteOptions) {
+export function colorPalette<M>(h: Html.H<M>, options: ColorPaletteOptions) {
   return h.div
     .class(stylex.props(swatch.palette).className, options.className)
     .children(
       options.colors.map((item, index) =>
-        ColorSwatch(h, { ...item, size: options.size, showHex: options.showHex }).key(
+        colorSwatch(h, { ...item, size: options.size, showHex: options.showHex }).key(
           String(index),
         ),
       ),

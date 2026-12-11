@@ -12,7 +12,7 @@ export type BenchResult = {
   commit: string;
   agent: string;
   limits: typeof limits;
-  runs: Array<PairResult>;
+  runs: PairResult[];
 };
 
 function duration(seconds: number) {
@@ -20,7 +20,7 @@ function duration(seconds: number) {
   return minutes > 0 ? `${minutes}m${String(seconds % 60).padStart(2, '0')}s` : `${seconds}s`;
 }
 
-function table(rows: Array<Array<string>>) {
+function table(rows: string[][]) {
   const [header] = rows;
   if (!header) {
     throw new Error('A benchmark table requires a header.');

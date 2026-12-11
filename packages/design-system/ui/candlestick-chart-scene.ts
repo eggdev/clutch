@@ -1,17 +1,6 @@
-import {
-  axisValue,
-  shortDate,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  dateValue,
-  linearTicks,
-  niceDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
-import {
-  candlestickDefaultNegative,
-  candlestickDefaultPositive,
-} from '@repo/design-system/ui/candlestick-chart-options';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as UiCandlestickChartOptions from '@repo/design-system/ui/candlestick-chart-options';
 import type { CandlestickChartOptions } from '@repo/design-system/ui/candlestick-chart-options';
 
 export const candlestickMargin = { top: 20, right: 20, bottom: 32, left: 48 } as const;
@@ -104,11 +93,13 @@ export function candlestickScene(
   const height = measuredHeight > 0 ? measuredHeight : candlestickDefaultHeight;
   const innerWidth = Math.max(1, width - candlestickMargin.left - candlestickMargin.right);
   const innerHeight = Math.max(1, height - candlestickMargin.top - candlestickMargin.bottom);
-  const positiveColor = options.positiveColor ?? candlestickDefaultPositive;
-  const negativeColor = options.negativeColor ?? candlestickDefaultNegative;
+  const positiveColor =
+    options.positiveColor ?? UiCandlestickChartOptions.candlestickDefaultPositive;
+  const negativeColor =
+    options.negativeColor ?? UiCandlestickChartOptions.candlestickDefaultNegative;
 
   const sorted = options.data
-    .map((point) => ({ point, time: dateValue(point.date)?.getTime() ?? 0 }))
+    .map((point) => ({ point, time: Scales.dateValue(point.date)?.getTime() ?? 0 }))
     .toSorted((a, b) => a.time - b.time);
 
   let minLow = Number.POSITIVE_INFINITY;
@@ -122,7 +113,7 @@ export function candlestickScene(
     maxHigh = 110;
   }
   const span = Math.max(1, maxHigh - minLow);
-  const [yMin, yMax] = niceDomain([minLow - span * 0.06, maxHigh + span * 0.06], 5);
+  const [yMin, yMax] = Scales.niceDomain([minLow - span * 0.06, maxHigh + span * 0.06], 5);
   const ySpan = Math.max(1e-6, yMax - yMin);
   const yOf = (v: number) => innerHeight - ((v - yMin) / ySpan) * innerHeight;
 
@@ -130,7 +121,7 @@ export function candlestickScene(
   const slot = innerWidth / count;
   const bodyWidth = Math.max(4, Math.min(18, slot * 0.62));
 
-  const candles: Array<CandlestickItem> = sorted.map(({ point, time }, index) => {
+  const candles: CandlestickItem[] = sorted.map(({ point, time }, index) => {
     const d = new Date(time);
     const isUp = point.close >= point.open;
     const cx = slot * (index + 0.5);
@@ -142,8 +133,8 @@ export function candlestickScene(
     const changePct = point.open === 0 ? 0 : (change / point.open) * 100;
     return {
       index,
-      dateLabel: shortDate(d),
-      fullDate: weekdayDate(d),
+      dateLabel: Format.shortDate(d),
+      fullDate: Format.weekdayDate(d),
       open: point.open,
       high: point.high,
       low: point.low,
@@ -164,13 +155,13 @@ export function candlestickScene(
     };
   });
 
-  const yTicks = linearTicks([yMin, yMax], 5).map((value) => ({
+  const yTicks = Scales.linearTicks([yMin, yMax], 5).map((value) => ({
     position: yOf(value),
-    label: axisValue(Math.round(value * 10) / 10),
+    label: Format.axisValue(Math.round(value * 10) / 10),
   }));
 
   const step = Math.max(1, Math.floor(candles.length / 4));
-  const xTicks: Array<CandlestickTick> = [];
+  const xTicks: CandlestickTick[] = [];
   for (let i = 0; i < candles.length; i += step) {
     const item = candles[i];
     if (item) {

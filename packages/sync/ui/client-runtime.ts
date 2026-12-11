@@ -1,11 +1,11 @@
 import type { Replayable } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
 import type { Stamps } from '@repo/sync/contract/fields';
-import { manifestOf } from '@repo/sync/contract/manifest';
-import { clearCache, hydrateCache, watchCache } from '@repo/sync/runtime/cache';
-import { createPool } from '@repo/sync/runtime/pool';
-import { connect } from '@repo/sync/runtime/transport';
-import { createReportLog } from '@repo/sync/ui/report-log';
+import * as Manifest from '@repo/sync/contract/manifest';
+import * as Cache from '@repo/sync/runtime/cache';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as Transport from '@repo/sync/runtime/transport';
+import * as ReportLog from '@repo/sync/ui/report-log';
 import { Deferred, Effect } from 'effect';
 import type { Scope } from 'effect';
 import { KeyValueStore } from 'effect/persistence';
@@ -14,7 +14,7 @@ export type ClientOptions = {
   readonly url: string;
   readonly connectionReady: Effect.Effect<void>;
   readonly stamps?: Stamps;
-  readonly headers?: Readonly<Record<string, string>>;
+  readonly headers?: Readonly<globalThis.Record<string, string>>;
 };
 
 /**
@@ -27,8 +27,8 @@ export function acquireClient(
   options: ClientOptions,
 ): Effect.Effect<
   {
-    readonly pool: ReturnType<typeof createPool>;
-    readonly reports: ReturnType<typeof createReportLog>;
+    readonly pool: ReturnType<typeof Pool.createPool>;
+    readonly reports: ReturnType<typeof ReportLog.createReportLog>;
     readonly session: {
       readonly ended: Effect.Effect<'ended'>;
       readonly finish: (reason: 'ended') => Effect.Effect<void>;
@@ -38,15 +38,15 @@ export function acquireClient(
   KeyValueStore.KeyValueStore | Scope.Scope
 > {
   return Effect.gen(function* () {
-    const reports = createReportLog();
-    const { digest } = manifestOf(contracts);
-    const pool = createPool(commands, contracts, {
+    const reports = ReportLog.createReportLog();
+    const { digest } = Manifest.manifestOf(contracts);
+    const pool = Pool.createPool(commands, contracts, {
       stamps: options.stamps,
       report: reports.append,
     });
-    yield* hydrateCache(pool, digest);
+    yield* Cache.hydrateCache(pool, digest);
     const kvs = yield* KeyValueStore.KeyValueStore;
-    yield* watchCache(pool, digest);
+    yield* Cache.watchCache(pool, digest);
 
     const ended = yield* Deferred.make<'ended'>();
     const onSessionEnded = () => {
@@ -55,7 +55,7 @@ export function acquireClient(
 
     yield* options.connectionReady.pipe(
       Effect.andThen(
-        connect(pool, {
+        Transport.connect(pool, {
           url: options.url,
           onSessionEnded,
           contracts,
@@ -75,7 +75,7 @@ export function acquireClient(
             pool.clear();
           }).pipe(
             Effect.andThen(
-              clearCache().pipe(Effect.provideService(KeyValueStore.KeyValueStore, kvs)),
+              Cache.clearCache().pipe(Effect.provideService(KeyValueStore.KeyValueStore, kvs)),
             ),
           ),
       },

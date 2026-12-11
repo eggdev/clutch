@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { checkDb } from '@tools/check-db';
+import * as CheckDb from '@tools/check-db';
 import { inRepo } from '@tools/testing/in-repo';
 
 test('numbered SQL migrations that apply cleanly pass', async () => {
@@ -13,7 +13,7 @@ test('numbered SQL migrations that apply cleanly pass', async () => {
         'ALTER TABLE items ADD COLUMN body TEXT;\n',
       'packages/plain/package.json': '{}',
     },
-    checkDb,
+    CheckDb.checkDb,
   );
   expect(problems).toEqual([]);
 });
@@ -27,7 +27,7 @@ test('non-SQL entries and duplicate migration prefixes fail with the fix', async
       'packages/demo/repo/migrations/0001_first.sql': 'CREATE TABLE a (id TEXT PRIMARY KEY);',
       'packages/demo/repo/migrations/0001_second.sql': 'CREATE TABLE b (id TEXT PRIMARY KEY);',
     },
-    checkDb,
+    CheckDb.checkDb,
   );
   expect(problems).toEqual([
     'packages/demo/repo/migrations/0001_second.sql: shares migration number 0001 with `0001_first.sql`. Give each migration a unique 4-digit prefix.',
@@ -41,7 +41,7 @@ test('invalid SQL or an empty migration fails against SQLite', async () => {
     {
       'packages/demo/repo/migrations/0001_broken.sql': 'CREATE TABL broken (id TEXT);',
     },
-    checkDb,
+    CheckDb.checkDb,
   );
   expect(broken).toHaveLength(1);
   expect(broken[0]).toContain(
@@ -52,7 +52,7 @@ test('invalid SQL or an empty migration fails against SQLite', async () => {
     {
       'packages/demo/repo/migrations/0001_empty.sql': '-- comment only\n',
     },
-    checkDb,
+    CheckDb.checkDb,
   );
   expect(empty).toEqual([
     'packages/demo/repo/migrations/0001_empty.sql: contains no SQL statements.',

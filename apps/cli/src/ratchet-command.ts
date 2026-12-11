@@ -1,11 +1,11 @@
 import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
-import { repositoryRoot, git } from '@/git';
-import { nextCounts } from '@/ratchet/compare';
-import { ratchetsFile, readRatchets, writeRatchets } from '@/ratchet/config';
+import * as Git from '@/git';
+import * as Compare from '@/ratchet/compare';
+import * as Config from '@/ratchet/config';
 import type { Ratchet } from '@/ratchet/config';
-import { checkRatchet, countNow } from '@/ratchet/count';
+import * as Count from '@/ratchet/count';
 
 const usage =
   'Usage: clutch ratchet check [--base REF] [--json]\n       clutch ratchet update\n       clutch ratchet add <name> (--pattern REGEX | --command CMD) --files GLOB';
@@ -21,7 +21,7 @@ async function mergeBase(root: string, given?: string) {
     return null;
   }
   for (const candidate of ref ? [ref] : ['origin/HEAD', 'origin/main']) {
-    const base = await git(root, 'merge-base', candidate, 'HEAD');
+    const base = await Git.git(root, 'merge-base', candidate, 'HEAD');
     if (base.ok) {
       return base.out;
     }
@@ -30,11 +30,11 @@ async function mergeBase(root: string, given?: string) {
 }
 
 async function check(root: string, base: string | null, json: boolean) {
-  const { ratchets } = await readRatchets(root);
+  const { ratchets } = await Config.readRatchets(root);
   let code = 0;
-  const report: Record<string, unknown> = {};
+  const report: globalThis.Record<string, unknown> = {};
   for (const [name, ratchet] of Object.entries(ratchets)) {
-    const result = await checkRatchet(root, ratchet, base);
+    const result = await Count.checkRatchet(root, ratchet, base);
     report[name] = result;
     if (result.code === 1) {
       code = 1;
@@ -49,7 +49,7 @@ async function check(root: string, base: string | null, json: boolean) {
       }
       for (const item of result.dropped) {
         console.log(
-          `${name}: ${item.path} dropped from ${item.from} to ${item.to}. Run clutch ratchet update to lower ${ratchetsFile}.`,
+          `${name}: ${item.path} dropped from ${item.from} to ${item.to}. Run clutch ratchet update to lower ${Config.ratchetsFile}.`,
         );
       }
     }
@@ -63,12 +63,12 @@ async function check(root: string, base: string | null, json: boolean) {
 }
 
 async function update(root: string) {
-  const file = await readRatchets(root);
+  const file = await Config.readRatchets(root);
   for (const ratchet of Object.values(file.ratchets)) {
-    ratchet.counts = nextCounts(ratchet, await countNow(root, ratchet));
+    ratchet.counts = Compare.nextCounts(ratchet, await Count.countNow(root, ratchet));
   }
-  await writeRatchets(root, file);
-  console.log(`${ratchetsFile} records the counts now. Commit it with the fix.`);
+  await Config.writeRatchets(root, file);
+  console.log(`${Config.ratchetsFile} records the counts now. Commit it with the fix.`);
   return 0;
 }
 
@@ -77,9 +77,9 @@ async function add(
   name: string,
   values: { pattern?: string; command?: string; files?: string },
 ) {
-  const file = await readRatchets(root);
+  const file = await Config.readRatchets(root);
   if (file.ratchets[name]) {
-    throw new Error(`${ratchetsFile} already has a ratchet named ${name}.`);
+    throw new Error(`${Config.ratchetsFile} already has a ratchet named ${name}.`);
   }
   if (!values.files || Boolean(values.pattern) === Boolean(values.command)) {
     throw new Error(usage);
@@ -91,9 +91,9 @@ async function add(
     counts: {},
   };
   // A new ratchet starts at the counts today. They may only go down from here.
-  ratchet.counts = await countNow(root, ratchet);
+  ratchet.counts = await Count.countNow(root, ratchet);
   file.ratchets[name] = ratchet;
-  await writeRatchets(root, file);
+  await Config.writeRatchets(root, file);
   const total = Object.values(ratchet.counts).reduce(
     (sum: number, count: number) => sum + count,
     0,
@@ -102,7 +102,7 @@ async function add(
   return 0;
 }
 
-async function run(args: Array<string>, cwd: string) {
+async function run(args: string[], cwd: string) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -114,7 +114,7 @@ async function run(args: Array<string>, cwd: string) {
       files: { type: 'string' },
     },
   });
-  const root = await repositoryRoot(cwd);
+  const root = await Git.repositoryRoot(cwd);
   const [action, name] = positionals;
   if (action === 'check' && positionals.length === 1) {
     return check(root, await mergeBase(root, values.base), values.json === true);
@@ -129,6 +129,6 @@ async function run(args: Array<string>, cwd: string) {
 }
 
 /** `clutch ratchet`: shrink-only counts of old violations. See decision 0001. */
-export function ratchetCommand(args: Array<string>, cwd: string): Promise<number> {
+export function ratchetCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), false);
 }

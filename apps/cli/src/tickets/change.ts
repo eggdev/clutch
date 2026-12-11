@@ -1,4 +1,4 @@
-import { changedFrom, kinds, linkKinds, phaseNames, phaseStatuses } from '@/tickets/store';
+import * as Store from '@/tickets/store';
 import type {
   Change,
   Event,
@@ -23,7 +23,7 @@ export function oneOf<T extends string>(name: string, allowed: ReadonlyArray<T>,
 export type Edit = Partial<
   Pick<Ticket, 'now' | 'expected' | 'location' | 'acceptance' | 'major' | 'body'> & {
     kind: string;
-    dependsOn: Array<string>;
+    dependsOn: string[];
   }
 >;
 
@@ -32,7 +32,7 @@ const columns = ['now', 'expected', 'location', 'kind', 'body'] as const;
 
 function ticketChange(store: TicketStore, before: Ticket): Change {
   const data = store.ticket(before.id);
-  return { type: 'Ticket', action: 'update', data, updatedFrom: changedFrom(before, data) };
+  return { type: 'Ticket', action: 'update', data, updatedFrom: Store.changedFrom(before, data) };
 }
 
 function setStatus(store: TicketStore, id: string, phase: PhaseName, status: PhaseStatus) {
@@ -64,7 +64,7 @@ export function addTicket(
     prefix: string;
   },
 ) {
-  const kind = input.kind === null ? null : oneOf('kind', kinds, input.kind);
+  const kind = input.kind === null ? null : oneOf('kind', Store.kinds, input.kind);
   return store.write(actor, () => {
     const { next } = store.db
       .query<{ next: number }, []>('SELECT COALESCE(MAX(number), 999) + 1 AS next FROM tickets')
@@ -85,7 +85,7 @@ export function addTicket(
 
 export function editTicket(store: TicketStore, actor: string, id: string, edit: Edit) {
   if (edit.kind !== undefined) {
-    oneOf('kind', kinds, edit.kind);
+    oneOf('kind', Store.kinds, edit.kind);
   }
   return store.write(actor, () => {
     const before = store.ticket(id);
@@ -137,18 +137,19 @@ export function routeTicket(
   store: TicketStore,
   actor: string,
   id: string,
-  route: { phases: Array<string>; reason: string },
+  route: { phases: string[]; reason: string },
 ) {
   const phases = route.phases[0] === 'triage' ? route.phases : ['triage', ...route.phases];
   for (const [index, phase] of phases.entries()) {
-    if (!(phaseNames as ReadonlyArray<string>).includes(phase)) {
-      throw new Error(`Each phase must be one of ${phaseNames.join(', ')}. Got ${phase}.`);
+    if (!(Store.phaseNames as ReadonlyArray<string>).includes(phase)) {
+      throw new Error(`Each phase must be one of ${Store.phaseNames.join(', ')}. Got ${phase}.`);
     }
     if (
       index > 0 &&
-      phaseNames.indexOf(phase as PhaseName) <= phaseNames.indexOf(phases[index - 1] as PhaseName)
+      Store.phaseNames.indexOf(phase as PhaseName) <=
+        Store.phaseNames.indexOf(phases[index - 1] as PhaseName)
     ) {
-      throw new Error(`List each phase once, in this order: ${phaseNames.join(', ')}.`);
+      throw new Error(`List each phase once, in this order: ${Store.phaseNames.join(', ')}.`);
     }
   }
   return store.write(actor, () => {
@@ -202,7 +203,7 @@ export function releaseTicket(store: TicketStore, actor: string, id: string) {
 
 function phaseChange(store: TicketStore, before: Phase): Change {
   const data = store.phase(before.id, before.phase);
-  return { type: 'Phase', action: 'update', data, updatedFrom: changedFrom(before, data) };
+  return { type: 'Phase', action: 'update', data, updatedFrom: Store.changedFrom(before, data) };
 }
 
 /** Claims a `ready` phase: one transaction sets `in_progress` and the claim, so only one claim wins. */
@@ -261,7 +262,7 @@ export function setPhase(
   id: string,
   change: { phase: string; status: string; reason: string | null },
 ) {
-  oneOf('status', phaseStatuses, change.status);
+  oneOf('status', Store.phaseStatuses, change.status);
   return store.write(actor, () => {
     const before = store.phase(id, change.phase);
     const time = now();
@@ -278,7 +279,7 @@ export function setPhase(
         .query('UPDATE phases SET claimed_by = NULL, thread = NULL WHERE ticket = ? AND phase = ?')
         .run(id, before.phase);
       for (const later of store.phases(id)) {
-        if (phaseNames.indexOf(later.phase) > phaseNames.indexOf(before.phase)) {
+        if (Store.phaseNames.indexOf(later.phase) > Store.phaseNames.indexOf(before.phase)) {
           setStatus(store, id, later.phase, 'not_ready');
         }
       }
@@ -296,7 +297,7 @@ export function linkTicket(
   id: string,
   link: { kind: string; value: string },
 ) {
-  oneOf('link kind', linkKinds, link.kind);
+  oneOf('link kind', Store.linkKinds, link.kind);
   return store.write(actor, () => {
     const before = store.ticket(id);
     store.db.query('INSERT OR IGNORE INTO links VALUES (?, ?, ?)').run(id, link.kind, link.value);

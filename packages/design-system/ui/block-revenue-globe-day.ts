@@ -1,4 +1,4 @@
-import { unit } from '@repo/design-system/ui/block-revenue-globe-geo';
+import * as BlockRevenueGlobeGeo from '@repo/design-system/ui/block-revenue-globe-geo';
 import type {
   GlobeCity,
   GlobePayment,
@@ -53,8 +53,8 @@ export function globeOf(input: {
     return { revenue, count, byCity };
   };
   const hourly = (t: number) => {
-    const sums = Array.from({ length: 24 }, () => 0);
-    const byRegion = Array.from({ length: 24 }, () => new Map<string, number>());
+    const sums = globalThis.Array.from({ length: 24 }, () => 0);
+    const byRegion = globalThis.Array.from({ length: 24 }, () => new Map<string, number>());
     for (const p of payments) {
       if (p.at > t) {
         break;
@@ -85,7 +85,7 @@ export function globeOf(input: {
     slotOf,
     tally,
     hourly,
-    hqUnit: unit(input.headOffice.lon, input.headOffice.lat),
+    hqUnit: BlockRevenueGlobeGeo.unit(input.headOffice.lon, input.headOffice.lat),
   };
 }
 export type Globe = ReturnType<typeof globeOf>;

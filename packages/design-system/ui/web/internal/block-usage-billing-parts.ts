@@ -1,24 +1,12 @@
-import {
-  BILLING_BUDGET,
-  BILLING_CHANNELS,
-  BILLING_INVOICES,
-  MAX_ALERTS,
-  fmtNum,
-  fmtUnitPrice,
-  fmtUsd0,
-  reachedOn,
-} from '@repo/design-system/ui/block-usage-billing-data';
+import * as BlockUsageBillingData from '@repo/design-system/ui/block-usage-billing-data';
 import type { MeterItem } from '@repo/design-system/ui/block-usage-billing-data';
-import {
-  BlockUsageBillingMessage as Message,
-  alertValue,
-} from '@repo/design-system/ui/block-usage-billing-state';
+import * as BlockUsageBillingState from '@repo/design-system/ui/block-usage-billing-state';
 import type { BillingAlert } from '@repo/design-system/ui/block-usage-billing-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockUsageBillingWeb as web } from '@repo/design-system/ui/web/internal/block-usage-billing.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, Download, Plus, Trash2, TriangleAlert } from 'lucide';
@@ -26,7 +14,7 @@ import { Check, Download, Plus, Trash2, TriangleAlert } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockUsageBillingState.BlockUsageBillingMessage.Type>;
 
 export function renderBillingMeter(h: H, m: MeterItem) {
   const pct = Math.min(100, Math.round((m.used / m.limit) * 100));
@@ -38,13 +26,15 @@ export function renderBillingMeter(h: H, m: MeterItem) {
       h.p
         .class(css(web.meterUsage))
         .children(
-          `${fmtNum(m.used)} ${m.unit}`,
-          h.span.class(css(web.meterLimit)).children(` of ${fmtNum(m.limit)} ${m.unit}`),
+          `${BlockUsageBillingData.fmtNum(m.used)} ${m.unit}`,
+          h.span
+            .class(css(web.meterLimit))
+            .children(` of ${BlockUsageBillingData.fmtNum(m.limit)} ${m.unit}`),
         ),
       h.div
         .attrs({
           role: 'progressbar',
-          'aria-label': `${m.label}: ${fmtNum(m.used)} of ${fmtNum(m.limit)} ${m.unit}`,
+          'aria-label': `${m.label}: ${BlockUsageBillingData.fmtNum(m.used)} of ${BlockUsageBillingData.fmtNum(m.limit)} ${m.unit}`,
           'aria-valuemin': '0',
           'aria-valuemax': '100',
           'aria-valuenow': String(pct),
@@ -54,29 +44,28 @@ export function renderBillingMeter(h: H, m: MeterItem) {
       h.p
         .class(css(web.meterNote))
         .children(
-          m.tone === 'ok'
-            ? undefined
-            : h.span
-                .class(css(web.warnBadge))
-                .children(
-                  Icon(h, { icon: TriangleAlert, size: 12 }),
-                  m.tone === 'over' ? 'Over the limit' : 'Near the limit',
-                ),
+          m.tone !== 'ok' &&
+            h.span
+              .class(css(web.warnBadge))
+              .children(
+                icon(h, { icon: TriangleAlert, size: 12 }),
+                m.tone === 'over' ? 'Over the limit' : 'Near the limit',
+              ),
           m.tone === 'over'
-            ? `${fmtNum(m.used - m.limit)} ${m.unit} over. Then ${fmtUnitPrice(m.overPrice)} a ${m.per}.`
-            : `Then ${fmtUnitPrice(m.overPrice)} a ${m.per}`,
+            ? `${BlockUsageBillingData.fmtNum(m.used - m.limit)} ${m.unit} over. Then ${BlockUsageBillingData.fmtUnitPrice(m.overPrice)} a ${m.per}.`
+            : `Then ${BlockUsageBillingData.fmtUnitPrice(m.overPrice)} a ${m.per}`,
         ),
     );
 }
 
 export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
-  const atMaxAlerts = alerts.length >= MAX_ALERTS;
+  const atMaxAlerts = alerts.length >= BlockUsageBillingData.MAX_ALERTS;
   return h.div.class(css(web.leftPane)).children(
     h.h3.class(css(web.sectionTitle)).children('Spend alerts'),
     h.p.class(css(web.sectionSub)).children('We tell you when spend passes each amount.'),
     h.ul.class(css(web.alertList)).children(
       alerts.map((alert) => {
-        const value = alertValue(alert);
+        const value = BlockUsageBillingState.alertValue(alert);
         return h.li
           .key(`alert-${alert.id}`)
           .class(css(web.alertItem))
@@ -88,18 +77,21 @@ export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
                   type: 'text',
                   inputmode: 'numeric',
                   autocomplete: 'off',
-                  'aria-label': `Alert amount, ${fmtUsd0(value)}`,
+                  'aria-label': `Alert amount, ${BlockUsageBillingData.fmtUsd0(value)}`,
                 })
                 .value(alert.amount)
                 .class(css(web.amountInput))
                 .on('input', ({ value: next }) =>
-                  Message.EditedAlert({ id: alert.id, value: next }),
+                  BlockUsageBillingState.BlockUsageBillingMessage.EditedAlert({
+                    id: alert.id,
+                    value: next,
+                  }),
                 ),
               h.div
                 .attrs({ role: 'group', 'aria-label': 'Send to' })
                 .class(css(web.channelGroup))
                 .children(
-                  BILLING_CHANNELS.map((c) => {
+                  BlockUsageBillingData.BILLING_CHANNELS.map((c) => {
                     const on = alert.channels.includes(c.id);
                     return h.button
                       .key(`${alert.id}-${c.id}`)
@@ -113,13 +105,22 @@ export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
                           blockChromeWeb.hoverFill,
                         ),
                       )
-                      .on('click', Message.ToggledChannel({ id: alert.id, channel: c.id }))
-                      .children(Icon(h, { icon: c.icon, size: 14 }), c.label);
+                      .on(
+                        'click',
+                        BlockUsageBillingState.BlockUsageBillingMessage.ToggledChannel({
+                          id: alert.id,
+                          channel: c.id,
+                        }),
+                      )
+                      .children(icon(h, { icon: c.icon, size: 14 }), c.label);
                   }),
                 ),
               h.span.class(css(web.spacer)),
               h.button
-                .attrs({ type: 'button', 'aria-label': `Remove the ${fmtUsd0(value)} alert` })
+                .attrs({
+                  type: 'button',
+                  'aria-label': `Remove the ${BlockUsageBillingData.fmtUsd0(value)} alert`,
+                })
                 .class(
                   css(
                     blockChrome.button,
@@ -129,13 +130,16 @@ export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
                     blockChromeWeb.hoverFill,
                   ),
                 )
-                .on('click', Message.RemovedAlert({ id: alert.id }))
-                .children(Icon(h, { icon: Trash2, size: 14 })),
+                .on(
+                  'click',
+                  BlockUsageBillingState.BlockUsageBillingMessage.RemovedAlert({ id: alert.id }),
+                )
+                .children(icon(h, { icon: Trash2, size: 14 })),
             ),
             h.p
               .class(css(web.alertCaption))
               .children(
-                `${Math.round((value / BILLING_BUDGET) * 100)}% of the budget. ${reachedOn(value)}`,
+                `${Math.round((value / BlockUsageBillingData.BILLING_BUDGET) * 100)}% of the budget. ${BlockUsageBillingData.reachedOn(value)}`,
               ),
           );
       }),
@@ -155,8 +159,8 @@ export function renderBillingAlerts(h: H, alerts: ReadonlyArray<BillingAlert>) {
           atMaxAlerts && blockChromeWeb.disabled,
         ),
       )
-      .on('click', Message.AddedAlert())
-      .children(Icon(h, { icon: Plus, size: 14 }), 'Add an alert'),
+      .on('click', BlockUsageBillingState.BlockUsageBillingMessage.AddedAlert())
+      .children(icon(h, { icon: Plus, size: 14 }), 'Add an alert'),
   );
 }
 
@@ -165,7 +169,7 @@ export function renderBillingInvoices(h: H, notice: string) {
     h.div.children(
       h.h3.class(css(web.sectionTitle)).children('Past invoices'),
       h.ul.class(css(web.invoiceList)).children(
-        BILLING_INVOICES.map((inv) =>
+        BlockUsageBillingData.BILLING_INVOICES.map((inv) =>
           h.li
             .key(inv.date)
             .class(css(web.invoiceRow))
@@ -176,16 +180,15 @@ export function renderBillingInvoices(h: H, notice: string) {
                   h.span.class(css(web.invoiceDate)).children(inv.date),
                   h.span.class(css(web.invoicePlan)).children('Practice, usage'),
                 ),
-              h.div
-                .class(css(web.invoiceRight))
-                .children(
-                  h.span
-                    .class(css(web.invoiceAmount))
-                    .children(
-                      RollingNumber(h, { key: `invoice-${inv.date}`, text: fmtUsd0(inv.amount) }),
-                    ),
-                  h.span.class(css(web.paid)).children(Icon(h, { icon: Check, size: 12 }), 'Paid'),
+              h.div.class(css(web.invoiceRight)).children(
+                h.span.class(css(web.invoiceAmount)).children(
+                  rollingNumber(h, {
+                    key: `invoice-${inv.date}`,
+                    text: BlockUsageBillingData.fmtUsd0(inv.amount),
+                  }),
                 ),
+                h.span.class(css(web.paid)).children(icon(h, { icon: Check, size: 12 }), 'Paid'),
+              ),
               h.button
                 .attrs({ type: 'button', 'aria-label': `Download invoice, ${inv.date}` })
                 .class(
@@ -197,8 +200,11 @@ export function renderBillingInvoices(h: H, notice: string) {
                     blockChromeWeb.hoverFill,
                   ),
                 )
-                .on('click', Message.Downloaded({ date: inv.date }))
-                .children(Icon(h, { icon: Download, size: 14 })),
+                .on(
+                  'click',
+                  BlockUsageBillingState.BlockUsageBillingMessage.Downloaded({ date: inv.date }),
+                )
+                .children(icon(h, { icon: Download, size: 14 })),
             ),
         ),
       ),

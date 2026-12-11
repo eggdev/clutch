@@ -1,17 +1,17 @@
 import { expect, test } from 'bun:test';
 
-import { fake, noWrite, trunk } from '@tools/github/fake-run';
-import { runPr } from '@tools/github/pr';
+import * as FakeRun from '@tools/github/fake-run';
+import * as Pr from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 const syncAnswers = (
-  rebase: Array<Partial<Result>>,
-  conflicted: Array<Partial<Result>>,
-  extra: Array<[string, Partial<Result>]> = [],
+  rebase: Partial<Result>[],
+  conflicted: Partial<Result>[],
+  extra: [string, Partial<Result>][] = [],
 ) =>
-  fake([
+  FakeRun.fake([
     ...extra,
-    trunk,
+    FakeRun.trunk,
     [
       'gh pr view 7',
       {
@@ -51,11 +51,11 @@ const syncAnswers = (
 
 test('sync takes the base copy of a conflicted tracker, validates and pushes with a lease', async () => {
   const gh = syncAnswers([{ ok: false, err: 'CONFLICT' }], [{ out: '.clutch/TRACKER.md\n' }]);
-  const logged: Array<string> = [];
+  const logged: string[] = [];
   const original = console.log;
   console.log = (text: string) => logged.push(text);
   try {
-    expect(await runPr(['sync', '7'], gh.run, noWrite)).toBe(0);
+    expect(await Pr.runPr(['sync', '7'], gh.run, FakeRun.noWrite)).toBe(0);
   } finally {
     console.log = original;
   }
@@ -80,7 +80,7 @@ test('sync stops on a conflict outside the tracker', async () => {
     [{ ok: false, err: 'CONFLICT' }],
     [{ out: '.clutch/TRACKER.md\ntools/github/pr.ts\n' }],
   );
-  await expect(runPr(['sync', '7'], gh.run, noWrite)).rejects.toThrow(
+  await expect(Pr.runPr(['sync', '7'], gh.run, FakeRun.noWrite)).rejects.toThrow(
     'The rebase stopped on tools/github/pr.ts.',
   );
   expect(gh.calls).not.toContain('bun run validate');
@@ -99,7 +99,7 @@ test('sync replays only its own commits when the stack base moved under it', asy
   const original = console.log;
   console.log = () => {};
   try {
-    expect(await runPr(['sync', '7'], gh.run, noWrite)).toBe(0);
+    expect(await Pr.runPr(['sync', '7'], gh.run, FakeRun.noWrite)).toBe(0);
   } finally {
     console.log = original;
   }
@@ -123,7 +123,7 @@ test('sync drops a fork point that the branch no longer contains', async () => {
   const original = console.log;
   console.log = () => {};
   try {
-    expect(await runPr(['sync', '7'], gh.run, noWrite)).toBe(0);
+    expect(await Pr.runPr(['sync', '7'], gh.run, FakeRun.noWrite)).toBe(0);
   } finally {
     console.log = original;
   }
@@ -132,10 +132,10 @@ test('sync drops a fork point that the branch no longer contains', async () => {
 });
 
 /** PR 9 on branch mid, in the stack 8 (low) -> 9 (mid) -> 11 (top). */
-const middleOfStack = (extra: Array<[string, Partial<Result>]>) =>
-  fake([
+const middleOfStack = (extra: [string, Partial<Result>][]) =>
+  FakeRun.fake([
     ...extra,
-    trunk,
+    FakeRun.trunk,
     [
       'gh pr view 9',
       {
@@ -175,7 +175,7 @@ const quietly = async (work: () => Promise<number>) => {
 
 test('sync on the middle PR of a stack keeps its base and links no GitHub stack', async () => {
   const gh = middleOfStack([]);
-  expect(await quietly(() => runPr(['sync', '9'], gh.run, noWrite))).toBe(0);
+  expect(await quietly(() => Pr.runPr(['sync', '9'], gh.run, FakeRun.noWrite))).toBe(0);
   expect(gh.calls).toContain('git push --set-upstream --force-with-lease origin HEAD');
   expect(
     gh.calls.some((call) => call.startsWith('gh pr edit') || call.startsWith('gh stack')),
@@ -190,7 +190,7 @@ test('sync finds the fork point in the base PR force pushes when this clone reco
     ['git merge-base --is-ancestor old1111 HEAD', { ok: true }],
     ['git merge-base --is-ancestor old1111 origin/low', { ok: false }],
   ]);
-  expect(await quietly(() => runPr(['sync', '9'], gh.run, noWrite))).toBe(0);
+  expect(await quietly(() => Pr.runPr(['sync', '9'], gh.run, FakeRun.noWrite))).toBe(0);
   expect(gh.calls).toContain('git rebase --onto origin/low old1111');
   expect(gh.calls).not.toContain('git rebase origin/low');
 });

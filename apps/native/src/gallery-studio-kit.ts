@@ -1,7 +1,7 @@
-import { MagneticDropZone } from '@repo/design-system/ui/native/magnetic-drop-zone';
-import { StudioMemberChart } from '@repo/design-system/ui/native/studio-member-chart';
-import { StudioPaymentsChart } from '@repo/design-system/ui/native/studio-payments-chart';
-import { StudioPlanDonut } from '@repo/design-system/ui/native/studio-plan-donut';
+import { magneticDropZone } from '@repo/design-system/ui/native/magnetic-drop-zone';
+import { studioMemberChart } from '@repo/design-system/ui/native/studio-member-chart';
+import { studioPaymentsChart } from '@repo/design-system/ui/native/studio-payments-chart';
+import { studioPlanDonut } from '@repo/design-system/ui/native/studio-plan-donut';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { PaymentRange } from '@repo/design-system/ui/studio-charts-options';
 
@@ -10,7 +10,7 @@ const recent = [
   17, 19, 16, 12, 11, 14, 7, 6, 12, 19, 19, 24, 25, 16, 18, 15, 17, 21, 29, 30, 28, 30, 22, 21, 26,
   26, 27, 31, 38, 33,
 ];
-const earlier = Array.from({ length: 90 }, (_, i) =>
+const earlier = globalThis.Array.from({ length: 90 }, (_, i) =>
   Math.max(2, Math.round(7.2 + i * 0.05 + (Math.sin(i / 4.3) * 4 + Math.sin(i / 1.7) * 2) * 0.8)),
 );
 const memberDaily = [...earlier, ...recent];
@@ -74,16 +74,16 @@ export function galleryStudioKit<M>(h: ThemedH<M>) {
     'magnetic-drop-zone': () =>
       h.view
         .style({ width: 344, maxWidth: '100%' })
-        .children(MagneticDropZone(h, { key: 'magnetic-drop-zone', pickFiles: sampleFile })),
+        .children(magneticDropZone(h, { key: 'magnetic-drop-zone', pickFiles: sampleFile })),
     'studio-member-chart': () =>
       h.view
         .style({ width: 560, maxWidth: '100%' })
         .children(
-          StudioMemberChart(h, { key: 'members', daily: memberDaily, endDate: '2025-07-14' }),
+          studioMemberChart(h, { key: 'members', daily: memberDaily, endDate: '2025-07-14' }),
         ),
     'studio-payments-chart': () =>
       h.view.style({ width: 600, maxWidth: '100%' }).children(
-        StudioPaymentsChart(h, {
+        studioPaymentsChart(h, {
           key: 'payments',
           title: 'Payments',
           defaultRange: 'month',
@@ -93,7 +93,7 @@ export function galleryStudioKit<M>(h: ThemedH<M>) {
       ),
     'studio-plan-donut': () =>
       h.view.style({ width: 560, maxWidth: '100%' }).children(
-        StudioPlanDonut(h, {
+        studioPlanDonut(h, {
           key: 'plans',
           title: 'Members by plan',
           totalLabel: 'total members',

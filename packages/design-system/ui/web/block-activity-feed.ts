@@ -1,28 +1,14 @@
 import type { BlockActivityFeedOptions } from '@repo/design-system/ui/block-activity-feed-options';
-import {
-  BlockActivityFeedMessage as Message,
-  blockActivityFeedSpec,
-  blockActivityFeedState,
-  blockActivityFeedView,
-  dayHeading,
-  FILTERS,
-  hhmm,
-  initialsOf,
-  KIND_ICONS,
-  kindBadge,
-  personTint,
-  plural,
-  UNREAD_DOT,
-} from '@repo/design-system/ui/block-activity-feed-state';
+import * as BlockActivityFeedState from '@repo/design-system/ui/block-activity-feed-state';
 import type { FeedEvent } from '@repo/design-system/ui/block-activity-feed-state';
 import type { Hue } from '@repo/design-system/ui/block-colors';
-import { blockActivityFeed } from '@repo/design-system/ui/styles/block-activity-feed';
+import { blockActivityFeed as blockActivityFeedStyles } from '@repo/design-system/ui/styles/block-activity-feed';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockActivityFeedWeb as web } from '@repo/design-system/ui/web/internal/block-activity-feed.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockPillTabs } from '@repo/design-system/ui/web/internal/block-pill-tabs';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowUp, Check, ChevronDown } from 'lucide';
@@ -30,27 +16,34 @@ import { ArrowUp, Check, ChevronDown } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockActivityFeedSpec).make({
-  ...blockActivityFeedState,
+const Control = Html.component(BlockActivityFeedState.blockActivityFeedSpec).make({
+  ...BlockActivityFeedState.blockActivityFeedState,
   view: (h, model) => {
-    const { events: _events, pending, unread, count, shown, days } = blockActivityFeedView(model);
+    const {
+      events: _events,
+      pending,
+      unread,
+      count,
+      shown,
+      days,
+    } = BlockActivityFeedState.blockActivityFeedView(model);
 
     const avatar = (name: string, hue: Hue, extra?: stylex.StyleXStyles) => {
-      const tint = personTint(hue);
+      const tint = BlockActivityFeedState.personTint(hue);
       return h.span
         .attr('aria-hidden', 'true')
-        .class(css(blockActivityFeed.avatar, extra))
+        .class(css(blockActivityFeedStyles.avatar, extra))
         .style({ backgroundColor: tint.background, color: tint.ink })
-        .children(initialsOf(name));
+        .children(BlockActivityFeedState.initialsOf(name));
     };
 
     const row = (e: FeedEvent) => {
-      const badge = kindBadge(e.kind);
+      const badge = BlockActivityFeedState.kindBadge(e.kind);
       const open = model.open === e.id;
       const bodyId = `activity-feed-body-${e.id}`;
       return h.li
         .key(e.id)
-        .class(css(blockActivityFeed.item))
+        .class(css(blockActivityFeedStyles.item))
         .children(
           h.button
             .attrs({
@@ -58,52 +51,58 @@ const Control = Html.component(blockActivityFeedSpec).make({
               'aria-expanded': open ? 'true' : 'false',
               'aria-controls': bodyId,
             })
-            .class(css(blockActivityFeed.row, web.row))
-            .on('click', Message.Toggled({ id: e.id }))
+            .class(css(blockActivityFeedStyles.row, web.row))
+            .on('click', BlockActivityFeedState.BlockActivityFeedMessage.Toggled({ id: e.id }))
             .children(
-              h.span.class(css(blockActivityFeed.avatarWrap)).children(
+              h.span.class(css(blockActivityFeedStyles.avatarWrap)).children(
                 avatar(e.who, e.hue),
                 h.span
                   .attr('aria-hidden', 'true')
-                  .class(css(blockActivityFeed.badge, web.badgeRing))
+                  .class(css(blockActivityFeedStyles.badge, web.badgeRing))
                   .style({ backgroundColor: badge.background, color: badge.ink })
-                  .children(Icon(h, { icon: KIND_ICONS[e.kind], size: 10 })),
+                  .children(icon(h, { icon: BlockActivityFeedState.KIND_ICONS[e.kind], size: 10 })),
               ),
               h.span
-                .class(css(blockActivityFeed.copy))
+                .class(css(blockActivityFeedStyles.copy))
                 .children(
                   h.span
-                    .class(css(blockActivityFeed.line))
+                    .class(css(blockActivityFeedStyles.line))
                     .children(
-                      h.span.class(css(blockActivityFeed.strong)).children(e.who),
+                      h.span.class(css(blockActivityFeedStyles.strong)).children(e.who),
                       ` ${e.verb} `,
-                      h.span.class(css(blockActivityFeed.strong)).children(e.target),
+                      h.span.class(css(blockActivityFeedStyles.strong)).children(e.target),
                     ),
-                  h.span.class(css(blockActivityFeed.detail, web.truncate)).children(e.detail),
+                  h.span
+                    .class(css(blockActivityFeedStyles.detail, web.truncate))
+                    .children(e.detail),
                 ),
-              h.span.class(css(blockActivityFeed.meta)).children(
+              h.span.class(css(blockActivityFeedStyles.meta)).children(
                 h.span
-                  .class(css(blockActivityFeed.time, blockChromeWeb.tabular))
-                  .children(hhmm(e.at)),
+                  .class(css(blockActivityFeedStyles.time, blockChromeWeb.tabular))
+                  .children(BlockActivityFeedState.hhmm(e.at)),
                 h.span
                   .attr('aria-hidden', 'true')
                   .class(
-                    css(blockActivityFeed.dot, web.dot, e.unread ? web.dotShown : web.dotHidden),
+                    css(
+                      blockActivityFeedStyles.dot,
+                      web.dot,
+                      e.unread ? web.dotShown : web.dotHidden,
+                    ),
                   )
-                  .style({ backgroundColor: UNREAD_DOT }),
+                  .style({ backgroundColor: BlockActivityFeedState.UNREAD_DOT }),
                 e.unread ? h.span.class(css(blockChromeWeb.srOnly)).children('Unread') : '',
                 h.span
                   .attr('aria-hidden', 'true')
                   .class(css(web.chevron, open && web.chevronOpen))
-                  .children(Icon(h, { icon: ChevronDown, size: 14 })),
+                  .children(icon(h, { icon: ChevronDown, size: 14 })),
               ),
             ),
           open
             ? h.div
                 .key('body')
                 .attr('id', bodyId)
-                .class(css(blockActivityFeed.expanded))
-                .children(h.p.class(css(blockActivityFeed.quote)).children(e.body))
+                .class(css(blockActivityFeedStyles.expanded))
+                .children(h.p.class(css(blockActivityFeedStyles.quote)).children(e.body))
             : '',
         );
     };
@@ -112,21 +111,21 @@ const Control = Html.component(blockActivityFeedSpec).make({
       .attr('aria-labelledby', 'activity-feed-title')
       .class(css(blockChrome.card), h.props.className)
       .children(
-        h.div.class(css(blockActivityFeed.body)).children(
-          h.header.class(css(blockActivityFeed.header)).children(
-            h.div.class(css(blockActivityFeed.heading)).children(
+        h.div.class(css(blockActivityFeedStyles.body)).children(
+          h.header.class(css(blockActivityFeedStyles.header)).children(
+            h.div.class(css(blockActivityFeedStyles.heading)).children(
               h.h2
                 .attr('id', 'activity-feed-title')
                 .class(css(blockChrome.title))
                 .children('Activity'),
               h.p
                 .attr('role', 'status')
-                .class(css(blockActivityFeed.status))
+                .class(css(blockActivityFeedStyles.status))
                 .children(
                   ...(unread === 0
                     ? ['All read']
                     : [
-                        RollingNumber(h, { key: 'activity-unread', text: String(unread) }),
+                        rollingNumber(h, { key: 'activity-unread', text: String(unread) }),
                         ' unread',
                       ]),
                 ),
@@ -140,35 +139,36 @@ const Control = Html.component(blockActivityFeedSpec).make({
                   blockChrome.outline,
                   blockChrome.h9,
                   blockChrome.semibold,
-                  blockActivityFeed.markAll,
+                  blockActivityFeedStyles.markAll,
                   blockChromeWeb.interactive,
                   blockChromeWeb.nowrap,
                   unread === 0 && blockChrome.disabled,
                   unread === 0 && blockChromeWeb.disabled,
                 ),
               )
-              .on('click', Message.MarkedAllRead())
-              .children(Icon(h, { icon: Check, size: 16 }), 'Mark all read'),
+              .on('click', BlockActivityFeedState.BlockActivityFeedMessage.MarkedAllRead())
+              .children(icon(h, { icon: Check, size: 16 }), 'Mark all read'),
           ),
           blockPillTabs(h, {
             key: 'activity-feed-tabs',
             label: 'Filter by kind',
             value: model.filter,
-            onChange: (value) => Message.Filtered({ value }),
-            tabs: FILTERS.map((f) => ({
+            onChange: (value) =>
+              BlockActivityFeedState.BlockActivityFeedMessage.Filtered({ value }),
+            tabs: BlockActivityFeedState.FILTERS.map((f) => ({
               value: f.id,
               label: f.label,
               count: h.span
-                .class(css(blockActivityFeed.count, blockChromeWeb.tabular))
+                .class(css(blockActivityFeedStyles.count, blockChromeWeb.tabular))
                 .children(
-                  RollingNumber(h, { key: `activity-count-${f.id}`, text: String(count(f.id)) }),
+                  rollingNumber(h, { key: `activity-count-${f.id}`, text: String(count(f.id)) }),
                 ),
             })),
           }),
           pending.length > 0
             ? h.div
                 .key('new-pill')
-                .class(css(blockActivityFeed.pillRow))
+                .class(css(blockActivityFeedStyles.pillRow))
                 .children(
                   h.button
                     .attr('type', 'button')
@@ -179,53 +179,57 @@ const Control = Html.component(blockActivityFeedSpec).make({
                         blockChrome.h8,
                         blockChrome.pill,
                         blockChrome.semibold,
-                        blockActivityFeed.pill,
+                        blockActivityFeedStyles.pill,
                         blockChromeWeb.interactive,
                         blockChromeWeb.nowrap,
                       ),
                     )
-                    .on('click', Message.ShowedNew())
+                    .on('click', BlockActivityFeedState.BlockActivityFeedMessage.ShowedNew())
                     .children(
-                      h.span.class(css(blockActivityFeed.pillAvatars)).children(
+                      h.span.class(css(blockActivityFeedStyles.pillAvatars)).children(
                         pending.slice(0, 3).map((e, index) =>
                           h.span
                             .key(`pill-${e.id}`)
                             .class(
                               css(
-                                blockActivityFeed.pillAvatarRing,
-                                index > 0 && blockActivityFeed.pillAvatarOverlap,
+                                blockActivityFeedStyles.pillAvatarRing,
+                                index > 0 && blockActivityFeedStyles.pillAvatarOverlap,
                                 web.pillRing,
                               ),
                             )
-                            .children(avatar(e.who, e.hue, blockActivityFeed.pillAvatar)),
+                            .children(avatar(e.who, e.hue, blockActivityFeedStyles.pillAvatar)),
                         ),
                       ),
-                      plural(pending.length, 'new update'),
-                      Icon(h, { icon: ArrowUp, size: 16 }),
+                      BlockActivityFeedState.plural(pending.length, 'new update'),
+                      icon(h, { icon: ArrowUp, size: 16 }),
                     ),
                 )
             : '',
           h.p
             .attr('aria-live', 'polite')
             .class(css(blockChromeWeb.srOnly))
-            .children(pending.length > 0 ? `${plural(pending.length, 'new update')} waiting.` : ''),
+            .children(
+              pending.length > 0
+                ? `${BlockActivityFeedState.plural(pending.length, 'new update')} waiting.`
+                : '',
+            ),
           shown.length === 0
-            ? h.p.class(css(blockActivityFeed.empty)).children('Nothing here yet.')
-            : h.div.class(css(blockActivityFeed.list, web.list)).children(
+            ? h.p.class(css(blockActivityFeedStyles.empty)).children('Nothing here yet.')
+            : h.div.class(css(blockActivityFeedStyles.list, web.list)).children(
                 days.map((day) => {
-                  const [name, date] = dayHeading(day);
+                  const [name, date] = BlockActivityFeedState.dayHeading(day);
                   return h.div
                     .key(`day-${day}`)
-                    .class(css(blockActivityFeed.day))
+                    .class(css(blockActivityFeedStyles.day))
                     .children(
                       h.h3
-                        .class(css(blockActivityFeed.dayHeading))
+                        .class(css(blockActivityFeedStyles.dayHeading))
                         .children(
                           h.span.children(name),
-                          h.span.class(css(blockActivityFeed.dayDate)).children(date),
+                          h.span.class(css(blockActivityFeedStyles.dayDate)).children(date),
                         ),
                       h.ul
-                        .class(css(blockActivityFeed.items))
+                        .class(css(blockActivityFeedStyles.items))
                         .children(shown.filter((e) => e.day === day).map(row)),
                     );
                 }),
@@ -240,7 +244,7 @@ const Control = Html.component(blockActivityFeedSpec).make({
  * everything read. New updates queue behind a pill ("3 new updates") that you
  * press to bring them in, so the list never shifts under the pointer.
  */
-export function BlockActivityFeed<M>(h: Html.H<M>, options: BlockActivityFeedOptions = {}) {
+export function blockActivityFeed<M>(h: Html.H<M>, options: BlockActivityFeedOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

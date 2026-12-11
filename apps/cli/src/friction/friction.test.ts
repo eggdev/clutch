@@ -3,14 +3,14 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { frictionCommand } from '@/friction-command';
-import { readEntries, since } from '@/friction/log';
+import * as Log from '@/friction/log';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 /** Runs `clutch friction` with output captured. */
-async function friction(args: Array<string>, cwd: string, now = new Date('2026-11-02T10:00:00Z')) {
-  const out: Array<string> = [];
-  const err: Array<string> = [];
+async function friction(args: string[], cwd: string, now = new Date('2026-11-02T10:00:00Z')) {
+  const out: string[] = [];
+  const err: string[] = [];
   const { log, error } = console;
   console.log = (line: string) => out.push(line);
   console.error = (line: string) => err.push(line);
@@ -23,7 +23,7 @@ async function friction(args: Array<string>, cwd: string, now = new Date('2026-1
 }
 
 test('add appends one valid JSON line with the time, issue, kind, text and branch', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
   const file = path.join(repo.parent, 'friction.jsonl');
   // A file without a final newline still gets a line of its own.
   await writeFile(
@@ -64,7 +64,7 @@ test('add appends one valid JSON line with the time, issue, kind, text and branc
     text: 'pr open could not push a rebased branch',
     branch: 'main',
   });
-  const entries = await readEntries(file);
+  const entries = await Log.readEntries(file);
   expect(entries.map((entry) => entry.text)).toEqual([
     'old',
     'pr open could not push a rebased branch',
@@ -72,7 +72,7 @@ test('add appends one valid JSON line with the time, issue, kind, text and branc
 });
 
 test('a bad kind, a bad issue or empty text is refused with the fix, and writes nothing', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
   const file = path.join(repo.parent, 'friction.jsonl');
   const kind = await friction(['add', 'x', '--kind', 'mood', '--file', file], repo.root);
   const issue = await friction(['add', 'x', '--issue', 'cl-1', '--file', file], repo.root);
@@ -85,7 +85,7 @@ test('a bad kind, a bad issue or empty text is refused with the fix, and writes 
 });
 
 test('list --since keeps the recent entries, and --json prints them as data', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
   const file = path.join(repo.parent, 'friction.jsonl');
   const now = new Date('2026-11-02T10:00:00Z');
   await friction(
@@ -109,13 +109,13 @@ test('list --since keeps the recent entries, and --json prints them as data', as
   const all = await friction(['list', '--file', file], repo.root, now);
   expect(all.out).toHaveLength(2);
   expect(all.out[1]).toBe('2026-10-31T10:00:00.000Z  check  -  two days ago');
-  expect(since(await readEntries(file), '12h', now)).toEqual([]);
+  expect(Log.since(await Log.readEntries(file), '12h', now)).toEqual([]);
   const bad = await friction(['list', '--since', 'a week', '--file', file], repo.root, now);
   expect(bad.err[0]).toBe('--since takes a span such as 7d or 12h, not a week.');
 });
 
 test('a broken line fails list with its line number, and an empty log lists nothing', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
   const file = path.join(repo.parent, 'friction.jsonl');
   const empty = await friction(['list', '--file', file], repo.root);
   expect(empty.out).toEqual(['No friction entries.']);
@@ -129,14 +129,14 @@ test('a broken line fails list with its line number, and an empty log lists noth
 });
 
 test('the repository log is valid JSONL', async () => {
-  const entries = await readEntries(
+  const entries = await Log.readEntries(
     path.resolve(import.meta.dir, '../../../../.clutch/friction.jsonl'),
   );
   expect(entries.every((entry) => entry.text.length > 0)).toBe(true);
 });
 
 test('a defect seen on screen is recorded with the ux kind, and list shows it', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}' });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}' });
   const file = path.join(repo.parent, 'friction.jsonl');
   const added = await friction(
     [

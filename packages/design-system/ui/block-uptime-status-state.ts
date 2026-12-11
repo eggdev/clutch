@@ -1,7 +1,7 @@
-import { blockStatusProps, fill, statusProps } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import { uptimeDataOf } from '@repo/design-system/ui/block-uptime-status-dataset';
-import { clamp, seriesMean } from '@repo/design-system/ui/block-uptime-status-format';
+import * as BlockUptimeStatusFormat from '@repo/design-system/ui/block-uptime-status-format';
 import type { BlockUptimeStatusOptions } from '@repo/design-system/ui/block-uptime-status-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -64,7 +64,7 @@ export const blockUptimeStatusSpec = {
     responseTimes: Schema.Array(Schema.String),
     defaultService: Schema.String,
     maxIncidents: Schema.Number,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     selected: Schema.Number,
@@ -95,10 +95,10 @@ const definition = Component.define(blockUptimeStatusSpec);
 
 function stepIndex(at: number, last: number, key: string, vertical = false): number {
   if (key === 'ArrowRight' || (vertical && key === 'ArrowDown')) {
-    return clamp(at + 1, 0, last);
+    return BlockUptimeStatusFormat.clamp(at + 1, 0, last);
   }
   if (key === 'ArrowLeft' || (vertical && key === 'ArrowUp')) {
-    return clamp(at - 1, 0, last);
+    return BlockUptimeStatusFormat.clamp(at - 1, 0, last);
   }
   if (key === 'Home') {
     return 0;
@@ -111,7 +111,7 @@ function stepIndex(at: number, last: number, key: string, vertical = false): num
 
 /** The service at `index`, picked: the model moves, and the caller hears which service. */
 const pick = ($: Update, index: number, fields: Partial<Model> = {}) => {
-  const selected = clamp(index, 0, $.props.services.length - 1);
+  const selected = BlockUptimeStatusFormat.clamp(index, 0, $.props.services.length - 1);
   const id = $.props.services[selected]?.id ?? '';
   const next = $.evolve({ ...fields, selected });
   return selected === $.model.selected || id === ''
@@ -162,7 +162,7 @@ export const blockUptimeStatusState = {
         open(d.incidentOn(service, day)?.id ?? '', {
           selected: service,
           moved: 0,
-          focusDay: clamp(day, 0, lastDay),
+          focusDay: BlockUptimeStatusFormat.clamp(day, 0, lastDay),
         }),
       StripFocused: ({ service }) =>
         $.evolve({
@@ -210,7 +210,7 @@ export const blockUptimeStatusProps = <M>(options: BlockUptimeStatusOptions<M>):
   responseTimes: options.responseTimes,
   defaultService: options.defaultService ?? options.services[0]?.id ?? '',
   maxIncidents: options.maxIncidents ?? 4,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -223,7 +223,7 @@ export const blockUptimeStatusEmit = <M>(options: BlockUptimeStatusOptions<M>) =
 /** Derived view model for `BlockUptimeStatus`, shared by web and native. */
 export function blockUptimeStatusView(props: Props, model: Model) {
   const d = uptimeDataOf(props);
-  const selected = clamp(model.selected, 0, props.services.length - 1);
+  const selected = BlockUptimeStatusFormat.clamp(model.selected, 0, props.services.length - 1);
   const service = d.serviceByIndex(selected);
   const series = service.response;
   const lowest = Math.min(...series);
@@ -233,7 +233,7 @@ export function blockUptimeStatusView(props: Props, model: Model) {
   const ticks = [0, 1, 2, 3].map((k) =>
     Math.round(domainLow + ((domainHigh - domainLow) * (3 - k)) / 3),
   );
-  const avgMs = seriesMean(series);
+  const avgMs = BlockUptimeStatusFormat.seriesMean(series);
   const barService = model.hoverService >= 0 ? model.hoverService : model.focusService;
   const barDay = model.hoverService >= 0 ? model.hoverDay : model.focusDay;
   const chartAt = model.chartHover >= 0 ? model.chartHover : model.chartFocus;
@@ -266,7 +266,7 @@ export function blockUptimeStatusView(props: Props, model: Model) {
     headStatus: worst?.status ?? 'good',
     headline:
       worst === undefined
-        ? fill(d.labels.allGood, { n: String(props.services.length) })
-        : fill(d.labels.serviceDown, { service: worst.name }),
+        ? BlockAnalytics.fill(d.labels.allGood, { n: String(props.services.length) })
+        : BlockAnalytics.fill(d.labels.serviceDown, { service: worst.name }),
   };
 }

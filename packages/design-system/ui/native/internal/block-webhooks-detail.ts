@@ -1,20 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  BAR_DELIVERED,
-  BAR_FAILED,
-  deliveryHeaders,
-  formatClock,
-  latencyLabel,
-  maskSecret,
-  payloadText,
-  statusLabel,
-  totals,
-} from '@repo/design-system/ui/block-webhooks-data';
+import * as BlockWebhooksData from '@repo/design-system/ui/block-webhooks-data';
 import type { Delivery, Endpoint } from '@repo/design-system/ui/block-webhooks-data';
-import { BlockWebhooksMessage as Message } from '@repo/design-system/ui/block-webhooks-state';
+import * as BlockWebhooksState from '@repo/design-system/ui/block-webhooks-state';
 import type { BlockWebhooksModel } from '@repo/design-system/ui/block-webhooks-state';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import { blockWebhooks } from '@repo/design-system/ui/native/styles/block-webhooks';
@@ -22,29 +12,23 @@ import {
   blockWebhooksDetail,
   blockWebhooksDetailNative,
 } from '@repo/design-system/ui/native/styles/block-webhooks-detail';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import { LoaderCircle, RotateCw } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockWebhooksState.BlockWebhooksMessage.Type>;
 export type PillTone = 'success' | 'warning' | 'danger' | 'neutral';
 
 export const pillLook = (theme: H['reads']['theme'], tone: PillTone) => {
   const s = blockWebhooks(theme);
-  switch (tone) {
-    case 'success': {
-      return s.pillSuccess;
-    }
-    case 'warning': {
-      return s.pillWarning;
-    }
-    case 'danger': {
-      return s.pillDanger;
-    }
-    case 'neutral': {
-      return s.pillNeutral;
-    }
-  }
+  return Match.value(tone).pipe(
+    Match.when('success', () => s.pillSuccess),
+    Match.when('warning', () => s.pillWarning),
+    Match.when('danger', () => s.pillDanger),
+    Match.when('neutral', () => s.pillNeutral),
+    Match.exhaustive,
+  );
 };
 
 const deliveryTone = (state: Delivery['state']): PillTone => {
@@ -59,17 +43,17 @@ const attemptNote = (d: Delivery | undefined): string => {
     return '';
   }
   if (d.retriedAt === null) {
-    return `Attempt ${d.attempt} of ${d.attempt}, posted at ${formatClock(d.at)}`;
+    return `Attempt ${d.attempt} of ${d.attempt}, posted at ${BlockWebhooksData.formatClock(d.at)}`;
   }
-  return `Attempt ${d.attempt} of ${d.attempt}, retried at ${formatClock(d.retriedAt)}`;
+  return `Attempt ${d.attempt} of ${d.attempt}, retried at ${BlockWebhooksData.formatClock(d.retriedAt)}`;
 };
 
 function hourlyChart(h: H, e: Endpoint) {
   const d = blockWebhooksDetail(h.reads.theme);
-  const t = totals(e);
+  const t = BlockWebhooksData.totals(e);
   const peak = Math.max(1, ...e.delivered.map((n, i) => n + (e.failed[i] ?? 0)));
-  const deliveredHex = nativeColor(BAR_DELIVERED);
-  const failedHex = nativeColor(BAR_FAILED);
+  const deliveredHex = nativeColor(BlockWebhooksData.BAR_DELIVERED);
+  const failedHex = nativeColor(BlockWebhooksData.BAR_FAILED);
   return h.view.style(d.chartBlock.view).children(
     h.view
       .style(d.legend.view)
@@ -99,14 +83,13 @@ function hourlyChart(h: H, e: Endpoint) {
             .key(`bar-${e.id}-${hour}`)
             .style(d.barCol.view)
             .children(
-              bad > 0 ? h.view.style({ ...d.barDot.view, backgroundColor: failedHex }) : null,
-              bad > 0
-                ? h.view.style({
-                    ...d.barSegment.view,
-                    height: Math.max(4, Math.round((bad / peak) * 120)),
-                    backgroundColor: failedHex,
-                  })
-                : null,
+              bad > 0 && h.view.style({ ...d.barDot.view, backgroundColor: failedHex }),
+              bad > 0 &&
+                h.view.style({
+                  ...d.barSegment.view,
+                  height: Math.max(4, Math.round((bad / peak) * 120)),
+                  backgroundColor: failedHex,
+                }),
               h.view.style({
                 ...d.barSegment.view,
                 height: Math.round((n / peak) * 120),
@@ -133,10 +116,11 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
   const chrome = blockChrome(theme);
   const d = e.deliveries.find((x) => x.id === model.delivery) ?? e.deliveries[0];
   const v1 = d === undefined ? undefined : model.sigs[d.id];
-  const hdrs = d === undefined ? { rows: [], fullText: '' } : deliveryHeaders(d, v1);
+  const hdrs =
+    d === undefined ? { rows: [], fullText: '' } : BlockWebhooksData.deliveryHeaders(d, v1);
   let copyText = '';
   if (d !== undefined) {
-    copyText = model.tab === 'headers' ? hdrs.fullText : payloadText(e, d);
+    copyText = model.tab === 'headers' ? hdrs.fullText : BlockWebhooksData.payloadText(e, d);
   }
   const retrying = d?.state === 'retrying';
   const note = attemptNote(d);
@@ -148,11 +132,11 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
   };
   const retryText = { ...chrome.button.text, ...chrome.semibold.text, ...chrome.outline.text };
 
-  return Tabs(h, {
+  return tabs(h, {
     key: 'webhooks-tabs',
     variant: 'underline',
     value: model.tab,
-    onValueChange: (value) => Message.SelectedTab({ value }),
+    onValueChange: (value) => BlockWebhooksState.BlockWebhooksMessage.SelectedTab({ value }),
     tabs: ['payload', 'headers'],
     view: (t) =>
       t.root().children(
@@ -164,41 +148,42 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
               t.trigger('headers').children('Headers'),
             ),
           h.view.style(own.tabActions.view).children(
-            d !== undefined && d.state !== 'ok'
-              ? (retrying
-                  ? h.view
-                  : Pressable(h, {
-                      onPress: Message.Retried({ id: d.id }),
-                      props: { pressedStyle: { opacity: 0.85 } },
-                    })
+            d !== undefined &&
+              d.state !== 'ok' &&
+              (retrying
+                ? h.view
+                : Pressable(h, {
+                    onPress: BlockWebhooksState.BlockWebhooksMessage.Retried({ id: d.id }),
+                    props: { pressedStyle: { opacity: 0.85 } },
+                  })
+              )
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop(
+                  'accessibilityLabel',
+                  retrying
+                    ? `Retrying ${d.event}`
+                    : `Retry ${d.event} from ${BlockWebhooksData.formatClock(d.at)}`,
                 )
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop(
-                    'accessibilityLabel',
-                    retrying ? `Retrying ${d.event}` : `Retry ${d.event} from ${formatClock(d.at)}`,
-                  )
-                  .prop('accessibilityState', { disabled: retrying, busy: retrying })
-                  .style(retryView)
-                  .children(
-                    Icon(h, {
-                      icon: retrying ? LoaderCircle : RotateCw,
-                      size: 14,
-                      color: theme.fg,
-                    }),
-                    h.text.style(retryText).children(retrying ? 'Retrying' : 'Retry'),
-                  )
-              : null,
-            d === undefined
-              ? null
-              : CopyButton(h, {
-                  key: 'webhooks-copy-body',
-                  value: copyText,
-                  label: model.tab === 'headers' ? 'Copy headers' : 'Copy payload',
-                }),
+                .prop('accessibilityState', { disabled: retrying, busy: retrying })
+                .style(retryView)
+                .children(
+                  icon(h, {
+                    icon: retrying ? LoaderCircle : RotateCw,
+                    size: 14,
+                    color: theme.fg,
+                  }),
+                  h.text.style(retryText).children(retrying ? 'Retrying' : 'Retry'),
+                ),
+            d !== undefined &&
+              copyButton(h, {
+                key: 'webhooks-copy-body',
+                value: copyText,
+                label: model.tab === 'headers' ? 'Copy headers' : 'Copy payload',
+              }),
           ),
         ),
-        note === '' ? null : h.text.style(own.attemptNote.text).children(note),
+        note !== '' && h.text.style(own.attemptNote.text).children(note),
         d === undefined
           ? h.view
               .style(own.emptyBox.view)
@@ -211,7 +196,9 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
                 ?.children(
                   h.view
                     .style(own.codeBox.view)
-                    .children(h.text.style(own.codeText.text).children(payloadText(e, d))),
+                    .children(
+                      h.text.style(own.codeText.text).children(BlockWebhooksData.payloadText(e, d)),
+                    ),
                 ),
               t.content('headers')?.children(
                 h.view.style(own.codeBox.view).children(
@@ -240,9 +227,9 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
   const historyRow = (item: Delivery) => {
     const on = item.id === model.delivery;
     const look = pillLook(theme, deliveryTone(item.state));
-    const badge = item.state === 'retrying' ? 'Retrying' : statusLabel(item);
+    const badge = item.state === 'retrying' ? 'Retrying' : BlockWebhooksData.statusLabel(item);
     return Pressable(h, {
-      onPress: Message.SelectedDelivery({ id: item.id }),
+      onPress: BlockWebhooksState.BlockWebhooksMessage.SelectedDelivery({ id: item.id }),
       props: { pressedStyle: { opacity: 0.85 } },
     })
       .key(item.id)
@@ -250,7 +237,7 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
       .prop('accessibilityRole', 'button')
       .prop(
         'accessibilityLabel',
-        `${item.event}, ${badge}, ${formatClock(item.at)}, ${latencyLabel(item.ms)}`,
+        `${item.event}, ${badge}, ${BlockWebhooksData.formatClock(item.at)}, ${BlockWebhooksData.latencyLabel(item.ms)}`,
       )
       .prop('accessibilityState', { selected: on })
       .style({ ...d.historyRow.view, ...(on && d.historyRowOn.view) })
@@ -261,7 +248,7 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
         h.text.prop('numberOfLines', 1).style(d.eventName.text).children(item.event),
         h.text
           .style({ ...d.clockText.text, fontVariant: ['tabular-nums'] })
-          .children(formatClock(item.at)),
+          .children(BlockWebhooksData.formatClock(item.at)),
       );
   };
 
@@ -275,8 +262,8 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
           h.text.style(d.metaText.text).children(`Added by ${ep.addedBy} on ${ep.added}`),
           h.view.style(d.secretGroup.view).children(
             h.text.style(d.metaText.text).children('Secret'),
-            h.text.style(d.secretValue.text).children(maskSecret(ep.secret)),
-            CopyButton(h, {
+            h.text.style(d.secretValue.text).children(BlockWebhooksData.maskSecret(ep.secret)),
+            copyButton(h, {
               key: `webhooks-copy-secret-${ep.id}`,
               value: ep.secret,
               label: 'Copy signing secret',

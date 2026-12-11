@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 
-import { lint } from '@tools/testing/lint-imports';
+import * as LintImports from '@tools/testing/lint-imports';
 
 const diagnostic = 'apps/client/src/app.ts repo-effect/pure-component-callbacks';
-const check = (source: string) => lint({ 'apps/client/src/app.ts': source }, ['repo-effect']);
+const check = (source: string) =>
+  LintImports.lint({ 'apps/client/src/app.ts': source }, ['repo-effect']);
 
 const html = "import { Html } from 'effect/ui/html';";
 

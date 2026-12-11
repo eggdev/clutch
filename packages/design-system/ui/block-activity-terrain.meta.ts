@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockActivityTerrainMeta = {
-  component: 'BlockActivityTerrain',
+  component: 'blockActivityTerrain',
   whenNotToUse: [
     {
       when: 'Reading exact counts, or a screen that must stay light on a slow phone.',
@@ -11,5 +11,5 @@ export const blockActivityTerrainMeta = {
   ],
   aliases: ['activity heatmap', 'punch card', 'busy hours', 'day by hour'],
   example:
-    "BlockActivityTerrain(h, { key: 'activity-terrain', title: 'When the clinics are busy', figures: activityFigures, openHours: activityOpenHours, empty: { title: 'No activity yet' } })",
+    "blockActivityTerrain(h, { key: 'activity-terrain', title: 'When the clinics are busy', figures: activityFigures, openHours: activityOpenHours, empty: { title: 'No activity yet' } })",
 } satisfies ComponentMeta;

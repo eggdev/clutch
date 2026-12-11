@@ -1,10 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { emitNativeStyles } from '@tools/native-styles';
+import * as NativeStyles from '@tools/native-styles';
 import type { Namespaces, NativeValues, StyleModule } from '@tools/native-styles';
 import { styleTokenProblems } from '@tools/style-tokens';
-import { themeRoles } from '@tools/theme-roles';
+import * as ThemeRoles from '@tools/theme-roles';
 import { Option, Predicate } from 'effect';
 
 /**
@@ -163,24 +163,24 @@ const stylexTokens = () => {
 /** What each theme variable is on native, for the native style emitter. */
 const nativeValues = (): NativeValues => {
   const variables = new Map<string, string>([
-    ['font-sans', 'nativeMetrics.fontFamily'],
-    ['font-mono', 'nativeMetrics.monoFamily'],
+    ['font-sans', 'NativeTokens.nativeMetrics.fontFamily'],
+    ['font-mono', 'NativeTokens.nativeMetrics.monoFamily'],
   ]);
   for (const role of paletteRoles()) {
     variables.set(role, `t.${camel(role)}`);
   }
   for (const [key, name] of Object.entries(sizeVars)) {
-    variables.set(name, `nativeMetrics.${key}`);
+    variables.set(name, `NativeTokens.nativeMetrics.${key}`);
   }
   for (const [key, name] of Object.entries(lineHeightVars)) {
-    variables.set(`${name}--line-height`, `nativeMetrics.${key}`);
+    variables.set(`${name}--line-height`, `NativeTokens.nativeMetrics.${key}`);
   }
   for (const [name, raw] of themeBlock('@theme static')) {
     if (name.startsWith('font-weight-')) {
       variables.set(name, JSON.stringify(raw));
     }
   }
-  return { variables, spacing: 'nativeMetrics.spacing' };
+  return { variables, spacing: 'NativeTokens.nativeMetrics.spacing' };
 };
 
 const tokens = stylexTokens();
@@ -206,7 +206,7 @@ Bun.plugin({
         // The rest of the API that a web-only `*.stylex.ts` file calls. Each
         // returns a value that keeps the token rules, so only literals report.
         keyframes: () => 'keyframes',
-        firstThatWorks: (...candidates: Array<unknown>) => candidates[0],
+        firstThatWorks: (...candidates: unknown[]) => candidates[0],
         defineVars: (vars: object) =>
           Object.fromEntries(Object.keys(vars).map((key) => [key, 'inherit'])),
         createTheme: () => ({}),
@@ -226,7 +226,7 @@ Bun.plugin({
 /** The `stylex.create` exports and native overrides of one style file. */
 async function loadStyleModule(file: string): Promise<StyleModule> {
   const loaded: Record<string, unknown> = await import(file);
-  const styles: Array<{ name: string; namespaces: Namespaces }> = [];
+  const styles: { name: string; namespaces: Namespaces }[] = [];
   const overrides: Record<string, Namespaces> = {};
   for (const [name, exported] of Object.entries(loaded)) {
     if (!Predicate.isObject(exported)) {
@@ -276,10 +276,14 @@ const generated = new Map<string, string>([
     JSON.stringify({
       generated:
         'By tools/design-tokens.ts from theme.css. Run `bun run tokens` after changing it.',
-      ...themeRoles(source, [...themeBlock('@theme inline'), ...themeBlock('@theme static')], {
-        palette: sharedPalette,
-        metrics: nativeMetrics,
-      }),
+      ...ThemeRoles.themeRoles(
+        source,
+        [...themeBlock('@theme inline'), ...themeBlock('@theme static')],
+        {
+          palette: sharedPalette,
+          metrics: nativeMetrics,
+        },
+      ),
     }),
   ],
 ]);
@@ -330,7 +334,7 @@ if (process.argv.includes('--stylex-problems')) {
     .filter((file) => !file.startsWith(`${stylesDir}/`) && !file.startsWith(`${nativeStylesDir}/`))
     .filter((file) => path.basename(file) !== 'tokens.stylex.ts')
     .toSorted();
-  const found: Array<{ file: string; problem: string }> = [];
+  const found: { file: string; problem: string }[] = [];
   for (const file of files.filter((item) => existsSync(item))) {
     const relative = path.relative(root, file);
     const loaded = await loadStyleModule(file);
@@ -341,7 +345,7 @@ if (process.argv.includes('--stylex-problems')) {
   console.log(JSON.stringify(found));
   process.exit(0);
 }
-const tokenProblems: Array<string> = [];
+const tokenProblems: string[] = [];
 for (const file of only ? styleFiles.filter((name) => only.has(name)) : styleFiles) {
   const relative = path.relative(root, path.join(stylesDir, file));
   const loaded = await loadStyleModule(path.join(stylesDir, file));
@@ -358,7 +362,10 @@ for (const file of only ? styleFiles.filter((name) => only.has(name)) : styleFil
       themeVariables,
     ),
   );
-  generated.set(path.join(nativeStylesDir, file), emitNativeStyles(relative, loaded, values));
+  generated.set(
+    path.join(nativeStylesDir, file),
+    NativeStyles.emitNativeStyles(relative, loaded, values),
+  );
 }
 if (tokenProblems.length > 0) {
   throw new Error(
@@ -366,7 +373,7 @@ if (tokenProblems.length > 0) {
   );
 }
 
-const stale: Array<string> = [];
+const stale: string[] = [];
 const check = process.argv.includes('--check');
 for (const [target, code] of generated) {
   const formatted = format(target, code);

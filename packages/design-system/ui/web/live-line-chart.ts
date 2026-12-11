@@ -1,9 +1,5 @@
 import type { LiveLineChartOptions } from '@repo/design-system/ui/live-line-chart-options';
-import {
-  liveLineMargin,
-  liveLineScene,
-  liveLineSummary,
-} from '@repo/design-system/ui/live-line-chart-state';
+import * as LiveLineChartState from '@repo/design-system/ui/live-line-chart-state';
 import { chartsFinance as styles } from '@repo/design-system/ui/styles/charts-finance';
 import { chartsFinanceWeb as webStyles } from '@repo/design-system/ui/web/internal/charts-finance.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -52,7 +48,7 @@ const InnerLiveLine = Html.component({
     },
   },
   view: (h, model) => {
-    const scene = liveLineScene(
+    const scene = LiveLineChartState.liveLineScene(
       {
         title: h.props.title,
         data: h.props.data,
@@ -75,7 +71,7 @@ const InnerLiveLine = Html.component({
         role: 'img',
         tabindex: '0',
         'aria-label': active
-          ? `${h.props.title}. ${liveLineSummary(active)}`
+          ? `${h.props.title}. ${LiveLineChartState.liveLineSummary(active)}`
           : `${h.props.title}: ${scene.latestLabel} (${scene.statusLabel})`,
         'data-paused': h.props.paused ? 'true' : 'false',
         'data-window': String(h.props.windowSeconds),
@@ -143,7 +139,10 @@ const InnerLiveLine = Html.component({
                 ),
                 h.g
                   .class(stylex.props(webStyles.hit).className)
-                  .attr('transform', `translate(${liveLineMargin.left},${liveLineMargin.top})`)
+                  .attr(
+                    'transform',
+                    `translate(${LiveLineChartState.liveLineMargin.left},${LiveLineChartState.liveLineMargin.top})`,
+                  )
                   .on('pointerleave', Message.Hovered({ index: -1 }))
                   .children(
                     ...scene.yTicks.map((tick) =>
@@ -236,7 +235,7 @@ const InnerLiveLine = Html.component({
                 h.div
                   .key(`ytick-${tick.label}`)
                   .class(stylex.props(styles.yTick).className)
-                  .style({ top: `${liveLineMargin.top + tick.position}px` })
+                  .style({ top: `${LiveLineChartState.liveLineMargin.top + tick.position}px` })
                   .children(
                     h.span.class(stylex.props(styles.tickText).className).children(tick.label),
                   ),
@@ -245,7 +244,7 @@ const InnerLiveLine = Html.component({
                 h.div
                   .key(`xtick-${idx}`)
                   .class(stylex.props(styles.xTick).className)
-                  .style({ left: `${liveLineMargin.left + tick.position}px` })
+                  .style({ left: `${LiveLineChartState.liveLineMargin.left + tick.position}px` })
                   .children(
                     h.span.class(stylex.props(styles.tickText).className).children(tick.label),
                   ),
@@ -256,8 +255,8 @@ const InnerLiveLine = Html.component({
                 .key('tooltip')
                 .class(stylex.props(styles.tooltipAnchor).className)
                 .style({
-                  left: `${Math.min(scene.width - 140, liveLineMargin.left + active.x + 12)}px`,
-                  top: `${liveLineMargin.top}px`,
+                  left: `${Math.min(scene.width - 140, LiveLineChartState.liveLineMargin.left + active.x + 12)}px`,
+                  top: `${LiveLineChartState.liveLineMargin.top}px`,
                 })
                 .children(
                   h.div
@@ -285,7 +284,7 @@ const InnerLiveLine = Html.component({
 });
 
 /** Live-streaming time-series line chart with pause state, rolling window, and reduced-motion-safe pulse. */
-export function LiveLineChart<M>(h: Html.H<M>, options: LiveLineChartOptions) {
+export function liveLineChart<M>(h: Html.H<M>, options: LiveLineChartOptions) {
   return InnerLiveLine(h, {
     key: `live-line-${options.title}`,
     props: {

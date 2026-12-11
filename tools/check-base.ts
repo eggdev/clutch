@@ -11,7 +11,7 @@
  */
 const zero = /^0+$/u;
 
-function git(root: string, ...args: Array<string>): string | null {
+function git(root: string, ...args: string[]): string | null {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
 }
@@ -45,7 +45,7 @@ export function findBase(root: string, env?: string): string | null {
  * The files that differ from `base`: committed, staged, unstaged and
  * untracked. A local run checks the work in progress, not only the commits.
  */
-export function changedFiles(root: string, base: string): Array<string> | null {
+export function changedFiles(root: string, base: string): string[] | null {
   const tracked = git(root, 'diff', '--name-only', '--no-renames', base);
   const untracked = git(root, 'ls-files', '--others', '--exclude-standard');
   if (tracked === null || untracked === null) {

@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-import { ownerLogin } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 
 /**
  * `pr ask`: a question for the owner when no T3 thread can reach them, such as
@@ -41,13 +41,13 @@ export async function ask(run: Run, title?: string, bodyFile?: string) {
       `The question lacks ${missing.join(', ')}. Each section is a heading with text under it.`,
     );
   }
-  const owner = await ownerLogin();
+  const owner = await Status.ownerLogin();
   if (!owner) {
     throw new Error(
       'No owner to ask: set automerge.owner in clutch.yaml, or a default owner in .github/CODEOWNERS.',
     );
   }
-  const open = await must(run, [
+  const open = await Github.must(run, [
     'gh',
     'issue',
     'list',
@@ -60,7 +60,7 @@ export async function ask(run: Run, title?: string, bodyFile?: string) {
     '--json',
     'title,url',
   ]);
-  const asked = (JSON.parse(open || '[]') as Array<{ title: string; url: string }>).find(
+  const asked = (JSON.parse(open || '[]') as { title: string; url: string }[]).find(
     (item) => item.title === title,
   );
   if (asked) {
@@ -69,7 +69,7 @@ export async function ask(run: Run, title?: string, bodyFile?: string) {
   }
   // `clutch labels` makes the label too. A project that never ran it still gets one here.
   await run(['gh', 'label', 'create', label, '--force', '--color', 'd93f0b']);
-  const url = await must(run, [
+  const url = await Github.must(run, [
     'gh',
     'issue',
     'create',

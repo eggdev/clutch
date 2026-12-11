@@ -4,7 +4,7 @@ import type {
 } from '@repo/design-system/ui/block-connected-scatter-options';
 
 /** Sample months for BlockConnectedScatter: Nov 2025 to Oct 2026, as ISO months. */
-const MONTHS = Array.from({ length: 12 }, (_, i) => {
+const MONTHS = globalThis.Array.from({ length: 12 }, (_, i) => {
   const m = ((10 + i) % 12) + 1;
   return `${m >= 11 ? 2025 : 2026}-${String(m).padStart(2, '0')}`;
 });

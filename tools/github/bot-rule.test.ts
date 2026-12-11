@@ -1,30 +1,24 @@
 import { expect, test } from 'bun:test';
 
-import {
-  botKind,
-  gardeningProblems,
-  renovateProblems,
-  revertedPr,
-  ruleHold,
-} from '@tools/github/bot-rule';
+import * as BotRule from '@tools/github/bot-rule';
 
 test('the bot comes from the head branch', () => {
-  expect(botKind('renovate/all-minor')).toBe('renovate');
-  expect(botKind('gardening/2026-11-02')).toBe('gardening');
-  expect(botKind('clutch-sync/latest')).toBeNull();
-  expect(botKind('revert/123')).toBe('revert');
-  expect(botKind('clutch/cl-132-steps')).toBeNull();
+  expect(BotRule.botKind('renovate/all-minor')).toBe('renovate');
+  expect(BotRule.botKind('gardening/2026-11-02')).toBe('gardening');
+  expect(BotRule.botKind('clutch-sync/latest')).toBeNull();
+  expect(BotRule.botKind('revert/123')).toBe('revert');
+  expect(BotRule.botKind('clutch/cl-132-steps')).toBeNull();
 });
 
 test('a revert branch names the PR it reverts, and only a number does', () => {
-  expect(revertedPr('revert/123')).toBe('123');
-  expect(revertedPr('revert/abc')).toBeNull();
-  expect(revertedPr('clutch/cl-132-steps')).toBeNull();
+  expect(BotRule.revertedPr('revert/123')).toBe('123');
+  expect(BotRule.revertedPr('revert/abc')).toBeNull();
+  expect(BotRule.revertedPr('clutch/cl-132-steps')).toBeNull();
 });
 
 test('a Renovate diff of versions, lockfiles, pinned actions and changesets passes', () => {
   expect(
-    renovateProblems([
+    BotRule.renovateProblems([
       { filename: 'bun.lock', patch: '-a\n+b' },
       { filename: '.changeset/renovate-abc.md', patch: '+---' },
       {
@@ -48,7 +42,7 @@ test('a Renovate diff of versions, lockfiles, pinned actions and changesets pass
 
 test('a Renovate diff that changes a script, code or a step fails the bot rule', () => {
   expect(
-    renovateProblems([
+    BotRule.renovateProblems([
       {
         filename: 'package.json',
         patch: '-    "build": "vite build"\n+    "build": "vite build && x"',
@@ -77,7 +71,7 @@ const lockDiff = (entry: string) => ({
 
 test('a lockfile entry may name an npm version, the npm registry or a workspace folder', () => {
   expect(
-    renovateProblems([
+    BotRule.renovateProblems([
       lockDiff('"oxlint": ["oxlint@1.89.0", "", {}, "sha512-new=="],'),
       lockDiff('"@scope/x": ["@scope/x@2.0.0", "https://registry.npmjs.org/", {}, "sha512-a=="],'),
       lockDiff('"@repo/cli": ["@repo/cli@workspace:apps/cli"],'),
@@ -87,7 +81,7 @@ test('a lockfile entry may name an npm version, the npm registry or a workspace 
 
 test('a lockfile entry that takes a package from another source fails the bot rule', () => {
   expect(
-    renovateProblems([
+    BotRule.renovateProblems([
       lockDiff('"oxlint": ["oxlint@github:evil/oxlint#abc", {}, "evil-oxlint-abc"],'),
       lockDiff('"oxlint": ["oxlint@https://evil.example/oxlint.tgz", {}],'),
       lockDiff('"oxlint": ["oxlint@file:../oxlint", {}],'),
@@ -108,43 +102,55 @@ const guardrails = ['tools/check-*.ts', '.github/workflows/**'];
 
 test('a gardening PR that adds a review rule or changes a guardrail file waits for the owner', () => {
   const added = [{ filename: review, patch: '@@ -1,2 +1,3 @@\n line\n+- Trigger: a new rule.' }];
-  expect(gardeningProblems(added, 'low', guardrails, false)).toEqual([
-    `${ruleHold} It changes ${review}.`,
+  expect(BotRule.gardeningProblems(added, 'low', guardrails, false)).toEqual([
+    `${BotRule.ruleHold} It changes ${review}.`,
   ]);
-  expect(gardeningProblems(added, 'low', guardrails, true)).toEqual([]);
+  expect(BotRule.gardeningProblems(added, 'low', guardrails, true)).toEqual([]);
   expect(
-    gardeningProblems([{ filename: 'tools/check-docs.ts', patch: '' }], 'low', guardrails, false),
-  ).toEqual([`${ruleHold} It changes tools/check-docs.ts.`]);
-  expect(gardeningProblems([{ filename: review }], 'low', guardrails, false)).toHaveLength(1);
+    BotRule.gardeningProblems(
+      [{ filename: 'tools/check-docs.ts', patch: '' }],
+      'low',
+      guardrails,
+      false,
+    ),
+  ).toEqual([`${BotRule.ruleHold} It changes tools/check-docs.ts.`]);
+  expect(BotRule.gardeningProblems([{ filename: review }], 'low', guardrails, false)).toHaveLength(
+    1,
+  );
   // The patch has no `+++` file line, so an added line that starts with `++ ` is a rule too.
   const plus = [
     { filename: review, patch: '@@ -1,1 +1,2 @@\n line\n+++ a rule with two plus signs' },
   ];
-  expect(gardeningProblems(plus, 'low', guardrails, false)).toHaveLength(1);
+  expect(BotRule.gardeningProblems(plus, 'low', guardrails, false)).toHaveLength(1);
 });
 
 test('a gardening PR that renames a rule file away waits for the owner', () => {
   const moved = [{ filename: 'tools/old/docs.ts', previous: 'tools/check-docs.ts' }];
-  expect(gardeningProblems(moved, 'low', guardrails, false)).toEqual([
-    `${ruleHold} It changes tools/old/docs.ts.`,
+  expect(BotRule.gardeningProblems(moved, 'low', guardrails, false)).toEqual([
+    `${BotRule.ruleHold} It changes tools/old/docs.ts.`,
   ]);
   const page = [{ filename: 'docs/old-review.md', previous: review }];
-  expect(gardeningProblems(page, 'low', guardrails, false)).toHaveLength(1);
-  expect(gardeningProblems(moved, 'low', guardrails, true)).toEqual([]);
+  expect(BotRule.gardeningProblems(page, 'low', guardrails, false)).toHaveLength(1);
+  expect(BotRule.gardeningProblems(moved, 'low', guardrails, true)).toEqual([]);
 });
 
 test('a gardening PR that only deletes a review rule, or changes other files, merges as before', () => {
   const deleted = [
     { filename: review, patch: '@@ -1,3 +1,2 @@\n line\n-- Trigger: an old rule.\n+' },
   ];
-  expect(gardeningProblems(deleted, 'low', guardrails, false)).toEqual([]);
+  expect(BotRule.gardeningProblems(deleted, 'low', guardrails, false)).toEqual([]);
   // A blank added line with a kept line after it adds no rule.
   const blank = [{ filename: review, patch: '@@ -1,3 +1,3 @@\n-- Trigger: old.\n+\n kept line' }];
-  expect(gardeningProblems(blank, 'low', guardrails, false)).toEqual([]);
+  expect(BotRule.gardeningProblems(blank, 'low', guardrails, false)).toEqual([]);
   expect(
-    gardeningProblems([{ filename: 'docs/x.md', patch: '+text' }], 'medium', guardrails, false),
+    BotRule.gardeningProblems(
+      [{ filename: 'docs/x.md', patch: '+text' }],
+      'medium',
+      guardrails,
+      false,
+    ),
   ).toEqual([]);
-  expect(gardeningProblems(deleted, 'high', guardrails, true)).toEqual([
+  expect(BotRule.gardeningProblems(deleted, 'high', guardrails, true)).toEqual([
     "The gardening PR's risk tier is high, not low or medium.",
   ]);
 });

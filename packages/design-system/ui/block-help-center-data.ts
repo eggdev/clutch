@@ -52,7 +52,7 @@ export const HELP_TOPICS: ReadonlyArray<HelpTopic> = [
 ];
 
 export const TOPIC_LOOK: Readonly<
-  Record<string, { readonly icon: typeof Zap; readonly hue: Hue }>
+  globalThis.Record<string, { readonly icon: typeof Zap; readonly hue: Hue }>
 > = {
   start: { icon: Zap, hue: 'sky' },
   bookings: { icon: Calendar, hue: 'violet' },

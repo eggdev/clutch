@@ -1,17 +1,17 @@
 import { Actors } from '@repo/identity/service/actors';
 import type { Actor } from '@repo/identity/types/actor';
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
-import { devTailnetHost, originAllowed, syncOrigins } from '@repo/sync/config/origins';
+import * as Origins from '@repo/sync/config/origins';
 import type { Contract } from '@repo/sync/contract/define';
 import { route } from '@repo/sync/contract/route';
 import { agentTools } from '@repo/sync/runtime/tools.server';
 import type { AgentTools, ToolResult } from '@repo/sync/runtime/tools.server';
 import type { EventLog } from '@repo/sync/service/event-log';
-import { defineRoute } from '@repo/sync/service/routes';
+import * as Routes from '@repo/sync/service/routes';
 import type { Route } from '@repo/sync/service/routes';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
-import { SessionEnded } from '@repo/sync/types/session-ended';
-import { Effect, Option } from 'effect';
+import * as TypesSessionEnded from '@repo/sync/types/session-ended';
+import { Effect, Match, Option } from 'effect';
 import { HttpServerResponse } from 'effect/http';
 
 /** The protocol version that answers a client which names none. */
@@ -31,8 +31,8 @@ type Message = {
   readonly params: unknown;
 };
 
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isRecord = (value: unknown): value is Readonly<globalThis.Record<string, unknown>> =>
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 const isRpcId = (value: unknown): value is RpcId =>
   value === null || typeof value === 'string' || typeof value === 'number';
@@ -120,7 +120,7 @@ function callTool<R>(
   tools: AgentTools<R>,
   id: RpcId,
   params: unknown,
-  headers: Readonly<Record<string, string | undefined>>,
+  headers: Readonly<globalThis.Record<string, string | undefined>>,
 ) {
   return Effect.gen(function* () {
     const call = callOf(params);
@@ -134,7 +134,9 @@ function callTool<R>(
       .fromHeaders(headers)
       .pipe(
         Effect.catchDefect((defect) =>
-          defect instanceof SessionEnded ? Effect.succeed(null) : Effect.die(defect),
+          defect instanceof TypesSessionEnded.SessionEnded
+            ? Effect.succeed(null)
+            : Effect.die(defect),
         ),
       );
     if (!actor) {
@@ -165,13 +167,19 @@ export function mcpRoute<R>(
     body: 'none',
     says: 'An agent calls a tool of the app, or lists the tools, over JSON-RPC.',
   });
-  return defineRoute(endpoint, (request) =>
+  return Routes.defineRoute(endpoint, (request) =>
     Effect.gen(function* () {
       // A page of another site cannot call a tool with the person's
       // cookies: its origin is refused, and a body that is not sent as
       // JSON is refused, which a cross-site form or script cannot send
       // without a preflight.
-      if (!originAllowed(request.headers['origin'], yield* syncOrigins, yield* devTailnetHost)) {
+      if (
+        !Origins.originAllowed(
+          request.headers['origin'],
+          yield* Origins.syncOrigins,
+          yield* Origins.devTailnetHost,
+        )
+      ) {
         return HttpServerResponse.text('This origin may not call the MCP endpoint.', {
           status: 403,
         });
@@ -192,29 +200,25 @@ export function mcpRoute<R>(
       if (id === undefined) {
         return HttpServerResponse.empty({ status: 202 });
       }
-      switch (message.method) {
-        case 'initialize': {
-          return answer(id, initializeResult(message.params));
-        }
-        case 'ping': {
-          return answer(id, {});
-        }
-        case 'tools/list': {
+      return yield* Match.value(message.method).pipe(
+        Match.when('initialize', () =>
+          Effect.succeed(answer(id, initializeResult(message.params))),
+        ),
+        Match.when('ping', () => Effect.succeed(answer(id, {}))),
+        Match.when('tools/list', () => {
           const listed = tools.list.map((tool) => ({
             name: tool.name,
             description: tool.description,
             inputSchema: tool.inputSchema,
             annotations: tool.annotations,
           }));
-          return answer(id, { tools: listed });
-        }
-        case 'tools/call': {
-          return yield* callTool(tools, id, message.params, request.headers);
-        }
-        default: {
-          return failure(id, -32_601, `The method ${message.method} is not supported.`);
-        }
-      }
+          return Effect.succeed(answer(id, { tools: listed }));
+        }),
+        Match.when('tools/call', () => callTool(tools, id, message.params, request.headers)),
+        Match.orElse((method) =>
+          Effect.succeed(failure(id, -32_601, `The method ${method} is not supported.`)),
+        ),
+      );
     }),
   );
 }

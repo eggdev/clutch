@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
 
 import { compareManifests } from '@repo/sync/contract/compatibility';
-import { defineContract, unlistedParts } from '@repo/sync/contract/define';
-import { defineGroup } from '@repo/sync/contract/groups';
-import { manifestOf } from '@repo/sync/contract/manifest';
-import { record } from '@repo/sync/contract/record';
-import { workflow, workflowEffectJob, workflowStateRecord } from '@repo/sync/contract/workflow';
+import * as Define from '@repo/sync/contract/define';
+import * as Groups from '@repo/sync/contract/groups';
+import * as Manifest from '@repo/sync/contract/manifest';
+import * as ContractRecord from '@repo/sync/contract/record';
+import * as Workflow from '@repo/sync/contract/workflow';
 import type {
   WorkflowMachine,
   WorkflowMachineSpec,
   WorkflowMetadata,
 } from '@repo/sync/contract/workflow';
 
-const organizationGroup = defineGroup('org');
-const spaceGroup = defineGroup('space');
+const organizationGroup = Groups.defineGroup('org');
+const spaceGroup = Groups.defineGroup('space');
 
 type ApprovalState = 'draft' | 'pending' | 'approved' | 'rejected';
 type ApprovalEvent = 'submit' | 'approve' | 'reject';
@@ -53,25 +53,25 @@ const approvalSpec: WorkflowMachineSpec<ApprovalState, ApprovalEvent, ApprovalEf
   ],
 };
 
-const approvalWorkflow = workflow('billing/approval', makeMachine(approvalSpec));
+const approvalWorkflow = Workflow.workflow('billing/approval', makeMachine(approvalSpec));
 
 function between(before: ReadonlyArray<WorkflowMetadata>, after: ReadonlyArray<WorkflowMetadata>) {
   return compareManifests(
-    manifestOf([
-      defineContract('billing', { records: [], commands: [], loads: [], workflows: before }),
+    Manifest.manifestOf([
+      Define.defineContract('billing', { records: [], commands: [], loads: [], workflows: before }),
     ]),
-    manifestOf([
-      defineContract('billing', { records: [], commands: [], loads: [], workflows: after }),
+    Manifest.manifestOf([
+      Define.defineContract('billing', { records: [], commands: [], loads: [], workflows: after }),
     ]),
   ).map((change) => `${change.door} ${change.id}`);
 }
 
 test('workflow derives its contract, state record and effect job from one canonical machine', () => {
-  const stateRecord = workflowStateRecord('ApprovalState', approvalWorkflow, {
+  const stateRecord = Workflow.workflowStateRecord('ApprovalState', approvalWorkflow, {
     extraFields: { spaceId: 'string' },
     groups: [spaceGroup.by('spaceId')],
   });
-  const effectJob = workflowEffectJob(approvalWorkflow);
+  const effectJob = Workflow.workflowEffectJob(approvalWorkflow);
 
   expect(approvalWorkflow.initial).toBe('draft');
   expect(approvalWorkflow.states).toEqual(['draft', 'pending', 'approved', 'rejected']);
@@ -102,9 +102,9 @@ test('workflow derives its contract, state record and effect job from one canoni
 });
 
 test('workflow rejects bad names, invalid specs, terminal exits and kernel drift', () => {
-  expect(() => workflow('approval', makeMachine(approvalSpec))).toThrow('kebab case');
+  expect(() => Workflow.workflow('approval', makeMachine(approvalSpec))).toThrow('kebab case');
   expect(() =>
-    workflow(
+    Workflow.workflow(
       'billing/broken',
       makeMachine({
         initial: 'missing',
@@ -117,7 +117,7 @@ test('workflow rejects bad names, invalid specs, terminal exits and kernel drift
     ),
   ).toThrow('not in states');
   expect(() =>
-    workflow(
+    Workflow.workflow(
       'billing/terminal-exit',
       makeMachine({
         initial: 'done',
@@ -130,12 +130,12 @@ test('workflow rejects bad names, invalid specs, terminal exits and kernel drift
     ),
   ).toThrow('Terminal states must stay absorbing');
   expect(() =>
-    workflow('billing/drifted', {
+    Workflow.workflow('billing/drifted', {
       spec: () => approvalSpec,
       transition: (state) => ({ allowed: false, state, effects: [] }),
     }),
   ).toThrow('disagrees with spec().transitions');
-  const noEffects = workflow(
+  const noEffects = Workflow.workflow(
     'billing/plain',
     makeMachine({
       initial: 'open',
@@ -146,16 +146,16 @@ test('workflow rejects bad names, invalid specs, terminal exits and kernel drift
       transitions: [{ from: 'open', event: 'close', to: 'closed', effects: [] }],
     }),
   );
-  expect(() => workflowEffectJob(noEffects)).toThrow('declares no effects');
+  expect(() => Workflow.workflowEffectJob(noEffects)).toThrow('declares no effects');
 });
 
 test('contracts validate workflow prefixes, duplicates and unlisted parts', () => {
-  const dummyRecord = record('Dummy', {
+  const dummyRecord = ContractRecord.record('Dummy', {
     fields: { id: 'string' },
     groups: [organizationGroup.ofScope],
   });
   expect(() =>
-    defineContract('notes', {
+    Define.defineContract('notes', {
       records: [dummyRecord],
       commands: [],
       loads: [],
@@ -163,27 +163,29 @@ test('contracts validate workflow prefixes, duplicates and unlisted parts', () =
     }),
   ).toThrow('The workflow billing/approval is in the contract notes');
   expect(() =>
-    defineContract('billing', {
+    Define.defineContract('billing', {
       records: [dummyRecord],
       commands: [],
       loads: [],
       workflows: [approvalWorkflow, approvalWorkflow],
     }),
   ).toThrow('declares billing/approval twice');
-  const contract = defineContract('billing', {
+  const contract = Define.defineContract('billing', {
     records: [dummyRecord],
     commands: [],
     loads: [],
   });
-  expect(unlistedParts([contract, dummyRecord, approvalWorkflow], contract)).toEqual([
+  expect(Define.unlistedParts([contract, dummyRecord, approvalWorkflow], contract)).toEqual([
     { kind: 'workflow', name: 'billing/approval', list: 'workflows' },
   ]);
 });
 
 test('the manifest includes sorted workflows and leaves the client digest unchanged', () => {
-  const without = manifestOf([defineContract('billing', { records: [], commands: [], loads: [] })]);
-  const withWorkflow = manifestOf([
-    defineContract('billing', {
+  const without = Manifest.manifestOf([
+    Define.defineContract('billing', { records: [], commands: [], loads: [] }),
+  ]);
+  const withWorkflow = Manifest.manifestOf([
+    Define.defineContract('billing', {
       records: [],
       commands: [],
       loads: [],
@@ -218,7 +220,7 @@ test('compareManifests classifies additive workflow changes as two-way and break
   expect(between([], [approvalWorkflow])).toEqual(['two-way workflow-added:billing/approval']);
   expect(between([approvalWorkflow], [])).toEqual(['one-way workflow-removed:billing/approval']);
 
-  const extended = workflow(
+  const extended = Workflow.workflow(
     'billing/approval',
     makeMachine({
       ...approvalSpec,
@@ -239,7 +241,7 @@ test('compareManifests classifies additive workflow changes as two-way and break
     'two-way workflow-transition-added:billing/approval.draft.cancel',
   ]);
 
-  const narrowed = workflow(
+  const narrowed = Workflow.workflow(
     'billing/approval',
     makeMachine({
       initial: 'pending',

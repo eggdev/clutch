@@ -1,27 +1,22 @@
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
 import { journeyFlowOptions } from '@repo/application/ui/gallery-journey-flow';
-import { BlockJourneyFlow } from '@repo/design-system/ui/web/block-journey-flow';
+import { blockJourneyFlow } from '@repo/design-system/ui/web/block-journey-flow';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const visits = loadSimulator('GalleryBlockJourneyFlow');
+const visits = GalleryAnalytics.loadSimulator('GalleryBlockJourneyFlow');
 
 /** The visits failed to load; Retry loads them. */
 const Failing = Html.component(visits.spec).make({
   ...visits.state,
   view: (h, model) =>
-    BlockJourneyFlow(h, {
+    blockJourneyFlow(h, {
       key: 'journey-flow',
       ...journeyFlowOptions(model.data.status === 'ready'),
-      status: loadStatus(model.data.status),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the visits. Try again.',
-      onRetry: () => visits.ask(LoadIntent.Retried()),
+      onRetry: () => visits.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -31,10 +26,10 @@ export function galleryBlockJourneyFlow<M>(h: Html.H<M>) {
     'block-journey-flow': () =>
       blockStates(
         h,
-        BlockJourneyFlow(h, { key: 'journey-flow', ...journeyFlowOptions() }),
-        BlockJourneyFlow(h, { key: 'loading', ...journeyFlowOptions(false), status: 'loading' }),
-        Failing(h, { key: 'error', props: loadInitial('visits', 'error') }),
-        BlockJourneyFlow(h, { key: 'empty', ...journeyFlowOptions(false) }),
+        blockJourneyFlow(h, { key: 'journey-flow', ...journeyFlowOptions() }),
+        blockJourneyFlow(h, { key: 'loading', ...journeyFlowOptions(false), status: 'loading' }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('visits', 'error') }),
+        blockJourneyFlow(h, { key: 'empty', ...journeyFlowOptions(false) }),
       ),
   };
 }

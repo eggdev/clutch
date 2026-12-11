@@ -3,20 +3,13 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { marker } from '@tools/github/auto-merge-rules';
-import { failures, readJobLog, renderFailures } from '@tools/github/failures';
-import {
-  agentReview,
-  commentsOf,
-  fake,
-  fakeClock,
-  noWrite,
-  trustReview,
-} from '@tools/github/fake-run';
-import { logOf, logRoot } from '@tools/github/local-ci';
-import { runPr } from '@tools/github/pr';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
+import * as Failures from '@tools/github/failures';
+import * as FakeRun from '@tools/github/fake-run';
+import * as LocalCi from '@tools/github/local-ci';
+import * as Pr from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
-import { prStatus } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 
 const head = 'abc1234def000000000000000000000000000000';
 const check = (name: string, conclusion: string, status = 'COMPLETED') => ({
@@ -26,7 +19,7 @@ const check = (name: string, conclusion: string, status = 'COMPLETED') => ({
   conclusion,
   detailsUrl: `https://github.com/o/r/actions/runs/1/job/${name.length}`,
 });
-const view = (rollup: Array<object>) => ({
+const view = (rollup: object[]) => ({
   out: JSON.stringify({
     number: 7,
     url: 'https://github.com/o/r/pull/7',
@@ -42,7 +35,7 @@ const rules: [string, Partial<Result>] = [
   'gh api repos/{owner}/{repo}/rules/branches/main',
   { out: '["validate","agent-review"]' },
 ];
-const comments = (...bodies: Array<string>) => commentsOf('7', ...bodies);
+const comments = (...bodies: string[]) => FakeRun.commentsOf('7', ...bodies);
 
 /** Local CI's state folder for each test, so `pr wait` reads its job logs there. */
 let state = '';
@@ -61,17 +54,17 @@ afterEach(async () => {
 });
 
 test('status reads the checks, the latest review, the dry run and the merge state', async () => {
-  const gh = fake([
-    ...trustReview({ number: '7', head, index: 3 }),
+  const gh = FakeRun.fake([
+    ...FakeRun.trustReview({ number: '7', head, index: 3 }),
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(
-      agentReview(head, ['- blocking `a.ts:1`: Rule: a bug.']),
-      `${marker(head)}\n**Auto-merge dry run:** this pull request would not auto-merge at abc1234.`,
-      agentReview(head),
+      FakeRun.agentReview(head, ['- blocking `a.ts:1`: Rule: a bug.']),
+      `${AutoMergeRules.marker(head)}\n**Auto-merge dry run:** this pull request would not auto-merge at abc1234.`,
+      FakeRun.agentReview(head),
     ),
   ]);
-  const status = await prStatus(gh.run, '7');
+  const status = await Status.prStatus(gh.run, '7');
   expect(status).toMatchObject({
     head,
     mergeable: 'MERGEABLE',
@@ -86,20 +79,24 @@ test('status reads the checks, the latest review, the dry run and the merge stat
 });
 
 test('a review comment without the marker line does not count', async () => {
-  const gh = fake([
+  const gh = FakeRun.fake([
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(`## Agent review\nHead: ${head}\nNo findings.`),
   ]);
-  expect(await prStatus(gh.run, '7')).toMatchObject({
+  expect(await Status.prStatus(gh.run, '7')).toMatchObject({
     agentReview: { posted: false },
     ready: false,
   });
 });
 
 test('a required check that has not started is pending, so the PR is not ready', async () => {
-  const gh = fake([['gh pr view 7', view([check('agent-review', 'SUCCESS')])], rules, comments()]);
-  const status = await prStatus(gh.run, '7');
+  const gh = FakeRun.fake([
+    ['gh pr view 7', view([check('agent-review', 'SUCCESS')])],
+    rules,
+    comments(),
+  ]);
+  const status = await Status.prStatus(gh.run, '7');
   expect(status.required[0]).toMatchObject({ name: 'validate', state: 'pending' });
   expect(status).toMatchObject({ counts: { pending: 1 }, dryRun: null, ready: false });
 });
@@ -109,7 +106,7 @@ const light = (answer: Partial<Result>): Partial<Result> => {
   const pr = JSON.parse(answer.out ?? '{}') as {
     headRefOid: string;
     headRefName?: string;
-    statusCheckRollup: Array<object>;
+    statusCheckRollup: object[];
   };
   const rollup = { statusCheckRollup: { contexts: { nodes: pr.statusCheckRollup } } };
   const pullRequest = {
@@ -123,24 +120,31 @@ const light = (answer: Partial<Result>): Partial<Result> => {
 test('wait polls until no check is pending, and stops at the timeout', async () => {
   const pending = view([check('validate', '', 'IN_PROGRESS'), check('agent-review', 'SUCCESS')]);
   const done = view([check('validate', 'FAILURE'), check('agent-review', 'SUCCESS')]);
-  const gh = fake([
+  const gh = FakeRun.fake([
     ['gh pr view 7', [pending, done]],
     ['gh api graphql', [light(pending), light(done)]],
     rules,
     comments(),
   ]);
-  const clock = fakeClock();
-  expect(await runPr(['wait', '7', '--json'], gh.run, noWrite, clock)).toBe(1);
+  const clock = FakeRun.fakeClock();
+  expect(await Pr.runPr(['wait', '7', '--json'], gh.run, FakeRun.noWrite, clock)).toBe(1);
   // A minute, then twice as long.
   expect(clock.slept).toBe(180_000);
 
-  const stuck = fake([
+  const stuck = FakeRun.fake([
     ['gh pr view 7', pending],
     ['gh api graphql', light(pending)],
     rules,
     comments(),
   ]);
-  expect(await runPr(['wait', '7', '--timeout', '60s'], stuck.run, noWrite, fakeClock())).toBe(2);
+  expect(
+    await Pr.runPr(
+      ['wait', '7', '--timeout', '60s'],
+      stuck.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+    ),
+  ).toBe(2);
 });
 
 /** A failed validate job, as local CI's `act` writes it. */
@@ -164,7 +168,7 @@ const actLog = [
 ].join('\n');
 
 test('a local CI log names the failed step and each failed Nx task with its own output', () => {
-  const read = readJobLog(actLog);
+  const read = Failures.readJobLog(actLog);
   expect(read.step).toBe('validate');
   expect(read.tasks).toEqual([
     { name: 'clutch:check-changeset', output: 'Changeset check failed.', observed: false },
@@ -177,14 +181,14 @@ test('a local CI log names the failed step and each failed Nx task with its own 
 test('a real validate log gives every failed task, and marks the observed one', async () => {
   // Cut from local CI's log of validate on 3a36638. clutch:test failed, a test inside it printed
   // its own Nx failure (fake:check-fails), and check-sentences failed as observed.
-  const read = readJobLog(await Bun.file(`${import.meta.dir}/failures.test.log`).text());
+  const read = Failures.readJobLog(await Bun.file(`${import.meta.dir}/failures.test.log`).text());
   expect(read.step).toBe('validate');
   expect(read.tasks.map(({ name, observed }) => ({ name, observed }))).toEqual([
     { name: 'clutch:test', observed: false },
     { name: 'clutch:check-sentences', observed: true },
   ]);
   expect(read.tasks[1]?.output).toContain('Sentence length check failed (1).');
-  const text = renderFailures([{ check: 'validate', log: 'validate.log', ...read }]);
+  const text = Failures.renderFailures([{ check: 'validate', log: 'validate.log', ...read }]);
   expect(text).toContain('-- Nx task clutch:test failed:\n');
   expect(text).toContain(
     '-- Nx task clutch:check-sentences failed (observed: it does not fail validate):',
@@ -194,10 +198,10 @@ test('a real validate log gives every failed task, and marks the observed one', 
 test('failures reads the local CI log of each failed check only, and says where a log is missing', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'local-ci-logs-'));
   try {
-    const log = logOf(root, 'o/r', head, 'validate');
+    const log = LocalCi.logOf(root, 'o/r', head, 'validate');
     await mkdir(path.dirname(log), { recursive: true });
     await writeFile(log, actLog);
-    const found = await failures(
+    const found = await Failures.failures(
       [
         { name: 'validate', state: 'fail', url: '' },
         { name: 'journeys', state: 'fail', url: '' },
@@ -205,7 +209,7 @@ test('failures reads the local CI log of each failed check only, and says where 
       ],
       { repo: 'o/r', sha: head, root },
     );
-    const text = renderFailures(found);
+    const text = Failures.renderFailures(found);
     expect(text).toContain(`== validate, step: validate\n${log}`);
     expect(text).toContain('-- Nx task clutch:check-changeset failed:\nChangeset check failed.');
     expect(text).toContain('== journeys');
@@ -217,24 +221,24 @@ test('failures reads the local CI log of each failed check only, and says where 
 });
 
 test('the log root follows XDG_STATE_HOME, as local CI does', () => {
-  expect(logRoot({ XDG_STATE_HOME: '/state' })).toBe('/state/local-ci/logs');
-  expect(logOf('/state/local-ci/logs', 'o/r', 'abc', 'validate')).toBe(
+  expect(LocalCi.logRoot({ XDG_STATE_HOME: '/state' })).toBe('/state/local-ci/logs');
+  expect(LocalCi.logOf('/state/local-ci/logs', 'o/r', 'abc', 'validate')).toBe(
     '/state/local-ci/logs/o__r/abc/validate.log',
   );
 });
 
 test('pr failures reads the PR head and the repository, and prints the report', async () => {
-  const gh = fake([
+  const gh = FakeRun.fake([
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(),
     ['gh repo view', { out: 'o/r\n' }],
   ]);
-  const logged: Array<string> = [];
+  const logged: string[] = [];
   const original = console.log;
   console.log = (text: string) => logged.push(text);
   try {
-    expect(await runPr(['failures', '7'], gh.run, noWrite)).toBe(0);
+    expect(await Pr.runPr(['failures', '7'], gh.run, FakeRun.noWrite)).toBe(0);
   } finally {
     console.log = original;
   }
@@ -264,12 +268,12 @@ const tracked = (status: string, pr = ''): [string, Partial<Result>] => [
 ];
 
 test('ready marks the issue done through tools/clutch.ts, and commits only the issue file', async () => {
-  const gh = fake([
+  const gh = FakeRun.fake([
     pull7,
     ['git branch --show-current', { out: 'clutch/cl-117-pr-lifecycle\n' }],
     tracked('in_progress'),
   ]);
-  expect(await runPr(['ready', 'CL-117', '7'], gh.run, noWrite)).toBe(0);
+  expect(await Pr.runPr(['ready', 'CL-117', '7'], gh.run, FakeRun.noWrite)).toBe(0);
   expect(gh.calls.slice(-4)).toEqual([
     'bun tools/clutch.ts issues set CL-117 done --pr https://github.com/o/r/pull/7',
     'git add .clutch/issues/CL-117.md',
@@ -281,12 +285,12 @@ test('ready marks the issue done through tools/clutch.ts, and commits only the i
 });
 
 test('ready makes no commit and no push when the issue is already done with this link', async () => {
-  const gh = fake([
+  const gh = FakeRun.fake([
     pull7,
     ['git branch --show-current', { out: 'clutch/cl-117-pr-lifecycle\n' }],
     tracked('done', 'https://github.com/o/r/pull/7'),
   ]);
-  expect(await runPr(['ready', 'CL-117', '7'], gh.run, noWrite)).toBe(0);
+  expect(await Pr.runPr(['ready', 'CL-117', '7'], gh.run, FakeRun.noWrite)).toBe(0);
   expect(gh.calls.some((call) => call.includes(' issues set '))).toBe(false);
   expect(gh.calls.some((call) => call.startsWith('git commit'))).toBe(false);
   expect(gh.calls.some((call) => call.startsWith('git push'))).toBe(false);
@@ -299,20 +303,20 @@ test('wait keeps waiting while GitHub still shows an older head than the checkou
   };
   const newer = 'ee99990000000000000000000000000000000000';
   const fresh = { ...old, headRefOid: newer };
-  const gh = fake([
-    ...trustReview({ number: '7', head: newer, index: 2 }),
+  const gh = FakeRun.fake([
+    ...FakeRun.trustReview({ number: '7', head: newer, index: 2 }),
     ['gh pr view 7', [{ out: JSON.stringify(old) }, { out: JSON.stringify(fresh) }]],
     ['gh api graphql', light({ out: JSON.stringify(fresh) })],
     rules,
-    comments(agentReview(head), agentReview(newer)),
+    comments(FakeRun.agentReview(head), FakeRun.agentReview(newer)),
     ['git branch --show-current', { out: 'clutch/cl-122-x\n' }],
     ['git rev-parse HEAD', { out: `${newer}\n` }],
   ]);
-  const clock = fakeClock();
+  const clock = FakeRun.fakeClock();
   const original = console.log;
   console.log = () => {};
   try {
-    expect(await runPr(['wait', '7'], gh.run, noWrite, clock)).toBe(0);
+    expect(await Pr.runPr(['wait', '7'], gh.run, FakeRun.noWrite, clock)).toBe(0);
   } finally {
     console.log = original;
   }
@@ -325,27 +329,30 @@ test('a required code-owner review keeps a green PR from ready', async () => {
     ...JSON.parse(view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]).out),
     reviewDecision: 'REVIEW_REQUIRED',
   };
-  const gh = fake([
+  const gh = FakeRun.fake([
     ['gh pr view 7', { out: JSON.stringify(blocked) }],
     rules,
-    comments(agentReview(head)),
+    comments(FakeRun.agentReview(head)),
   ]);
-  expect(await prStatus(gh.run, '7')).toMatchObject({ review: 'REVIEW_REQUIRED', ready: false });
+  expect(await Status.prStatus(gh.run, '7')).toMatchObject({
+    review: 'REVIEW_REQUIRED',
+    ready: false,
+  });
 });
 
 test('status counts the owner findings of the review list, and they hold nothing', async () => {
-  const gh = fake([
-    ...trustReview({ number: '7', head }),
+  const gh = FakeRun.fake([
+    ...FakeRun.trustReview({ number: '7', head }),
     ['gh pr view 7', view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')])],
     rules,
     comments(
-      agentReview(head, [
+      FakeRun.agentReview(head, [
         '- owner `a.ts:1`: Owner findings: weaker check: x.',
         '- owner `b.ts:2`: Owner findings: hard core: y.',
       ]),
     ),
   ]);
-  expect(await prStatus(gh.run, '7')).toMatchObject({
+  expect(await Status.prStatus(gh.run, '7')).toMatchObject({
     agentReview: { blocking: 0, owner: 2 },
     ready: true,
   });
@@ -356,10 +363,13 @@ test('a merge state that a rule blocks keeps a green PR from ready', async () =>
     ...JSON.parse(view([check('validate', 'SUCCESS'), check('agent-review', 'SUCCESS')]).out),
     mergeStateStatus: 'BLOCKED',
   };
-  const gh = fake([
+  const gh = FakeRun.fake([
     ['gh pr view 7', { out: JSON.stringify(blocked) }],
     rules,
-    comments(agentReview(head)),
+    comments(FakeRun.agentReview(head)),
   ]);
-  expect(await prStatus(gh.run, '7')).toMatchObject({ review: 'BLOCKED by a rule', ready: false });
+  expect(await Status.prStatus(gh.run, '7')).toMatchObject({
+    review: 'BLOCKED by a rule',
+    ready: false,
+  });
 });

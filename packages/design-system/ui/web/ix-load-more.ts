@@ -2,19 +2,13 @@ import type {
   IxLoadMoreOptions,
   IxLoadMoreStatus,
 } from '@repo/design-system/ui/ix-load-more-options';
-import {
-  ixLoadMoreEvents,
-  ixLoadMoreMessage,
-  ixLoadMoreSpec,
-  ixLoadMoreStatusSchema,
-  resolveIxLoadMoreLabel,
-} from '@repo/design-system/ui/ix-load-more-state';
+import * as IxLoadMoreState from '@repo/design-system/ui/ix-load-more-state';
 import type { IxLoadMoreMessage } from '@repo/design-system/ui/ix-load-more-state';
-import { ixLoadMore } from '@repo/design-system/ui/styles/ix-load-more';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { ixLoadMore as ixLoadMoreStyles } from '@repo/design-system/ui/styles/ix-load-more';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixListsWeb } from '@repo/design-system/ui/web/internal/ix-lists.stylex';
 import * as stylex from '@stylexjs/stylex';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Match, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, LoaderCircle, RotateCcw } from 'lucide';
@@ -24,7 +18,7 @@ const ixLoadMoreSentinel = Mount.makeStream(
   {
     args: {
       auto: Schema.Boolean,
-      status: ixLoadMoreStatusSchema,
+      status: IxLoadMoreState.ixLoadMoreStatusSchema,
       rootId: Schema.String,
       rootMargin: Schema.String,
     },
@@ -55,8 +49,8 @@ const ixLoadMoreSentinel = Mount.makeStream(
               Queue.offerUnsafe(
                 queue,
                 entry.isIntersecting
-                  ? ixLoadMoreMessage.SentinelEntered()
-                  : ixLoadMoreMessage.SentinelLeft(),
+                  ? IxLoadMoreState.ixLoadMoreMessage.SentinelEntered()
+                  : IxLoadMoreState.ixLoadMoreMessage.SentinelLeft(),
               );
             },
             { root, rootMargin: current.rootMargin, threshold: 0 },
@@ -92,18 +86,18 @@ const ixLoadMoreSentinel = Mount.makeStream(
     ),
 );
 
-const IxLoadMoreControl = Html.component(ixLoadMoreSpec).make({
+const IxLoadMoreControl = Html.component(IxLoadMoreState.ixLoadMoreSpec).make({
   init: () => null,
   update: {
     Pressed: ($) =>
       $.props.status === 'idle' || $.props.status === 'error'
-        ? $.emit(ixLoadMoreEvents.LoadRequested({ manual: true }))
+        ? $.emit(IxLoadMoreState.ixLoadMoreEvents.LoadRequested({ manual: true }))
         : $.model,
     SentinelEntered: ($) =>
       $.props.auto && $.props.status === 'idle'
-        ? $.emit(ixLoadMoreEvents.LoadRequested({ manual: false }))
+        ? $.emit(IxLoadMoreState.ixLoadMoreEvents.LoadRequested({ manual: false }))
         : $.model,
-    SentinelLeft: ($) => $.emit(ixLoadMoreEvents.SentinelLeft()),
+    SentinelLeft: ($) => $.emit(IxLoadMoreState.ixLoadMoreEvents.SentinelLeft()),
   },
   parts: (p) => ({
     status: p.props.status,
@@ -117,51 +111,41 @@ const IxLoadMoreControl = Html.component(ixLoadMoreSpec).make({
         }),
       ),
     ),
-    trigger: p.part('button', (btn) => btn.on('click', ixLoadMoreMessage.Pressed())),
+    trigger: p.part('button', (btn) =>
+      btn.on('click', IxLoadMoreState.ixLoadMoreMessage.Pressed()),
+    ),
   }),
 });
 
 function statusIcon<M>(h: Html.H<M>, status: IxLoadMoreStatus) {
-  switch (status) {
-    case 'idle': {
-      return Icon(h, { icon: ChevronDown, size: 14 });
-    }
-    case 'loading': {
-      return Icon(h, {
+  return Match.value(status).pipe(
+    Match.when('idle', () => icon(h, { icon: ChevronDown, size: 14 })),
+    Match.when('loading', () =>
+      icon(h, {
         icon: LoaderCircle,
         size: 14,
         className: stylex.props(ixListsWeb.spinner).className,
-      });
-    }
-    case 'error': {
-      return Icon(h, { icon: RotateCcw, size: 14 });
-    }
-    case 'end': {
-      return Icon(h, { icon: Check, size: 14 });
-    }
-  }
+      }),
+    ),
+    Match.when('error', () => icon(h, { icon: RotateCcw, size: 14 })),
+    Match.when('end', () => icon(h, { icon: Check, size: 14 })),
+    Match.exhaustive,
+  );
 }
 
 function toneStyle(status: IxLoadMoreStatus) {
-  switch (status) {
-    case 'idle': {
-      return ixLoadMore.toneIdle;
-    }
-    case 'loading': {
-      return ixLoadMore.toneLoading;
-    }
-    case 'error': {
-      return ixLoadMore.toneError;
-    }
-    case 'end': {
-      return ixLoadMore.toneEnd;
-    }
-  }
+  return Match.value(status).pipe(
+    Match.when('idle', () => ixLoadMoreStyles.toneIdle),
+    Match.when('loading', () => ixLoadMoreStyles.toneLoading),
+    Match.when('error', () => ixLoadMoreStyles.toneError),
+    Match.when('end', () => ixLoadMoreStyles.toneEnd),
+    Match.exhaustive,
+  );
 }
 
-export function IxLoadMore<M>(h: Html.H<M>, options: IxLoadMoreOptions<M>) {
+export function ixLoadMore<M>(h: Html.H<M>, options: IxLoadMoreOptions<M>) {
   const auto = options.auto ?? true;
-  const label = resolveIxLoadMoreLabel(options.status, options.labels);
+  const label = IxLoadMoreState.resolveIxLoadMoreLabel(options.status, options.labels);
   const interactive = options.status === 'idle' || options.status === 'error';
   const tone = toneStyle(options.status);
 
@@ -181,10 +165,12 @@ export function IxLoadMore<M>(h: Html.H<M>, options: IxLoadMoreOptions<M>) {
       h.div
         .attr('data-slot', 'load-more')
         .attr('data-status', parts.status)
-        .class(stylex.props(ixLoadMore.root).className, options.className)
+        .class(stylex.props(ixLoadMoreStyles.root).className, options.className)
         .children(
           parts.sentinel(
-            h.div.attr('aria-hidden', 'true').class(stylex.props(ixLoadMore.sentinel).className),
+            h.div
+              .attr('aria-hidden', 'true')
+              .class(stylex.props(ixLoadMoreStyles.sentinel).className),
           ),
           interactive
             ? parts
@@ -192,15 +178,18 @@ export function IxLoadMore<M>(h: Html.H<M>, options: IxLoadMoreOptions<M>) {
                   h.button
                     .attrs({ type: 'button', 'aria-busy': 'false' })
                     .class(
-                      stylex.props(ixLoadMore.control, ixListsWeb.loadMoreButton, tone).className,
+                      stylex.props(ixLoadMoreStyles.control, ixListsWeb.loadMoreButton, tone)
+                        .className,
                     ),
                 )
                 .children(
                   h.span
                     .attr('aria-hidden', 'true')
-                    .class(stylex.props(ixLoadMore.icon).className)
+                    .class(stylex.props(ixLoadMoreStyles.icon).className)
                     .children(statusIcon(h, parts.status)),
-                  h.span.class(stylex.props(ixLoadMore.label, tone).className).children(label),
+                  h.span
+                    .class(stylex.props(ixLoadMoreStyles.label, tone).className)
+                    .children(label),
                 )
             : h.div
                 .attrs({
@@ -208,13 +197,18 @@ export function IxLoadMore<M>(h: Html.H<M>, options: IxLoadMoreOptions<M>) {
                   'aria-live': 'polite',
                   'aria-busy': parts.status === 'loading' ? 'true' : undefined,
                 })
-                .class(stylex.props(ixLoadMore.control, ixLoadMore.controlStatus, tone).className)
+                .class(
+                  stylex.props(ixLoadMoreStyles.control, ixLoadMoreStyles.controlStatus, tone)
+                    .className,
+                )
                 .children(
                   h.span
                     .attr('aria-hidden', 'true')
-                    .class(stylex.props(ixLoadMore.icon).className)
+                    .class(stylex.props(ixLoadMoreStyles.icon).className)
                     .children(statusIcon(h, parts.status)),
-                  h.span.class(stylex.props(ixLoadMore.label, tone).className).children(label),
+                  h.span
+                    .class(stylex.props(ixLoadMoreStyles.label, tone).className)
+                    .children(label),
                 ),
         ),
   });

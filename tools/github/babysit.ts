@@ -1,5 +1,5 @@
-import { isAgentPr as agentRule, isScheduledBranch } from '@tools/github/auto-merge-rules';
-import { roundsToday } from '@tools/github/babysit-log';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
+import * as BabysitLog from '@tools/github/babysit-log';
 import type { Comment, FailedCheck, PrState, Thread } from '@tools/github/babysit-read';
 
 /**
@@ -41,7 +41,7 @@ export type OwnerCheck = {
   name: string;
   url: string;
   test?: string;
-  fixes: Array<{ pushed: string; reason: string }>;
+  fixes: { pushed: string; reason: string }[];
 };
 
 /** Why a plan has no round when the PR needs no work. */
@@ -51,13 +51,13 @@ export type Plan = {
   number: number;
   head: string;
   approved: boolean;
-  triggers: Array<Trigger>;
+  triggers: Trigger[];
   sync: 'none' | 'merge' | 'conflict';
-  failed: Array<FailedCheck>;
-  threads: Array<Thread>;
-  comments: Array<Comment>;
+  failed: FailedCheck[];
+  threads: Thread[];
+  comments: Comment[];
   /** Failed checks that still fail after their third pushed fix in a row. Only the owner clears them. */
-  ownerNow: Array<OwnerCheck>;
+  ownerNow: OwnerCheck[];
   /** Why no round runs, when none does. */
   skip: string | null;
   /** True when the caps stop a round that has work. The session marks the PR stuck. */
@@ -75,8 +75,8 @@ export function isAgentPr(
 ) {
   return (
     !state.fork &&
-    (isScheduledBranch(state.headRef) ||
-      agentRule(
+    (AutoMergeRules.isScheduledBranch(state.headRef) ||
+      AutoMergeRules.isAgentPr(
         {
           headRefName: state.headRef,
           author: { login: state.author, is_bot: state.authorIsBot },
@@ -106,7 +106,7 @@ function byPerson(comment: Comment, viewer?: string) {
  * since the owner answered that ask, and after a person's comment. It also
  * starts again at a push where the check was green.
  */
-function checksForOwner(state: PrState): Array<OwnerCheck> {
+function checksForOwner(state: PrState): OwnerCheck[] {
   const since =
     [
       state.log.rounds.findLast((r) => r.outcome === 'stuck')?.at ?? '',
@@ -155,7 +155,7 @@ export function plan(state: PrState, now: string, branchPrefix?: string): Plan {
   } else if (state.behindBy >= behindLimit) {
     sync = 'merge';
   }
-  const work: Array<[boolean, Trigger]> = [
+  const work: [boolean, Trigger][] = [
     [sync === 'conflict', 'conflict'],
     [sync === 'merge', 'behind'],
     // A red check waits until no check is pending, so a rerun can finish first.
@@ -214,7 +214,7 @@ export function plan(state: PrState, now: string, branchPrefix?: string): Plan {
       true,
     );
   }
-  if (roundsToday(state.log, now) >= roundsPerDay) {
+  if (BabysitLog.roundsToday(state.log, now) >= roundsPerDay) {
     return skip(`${roundsPerDay} rounds today already`, true);
   }
   return { ...base, skip: null, stuck: false };

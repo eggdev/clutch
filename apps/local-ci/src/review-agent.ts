@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { parseReview } from '@/review-format';
+import * as ReviewFormat from '@/review-format';
 
 class ReviewFailureError extends Error {
   override name = 'ReviewFailureError';
@@ -114,12 +114,12 @@ export function agentEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJ
 }
 
 /** Configuration can select a Claude model, never weaken the fixed isolation flags. */
-export function agentCommand(configured: Array<string> | undefined, schema: string) {
+export function agentCommand(configured: string[] | undefined, schema: string) {
   const [binary = 'claude', ...options] = configured ?? [];
   if (path.basename(binary) !== 'claude') {
     throw new ReviewFailureError('Agent review requires the isolated Claude CLI', '', true);
   }
-  const model: Array<string> = [];
+  const model: string[] = [];
   for (let at = 0; at < options.length; at += 1) {
     const option = options[at];
     if (option === '--model' || option === '-m') {
@@ -166,7 +166,7 @@ export function agentCommand(configured: Array<string> | undefined, schema: stri
 
 /** Runs one host CLI in its own process group, bounded even if it leaves children. */
 export async function runAgent(options: {
-  command: Array<string>;
+  command: string[];
   cwd: string;
   prompt: string;
   signal: AbortSignal;
@@ -222,7 +222,7 @@ export async function runAgent(options: {
       }
       await reviewLog(options.logFile, 'Agent review CLI completed');
       try {
-        return parseReview(out);
+        return ReviewFormat.parseReview(out);
       } catch {
         throw new ReviewFailureError('Agent review returned malformed JSON or invalid findings');
       }

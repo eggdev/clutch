@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockPivotBuilderMeta = {
-  component: 'BlockPivotBuilder',
+  component: 'blockPivotBuilder',
   whenNotToUse: [
     {
       when: 'A fixed report whose rows and columns the reader never changes.',
@@ -11,5 +11,5 @@ export const blockPivotBuilderMeta = {
   ],
   aliases: ['pivot table', 'crosstab', 'cross tabulation', 'group and sum'],
   example:
-    "BlockPivotBuilder(h, { key: 'pivot-builder', title: 'Bookings pivot', currency: 'USD', dimensions: pivotDimensions, measures: pivotMeasures, records: pivotRecords, defaultZones: pivotZones, empty: { title: 'No bookings yet' } })",
+    "blockPivotBuilder(h, { key: 'pivot-builder', title: 'Bookings pivot', currency: 'USD', dimensions: pivotDimensions, measures: pivotMeasures, records: pivotRecords, defaultZones: pivotZones, empty: { title: 'No bookings yet' } })",
 } satisfies ComponentMeta;

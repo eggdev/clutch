@@ -1,9 +1,9 @@
-import { git } from '@/git';
+import * as Git from '@/git';
 
 const releaseTag = /^v(\d+)\.(\d+)\.(\d+)$/u;
 
 /** The newest `vX.Y.Z` tag in `tags`, or null. */
-export function newestRelease(tags: Array<string>) {
+export function newestRelease(tags: string[]) {
   const versions = tags.flatMap((tag) => {
     const match = releaseTag.exec(tag.trim());
     if (!match) {
@@ -25,7 +25,7 @@ export function newestRelease(tags: Array<string>) {
  * that a project can take. It reads the local tags and never fetches.
  */
 export async function latestRelease(template: string) {
-  const tags = await git(template, 'tag', '--list', 'v*');
+  const tags = await Git.git(template, 'tag', '--list', 'v*');
   const tag = tags.ok ? newestRelease(tags.out.split('\n')) : null;
   if (!tag) {
     throw new Error(`${template} has no Clutch release tag. Run git fetch --tags there.`);
@@ -35,6 +35,6 @@ export async function latestRelease(template: string) {
 
 /** The release tag of `commit` in `template`, or null when the commit is not a release. */
 export async function releaseAt(template: string, commit: string) {
-  const tags = await git(template, 'tag', '--points-at', commit, '--list', 'v*');
+  const tags = await Git.git(template, 'tag', '--points-at', commit, '--list', 'v*');
   return tags.ok ? newestRelease(tags.out.split('\n')) : null;
 }

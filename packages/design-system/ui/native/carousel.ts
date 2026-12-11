@@ -2,37 +2,31 @@ import { Animation, Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { carouselLabels } from '@repo/design-system/ui/carousel-options';
 import type { CarouselOptions, CarouselParts } from '@repo/design-system/ui/carousel-options';
-import {
-  carouselBehavior,
-  carouselBindings,
-  carouselMessage,
-  carouselPresentation,
-  carouselSpec,
-} from '@repo/design-system/ui/carousel-state';
-import {
-  carouselControl,
-  carouselTransition,
-} from '@repo/design-system/ui/native/internal/carousel-parts';
-import { carousel } from '@repo/design-system/ui/native/styles/carousel';
+import * as CarouselState from '@repo/design-system/ui/carousel-state';
+import * as InternalCarouselParts from '@repo/design-system/ui/native/internal/carousel-parts';
+import { carousel as carouselStyles } from '@repo/design-system/ui/native/styles/carousel';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 
 type Box<M> = ReturnType<ThemedH<M>['view']['attr']>;
 type Parts<M> = CarouselParts<Box<M>>;
 
-const Control = Native.component({ ...carouselSpec, reads: nativeThemeReads }).make({
-  ...carouselBehavior,
+const Control = Native.component({
+  ...CarouselState.carouselSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...CarouselState.carouselBehavior,
   parts: (p, model) => {
-    const scene = carouselPresentation(p.props, model);
+    const scene = CarouselState.carouselPresentation(p.props, model);
     const size = (layout: { readonly width: number; readonly height: number }) =>
       scene.vertical ? layout.height : layout.width;
     return {
       scene,
       content: p.part('view', (b) =>
-        b.on('layout', ({ layout }) => carouselMessage.View({ size: size(layout) })),
+        b.on('layout', ({ layout }) => CarouselState.carouselMessage.View({ size: size(layout) })),
       ),
       slide: p.part('view', (b) =>
-        b.on('layout', ({ layout }) => carouselMessage.Slide({ size: size(layout) })),
+        b.on('layout', ({ layout }) => CarouselState.carouselMessage.Slide({ size: size(layout) })),
       ),
       gesture: p.part('view', (b, enabled: boolean) =>
         enabled
@@ -40,13 +34,14 @@ const Control = Native.component({ ...carouselSpec, reads: nativeThemeReads }).m
               { view: b },
               {
                 props: { axis: scene.vertical ? 'y' : 'x', threshold: 5, capture: false },
-                onMove: (g) => carouselMessage.Drag({ delta: scene.vertical ? g.dy : g.dx }),
+                onMove: (g) =>
+                  CarouselState.carouselMessage.Drag({ delta: scene.vertical ? g.dy : g.dx }),
                 onEnd: (g) =>
-                  carouselMessage.Release({
+                  CarouselState.carouselMessage.Release({
                     delta: scene.vertical ? g.dy : g.dx,
                     velocity: Math.abs(scene.vertical ? g.vy : g.vx),
                   }),
-                onCancel: () => carouselMessage.Cancel(),
+                onCancel: () => CarouselState.carouselMessage.Cancel(),
               },
             )
           : b,
@@ -55,7 +50,9 @@ const Control = Native.component({ ...carouselSpec, reads: nativeThemeReads }).m
         Pressable(
           { view: b },
           {
-            onPress: previous ? carouselMessage.Previous() : carouselMessage.Next(),
+            onPress: previous
+              ? CarouselState.carouselMessage.Previous()
+              : CarouselState.carouselMessage.Next(),
             props: { disabled: !enabled, pressedStyle: { opacity: 0.95 } },
           },
         ),
@@ -65,14 +62,14 @@ const Control = Native.component({ ...carouselSpec, reads: nativeThemeReads }).m
 });
 
 /** `<Carousel>`: a region of slides moved by buttons and a swipe along its axis. */
-export function Carousel<M>(
+export function carousel<M>(
   h: ThemedH<M>,
   options: CarouselOptions<M, Parts<M>, ReadonlyArray<Native.NoTextInput<M>>>,
 ) {
-  const styles = carousel(h.reads.theme);
+  const styles = carouselStyles(h.reads.theme);
   const labels = { ...carouselLabels, ...options.labels };
   return Control(h, {
-    ...carouselBindings(options),
+    ...CarouselState.carouselBindings(options),
     view: ({ scene, content, slide, gesture, press }) => {
       const { vertical } = scene;
       const move = vertical ? { translateY: scene.offset } : { translateX: scene.offset };
@@ -84,7 +81,10 @@ export function Carousel<M>(
               .pipe(
                 Animation.style(
                   { transform: [move] },
-                  carouselTransition(scene.dragging, h.reads.theme.reducedMotion),
+                  InternalCarouselParts.carouselTransition(
+                    scene.dragging,
+                    h.reads.theme.reducedMotion,
+                  ),
                 ),
               ),
           ).forward((inner) =>
@@ -99,7 +99,7 @@ export function Carousel<M>(
               .style({ ...styles.item.view, ...(vertical && styles.itemVertical.view) }),
           ),
         previous: (o) =>
-          carouselControl(
+          InternalCarouselParts.carouselControl(
             h,
             'previous',
             scene.canPrevious,
@@ -108,7 +108,7 @@ export function Carousel<M>(
             labels.previous,
           ),
         next: (o) =>
-          carouselControl(
+          InternalCarouselParts.carouselControl(
             h,
             'next',
             scene.canNext,

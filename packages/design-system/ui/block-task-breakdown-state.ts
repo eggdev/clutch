@@ -1,13 +1,4 @@
-import {
-  DEADLINE_DAY,
-  DEFAULT_GOAL,
-  SEND_MS,
-  TEAM,
-  WORD_MS,
-  moveItem,
-  planFor,
-  wordsOf,
-} from '@repo/design-system/ui/block-task-breakdown-data';
+import * as BlockTaskBreakdownData from '@repo/design-system/ui/block-task-breakdown-data';
 import type { Alt } from '@repo/design-system/ui/block-task-breakdown-data';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
@@ -71,7 +62,7 @@ const Message = BlockTaskBreakdownMessage;
 
 const state = {
   init: definition.init(() => ({
-    goal: DEFAULT_GOAL,
+    goal: BlockTaskBreakdownData.DEFAULT_GOAL,
     phase: 'idle' as const,
     tick: 0,
     tasks: [],
@@ -89,8 +80,8 @@ const state = {
       if ($.model.phase === 'streaming' || $.model.goal.trim() === '') {
         return $.model;
       }
-      const plan = planFor($.model.goal);
-      const alts: Record<string, ReadonlyArray<Alt>> = {};
+      const plan = BlockTaskBreakdownData.planFor($.model.goal);
+      const alts: globalThis.Record<string, ReadonlyArray<Alt>> = {};
       for (const t of plan) {
         alts[t.id] = t.alts;
       }
@@ -114,9 +105,9 @@ const state = {
     },
     Stopped: ($) => {
       let left = $.model.tick;
-      const kept: Array<BreakdownTask> = [];
+      const kept: BreakdownTask[] = [];
       for (const t of $.model.tasks) {
-        const n = wordsOf(t.title).length;
+        const n = BlockTaskBreakdownData.wordsOf(t.title).length;
         if (left < n) {
           break;
         }
@@ -133,14 +124,17 @@ const state = {
     Tick: ($) => {
       const m = $.model;
       if (m.phase === 'streaming') {
-        const total = m.tasks.reduce((sum, t) => sum + wordsOf(t.title).length, 0);
+        const total = m.tasks.reduce(
+          (sum, t) => sum + BlockTaskBreakdownData.wordsOf(t.title).length,
+          0,
+        );
         const tick = m.tick + 1;
         return $.evolve(tick >= total ? { tick, phase: 'done' } : { tick });
       }
       if (m.redraft !== null) {
         const words = m.redraft.words + 1;
         const { id, title, days } = m.redraft;
-        if (words < wordsOf(title).length) {
+        if (words < BlockTaskBreakdownData.wordsOf(title).length) {
           return $.evolve({ redraft: { ...m.redraft, words } });
         }
         return $.evolve({
@@ -160,7 +154,7 @@ const state = {
       const from = $.model.tasks.findIndex((t) => t.id === id);
       return from === -1 || from === to
         ? $.model
-        : $.evolve({ tasks: moveItem($.model.tasks, from, to) });
+        : $.evolve({ tasks: BlockTaskBreakdownData.moveItem($.model.tasks, from, to) });
     },
     Stepped: ($, { id, delta }) => {
       const from = $.model.tasks.findIndex((t) => t.id === id);
@@ -169,7 +163,7 @@ const state = {
         return $.model;
       }
       return $.evolve({
-        tasks: moveItem($.model.tasks, from, to),
+        tasks: BlockTaskBreakdownData.moveItem($.model.tasks, from, to),
         focusSeq: $.model.focusSeq + 1,
         focusTarget: `grip-${id}`,
       });
@@ -235,11 +229,11 @@ const state = {
     return [
       wordTick &&
         Subscription.make('block-task-breakdown-word', true, () =>
-          Stream.tick(`${WORD_MS} millis`).pipe(Stream.as(Message.Tick())),
+          Stream.tick(`${BlockTaskBreakdownData.WORD_MS} millis`).pipe(Stream.as(Message.Tick())),
         ),
       sendTick &&
         Subscription.make('block-task-breakdown-send', true, () =>
-          Stream.tick(`${SEND_MS} millis`).pipe(Stream.as(Message.Tick())),
+          Stream.tick(`${BlockTaskBreakdownData.SEND_MS} millis`).pipe(Stream.as(Message.Tick())),
         ),
     ];
   }),
@@ -265,29 +259,31 @@ export function blockTaskBreakdownView(model: Model) {
   const redrafting = model.redraft !== null;
   const busy = streaming || redrafting || model.sending;
 
-  const written: Array<{ readonly task: BreakdownTask; readonly words: number }> = [];
+  const written: { readonly task: BreakdownTask; readonly words: number }[] = [];
   if (streaming) {
     let left = model.tick;
     for (const task of model.tasks) {
       if (left <= 0) {
         break;
       }
-      const words = Math.min(left, wordsOf(task.title).length);
+      const words = Math.min(left, BlockTaskBreakdownData.wordsOf(task.title).length);
       written.push({ task, words });
       left -= words;
     }
   } else {
     for (const task of model.tasks) {
-      written.push({ task, words: wordsOf(task.title).length });
+      written.push({ task, words: BlockTaskBreakdownData.wordsOf(task.title).length });
     }
   }
   const finished = written
-    .filter((w) => w.words === wordsOf(w.task.title).length)
+    .filter((w) => w.words === BlockTaskBreakdownData.wordsOf(w.task.title).length)
     .map((w) => w.task);
   const effort = model.tasks.reduce((sum, t) => sum + t.days, 0);
-  const workDays = Math.ceil(finished.reduce((sum, t) => sum + t.days, 0) / TEAM);
-  const spare = DEADLINE_DAY - workDays;
-  const scale = Math.max(workDays, DEADLINE_DAY) * 1.1;
+  const workDays = Math.ceil(
+    finished.reduce((sum, t) => sum + t.days, 0) / BlockTaskBreakdownData.TEAM,
+  );
+  const spare = BlockTaskBreakdownData.DEADLINE_DAY - workDays;
+  const scale = Math.max(workDays, BlockTaskBreakdownData.DEADLINE_DAY) * 1.1;
   const late = spare < 0;
   const sentAll = model.tasks.length > 0 && model.sent >= model.tasks.length && !model.sending;
   const hasPlan = model.tasks.length > 0 || streaming;

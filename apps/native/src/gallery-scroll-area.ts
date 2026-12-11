@@ -1,9 +1,9 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { ScrollArea } from '@repo/design-system/ui/native/scroll-area';
-import { Separator } from '@repo/design-system/ui/native/separator';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { scrollArea } from '@repo/design-system/ui/native/scroll-area';
+import { separator } from '@repo/design-system/ui/native/separator';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const tags = Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`);
+const tags = globalThis.Array.from({ length: 50 }, (_, index) => `v1.2.0-beta.${50 - index}`);
 const artists = [
   'Ornella Binni',
   'Tom Byrom',
@@ -13,7 +13,7 @@ const artists = [
   'Sebastian Pichler',
 ];
 /** `rounded-md`: 1.6 steps of the spacing scale. */
-const rounded = nativeMetrics.spacing * 1.6;
+const rounded = NativeTokens.nativeMetrics.spacing * 1.6;
 
 /** The scroll area demos of the source gallery: a tall list, a strip of photos and a grid that scrolls both ways. */
 export function galleryScrollArea<M>(h: ThemedH<M>) {
@@ -21,17 +21,17 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
     'scroll-area': () => {
       const { line, fg, fgMuted, surface } = h.reads.theme;
       const frame = {
-        borderWidth: nativeMetrics.hairline,
+        borderWidth: NativeTokens.nativeMetrics.hairline,
         borderColor: line,
         borderRadius: rounded,
       };
       return h.view.style({ gap: 48, alignItems: 'flex-start' }).children(
-        ScrollArea(h, { style: { ...frame, height: 288, width: 192 } }).children(
+        scrollArea(h, { style: { ...frame, height: 288, width: 192 } }).children(
           h.view.style({ padding: 16 }).children(
             h.text
               .style({
                 marginBottom: 16,
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 14,
                 lineHeight: 14,
                 fontWeight: '500',
@@ -42,18 +42,18 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
               h.view.key(tag).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     lineHeight: 20,
                     color: fg,
                   })
                   .children(tag),
-                Separator(h).style({ marginVertical: 8 }),
+                separator(h).style({ marginVertical: 8 }),
               ),
             ),
           ),
         ),
-        ScrollArea(h, {
+        scrollArea(h, {
           orientation: 'horizontal',
           style: { ...frame, width: '100%', maxWidth: 384 },
         }).children(
@@ -69,7 +69,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
                 h.text
                   .style({
                     paddingTop: 8,
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     lineHeight: 16,
                     color: fgMuted,
@@ -82,14 +82,14 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
             ),
           ),
         ),
-        ScrollArea(h, {
+        scrollArea(h, {
           orientation: 'both',
           style: { ...frame, height: 192, width: 288, maxWidth: '100%' },
         }).children(
           h.view
             .style({ width: 640, flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 })
             .children(
-              Array.from({ length: 40 }, (_, index) =>
+              globalThis.Array.from({ length: 40 }, (_, index) =>
                 h.view
                   .key(`cell-${index}`)
                   .style({
@@ -102,7 +102,7 @@ export function galleryScrollArea<M>(h: ThemedH<M>) {
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: 14,
                         lineHeight: 20,
                         color: fg,

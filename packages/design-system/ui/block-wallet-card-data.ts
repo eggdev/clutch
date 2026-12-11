@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { area, line } from 'd3-shape';
 import { Schema } from 'effect';
@@ -91,33 +91,34 @@ export const signed = (n: number): string => (n < 0 ? usd(n) : `+${usd(n)}`);
 
 const compact = (v: number): string => `$${(v / 1000).toFixed(1)}K`;
 
-export const CHART_BLUE = hueColors.sky.fill;
+export const CHART_BLUE = BlockColors.hueColors.sky.fill;
 
 export const KIND_TINT: Readonly<
-  Record<ActivityKind, { readonly bg: string; readonly fg: string } | null>
+  globalThis.Record<ActivityKind, { readonly bg: string; readonly fg: string } | null>
 > = {
-  visit: { bg: withAlpha(hueColors.sky.fill, 0.15), fg: hueColors.sky.ink },
-  claims: { bg: withAlpha(hueColors.violet.fill, 0.15), fg: hueColors.violet.ink },
-  supply: { bg: withAlpha(hueColors.pink.fill, 0.15), fg: hueColors.pink.ink },
+  visit: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.sky.fill, 0.15),
+    fg: BlockColors.hueColors.sky.ink,
+  },
+  claims: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.violet.fill, 0.15),
+    fg: BlockColors.hueColors.violet.ink,
+  },
+  supply: {
+    bg: BlockColors.withAlpha(BlockColors.hueColors.pink.fill, 0.15),
+    fg: BlockColors.hueColors.pink.ink,
+  },
   transfer: null,
 };
 
-export const iconFor = (kind: ActivityKind): ReadonlyArray<IconShape> => {
-  switch (kind) {
-    case 'visit': {
-      return Calendar;
-    }
-    case 'claims': {
-      return CreditCard;
-    }
-    case 'supply': {
-      return Package;
-    }
-    case 'transfer': {
-      return RefreshCw;
-    }
-  }
+const KIND_ICON: Readonly<globalThis.Record<ActivityKind, ReadonlyArray<IconShape>>> = {
+  visit: Calendar,
+  claims: CreditCard,
+  supply: Package,
+  transfer: RefreshCw,
 };
+
+export const iconFor = (kind: ActivityKind): ReadonlyArray<IconShape> => KIND_ICON[kind];
 
 const END_UTC = Date.UTC(2026, 10, 11);
 const DAY_MS = 86_400_000;
@@ -132,7 +133,7 @@ const formatAxisDate = (ms: number, range: WalletRange): string => {
 type BalancePoint = { readonly ms: number; readonly balance: number };
 
 const RANGE_PARAMS: Readonly<
-  Record<
+  globalThis.Record<
     WalletRange,
     { readonly count: number; readonly startRatio: number; readonly wobble: number }
   >
@@ -145,7 +146,7 @@ const RANGE_PARAMS: Readonly<
 /** A smooth deterministic series that ends at `end`: the final point tracks the live balance. */
 function seriesFor(range: WalletRange, end: number): ReadonlyArray<BalancePoint> {
   const { count: n, startRatio, wobble } = RANGE_PARAMS[range];
-  return Array.from({ length: n }, (_, i) => {
+  return globalThis.Array.from({ length: n }, (_, i) => {
     const t = i / (n - 1);
     const trend = startRatio + (1 - startRatio) * (t * t * (3 - 2 * t) * 0.6 + t * 0.4);
     const noise = Math.sin(i * 1.7) * 0.5 + Math.sin(i * 0.63 + 1) * 0.5;
@@ -200,7 +201,7 @@ export function walletChartGeometry(range: WalletRange, balance: number): Wallet
     .y((d) => yAt(d.balance));
 
   const tickCount = 4;
-  const yTicks = Array.from({ length: tickCount }, (_, i) => {
+  const yTicks = globalThis.Array.from({ length: tickCount }, (_, i) => {
     const ratio = i / (tickCount - 1);
     const val = floor + (ceil - floor) * (1 - ratio);
     return { y: WALLET_CHART.top + ratio * plotH, label: compact(val) };

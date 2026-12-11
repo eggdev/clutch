@@ -3,10 +3,10 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { loadClutchConfig } from '@/clutch-config/load';
-import { checkFactoryTree, factoryTreeRoot } from '@/factory/check';
-import { checkIntakeDoc } from '@/factory/intake-doc';
-import { writeSchemaFiles } from '@/factory/schema-files';
-import { repositoryRoot } from '@/git';
+import * as Check from '@/factory/check';
+import * as IntakeDoc from '@/factory/intake-doc';
+import * as SchemaFiles from '@/factory/schema-files';
+import * as Git from '@/git';
 
 const schemaPage = 'docs/contributing/architecture/factory-tree.md';
 
@@ -27,7 +27,7 @@ async function isFolder(dir: string) {
  * `config` is the project's clutch.yaml, read only when no `--root` is given.
  */
 export async function treeRoot(cwd: string, flag: string | undefined) {
-  const project = await repositoryRoot(cwd);
+  const project = await Git.repositoryRoot(cwd);
   if (flag !== undefined) {
     return { dir: path.resolve(cwd, flag), base: cwd, explicit: true, project, config: undefined };
   }
@@ -38,7 +38,7 @@ export async function treeRoot(cwd: string, flag: string | undefined) {
   const config = loaded.kind === 'loaded' ? loaded.config : undefined;
   // A named root must exist, so a missing folder cannot turn the check into a notice.
   return {
-    dir: path.resolve(project, factoryTreeRoot(config)),
+    dir: path.resolve(project, Check.factoryTreeRoot(config)),
     base: project,
     explicit: config?.factory?.root !== undefined,
     project,
@@ -55,7 +55,7 @@ function display(base: string, file: string) {
 }
 
 /** Prints each problem, then the count, and returns the exit code 1. */
-function report(problems: Array<{ file: string; key: string; reason: string }>) {
+function report(problems: { file: string; key: string; reason: string }[]) {
   for (const problem of problems) {
     console.error(`${problem.file}: ${problem.key ? `${problem.key}: ` : ''}${problem.reason}`);
   }
@@ -68,7 +68,8 @@ async function runCheck(cwd: string, flag: string | undefined, json: boolean) {
   const root = await treeRoot(cwd, flag);
   const shown = `${display(root.base, root.dir)}/`;
   // `--root` checks one tree. The intake section belongs to the project, so only the project check reads it.
-  const intake = flag === undefined ? await checkIntakeDoc(root.project, root.config) : [];
+  const intake =
+    flag === undefined ? await IntakeDoc.checkIntakeDoc(root.project, root.config) : [];
   const intakeProblems = intake.map((problem) => ({
     ...problem,
     file: display(root.base, path.join(root.project, problem.file)),
@@ -89,7 +90,7 @@ async function runCheck(cwd: string, flag: string | undefined, json: boolean) {
     console.log(notice);
     return 0;
   }
-  const { counts, problems: treeProblems } = await checkFactoryTree(root.dir, root.project);
+  const { counts, problems: treeProblems } = await Check.checkFactoryTree(root.dir, root.project);
   const problems = [
     ...treeProblems.map((problem) => ({
       ...problem,
@@ -123,7 +124,7 @@ async function runCheck(cwd: string, flag: string | undefined, json: boolean) {
 }
 
 /** `clutch factory --check` and `clutch factory --write-schemas DIR`. */
-export async function factoryCommand(args: Array<string>, cwd: string) {
+export async function factoryCommand(args: string[], cwd: string) {
   const { values } = parseArgs({
     args,
     options: {
@@ -135,7 +136,7 @@ export async function factoryCommand(args: Array<string>, cwd: string) {
   });
   const out = values['write-schemas'];
   if (out !== undefined) {
-    for (const file of await writeSchemaFiles(path.resolve(cwd, out))) {
+    for (const file of await SchemaFiles.writeSchemaFiles(path.resolve(cwd, out))) {
       console.log(`Wrote ${display(cwd, file)}.`);
     }
     return 0;

@@ -99,7 +99,7 @@ type WorkflowGraphSpec = {
 
 function workflowParts(config: WorkflowConfigInput) {
   const ids = new Set<string>();
-  const steps: Array<StepSpec> = [];
+  const steps: StepSpec[] = [];
   const bindings: Record<string, StepBinding> = {};
   for (const { id, dependsOn, required, ...binding } of config.steps) {
     assertKebab(id, 'Step name');

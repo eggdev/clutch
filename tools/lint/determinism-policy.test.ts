@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { isClientApp } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { Manifest } from '@tools/apps';
-import { isClientManifest } from '@tools/lint/determinism-policy.mjs';
+import * as DeterminismPolicyMjs from '@tools/lint/determinism-policy.mjs';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -14,7 +14,7 @@ const root = path.resolve(import.meta.dir, '../..');
  * plugin's `isClientManifest` and `isClientApp` of tools/apps.ts. The last
  * three rows are the shapes where two copies of the rule once differed.
  */
-const agreeing: Array<Manifest> = [
+const agreeing: Manifest[] = [
   { dependencies: { react: '19.2.3' } },
   { dependencies: { 'react-native': '0.86.3' } },
   { dependencies: { expo: '~57.0.30', react: '19.2.3' } },
@@ -29,9 +29,9 @@ const agreeing: Array<Manifest> = [
 
 test('the lint plugin and the shared rule agree on each client-app manifest', () => {
   for (const manifest of agreeing) {
-    expect({ manifest, plugin: isClientManifest(manifest) }).toEqual({
+    expect({ manifest, plugin: DeterminismPolicyMjs.isClientManifest(manifest) }).toEqual({
       manifest,
-      plugin: isClientApp(manifest),
+      plugin: Apps.isClientApp(manifest),
     });
   }
 });
@@ -43,7 +43,7 @@ const commandLineApp = JSON.stringify({ dependencies: { yaml: '2.0.0' } });
 async function lint(
   files: Record<string, string>,
   env: Record<string, string> = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'determinism-rule-'));
   try {
     for (const [name, source] of Object.entries(files)) {
@@ -131,20 +131,29 @@ test('the global objects and bracket access fail too', async () => {
   ).toEqual(Array.from({ length: 6 }, () => 'features/notes/screens/globals.tsx no-ambient-time'));
 });
 
-test('the server, the pool, tests, testing helpers and server apps pass', async () => {
+test('product server code fails on ambient time and randomness, while pool defaults, tests, testing helpers and CLI apps pass', async () => {
+  const clock = 'export const at = Date.now(); export const id = crypto.randomBytes(16);';
   expect(
     await lint({
-      'packages/notes/commands/rename-note.server.ts': sixForms,
-      'packages/notes/service/notes.ts': sixForms,
+      'packages/notes/commands/rename-note.server.ts': clock,
+      'packages/notes/service/notes.ts': clock,
       'packages/sync/runtime/pool.ts': sixForms,
+      'packages/sync/runtime/tools.server.ts': sixForms,
       'packages/notes/commands/rename-note.test.ts': sixForms,
       'packages/notes/testing/x.ts': sixForms,
       'apps/api/package.json': serverApp,
-      'apps/api/src/main.ts': sixForms,
+      'apps/api/src/main.ts': clock,
       'apps/cli/package.json': commandLineApp,
       'apps/cli/src/main.ts': sixForms,
     }),
-  ).toEqual([]);
+  ).toEqual([
+    'apps/api/src/main.ts no-ambient-time',
+    'apps/api/src/main.ts no-ambient-time',
+    'packages/notes/commands/rename-note.server.ts no-ambient-time',
+    'packages/notes/commands/rename-note.server.ts no-ambient-time',
+    'packages/notes/service/notes.ts no-ambient-time',
+    'packages/notes/service/notes.ts no-ambient-time',
+  ]);
 });
 
 test('a date with an argument, a string that names a call, and a comment pass', async () => {

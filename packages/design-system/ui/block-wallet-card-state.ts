@@ -1,11 +1,4 @@
-import {
-  ACTIONS,
-  Activity,
-  INITIAL_ACTIVITY,
-  RANGES,
-  START_BALANCE,
-  usd,
-} from '@repo/design-system/ui/block-wallet-card-data';
+import * as BlockWalletCardData from '@repo/design-system/ui/block-wallet-card-data';
 import type { WalletActionId, WalletRange } from '@repo/design-system/ui/block-wallet-card-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -32,7 +25,7 @@ export const blockWalletCardSpec = {
     balance: Schema.Number,
     action: Schema.String,
     amount: Schema.String,
-    activity: Schema.Array(Activity),
+    activity: Schema.Array(BlockWalletCardData.Activity),
     nextId: Schema.Number,
     showAll: Schema.Boolean,
     notice: Schema.String,
@@ -54,10 +47,10 @@ const state = {
   init: definition.init(() => ({
     range: 'month' as const,
     hidden: false,
-    balance: START_BALANCE,
+    balance: BlockWalletCardData.START_BALANCE,
     action: '',
     amount: '',
-    activity: [...INITIAL_ACTIVITY],
+    activity: [...BlockWalletCardData.INITIAL_ACTIVITY],
     nextId: 8,
     showAll: false,
     notice: '',
@@ -74,7 +67,7 @@ const state = {
     Cancelled: ($) => $.evolve({ action: '', amount: '' }),
     ToggledAll: ($) => $.evolve({ showAll: !$.model.showAll }),
     Confirmed: ($) => {
-      const action = ACTIONS.find((a) => a.id === $.model.action);
+      const action = BlockWalletCardData.ACTIONS.find((a) => a.id === $.model.action);
       const value = Math.round((Number($.model.amount) || 0) * 100) / 100;
       if (action === undefined || value <= 0 || (action.sign < 0 && value > $.model.balance)) {
         return $.model;
@@ -95,7 +88,7 @@ const state = {
         nextId: $.model.nextId + 1,
         action: '',
         amount: '',
-        notice: `${action.entry}: ${usd(Math.abs(delta))}`,
+        notice: `${action.entry}: ${BlockWalletCardData.usd(Math.abs(delta))}`,
       });
     },
   }),
@@ -115,8 +108,9 @@ const blockWalletCardStateRaw = {
 };
 
 export function blockWalletCardView(model: Model) {
-  const range = RANGES.find((r) => r.id === model.range) ?? RANGES[1];
-  const action = ACTIONS.find((a) => a.id === model.action);
+  const range =
+    BlockWalletCardData.RANGES.find((r) => r.id === model.range) ?? BlockWalletCardData.RANGES[1];
+  const action = BlockWalletCardData.ACTIONS.find((a) => a.id === model.action);
   const amount = Math.round((Number(model.amount) || 0) * 100) / 100;
   const tooMuch = action !== undefined && action.sign < 0 && amount > model.balance;
   const canConfirm = action !== undefined && amount > 0 && !tooMuch;

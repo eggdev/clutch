@@ -1,4 +1,4 @@
-import { dateValue } from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import type { AdvancedSeriesChartOptions } from '@repo/design-system/ui/advanced-series-options';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -65,8 +65,8 @@ export const advancedSeriesBehavior = {
 export function advancedSeriesProps(options: AdvancedSeriesChartOptions): AdvancedSeriesProps {
   const xKey = options.xKey ?? 'date';
   const rows = options.data
-    .map((row) => ({ row, time: dateValue(row[xKey])?.getTime() }))
-    .filter((entry): entry is { row: Readonly<Record<string, unknown>>; time: number } =>
+    .map((row) => ({ row, time: Scales.dateValue(row[xKey])?.getTime() }))
+    .filter((entry): entry is { row: Readonly<globalThis.Record<string, unknown>>; time: number } =>
       Number.isFinite(entry.time),
     )
     .toSorted((a, b) => a.time - b.time);

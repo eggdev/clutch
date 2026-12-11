@@ -1,5 +1,5 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import { AI_EFFORTS, AI_MODELS } from '@repo/design-system/fixtures/ai-models';
+import * as AiModels from '@repo/design-system/fixtures/ai-models';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -32,8 +32,8 @@ export const modelPickerInitial: typeof modelPickerSample.spec.props.Type = {
 /** The domain copy and the sample models every state of the gallery page shares. */
 export const modelPickerData = {
   title: 'Model for the clinic assistant',
-  models: AI_MODELS,
-  efforts: AI_EFFORTS,
+  models: AiModels.AI_MODELS,
+  efforts: AiModels.AI_EFFORTS,
   modelId: 'juniper-3',
   effort: 'medium',
   note: 'Prices are samples for this gallery, not quotes.',

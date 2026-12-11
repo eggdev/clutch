@@ -1,14 +1,14 @@
 import type { AvatarGroupOptions } from '@repo/design-system/ui/avatar-group-options';
-import { Avatar } from '@repo/design-system/ui/native/avatar';
-import { avatarGroup } from '@repo/design-system/ui/native/styles/avatar-group';
+import { avatar } from '@repo/design-system/ui/native/avatar';
+import { avatarGroup as avatarGroupStyles } from '@repo/design-system/ui/native/styles/avatar-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export function AvatarGroup<M>(h: ThemedH<M>, options: AvatarGroupOptions) {
+export function avatarGroup<M>(h: ThemedH<M>, options: AvatarGroupOptions) {
   const { items, max = 5, size = 'md' } = options;
   const visible = items.slice(0, Math.max(0, max));
   const remaining = items.length - visible.length;
   const uid = h.id('avatar-group', options.key);
-  const styles = avatarGroup(h.reads.theme);
+  const styles = avatarGroupStyles(h.reads.theme);
   const ring = () =>
     h.view.style({
       position: 'absolute',
@@ -26,7 +26,7 @@ export function AvatarGroup<M>(h: ThemedH<M>, options: AvatarGroupOptions) {
         .style({ ...styles[size].view, ...(i > 0 && styles.overlap.view) })
         .children(
           ring(),
-          Avatar(h, {
+          avatar(h, {
             key: `${uid}-${i}`,
             src: item.src,
             view: (a) =>
@@ -37,19 +37,18 @@ export function AvatarGroup<M>(h: ThemedH<M>, options: AvatarGroupOptions) {
           }),
         ),
     ),
-    remaining > 0
-      ? h.view
-          .style({ ...styles[size].view, ...(visible.length > 0 && styles.overlap.view) })
-          .children(
-            ring(),
-            h.view
-              .style({ ...styles.overflow.view, ...styles[size].view })
-              .children(
-                h.text
-                  .style({ ...styles.overflow.text, ...styles[size].text })
-                  .children(`+${remaining}`),
-              ),
-          )
-      : null,
+    remaining > 0 &&
+      h.view
+        .style({ ...styles[size].view, ...(visible.length > 0 && styles.overlap.view) })
+        .children(
+          ring(),
+          h.view
+            .style({ ...styles.overflow.view, ...styles[size].view })
+            .children(
+              h.text
+                .style({ ...styles.overflow.text, ...styles[size].text })
+                .children(`+${remaining}`),
+            ),
+        ),
   );
 }

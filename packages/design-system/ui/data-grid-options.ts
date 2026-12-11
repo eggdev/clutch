@@ -13,7 +13,7 @@ export type DataGridColumn = {
 };
 
 export type DataGridRow = { readonly id: string | number } & Readonly<
-  Record<string, DataGridValue>
+  globalThis.Record<string, DataGridValue>
 >;
 
 export type DataGridSort = {

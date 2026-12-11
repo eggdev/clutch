@@ -1,25 +1,22 @@
 import type { AuthMode } from '@features/auth/model/auth';
 import { AppRoute } from '@repo/application/ui/routes';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card, CardContent, CardDescription, CardHeader } from '@repo/design-system/ui/web/card';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
-import { H1 } from '@repo/design-system/ui/web/typography';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import type { Html } from 'effect/ui/html';
 
-/** The title of an auth screen. */
 export const authTitle = (mode: AuthMode) => (mode === 'sign-up' ? 'Create account' : 'Sign in');
 
-/** The line under the title of an auth screen. */
 export const authDescription = (mode: AuthMode) =>
   mode === 'sign-up'
     ? 'Create an account to sync your workspace across devices.'
     : 'Sign in with your email and password to continue.';
 
-/** The link under the card to the other auth screen. */
 export const authSwitch = <M>(h: Html.H<M>, mode: AuthMode) =>
   h.div.class('flex items-center gap-1 text-caption text-fg-muted').children(
     mode === 'sign-up' ? 'Already have an account?' : 'Need an account?',
-    Button(h, {
+    button(h, {
       label: mode === 'sign-up' ? 'Sign in' : 'Sign up',
       variant: 'link',
       size: 'sm',
@@ -41,15 +38,10 @@ export const brandMark = <M>(h: Html.H<M>) =>
       'Clutch',
     );
 
-/** The canvas of a focused auth flow: the brand mark over one centered column. */
 export const authCanvas = <M>(h: Html.H<M>) =>
   h.main.class('flex min-h-dvh flex-col items-center justify-center bg-bg px-4 py-12');
 
-/**
- * The auth screen while its code or the session check loads: the title, the
- * line under it and the switch link are already known, and each field is a
- * skeleton of its height, so the form replaces it without moving the column.
- */
+// Skeleton matches the loaded card field heights so the column does not shift when the session check settles.
 export const authLoading = <M>(h: Html.H<M>, mode: AuthMode) =>
   authCanvas(h).children(
     h.div
@@ -58,23 +50,23 @@ export const authLoading = <M>(h: Html.H<M>, mode: AuthMode) =>
       .children(
         h.span.attr('role', 'status').class('sr-only').children('Loading…'),
         brandMark(h),
-        Card(h, { className: 'w-full' }).children(
-          CardHeader(h).children(
-            H1(h).children(authTitle(mode)),
-            CardDescription(h).children(authDescription(mode)),
+        WebCard.card(h, { className: 'w-full' }).children(
+          WebCard.cardHeader(h).children(
+            Typography.h1(h).children(authTitle(mode)),
+            WebCard.cardDescription(h).children(authDescription(mode)),
           ),
-          CardContent(h).children(
+          WebCard.cardContent(h).children(
             h.div
               .class('flex flex-col gap-4')
               .children(
-                mode === 'sign-up' && Skeleton(h, { height: 14 }),
-                Skeleton(h, { height: 14 }),
+                mode === 'sign-up' && skeleton(h, { height: 14 }),
+                skeleton(h, { height: 14 }),
                 mode === 'sign-up'
                   ? h.div
                       .class('flex flex-col gap-2')
-                      .children(Skeleton(h, { height: 14 }), Skeleton(h, { height: 4, width: 40 }))
-                  : Skeleton(h, { height: 14 }),
-                Skeleton(h, { height: 9 }),
+                      .children(skeleton(h, { height: 14 }), skeleton(h, { height: 4, width: 40 }))
+                  : skeleton(h, { height: 14 }),
+                skeleton(h, { height: 9 }),
               ),
           ),
         ),

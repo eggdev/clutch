@@ -20,7 +20,7 @@ export type Scheme = (typeof schemes)[number];
 export const themeFile = 'packages/design-system/ui/theme.css';
 
 /** `screens.modes` in the text of a clutch.yaml, or undefined when it is not set. A bad value throws. */
-export function configuredModes(yaml: string): Array<Scheme> | undefined {
+export function configuredModes(yaml: string): Scheme[] | undefined {
   const parsed = (yaml.trim() ? parse(yaml) : null) as { screens?: { modes?: unknown } } | null;
   const modes = parsed?.screens?.modes;
   if (modes === undefined) {
@@ -65,7 +65,7 @@ function readsDark(color: string) {
 }
 
 /** The modes of a theme stylesheet: both with a dark palette, else the one its `--bg` reads as. */
-export function themeModes(css: string): Array<Scheme> {
+export function themeModes(css: string): Scheme[] {
   const rules = css.replaceAll(/\/\*[\s\S]*?\*\//gu, '');
   const darkPalette =
     /(?:^|[\s,}>])(?::root)?\.dark\s*[,{]/u.test(rules) ||
@@ -78,7 +78,7 @@ export function themeModes(css: string): Array<Scheme> {
 }
 
 /** The modes of the project at `root`: `screens.modes`, else the theme's, else both when there is no theme. */
-export function appearanceModes(root: string): Array<Scheme> {
+export function appearanceModes(root: string): Scheme[] {
   const yaml = path.join(root, 'clutch.yaml');
   const configured = existsSync(yaml) ? configuredModes(readFileSync(yaml, 'utf-8')) : undefined;
   if (configured) {

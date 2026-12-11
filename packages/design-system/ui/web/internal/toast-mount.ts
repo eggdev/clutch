@@ -1,15 +1,12 @@
 import type { ToastSwipeDirection } from '@repo/design-system/ui/toast-options';
-import { ToastMessage } from '@repo/design-system/ui/toast-state';
-import { swipeDelta, swipeInDirection } from '@repo/design-system/ui/toast-swipe';
-import {
-  VIEWPORT_PAUSE,
-  VIEWPORT_RESUME,
-} from '@repo/design-system/ui/web/internal/toast-viewport-mount';
+import * as ToastState from '@repo/design-system/ui/toast-state';
+import * as ToastSwipe from '@repo/design-system/ui/toast-swipe';
+import * as ToastViewportMount from '@repo/design-system/ui/web/internal/toast-viewport-mount';
 import type { Cause } from 'effect';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
-type Message = typeof ToastMessage.Type;
+type Message = typeof ToastState.ToastMessage.Type;
 type Send = (message: Message) => void;
 type Args = {
   readonly open: boolean;
@@ -25,8 +22,8 @@ const sender =
     Queue.offerUnsafe(queue, next);
 
 /** Radix's `getAnnounceTextContent`: the text a screen reader should hear. */
-function announceText(container: HTMLElement): Array<string> {
-  const text: Array<string> = [];
+function announceText(container: HTMLElement): string[] {
+  const text: string[] = [];
   for (const node of container.childNodes) {
     if (node.nodeType === Node.TEXT_NODE && node.textContent) {
       text.push(node.textContent);
@@ -74,14 +71,14 @@ function swipeGesture(li: HTMLElement, read: () => Args, send: Send) {
     const { swipeDirection: direction } = read();
     const x = event.clientX - start.x;
     const y = event.clientY - start.y;
-    const next = swipeDelta(direction, x, y);
+    const next = ToastSwipe.swipeDelta(direction, x, y);
     const buffer = event.pointerType === 'touch' ? 10 : 2;
     if (delta !== undefined) {
       delta = next;
-      send(ToastMessage.SwipeMove(next));
-    } else if (swipeInDirection(next, direction, buffer)) {
+      send(ToastState.ToastMessage.SwipeMove(next));
+    } else if (ToastSwipe.swipeInDirection(next, direction, buffer)) {
       delta = next;
-      send(ToastMessage.SwipeStart());
+      send(ToastState.ToastMessage.SwipeStart());
       if (event.target instanceof Element) {
         event.target.setPointerCapture(event.pointerId);
       }
@@ -102,9 +99,9 @@ function swipeGesture(li: HTMLElement, read: () => Args, send: Send) {
     }
     const { swipeDirection, swipeThreshold } = read();
     send(
-      swipeInDirection(moved, swipeDirection, swipeThreshold)
-        ? ToastMessage.SwipeEnd(moved)
-        : ToastMessage.SwipeCancel(),
+      ToastSwipe.swipeInDirection(moved, swipeDirection, swipeThreshold)
+        ? ToastState.ToastMessage.SwipeEnd(moved)
+        : ToastState.ToastMessage.SwipeCancel(),
     );
     // A click that ends a swipe is not a click on what is inside.
     li.addEventListener('click', swallow, { capture: true, once: true });
@@ -192,13 +189,13 @@ export const toastMount = Mount.makeStream(
           if (li.contains(document.activeElement)) {
             viewport()?.focus();
           }
-          send(ToastMessage.Closed());
+          send(ToastState.ToastMessage.Closed());
         };
-        const onPause = () => send(ToastMessage.Paused());
-        const onResume = () => send(ToastMessage.Resumed());
+        const onPause = () => send(ToastState.ToastMessage.Paused());
+        const onResume = () => send(ToastState.ToastMessage.Resumed());
         const ol = viewport();
-        ol?.addEventListener(VIEWPORT_PAUSE, onPause);
-        ol?.addEventListener(VIEWPORT_RESUME, onResume);
+        ol?.addEventListener(ToastViewportMount.VIEWPORT_PAUSE, onPause);
+        ol?.addEventListener(ToastViewportMount.VIEWPORT_RESUME, onResume);
         if (ol?.dataset['paused'] === 'true') {
           onPause();
         }
@@ -237,7 +234,7 @@ export const toastMount = Mount.makeStream(
         const onAnimationEnd = (event: AnimationEvent) => {
           if (closing && event.target === li) {
             closing = false;
-            send(ToastMessage.ExitEnded());
+            send(ToastState.ToastMessage.ExitEnded());
           }
         };
         li.addEventListener('animationend', onAnimationEnd);
@@ -245,8 +242,8 @@ export const toastMount = Mount.makeStream(
 
         yield* Effect.addFinalizer(() =>
           Effect.sync(() => {
-            ol?.removeEventListener(VIEWPORT_PAUSE, onPause);
-            ol?.removeEventListener(VIEWPORT_RESUME, onResume);
+            ol?.removeEventListener(ToastViewportMount.VIEWPORT_PAUSE, onPause);
+            ol?.removeEventListener(ToastViewportMount.VIEWPORT_RESUME, onResume);
             li.removeEventListener('keydown', onKeyDown);
             document.removeEventListener('keydown', onDocumentKeyDown, true);
             li.removeEventListener('click', onClick);
@@ -265,7 +262,7 @@ export const toastMount = Mount.makeStream(
           }
           const styles = getComputedStyle(li);
           if (styles.display === 'none' || styles.animationName === 'none') {
-            send(ToastMessage.ExitEnded());
+            send(ToastState.ToastMessage.ExitEnded());
           } else {
             closing = true;
           }

@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** An account's health; its dot takes the status role. */
@@ -11,7 +11,7 @@ export type GalaxyAccount = {
   readonly revenue: number;
   readonly status: AccountStatus;
   /** The account's value in each grouping, by grouping id: `{ plan: 'Team' }`. */
-  readonly groups: Readonly<Record<string, string>>;
+  readonly groups: Readonly<globalThis.Record<string, string>>;
 };
 
 /** A way to cluster the accounts, such as by plan, with its values in order. */
@@ -59,7 +59,7 @@ export type BlockCustomerGalaxyLabels = BlockStatusLabels & {
 };
 
 export const customerGalaxyLabels: BlockCustomerGalaxyLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   group: 'Group by',
   all: 'All',
   healthy: 'Healthy',

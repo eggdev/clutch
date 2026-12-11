@@ -1,5 +1,5 @@
 import type { ScrollAreaOptions } from '@repo/design-system/ui/scroll-area-options';
-import { scrollArea } from '@repo/design-system/ui/styles/scroll-area';
+import { scrollArea as scrollAreaStyles } from '@repo/design-system/ui/styles/scroll-area';
 import { scrollAreaMount } from '@repo/design-system/ui/web/internal/scroll-area-mount';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -12,11 +12,14 @@ function scrollBar<M>(h: Html.H<M>, orientation: Orientation, type: string) {
   return h.div
     .attr('data-orientation', orientation)
     .attr('data-state', type === 'always' ? undefined : 'hidden')
-    .class(stylex.props(scrollArea.bar, scrollArea[orientation]).className)
+    .class(stylex.props(scrollAreaStyles.bar, scrollAreaStyles[orientation]).className)
     .children(
       h.div
         .attr('data-state', 'hidden')
-        .class(stylex.props(scrollArea.thumb, vertical && scrollArea.thumbVertical).className),
+        .class(
+          stylex.props(scrollAreaStyles.thumb, vertical && scrollAreaStyles.thumbVertical)
+            .className,
+        ),
     );
 }
 
@@ -29,19 +32,19 @@ function scrollBar<M>(h: Html.H<M>, orientation: Orientation, type: string) {
  * ScrollArea(h, { className: tall }).children(h.div.children(...))
  * ```
  */
-export function ScrollArea<M>(h: Html.H<M>, options: ScrollAreaOptions = {}) {
+export function scrollArea<M>(h: Html.H<M>, options: ScrollAreaOptions = {}) {
   const orientation = options.orientation ?? 'vertical';
   const type = options.type ?? 'hover';
   const vertical = orientation !== 'horizontal';
   const horizontal = orientation !== 'vertical';
-  return h.div.class(stylex.props(scrollArea.content).className).forward((content) =>
+  return h.div.class(stylex.props(scrollAreaStyles.content).className).forward((content) =>
     h.div
       .attr('dir', options.dir ?? 'ltr')
       .class(
         stylex.props(
-          scrollArea.root,
-          options.scrollbarGutter && scrollArea.gutter,
-          options.scrollFade && scrollArea.fade,
+          scrollAreaStyles.root,
+          options.scrollbarGutter && scrollAreaStyles.gutter,
+          options.scrollFade && scrollAreaStyles.fade,
         ).className,
         options.className,
       )
@@ -58,20 +61,21 @@ export function ScrollArea<M>(h: Html.H<M>, options: ScrollAreaOptions = {}) {
           .attr('data-radix-scroll-area-viewport', '')
           .class(
             stylex.props(
-              scrollArea.viewport,
-              horizontal ? scrollArea.scrollX : scrollArea.hiddenX,
-              vertical ? scrollArea.scrollY : scrollArea.hiddenY,
+              scrollAreaStyles.viewport,
+              horizontal ? scrollAreaStyles.scrollX : scrollAreaStyles.hiddenX,
+              vertical ? scrollAreaStyles.scrollY : scrollAreaStyles.hiddenY,
             ).className,
             options.viewportClassName,
           )
           .children(content),
-        vertical ? scrollBar(h, 'vertical', type) : undefined,
-        horizontal ? scrollBar(h, 'horizontal', type) : undefined,
-        vertical && horizontal && type !== 'scroll'
-          ? h.div
-              .attr('data-scroll-area-corner', '')
-              .class(stylex.props(scrollArea.corner).className)
-          : undefined,
+        vertical && scrollBar(h, 'vertical', type),
+        horizontal && scrollBar(h, 'horizontal', type),
+        vertical &&
+          horizontal &&
+          type !== 'scroll' &&
+          h.div
+            .attr('data-scroll-area-corner', '')
+            .class(stylex.props(scrollAreaStyles.corner).className),
       ),
   );
 }

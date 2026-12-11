@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 
-import { scrambleFrame, settleStep } from '@repo/design-system/ui/scramble-text-state';
-import { shimmerCycle } from '@repo/design-system/ui/shimmering-text-options';
-import { flipAdvance, flipDuration } from '@repo/design-system/ui/text-flip-state';
-import { ScrambleText } from '@repo/design-system/ui/web/scramble-text';
-import { TextFlip } from '@repo/design-system/ui/web/text-flip';
+import * as ScrambleTextState from '@repo/design-system/ui/scramble-text-state';
+import * as ShimmeringTextOptions from '@repo/design-system/ui/shimmering-text-options';
+import * as TextFlipState from '@repo/design-system/ui/text-flip-state';
+import { scrambleText } from '@repo/design-system/ui/web/scramble-text';
+import { textFlip } from '@repo/design-system/ui/web/text-flip';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -55,11 +55,11 @@ test('web gallery exposes the three text effect routes', () => {
 
 test('scramble frame locks one more character per step and settles on the text', () => {
   const text = 'AB-12';
-  expect(scrambleFrame(text, 0)).toHaveLength(5);
-  expect(scrambleFrame(text, 0)).not.toBe(text);
-  expect(scrambleFrame(text, 2).startsWith('AB')).toBe(true);
-  expect(scrambleFrame(text, settleStep(text))).toBe(text);
-  expect(scrambleFrame(text, 3)).toBe(scrambleFrame(text, 3));
+  expect(ScrambleTextState.scrambleFrame(text, 0)).toHaveLength(5);
+  expect(ScrambleTextState.scrambleFrame(text, 0)).not.toBe(text);
+  expect(ScrambleTextState.scrambleFrame(text, 2).startsWith('AB')).toBe(true);
+  expect(ScrambleTextState.scrambleFrame(text, ScrambleTextState.settleStep(text))).toBe(text);
+  expect(ScrambleTextState.scrambleFrame(text, 3)).toBe(ScrambleTextState.scrambleFrame(text, 3));
 });
 
 test('web scramble text starts as noise, keeps its text for a screen reader and settles', () =>
@@ -101,7 +101,7 @@ test('web scramble text under reduced motion shows its text at once', () => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => ScrambleText(h, { key: 'still', text: 'STILL-1234', reducedMotion: true }),
+    view: (h) => scrambleText(h, { key: 'still', text: 'STILL-1234', reducedMotion: true }),
   });
   return run(
     Effect.gen(function* () {
@@ -118,21 +118,23 @@ test('web shimmering text keeps real text for a screen reader and hides the pain
       const letters = play.root.get(hidden);
       expect(textOf(letters)).toBe('Shimmering Text');
       expect(play.root.text()).toBe('Shimmering TextShimmering Text');
-      expect(shimmerCycle(15)).toBeCloseTo(14 * 0.0626 + 0.66 + 0.18, 6);
-      expect(letters.attrs?.['style']).toContain(`${shimmerCycle(15)}s`);
+      expect(ShimmeringTextOptions.shimmerCycle(15)).toBeCloseTo(14 * 0.0626 + 0.66 + 0.18, 6);
+      expect(letters.attrs?.['style']).toContain(`${ShimmeringTextOptions.shimmerCycle(15)}s`);
     }),
   ));
 
 test('flip phases rest, leave, stage the next word, then rest so one swap follows the last by the interval', () => {
   const start = { index: 3, phase: 'resting' } as const;
-  const leaving = flipAdvance(start, 4, start);
+  const leaving = TextFlipState.flipAdvance(start, 4, start);
   expect(leaving).toEqual({ index: 3, phase: 'leaving' });
-  const staged = flipAdvance(leaving, 4, leaving);
+  const staged = TextFlipState.flipAdvance(leaving, 4, leaving);
   expect(staged).toEqual({ index: 0, phase: 'staged' });
-  expect(flipAdvance(staged, 4, staged)).toEqual({ index: 0, phase: 'resting' });
-  expect(flipAdvance(start, 4, { index: 2, phase: 'resting' })).toBe(start);
+  expect(TextFlipState.flipAdvance(staged, 4, staged)).toEqual({ index: 0, phase: 'resting' });
+  expect(TextFlipState.flipAdvance(start, 4, { index: 2, phase: 'resting' })).toBe(start);
   expect(
-    flipDuration('resting', 2000) + flipDuration('leaving', 2000) + flipDuration('staged', 2000),
+    TextFlipState.flipDuration('resting', 2000) +
+      TextFlipState.flipDuration('leaving', 2000) +
+      TextFlipState.flipDuration('staged', 2000),
   ).toBe(2000);
 });
 
@@ -151,7 +153,7 @@ const Flip = (reducedMotion: boolean) =>
       init: () => null,
       update: {},
       view: (h) =>
-        TextFlip(h, {
+        textFlip(h, {
           key: 'flip',
           prefix: 'I am a',
           words: ['Ann', 'Bo'],

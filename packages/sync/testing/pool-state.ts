@@ -1,21 +1,21 @@
-import { command } from '@repo/sync/contract/command';
+import * as ContractCommand from '@repo/sync/contract/command';
 import type { Waits } from '@repo/sync/contract/command';
-import { organizationGroup } from '@repo/sync/contract/engine-groups';
+import * as EngineGroups from '@repo/sync/contract/engine-groups';
 import type { Fields, Stamps } from '@repo/sync/contract/fields';
-import { record } from '@repo/sync/contract/record';
+import * as ContractRecord from '@repo/sync/contract/record';
 import type { RecordDeclaration, RecordFields, RecordRow } from '@repo/sync/contract/record';
 import type { Transaction } from '@repo/sync/types/protocol';
 import type { PoolState } from '@repo/sync/types/records';
 
 /** The one sync group of test records, unless a test names others: the group of the organization `test`. */
-export const testGroup = organizationGroup.of('test');
+export const testGroup = EngineGroups.organizationGroup.of('test');
 
 /** A record declaration whose records are all in `testGroup`. */
 export function testModel<const Name extends string, const F extends RecordFields>(
   name: Name,
   fields: F,
 ): RecordDeclaration<Name, F> {
-  return record(name, { fields, groups: [organizationGroup.ofScope] });
+  return ContractRecord.record(name, { fields, groups: [EngineGroups.organizationGroup.ofScope] });
 }
 
 /**
@@ -27,7 +27,13 @@ export function testCommand<
   const F extends Fields,
   const W extends Waits,
 >(name: Name, input: F, waits: W) {
-  return command(name, { input, waits, access: 'organization', refuses: [], tool: 'none' });
+  return ContractCommand.command(name, {
+    input,
+    waits,
+    access: 'organization',
+    refuses: [],
+    tool: 'none',
+  });
 }
 
 /**
@@ -51,7 +57,7 @@ export function testStamps(now = '2026-01-01T00:00:00.000Z'): Stamps {
  */
 export function poolState(input: {
   readonly lastSyncId: number;
-  readonly tables: Readonly<Record<string, ReadonlyArray<RecordRow>>>;
+  readonly tables: Readonly<globalThis.Record<string, ReadonlyArray<RecordRow>>>;
   readonly pending?: ReadonlyArray<Transaction>;
   readonly groups?: ReadonlyArray<string>;
 }): PoolState {

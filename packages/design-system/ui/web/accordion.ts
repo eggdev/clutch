@@ -1,9 +1,9 @@
 import type { AccordionOptions } from '@repo/design-system/ui/disclosure-options';
-import { disclosureChevron, valueArray } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import { disclosure } from '@repo/design-system/ui/styles/disclosure';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import type { Box, Trigger } from '@repo/design-system/ui/web/internal/disclosure-control';
-import { DisclosureControl, panel } from '@repo/design-system/ui/web/internal/disclosure-control';
+import * as InternalDisclosureControl from '@repo/design-system/ui/web/internal/disclosure-control';
 import { tabular } from '@repo/design-system/ui/web/internal/tabular.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Stream } from 'effect';
@@ -58,7 +58,7 @@ const keys = Mount.make('AccordionKeys', { args: {} }, (node: unknown, _, change
   }).pipe(Effect.scoped),
 );
 
-export function Accordion<M, R = never>(
+export function accordion<M, R = never>(
   h: Html.H<M>,
   options: AccordionOptions<M, Box<M>, Trigger<M>, View.Content<M, R>>,
 ) {
@@ -68,14 +68,14 @@ export function Accordion<M, R = never>(
   const variant = options.variant ?? 'default';
   const compact = variant !== 'default';
   const heading = h[`h${options.headingLevel ?? 3}`];
-  return DisclosureControl(h, {
+  return InternalDisclosureControl.DisclosureControl(h, {
     key,
     props: {
       multiple,
       collapsible,
       disabled,
-      value: valueArray(options.value),
-      defaultValue: valueArray(options.defaultValue),
+      value: DisclosureState.valueArray(options.value),
+      defaultValue: DisclosureState.valueArray(options.defaultValue),
     },
     onEmit: { Change: ({ value }) => options.onValueChange?.(multiple ? value : (value[0] ?? '')) },
     view: (p) =>
@@ -132,8 +132,8 @@ export function Accordion<M, R = never>(
                       opt.className,
                     )
                     .forward((node) => {
-                      const chevron = Icon(h, {
-                        icon: disclosureChevron,
+                      const chevron = icon(h, {
+                        icon: DisclosureState.disclosureChevron,
                         size: compact ? 20 : 16,
                         strokeWidth: 1.5,
                         className: stylex.props(
@@ -160,7 +160,7 @@ export function Accordion<M, R = never>(
                         );
                     }),
                 content: (opt = {}) =>
-                  panel(
+                  InternalDisclosureControl.panel(
                     h,
                     h.div.class(
                       stylex.props(

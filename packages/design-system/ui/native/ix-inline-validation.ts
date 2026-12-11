@@ -1,27 +1,16 @@
 import { LayoutAnimation } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { floatingLabelKeyboardType } from '@repo/design-system/ui/ix-floating-label-state';
+import * as IxFloatingLabelState from '@repo/design-system/ui/ix-floating-label-state';
 import type { IxInlineValidationOptions } from '@repo/design-system/ui/ix-inline-validation-options';
-import {
-  blurIxValidationModel,
-  checkedIxValidationPatch,
-  deriveIxValidationDisplay,
-  ixInlineValidationEffect,
-  ixInlineValidationEvents,
-  ixInlineValidationLineHeight,
-  ixInlineValidationMessage,
-  ixInlineValidationSpec,
-  ixValidationAlertIcon,
-  ixValidationCheckIcon,
-} from '@repo/design-system/ui/ix-inline-validation-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixInlineValidation } from '@repo/design-system/ui/native/styles/ix-inline-validation';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxInlineValidationState from '@repo/design-system/ui/ix-inline-validation-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixInlineValidation as ixInlineValidationStyles } from '@repo/design-system/ui/native/styles/ix-inline-validation';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxInlineValidationControl = Native.component({
-  ...ixInlineValidationSpec,
-  reads: nativeThemeReads,
+  ...IxInlineValidationState.ixInlineValidationSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({
     touched: false,
@@ -31,16 +20,19 @@ const IxInlineValidationControl = Native.component({
     message: '',
   }),
   update: {
-    ChangedInput: ($, { value }) => $.emit(ixInlineValidationEvents.Changed({ value })),
+    ChangedInput: ($, { value }) =>
+      $.emit(IxInlineValidationState.ixInlineValidationEvents.Changed({ value })),
     FocusedInput: ($) => ($.model.focused ? $.model : $.evolve({ focused: true })),
     BlurredInput: ($) => {
-      const next = $.evolve(blurIxValidationModel($.props.value, $.props.check));
+      const next = $.evolve(
+        IxInlineValidationState.blurIxValidationModel($.props.value, $.props.check),
+      );
       return $.reads.theme.reducedMotion
         ? next
         : next.viewTransition([LayoutAnimation.easeInEaseOut]);
     },
     CheckedValue: ($, { error, filled }) => {
-      const patch = checkedIxValidationPatch($.model, error, filled);
+      const patch = IxInlineValidationState.checkedIxValidationPatch($.model, error, filled);
       return patch === null ? $.model : $.evolve(patch);
     },
     WaitedOutDebounce: ($, { error }) => {
@@ -54,7 +46,11 @@ const IxInlineValidationControl = Native.component({
     },
   },
   parts: (p, model) => {
-    const display = deriveIxValidationDisplay(p.props.value, p.props.check, model);
+    const display = IxInlineValidationState.deriveIxValidationDisplay(
+      p.props.value,
+      p.props.check,
+      model,
+    );
     return {
       status: display.status,
       focused: model.focused && !p.props.disabled,
@@ -63,7 +59,7 @@ const IxInlineValidationControl = Native.component({
       fieldId: p.id('field'),
       root: p.part('view', (view) =>
         view.onMount(
-          ixInlineValidationEffect({
+          IxInlineValidationState.ixInlineValidationEffect({
             touched: model.touched,
             filled: p.props.value.length > 0,
             error: p.props.check,
@@ -74,15 +70,17 @@ const IxInlineValidationControl = Native.component({
       ),
       input: p.part('input', (input) =>
         input
-          .on('input', ({ value }) => ixInlineValidationMessage.ChangedInput({ value }))
-          .on('focus', () => ixInlineValidationMessage.FocusedInput())
-          .on('blur', () => ixInlineValidationMessage.BlurredInput()),
+          .on('input', ({ value }) =>
+            IxInlineValidationState.ixInlineValidationMessage.ChangedInput({ value }),
+          )
+          .on('focus', () => IxInlineValidationState.ixInlineValidationMessage.FocusedInput())
+          .on('blur', () => IxInlineValidationState.ixInlineValidationMessage.BlurredInput()),
       ),
     };
   },
 });
 
-export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidationOptions<M>) {
+export function ixInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidationOptions<M>) {
   const {
     key,
     label,
@@ -97,7 +95,7 @@ export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidation
     reserveLines = 1,
     disabled = false,
   } = options;
-  const styles = ixInlineValidation(h.reads.theme);
+  const styles = ixInlineValidationStyles(h.reads.theme);
 
   return IxInlineValidationControl(h, {
     key,
@@ -121,15 +119,15 @@ export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidation
       }
       let statusIcon = null;
       if (valid) {
-        statusIcon = Icon(h, {
-          icon: ixValidationCheckIcon,
+        statusIcon = icon(h, {
+          icon: IxInlineValidationState.ixValidationCheckIcon,
           size: 14,
           strokeWidth: 2,
           color: h.reads.theme.successFg,
         });
       } else if (invalid) {
-        statusIcon = Icon(h, {
-          icon: ixValidationAlertIcon,
+        statusIcon = icon(h, {
+          icon: IxInlineValidationState.ixValidationAlertIcon,
           size: 14,
           strokeWidth: 2.2,
           color: h.reads.theme.errorFg,
@@ -160,7 +158,7 @@ export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidation
               .prop('placeholderTextColor', h.reads.theme.fgMuted)
               .prop('editable', !disabled)
               .prop('secureTextEntry', type === 'password')
-              .prop('keyboardType', floatingLabelKeyboardType(type))
+              .prop('keyboardType', IxFloatingLabelState.floatingLabelKeyboardType(type))
               .prop('accessibilityLabel', label)
               .prop('accessibilityHint', invalid ? (parts.error ?? undefined) : hint)
               .prop('accessibilityState', { disabled })
@@ -179,7 +177,7 @@ export function IxInlineValidation<M>(h: ThemedH<M>, options: IxInlineValidation
         h.view
           .style({
             ...styles.messageWrap.view,
-            minHeight: reserveLines * ixInlineValidationLineHeight,
+            minHeight: reserveLines * IxInlineValidationState.ixInlineValidationLineHeight,
           })
           .children(messageNode),
       );

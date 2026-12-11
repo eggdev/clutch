@@ -1,36 +1,31 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import {
-  budgetError,
-  parseArgs,
-  parseTimings,
-  timingReport,
-  withQuarantine,
-  withTimings,
-} from '@tools/test-budget';
+import * as TestBudget from '@tools/test-budget';
 import { inRepo } from '@tools/testing/in-repo';
 
 test('the budget passes at the limit and fails past it with a fix hint', () => {
-  expect(budgetError(60_000, 60)).toBeNull();
-  expect(budgetError(61_500, 60)).toStartWith('The tests took 61.5s. The budget is 60s.');
-  expect(budgetError(61_500, 60)).toContain('Never delete or skip a test');
+  expect(TestBudget.budgetError(60_000, 60)).toBeNull();
+  expect(TestBudget.budgetError(61_500, 60)).toStartWith(
+    'The tests took 61.5s. The budget is 60s.',
+  );
+  expect(TestBudget.budgetError(61_500, 60)).toContain('Never delete or skip a test');
 });
 
 test('the arguments need a positive budget, a separator and a command', () => {
-  expect(parseArgs(['60', '--', 'bun', 'test'])).toEqual({
+  expect(TestBudget.parseArgs(['60', '--', 'bun', 'test'])).toEqual({
     budgetSeconds: 60,
     command: ['bun', 'test'],
     report: false,
   });
-  expect(parseArgs(['--report', '60', '--', 'bun', 'test'])).toEqual({
+  expect(TestBudget.parseArgs(['--report', '60', '--', 'bun', 'test'])).toEqual({
     budgetSeconds: 60,
     command: ['bun', 'test'],
     report: true,
   });
-  expect(() => parseArgs(['0', '--', 'bun'])).toThrow('Usage');
-  expect(() => parseArgs(['60', 'bun', 'test'])).toThrow('Usage');
-  expect(() => parseArgs(['60', '--'])).toThrow('Usage');
+  expect(() => TestBudget.parseArgs(['0', '--', 'bun'])).toThrow('Usage');
+  expect(() => TestBudget.parseArgs(['60', 'bun', 'test'])).toThrow('Usage');
+  expect(() => TestBudget.parseArgs(['60', '--'])).toThrow('Usage');
 });
 
 test('a bun test run leaves out the quarantined tests, and any other command is unchanged', () => {
@@ -44,34 +39,34 @@ test('a bun test run leaves out the quarantined tests, and any other command is 
       reason: 'x',
     },
   ];
-  expect(withQuarantine(['bun', 'test', 'tools'], flaky)).toEqual([
+  expect(TestBudget.withQuarantine(['bun', 'test', 'tools'], flaky)).toEqual([
     'bun',
     'test',
     'tools',
     '--test-name-pattern',
     '^(?!(?:.* )?(?:slow one)$)',
   ]);
-  expect(withQuarantine(['bun', 'test', 'tools'], [])).toEqual(['bun', 'test', 'tools']);
-  expect(withQuarantine(['python3', 'tools/run-skill-tests.py'], flaky)).toEqual([
+  expect(TestBudget.withQuarantine(['bun', 'test', 'tools'], [])).toEqual(['bun', 'test', 'tools']);
+  expect(TestBudget.withQuarantine(['python3', 'tools/run-skill-tests.py'], flaky)).toEqual([
     'python3',
     'tools/run-skill-tests.py',
   ]);
 });
 
 test('a bun test run writes a JUnit report of its times, unless it sets a reporter', () => {
-  expect(withTimings(['bun', 'test', 'tools'], '/tmp/j.xml')).toEqual([
+  expect(TestBudget.withTimings(['bun', 'test', 'tools'], '/tmp/j.xml')).toEqual([
     'bun',
     'test',
     'tools',
     '--reporter=junit',
     '--reporter-outfile=/tmp/j.xml',
   ]);
-  expect(withTimings(['bun', 'test', '--reporter=dots'], '/tmp/j.xml')).toEqual([
+  expect(TestBudget.withTimings(['bun', 'test', '--reporter=dots'], '/tmp/j.xml')).toEqual([
     'bun',
     'test',
     '--reporter=dots',
   ]);
-  expect(withTimings(['python3', 'tools/run-skill-tests.py'], '/tmp/j.xml')).toEqual([
+  expect(TestBudget.withTimings(['python3', 'tools/run-skill-tests.py'], '/tmp/j.xml')).toEqual([
     'python3',
     'tools/run-skill-tests.py',
   ]);
@@ -104,7 +99,7 @@ const sampleJUnit = `<?xml version="1.0" encoding="UTF-8"?>
 </testsuites>`;
 
 test('the report lists the slowest files and tests first, at most 10 of each', () => {
-  expect(timingReport(parseTimings(sampleJUnit))).toBe(
+  expect(TestBudget.timingReport(TestBudget.parseTimings(sampleJUnit))).toBe(
     [
       'Slowest test files (3):',
       '  1. a.test.ts  7.66s',
@@ -127,7 +122,9 @@ test('the report lists the slowest files and tests first, at most 10 of each', (
 });
 
 test('a run that wrote no times says so', () => {
-  expect(timingReport(null)).toBe('No per-test times: the budget reads them from a bun test run.');
+  expect(TestBudget.timingReport(null)).toBe(
+    'No per-test times: the budget reads them from a bun test run.',
+  );
 });
 
 const slowTests = [

@@ -1,10 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { SchedulingColor } from '@repo/design-system/ui/event-calendar-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton } from '@repo/design-system/ui/native/icon-button';
-import { Skeleton } from '@repo/design-system/ui/native/skeleton';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { iconButton } from '@repo/design-system/ui/native/icon-button';
+import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -56,19 +56,19 @@ export function toolbar<M>(
       readonly active: boolean;
       readonly press: M;
     }>;
-    readonly extra: ReadonlyArray<ReturnType<typeof Button<M>>>;
+    readonly extra: ReadonlyArray<ReturnType<typeof uiButton<M>>>;
     /** Today, Previous and Next, in the caller's words. */
     readonly words: { readonly today: string; readonly previous: string; readonly next: string };
   },
 ) {
   const st = scheduling(h.reads.theme);
   const nav = (direction: number, label: string, icon: typeof ChevronLeft) =>
-    IconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
+    iconButton(h, { variant: 'ghost', size: 'sm', onPress: options.step(direction) })
       .prop('accessibilityLabel', label)
-      .children(Icon(h, { icon, size: 16 }));
+      .children(uiIcon(h, { icon, size: 16 }));
   return h.view.style(st.toolbar.view).children(
     h.view.style(st.group.view).children(
-      Button(h, {
+      uiButton(h, {
         variant: 'secondary',
         size: 'sm',
         label: options.words.today,
@@ -117,7 +117,7 @@ export function detail<M>(
       h.view.style(st.detailHead.view).children(
         dot(h, options.color),
         h.text.style(textStyle(st.detailTitle)).children(options.title),
-        Button(h, {
+        uiButton(h, {
           variant: 'ghost',
           size: 'sm',
           label: options.words.close,
@@ -139,9 +139,9 @@ export function loadingBody<M>(h: ThemedH<M>, label: string, shape: LoadingShape
     .prop('accessibilityState', { busy: true })
     .style(st.loading.view)
     .children(
-      shape.head === 0 ? null : Skeleton(h, { height: shape.head / 4 }).key('head'),
-      Array.from({ length: shape.rows }, (_, index) =>
-        Skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
+      shape.head !== 0 && skeleton(h, { height: shape.head / 4 }).key('head'),
+      globalThis.Array.from({ length: shape.rows }, (_, index) =>
+        skeleton(h, { height: shape.row / 4 }).key(`row-${index}`),
       ),
     );
 }

@@ -14,7 +14,7 @@ const docPatterns = [
 ].map((pattern) => new Bun.Glob(pattern));
 
 /** Contributor docs, as docs/contributing/documentation.md lists them. Paths are repo-relative. */
-export async function listDocs(root: string): Promise<Array<string>> {
+export async function listDocs(root: string): Promise<string[]> {
   const listing = Bun.spawnSync(
     ['git', 'ls-files', '--cached', '--others', '--exclude-standard', '-z'],
     {
@@ -102,8 +102,8 @@ function blankMeta(content: string): string {
 }
 
 /** The prose units of a page: each paragraph, list item and table cell, with its first line. */
-export function unitsOf(content: string): Array<Unit> {
-  const units: Array<Unit> = [];
+export function unitsOf(content: string): Unit[] {
+  const units: Unit[] = [];
   let current: Unit | null = null;
   const close = () => {
     if (current) {

@@ -1,22 +1,16 @@
 import { appendFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-import { missingJourneys } from '@tools/check-journeys';
-import { devApps, urlOf } from '@tools/dev';
+import * as CheckJourneys from '@tools/check-journeys';
+import * as Dev from '@tools/dev';
 import type { DevApp } from '@tools/dev';
-import { isUp } from '@tools/dev-proxy';
-import { journeyWorkerEnv, withHostSlot } from '@tools/host-gate';
-import { unprovenCore } from '@tools/journeys/core-proof';
-import { hunt } from '@tools/journeys/hunt';
-import { budgetOf, inboxCommandOf, journeys, webDevices } from '@tools/journeys/journeys';
+import * as DevProxy from '@tools/dev-proxy';
+import * as HostGate from '@tools/host-gate';
+import * as CoreProof from '@tools/journeys/core-proof';
+import * as Hunt from '@tools/journeys/hunt';
+import * as Journeys from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
-import {
-  budgetsOf,
-  deviceRuns,
-  failedRuns,
-  webAttempts,
-  writeMeasures,
-} from '@tools/journeys/measures';
+import * as Measures from '@tools/journeys/measures';
 import type { DeviceRun } from '@tools/journeys/measures';
 import { nativeMain } from '@tools/journeys/native';
 import { productionJourneys } from '@tools/journeys/production-proof';
@@ -84,7 +78,9 @@ function noJourneyNotice(sink: Sink) {
 }
 
 async function allUp(apps: ReadonlyArray<DevApp>, urls: ReadonlyMap<string, string>) {
-  const states = await Promise.all(apps.map((app) => isUp(urls.get(app.name) ?? '', app.health)));
+  const states = await Promise.all(
+    apps.map((app) => DevProxy.isUp(urls.get(app.name) ?? '', app.health)),
+  );
   return states.every(Boolean);
 }
 
@@ -121,7 +117,7 @@ async function startServers(
     }
     // On a fresh machine portless get does not report HTTPS until the proxy writes its TLS marker.
     for (const app of apps) {
-      urls.set(app.name, urlOf(root, app.name));
+      urls.set(app.name, Dev.urlOf(root, app.name));
     }
     if (await allUp(apps, urls)) {
       return dev;
@@ -162,7 +158,7 @@ async function runPlaywright(
   budgetSeconds: number,
   env: Record<string, string>,
   // Each journey runs once on each device.
-  { args = [] as ReadonlyArray<string>, tries = webDevices.length as number } = {},
+  { args = [] as ReadonlyArray<string>, tries = Journeys.webDevices.length as number } = {},
 ) {
   const run = Bun.spawn(
     [
@@ -203,14 +199,14 @@ async function runPlaywright(
  * budget that failed.
  */
 export function collect(root: string, selected: ReadonlyArray<Journey>, dir: string) {
-  const runs = new Map<string, Array<DeviceRun>>();
-  const failed: Array<string> = [];
+  const runs = new Map<string, DeviceRun[]>();
+  const failed: string[] = [];
   for (const journey of selected) {
-    const list = deviceRuns('web', webAttempts(dir, journey));
+    const list = Measures.deviceRuns('web', Measures.webAttempts(dir, journey));
     runs.set(journey.id, list);
-    const where = writeMeasures(root, journey, list);
-    failed.push(...failedRuns(journey, list, where));
-    for (const device of webDevices) {
+    const where = Measures.writeMeasures(root, journey, list);
+    failed.push(...Measures.failedRuns(journey, list, where));
+    for (const device of Journeys.webDevices) {
       if (
         !list.some(
           (run) =>
@@ -229,7 +225,7 @@ export function collect(root: string, selected: ReadonlyArray<Journey>, dir: str
 }
 
 /** The journeys that `id` selects: one by its ID, or each web journey for `--all` and `--hunt`. */
-function select(all: ReadonlyArray<Journey>, id: string | undefined): Array<Journey> | string {
+function select(all: ReadonlyArray<Journey>, id: string | undefined): Journey[] | string {
   if (id === '--production' || id === '--hunt' || id === '--all') {
     return all.filter((item) => item.platform === 'web');
   }
@@ -246,9 +242,9 @@ function select(all: ReadonlyArray<Journey>, id: string | undefined): Array<Jour
 
 /** The time budget of a run: the budgets of its journeys added up, in seconds. */
 const budgetSum = (root: string, selected: ReadonlyArray<Journey>) =>
-  selected.reduce((sum, journey) => sum + budgetOf(root, journey), 0);
+  selected.reduce((sum, journey) => sum + Journeys.budgetOf(root, journey), 0);
 
-type Budgets = Exclude<ReturnType<typeof budgetsOf>, string>;
+type Budgets = Exclude<ReturnType<typeof Measures.budgetsOf>, string>;
 
 async function runJourneys(
   root: string,
@@ -265,10 +261,10 @@ async function runJourneys(
     url,
     budget,
     {
-      ...journeyWorkerEnv(sink.env),
+      ...HostGate.journeyWorkerEnv(sink.env),
       JOURNEY_MEASURES_DIR: dir,
       JOURNEY_BUDGETS: JSON.stringify(budgets),
-      JOURNEY_INBOX: JSON.stringify(inboxCommandOf(root) ?? []),
+      JOURNEY_INBOX: JSON.stringify(Journeys.inboxCommandOf(root) ?? []),
     },
   );
   const { runsOf, failed } = collect(root, selected, dir);
@@ -281,7 +277,7 @@ async function runJourneys(
   if (failed.length > 0) {
     return 1;
   }
-  const unproven = unprovenCore(root, selected, runsOf);
+  const unproven = CoreProof.unprovenCore(root, selected, runsOf);
   for (const problem of unproven) {
     sink.error(problem);
   }
@@ -290,7 +286,7 @@ async function runJourneys(
 
 /** Runs the journeys that prove production against a deployed URL. */
 async function runProduction(root: string, found: ReadonlyArray<Journey>, url: string, sink: Sink) {
-  const budgets = budgetsOf(root);
+  const budgets = Measures.budgetsOf(root);
   if (typeof budgets === 'string') {
     sink.error(budgets);
     return 1;
@@ -311,7 +307,7 @@ export async function main(
   productionUrl?: string,
   repeat?: number,
 ): Promise<number> {
-  const found = select(journeys(root), id);
+  const found = select(Journeys.journeys(root), id);
   if (typeof found === 'string') {
     sink.error(found);
     return 1;
@@ -328,13 +324,13 @@ export async function main(
     return runProduction(root, found, productionUrl, sink);
   }
   const selected = found;
-  const budgets = budgetsOf(root);
+  const budgets = Measures.budgetsOf(root);
   if (typeof budgets === 'string') {
     sink.error(budgets);
     return 1;
   }
   if (id === '--all') {
-    const missing = missingJourneys(root, journeys(root), 'web');
+    const missing = CheckJourneys.missingJourneys(root, Journeys.journeys(root), 'web');
     if (missing.length > 0) {
       sink.error(`Features with web screens need web journeys:\n${missing.join('\n')}`);
       return 1;
@@ -349,13 +345,13 @@ export async function main(
     sink.error(web);
     return 1;
   }
-  const apps = devApps(root).filter((app) => app.name === web.name || app.health === '/health');
-  const urls = new Map(apps.map((app) => [app.name, urlOf(root, app.name)]));
+  const apps = Dev.devApps(root).filter((app) => app.name === web.name || app.health === '/health');
+  const urls = new Map(apps.map((app) => [app.name, Dev.urlOf(root, app.name)]));
   const started = (await allUp(apps, urls)) ? null : await startServers(root, apps, urls);
   try {
     const url = urls.get(web.name) ?? '';
     return id === '--hunt'
-      ? await hunt(root, selected, repeat ?? 0, sink, (env, args, tries) =>
+      ? await Hunt.hunt(root, selected, repeat ?? 0, sink, (env, args, tries) =>
           runPlaywright(
             root,
             selected.map((journey) => journey.file),
@@ -379,7 +375,7 @@ if (import.meta.main) {
     process.exitCode =
       first === '--native'
         ? await nativeMain(process.cwd(), platform as Platform, journey ? { journey } : {})
-        : await withHostSlot('journeys', 1, () =>
+        : await HostGate.withHostSlot('journeys', 1, () =>
             main(
               process.cwd(),
               first,

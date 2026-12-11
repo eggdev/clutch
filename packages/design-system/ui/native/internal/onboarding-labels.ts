@@ -2,13 +2,17 @@ import type {
   OnboardingLabelMode,
   OnboardingStepperStep,
 } from '@repo/design-system/ui/ix-onboarding-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export const nativeText = <M>(h: ThemedH<M>, value: string, style: Record<string, unknown> = {}) =>
+export const nativeText = <M>(
+  h: ThemedH<M>,
+  value: string,
+  style: globalThis.Record<string, unknown> = {},
+) =>
   h.text
     .style({
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       color: h.reads.theme.fgMuted,
       ...style,

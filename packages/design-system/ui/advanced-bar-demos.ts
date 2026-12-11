@@ -43,7 +43,7 @@ const makeTriple = (base: number, amp: number, phase: number) =>
   }));
 
 const makeDated = (base: number, slope: number, phase: number) =>
-  Array.from({ length: 12 }, (_, i) => ({
+  globalThis.Array.from({ length: 12 }, (_, i) => ({
     date: new Date(2025, 0, 2 + i),
     value: Math.round(base + i * slope + Math.sin(i * 0.9 + phase) * 70),
   }));

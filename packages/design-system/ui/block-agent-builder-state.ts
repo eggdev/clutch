@@ -1,20 +1,7 @@
-import { beatSubscription, tokenize } from '@repo/design-system/ui/agent-kit';
-import {
-  ConfigSchema,
-  FileSchema,
-  LIMIT,
-  LiveSchema,
-  MsgSchema,
-  PUBLISH_BEATS,
-  START,
-  TOOLS,
-  TOOL_BEATS,
-  WORDS_PER_BEAT,
-  answer,
-  same,
-} from '@repo/design-system/ui/block-agent-builder-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentBuilderData from '@repo/design-system/ui/block-agent-builder-data';
 import type { Live, Msg } from '@repo/design-system/ui/block-agent-builder-data';
-import { Schema } from 'effect';
+import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
 
@@ -28,7 +15,7 @@ export const BuilderMessage = UiSchema.TaggedEnum({
   Model: { value: Schema.String },
   Instructions: { value: Schema.String },
   Tool: { index: Schema.Number, on: Schema.Boolean },
-  Files: { files: Schema.Array(FileSchema) },
+  Files: { files: Schema.Array(BlockAgentBuilderData.FileSchema) },
   RemoveFile: { index: Schema.Number },
   Publish: {},
   CancelPublish: {},
@@ -42,17 +29,17 @@ export const builderSpec = {
   props: Schema.Struct({ beatMs: Schema.Number, className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
     tab: Schema.Literals(['configure', 'test']),
-    config: ConfigSchema,
-    published: ConfigSchema,
+    config: BlockAgentBuilderData.ConfigSchema,
+    published: BlockAgentBuilderData.ConfigSchema,
     /** The configuration being published, until it goes live. */
-    snap: Schema.NullOr(ConfigSchema),
+    snap: Schema.NullOr(BlockAgentBuilderData.ConfigSchema),
     version: Schema.Number,
     /** Beats into a publish, or -1 when none runs. */
     publishing: Schema.Number,
     editing: Schema.Boolean,
     nameDraft: Schema.String,
-    msgs: Schema.Array(MsgSchema),
-    live: Schema.NullOr(LiveSchema),
+    msgs: Schema.Array(BlockAgentBuilderData.MsgSchema),
+    live: Schema.NullOr(BlockAgentBuilderData.LiveSchema),
     draft: Schema.String,
     run: Schema.Number,
     /** Beats since the app opened: the subscription restarts at each one. */
@@ -77,7 +64,7 @@ const publishBeat = (model: Model) => {
     return { patch: {}, note: '' };
   }
   const publishing = model.publishing + 1;
-  if (publishing >= PUBLISH_BEATS && model.snap !== null) {
+  if (publishing >= BlockAgentBuilderData.PUBLISH_BEATS && model.snap !== null) {
     return {
       patch: { publishing: -1, snap: null, published: model.snap, version: model.version + 1 },
       note: `Version ${model.version + 1} is live.`,
@@ -94,11 +81,13 @@ const liveBeat = (model: Model) => {
   if (live.phase === 'tool') {
     const beats = live.beats + 1;
     const next: Live =
-      beats >= TOOL_BEATS ? { ...live, phase: 'stream', beats: 0 } : { ...live, beats };
+      beats >= BlockAgentBuilderData.TOOL_BEATS
+        ? { ...live, phase: 'stream', beats: 0 }
+        : { ...live, beats };
     return { live: next, msgs: model.msgs, note: '' };
   }
-  const total = tokenize(live.text).length;
-  const shown = Math.min(total, live.shown + WORDS_PER_BEAT);
+  const total = AgentKit.tokenize(live.text).length;
+  const shown = Math.min(total, live.shown + BlockAgentBuilderData.WORDS_PER_BEAT);
   if (shown < total) {
     return { live: { ...live, shown }, msgs: model.msgs, note: '' };
   }
@@ -148,32 +137,32 @@ const configure = (
 ) => {
   const { model } = $;
   const { config } = model;
-  switch (m._tag) {
-    case 'Model': {
-      return $.evolve({ config: { ...config, model: m.value }, note: `Model is ${m.value}.` });
-    }
-    case 'Instructions': {
-      return $.evolve({ config: { ...config, instructions: m.value.slice(0, LIMIT) } });
-    }
-    case 'Tool': {
-      return $.evolve({
-        config: { ...config, tools: config.tools.map((t, i) => (i === m.index ? m.on : t)) },
-        note: `${TOOLS[m.index]?.name ?? 'Tool'} is ${m.on ? 'on' : 'off'}.`,
-      });
-    }
-    case 'SaveName': {
-      const name = model.nameDraft.trim();
-      return model.editing
-        ? $.evolve({
-            editing: false,
-            config: { ...config, name: name === '' ? config.name : name },
-          })
-        : model;
-    }
-    default: {
-      return files($, m);
-    }
-  }
+  return Match.value(m).pipe(
+    Match.tagsExhaustive({
+      Model: ({ value }) =>
+        $.evolve({ config: { ...config, model: value }, note: `Model is ${value}.` }),
+      Instructions: ({ value }) =>
+        $.evolve({
+          config: { ...config, instructions: value.slice(0, BlockAgentBuilderData.LIMIT) },
+        }),
+      Tool: ({ index, on }) =>
+        $.evolve({
+          config: { ...config, tools: config.tools.map((t, i) => (i === index ? on : t)) },
+          note: `${BlockAgentBuilderData.TOOLS[index]?.name ?? 'Tool'} is ${on ? 'on' : 'off'}.`,
+        }),
+      SaveName: () => {
+        const name = model.nameDraft.trim();
+        return model.editing
+          ? $.evolve({
+              editing: false,
+              config: { ...config, name: name === '' ? config.name : name },
+            })
+          : model;
+      },
+      Files: (msg) => files($, msg),
+      RemoveFile: (msg) => files($, msg),
+    }),
+  );
 };
 
 const ask = ($: Update, value: string) => {
@@ -182,7 +171,7 @@ const ask = ($: Update, value: string) => {
   if (q === '' || model.live !== null) {
     return model;
   }
-  const a = answer(q, model.config);
+  const a = BlockAgentBuilderData.answer(q, model.config);
   const user: Msg = { role: 'user', text: q, tool: undefined, stopped: false };
   return $.evolve({
     msgs: [...model.msgs, user],
@@ -206,7 +195,7 @@ const stop = ($: Update) => {
     return model;
   }
   const partial =
-    live.phase === 'tool' ? '' : tokenize(live.text).slice(0, live.shown).join('').trim();
+    live.phase === 'tool' ? '' : AgentKit.tokenize(live.text).slice(0, live.shown).join('').trim();
   const reply: Msg = {
     role: 'agent',
     text: partial,
@@ -223,7 +212,7 @@ const publish = ($: Update, cancel: boolean) => {
       ? $.evolve({ publishing: -1, snap: null, note: 'Publishing cancelled.' })
       : model;
   }
-  return model.publishing >= 0 || same(model.config, model.published)
+  return model.publishing >= 0 || BlockAgentBuilderData.same(model.config, model.published)
     ? model
     : $.evolve({ publishing: 0, snap: model.config, run: model.run + 1, note: 'Publishing.' });
 };
@@ -231,8 +220,8 @@ const publish = ($: Update, cancel: boolean) => {
 export const builderState = {
   init: (): Model => ({
     tab: 'configure',
-    config: START,
-    published: START,
+    config: BlockAgentBuilderData.START,
+    published: BlockAgentBuilderData.START,
     snap: null,
     version: 3,
     publishing: -1,
@@ -245,48 +234,25 @@ export const builderState = {
     beat: 0,
     note: '',
   }),
-  update: ($: Update, m: Msgs) => {
-    switch (m._tag) {
-      case 'Beat': {
-        return beat($);
-      }
-      case 'Tab': {
-        return $.evolve({ tab: m.value === 'test' ? 'test' : 'configure' });
-      }
-      case 'EditName': {
-        return $.evolve({ editing: true, nameDraft: $.model.config.name });
-      }
-      case 'Name': {
-        return $.evolve({ nameDraft: m.value });
-      }
-      case 'CancelName': {
-        return $.evolve({ editing: false });
-      }
-      case 'Model':
-      case 'Instructions':
-      case 'Tool':
-      case 'SaveName':
-      case 'Files':
-      case 'RemoveFile': {
-        return configure($, m);
-      }
-      case 'Publish': {
-        return publish($, false);
-      }
-      case 'CancelPublish': {
-        return publish($, true);
-      }
-      case 'Draft': {
-        return $.evolve({ draft: m.value });
-      }
-      case 'Ask': {
-        return ask($, m.value);
-      }
-      case 'Stop': {
-        return stop($);
-      }
-    }
-  },
+  update: ($: Update, m: Msgs) =>
+    BuilderMessage.match(m, {
+      Beat: () => beat($),
+      Tab: ({ value }) => $.evolve({ tab: value === 'test' ? 'test' : 'configure' }),
+      EditName: () => $.evolve({ editing: true, nameDraft: $.model.config.name }),
+      Name: ({ value }) => $.evolve({ nameDraft: value }),
+      CancelName: () => $.evolve({ editing: false }),
+      Model: (msg) => configure($, msg),
+      Instructions: (msg) => configure($, msg),
+      Tool: (msg) => configure($, msg),
+      SaveName: (msg) => configure($, msg),
+      Files: (msg) => configure($, msg),
+      RemoveFile: (msg) => configure($, msg),
+      Publish: () => publish($, false),
+      CancelPublish: () => publish($, true),
+      Draft: ({ value }) => $.evolve({ draft: value }),
+      Ask: ({ value }) => ask($, value),
+      Stop: () => stop($),
+    }),
   /** One beat at a time while a test answer or a publish runs; Stop or Escape ends it at once. */
   subscriptions: ({
     model,
@@ -295,7 +261,7 @@ export const builderState = {
     readonly model: Model;
     readonly props: { readonly beatMs: number };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'agent-builder-beat',
       model.live !== null || model.publishing >= 0,
       [model.run, model.beat],

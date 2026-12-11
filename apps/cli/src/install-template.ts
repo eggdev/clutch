@@ -4,23 +4,23 @@ import path from 'node:path';
 import { isMap, isSeq, parseDocument } from 'yaml';
 
 import type { Detection } from '@/detect-project';
-import { formatFile } from '@/format';
-import { gitOrThrow } from '@/git';
+import * as Format from '@/format';
+import * as Git from '@/git';
 import { loadTemplateSource } from '@/install/source';
 import { writeEntry } from '@/install/write';
 import { mergePackageJson } from '@/merge-package-json';
 import type { Conflict } from '@/merge-package-json';
 import { mergePrimitives } from '@/merge-primitives';
-import { fingerprint, gitBytes } from '@/review-source';
+import * as ReviewSource from '@/review-source';
 import type { ReviewFile } from '@/review-source';
 
 type FileAction = { path: string; action: 'added' | 'replaced' | 'merged' };
 
 /** A file that the project already has with other content. A person keeps, takes or merges it. */
 type InstallDecision = { path: string; rule: 'managed' | 'seed' };
-export type InstallAnswers = { keep: Array<string>; take: Array<string>; merge: Array<string> };
+export type InstallAnswers = { keep: string[]; take: string[]; merge: string[] };
 
-type Merged = { content: string; conflicts: Array<Conflict> };
+type Merged = { content: string; conflicts: Conflict[] };
 
 /** Objects merge key by key, and lists keep the items of both. The template wins a clash. */
 function mergeJson(project: string, template: string, keep?: (path: string) => boolean): Merged {
@@ -42,7 +42,7 @@ function mergeLines(project: string, template: string): Merged {
   return { content, conflicts: [] };
 }
 
-const mergers: Record<
+const mergers: globalThis.Record<
   string,
   (
     project: string,
@@ -69,7 +69,7 @@ const registryPath = 'docs/contributing/architecture/primitives.yaml';
  * file under any of its `code` roots. The template registers parts that stay
  * in the template, such as this installer.
  */
-async function pruneRegistry(root: string, files: Array<string>) {
+async function pruneRegistry(root: string, files: string[]) {
   const file = path.join(root, registryPath);
   const doc = parseDocument(await readFile(file, 'utf-8'));
   const primitives = doc.get('primitives');
@@ -92,13 +92,13 @@ export const manifestPath = '.template-install/manifest.json';
 
 /** The files that `rev` tracks. */
 async function listFiles(cwd: string, rev: string) {
-  const out = await gitOrThrow(cwd, 'ls-tree', '-r', '--name-only', rev);
+  const out = await Git.gitOrThrow(cwd, 'ls-tree', '-r', '--name-only', rev);
   return out.split('\n').filter(Boolean);
 }
 
 /** The project's copy of each file at `rev`, with the same fingerprint as Clutch's copy. */
 async function projectFiles(root: string, rev: string) {
-  const listing = await gitBytes(root, ['ls-tree', '-rz', rev]);
+  const listing = await ReviewSource.gitBytes(root, ['ls-tree', '-rz', rev]);
   const modes = new Map<string, string>();
   for (const record of listing.toString().split('\0').filter(Boolean)) {
     const [header, file] = record.split('\t');
@@ -117,8 +117,8 @@ async function projectFiles(root: string, rev: string) {
       if (!mode) {
         return null;
       }
-      const content = await gitBytes(root, ['show', `${rev}:${file}`]);
-      return { content, hash: fingerprint(mode, content) };
+      const content = await ReviewSource.gitBytes(root, ['show', `${rev}:${file}`]);
+      return { content, hash: ReviewSource.fingerprint(mode, content) };
     },
   };
 }
@@ -132,10 +132,10 @@ function withMarkers(mine: Buffer, theirs: Buffer) {
 
 type Planned = {
   writes: Map<string, ReviewFile>;
-  merges: Array<string>;
+  merges: string[];
   marked: Map<string, string>;
-  files: Array<FileAction>;
-  decisions: Array<InstallDecision>;
+  files: FileAction[];
+  decisions: InstallDecision[];
   asked: Set<string>;
 };
 
@@ -211,7 +211,7 @@ export async function installTemplate(options: {
 }) {
   const { project, template } = options;
   const answers: InstallAnswers = { keep: [], take: [], merge: [], ...options.answers };
-  const commit = await gitOrThrow(template, 'rev-parse', 'HEAD');
+  const commit = await Git.gitOrThrow(template, 'rev-parse', 'HEAD');
   const source = await loadTemplateSource(template, commit);
   const mine = await projectFiles(project.root, project.defaultBranch);
   const planned = await planInstall(source, mine, answers);
@@ -228,14 +228,14 @@ export async function installTemplate(options: {
   }
 
   const { root } = project;
-  await gitOrThrow(root, 'switch', '--quiet', '--create', branch, project.defaultBranch);
+  await Git.gitOrThrow(root, 'switch', '--quiet', '--create', branch, project.defaultBranch);
   for (const [name, file] of planned.writes) {
     await writeEntry(root, name, file);
   }
   for (const [name, content] of planned.marked) {
     await writeFile(path.join(root, name), content);
   }
-  const conflicts: Array<Conflict & { file: string }> = [];
+  const conflicts: (Conflict & { file: string })[] = [];
   for (const name of planned.merges) {
     const merge = mergers[path.basename(name)];
     const incoming = source.merge.get(name);
@@ -243,12 +243,12 @@ export async function installTemplate(options: {
       throw new Error(`Missing merge input for ${name}.`);
     }
     const merged = merge(
-      await gitOrThrow(root, 'show', `${project.defaultBranch}:${name}`),
+      await Git.gitOrThrow(root, 'show', `${project.defaultBranch}:${name}`),
       incoming.content.toString(),
     );
     await writeFile(path.join(root, name), merged.content);
     if (path.basename(name) === 'package.json') {
-      await formatFile(root, name);
+      await Format.formatFile(root, name);
     }
     conflicts.push(...merged.conflicts.map((conflict) => ({ file: name, ...conflict })));
   }
@@ -266,7 +266,7 @@ export async function installTemplate(options: {
 
   const base = {
     branch: project.defaultBranch,
-    commit: await gitOrThrow(root, 'rev-parse', project.defaultBranch),
+    commit: await Git.gitOrThrow(root, 'rev-parse', project.defaultBranch),
   };
   const markers = [...planned.marked.keys()];
   const manifest = {
@@ -279,7 +279,7 @@ export async function installTemplate(options: {
   };
   await mkdir(path.join(root, path.dirname(manifestPath)), { recursive: true });
   await writeFile(path.join(root, manifestPath), `${JSON.stringify(manifest, null, 2)}\n`);
-  await gitOrThrow(root, 'add', '--all');
-  await gitOrThrow(root, 'commit', '--quiet', '--message', 'Install template: copy files');
+  await Git.gitOrThrow(root, 'add', '--all');
+  await Git.gitOrThrow(root, 'commit', '--quiet', '--message', 'Install template: copy files');
   return { status: 'installed' as const, manifest };
 }

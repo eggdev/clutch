@@ -11,8 +11,8 @@ import type {
 } from '@repo/design-system/ui/calendar-options';
 import type { CalendarMessage } from '@repo/design-system/ui/calendar-state';
 import { calendar as styles } from '@repo/design-system/ui/styles/calendar';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { focusDayButton } from '@repo/design-system/ui/web/internal/calendar-behavior';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as CalendarBehavior from '@repo/design-system/ui/web/internal/calendar-behavior';
 import * as stylex from '@stylexjs/stylex';
 import type { Component, Mount, View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -44,7 +44,7 @@ export type PartHandlers = {
 /** What a part that draws one element gets: its DOM attributes, handlers and drawn children. */
 export type PartProps = {
   readonly key?: string | undefined;
-  readonly attrs: Readonly<Record<string, string | undefined>>;
+  readonly attrs: Readonly<globalThis.Record<string, string | undefined>>;
   readonly on: PartHandlers;
   readonly children: ReadonlyArray<Child>;
   /** A mount for the element: the root's keys and month animation, a day button's focus. */
@@ -148,7 +148,7 @@ export function renderPart<N extends HTMLElement, T extends string>(
 const dayButton: PartView<DayPartProps> = (h, props) =>
   renderPart(h.button.attr('type', 'button'), {
     ...props,
-    mount: focusDayButton({ focused: props.modifiers['focused'] === true }),
+    mount: CalendarBehavior.focusDayButton({ focused: props.modifiers['focused'] === true }),
   });
 
 const chevronPaths = {
@@ -217,7 +217,7 @@ const dayButtonClass = (modifiers: DayModifiers, replaced: ReadonlySet<string>) 
 /** shadcn's own `Chevron` and `DayButton`, which a `components` option replaces. */
 export const shadcnComponents: CalendarComponents = {
   Chevron: (h, { orientation }) =>
-    Icon(h, {
+    icon(h, {
       icon: orientation === 'left' ? ChevronLeft : ChevronRight,
       size: 16,
       className: stylex.props(styles.chevron).className,

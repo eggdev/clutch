@@ -1,23 +1,17 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { dataRole } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@repo/design-system/ui/native/card';
-import { EmptyState } from '@repo/design-system/ui/native/empty-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Skeleton } from '@repo/design-system/ui/native/skeleton';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
+import * as NativeCard from '@repo/design-system/ui/native/card';
+import { emptyState } from '@repo/design-system/ui/native/empty-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import { TrendingDown, TrendingUp, TriangleAlert } from 'lucide';
 
@@ -32,7 +26,12 @@ export function themeRole<M>(t: Theme<M>, role: string): string {
 
 export function chartLabel<M>(h: ThemedH<M>, text: string, color: string, size = 12) {
   return h.text
-    .style({ fontFamily: nativeMetrics.fontFamily, fontSize: size, lineHeight: size + 4, color })
+    .style({
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: size,
+      lineHeight: size + 4,
+      color,
+    })
     .children(text);
 }
 
@@ -53,52 +52,56 @@ function body<M, R>(
   plot: () => Exclude<View.Content<M, R>, View.Text>,
 ) {
   const t = h.reads.theme;
-  switch (frame.state) {
-    case 'loading': {
-      return plotBox(h, options.height)
+  return Match.value(frame.state).pipe(
+    Match.when('loading', () =>
+      plotBox(h, options.height)
         .prop('accessible', true)
         .prop('accessibilityLabel', frame.labels.loading)
         .prop('accessibilityState', { busy: true })
         .style({ flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingHorizontal: 8 })
         .children(
           BONES.map((part, i) =>
-            Skeleton(h)
+            skeleton(h)
               .key(String(i))
               .style({ flexGrow: 1, flexBasis: 0, height: `${part * 100}%` }),
           ),
-        );
-    }
-    case 'error': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('error', () =>
+      plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center', gap: 12 })
         .children(
-          Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
+          NativeAlert.alert(h, {
+            variant: 'destructive',
+            icon: TriangleAlert,
+            title: frame.errorText,
+          }),
           options.onRetry !== undefined &&
-            Button(h, {
+            button(h, {
               label: frame.labels.retry,
               variant: 'secondary',
               onPress: options.onRetry,
             }),
-        );
-    }
-    case 'empty': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('empty', () =>
+      plotBox(h, options.height)
         .style({ alignItems: 'center', justifyContent: 'center' })
         .children(
-          EmptyState(h, {
+          emptyState(h, {
             title: options.emptyMessage,
             action:
               options.emptyAction &&
-              Button(h, {
+              button(h, {
                 label: options.emptyAction.label,
                 variant: 'secondary',
                 onPress: options.emptyAction.onPress,
               }),
           }),
-        );
-    }
-    default: {
-      return h.view.children(
+        ),
+    ),
+    Match.orElse(() =>
+      h.view.children(
         plot(),
         frame.legend.length > 0 &&
           h.view
@@ -119,15 +122,15 @@ function body<M, R>(
                       width: 8,
                       height: 8,
                       borderRadius: 2,
-                      backgroundColor: themeRole(t, dataRole(s.token)),
+                      backgroundColor: themeRole(t, CartesianState.dataRole(s.token)),
                     }),
                     chartLabel(h, s.label, t.fgMuted),
                   ),
               ),
             ),
-      );
-    }
-  }
+      ),
+    ),
+  );
 }
 
 /** The rows of the data table, as one sentence a screen reader reads. */
@@ -171,7 +174,7 @@ function ranges<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
           minHeight: 44,
           justifyContent: 'center',
           paddingHorizontal: 16,
-          borderRadius: nativeMetrics.radiusControl,
+          borderRadius: NativeTokens.nativeMetrics.radiusControl,
           borderWidth: 1,
           borderColor: range.active ? t.lineStrong : t.line,
           backgroundColor: range.active ? t.surfaceRaised : 'transparent',
@@ -202,7 +205,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
           gap: 4,
           paddingHorizontal: 16,
           paddingVertical: 8,
-          borderRadius: nativeMetrics.radiusControl,
+          borderRadius: NativeTokens.nativeMetrics.radiusControl,
           borderWidth: 1,
           borderColor: choice.active ? t.lineStrong : t.line,
           backgroundColor: choice.active ? t.surfaceRaised : 'transparent',
@@ -211,7 +214,7 @@ function picker<M>(h: ThemedH<M>, frame: ChartFrame<M>) {
           chartLabel(h, choice.label, t.fgMuted).prop('numberOfLines', 1),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 20,
               lineHeight: 28,
               fontWeight: '600',
@@ -237,25 +240,26 @@ export function chartCard<M, R>(
     return h.view.style({ gap: 12 }).children(picker(h, frame), body(h, options, frame, plot));
   }
   const { footer } = options;
-  return Card(h)
+  return NativeCard.card(h)
     .style({ width: '100%' })
     .children(
-      CardHeader(h).children(
-        CardTitle(h).children(options.title),
-        options.description !== undefined && CardDescription(h).children(options.description),
+      NativeCard.cardHeader(h).children(
+        NativeCard.cardTitle(h).children(options.title),
+        options.description !== undefined &&
+          NativeCard.cardDescription(h).children(options.description),
         picker(h, frame),
       ),
-      CardContent(h).children(body(h, options, frame, plot)),
+      NativeCard.cardContent(h).children(body(h, options, frame, plot)),
       footer !== undefined &&
         frame.state === 'ready' &&
-        CardFooter(h)
+        NativeCard.cardFooter(h)
           .style({ flexDirection: 'column', alignItems: 'flex-start', gap: 8 })
           .children(
             footer.trend !== undefined &&
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
                 chartLabel(h, footer.trend, t.fg, 14).style({ fontWeight: '500' }),
                 footer.trendDirection !== undefined &&
-                  Icon(h, {
+                  icon(h, {
                     icon: footer.trendDirection === 'down' ? TrendingDown : TrendingUp,
                     size: 16,
                   }),
@@ -298,7 +302,7 @@ export function chartTooltip<M>(
     children: [
       heading !== undefined && chartLabel(h, heading, t.fg).style({ fontWeight: '500' }),
       ...series.map((one, j) => {
-        const fill = themeRole(t, dataRole(row.token ?? one.token));
+        const fill = themeRole(t, CartesianState.dataRole(row.token ?? one.token));
         let mark = null;
         if (indicator === 'dot') {
           mark = h.view.style({ width: 8, height: 8, borderRadius: 2, backgroundColor: fill });
@@ -328,7 +332,7 @@ export function chartTooltip<M>(
 }
 
 /** The tooltip box, at the place `chartTooltip` picks. */
-export const tipBox = <M>(h: ThemedH<M>, style: Record<string, number>) =>
+export const tipBox = <M>(h: ThemedH<M>, style: globalThis.Record<string, number>) =>
   h.view.style({
     position: 'absolute',
     pointerEvents: 'none',

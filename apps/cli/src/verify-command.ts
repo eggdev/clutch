@@ -1,13 +1,13 @@
 import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
-import { originRepo, runGh } from '@/doctor/remote';
+import * as Remote from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
-import { postShots } from '@/verify/post';
+import * as Post from '@/verify/post';
 
 export type VerifyDeps = { gh?: Gh };
 
-async function run(args: Array<string>, cwd: string, deps: VerifyDeps) {
+async function run(args: string[], cwd: string, deps: VerifyDeps) {
   const [sub, ...rest] = args;
   if (sub !== 'post') {
     throw new Error('Usage: clutch verify post --pr <number> <png>...');
@@ -30,12 +30,12 @@ async function run(args: Array<string>, cwd: string, deps: VerifyDeps) {
   if (values.head !== undefined && !/^[0-9a-f]{40}$/u.test(values.head)) {
     throw new Error('--head takes a full 40-character commit SHA.');
   }
-  const repo = values.repo ?? (await originRepo(cwd));
+  const repo = values.repo ?? (await Remote.originRepo(cwd));
   if (!repo) {
     throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
   }
-  const result = await postShots({
-    gh: deps.gh ?? runGh,
+  const result = await Post.postShots({
+    gh: deps.gh ?? Remote.runGh,
     repo,
     pr,
     files: positionals,
@@ -68,10 +68,6 @@ async function run(args: Array<string>, cwd: string, deps: VerifyDeps) {
  * run to the `verify-shots` branch and posts or edits the PR's one verify
  * comment. It exits 0 when the comment is up, and 1 on any failure.
  */
-export function verifyCommand(
-  args: Array<string>,
-  cwd: string,
-  deps: VerifyDeps = {},
-): Promise<number> {
+export function verifyCommand(args: string[], cwd: string, deps: VerifyDeps = {}): Promise<number> {
   return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

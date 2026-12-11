@@ -10,10 +10,10 @@
  */
 import { parseArgs } from 'node:util';
 
-import { agentReviews, reviewOf } from '@tools/github/agent-review';
+import * as GithubAgentReview from '@tools/github/agent-review';
 import type { AgentReview } from '@tools/github/agent-review';
-import { retrying } from '@tools/github/command';
-import { must } from '@tools/github/github';
+import * as GithubCommand from '@tools/github/command';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 export type Pull = {
@@ -49,8 +49,8 @@ const maxPulls = 200;
  * The owner findings of the head of `pull`: the `owner` lines of the latest
  * agent review of that head. A review of an older head does not count.
  */
-export function findingsOf(pull: Pull, reviews: ReadonlyArray<AgentReview>): Array<Finding> {
-  const review = reviewOf(
+export function findingsOf(pull: Pull, reviews: ReadonlyArray<AgentReview>): Finding[] {
+  const review = GithubAgentReview.reviewOf(
     reviews.filter((item) => !item.malformed),
     pull.headRefOid,
   );
@@ -118,10 +118,10 @@ export async function readOwnerFindings(
   repo: string,
   days: number,
   now: Date,
-): Promise<Array<Merged>> {
+): Promise<Merged[]> {
   const since = new Date(now.getTime() - days * 86_400_000).toISOString().slice(0, 10);
   const pulls = JSON.parse(
-    await must(run, [
+    await Github.must(run, [
       'gh',
       'pr',
       'list',
@@ -136,13 +136,16 @@ export async function readOwnerFindings(
       '--json',
       'number,title,url,headRefOid,mergedAt',
     ]),
-  ) as Array<Pull>;
+  ) as Pull[];
   // One pull request at a time: a week can hold 200, and GitHub limits calls that run together.
-  const merged: Array<Merged> = [];
+  const merged: Merged[] = [];
   for (const pull of pulls) {
     merged.push({
       pull,
-      findings: findingsOf(pull, await agentReviews(run, String(pull.number), repo)),
+      findings: findingsOf(
+        pull,
+        await GithubAgentReview.agentReviews(run, String(pull.number), repo),
+      ),
     });
   }
   return merged;
@@ -165,7 +168,7 @@ if (import.meta.main) {
     process.exit(2);
   }
   try {
-    const merged = await readOwnerFindings(retrying, values.repo, days, new Date());
+    const merged = await readOwnerFindings(GithubCommand.retrying, values.repo, days, new Date());
     console.log(renderSection(merged, days));
     // The search gives the newest first, so a full page means that older ones are missing.
     if (merged.length >= maxPulls) {

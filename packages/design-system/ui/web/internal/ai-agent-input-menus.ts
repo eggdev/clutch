@@ -1,13 +1,13 @@
-import { filterSlashSkills, skillNameById } from '@repo/design-system/ui/ai-agent-input-helpers';
+import * as AiAgentInputHelpers from '@repo/design-system/ui/ai-agent-input-helpers';
 import type {
   AiAgentInputAttachment,
   AiAgentInputModelOption,
   AiAgentInputSkillOption,
 } from '@repo/design-system/ui/ai-agent-input-options';
 import type { AiAgentInputModel } from '@repo/design-system/ui/ai-agent-input-state';
-import { AiAgentInputMessage } from '@repo/design-system/ui/ai-agent-input-state';
+import * as AiAgentInputState from '@repo/design-system/ui/ai-agent-input-state';
 import { aiAgentInput as styles } from '@repo/design-system/ui/styles/ai-agent-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { aiAgentInputWeb as web } from '@repo/design-system/ui/web/internal/ai-agent-input.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -26,7 +26,7 @@ import {
 const css = (...parts: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...parts).className ?? '';
 
-type Msg = typeof AiAgentInputMessage.Type;
+type Msg = typeof AiAgentInputState.AiAgentInputMessage.Type;
 
 const modelIconFor = (id: string) => {
   if (id.startsWith('gpt')) {
@@ -54,7 +54,7 @@ export function renderWebAttachmentChips(
           .key(`att-${att.id}`)
           .class(css(styles.chip))
           .children(
-            Icon(h, {
+            icon(h, {
               icon: att.kind === 'image' ? ImageIcon : Paperclip,
               size: 13,
               strokeWidth: 1.75,
@@ -64,8 +64,8 @@ export function renderWebAttachmentChips(
               .attr('type', 'button')
               .attr('aria-label', `Remove ${att.name}`)
               .class(css(styles.chipRemove, web.chipRemove))
-              .on('click', AiAgentInputMessage.AttachmentRemoved({ id: att.id }))
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2 })),
+              .on('click', AiAgentInputState.AiAgentInputMessage.AttachmentRemoved({ id: att.id }))
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2 })),
           ),
       ),
     );
@@ -84,7 +84,7 @@ export function renderWebSkillPills(
     .class(css(styles.skillPills))
     .children(
       activeSkills.map((id) => {
-        const name = skillNameById(allSkills, id);
+        const name = AiAgentInputHelpers.skillNameById(allSkills, id);
         return h.span
           .key(`skill-${id}`)
           .class(css(styles.skillPill))
@@ -94,8 +94,8 @@ export function renderWebSkillPills(
               .attr('type', 'button')
               .attr('aria-label', `Remove ${name}`)
               .class(css(styles.skillPillRemove, web.skillPillRemove))
-              .on('click', AiAgentInputMessage.SkillRemoved({ id }))
-              .children(Icon(h, { icon: X, size: 11, strokeWidth: 2 })),
+              .on('click', AiAgentInputState.AiAgentInputMessage.SkillRemoved({ id }))
+              .children(icon(h, { icon: X, size: 11, strokeWidth: 2 })),
           );
       }),
     );
@@ -109,7 +109,7 @@ export function renderWebSlashMenu(
   if (!model.slashOpen || model.phase === 'enhancing') {
     return null;
   }
-  const results = filterSlashSkills(skills, model.slashQuery);
+  const results = AiAgentInputHelpers.filterSlashSkills(skills, model.slashQuery);
   return h.div
     .key('slash')
     .attrs({
@@ -131,8 +131,8 @@ export function renderWebSlashMenu(
                 'aria-selected': active ? 'true' : 'false',
               })
               .class(css(styles.menuItem, web.menuItem, active && styles.menuItemActive))
-              .on('pointerenter', AiAgentInputMessage.SlashHovered({ index }))
-              .on('click', AiAgentInputMessage.SlashPicked({ id: skill.id }))
+              .on('pointerenter', AiAgentInputState.AiAgentInputMessage.SlashHovered({ index }))
+              .on('click', AiAgentInputState.AiAgentInputMessage.SlashPicked({ id: skill.id }))
               .children(h.span.class(css(styles.menuName, web.menuName)).children(skill.name));
           })
         : h.div.class(css(styles.slashEmpty)).children('No matching skills'),
@@ -161,13 +161,13 @@ export function renderWebPlusMenu(
         .class(css(styles.menuItem, web.menuItem))
         .on(
           'click',
-          AiAgentInputMessage.AttachmentAdded({
+          AiAgentInputState.AiAgentInputMessage.AttachmentAdded({
             name: `photo-${photoIndex}.png`,
             kind: 'image',
           }),
         )
         .children(
-          Icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75 }),
+          icon(h, { icon: ImageIcon, size: 14, strokeWidth: 1.75 }),
           h.span.class(css(styles.menuName, web.menuName)).children('Add photos'),
         ),
       h.button
@@ -176,21 +176,21 @@ export function renderWebPlusMenu(
         .class(css(styles.menuItem, web.menuItem))
         .on(
           'click',
-          AiAgentInputMessage.AttachmentAdded({
+          AiAgentInputState.AiAgentInputMessage.AttachmentAdded({
             name: `document-${fileIndex}.md`,
             kind: 'file',
           }),
         )
         .children(
-          Icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75 }),
+          icon(h, { icon: Paperclip, size: 14, strokeWidth: 1.75 }),
           h.span.class(css(styles.menuName, web.menuName)).children('Attach files'),
         ),
       h.div.key('divider-1').class(css(styles.menuDivider)),
       h.div
         .key('skills')
         .class(css(styles.menuSub))
-        .on('pointerenter', AiAgentInputMessage.SkillsOpened())
-        .on('pointerleave', AiAgentInputMessage.SkillsClosed())
+        .on('pointerenter', AiAgentInputState.AiAgentInputMessage.SkillsOpened())
+        .on('pointerleave', AiAgentInputState.AiAgentInputMessage.SkillsClosed())
         .children(
           h.button
             .attrs({
@@ -200,30 +200,32 @@ export function renderWebPlusMenu(
               'aria-expanded': model.skillsOpen ? 'true' : 'false',
             })
             .class(css(styles.menuItem, web.menuItem))
-            .on('click', AiAgentInputMessage.SkillsToggled())
+            .on('click', AiAgentInputState.AiAgentInputMessage.SkillsToggled())
             .children(
-              Icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75 }),
+              icon(h, { icon: BookOpen, size: 14, strokeWidth: 1.75 }),
               h.span.class(css(styles.menuName, web.menuName)).children('Skills'),
-              Icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75 }),
+              icon(h, { icon: ChevronRight, size: 14, strokeWidth: 1.75 }),
             ),
-          model.skillsOpen
-            ? h.div
-                .key('flyout')
-                .attr('role', 'menu')
-                .class(css(styles.menuFlyout, web.menuFlyout))
-                .children(
-                  skills.map((skill) =>
-                    h.button
-                      .key(skill.id)
-                      .attrs({ type: 'button', role: 'menuitem' })
-                      .class(css(styles.menuItem, web.menuItem))
-                      .on('click', AiAgentInputMessage.SkillPicked({ id: skill.id }))
-                      .children(
-                        h.span.class(css(styles.menuName, web.menuName)).children(skill.name),
-                      ),
-                  ),
-                )
-            : null,
+          model.skillsOpen &&
+            h.div
+              .key('flyout')
+              .attr('role', 'menu')
+              .class(css(styles.menuFlyout, web.menuFlyout))
+              .children(
+                skills.map((skill) =>
+                  h.button
+                    .key(skill.id)
+                    .attrs({ type: 'button', role: 'menuitem' })
+                    .class(css(styles.menuItem, web.menuItem))
+                    .on(
+                      'click',
+                      AiAgentInputState.AiAgentInputMessage.SkillPicked({ id: skill.id }),
+                    )
+                    .children(
+                      h.span.class(css(styles.menuName, web.menuName)).children(skill.name),
+                    ),
+                ),
+              ),
         ),
       h.div.key('divider-2').class(css(styles.menuDivider)),
       h.div.key('model-label').class(css(styles.menuLabel)).children('Model'),
@@ -232,8 +234,8 @@ export function renderWebPlusMenu(
         return h.div
           .key(item.id)
           .class(css(styles.menuSub))
-          .on('pointerenter', AiAgentInputMessage.ModelHovered({ id: item.id }))
-          .on('pointerleave', AiAgentInputMessage.ModelHovered({ id: '' }))
+          .on('pointerenter', AiAgentInputState.AiAgentInputMessage.ModelHovered({ id: item.id }))
+          .on('pointerleave', AiAgentInputState.AiAgentInputMessage.ModelHovered({ id: '' }))
           .children(
             h.button
               .attrs({
@@ -242,23 +244,22 @@ export function renderWebPlusMenu(
                 'aria-checked': selected ? 'true' : 'false',
               })
               .class(css(styles.menuItem, web.menuItem))
-              .on('click', AiAgentInputMessage.ModelPicked({ id: item.id }))
+              .on('click', AiAgentInputState.AiAgentInputMessage.ModelPicked({ id: item.id }))
               .children(
-                Icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75 }),
+                icon(h, { icon: modelIconFor(item.id), size: 14, strokeWidth: 1.75 }),
                 h.span.class(css(styles.menuName, web.menuName)).children(item.name),
-                selected ? Icon(h, { icon: Check, size: 14, strokeWidth: 2 }) : null,
+                selected && icon(h, { icon: Check, size: 14, strokeWidth: 2 }),
               ),
-            model.hoveredModel === item.id
-              ? h.div
-                  .key('popover')
-                  .attr('role', 'tooltip')
-                  .class(css(styles.menuPopover, web.menuPopover))
-                  .children(
-                    h.div.class(css(styles.popoverTitle)).children(item.name),
-                    h.p.class(css(styles.popoverDesc)).children(item.desc),
-                    h.div.class(css(styles.popoverMeta)).children(item.context),
-                  )
-              : null,
+            model.hoveredModel === item.id &&
+              h.div
+                .key('popover')
+                .attr('role', 'tooltip')
+                .class(css(styles.menuPopover, web.menuPopover))
+                .children(
+                  h.div.class(css(styles.popoverTitle)).children(item.name),
+                  h.p.class(css(styles.popoverDesc)).children(item.desc),
+                  h.div.class(css(styles.popoverMeta)).children(item.context),
+                ),
           );
       }),
     );

@@ -1,11 +1,11 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Input } from '@repo/design-system/ui/native/input';
-import { IxOtpInput } from '@repo/design-system/ui/native/ix-otp-input';
-import { IxPasswordStrength } from '@repo/design-system/ui/native/ix-password-strength';
-import { IxTagInput } from '@repo/design-system/ui/native/ix-tag-input';
-import { Label } from '@repo/design-system/ui/native/label';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import { input } from '@repo/design-system/ui/native/input';
+import { ixOtpInput } from '@repo/design-system/ui/native/ix-otp-input';
+import { ixPasswordStrength } from '@repo/design-system/ui/native/ix-password-strength';
+import { ixTagInput } from '@repo/design-system/ui/native/ix-tag-input';
+import { label } from '@repo/design-system/ui/native/label';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -16,7 +16,7 @@ const TagDemoMessage = UiSchema.TaggedEnum({
 
 const TagDemo = Native.component({
   name: 'NativeGalleryIxTagInputDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ tags: Schema.Array(Schema.String) }),
   message: TagDemoMessage,
 }).make({
@@ -26,7 +26,7 @@ const TagDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: 420, maxWidth: '100%', gap: 24 }).children(
-      IxTagInput(h, {
+      ixTagInput(h, {
         key: 'topics',
         label: 'Topics',
         value: model.tags,
@@ -35,7 +35,7 @@ const TagDemo = Native.component({
       h.text
         .style({ color: h.reads.theme.fgMuted, fontSize: 13, lineHeight: 20 })
         .children(`Topics: ${model.tags.join(', ') || 'none'}`),
-      IxTagInput(h, {
+      ixTagInput(h, {
         key: 'limited',
         label: 'Limited',
         defaultValue: ['one', 'two'],
@@ -55,7 +55,7 @@ const OtpDemoMessage = UiSchema.TaggedEnum({
 
 const OtpDemo = Native.component({
   name: 'NativeGalleryIxOtpInputDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     status: Schema.Literals(['idle', 'error', 'success']),
     clearToken: Schema.Number,
@@ -72,7 +72,7 @@ const OtpDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: 420, maxWidth: '100%', gap: 24 }).children(
-      IxOtpInput(h, {
+      ixOtpInput(h, {
         key: 'code',
         status: model.status,
         hint: 'Enter the 6-digit code',
@@ -84,20 +84,20 @@ const OtpDemo = Native.component({
         onComplete: (value) => OtpDemoMessage.Completed({ value }),
       }),
       h.view.style({ flexDirection: 'row', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Clear',
           onPress: OtpDemoMessage.Cleared(),
         }).key('clear'),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Focus first',
           onPress: OtpDemoMessage.Focused(),
         }).key('focus'),
       ),
-      IxOtpInput(h, {
+      ixOtpInput(h, {
         key: 'access',
         length: 4,
         mode: 'alphanumeric',
@@ -116,7 +116,7 @@ const PwDemoMessage = UiSchema.TaggedEnum({
 
 const PasswordDemo = Native.component({
   name: 'NativeGalleryIxPasswordStrengthDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     value: Schema.String,
     visible: Schema.Boolean,
@@ -130,10 +130,10 @@ const PasswordDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: 360, maxWidth: '100%', gap: 12 }).children(
-      Label(h).children('Password'),
+      label(h).children('Password'),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
         h.view.style({ flex: 1 }).children(
-          Input(h)
+          input(h)
             .value(model.value)
             .prop('secureTextEntry', !model.visible)
             .prop('placeholder', 'Choose a password')
@@ -142,14 +142,14 @@ const PasswordDemo = Native.component({
             .prop('autoCorrect', false)
             .on('input', ({ value }) => PwDemoMessage.Changed({ value })),
         ),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: model.visible ? 'Hide password' : 'Show password',
           onPress: PwDemoMessage.Toggled(),
         }),
       ),
-      IxPasswordStrength(h, { key: 'pw', value: model.value }),
+      ixPasswordStrength(h, { key: 'pw', value: model.value }),
     ),
 });
 

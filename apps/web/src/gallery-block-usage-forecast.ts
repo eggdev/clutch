@@ -1,50 +1,38 @@
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
-import {
-  BudgetIntent,
-  budgetSimulator,
-  savingMeter,
-  usageSaveFailed,
-  metersWith,
-  usageCopy,
-  usageInitial,
-} from '@repo/application/ui/gallery-usage-forecast';
-import { BlockUsageForecast } from '@repo/design-system/ui/web/block-usage-forecast';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
+import * as GalleryUsageForecast from '@repo/application/ui/gallery-usage-forecast';
+import { blockUsageForecast } from '@repo/design-system/ui/web/block-usage-forecast';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const billing = budgetSimulator('GalleryBlockUsageForecast');
+const billing = GalleryUsageForecast.budgetSimulator('GalleryBlockUsageForecast');
 
 const Live = Html.component(billing.spec).make({
   ...billing.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
-      ...usageCopy,
-      meters: metersWith(model.data.budgets),
-      pendingBudget: savingMeter((match) => billing.pending(model, match)),
-      onBudgetChange: (change) => billing.ask(BudgetIntent.BudgetChanged(change)),
+      ...GalleryUsageForecast.usageCopy,
+      meters: GalleryUsageForecast.metersWith(model.data.budgets),
+      pendingBudget: GalleryUsageForecast.savingMeter((match) => billing.pending(model, match)),
+      onBudgetChange: (change) =>
+        billing.ask(GalleryUsageForecast.BudgetIntent.BudgetChanged(change)),
     }),
 });
 
-const meters = loadSimulator('GalleryBlockUsageForecastLoad');
+const meters = GalleryAnalytics.loadSimulator('GalleryBlockUsageForecastLoad');
 
 /** The meters failed to report; Retry loads them. */
 const Failing = Html.component(meters.spec).make({
   ...meters.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
-      ...usageCopy,
-      meters: model.data.status === 'ready' ? metersWith({}) : [],
-      status: loadStatus(model.data.status),
+      ...GalleryUsageForecast.usageCopy,
+      meters: model.data.status === 'ready' ? GalleryUsageForecast.metersWith({}) : [],
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load usage. Usage is still counted. Try again.',
-      onRetry: () => meters.ask(LoadIntent.Retried()),
+      onRetry: () => meters.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -54,15 +42,22 @@ export function galleryBlockUsageForecast<M>(h: Html.H<M>) {
     'block-usage-forecast': () =>
       blockStates(
         h,
-        Live(h, { key: 'live', props: usageInitial }),
-        BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
-        Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
-        BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
-        BlockUsageForecast(h, {
+        Live(h, { key: 'live', props: GalleryUsageForecast.usageInitial }),
+        blockUsageForecast(h, {
+          key: 'loading',
+          ...GalleryUsageForecast.usageCopy,
+          meters: [],
+          status: 'loading',
+        }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('meters', 'error') }),
+        blockUsageForecast(h, { key: 'empty', ...GalleryUsageForecast.usageCopy, meters: [] }),
+        blockUsageForecast(h, {
           key: 'save-failed',
-          ...usageCopy,
-          meters: metersWith(usageInitial.initial.budgets),
-          budgetError: usageSaveFailed,
+          ...GalleryUsageForecast.usageCopy,
+          meters: GalleryUsageForecast.metersWith(
+            GalleryUsageForecast.usageInitial.initial.budgets,
+          ),
+          budgetError: GalleryUsageForecast.usageSaveFailed,
         }),
       ),
   };

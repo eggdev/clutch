@@ -2,20 +2,17 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import { blockActivityFeed } from '@repo/design-system/ui/native/styles/block-activity-feed';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  tabBindings,
-  tabMessage,
-  tabSpec,
-  tabState,
-  tabValue,
-} from '@repo/design-system/ui/tabs-state';
+import * as TabsState from '@repo/design-system/ui/tabs-state';
 
-const Control = Native.component(tabSpec).make({
-  ...tabState,
+const Control = Native.component(TabsState.tabSpec).make({
+  ...TabsState.tabState,
   parts: (p, m) => ({
-    value: tabValue(p.props.value, m.value),
+    value: TabsState.tabValue(p.props.value, m.value),
     trigger: p.part('view', (b, value: string, disabled: boolean) =>
-      Pressable({ view: b }, { props: { disabled }, onPress: tabMessage.Pick({ value }) }),
+      Pressable(
+        { view: b },
+        { props: { disabled }, onPress: TabsState.tabMessage.Pick({ value }) },
+      ),
     ),
   }),
 });
@@ -39,7 +36,7 @@ export function blockPillTabs<M>(
 ) {
   const styles = blockActivityFeed(h.reads.theme);
   return Control(h, {
-    ...tabBindings(
+    ...TabsState.tabBindings(
       { key: options.key, value: options.value, tabs: options.tabs.map((t) => t.value) },
       options.onChange,
     ),

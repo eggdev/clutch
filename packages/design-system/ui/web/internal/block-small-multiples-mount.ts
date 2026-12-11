@@ -1,5 +1,5 @@
-import { clamp } from '@repo/design-system/ui/block-small-multiples-data';
-import { BlockSmallMultiplesMessage as Message } from '@repo/design-system/ui/block-small-multiples-state';
+import * as BlockSmallMultiplesData from '@repo/design-system/ui/block-small-multiples-data';
+import * as BlockSmallMultiplesState from '@repo/design-system/ui/block-small-multiples-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -8,7 +8,7 @@ export const plotPointer = Mount.makeStream(
   'BlockSmallMultiplesPlot',
   { args: { weeks: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockSmallMultiplesState.BlockSmallMultiplesMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -22,14 +22,23 @@ export const plotPointer = Mount.makeStream(
             return;
           }
           last = week;
-          Queue.offerUnsafe(queue, Message.Hovered({ week }));
+          Queue.offerUnsafe(
+            queue,
+            BlockSmallMultiplesState.BlockSmallMultiplesMessage.Hovered({ week }),
+          );
         };
         const move = (e: PointerEvent) => {
           const box = node.getBoundingClientRect();
           if (box.width <= 0) {
             return;
           }
-          send(clamp(Math.round(((e.clientX - box.left) / box.width) * (weeks - 1)), 0, weeks - 1));
+          send(
+            BlockSmallMultiplesData.clamp(
+              Math.round(((e.clientX - box.left) / box.width) * (weeks - 1)),
+              0,
+              weeks - 1,
+            ),
+          );
         };
         const leave = () => send(-1);
 

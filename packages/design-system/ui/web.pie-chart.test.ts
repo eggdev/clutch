@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { PieChart } from '@repo/design-system/ui/web/pie-chart';
+import { pieChart } from '@repo/design-system/ui/web/pie-chart';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -13,7 +13,7 @@ const Root = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => PieChart(h, { name: 'chart-pie-interactive' }),
+  view: (h) => pieChart(h, { name: 'chart-pie-interactive' }),
 });
 
 const trigger = HtmlLocator.role('combobox', { name: 'Select a value' });

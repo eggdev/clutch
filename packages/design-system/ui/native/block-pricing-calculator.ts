@@ -1,40 +1,38 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { SEAT_STOPS, SEAT_TICKS } from '@repo/design-system/ui/block-pricing-calculator-data';
+import * as BlockPricingCalculatorData from '@repo/design-system/ui/block-pricing-calculator-data';
 import type { BlockPricingCalculatorOptions } from '@repo/design-system/ui/block-pricing-calculator-options';
-import {
-  BlockPricingCalculatorMessage as Message,
-  blockPricingCalculatorSpec,
-  blockPricingCalculatorState,
-  blockPricingCalculatorView,
-} from '@repo/design-system/ui/block-pricing-calculator-state';
-import { count, money, plural } from '@repo/design-system/ui/block-usage-pricing-data';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Badge } from '@repo/design-system/ui/native/badge';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import * as BlockPricingCalculatorState from '@repo/design-system/ui/block-pricing-calculator-state';
+import * as BlockUsagePricingData from '@repo/design-system/ui/block-usage-pricing-data';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { badge } from '@repo/design-system/ui/native/badge';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Minus, Plus } from 'lucide';
 
-const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeThemeReads }).make({
-  ...blockPricingCalculatorState,
+const Control = Native.component({
+  ...BlockPricingCalculatorState.blockPricingCalculatorSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockPricingCalculatorState.blockPricingCalculatorState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { seats, cards } = blockPricingCalculatorView(model);
+    const { seats, cards } = BlockPricingCalculatorState.blockPricingCalculatorView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -43,7 +41,8 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
     const periodButton = (yearly: boolean, label: string, note?: string) => {
       const checked = model.yearly === yearly;
       return Pressable(h, {
-        onPress: () => Message.ChangedPeriod({ yearly }),
+        onPress: () =>
+          BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedPeriod({ yearly }),
       })
         .key(yearly ? 'yearly' : 'monthly')
         .prop('accessible', true)
@@ -56,18 +55,17 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
           gap: 6,
           paddingHorizontal: 16,
           paddingVertical: 8,
-          borderRadius: nativeMetrics.radiusPill,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
           backgroundColor: checked ? theme.bg : 'transparent',
         })
         .children(
           h.text
             .style({ ...bodyText, fontWeight: '500', color: checked ? theme.fg : theme.fgMuted })
             .children(label),
-          note === undefined
-            ? undefined
-            : h.text
-                .style({ ...smallMuted, fontWeight: '500', color: theme.successFg })
-                .children(note),
+          note !== undefined &&
+            h.text
+              .style({ ...smallMuted, fontWeight: '500', color: theme.successFg })
+              .children(note),
         );
     };
 
@@ -80,8 +78,8 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
             h.text
               .prop('accessibilityRole', 'header')
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textTitle,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textTitle,
                 lineHeight: 28,
                 fontWeight: '600',
                 color: theme.fg,
@@ -107,46 +105,54 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
                   .children('Practitioners on your team'),
                 h.text
                   .style({ ...mutedText, fontVariant: ['tabular-nums'] })
-                  .children(plural(seats, 'practitioner', 'practitioners')),
+                  .children(BlockUsagePricingData.plural(seats, 'practitioner', 'practitioners')),
               ),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon',
                 disabled: model.index === 0,
-                onPress: Message.ChangedSeats({ index: model.index - 1 }),
+                onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedSeats({
+                  index: model.index - 1,
+                }),
               })
                 .prop('accessibilityLabel', 'Fewer practitioners')
-                .children(Icon(h, { icon: Minus, size: 16, color: theme.fg })),
+                .children(icon(h, { icon: Minus, size: 16, color: theme.fg })),
               h.view.style({ flex: 1, gap: 6 }).children(
-                Slider(h, {
+                slider(h, {
                   key: 'pricing-calculator-seats',
                   value: [model.index],
                   min: 0,
-                  max: SEAT_STOPS.length - 1,
+                  max: BlockPricingCalculatorData.SEAT_STOPS.length - 1,
                   step: 1,
                   onValueChange: (values) => {
                     const first = values[0];
-                    return first === undefined ? undefined : Message.ChangedSeats({ index: first });
+                    return first === undefined
+                      ? undefined
+                      : BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedSeats({
+                          index: first,
+                        });
                   },
                 }),
                 h.view.style({ flexDirection: 'row', justifyContent: 'space-between' }).children(
-                  SEAT_TICKS.map((tick) =>
+                  BlockPricingCalculatorData.SEAT_TICKS.map((tick) =>
                     h.text
                       .key(`tick-${tick}`)
                       .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                      .children(String(SEAT_STOPS[tick])),
+                      .children(String(BlockPricingCalculatorData.SEAT_STOPS[tick])),
                   ),
                 ),
               ),
-              Button(h, {
+              button(h, {
                 variant: 'outline',
                 size: 'icon',
-                disabled: model.index === SEAT_STOPS.length - 1,
-                onPress: Message.ChangedSeats({ index: model.index + 1 }),
+                disabled: model.index === BlockPricingCalculatorData.SEAT_STOPS.length - 1,
+                onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChangedSeats({
+                  index: model.index + 1,
+                }),
               })
                 .prop('accessibilityLabel', 'More practitioners')
-                .children(Icon(h, { icon: Plus, size: 16, color: theme.fg })),
+                .children(icon(h, { icon: Plus, size: 16, color: theme.fg })),
             ),
           ),
           h.view
@@ -158,31 +164,38 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
             cards.map((card) => {
               let actionBtn;
               if (!card.fit) {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'secondary',
-                  onPress: Message.UsedSeats({ seats: card.plan.cap }),
+                  onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.UsedSeats({
+                    seats: card.plan.cap,
+                  }),
                 })
-                  .prop('accessibilityLabel', `Use ${count(card.plan.cap)} seats`)
+                  .prop(
+                    'accessibilityLabel',
+                    `Use ${BlockUsagePricingData.count(card.plan.cap)} seats`,
+                  )
                   .children(
                     h.text
                       .style({ ...chrome.button.text, color: theme.fgMuted })
-                      .children(`Use ${count(card.plan.cap)} seats`),
+                      .children(`Use ${BlockUsagePricingData.count(card.plan.cap)} seats`),
                   );
               } else if (card.isChosen) {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'primary',
                 })
                   .prop('accessibilityLabel', `${card.plan.name} chosen`)
                   .children(
-                    Icon(h, { icon: Check, size: 16, color: theme.onAccent }),
+                    icon(h, { icon: Check, size: 16, color: theme.onAccent }),
                     h.text
                       .style({ ...chrome.button.text, ...chrome.primary.text })
                       .children(`${card.plan.name} chosen`),
                   );
               } else {
-                actionBtn = Button(h, {
+                actionBtn = button(h, {
                   variant: 'outline',
-                  onPress: Message.ChosePlan({ plan: card.plan.id }),
+                  onPress: BlockPricingCalculatorState.BlockPricingCalculatorMessage.ChosePlan({
+                    plan: card.plan.id,
+                  }),
                 })
                   .prop('accessibilityLabel', `Choose ${card.plan.name}`)
                   .children(
@@ -213,7 +226,7 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
                       h.view.style({ flexShrink: 1, gap: 2 }).children(
                         h.text
                           .style({
-                            fontFamily: nativeMetrics.fontFamily,
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
                             fontSize: 16,
                             lineHeight: 22,
                             fontWeight: '600',
@@ -222,22 +235,21 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
                           .children(card.plan.name),
                         h.text.style(mutedText).children(card.copy.tagline),
                       ),
-                      card.isRecommended
-                        ? Badge(h, { label: 'Recommended', variant: 'secondary' })
-                        : undefined,
+                      card.isRecommended &&
+                        badge(h, { label: 'Recommended', variant: 'secondary' }),
                     ),
                   h.view.style({ gap: 4 }).children(
                     h.view.style({ flexDirection: 'row', alignItems: 'baseline', gap: 6 }).children(
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: 28,
                           lineHeight: 34,
                           fontWeight: '600',
                           fontVariant: ['tabular-nums'],
                           color: theme.fg,
                         })
-                        .children(money(card.perSeat, true)),
+                        .children(BlockUsagePricingData.money(card.perSeat, true)),
                       h.text.style(mutedText).children('per seat a month'),
                     ),
                     card.fit
@@ -247,19 +259,21 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
                             h.text
                               .style({ ...bodyText, fontWeight: '500' })
                               .children(
-                                `${money(card.total)} a month for ${plural(seats, 'seat', 'seats')}`,
+                                `${BlockUsagePricingData.money(card.total)} a month for ${BlockUsagePricingData.plural(seats, 'seat', 'seats')}`,
                               ),
                             h.text
                               .style(mutedText)
                               .children(
                                 model.yearly
-                                  ? `Billed ${money(card.total * 12)} a year`
+                                  ? `Billed ${BlockUsagePricingData.money(card.total * 12)} a year`
                                   : 'Billed every month',
                               ),
                           )
                       : h.text
                           .style(mutedText)
-                          .children(`Holds up to ${count(card.plan.cap)} practitioners.`),
+                          .children(
+                            `Holds up to ${BlockUsagePricingData.count(card.plan.cap)} practitioners.`,
+                          ),
                   ),
                   actionBtn,
                   h.view.style({ gap: 6 }).children(
@@ -268,7 +282,7 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
                         .key(f)
                         .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
                         .children(
-                          Icon(h, { icon: Check, size: 16, color: theme.fgMuted }),
+                          icon(h, { icon: Check, size: 16, color: theme.fgMuted }),
                           h.text.style({ ...bodyText, flexShrink: 1 }).children(f),
                         ),
                     ),
@@ -285,7 +299,7 @@ const Control = Native.component({ ...blockPricingCalculatorSpec, reads: nativeT
  * Team-size pricing calculator: step or slide through practitioner counts, switch
  * monthly/yearly billing, and compare or pick the plan that fits.
  */
-export function BlockPricingCalculator<M>(
+export function blockPricingCalculator<M>(
   h: ThemedH<M>,
   options: BlockPricingCalculatorOptions = {},
 ) {

@@ -23,13 +23,13 @@ export function carouselSnaps(count: number, view: number, slide: number): Reado
     return [];
   }
   if (view <= 0 || slide <= 0) {
-    return Array.from({ length: count }, () => 0);
+    return globalThis.Array.from({ length: count }, () => 0);
   }
   const max = Math.max(0, count * slide - view);
   if (max <= tolerance) {
     return [0];
   }
-  const bounded = Array.from({ length: count }, (_, index) => {
+  const bounded = globalThis.Array.from({ length: count }, (_, index) => {
     const snap = Math.min(max, index * slide);
     if (index === 0) {
       return 0;

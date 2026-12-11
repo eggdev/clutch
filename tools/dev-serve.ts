@@ -15,7 +15,7 @@ type ServeConfig = {
   Foreground?: Record<string, ServeConfig>;
 };
 
-function tailscale(args: Array<string>): string {
+function tailscale(args: string[]): string {
   // Use the current environment; spawn alone keeps the one from process start.
   const binary = Bun.which('tailscale', { PATH: process.env['PATH'] ?? '' });
   if (!binary) {

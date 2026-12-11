@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
-import { EventLog } from '@repo/sync/service/event-log';
-import { settle } from '@repo/sync/service/settle';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
+import * as Settle from '@repo/sync/service/settle';
 import { Effect, Layer, Stream } from 'effect';
 import { SqlError } from 'effect/sql';
 
@@ -25,7 +25,7 @@ function logThat(options: {
 }) {
   let commits = 0;
   const failed = (error: unknown) => (options.dies ? Effect.die(error) : Effect.fail(error));
-  const layer = Layer.succeed(EventLog)({
+  const layer = Layer.succeed(ServiceEventLog.EventLog)({
     // Each run of the effect is one commit, as with the real log.
     commit: () =>
       Effect.suspend(() => {
@@ -45,7 +45,7 @@ function logThat(options: {
 
 function settled(log: ReturnType<typeof logThat>) {
   return Effect.runPromise(
-    settle(change, transaction, actor).pipe(
+    Settle.settle(change, transaction, actor).pipe(
       Effect.map((outcome) => `${outcome.status} ${outcome.code ?? outcome.syncId}`),
       Effect.catchTag('ServerUnavailable', () => Effect.succeed('not tried')),
       Effect.provide(log.layer),

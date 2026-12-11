@@ -1,12 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import type { UptimeData } from '@repo/design-system/ui/block-uptime-status-dataset';
-import { clockAdd } from '@repo/design-system/ui/block-uptime-status-format';
+import * as BlockUptimeStatusFormat from '@repo/design-system/ui/block-uptime-status-format';
 import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-format';
-import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as BlockUptimeStatusState from '@repo/design-system/ui/block-uptime-status-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowLeft, CircleCheck, CircleX, TriangleAlert } from 'lucide';
@@ -16,10 +16,10 @@ const STATUS_ICONS = { good: CircleCheck, watch: TriangleAlert, risk: CircleX } 
 export function nativeStatusMark<M>(h: ThemedH<M>, status: Status, size: number) {
   const t = h.reads.theme;
   const ink = { good: t.successFg, watch: t.warningFg, risk: t.errorFg };
-  return Icon(h, { icon: STATUS_ICONS[status], size, color: ink[status] });
+  return icon(h, { icon: STATUS_ICONS[status], size, color: ink[status] });
 }
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockUptimeStatusState.BlockUptimeStatusMessage.Type>;
 
 export function renderNativeIncidentsPane(
   h: H,
@@ -34,14 +34,14 @@ export function renderNativeIncidentsPane(
   const chrome = blockChrome(theme);
   const { listed, opened, selected } = args;
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     lineHeight: 20,
     color: theme.fg,
   };
   const mutedText = { ...bodyText, color: theme.fgMuted };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 12,
     lineHeight: 16,
     color: theme.fgMuted,
@@ -49,7 +49,7 @@ export function renderNativeIncidentsPane(
 
   const listRow = (inc: PlacedIncident) =>
     Pressable(h, {
-      onPress: Message.OpenedIncident({ id: inc.id }),
+      onPress: BlockUptimeStatusState.BlockUptimeStatusMessage.OpenedIncident({ id: inc.id }),
       props: { pressedStyle: { opacity: 0.85 } },
     })
       .key(`inc-${inc.id}`)
@@ -112,11 +112,10 @@ export function renderNativeIncidentsPane(
             .key('list')
             .children(
               h.text.style({ ...bodyText, fontWeight: '500' }).children(d.labels.incidents),
-              listed.length === 0
-                ? h.text
-                    .style(mutedText)
-                    .children(fill(d.labels.noIncidents, { days: String(d.days) }))
-                : null,
+              listed.length === 0 &&
+                h.text
+                  .style(mutedText)
+                  .children(BlockAnalytics.fill(d.labels.noIncidents, { days: String(d.days) })),
               ...listed.map(listRow),
             )
         : h.view
@@ -124,7 +123,7 @@ export function renderNativeIncidentsPane(
             .style({ gap: 10 })
             .children(
               Pressable(h, {
-                onPress: Message.ClosedIncident(),
+                onPress: BlockUptimeStatusState.BlockUptimeStatusMessage.ClosedIncident(),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .prop('accessible', true)
@@ -137,7 +136,7 @@ export function renderNativeIncidentsPane(
                   alignSelf: 'flex-start',
                 })
                 .children(
-                  Icon(h, { icon: ArrowLeft, size: 16, color: theme.fg }),
+                  icon(h, { icon: ArrowLeft, size: 16, color: theme.fg }),
                   h.text
                     .style({ ...chrome.button.text, ...chrome.outline.text })
                     .children(d.labels.allIncidents),
@@ -159,38 +158,39 @@ export function renderNativeIncidentsPane(
                     d.labels.resolved,
                     opened.ongoing === true
                       ? d.labels.ongoing
-                      : d.clockOf(clockAdd(opened.started, opened.minutes)),
+                      : d.clockOf(BlockUptimeStatusFormat.clockAdd(opened.started, opened.minutes)),
                   ),
                   detailRow(d.labels.length, d.minutes(opened.minutes)),
                   detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
                 ),
-              opened.service === selected
-                ? undefined
-                : Pressable(h, {
-                    onPress: Message.ShownInChart({ index: opened.service }),
-                    props: { pressedStyle: { opacity: 0.85 } },
+              opened.service !== selected &&
+                Pressable(h, {
+                  onPress: BlockUptimeStatusState.BlockUptimeStatusMessage.ShownInChart({
+                    index: opened.service,
+                  }),
+                  props: { pressedStyle: { opacity: 0.85 } },
+                })
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop(
+                    'accessibilityLabel',
+                    BlockAnalytics.fill(d.labels.showInChart, {
+                      service: d.serviceByIndex(opened.service).name,
+                    }),
+                  )
+                  .style({
+                    ...chrome.button.view,
+                    ...chrome.h8.view,
+                    ...chrome.ghost.view,
+                    alignSelf: 'flex-start',
                   })
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop(
-                      'accessibilityLabel',
-                      fill(d.labels.showInChart, {
+                  .children(
+                    h.text.style({ ...bodyText, fontWeight: '500' }).children(
+                      BlockAnalytics.fill(d.labels.showInChart, {
                         service: d.serviceByIndex(opened.service).name,
                       }),
-                    )
-                    .style({
-                      ...chrome.button.view,
-                      ...chrome.h8.view,
-                      ...chrome.ghost.view,
-                      alignSelf: 'flex-start',
-                    })
-                    .children(
-                      h.text.style({ ...bodyText, fontWeight: '500' }).children(
-                        fill(d.labels.showInChart, {
-                          service: d.serviceByIndex(opened.service).name,
-                        }),
-                      ),
                     ),
+                  ),
             ),
     );
 }

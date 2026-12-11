@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
-import { flush, measureOf } from '@repo/journeys/testing/measure';
+import * as Measure from '@repo/journeys/testing/measure';
 
 /**
  * The screenshot check of web journeys. A journey calls `snap(page, 'name')` at
@@ -46,7 +46,7 @@ export const shotName = (name: string, width: Width, scheme: Scheme) =>
  * Whether this run compares with the baselines: on GitHub Actions, or when
  * `VISUAL_COMPARE=1`. Not on `CI`, which `validate` sets on a laptop too.
  */
-export function comparing(env: Record<string, string | undefined> = process.env) {
+export function comparing(env: globalThis.Record<string, string | undefined> = process.env) {
   return env['VISUAL_COMPARE'] === '1' || env['GITHUB_ACTIONS'] === 'true';
 }
 
@@ -63,7 +63,7 @@ function quarantinedSnaps(file: string, root = process.cwd()): Set<string> {
   } catch {
     return new Set();
   }
-  const tests: Array<{ file?: string; name?: string }> = JSON.parse(text).tests ?? [];
+  const tests: { file?: string; name?: string }[] = JSON.parse(text).tests ?? [];
   return new Set(tests.filter((entry) => entry.file === file).map((entry) => entry.name ?? ''));
 }
 
@@ -122,9 +122,13 @@ function schemesOf(info: ReturnType<typeof test.info>): ReadonlyArray<Scheme> {
     return schemes;
   }
   const found = schemes.filter(
-    (scheme) => Array.isArray(configured) && configured.includes(scheme),
+    (scheme) => globalThis.Array.isArray(configured) && configured.includes(scheme),
   );
-  if (!Array.isArray(configured) || found.length === 0 || found.length !== configured.length) {
+  if (
+    !globalThis.Array.isArray(configured) ||
+    found.length === 0 ||
+    found.length !== configured.length
+  ) {
     throw new Error(
       `The Playwright project ${info.project.name} sets metadata.schemes to ${JSON.stringify(configured)}. List light, dark or both. Run journeys with \`mise exec -- bun run journey\`.`,
     );
@@ -207,8 +211,8 @@ async function shoot(page: Page, name: string, options: SnapOptions) {
  * not count toward the budget, because the snap makes it, not the app.
  */
 export async function snap(page: Page, name: string, options: SnapOptions = {}) {
-  const measure = measureOf(page);
-  await flush(page);
+  const measure = Measure.measureOf(page);
+  await Measure.flush(page);
   const shiftsBefore = measure?.shifts.length ?? 0;
   try {
     await shoot(page, name, options);
@@ -218,7 +222,7 @@ export async function snap(page: Page, name: string, options: SnapOptions = {}) 
     await page.evaluate(
       'new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))',
     );
-    await flush(page);
+    await Measure.flush(page);
     measure?.shifts.splice(shiftsBefore);
   }
 }

@@ -4,22 +4,13 @@ import type {
   InputOTPOptions,
   InputOTPSlotOptions,
 } from '@repo/design-system/ui/input-otp-options';
-import {
-  otpBindings,
-  otpGroups,
-  otpInputMode,
-  otpNote,
-  otpSpec,
-  otpState,
-  otpStatus,
-  otpView,
-} from '@repo/design-system/ui/input-otp-state';
+import * as InputOtpState from '@repo/design-system/ui/input-otp-state';
 import { field } from '@repo/design-system/ui/styles/field';
 import { inputOtp } from '@repo/design-system/ui/styles/input-otp';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { OtpInput } from '@repo/design-system/ui/web/internal/input-otp-input';
 import { inputOtpWeb } from '@repo/design-system/ui/web/internal/input-otp.stylex';
-import { Label } from '@repo/design-system/ui/web/label';
+import { label as uiLabel } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -48,24 +39,24 @@ const noScriptFallback = `
 }`;
 const emptySlot = { char: null, placeholderChar: null, isActive: false, hasFakeCaret: false };
 
-const Control = Html.component(otpSpec).make({
-  ...otpState,
+const Control = Html.component(InputOtpState.otpSpec).make({
+  ...InputOtpState.otpState,
   parts: (p, model) => ({
-    ...otpView(p.props, model),
+    ...InputOtpState.otpView(p.props, model),
     input: p.part('input', (b, args: Parameters<typeof OtpInput>[0]) => b.onMount(OtpInput(args))),
   }),
 });
 
 type Content<M, R> = View.Content<M, R> | ReadonlyArray<View.Content<M, R>>;
 
-export function InputOTPGroup<M>(h: Html.H<M>, options: InputOTPGroupOptions = {}) {
+export function inputOTPGroup<M>(h: Html.H<M>, options: InputOTPGroupOptions = {}) {
   return h.div.class(
     stylex.props(inputOtp.group, options.fill === true && inputOtp.fillGroup).className,
     options.className,
   );
 }
 
-export function InputOTPSlot<M>(
+export function inputOTPSlot<M>(
   h: Html.H<M>,
   otp: InputOTPContext,
   index: number,
@@ -92,24 +83,24 @@ export function InputOTPSlot<M>(
     );
 }
 
-export function InputOTPSeparator<M>(h: Html.H<M>) {
+export function inputOTPSeparator<M>(h: Html.H<M>) {
   return h.div
     .attr('role', 'separator')
     .class(stylex.props(inputOtp.separator).className)
-    .children(Icon(h, { icon: Dot, size: 16 }));
+    .children(icon(h, { icon: Dot, size: 16 }));
 }
 
 /** The slots of a field with no `view`: `groupEvery` slots a group, with a separator between. */
 function defaultSlots<M>(h: Html.H<M>, otp: InputOTPContext, maxLength: number, every?: number) {
-  return otpGroups(maxLength, every).flatMap((indexes, group) => [
-    ...(group > 0 ? [InputOTPSeparator(h)] : []),
-    InputOTPGroup(h, { fill: otp.fill }).children(
-      indexes.map((index) => InputOTPSlot(h, otp, index)),
+  return InputOtpState.otpGroups(maxLength, every).flatMap((indexes, group) => [
+    ...(group > 0 ? [inputOTPSeparator(h)] : []),
+    inputOTPGroup(h, { fill: otp.fill }).children(
+      indexes.map((index) => inputOTPSlot(h, otp, index)),
     ),
   ]);
 }
 
-type Note = NonNullable<ReturnType<typeof otpNote>>;
+type Note = NonNullable<ReturnType<typeof InputOtpState.otpNote>>;
 const noteRoles = { error: 'alert', success: 'status', hint: undefined } as const;
 const noteIcons = { error: CircleAlert, success: CircleCheck } as const;
 
@@ -128,7 +119,7 @@ function framed<M, R>(
   const { label, note, inputId } = frame;
   return h.div.class(stylex.props(inputOtp.root).className).children(
     label !== undefined &&
-      Label(h, { htmlFor: inputId, disabled: frame.disabled })
+      uiLabel(h, { htmlFor: inputId, disabled: frame.disabled })
         .id(`${inputId}-label`)
         .class(stylex.props(frame.error && field.error).className)
         .children(label),
@@ -146,7 +137,7 @@ function framed<M, R>(
           ).className,
         )
         .children(
-          note.tone === 'hint' ? false : Icon(h, { icon: noteIcons[note.tone], size: 12 }),
+          note.tone !== 'hint' && icon(h, { icon: noteIcons[note.tone], size: 12 }),
           note.text,
         ),
   );
@@ -181,12 +172,12 @@ function framed<M, R>(
  * });
  * ```
  */
-export function InputOTP<M, R = never>(h: Html.H<M>, options: InputOTPOptions<M, Content<M, R>>) {
-  const bindings = otpBindings(options);
+export function inputOTP<M, R = never>(h: Html.H<M>, options: InputOTPOptions<M, Content<M, R>>) {
+  const bindings = InputOtpState.otpBindings(options);
   const { pattern } = bindings.props;
   const { autocomplete = 'one-time-code', ...attrs } = options.attrs ?? {};
-  const note = otpNote(options);
-  const status = otpStatus(options);
+  const note = InputOtpState.otpNote(options);
+  const status = InputOtpState.otpStatus(options);
   const error = status === 'error';
   const inputId = attrs['id'] ?? h.id('otp', options.key);
   const disabled = options.disabled === true;
@@ -225,7 +216,7 @@ export function InputOTP<M, R = never>(h: Html.H<M>, options: InputOTPOptions<M,
           'data-input-otp-placeholder-shown': p.value.length === 0 ? 'true' : undefined,
           'data-input-otp-mss': p.start === null ? undefined : String(p.start),
           'data-input-otp-mse': p.end === null ? undefined : String(p.end),
-          inputmode: otpInputMode(options),
+          inputmode: InputOtpState.otpInputMode(options),
           pattern,
           'aria-placeholder': options.placeholder,
           maxlength: String(options.maxLength),

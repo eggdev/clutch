@@ -22,11 +22,11 @@ export const parseVerifyMarker = (body: string) => markerPattern.exec(body)?.[1]
 export type Shot = { name: string; bytes: Buffer };
 
 /** Reads each PNG file. A shot's name is its file name without `.png`. */
-export async function readShots(files: Array<string>): Promise<Array<Shot>> {
+export async function readShots(files: string[]): Promise<Shot[]> {
   if (files.length === 0) {
     throw new Error('Name at least one PNG file.');
   }
-  const shots: Array<Shot> = [];
+  const shots: Shot[] = [];
   for (const file of files) {
     const name = path.basename(file).replace(/\.png$/iu, '');
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/u.test(name)) {
@@ -47,7 +47,7 @@ export async function readShots(files: Array<string>): Promise<Array<Shot>> {
   return shots;
 }
 
-type Api = (args: Array<string>, body?: unknown) => Promise<unknown>;
+type Api = (args: string[], body?: unknown) => Promise<unknown>;
 
 /**
  * Calls `gh api`. A body goes through a file with `--input`, because one
@@ -57,7 +57,7 @@ type Api = (args: Array<string>, body?: unknown) => Promise<unknown>;
 function restApi(gh: Gh, dir: string): Api {
   let count = 0;
   return async (args, body) => {
-    let input: Array<string> = [];
+    let input: string[] = [];
     if (body !== undefined) {
       count += 1;
       const file = path.join(dir, `body-${count}.json`);
@@ -101,7 +101,7 @@ async function commitShots(options: {
   repo: string;
   pr: number;
   head: string;
-  shots: Array<Shot>;
+  shots: Shot[];
 }) {
   const { api, repo, pr, head, shots } = options;
   const blobs = [];
@@ -158,7 +158,7 @@ export function commentBody(options: {
   repo: string;
   head: string;
   note?: string;
-  images: Array<{ name: string; url: string }>;
+  images: { name: string; url: string }[];
 }) {
   const { repo, head } = options;
   const lines = [
@@ -186,7 +186,7 @@ export async function postShots(options: {
   gh: Gh;
   repo: string;
   pr: number;
-  files: Array<string>;
+  files: string[];
   head?: string;
   note?: string;
 }) {

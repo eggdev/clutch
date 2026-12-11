@@ -1,10 +1,5 @@
-import {
-  onboardingEaseIn,
-  onboardingEaseInCss,
-  onboardingSpring,
-  onboardingSpringSeconds,
-} from '@repo/design-system/ui/ix-onboarding-motion';
-import { OnboardingFlowMessage } from '@repo/design-system/ui/ix-onboarding-state';
+import * as IxOnboardingMotion from '@repo/design-system/ui/ix-onboarding-motion';
+import * as IxOnboardingState from '@repo/design-system/ui/ix-onboarding-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -26,10 +21,10 @@ const reducedMotion = () =>
 
 /** The spring as WAAPI keyframes from `from` to 1, one per 10 ms, and its length. */
 function springFrames(args: PresenceArgs, from: number) {
-  const seconds = onboardingSpringSeconds(args, 0.005);
-  const frames: Array<Keyframe> = [];
+  const seconds = IxOnboardingMotion.onboardingSpringSeconds(args, 0.005);
+  const frames: Keyframe[] = [];
   for (let at = 0; at < seconds; at += 0.01) {
-    frames.push({ opacity: from + (1 - from) * onboardingSpring(args, at) });
+    frames.push({ opacity: from + (1 - from) * IxOnboardingMotion.onboardingSpring(args, at) });
   }
   frames.push({ opacity: 1 });
   return { frames, duration: seconds * 1000 };
@@ -49,7 +44,7 @@ export const onboardingPresence = Mount.makeStream(
   'OnboardingPanelPresence',
   { args: Args },
   (node: unknown, initial, changes) =>
-    Stream.callback<typeof OnboardingFlowMessage.Type>((queue) =>
+    Stream.callback<typeof IxOnboardingState.OnboardingFlowMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -118,15 +113,18 @@ export const onboardingPresence = Mount.makeStream(
           const { frames, duration } = springFrames(args, fromOpacity);
           fade = node.animate(frames, { duration, easing: 'linear' });
           const travel = Math.abs(fromX) || 1;
-          const seconds = onboardingSpringSeconds(args, Math.min(0.5 / travel, 0.01));
-          slide(fromX, 0, (s) => onboardingSpring(args, s), seconds);
+          const seconds = IxOnboardingMotion.onboardingSpringSeconds(
+            args,
+            Math.min(0.5 / travel, 0.01),
+          );
+          slide(fromX, 0, (s) => IxOnboardingMotion.onboardingSpring(args, s), seconds);
         };
         const exit = () => {
           stop();
           const id = run;
           const done = () => {
             if (id === run) {
-              Queue.offerUnsafe(queue, OnboardingFlowMessage.ExitedPanel());
+              Queue.offerUnsafe(queue, IxOnboardingState.OnboardingFlowMessage.ExitedPanel());
             }
           };
           if (reducedMotion()) {
@@ -138,7 +136,7 @@ export const onboardingPresence = Mount.makeStream(
           node.style.opacity = '';
           fade = node.animate([{ opacity: fromOpacity }, { opacity: 0 }], {
             duration: seconds * 1000,
-            easing: onboardingEaseInCss,
+            easing: IxOnboardingMotion.onboardingEaseInCss,
             fill: 'forwards',
           });
           // The fade and the slide share their length; the slide's frames end
@@ -146,7 +144,7 @@ export const onboardingPresence = Mount.makeStream(
           slide(
             x,
             args.direction * -args.offset,
-            (s) => onboardingEaseIn(s / seconds),
+            (s) => IxOnboardingMotion.onboardingEaseIn(s / seconds),
             seconds,
             done,
           );

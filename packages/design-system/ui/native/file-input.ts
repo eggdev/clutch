@@ -1,27 +1,24 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { FileInputOptions } from '@repo/design-system/ui/file-input-options';
-import {
-  FileMessage,
-  fileInputSpec,
-  fileInputState,
-  fileSize,
-  maxSizeLabel,
-} from '@repo/design-system/ui/file-input-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { fileInput } from '@repo/design-system/ui/native/styles/file-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as FileInputState from '@repo/design-system/ui/file-input-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { fileInput as fileInputStyles } from '@repo/design-system/ui/native/styles/file-input';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { FileText, Upload, X } from 'lucide';
 
-const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).make({
-  ...fileInputState,
+const Control = Native.component({
+  ...FileInputState.fileInputSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...FileInputState.fileInputState,
   view: (h, model) => {
     const { accept, disabled, maxSize, className, attrs } = h.props;
-    const styles = fileInput(h.reads.theme);
+    const styles = fileInputStyles(h.reads.theme);
     const muted = h.reads.theme.fgMuted;
     const zone = Pressable(h, {
-      onPress: FileMessage.Pressed(),
+      onPress: FileInputState.FileMessage.Pressed(),
       props: { disabled, pressedStyle: { opacity: 0.8 } },
     })
       .prop('accessible', true)
@@ -33,7 +30,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
         h.view
           .style(styles.badge.view)
           .children(
-            Icon(h, { icon: Upload, size: 20, color: disabled ? h.reads.theme.disabledFg : muted }),
+            icon(h, { icon: Upload, size: 20, color: disabled ? h.reads.theme.disabledFg : muted }),
           ),
         h.view
           .style({ ...styles.copy.view })
@@ -41,16 +38,14 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
             h.text
               .style({ ...styles.title.text, ...(disabled && styles.disabled.text) })
               .children(h.props.prompt),
-            accept
-              ? h.text
-                  .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
-                  .children(accept)
-              : false,
-            maxSize === undefined
-              ? false
-              : h.text
-                  .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
-                  .children(maxSizeLabel(maxSize)),
+            Boolean(accept) &&
+              h.text
+                .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
+                .children(accept),
+            maxSize !== undefined &&
+              h.text
+                .style({ ...styles.hint.text, ...(disabled && styles.disabledText.text) })
+                .children(FileInputState.maxSizeLabel(maxSize)),
           ),
       );
     return h.view
@@ -69,20 +64,20 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
                 .key(String(index))
                 .style(styles.row.view)
                 .children(
-                  Icon(h, { icon: FileText, size: 16, color: muted }),
+                  icon(h, { icon: FileText, size: 16, color: muted }),
                   h.view
                     .style(styles.rowText.view)
                     .children(
                       h.text.prop('numberOfLines', 1).style(styles.name.text).children(file.name),
-                      h.text.style(styles.size.text).children(fileSize(file.size)),
+                      h.text.style(styles.size.text).children(FileInputState.fileSize(file.size)),
                     ),
-                  Pressable(h, { onPress: FileMessage.Removed({ index }) })
+                  Pressable(h, { onPress: FileInputState.FileMessage.Removed({ index }) })
                     .prop('accessible', true)
                     .prop('accessibilityRole', 'button')
                     .prop('accessibilityLabel', `Remove ${file.name}`)
                     .prop('hitSlop', { top: 12, right: 12, bottom: 12, left: 12 })
                     .style(styles.remove.view)
-                    .children(Icon(h, { icon: X, size: 16, color: muted })),
+                    .children(icon(h, { icon: X, size: 16, color: muted })),
                 ),
             ),
           ),
@@ -96,7 +91,7 @@ const Control = Native.component({ ...fileInputSpec, reads: nativeThemeReads }).
  * and the chosen files join the list (`multiple`) or replace it. Files over
  * `maxSize` are left out.
  */
-export function FileInput<M>(h: ThemedH<M>, options: FileInputOptions<M> = {}) {
+export function fileInput<M>(h: ThemedH<M>, options: FileInputOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

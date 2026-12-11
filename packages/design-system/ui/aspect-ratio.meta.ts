@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const aspectRatioMeta = {
-  component: 'AspectRatio',
+  component: 'aspectRatio',
   whenNotToUse: [],
   aliases: ['ratio box'],
-  example: 'AspectRatio(h, { ratio: 16 / 9 }).children(image)',
+  example: 'aspectRatio(h, { ratio: 16 / 9 }).children(image)',
 } satisfies ComponentMeta;

@@ -1,21 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import {
-  behindLimit,
-  isAgentPr,
-  plan,
-  replyMarker,
-  roundsPerDay,
-  roundsPerTrigger,
-  stuckLabel,
-} from '@tools/github/babysit';
-import { actionOf, afterApproval, localCi, resolves } from '@tools/github/babysit-answer';
+import * as Babysit from '@tools/github/babysit';
+import * as BabysitAnswer from '@tools/github/babysit-answer';
 import type { Answer } from '@tools/github/babysit-answer';
-import { apply, outcomeOf } from '@tools/github/babysit-apply';
-import { emptyLog, roundsToday } from '@tools/github/babysit-log';
+import * as BabysitApply from '@tools/github/babysit-apply';
+import * as BabysitLog from '@tools/github/babysit-log';
 import type { Round } from '@tools/github/babysit-log';
 import type { PrState, Thread } from '@tools/github/babysit-read';
-import { fake } from '@tools/github/fake-run';
+import * as FakeRun from '@tools/github/fake-run';
 
 const now = '2026-11-04T12:00:00Z';
 
@@ -47,7 +39,7 @@ const state = (fields: Partial<PrState> = {}): PrState => ({
   threads: [],
   comments: [],
   approved: false,
-  log: emptyLog(),
+  log: BabysitLog.emptyLog(),
   logId: null,
   ...fields,
 });
@@ -68,11 +60,11 @@ const round = (fields: Partial<Round> = {}): Round => ({
 });
 
 test('a clean PR needs no round', () => {
-  expect(plan(state(), now).skip).toBe('nothing to do');
+  expect(Babysit.plan(state(), now).skip).toBe('nothing to do');
 });
 
 test('each kind of work is a trigger', () => {
-  const next = plan(
+  const next = Babysit.plan(
     state({
       mergeable: 'CONFLICTING',
       failed: [{ name: 'validate', url: 'https://x/actions/runs/9/job/1' }],
@@ -87,19 +79,21 @@ test('each kind of work is a trigger', () => {
 });
 
 test('a branch far behind its base gets a merge sync', () => {
-  expect(plan(state({ behindBy: behindLimit }), now).sync).toBe('merge');
-  expect(plan(state({ behindBy: behindLimit - 1 }), now).skip).toBe('nothing to do');
+  expect(Babysit.plan(state({ behindBy: Babysit.behindLimit }), now).sync).toBe('merge');
+  expect(Babysit.plan(state({ behindBy: Babysit.behindLimit - 1 }), now).skip).toBe(
+    'nothing to do',
+  );
 });
 
 test('a red check waits until no check is pending', () => {
   const failed = [{ name: 'validate', url: '' }];
-  expect(plan(state({ failed, pending: 1 }), now).skip).toBe('nothing to do');
+  expect(Babysit.plan(state({ failed, pending: 1 }), now).skip).toBe('nothing to do');
 });
 
 test('a thread where the babysitter spoke last, and machine comments, are not work', () => {
-  const next = plan(
+  const next = Babysit.plan(
     state({
-      threads: [thread('T1', `owner decides\n\n${replyMarker}`)],
+      threads: [thread('T1', `owner decides\n\n${Babysit.replyMarker}`)],
       comments: [
         {
           id: 1,
@@ -125,47 +119,54 @@ test('a thread where the babysitter spoke last, and machine comments, are not wo
 
 test('a comment the log answered is not asked again', () => {
   const comments = [{ id: 5, author: 'cursor[bot]', body: 'Possible bug', at: now, url: '' }];
-  expect(plan(state({ comments }), now).triggers).toEqual(['new-comment']);
-  expect(plan(state({ comments, log: { version: 1, answered: [5], rounds: [] } }), now).skip).toBe(
-    'nothing to do',
-  );
+  expect(Babysit.plan(state({ comments }), now).triggers).toEqual(['new-comment']);
+  expect(
+    Babysit.plan(state({ comments, log: { version: 1, answered: [5], rounds: [] } }), now).skip,
+  ).toBe('nothing to do');
 });
 
 test('only agent PRs, never a fork, a draft or a PR labelled off', () => {
   const pr = { author: 'eggdev', authorIsBot: false, fork: false };
-  expect(isAgentPr({ ...pr, headRef: 'feature/x' })).toBe(false);
-  expect(isAgentPr({ ...pr, headRef: 'clutch/cl-1-x' })).toBe(true);
-  expect(isAgentPr({ ...pr, headRef: 'shop/shop-101-cart' }, 'shop/shop-')).toBe(true);
-  expect(isAgentPr({ ...pr, headRef: 'clutch/cl-1-x' }, 'shop/shop-')).toBe(false);
-  expect(isAgentPr({ ...pr, headRef: 'security/2026-12-02' }, 'shop/shop-')).toBe(true);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'feature/x' })).toBe(false);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'clutch/cl-1-x' })).toBe(true);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'shop/shop-101-cart' }, 'shop/shop-')).toBe(true);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'clutch/cl-1-x' }, 'shop/shop-')).toBe(false);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'security/2026-12-02' }, 'shop/shop-')).toBe(true);
   // A scheduled gardening pass's PR is babysat too, whoever opened it. Its merge still meets the bot rule.
-  expect(isAgentPr({ ...pr, headRef: 'gardening/2026-12-02' }, 'shop/shop-')).toBe(true);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'gardening/2026-12-02' }, 'shop/shop-')).toBe(true);
   expect(
-    isAgentPr({
+    Babysit.isAgentPr({
       author: 'gardener[bot]',
       authorIsBot: true,
       headRef: 'gardening/2026-12-02',
       fork: false,
     }),
   ).toBe(true);
-  expect(isAgentPr({ ...pr, headRef: 'gardening/tidy' })).toBe(false);
-  expect(isAgentPr({ ...pr, headRef: 'revert/12' })).toBe(false);
-  expect(isAgentPr({ ...pr, headRef: 'gardening/2026-12-02', fork: true })).toBe(false);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'gardening/tidy' })).toBe(false);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'revert/12' })).toBe(false);
+  expect(Babysit.isAgentPr({ ...pr, headRef: 'gardening/2026-12-02', fork: true })).toBe(false);
   expect(
-    isAgentPr({ author: 'eggdev-clutch-bot', authorIsBot: true, headRef: 'x', fork: true }),
+    Babysit.isAgentPr({ author: 'eggdev-clutch-bot', authorIsBot: true, headRef: 'x', fork: true }),
   ).toBe(false);
   // A Renovate PR is a bot PR, which auto-merge judges by the bot rule, not an agent PR.
   expect(
-    isAgentPr({ author: 'renovate', authorIsBot: true, headRef: 'renovate/x', fork: false }),
+    Babysit.isAgentPr({
+      author: 'renovate',
+      authorIsBot: true,
+      headRef: 'renovate/x',
+      fork: false,
+    }),
   ).toBe(false);
   const work = { threads: [thread('T1')] };
-  expect(plan(state({ ...work, draft: true }), now).skip).toBe('closed or draft');
-  expect(plan(state({ ...work, labels: ['babysit:off'] }), now).skip).toBe('labelled babysit:off');
+  expect(Babysit.plan(state({ ...work, draft: true }), now).skip).toBe('closed or draft');
+  expect(Babysit.plan(state({ ...work, labels: ['babysit:off'] }), now).skip).toBe(
+    'labelled babysit:off',
+  );
 });
 
 test('the same work on the same head stops after the cap, and is stuck', () => {
-  const rounds = Array.from({ length: roundsPerTrigger }, () => round());
-  const next = plan(
+  const rounds = Array.from({ length: Babysit.roundsPerTrigger }, () => round());
+  const next = Babysit.plan(
     state({ threads: [thread('T1')], log: { version: 1, answered: [], rounds } }),
     now,
   );
@@ -173,7 +174,7 @@ test('the same work on the same head stops after the cap, and is stuck', () => {
   expect(next.skip).toContain('already met the same work');
   // A new head is new work.
   expect(
-    plan(
+    Babysit.plan(
       state({
         head: 'fff0000',
         threads: [thread('T1')],
@@ -185,13 +186,13 @@ test('the same work on the same head stops after the cap, and is stuck', () => {
 });
 
 test('the daily cap counts the rounds of the UTC day', () => {
-  const rounds = Array.from({ length: roundsPerDay }, (_, i) => round({ head: `h${i}` }));
+  const rounds = Array.from({ length: Babysit.roundsPerDay }, (_, i) => round({ head: `h${i}` }));
   const log = { version: 1 as const, answered: [], rounds };
-  expect(roundsToday(log, now)).toBe(roundsPerDay);
-  expect(plan(state({ threads: [thread('T1')], log }), now).skip).toBe(
-    `${roundsPerDay} rounds today already`,
+  expect(BabysitLog.roundsToday(log, now)).toBe(Babysit.roundsPerDay);
+  expect(Babysit.plan(state({ threads: [thread('T1')], log }), now).skip).toBe(
+    `${Babysit.roundsPerDay} rounds today already`,
   );
-  expect(roundsToday(log, '2026-11-05T00:01:00Z')).toBe(0);
+  expect(BabysitLog.roundsToday(log, '2026-11-05T00:01:00Z')).toBe(0);
 });
 
 test('a stuck PR waits for a new head or a person', () => {
@@ -200,30 +201,30 @@ test('a stuck PR waits for a new head or a person', () => {
     answered: [],
     rounds: [round({ outcome: 'stuck', at: '2026-11-04T11:00:00Z' })],
   };
-  const base = { labels: [stuckLabel], log, threads: [thread('T1')] };
-  expect(plan(state(base), now).skip).toBe(`labelled ${stuckLabel}`);
+  const base = { labels: [Babysit.stuckLabel], log, threads: [thread('T1')] };
+  expect(Babysit.plan(state(base), now).skip).toBe(`labelled ${Babysit.stuckLabel}`);
   const comments = [{ id: 9, author: 'eggdev', body: 'Try a merge instead.', at: now, url: '' }];
-  expect(plan(state({ ...base, comments }), now).skip).toBeNull();
+  expect(Babysit.plan(state({ ...base, comments }), now).skip).toBeNull();
 });
 
 test('only a pushed fix or a no-change resolves a thread', () => {
-  expect(resolves('must-fix', 'abc')).toBe(true);
-  expect(resolves('must-fix', null)).toBe(false);
-  expect(resolves('no-change', null)).toBe(true);
-  expect(resolves('owner', 'abc')).toBe(false);
-  expect(actionOf('cheap-fix', 'abcdef123')).toBe('fixed in abcdef1');
+  expect(BabysitAnswer.resolves('must-fix', 'abc')).toBe(true);
+  expect(BabysitAnswer.resolves('must-fix', null)).toBe(false);
+  expect(BabysitAnswer.resolves('no-change', null)).toBe(true);
+  expect(BabysitAnswer.resolves('owner', 'abc')).toBe(false);
+  expect(BabysitAnswer.actionOf('cheap-fix', 'abcdef123')).toBe('fixed in abcdef1');
 });
 
 test('after the approval a cheap fix waits, and a must-fix still pushes', () => {
-  const answers: Array<Answer> = [
+  const answers: Answer[] = [
     { kind: 'thread', ref: 'T1', decision: 'cheap-fix', reason: '', reply: '' },
     { kind: 'thread', ref: 'T2', decision: 'must-fix', reason: '', reply: '' },
   ];
-  expect(afterApproval(answers, true).map((a) => a.decision)).toEqual([
+  expect(BabysitAnswer.afterApproval(answers, true).map((a) => a.decision)).toEqual([
     'after-approval',
     'must-fix',
   ]);
-  expect(afterApproval(answers, false)).toEqual(answers);
+  expect(BabysitAnswer.afterApproval(answers, false)).toEqual(answers);
 });
 
 test('an owner item leaves the round waiting for the owner', () => {
@@ -236,12 +237,20 @@ test('an owner item leaves the round waiting for the owner', () => {
     action: '',
     resolved: false,
   };
-  expect(outcomeOf([{ ...item, decision: 'owner' }], null, 'none').outcome).toBe('waiting-owner');
-  expect(outcomeOf([{ ...item, decision: 'no-change' }], null, 'none').outcome).toBe('done');
-  expect(outcomeOf([], null, 'conflict-stuck').outcome).toBe('stuck');
+  expect(BabysitApply.outcomeOf([{ ...item, decision: 'owner' }], null, 'none').outcome).toBe(
+    'waiting-owner',
+  );
+  expect(BabysitApply.outcomeOf([{ ...item, decision: 'no-change' }], null, 'none').outcome).toBe(
+    'done',
+  );
+  expect(BabysitApply.outcomeOf([], null, 'conflict-stuck').outcome).toBe('stuck');
   // A fix that did not pass validate pushes nothing, and the round is stuck, not done.
-  expect(outcomeOf([{ ...item, decision: 'must-fix' }], null, 'none').outcome).toBe('stuck');
-  expect(outcomeOf([{ ...item, decision: 'must-fix' }], 'abc', 'none').outcome).toBe('done');
+  expect(BabysitApply.outcomeOf([{ ...item, decision: 'must-fix' }], null, 'none').outcome).toBe(
+    'stuck',
+  );
+  expect(BabysitApply.outcomeOf([{ ...item, decision: 'must-fix' }], 'abc', 'none').outcome).toBe(
+    'done',
+  );
 });
 
 test('apply replies in each thread, resolves the answered ones, reruns a flaky check and writes the log', async () => {
@@ -269,11 +278,11 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
       },
     },
   });
-  const { run, calls } = fake([
+  const { run, calls } = FakeRun.fake([
     ['gh api graphql -F', { out: graph }],
     ['gh api repos/acme/shop/compare', { out: '0' }],
   ]);
-  const next = plan(
+  const next = Babysit.plan(
     state({
       threads: [thread('T1'), thread('T2'), thread('T3')],
       failed: [{ name: 'journeys', url: 'https://github.com/acme/shop/actions/runs/99/job/1' }],
@@ -283,7 +292,7 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
     }),
     now,
   );
-  const answers: Array<Answer> = [
+  const answers: Answer[] = [
     { kind: 'thread', ref: 'T1', decision: 'must-fix', reason: 'real', reply: 'Renamed.' },
     {
       kind: 'thread',
@@ -302,7 +311,7 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
       reply: 'Yes, the sweep reads it.',
     },
   ];
-  const result = await apply(run, {
+  const result = await BabysitApply.apply(run, {
     repo: 'acme/shop',
     owner: 'eggdev',
     plan: next,
@@ -319,7 +328,9 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
     .map((c) => /threadId: "(\w+)"/u.exec(c)?.[1]);
   expect(resolved).toEqual(['T1', 'T2']);
   expect(calls.filter((c) => c.includes('/replies')).length).toBe(3);
-  expect(calls.some((c) => c.startsWith(`${localCi()} rerun acme/shop#7 `))).toBe(true);
+  expect(calls.some((c) => c.startsWith(`${BabysitAnswer.localCi()} rerun acme/shop#7 `))).toBe(
+    true,
+  );
   expect(
     calls.some((c) => c.startsWith('gh pr comment 7') && c.includes('Babysitter replies')),
   ).toBe(true);
@@ -331,21 +342,27 @@ test('apply replies in each thread, resolves the answered ones, reruns a flaky c
 });
 
 test('GitHub approval does not trigger a round; owner decisions use pr merge --owner', () => {
-  const left = thread('T9', `The owner decides.\n\n${replyMarker}`);
-  expect(plan(state({ threads: [left] }), now).skip).toBe('nothing to do');
-  const next = plan(state({ threads: [left], approved: true }), now);
+  const left = thread('T9', `The owner decides.\n\n${Babysit.replyMarker}`);
+  expect(Babysit.plan(state({ threads: [left] }), now).skip).toBe('nothing to do');
+  const next = Babysit.plan(state({ threads: [left], approved: true }), now);
   expect(next.triggers).toEqual([]);
   expect(next.threads).toEqual([]);
 });
 
 test("the owner's approval never closes a blocking finding's thread", () => {
   const blocking: Thread = {
-    ...thread('T8', `The fix did not pass validate.\n\n${replyMarker}`),
+    ...thread('T8', `The fix did not pass validate.\n\n${Babysit.replyMarker}`),
     comments: [
       { id: 21, author: 'github-actions', body: 'blocking: docs did not move', at: now, url: '' },
-      { id: 22, author: 'eggdev', body: `Left for the owner.\n\n${replyMarker}`, at: now, url: '' },
+      {
+        id: 22,
+        author: 'eggdev',
+        body: `Left for the owner.\n\n${Babysit.replyMarker}`,
+        at: now,
+        url: '',
+      },
     ],
   };
-  const next = plan(state({ threads: [blocking], approved: true }), now);
+  const next = Babysit.plan(state({ threads: [blocking], approved: true }), now);
   expect(next.skip).toBe('nothing to do');
 });

@@ -2,18 +2,18 @@ import { expect, test } from 'bun:test';
 import { chmod } from 'node:fs/promises';
 import path from 'node:path';
 
-import { gitOrThrow as git } from '@/git';
+import * as Git from '@/git';
 import { runStage } from '@/run-stage';
 import { defined } from '@/testing/defined';
 import { fakeBin } from '@/testing/fake-bin';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const claude = { id: 'claude', label: 'Claude Code', bin: 'claude' };
 const codex = { id: 'codex', label: 'Codex', bin: 'codex' };
 
 test('the Claude survey runs unattended in the project, and may not run any shell command it likes', async () => {
   await using bin = await fakeBin(['claude']);
-  await using project = await gitRepo({});
+  await using project = await GitRepo.gitRepo({});
   expect(
     await runStage({
       provider: claude,
@@ -36,7 +36,7 @@ test('the Claude survey runs unattended in the project, and may not run any shel
 
 test('the Codex survey runs unattended in the workspace-write sandbox', async () => {
   await using bin = await fakeBin(['codex']);
-  await using project = await gitRepo({});
+  await using project = await GitRepo.gitRepo({});
   expect(
     await runStage({
       provider: codex,
@@ -56,7 +56,7 @@ test('the Codex survey runs unattended in the workspace-write sandbox', async ()
 
 test('the interview opens the agent chat in the project with the kickoff entry point', async () => {
   await using bin = await fakeBin(['claude', 'codex']);
-  await using project = await gitRepo({});
+  await using project = await GitRepo.gitRepo({});
   await runStage({
     provider: claude,
     stage: 'interview',
@@ -79,7 +79,7 @@ test('the interview opens the agent chat in the project with the kickoff entry p
 
 test("a failed stage returns the agent's exit code", async () => {
   await using bin = await fakeBin(['claude'], { exitCode: 3 });
-  await using project = await gitRepo({});
+  await using project = await GitRepo.gitRepo({});
   expect(
     await runStage({
       provider: claude,
@@ -92,7 +92,7 @@ test("a failed stage returns the agent's exit code", async () => {
 
 test('the Claude migration may delete files and fix them in place, and the survey may not', async () => {
   await using bin = await fakeBin(['claude']);
-  await using project = await gitRepo({});
+  await using project = await GitRepo.gitRepo({});
   for (const stage of ['survey', 'migrate'] as const) {
     await runStage({ provider: claude, stage, root: project.root, env: { PATH: bin.dir } });
   }
@@ -107,9 +107,9 @@ test('the Claude migration may delete files and fix them in place, and the surve
 });
 
 test('a stage commits past the Git hooks, because the gate passes only after the migration', async () => {
-  await using project = await gitRepo({ 'hooks/pre-commit': '#!/bin/sh\nexit 1\n' });
+  await using project = await GitRepo.gitRepo({ 'hooks/pre-commit': '#!/bin/sh\nexit 1\n' });
   await chmod(path.join(project.root, 'hooks/pre-commit'), 0o755);
-  await git(project.root, 'config', 'core.hooksPath', 'hooks');
+  await Git.gitOrThrow(project.root, 'config', 'core.hooksPath', 'hooks');
   await using bin = await fakeBin(['claude'], {
     run: 'git commit --allow-empty --quiet -m "Survey drafts"',
   });
@@ -123,7 +123,7 @@ test('a stage commits past the Git hooks, because the gate passes only after the
       }),
     ).toBe(0);
   }
-  expect(await git(project.root, 'log', '--format=%s')).toStartWith(
+  expect(await Git.gitOrThrow(project.root, 'log', '--format=%s')).toStartWith(
     'Survey drafts\nSurvey drafts\nSurvey drafts\n',
   );
 });

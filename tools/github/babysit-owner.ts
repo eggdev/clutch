@@ -1,10 +1,10 @@
-import { plan } from '@tools/github/babysit';
+import * as Babysit from '@tools/github/babysit';
 import type { OwnerCheck } from '@tools/github/babysit';
-import { blockingOnlyFix, unanswered } from '@tools/github/babysit-answer';
+import * as BabysitAnswer from '@tools/github/babysit-answer';
 import type { Item } from '@tools/github/babysit-log';
-import { readPr } from '@tools/github/babysit-read';
+import * as BabysitRead from '@tools/github/babysit-read';
 import type { Run } from '@tools/github/stack';
-import { prStatus } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 import type { PrStatus } from '@tools/github/status';
 
 /**
@@ -45,18 +45,18 @@ export function decisionsNow(items: ReadonlyArray<Item>) {
   return items.filter(
     (item) =>
       item.decision === 'owner' &&
-      item.reason !== unanswered &&
-      (item.kind === 'check' || item.reason.startsWith(blockingOnlyFix)),
+      item.reason !== BabysitAnswer.unanswered &&
+      (item.kind === 'check' || item.reason.startsWith(BabysitAnswer.blockingOnlyFix)),
   );
 }
 
 /** Reads PR `number`, and says whether only the owner is left. */
 export async function ownerLeft(run: Run, repo: string, owner: string, number: number) {
   const [status, state] = await Promise.all([
-    prStatus(run, String(number)),
-    readPr(run, repo, number, owner),
+    Status.prStatus(run, String(number)),
+    BabysitRead.readPr(run, repo, number, owner),
   ]);
-  const next = plan(state, new Date().toISOString());
+  const next = Babysit.plan(state, new Date().toISOString());
   const workLeft =
     next.threads.length > 0 ||
     next.comments.length > 0 ||

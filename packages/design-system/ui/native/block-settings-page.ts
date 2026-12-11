@@ -1,50 +1,44 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  NOTIFICATION_ROWS,
-  PHOTO_HUES,
-  SECURITY_ROWS,
-  SETTINGS_SECTIONS,
-  ZONES,
-  initialsOf,
-} from '@repo/design-system/ui/block-settings-page-data';
+import * as BlockSettingsPageData from '@repo/design-system/ui/block-settings-page-data';
 import type { BlockSettingsPageOptions } from '@repo/design-system/ui/block-settings-page-options';
-import {
-  BlockSettingsPageMessage as Message,
-  blockSettingsPageSpec,
-  blockSettingsPageState,
-  blockSettingsPageView,
-} from '@repo/design-system/ui/block-settings-page-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import * as BlockSettingsPageState from '@repo/design-system/ui/block-settings-page-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { renderNativeSettingsSaveBar } from '@repo/design-system/ui/native/internal/block-settings-page-parts';
-import { Select } from '@repo/design-system/ui/native/select';
+import { select } from '@repo/design-system/ui/native/select';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { switchControl } from '@repo/design-system/ui/native/switch';
+import { tabs } from '@repo/design-system/ui/native/tabs';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import { User } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeReads }).make({
-  ...blockSettingsPageState,
+const Control = Native.component({
+  ...BlockSettingsPageState.blockSettingsPageSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSettingsPageState.blockSettingsPageState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const v = (key: string) => model.draft[key] ?? '';
-    const { pending, photo, hasPhoto } = blockSettingsPageView(model);
-    const hue = PHOTO_HUES[Number(photo) % PHOTO_HUES.length] ?? PHOTO_HUES[0];
+    const { pending, photo, hasPhoto } = BlockSettingsPageState.blockSettingsPageView(model);
+    const hue =
+      BlockSettingsPageData.PHOTO_HUES[Number(photo) % BlockSettingsPageData.PHOTO_HUES.length] ??
+      BlockSettingsPageData.PHOTO_HUES[0];
 
     const heading = (title: string, blurb: string) =>
       h.view.style({ gap: sp * 1 }).children(
         h.text
           .prop('accessibilityRole', 'header')
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 4.5,
             fontWeight: '600',
             color: theme.fg,
@@ -52,7 +46,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
           .children(title),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 3.5,
             color: theme.fgMuted,
           })
@@ -66,25 +60,26 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: '500',
               color: theme.fg,
             })
             .children(label),
-          Input(h)
+          input(h)
             .prop('accessibilityLabel', label)
             .prop('value', v(key))
-            .on('input', ({ value }) => Message.Typed({ key, value })),
-          hint === undefined
-            ? null
-            : h.text
-                .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: sp * 3,
-                  color: theme.fgMuted,
-                })
-                .children(hint),
+            .on('input', ({ value }) =>
+              BlockSettingsPageState.BlockSettingsPageMessage.Typed({ key, value }),
+            ),
+          hint !== undefined &&
+            h.text
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: sp * 3,
+                color: theme.fgMuted,
+              })
+              .children(hint),
         );
 
     const switchRows = (
@@ -104,7 +99,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
               h.view.style({ flex: 1, minWidth: 0, gap: sp * 0.5 }).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     fontWeight: '500',
                     color: theme.fg,
@@ -112,17 +107,18 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                   .children(row.title),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3,
                     color: theme.fgMuted,
                   })
                   .children(row.hint),
               ),
-              Switch(h, {
+              switchControl(h, {
                 key: `settings-page-${row.key}`,
                 id: `settings-page-${row.key}`,
                 checked: v(row.key) === '1',
-                onCheckedChange: (on) => Message.Toggled({ key: row.key, on }),
+                onCheckedChange: (on) =>
+                  BlockSettingsPageState.BlockSettingsPageMessage.Toggled({ key: row.key, on }),
                 attrs: { 'aria-label': row.title, 'aria-description': row.hint },
               }),
             ),
@@ -139,7 +135,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
               .style({
                 width: sp * 16,
                 height: sp * 16,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 alignItems: 'center',
                 justifyContent: 'center',
                 backgroundColor: nativeColor(hue),
@@ -147,12 +143,12 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 5,
                     fontWeight: '600',
                     color: '#ffffff',
                   })
-                  .children(initialsOf(v('name'))),
+                  .children(BlockSettingsPageData.initialsOf(v('name'))),
               )
           : h.view
               .key('photo-none')
@@ -160,18 +156,18 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
               .style({
                 width: sp * 16,
                 height: sp * 16,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 borderWidth: 1,
                 borderStyle: 'dashed',
                 borderColor: theme.line,
                 alignItems: 'center',
                 justifyContent: 'center',
               })
-              .children(Icon(h, { icon: User, size: 20, color: theme.fgMuted })),
+              .children(icon(h, { icon: User, size: 20, color: theme.fgMuted })),
         h.view.style({ flex: 1, gap: sp * 2 }).children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fgMuted,
             })
@@ -180,7 +176,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
             ),
           h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
             Pressable(h, {
-              onPress: Message.ChangedPhoto(),
+              onPress: BlockSettingsPageState.BlockSettingsPageMessage.ChangedPhoto(),
               props: { pressedStyle: { opacity: 0.85 } },
             })
               .prop('accessible', true)
@@ -197,7 +193,7 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                   .children('Change photo'),
               ),
             Pressable(h, {
-              onPress: Message.RemovedPhoto(),
+              onPress: BlockSettingsPageState.BlockSettingsPageMessage.RemovedPhoto(),
               props: { disabled: !hasPhoto, pressedStyle: { opacity: 0.85 } },
             })
               .prop('accessible', true)
@@ -232,25 +228,29 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 fontWeight: '500',
                 color: theme.fg,
               })
               .children('Time zone'),
-            Select(h, {
+            select(h, {
               key: 'settings-page-tz',
               value: v('tz'),
-              onValueChange: (value) => Message.Typed({ key: 'tz', value }),
-              items: [...ZONES],
+              onValueChange: (value) =>
+                BlockSettingsPageState.BlockSettingsPageMessage.Typed({ key: 'tz', value }),
+              items: [...BlockSettingsPageData.ZONES],
               view: (s) => [
                 s.trigger({ attrs: { 'aria-label': 'Time zone' } }, s.value()),
-                s.content({}, ...ZONES.map((z) => s.item({ value: z.value }))),
+                s.content(
+                  {},
+                  ...BlockSettingsPageData.ZONES.map((z) => s.item({ value: z.value })),
+                ),
               ],
             }),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3,
                 color: theme.fgMuted,
               })
@@ -259,29 +259,29 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
       ),
     );
 
-    const sectionBody = (id: string) => {
-      switch (id) {
-        case 'notifications': {
-          return h.view
+    const sectionBody = (id: string) =>
+      Match.value(id).pipe(
+        Match.when('notifications', () =>
+          h.view
             .style({ gap: sp * 6 })
             .children(
               heading(
                 'Notifications',
                 'Choose which events reach your inbox. Urgent changes always do.',
               ),
-              switchRows(NOTIFICATION_ROWS),
-            );
-        }
-        case 'security': {
-          return h.view
+              switchRows(BlockSettingsPageData.NOTIFICATION_ROWS),
+            ),
+        ),
+        Match.when('security', () =>
+          h.view
             .style({ gap: sp * 6 })
             .children(
               heading('Security', 'Keep your account safe on shared front-desk computers.'),
-              switchRows(SECURITY_ROWS),
-            );
-        }
-        case 'billing': {
-          return h.view
+              switchRows(BlockSettingsPageData.SECURITY_ROWS),
+            ),
+        ),
+        Match.when('billing', () =>
+          h.view
             .style({ gap: sp * 6 })
             .children(
               heading(
@@ -294,13 +294,10 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                   field('billName', 'Name on invoices'),
                   field('billEmail', 'Send invoices to', 'Your clinic plan renews on Dec 1.'),
                 ),
-            );
-        }
-        default: {
-          return profile;
-        }
-      }
-    };
+            ),
+        ),
+        Match.orElse(() => profile),
+      );
 
     return h.view
       .key('settings-page')
@@ -320,11 +317,11 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
                 h.text.style(chrome.subtitle.text).children('Harbour Street Physio, on Fernhill'),
               ),
           ),
-        Tabs(h, {
+        tabs(h, {
           key: 'settings-page-tabs',
           value: model.section,
-          onSelect: (id) => Message.SelectedSection({ id }),
-          tabs: SETTINGS_SECTIONS.map((s) => ({
+          onSelect: (id) => BlockSettingsPageState.BlockSettingsPageMessage.SelectedSection({ id }),
+          tabs: BlockSettingsPageData.SETTINGS_SECTIONS.map((s) => ({
             value: s.id,
             label: s.label,
             content: h.view.style({ padding: sp * 5 }).children(sectionBody(s.id)),
@@ -335,6 +332,6 @@ const Control = Native.component({ ...blockSettingsPageSpec, reads: nativeThemeR
   },
 });
 
-export function BlockSettingsPage<M>(h: ThemedH<M>, options: BlockSettingsPageOptions = {}) {
+export function blockSettingsPage<M>(h: ThemedH<M>, options: BlockSettingsPageOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

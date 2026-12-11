@@ -1,8 +1,4 @@
-import {
-  INITIAL_KANBAN_CARDS,
-  KANBAN_COLUMNS,
-  KanbanCardSchema,
-} from '@repo/design-system/ui/block-kanban-board-data';
+import * as BlockKanbanBoardData from '@repo/design-system/ui/block-kanban-board-data';
 import type { KanbanCard } from '@repo/design-system/ui/block-kanban-board-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -27,7 +23,7 @@ export const blockKanbanBoardSpec = {
   name: 'DesignSystemBlockKanbanBoard',
   props: Schema.Struct({ className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
-    cards: Schema.Array(KanbanCardSchema),
+    cards: Schema.Array(BlockKanbanBoardData.KanbanCardSchema),
     mode: Schema.Literals(['status', 'lanes']),
     openCard: Schema.NullOr(Schema.String),
     addIn: Schema.NullOr(Schema.String),
@@ -48,7 +44,7 @@ function applyLayout(
   urgentFilter: boolean | null,
 ): ReadonlyArray<KanbanCard> {
   const byId = new Map(cards.map((c) => [c.id, c]));
-  const updated: Array<KanbanCard> = [];
+  const updated: KanbanCard[] = [];
   const seen = new Set<string>();
   for (const { id, ids } of layout) {
     for (const cardId of ids) {
@@ -68,14 +64,14 @@ function applyLayout(
 }
 
 function overLimit(cards: ReadonlyArray<KanbanCard>): ReadonlyArray<string> {
-  return KANBAN_COLUMNS.filter(
+  return BlockKanbanBoardData.KANBAN_COLUMNS.filter(
     (c) => c.limit !== undefined && cards.filter((x) => x.status === c.id).length > c.limit,
   ).map((c) => c.title);
 }
 
 const blockKanbanBoardStateRaw = {
   init: definition.init(() => ({
-    cards: INITIAL_KANBAN_CARDS,
+    cards: BlockKanbanBoardData.INITIAL_KANBAN_CARDS,
     mode: 'status' as const,
     openCard: null,
     addIn: null,
@@ -103,7 +99,7 @@ const blockKanbanBoardStateRaw = {
         return $.model;
       }
       const status = $.model.addIn;
-      const column = KANBAN_COLUMNS.find((c) => c.id === status);
+      const column = BlockKanbanBoardData.KANBAN_COLUMNS.find((c) => c.id === status);
       if (
         column?.limit !== undefined &&
         $.model.cards.filter((c) => c.status === status).length >= column.limit

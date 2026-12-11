@@ -1,5 +1,5 @@
 import type { AnswerBlock } from '@repo/design-system/ui/block-ai-answer-blocks';
-import { totalAnswerUnits } from '@repo/design-system/ui/block-ai-answer-blocks';
+import * as BlockAiAnswerBlocks from '@repo/design-system/ui/block-ai-answer-blocks';
 
 /** A source an answer cites. The dot is a data color with no token. */
 export type AnswerSource = {
@@ -299,4 +299,4 @@ export const LEAD = 10;
 export const LINK = 'https://fernhill.example/answers/late-cancellations-4xk2';
 
 export const unitsOfAnswer = (topic: number, question: string, variant: string) =>
-  totalAnswerUnits(blocksOf(answerFor(topic, question), variant));
+  BlockAiAnswerBlocks.totalAnswerUnits(blocksOf(answerFor(topic, question), variant));

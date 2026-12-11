@@ -1,45 +1,37 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  FEEDBACK_AREAS,
-  FEEDBACK_FILTERS,
-  FEEDBACK_SORTS,
-  FEEDBACK_STATUS,
-  feedbackInitials,
-} from '@repo/design-system/ui/block-feedback-board-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockFeedbackBoardData from '@repo/design-system/ui/block-feedback-board-data';
 import type { FeedbackItem } from '@repo/design-system/ui/block-feedback-board-data';
 import type { BlockFeedbackBoardOptions } from '@repo/design-system/ui/block-feedback-board-options';
-import {
-  BlockFeedbackBoardMessage as Message,
-  blockFeedbackBoardSpec,
-  blockFeedbackBoardState,
-  blockFeedbackBoardView,
-} from '@repo/design-system/ui/block-feedback-board-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import * as BlockFeedbackBoardState from '@repo/design-system/ui/block-feedback-board-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { nativeFeedbackForm } from '@repo/design-system/ui/native/internal/block-feedback-board-parts';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 import { ChevronUp, MessageSquare, Plus } from 'lucide';
 
-const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeThemeReads }).make({
-  ...blockFeedbackBoardState,
+const Control = Native.component({
+  ...BlockFeedbackBoardState.blockFeedbackBoardSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockFeedbackBoardState.blockFeedbackBoardState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const { count, visible } = blockFeedbackBoardView(model);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const { count, visible } = BlockFeedbackBoardState.blockFeedbackBoardView(model);
 
     const mutedSmall = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
       color: theme.fgMuted,
     };
 
@@ -62,45 +54,51 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
           .horizontal()
           .prop('showsHorizontalScrollIndicator', false)
           .children(
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: 'feedback-filter',
               type: 'single',
               value: model.filter,
               onValueChange: (value) =>
-                value === '' || Array.isArray(value) ? undefined : Message.Filtered({ value }),
+                value === '' || globalThis.Array.isArray(value)
+                  ? undefined
+                  : BlockFeedbackBoardState.BlockFeedbackBoardMessage.Filtered({ value }),
               attrs: { 'aria-label': 'Status' },
               view: (g) =>
                 g
                   .root()
                   .children(
-                    FEEDBACK_FILTERS.map((f) =>
+                    BlockFeedbackBoardData.FEEDBACK_FILTERS.map((f) =>
                       g.item(f.value, { label: f.label }).children(`${f.label} ${count(f.value)}`),
                     ),
                   ),
             }),
           ),
-        ToggleGroup(h, {
+        toggleGroup(h, {
           key: 'feedback-sort',
           type: 'single',
           value: model.sort,
           onValueChange: (value) =>
-            value === '' || Array.isArray(value) ? undefined : Message.Sorted({ value }),
+            value === '' || globalThis.Array.isArray(value)
+              ? undefined
+              : BlockFeedbackBoardState.BlockFeedbackBoardMessage.Sorted({ value }),
           attrs: { 'aria-label': 'Sort requests' },
           view: (g) =>
             g
               .root()
               .children(
-                FEEDBACK_SORTS.map((s) => g.item(s.value, { label: s.label }).children(s.label)),
+                BlockFeedbackBoardData.FEEDBACK_SORTS.map((s) =>
+                  g.item(s.value, { label: s.label }).children(s.label),
+                ),
               ),
         }),
       );
 
     const row = (item: FeedbackItem, index: number, total: number) => {
-      const status = FEEDBACK_STATUS[item.status];
-      const area = FEEDBACK_AREAS.find((a) => a.id === item.area);
+      const status = BlockFeedbackBoardData.FEEDBACK_STATUS[item.status];
+      const area = BlockFeedbackBoardData.FEEDBACK_AREAS.find((a) => a.id === item.area);
       const open = model.open.includes(item.id);
       const draft = model.drafts[item.id] ?? '';
-      const statusHue = status.hue === null ? null : hueColors[status.hue];
+      const statusHue = status.hue === null ? null : BlockColors.hueColors[status.hue];
 
       return h.view
         .key(`item-${item.id}`)
@@ -122,7 +120,7 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
             })
             .children(
               Pressable(h, {
-                onPress: Message.Voted({ id: item.id }),
+                onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.Voted({ id: item.id }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .prop('accessible', true)
@@ -141,26 +139,26 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
                   backgroundColor: item.voted ? theme.accent : theme.surface,
                 })
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: ChevronUp,
                     size: 16,
                     color: item.voted ? theme.onAccent : theme.fg,
                   }),
-                  RollingNumber(h, { key: `votes-${item.id}`, text: String(item.votes) }),
+                  rollingNumber(h, { key: `votes-${item.id}`, text: String(item.votes) }),
                 ),
               h.view.style({ flex: 1, minWidth: 0, flexDirection: 'column', gap: 6 }).children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textLabel,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textLabel,
                     fontWeight: '500',
                     color: theme.fg,
                   })
                   .children(item.title),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textLabel,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textLabel,
                     color: theme.fgMuted,
                   })
                   .children(item.desc),
@@ -177,12 +175,16 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
                         flexDirection: 'row',
                         alignItems: 'center',
                         gap: 6,
-                        borderRadius: nativeMetrics.radiusPill,
+                        borderRadius: NativeTokens.nativeMetrics.radiusPill,
                         paddingHorizontal: sp * 2,
                         paddingVertical: 2,
                         ...(statusHue === null
                           ? { borderWidth: 1, borderStyle: 'dashed', borderColor: theme.line }
-                          : { backgroundColor: nativeColor(withAlpha(statusHue.fill, 0.15)) }),
+                          : {
+                              backgroundColor: nativeColor(
+                                BlockColors.withAlpha(statusHue.fill, 0.15),
+                              ),
+                            }),
                       })
                       .children(
                         h.view.style({
@@ -203,8 +205,8 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
                         }),
                         h.text
                           .style({
-                            fontFamily: nativeMetrics.fontFamily,
-                            fontSize: nativeMetrics.textCaption,
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                            fontSize: NativeTokens.nativeMetrics.textCaption,
                             fontWeight: '500',
                             color: statusHue === null ? theme.fgMuted : nativeColor(statusHue.ink),
                           })
@@ -218,96 +220,100 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
                         backgroundColor:
                           area === undefined
                             ? theme.fgMuted
-                            : nativeColor(hueColors[area.hue].fill),
+                            : nativeColor(BlockColors.hueColors[area.hue].fill),
                       }),
                       h.text.style(mutedSmall).children(area?.label ?? ''),
                     ),
                     h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-                      Icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
-                      RollingNumber(h, {
+                      icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
+                      rollingNumber(h, {
                         key: `comments-${item.id}`,
                         text: String(item.comments),
                       }),
                     ),
                     h.text.style(mutedSmall).children(`${item.author}, ${item.when}`),
-                    Button(h, {
+                    button(h, {
                       variant: 'ghost',
                       size: 'sm',
                       label: `${open ? 'Hide comments' : 'Read comments'} on ${item.title}`,
-                      onPress: Message.ThreadToggled({ id: item.id }),
+                      onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.ThreadToggled({
+                        id: item.id,
+                      }),
                     }).children(open ? 'Hide comments' : 'Read comments'),
                   ),
               ),
             ),
-          open
-            ? h.view
-                .style({
-                  flexDirection: 'column',
-                  gap: sp * 3,
-                  paddingBottom: sp * 4,
-                  paddingLeft: 72,
-                })
-                .children(
-                  item.thread.length === 0
-                    ? h.text.style(mutedSmall).children('No comments yet.')
-                    : h.view.style({ flexDirection: 'column', gap: sp * 3 }).children(
-                        ...item.thread.map((c, ci) =>
-                          h.view
-                            .key(`c-${item.id}-${ci}`)
-                            .style({ flexDirection: 'row', alignItems: 'flex-start', gap: 10 })
-                            .children(
-                              h.view
-                                .style({
-                                  width: 24,
-                                  height: 24,
-                                  borderRadius: 12,
-                                  backgroundColor: theme.press,
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                })
-                                .children(
-                                  h.text
-                                    .style({
-                                      fontFamily: nativeMetrics.fontFamily,
-                                      fontSize: 10,
-                                      fontWeight: '600',
-                                      color: theme.fg,
-                                    })
-                                    .children(feedbackInitials(c.who)),
-                                ),
-                              h.view.style({ flex: 1, flexDirection: 'column' }).children(
-                                h.text.style(mutedSmall).children(`${c.who} ${c.when}`),
+          open &&
+            h.view
+              .style({
+                flexDirection: 'column',
+                gap: sp * 3,
+                paddingBottom: sp * 4,
+                paddingLeft: 72,
+              })
+              .children(
+                item.thread.length === 0
+                  ? h.text.style(mutedSmall).children('No comments yet.')
+                  : h.view.style({ flexDirection: 'column', gap: sp * 3 }).children(
+                      ...item.thread.map((c, ci) =>
+                        h.view
+                          .key(`c-${item.id}-${ci}`)
+                          .style({ flexDirection: 'row', alignItems: 'flex-start', gap: 10 })
+                          .children(
+                            h.view
+                              .style({
+                                width: 24,
+                                height: 24,
+                                borderRadius: 12,
+                                backgroundColor: theme.press,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                              })
+                              .children(
                                 h.text
                                   .style({
-                                    fontFamily: nativeMetrics.fontFamily,
-                                    fontSize: nativeMetrics.textLabel,
+                                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                                    fontSize: 10,
+                                    fontWeight: '600',
                                     color: theme.fg,
                                   })
-                                  .children(c.text),
+                                  .children(BlockFeedbackBoardData.feedbackInitials(c.who)),
                               ),
+                            h.view.style({ flex: 1, flexDirection: 'column' }).children(
+                              h.text.style(mutedSmall).children(`${c.who} ${c.when}`),
+                              h.text
+                                .style({
+                                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                                  fontSize: NativeTokens.nativeMetrics.textLabel,
+                                  color: theme.fg,
+                                })
+                                .children(c.text),
                             ),
-                        ),
+                          ),
                       ),
-                  h.view
-                    .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
-                    .children(
-                      Input(h, {})
-                        .prop('accessibilityLabel', `Add a comment on ${item.title}`)
-                        .prop('placeholder', 'Add a comment')
-                        .prop('value', draft)
-                        .style({ flex: 1 })
-                        .on('input', ({ value }: { readonly value: string }) =>
-                          Message.CommentTyped({ id: item.id, value }),
-                        ),
-                      Button(h, {
-                        variant: 'outline',
-                        label: 'Comment',
-                        disabled: draft.trim() === '',
-                        onPress: Message.CommentPosted({ id: item.id }),
-                      }).children('Comment'),
                     ),
-                )
-            : undefined,
+                h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
+                  input(h, {})
+                    .prop('accessibilityLabel', `Add a comment on ${item.title}`)
+                    .prop('placeholder', 'Add a comment')
+                    .prop('value', draft)
+                    .style({ flex: 1 })
+                    .on('input', ({ value }: { readonly value: string }) =>
+                      BlockFeedbackBoardState.BlockFeedbackBoardMessage.CommentTyped({
+                        id: item.id,
+                        value,
+                      }),
+                    ),
+                  button(h, {
+                    variant: 'outline',
+                    label: 'Comment',
+                    disabled: draft.trim() === '',
+                    onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.CommentPosted({
+                      id: item.id,
+                    }),
+                  }).children('Comment'),
+                ),
+              ),
         );
     };
 
@@ -338,13 +344,13 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
                     'What front desks and practitioners asked for, and where each one stands.',
                   ),
               ),
-            Button(h, {
+            button(h, {
               size: 'sm',
               label: 'New request',
-              onPress: Message.FormToggled(),
-            }).children(Icon(h, { icon: Plus, size: 16 }), 'New request'),
+              onPress: BlockFeedbackBoardState.BlockFeedbackBoardMessage.FormToggled(),
+            }).children(icon(h, { icon: Plus, size: 16 }), 'New request'),
           ),
-        model.composing ? nativeFeedbackForm(h, theme, model.idea, model.area) : undefined,
+        model.composing && nativeFeedbackForm(h, theme, model.idea, model.area),
         controls,
         visible.length === 0
           ? h.view
@@ -357,7 +363,7 @@ const Control = Native.component({ ...blockFeedbackBoardSpec, reads: nativeTheme
   },
 });
 
-export function BlockFeedbackBoard<M>(h: ThemedH<M>, options: BlockFeedbackBoardOptions = {}) {
+export function blockFeedbackBoard<M>(h: ThemedH<M>, options: BlockFeedbackBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

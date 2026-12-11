@@ -1,17 +1,7 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import type { ScatterChartOptions } from '@repo/design-system/ui/scatter-chart-options';
-import {
-  ScatterMessage,
-  scatterBehavior,
-  scatterProps,
-  scatterSpec,
-} from '@repo/design-system/ui/scatter-chart-options';
-import {
-  circlePath,
-  scatterPointOpacity,
-  scatterScene,
-  scatterSummary,
-} from '@repo/design-system/ui/scatter-chart-scene';
+import * as UiScatterChartOptions from '@repo/design-system/ui/scatter-chart-options';
+import * as ScatterChartScene from '@repo/design-system/ui/scatter-chart-scene';
 import { chartsMatrix as styles } from '@repo/design-system/ui/styles/charts-matrix';
 import { chartsMatrixWeb as web } from '@repo/design-system/ui/web/internal/charts-matrix.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -19,7 +9,7 @@ import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-type Msg = typeof ScatterMessage.Type;
+type Msg = typeof UiScatterChartOptions.ScatterMessage.Type;
 
 const trackPlot = Mount.makeStream(
   'DesignSystemScatterPlot',
@@ -33,7 +23,10 @@ const trackPlot = Mount.makeStream(
         const report = () =>
           Queue.offerUnsafe(
             queue,
-            ScatterMessage.Resized({ width: node.clientWidth, height: node.clientHeight }),
+            UiScatterChartOptions.ScatterMessage.Resized({
+              width: node.clientWidth,
+              height: node.clientHeight,
+            }),
           );
         const observer = new ResizeObserver(report);
         observer.observe(node);
@@ -66,15 +59,15 @@ function nextPoint(current: number, key: string, count: number): number {
   return current;
 }
 
-const Chart = Html.component(scatterSpec).make({
-  init: scatterBehavior.init,
+const Chart = Html.component(UiScatterChartOptions.scatterSpec).make({
+  init: UiScatterChartOptions.scatterBehavior.init,
   update: {
     Resized: ($, { width, height }) => (width > 0 ? $.evolve({ width, height }) : $.model),
     HoveredPoint: ($, { index }) => $.evolve({ hoveredPoint: index }),
     HoveredSeries: ($, { index }) => $.evolve({ hoveredSeries: index }),
   },
   view: (h, model) => {
-    const scene = scatterScene(h.props, model.width, model.height);
+    const scene = ScatterChartScene.scatterScene(h.props, model.width, model.height);
     const active = model.hoveredPoint >= 0 ? (scene.points[model.hoveredPoint] ?? null) : null;
     const tipLeft = active
       ? Math.max(8, Math.min(scene.width - 180, scene.margin.left + active.cx + 12))
@@ -90,16 +83,18 @@ const Chart = Html.component(scatterSpec).make({
           .attrs({
             tabindex: '0',
             role: 'img',
-            'aria-label': active ? `${h.props.title}. ${scatterSummary(active)}` : h.props.title,
+            'aria-label': active
+              ? `${h.props.title}. ${ScatterChartScene.scatterSummary(active)}`
+              : h.props.title,
           })
           .onMount(trackPlot({ title: h.props.title }))
-          .on('pointerleave', ScatterMessage.HoveredPoint({ index: -1 }))
-          .on('blur', ScatterMessage.HoveredPoint({ index: -1 }))
+          .on('pointerleave', UiScatterChartOptions.ScatterMessage.HoveredPoint({ index: -1 }))
+          .on('blur', UiScatterChartOptions.ScatterMessage.HoveredPoint({ index: -1 }))
           .on('keydown', (e) => {
             const next = nextPoint(model.hoveredPoint, e.key, scene.points.length);
             return next === model.hoveredPoint
               ? undefined
-              : ScatterMessage.HoveredPoint({ index: next });
+              : UiScatterChartOptions.ScatterMessage.HoveredPoint({ index: next });
           })
           .children(
             h.svg
@@ -155,7 +150,7 @@ const Chart = Html.component(scatterSpec).make({
                         'stroke-dasharray': '3 3',
                       }),
                     ...scene.points.map((pt) => {
-                      const opacity = scatterPointOpacity(
+                      const opacity = ScatterChartScene.scatterPointOpacity(
                         pt,
                         model.hoveredPoint,
                         model.hoveredSeries,
@@ -165,7 +160,7 @@ const Chart = Html.component(scatterSpec).make({
                         .key(`pt-${pt.index}`)
                         .class(stylex.props(web.point).className)
                         .attrs({
-                          d: circlePath(pt.cx, pt.cy, isActive ? pt.r + 2 : pt.r),
+                          d: ScatterChartScene.circlePath(pt.cx, pt.cy, isActive ? pt.r + 2 : pt.r),
                           fill: pt.strokeWidth > 0 ? 'var(--bg)' : pt.color,
                           stroke: isActive ? 'var(--fg)' : pt.color,
                           'stroke-width': String(
@@ -175,10 +170,13 @@ const Chart = Html.component(scatterSpec).make({
                           'data-point': String(pt.index),
                           'data-series': pt.seriesKey,
                         })
-                        .on('pointerenter', ScatterMessage.HoveredPoint({ index: pt.index }))
+                        .on(
+                          'pointerenter',
+                          UiScatterChartOptions.ScatterMessage.HoveredPoint({ index: pt.index }),
+                        )
                         .on(
                           'click',
-                          ScatterMessage.HoveredPoint({
+                          UiScatterChartOptions.ScatterMessage.HoveredPoint({
                             index: model.hoveredPoint === pt.index ? -1 : pt.index,
                           }),
                         );
@@ -237,12 +235,18 @@ const Chart = Html.component(scatterSpec).make({
                   .attrs({
                     role: 'listitem',
                     tabindex: '0',
-                    'aria-label': `${item.label}: ${groupedInteger(item.value)}`,
+                    'aria-label': `${item.label}: ${Format.groupedInteger(item.value)}`,
                   })
-                  .on('pointerenter', ScatterMessage.HoveredSeries({ index: idx }))
-                  .on('pointerleave', ScatterMessage.HoveredSeries({ index: null }))
-                  .on('focus', ScatterMessage.HoveredSeries({ index: idx }))
-                  .on('blur', ScatterMessage.HoveredSeries({ index: null }))
+                  .on(
+                    'pointerenter',
+                    UiScatterChartOptions.ScatterMessage.HoveredSeries({ index: idx }),
+                  )
+                  .on(
+                    'pointerleave',
+                    UiScatterChartOptions.ScatterMessage.HoveredSeries({ index: null }),
+                  )
+                  .on('focus', UiScatterChartOptions.ScatterMessage.HoveredSeries({ index: idx }))
+                  .on('blur', UiScatterChartOptions.ScatterMessage.HoveredSeries({ index: null }))
                   .children(
                     h.span
                       .class(stylex.props(styles.legendDot).className)
@@ -250,7 +254,7 @@ const Chart = Html.component(scatterSpec).make({
                     h.span.class(stylex.props(styles.legendLabel).className).children(item.label),
                     h.span
                       .class(stylex.props(styles.legendValue, web.tabular).className)
-                      .children(groupedInteger(item.value)),
+                      .children(Format.groupedInteger(item.value)),
                   ),
               ),
             ),
@@ -263,6 +267,6 @@ const Chart = Html.component(scatterSpec).make({
  * point tooltip inspection, keyboard navigation, and series legend dimming.
  * @public
  */
-export function ScatterChart<M>(h: Html.H<M>, options: ScatterChartOptions) {
-  return Chart(h, { key: options.title, props: scatterProps(options) });
+export function scatterChart<M>(h: Html.H<M>, options: ScatterChartOptions) {
+  return Chart(h, { key: options.title, props: UiScatterChartOptions.scatterProps(options) });
 }

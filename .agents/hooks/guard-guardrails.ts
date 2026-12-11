@@ -1,5 +1,5 @@
 // PreToolUse: a person approves each edit to a guardrail file. See docs/contributing/harness-engineering.md#agent-hooks.
-import { guardGuardrails } from '@tools/agent-hooks/guard-guardrails';
-import { runHook } from '@tools/agent-hooks/payload';
+import * as GuardGuardrails from '@tools/agent-hooks/guard-guardrails';
+import * as Payload from '@tools/agent-hooks/payload';
 
-await runHook(guardGuardrails);
+await Payload.runHook(GuardGuardrails.guardGuardrails);

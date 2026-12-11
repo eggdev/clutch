@@ -1,24 +1,18 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { iconoirMarks, lucideMarks, menuBack } from '@repo/design-system/ui/menu-icons';
-import { handlersOf } from '@repo/design-system/ui/menu-nodes';
+import * as MenuIcons from '@repo/design-system/ui/menu-icons';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import type { MenuNode } from '@repo/design-system/ui/menu-nodes';
-import {
-  menuSheetMessage,
-  menuSheetSpec,
-  menuSheetState,
-  pageOf,
-  sheetEntries,
-} from '@repo/design-system/ui/menu-sheet-state';
+import * as MenuSheetState from '@repo/design-system/ui/menu-sheet-state';
 import type { SheetEntry } from '@repo/design-system/ui/menu-sheet-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import { menuParts } from '@repo/design-system/ui/native/styles/menu-parts';
 import { menuSheet } from '@repo/design-system/ui/native/styles/menu-sheet';
 import { menubar } from '@repo/design-system/ui/native/styles/menubar';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { buttonParts } from '@repo/design-system/ui/options';
+import * as Options from '@repo/design-system/ui/options';
 
 const roleOf = (entry: SheetEntry) => {
   if (entry.kind === 'checkbox' || entry.kind === 'radio') {
@@ -27,8 +21,11 @@ const roleOf = (entry: SheetEntry) => {
   return 'menuitem';
 };
 
-const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).make({
-  ...menuSheetState,
+const Control = Native.component({
+  ...MenuSheetState.menuSheetSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...MenuSheetState.menuSheetState,
   view: (h, model) => {
     const { entries, label, trigger, variant, disabled } = h.props;
     const open = h.props.open ?? model.open;
@@ -37,11 +34,11 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
     const sheet = menuSheet(colors);
     const bar = menubar(colors);
     // The bar's menus draw lucide's marks, as on the web.
-    const marks = trigger === 'bar' ? lucideMarks : iconoirMarks;
-    const page = pageOf(model.path);
+    const marks = trigger === 'bar' ? MenuIcons.lucideMarks : MenuIcons.iconoirMarks;
+    const page = MenuSheetState.pageOf(model.path);
     const heading = entries.find((row) => row.kind === 'sub' && row.value === page)?.label;
     const glyph = (icon: typeof marks.check, size: number) =>
-      Icon(h, { icon, size, strokeWidth: marks.strokeWidth, color: colors.fg });
+      uiIcon(h, { icon, size, strokeWidth: marks.strokeWidth, color: colors.fg });
 
     const row = (entry: SheetEntry) => {
       const marked = entry.kind === 'checkbox' || entry.kind === 'radio' || entry.inset;
@@ -72,7 +69,7 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
           ? h.view.style(parts.mark.view).children(markGlyph())
           : false;
       return Pressable(h, {
-        onPress: menuSheetMessage.Press({ value: entry.value }),
+        onPress: MenuSheetState.menuSheetMessage.Press({ value: entry.value }),
         props: { disabled: entry.disabled, pressedStyle: parts.open.view },
       })
         .key(entry.key)
@@ -119,18 +116,18 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
         return row(entry);
       });
 
-    const back = Pressable(h, { onPress: menuSheetMessage.Back() })
+    const back = Pressable(h, { onPress: MenuSheetState.menuSheetMessage.Back() })
       .prop('accessible', true)
       .prop('accessibilityRole', 'button')
       .prop('accessibilityLabel', 'Back')
       .style({ ...parts.item.view, ...sheet.row.view, ...sheet.back.view })
       .children(
-        glyph(menuBack, 16),
+        glyph(MenuIcons.menuBack, 16),
         h.text.style({ ...parts.item.text, ...parts.label.text }).children(heading ?? ''),
       );
 
     const buttons = button(colors);
-    const look = buttonParts({ variant });
+    const look = Options.buttonParts({ variant });
     const triggerView = () => {
       if (trigger === 'bar') {
         return { ...bar.trigger.view, ...(open && bar.open.view) };
@@ -159,8 +156,8 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
       };
     };
     const control = Pressable(h, {
-      onPress: trigger === 'area' ? undefined : menuSheetMessage.Open(),
-      onLongPress: trigger === 'area' ? menuSheetMessage.Open() : undefined,
+      onPress: trigger === 'area' ? undefined : MenuSheetState.menuSheetMessage.Open(),
+      onLongPress: trigger === 'area' ? MenuSheetState.menuSheetMessage.Open() : undefined,
       props: {
         disabled,
         pressedStyle: trigger === 'button' ? { opacity: 0.95 } : parts.open.view,
@@ -180,14 +177,14 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
         h.view
           .forward((node) =>
             Modal(h, {
-              onRequestClose: menuSheetMessage.Close(),
+              onRequestClose: MenuSheetState.menuSheetMessage.Close(),
               animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
               transparent: true,
             }).children(node),
           )
           .style(sheet.modal.view)
           .children(
-            Pressable(h, { onPress: menuSheetMessage.Close() })
+            Pressable(h, { onPress: MenuSheetState.menuSheetMessage.Close() })
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', 'Close menu')
               .style(sheet.backdrop.view),
@@ -195,7 +192,7 @@ const Control = Native.component({ ...menuSheetSpec, reads: nativeThemeReads }).
               .prop('accessibilityRole', 'menu')
               .prop('accessibilityLabel', label)
               .style({ ...parts.popup.view, ...sheet.panel.view })
-              .children(page === '' ? false : back, h.scroll.children(...rows)),
+              .children(page !== '' && back, h.scroll.children(...rows)),
           ),
     );
   },
@@ -216,11 +213,11 @@ export type MenuSheetOptions<M> = {
 
 /** Draws one menu as a trigger and a sheet, and sends each pick to the handler its node declared. */
 export function renderMenuSheet<M>(h: ThemedH<M>, options: MenuSheetOptions<M>) {
-  const handlers = handlersOf(options.nodes);
+  const handlers = MenuNodes.handlersOf(options.nodes);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      entries: [...sheetEntries(options.nodes)],
+      entries: [...MenuSheetState.sheetEntries(options.nodes)],
       label: options.label,
       trigger: options.trigger,
       variant: options.variant ?? 'outline',

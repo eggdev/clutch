@@ -19,8 +19,8 @@ export function outlinePath(points: ReadonlyArray<SignaturePadPoint>, from: numb
   if (from === to) {
     return circlePath(startX, startY, startSize / 2);
   }
-  const left: Array<readonly [number, number]> = [];
-  const right: Array<readonly [number, number]> = [];
+  const left: (readonly [number, number])[] = [];
+  const right: (readonly [number, number])[] = [];
   let nx = 0;
   let ny = 1;
   for (let i = from; i <= to; i += 1) {

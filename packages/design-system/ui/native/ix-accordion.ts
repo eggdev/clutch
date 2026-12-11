@@ -1,52 +1,45 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { disclosureChevron } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { IxAccordionOptions } from '@repo/design-system/ui/ix-accordion-options';
-import {
-  currentIxAccordionOpen,
-  initialIxAccordionOpen,
-  ixAccordionEvents,
-  ixAccordionMessage,
-  ixAccordionSpec,
-  toggleIxAccordion,
-} from '@repo/design-system/ui/ix-accordion-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixAccordion } from '@repo/design-system/ui/native/styles/ix-accordion';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxAccordionState from '@repo/design-system/ui/ix-accordion-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixAccordion as ixAccordionStyles } from '@repo/design-system/ui/native/styles/ix-accordion';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxAccordionControl = Native.component({
-  ...ixAccordionSpec,
-  reads: nativeThemeReads,
+  ...IxAccordionState.ixAccordionSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
-    internal: initialIxAccordionOpen($.props),
+    internal: IxAccordionState.initialIxAccordionOpen($.props),
     focusSeq: 0,
     focusIndex: 0,
   }),
   update: {
     Toggled: ($, { id }) => {
-      const next = toggleIxAccordion($.props, $.model, id);
+      const next = IxAccordionState.toggleIxAccordion($.props, $.model, id);
       if (!next) {
         return $.model;
       }
       const step = ($.props.open === undefined ? $.evolve({ internal: next }) : $).emit(
-        ixAccordionEvents.OpenChanged({ open: next }),
+        IxAccordionState.ixAccordionEvents.OpenChanged({ open: next }),
       );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     PressedKey: ($) => $.model,
   },
   parts: (p, model) => {
-    const open = currentIxAccordionOpen(p.props, model);
+    const open = IxAccordionState.currentIxAccordionOpen(p.props, model);
     return {
       open,
       isOpen: (id: string) => open.includes(id),
       headerId: (id: string) => p.id('header', id),
       panelId: (id: string) => p.id('panel', id),
       header: p.part('view', (view, id: string, expanded: boolean, locked: boolean) =>
-        Pressable({ view }, { onPress: ixAccordionMessage.Toggled({ id }) })
+        Pressable({ view }, { onPress: IxAccordionState.ixAccordionMessage.Toggled({ id }) })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityState', { expanded, disabled: locked }),
@@ -55,18 +48,18 @@ const IxAccordionControl = Native.component({
   },
 });
 
-export function IxAccordion<M, R = never>(
+export function ixAccordion<M, R = never>(
   h: ThemedH<M>,
   options: IxAccordionOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
   const type = options.type ?? 'single';
   const maxPanelHeight = options.maxPanelHeight ?? 220;
   const collapsible = options.collapsible ?? true;
-  const styles = ixAccordion(h.reads.theme);
+  const styles = ixAccordionStyles(h.reads.theme);
 
   const renderTextOrNode = (
     content: Exclude<View.Content<M, R>, View.Text> | string,
-    textStyle: Readonly<Record<string, unknown>>,
+    textStyle: Readonly<globalThis.Record<string, unknown>>,
   ) => (typeof content === 'string' ? h.text.style(textStyle).children(content) : content);
 
   return IxAccordionControl(h, {
@@ -107,15 +100,15 @@ export function IxAccordion<M, R = never>(
                       ...(open && styles.titleOpen.text),
                     }),
                   ),
-                  item.meta === undefined ? null : renderTextOrNode(item.meta, styles.meta.text),
+                  item.meta !== undefined && renderTextOrNode(item.meta, styles.meta.text),
                   h.view
                     .style({
                       ...styles.chevron.view,
                       transform: [{ rotate: open ? '180deg' : '0deg' }],
                     })
                     .children(
-                      Icon(h, {
-                        icon: disclosureChevron,
+                      icon(h, {
+                        icon: DisclosureState.disclosureChevron,
                         size: 14,
                         strokeWidth: 1.75,
                         color: h.reads.theme.fgMuted,

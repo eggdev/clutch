@@ -1,11 +1,4 @@
-import {
-  REMOVE_DELAY_MS,
-  SEATS,
-  TEAM,
-  emailFor,
-  emailOk,
-  splitEmails,
-} from '@repo/design-system/ui/block-team-members-data';
+import * as BlockTeamMembersData from '@repo/design-system/ui/block-team-members-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -55,7 +48,7 @@ const Message = BlockTeamMembersMessage;
 
 const state = {
   init: definition.init(() => ({
-    members: TEAM.map((m) => ({ id: m.id, role: m.role })),
+    members: BlockTeamMembersData.TEAM.map((m) => ({ id: m.id, role: m.role })),
     invites: [
       {
         id: 'kwame',
@@ -77,7 +70,7 @@ const state = {
       if (!/[,;\s]/u.test(value)) {
         return $.evolve({ text: value, notice: null });
       }
-      const parts = splitEmails(value);
+      const parts = BlockTeamMembersData.splitEmails(value);
       const endsOpen = !/[,;\s]$/u.test(value);
       const rest = endsOpen ? (parts.at(-1) ?? '') : '';
       const done = endsOpen ? parts.slice(0, -1) : parts;
@@ -100,20 +93,24 @@ const state = {
     SetInviteRole: ($, { role }) => $.evolve({ inviteRole: role }),
     SentInvites: ($) => {
       const taken = new Set([
-        ...$.model.members.map((m) => emailFor(TEAM.find((t) => t.id === m.id)?.name ?? '')),
+        ...$.model.members.map((m) =>
+          BlockTeamMembersData.emailFor(
+            BlockTeamMembersData.TEAM.find((t) => t.id === m.id)?.name ?? '',
+          ),
+        ),
         ...$.model.invites.map((i) => i.email.toLowerCase()),
       ]);
       const seen = new Set<string>();
-      const good: Array<string> = [];
+      const good: string[] = [];
       for (const chip of $.model.chips) {
         const email = chip.toLowerCase();
-        if (!emailOk(chip) || taken.has(email) || seen.has(email)) {
+        if (!BlockTeamMembersData.emailOk(chip) || taken.has(email) || seen.has(email)) {
           return $.model;
         }
         seen.add(email);
         good.push(chip);
       }
-      const free = SEATS - $.model.members.length - $.model.invites.length;
+      const free = BlockTeamMembersData.SEATS - $.model.members.length - $.model.invites.length;
       if (good.length === 0 || good.length > free) {
         return $.model;
       }
@@ -132,7 +129,7 @@ const state = {
       });
     },
     SetRole: ($, { id, role }) => {
-      const who = TEAM.find((t) => t.id === id)?.name ?? 'Member';
+      const who = BlockTeamMembersData.TEAM.find((t) => t.id === id)?.name ?? 'Member';
       return $.evolve({
         members: $.model.members.map((m) => (m.id === id ? { ...m, role } : m)),
         notice: `${who} is now ${role}.`,
@@ -164,7 +161,7 @@ const state = {
   subscriptions: definition.subscriptions(({ model }) => [
     model.removing !== '' &&
       Subscription.make('block-team-members-remove', model.removing, (id) =>
-        Stream.fromEffect(Effect.sleep(`${REMOVE_DELAY_MS} millis`)).pipe(
+        Stream.fromEffect(Effect.sleep(`${BlockTeamMembersData.REMOVE_DELAY_MS} millis`)).pipe(
           Stream.as(Message.Committed({ id })),
         ),
       ),
@@ -194,17 +191,21 @@ export type ChipValidation = {
 export function blockTeamMembersView(model: Model) {
   const memberCount = model.members.length;
   const used = memberCount + model.invites.length;
-  const free = SEATS - used;
+  const free = BlockTeamMembersData.SEATS - used;
 
   const taken = new Set([
-    ...model.members.map((m) => emailFor(TEAM.find((t) => t.id === m.id)?.name ?? '')),
+    ...model.members.map((m) =>
+      BlockTeamMembersData.emailFor(
+        BlockTeamMembersData.TEAM.find((t) => t.id === m.id)?.name ?? '',
+      ),
+    ),
     ...model.invites.map((i) => i.email.toLowerCase()),
   ]);
   const seen = new Set<string>();
   const chipInfo: ReadonlyArray<ChipValidation> = model.chips.map((text) => {
     const email = text.toLowerCase();
     let reason: string | null = null;
-    if (!emailOk(text)) {
+    if (!BlockTeamMembersData.emailOk(text)) {
       reason = 'not a valid address';
     } else if (taken.has(email)) {
       reason = 'already on the team';
@@ -222,11 +223,15 @@ export function blockTeamMembersView(model: Model) {
   const canSend = chipInfo.length > 0 && !hasBad && !over;
   const query = model.search.trim().toLowerCase();
   const shown = model.members.filter((m) => {
-    const t = TEAM.find((x) => x.id === m.id);
+    const t = BlockTeamMembersData.TEAM.find((x) => x.id === m.id);
     if (!t) {
       return false;
     }
-    return query === '' || t.name.toLowerCase().includes(query) || emailFor(t.name).includes(query);
+    return (
+      query === '' ||
+      t.name.toLowerCase().includes(query) ||
+      BlockTeamMembersData.emailFor(t.name).includes(query)
+    );
   });
 
   return { memberCount, used, free, chipInfo, validCount, hasBad, over, canSend, shown };

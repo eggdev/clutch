@@ -1,18 +1,18 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { nothingToDo, plan } from '@tools/github/babysit';
+import * as Babysit from '@tools/github/babysit';
 import type { Plan } from '@tools/github/babysit';
 import type { Answer } from '@tools/github/babysit-answer';
-import { apply, writeLog } from '@tools/github/babysit-apply';
+import * as BabysitApply from '@tools/github/babysit-apply';
 import type { Round } from '@tools/github/babysit-log';
-import { decisionsNow, ownerAsk, ownerEvidence, ownerLeft } from '@tools/github/babysit-owner';
-import { readPr } from '@tools/github/babysit-read';
-import { branchPrefix } from '@tools/github/branch';
-import { defaultBranch, must, prWithBase, prWithHead } from '@tools/github/github';
-import { openBelow, stackAbove } from '@tools/github/stack';
+import * as BabysitOwner from '@tools/github/babysit-owner';
+import * as BabysitRead from '@tools/github/babysit-read';
+import * as Branch from '@tools/github/branch';
+import * as Github from '@tools/github/github';
+import * as Stack from '@tools/github/stack';
 import type { Run } from '@tools/github/stack';
-import { ownerLogin } from '@tools/github/status';
+import * as Status from '@tools/github/status';
 
 /**
  * `bun run pr babysit <number>`: one babysitter round in the session that
@@ -28,9 +28,9 @@ const syncs = new Set<Round['sync']>(['none', 'merge', 'conflict-merged', 'confl
 
 async function context(run: Run, number: string) {
   const [repo, gitDir, owner] = await Promise.all([
-    must(run, ['gh', 'repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']),
-    must(run, ['git', 'rev-parse', '--absolute-git-dir']),
-    ownerLogin(),
+    Github.must(run, ['gh', 'repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']),
+    Github.must(run, ['git', 'rev-parse', '--absolute-git-dir']),
+    Status.ownerLogin(),
   ]);
   if (!owner) {
     throw new Error(
@@ -43,17 +43,23 @@ async function context(run: Run, number: string) {
 /** Plans the round for PR `number`, prints it, and keeps it for the apply step. */
 async function babysitPlan(run: Run, number: string, now: string) {
   const { repo, owner, file } = await context(run, number);
-  const prefix = await branchPrefix(process.cwd());
-  const next = plan(await readPr(run, repo, Number(number), owner), now, prefix);
+  const prefix = await Branch.branchPrefix(process.cwd());
+  const next = Babysit.plan(
+    await BabysitRead.readPr(run, repo, Number(number), owner),
+    now,
+    prefix,
+  );
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, JSON.stringify(next, null, 1));
   console.log(JSON.stringify(next, null, 1));
-  const left = next.skip === nothingToDo && (await ownerLeft(run, repo, owner, Number(number)));
+  const left =
+    next.skip === Babysit.nothingToDo &&
+    (await BabysitOwner.ownerLeft(run, repo, owner, Number(number)));
   const checks = next.ownerNow.map((check) => ({ ref: check.name }));
-  for (const line of ownerEvidence(next.ownerNow)) {
+  for (const line of BabysitOwner.ownerEvidence(next.ownerNow)) {
     console.log(line);
   }
-  const ask = ownerAsk({ repo, number, stuck: false, left, now: checks }) ?? '';
+  const ask = BabysitOwner.ownerAsk({ repo, number, stuck: false, left, now: checks }) ?? '';
   console.log(
     next.skip
       ? `No round: ${next.skip}.${next.stuck ? ` Run \`bun run pr babysit ${number} --stuck "<why>"\` to log it.` : ''}${ask && ` ${ask}`}`
@@ -88,10 +94,10 @@ async function babysitApply(
   };
   if (input.stuck) {
     const round: Round = { ...common, sync, items: [], outcome: 'stuck', note: input.stuck };
-    await writeLog(run, repo, owner, kept.number, round, []);
-    const ask = ownerAsk({ repo, number, stuck: true, left: false, now: [] }) ?? '';
+    await BabysitApply.writeLog(run, repo, owner, kept.number, round, []);
+    const ask = BabysitOwner.ownerAsk({ repo, number, stuck: true, left: false, now: [] }) ?? '';
     // The ask carries the evidence, so the owner decides from one message.
-    const evidence = ownerEvidence(kept.ownerNow).join(' ');
+    const evidence = BabysitOwner.ownerEvidence(kept.ownerNow).join(' ');
     console.log(
       `#${number}: stuck. ${input.stuck}${evidence && ` ${evidence}`}${ask && ` ${ask}`}`,
     );
@@ -104,10 +110,9 @@ async function babysitApply(
     );
   }
   const answers = input.answers
-    ? ((JSON.parse(await readFile(input.answers, 'utf-8')) as { items?: Array<Answer> }).items ??
-      [])
+    ? ((JSON.parse(await readFile(input.answers, 'utf-8')) as { items?: Answer[] }).items ?? [])
     : [];
-  const round = await apply(run, {
+  const round = await BabysitApply.apply(run, {
     repo,
     owner,
     plan: kept,
@@ -121,12 +126,12 @@ async function babysitApply(
   });
   const stuck = round.outcome === 'stuck';
   const next =
-    ownerAsk({
+    BabysitOwner.ownerAsk({
       repo,
       number,
       stuck,
-      left: !stuck && (await ownerLeft(run, repo, owner, kept.number)),
-      now: decisionsNow(round.items),
+      left: !stuck && (await BabysitOwner.ownerLeft(run, repo, owner, kept.number)),
+      now: BabysitOwner.decisionsNow(round.items),
     }) ?? '';
   console.log(`#${number}: ${round.outcome}. ${round.note}${next && ` ${next}`}`);
   return 0;
@@ -139,10 +144,15 @@ async function babysitApply(
  */
 async function stackOf(run: Run, number: string) {
   const view = ['gh', 'pr', 'view', number, '--json', 'headRefName,baseRefName'];
-  const pr = JSON.parse(await must(run, view)) as { headRefName: string; baseRefName: string };
-  const trunk = await defaultBranch(run);
-  const { below } = await openBelow(pr.baseRefName, trunk, (head) => prWithHead(run, head));
-  const above = await stackAbove(pr.headRefName, (head) => prWithBase(run, head));
+  const pr = JSON.parse(await Github.must(run, view)) as {
+    headRefName: string;
+    baseRefName: string;
+  };
+  const trunk = await Github.defaultBranch(run);
+  const { below } = await Stack.openBelow(pr.baseRefName, trunk, (head) =>
+    Github.prWithHead(run, head),
+  );
+  const above = await Stack.stackAbove(pr.headRefName, (head) => Github.prWithBase(run, head));
   return [...below, Number(number), ...above];
 }
 

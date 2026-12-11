@@ -1,16 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import {
-  answered,
-  defaultScreens,
-  marker,
-  readScreens,
-  replaceScreens,
-  screensBlock,
-  screensConfig,
-  screensDecision,
-  visibleFiles,
-} from '@tools/github/screens-gate';
+import * as ScreensGate from '@tools/github/screens-gate';
 
 const head = 'a'.repeat(40);
 const evidence = 'e'.repeat(40);
@@ -18,17 +8,19 @@ const image = `![home phone light after](https://github.com/acme/shop/raw/${evid
 const shown = `## Screens\n\n<!-- clutch-screens head=${head} evidence=${evidence} -->\n| Phone, light | New screen | ${image} |`;
 
 test('the template gate is enforce, and clutch.yaml can set each key', () => {
-  expect(screensConfig('')).toEqual(defaultScreens);
-  expect(screensConfig('project: shop\n')).toEqual(defaultScreens);
+  expect(ScreensGate.screensConfig('')).toEqual(ScreensGate.defaultScreens);
+  expect(ScreensGate.screensConfig('project: shop\n')).toEqual(ScreensGate.defaultScreens);
   expect(
-    screensConfig('screens:\n  gate: observe\n  paths: [apps/app/**]\n  exclude: []\n'),
+    ScreensGate.screensConfig('screens:\n  gate: observe\n  paths: [apps/app/**]\n  exclude: []\n'),
   ).toEqual({ gate: 'observe', paths: ['apps/app/**'], exclude: [] });
   // `modes` belongs to the journeys (tools/journeys/appearance.ts), so the gate reads past it.
-  expect(screensConfig('screens:\n  gate: enforce\n  modes: [dark]\n')).toEqual(defaultScreens);
-  expect(() => screensConfig('screens:\n  gate: strict\n')).toThrow(
+  expect(ScreensGate.screensConfig('screens:\n  gate: enforce\n  modes: [dark]\n')).toEqual(
+    ScreensGate.defaultScreens,
+  );
+  expect(() => ScreensGate.screensConfig('screens:\n  gate: strict\n')).toThrow(
     'screens.gate in clutch.yaml is "strict". Use off, observe, enforce.',
   );
-  expect(() => screensConfig('screens:\n  paths: apps/**\n')).toThrow(
+  expect(() => ScreensGate.screensConfig('screens:\n  paths: apps/**\n')).toThrow(
     'screens.paths in clutch.yaml must be a list of globs.',
   );
 });
@@ -50,72 +42,85 @@ test('the default paths take app, feature and design-system source, and leave ou
     'tools/github/pr.ts',
     'docs/design/forms.md',
   ];
-  expect(visibleFiles(files, defaultScreens)).toEqual(files.slice(0, 7));
+  expect(ScreensGate.visibleFiles(files, ScreensGate.defaultScreens)).toEqual(files.slice(0, 7));
 });
 
 test('the section reads its head, its images and a none line', () => {
-  expect(readScreens(`## Intent\n\nA change.\n\n${shown}\n\n## Risk\n\nLow.`)).toEqual({
+  expect(ScreensGate.readScreens(`## Intent\n\nA change.\n\n${shown}\n\n## Risk\n\nLow.`)).toEqual({
     head,
     images: 1,
   });
-  expect(readScreens('## Screens\n\nScreens: none (the copy is unchanged)\n')).toEqual({
+  expect(ScreensGate.readScreens('## Screens\n\nScreens: none (the copy is unchanged)\n')).toEqual({
     images: 0,
     none: 'the copy is unchanged',
   });
   // A none line with no reason, or an image that is no raw file of a repository, counts for nothing.
-  expect(readScreens('## Screens\n\nScreens: none ()\n![x](https://example.com/x.png)')).toEqual({
+  expect(
+    ScreensGate.readScreens('## Screens\n\nScreens: none ()\n![x](https://example.com/x.png)'),
+  ).toEqual({
     images: 0,
   });
   // Lines outside the section do not count.
-  expect(readScreens(`## Intent\n\n${image}\nScreens: none (outside)`)).toEqual({ images: 0 });
-  expect(answered(shown)).toBe(true);
-  expect(answered('## Screens\n\n`bun run pr shots` fills this section.')).toBe(false);
+  expect(ScreensGate.readScreens(`## Intent\n\n${image}\nScreens: none (outside)`)).toEqual({
+    images: 0,
+  });
+  expect(ScreensGate.answered(shown)).toBe(true);
+  expect(ScreensGate.answered('## Screens\n\n`bun run pr shots` fills this section.')).toBe(false);
 });
 
 test('the section replaces the old one in place, or goes at the end', () => {
   const body = '## Intent\n\nA change.\n\n## Screens\n\nOld.\n\n## Risk\n\nLow.\n';
-  expect(replaceScreens(body, `${shown}\n`)).toBe(
+  expect(ScreensGate.replaceScreens(body, `${shown}\n`)).toBe(
     `## Intent\n\nA change.\n\n${shown}\n\n## Risk\n\nLow.\n`,
   );
-  expect(replaceScreens('## Intent\r\n\r\nA change.\r\n', shown)).toBe(
+  expect(ScreensGate.replaceScreens('## Intent\r\n\r\nA change.\r\n', shown)).toBe(
     `## Intent\r\n\r\nA change.\r\n\r\n${shown.replaceAll('\n', '\r\n')}\r\n`,
   );
-  expect(screensBlock(`## Intent\n\n${shown}\n\n## Risk\n\nLow.`)).toBe(shown);
-  expect(screensBlock('## Intent\n\nA change.')).toBeUndefined();
+  expect(ScreensGate.screensBlock(`## Intent\n\n${shown}\n\n## Risk\n\nLow.`)).toBe(shown);
+  expect(ScreensGate.screensBlock('## Intent\n\nA change.')).toBeUndefined();
 });
 
 test('the gate passes screens of the head or a reason, and names the fix otherwise', () => {
   const visible = ['features/notes/web/notes-screen.ts'];
   const pr = { number: '17', head, visible };
-  expect(screensDecision('enforce', { ...pr, body: shown })).toEqual({});
-  expect(screensDecision('enforce', { ...pr, body: 'Screens: none (x)', visible: [] })).toEqual({});
+  expect(ScreensGate.screensDecision('enforce', { ...pr, body: shown })).toEqual({});
   expect(
-    screensDecision('enforce', { ...pr, body: '## Screens\n\nScreens: none (tests only)' }),
+    ScreensGate.screensDecision('enforce', { ...pr, body: 'Screens: none (x)', visible: [] }),
   ).toEqual({});
-  expect(screensDecision('off', { ...pr, body: '' })).toEqual({});
-  expect(screensDecision('enforce', { ...pr, body: '' }).refuse).toBe(
+  expect(
+    ScreensGate.screensDecision('enforce', {
+      ...pr,
+      body: '## Screens\n\nScreens: none (tests only)',
+    }),
+  ).toEqual({});
+  expect(ScreensGate.screensDecision('off', { ...pr, body: '' })).toEqual({});
+  expect(ScreensGate.screensDecision('enforce', { ...pr, body: '' }).refuse).toBe(
     '#17 changes files that a user can see (features/notes/web/notes-screen.ts), and its body has no screens. Run `bun run pr shots 17` on its branch, or write `Screens: none (<reason>)` in its ## Screens section for a change that a user cannot see.',
   );
   const later = { ...pr, head: 'c'.repeat(40), body: shown };
-  expect(screensDecision('enforce', later).refuse).toContain(
+  expect(ScreensGate.screensDecision('enforce', later).refuse).toContain(
     'its screens show aaaaaaa, not the head ccccccc.',
   );
-  const observed = screensDecision('observe', { ...pr, body: '' });
+  const observed = ScreensGate.screensDecision('observe', { ...pr, body: '' });
   expect(observed.refuse).toBeUndefined();
   expect(observed.notice).toEndWith('The gate is in observe mode, so the merge goes on.');
-  const many = screensDecision('enforce', { ...pr, body: '', visible: ['a', 'b', 'c', 'd'] });
+  const many = ScreensGate.screensDecision('enforce', {
+    ...pr,
+    body: '',
+    visible: ['a', 'b', 'c', 'd'],
+  });
   expect(many.refuse).toContain('(a, b, c, …)');
 });
 
 /** The files that changed after the capture, read with the default screens settings. */
-const since = (files: Array<string>) => ({ since: files, config: defaultScreens });
+const since = (files: string[]) => ({ since: files, config: ScreensGate.defaultScreens });
 
 test('screens of an earlier head pass when no file a user can see changed since, and name that head', () => {
   const visible = ['features/notes/web/notes-screen.ts'];
   const later = { number: '17', head: 'c'.repeat(40), body: shown, visible };
   // Docs, tests and component metadata changed after the capture.
   expect(
-    screensDecision(
+    ScreensGate.screensDecision(
       'enforce',
       later,
       since([
@@ -127,17 +132,23 @@ test('screens of an earlier head pass when no file a user can see changed since,
   ).toEqual({ shows: head });
   // A screen changed after the capture, or the diff is not known: the screens are stale.
   expect(
-    screensDecision('enforce', later, since(['docs/a.md', 'features/notes/web/notes-screen.ts']))
-      .refuse,
+    ScreensGate.screensDecision(
+      'enforce',
+      later,
+      since(['docs/a.md', 'features/notes/web/notes-screen.ts']),
+    ).refuse,
   ).toContain(
     'its screens show aaaaaaa, not the head ccccccc, and features/notes/web/notes-screen.ts changed since.',
   );
   expect(
-    screensDecision('enforce', later, { since: null, config: defaultScreens }).refuse,
+    ScreensGate.screensDecision('enforce', later, {
+      since: null,
+      config: ScreensGate.defaultScreens,
+    }).refuse,
   ).toContain('its screens show aaaaaaa, not the head ccccccc.');
   // A none line still needs no screens, and no images of the earlier head pass nothing.
-  const noImages = { ...later, body: `## Screens\n\n${marker(head, head)}\n` };
-  expect(screensDecision('enforce', noImages, since([])).refuse).toContain(
+  const noImages = { ...later, body: `## Screens\n\n${ScreensGate.marker(head, head)}\n` };
+  expect(ScreensGate.screensDecision('enforce', noImages, since([])).refuse).toContain(
     'its screens show aaaaaaa',
   );
 });

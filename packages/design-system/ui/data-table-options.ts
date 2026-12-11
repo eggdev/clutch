@@ -58,7 +58,7 @@ export type DataTableSort = { readonly key: string; readonly direction: 'asc' | 
 
 export type DataTableOptions<
   M,
-  T extends Record<string, DataTableCell>,
+  T extends globalThis.Record<string, DataTableCell>,
   Content = View.Input<M>,
 > = {
   readonly key?: string | undefined;

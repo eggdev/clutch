@@ -1,43 +1,32 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { STEPS, WIZARD } from '@repo/design-system/ui/block-ai-setup-wizard-data';
+import * as BlockAiSetupWizardData from '@repo/design-system/ui/block-ai-setup-wizard-data';
 import type { BlockAiSetupWizardOptions } from '@repo/design-system/ui/block-ai-setup-wizard-options';
-import {
-  WizardMessage as Message,
-  ruleFill,
-  stepKind,
-  wizardSpec,
-  wizardState,
-  wizardView,
-} from '@repo/design-system/ui/block-ai-setup-wizard-state';
+import * as BlockAiSetupWizardState from '@repo/design-system/ui/block-ai-setup-wizard-state';
 import type { WizardModel } from '@repo/design-system/ui/block-ai-setup-wizard-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import {
-  stepOne,
-  stepThree,
-  stepTwo,
-} from '@repo/design-system/ui/native/internal/block-ai-setup-wizard-steps';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockAiSetupWizardSteps from '@repo/design-system/ui/native/internal/block-ai-setup-wizard-steps';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
-import { blockAiSetupWizard } from '@repo/design-system/ui/native/styles/block-ai-setup-wizard';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { blockAiSetupWizard as blockAiSetupWizardStyles } from '@repo/design-system/ui/native/styles/block-ai-setup-wizard';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Sparkles } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAiSetupWizardState.WizardMessage.Type>;
 
 const textOf = (s: { readonly view: object; readonly text: object }) => ({ ...s.view, ...s.text });
 
 const markFills = {
-  current: { backgroundColor: nativeColor(WIZARD.blue) },
-  done: { backgroundColor: nativeColor(WIZARD.blueWash) },
+  current: { backgroundColor: nativeColor(BlockAiSetupWizardData.WIZARD.blue) },
+  done: { backgroundColor: nativeColor(BlockAiSetupWizardData.WIZARD.blueWash) },
   todo: {},
 } as const;
 
 const stepMark = (h: H, i: number, step: number) => {
-  const s = blockAiSetupWizard(h.reads.theme);
-  const kind = stepKind(i, step);
+  const s = blockAiSetupWizardStyles(h.reads.theme);
+  const kind = BlockAiSetupWizardState.stepKind(i, step);
   const done = kind === 'done';
   const current = kind === 'current';
   return h.view
@@ -45,7 +34,11 @@ const stepMark = (h: H, i: number, step: number) => {
     .style({ ...s.mark.view, ...markFills[kind] })
     .children(
       done
-        ? Icon(h, { icon: Check, size: 12, color: nativeColor(WIZARD.blueInk) })
+        ? icon(h, {
+            icon: Check,
+            size: 12,
+            color: nativeColor(BlockAiSetupWizardData.WIZARD.blueInk),
+          })
         : h.text
             .style({
               ...s.mark.text,
@@ -56,12 +49,12 @@ const stepMark = (h: H, i: number, step: number) => {
 };
 
 const stepper = (h: H, step: number) => {
-  const s = blockAiSetupWizard(h.reads.theme);
+  const s = blockAiSetupWizardStyles(h.reads.theme);
   return h.view
     .prop('accessibilityLabel', 'Setup steps')
     .style({ ...s.steps.view, flexDirection: 'row' })
     .children(
-      STEPS.map((label, i) =>
+      BlockAiSetupWizardData.STEPS.map((label, i) =>
         h.view
           .key(`step-${i}`)
           .style({ ...s.step.view, flex: 1 })
@@ -72,11 +65,13 @@ const stepper = (h: H, step: number) => {
               .children(
                 h.view.style({
                   ...s.fill.view,
-                  backgroundColor: nativeColor(WIZARD.blue),
-                  width: `${ruleFill(i, step)}%`,
+                  backgroundColor: nativeColor(BlockAiSetupWizardData.WIZARD.blue),
+                  width: `${BlockAiSetupWizardState.ruleFill(i, step)}%`,
                 }),
               ),
-            Pressable(h, { onPress: Message.Go({ step: i <= step ? i : step }) })
+            Pressable(h, {
+              onPress: BlockAiSetupWizardState.WizardMessage.Go({ step: i <= step ? i : step }),
+            })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', `Step ${i + 1}: ${label}`)
@@ -98,14 +93,23 @@ const stepper = (h: H, step: number) => {
 };
 
 const header = (h: H, model: WizardModel) => {
-  const s = blockAiSetupWizard(h.reads.theme);
+  const s = blockAiSetupWizardStyles(h.reads.theme);
   return h.view.style(s.head.view).children(
     h.view.style(s.headRow.view).children(
       h.view.style({ ...s.who.view, flexShrink: 1 }).children(
         h.view
           .prop('accessibilityElementsHidden', true)
-          .style({ ...s.tile.view, backgroundColor: nativeColor(WIZARD.assistantWash) })
-          .children(Icon(h, { icon: Sparkles, size: 14, color: nativeColor(WIZARD.assistantInk) })),
+          .style({
+            ...s.tile.view,
+            backgroundColor: nativeColor(BlockAiSetupWizardData.WIZARD.assistantWash),
+          })
+          .children(
+            icon(h, {
+              icon: Sparkles,
+              size: 14,
+              color: nativeColor(BlockAiSetupWizardData.WIZARD.assistantInk),
+            }),
+          ),
         h.view
           .style({ flexShrink: 1 })
           .children(
@@ -121,13 +125,17 @@ const header = (h: H, model: WizardModel) => {
       h.view
         .style({
           ...s.badge.view,
-          ...(model.published ? { backgroundColor: nativeColor(WIZARD.liveWash) } : {}),
+          ...(model.published
+            ? { backgroundColor: nativeColor(BlockAiSetupWizardData.WIZARD.liveWash) }
+            : {}),
         })
         .children(
           h.text
             .style({
               ...s.badge.text,
-              ...(model.published ? { color: nativeColor(WIZARD.liveInk) } : {}),
+              ...(model.published
+                ? { color: nativeColor(BlockAiSetupWizardData.WIZARD.liveInk) }
+                : {}),
             })
             .children(model.published ? 'Live' : 'Draft'),
         ),
@@ -138,48 +146,57 @@ const header = (h: H, model: WizardModel) => {
 };
 
 const footer = (h: H, model: WizardModel, text: string) => {
-  const s = blockAiSetupWizard(h.reads.theme);
+  const s = blockAiSetupWizardStyles(h.reads.theme);
   return h.view.style(s.foot.view).children(
     h.text
       .prop('accessibilityLiveRegion', 'polite')
       .style({ ...textOf(s.status), flexShrink: 1 })
       .children(text),
     h.view.style(s.actions.view).children(
-      TextButton(h, {
+      AgentKit.textButton(h, {
         label: 'Back',
         variant: 'outline',
         disabled: model.step === 0,
-        onPress: Message.Go({ step: model.step - 1 }),
+        onPress: BlockAiSetupWizardState.WizardMessage.Go({ step: model.step - 1 }),
       }).key('back'),
-      model.step < STEPS.length - 1
-        ? TextButton(h, {
+      model.step < BlockAiSetupWizardData.STEPS.length - 1
+        ? AgentKit.textButton(h, {
             label: 'Continue',
             variant: 'primary',
-            onPress: Message.Go({ step: model.step + 1 }),
+            onPress: BlockAiSetupWizardState.WizardMessage.Go({ step: model.step + 1 }),
           }).key('forward')
-        : TextButton(h, {
+        : AgentKit.textButton(h, {
             label: model.published ? 'Published' : 'Publish',
             variant: 'primary',
             disabled: model.published,
-            onPress: Message.Published(),
+            onPress: BlockAiSetupWizardState.WizardMessage.Published(),
           }).key('forward'),
     ),
   );
 };
 
-const stepBody = (h: H, model: WizardModel, v: ReturnType<typeof wizardView>) => {
+const stepBody = (
+  h: H,
+  model: WizardModel,
+  v: ReturnType<typeof BlockAiSetupWizardState.wizardView>,
+) => {
   if (model.step === 0) {
-    return stepOne(h, model);
+    return BlockAiSetupWizardSteps.stepOne(h, model);
   }
-  return model.step === 1 ? stepTwo(h, model) : stepThree(h, model, v);
+  return model.step === 1
+    ? BlockAiSetupWizardSteps.stepTwo(h, model)
+    : BlockAiSetupWizardSteps.stepThree(h, model, v);
 };
 
-const Control = Native.component({ ...wizardSpec, reads: nativeThemeReads }).make({
-  ...wizardState,
+const Control = Native.component({
+  ...BlockAiSetupWizardState.wizardSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAiSetupWizardState.wizardState,
   view: (h, model) => {
-    const s = blockAiSetupWizard(h.reads.theme);
+    const s = blockAiSetupWizardStyles(h.reads.theme);
     const kit = agentKit(h.reads.theme);
-    const v = wizardView(model);
+    const v = BlockAiSetupWizardState.wizardView(model);
     return h.view
       .prop('accessibilityLabel', 'Assistant setup')
       .style(kit.surface.view)
@@ -201,7 +218,7 @@ const Control = Native.component({ ...wizardSpec, reads: nativeThemeReads }).mak
  * while an answer is being written. The model cards stack on a phone, and each
  * card, tone and step is a press target with its own spoken label.
  */
-export function BlockAiSetupWizard<M>(h: ThemedH<M>, options: BlockAiSetupWizardOptions = {}) {
+export function blockAiSetupWizard<M>(h: ThemedH<M>, options: BlockAiSetupWizardOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

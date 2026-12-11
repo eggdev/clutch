@@ -1,4 +1,4 @@
-import { fileDiffLabels } from '@repo/design-system/ui/file-diff-options';
+import * as UiFileDiffOptions from '@repo/design-system/ui/file-diff-options';
 import type { FileDiffOptions, FileDiffRow } from '@repo/design-system/ui/file-diff-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -72,15 +72,15 @@ export const fileProps = <M>(options: FileDiffOptions<M>) => ({
   file: options.file,
   rows: options.rows,
   defaultMode: options.defaultMode ?? 'unified',
-  labels: { ...fileDiffLabels, ...options.labels },
+  labels: { ...UiFileDiffOptions.fileDiffLabels, ...options.labels },
   ...(options.className === undefined ? {} : { className: options.className }),
 });
 
 /** Align replacements within each change block, keeping context lines on both sides. */
 export function splitRows(rows: ReadonlyArray<FileDiffRow>) {
-  const pairs: Array<{ before?: FileDiffRow | undefined; after?: FileDiffRow | undefined }> = [];
-  let before: Array<FileDiffRow> = [];
-  let after: Array<FileDiffRow> = [];
+  const pairs: { before?: FileDiffRow | undefined; after?: FileDiffRow | undefined }[] = [];
+  let before: FileDiffRow[] = [];
+  let after: FileDiffRow[] = [];
   const flush = () => {
     for (let i = 0; i < Math.max(before.length, after.length); i++) {
       pairs.push({ before: before[i], after: after[i] });

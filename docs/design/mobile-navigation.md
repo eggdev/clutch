@@ -6,7 +6,7 @@ How to build them is in [mobile tab bar build](./mobile-tab-bar-build.md).
 
 This page is the design of the floating bottom tab bar and switcher, for mobile web (`< 64rem`) and native iOS or Android (`@effect/ui-native`).
 
-Desktop viewports (`>= 64rem`) keep the persistent left `Sidebar` shell documented in [layout-and-shell.md](./layout-and-shell.md).
+Desktop viewports (`>= 64rem`) keep the persistent left `sidebar` shell documented in [layout-and-shell.md](./layout-and-shell.md).
 Once built, navigation below `64rem` and on native screens moves to a floating bottom capsule (`MobileTabBar`) with an anchored switcher popover.
 
 ## Visual anatomy
@@ -61,12 +61,12 @@ State B: Expanded switcher popover (anchored above left capsule)
 | **Detached action CTA**  | **Contextual Compose or Quick Create** (`SquarePen`)                      | Keeps creation one thumb tap away on every screen          |
 | **Popover header left**  | **Workspace Switcher** (`<Workspace> ↕`)                                  | Switches active org, project, or space                     |
 | **Popover header right** | **Display or Filter** (`SlidersHorizontal`) and **Compose** (`SquarePen`) | Optional compact header utilities                          |
-| **Popover list**         | Full destination list (`Spaces`, `Team`, `Settings`, `Search`, `Gallery`) | Single source of truth shared with desktop `Sidebar` items |
+| **Popover list**         | Full destination list (`Spaces`, `Team`, `Settings`, `Search`, `Gallery`) | Single source of truth shared with desktop `sidebar` items |
 
 ## Motion, layering, and accessibility
 
 - **Compositor-only motion**: animate popover open and close strictly with `transform` (`translateY(8px) scale(0.96)` to `translateY(0) scale(1)`) and `opacity`. Use `--ease-out` (`180ms` enter, `120ms` exit) and disable scale or slide under `prefers-reduced-motion: reduce`.
-- **Layering order**: stack `Screen content`, then `MobileTabBar` (planned), then `Sheet`, `Drawer`, and `Dialog`. Modals and detail sheets cover the dock cleanly. Pushing a deep detail route on native `Stack` hides the dock until back at root level.
+- **Layering order**: stack `Screen content`, then `MobileTabBar` (planned), then `sheet`, `drawer`, and `dialog`. Modals and detail sheets cover the dock cleanly. Pushing a deep detail route on native `Stack` hides the dock until back at root level.
 - **Accessibility**:
   - Give every icon-only tab and quick-action button an explicit accessible name (`aria-label` or `accessibilityLabel`).
   - Mark the active pinned tab with `aria-current="page"` on web and `accessibilityState={{ selected: true }}` on native.

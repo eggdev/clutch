@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { startCacheServer } from '@/cache-server';
+import * as CacheServer from '@/cache-server';
 
 const code = async (p: Promise<Response>) => {
   const r = await p;
@@ -13,7 +13,7 @@ const code = async (p: Promise<Response>) => {
 test('cache server enforces auth, hash format, immutable PUT/409, GET/HEAD, /health, and LRU eviction', async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'nx-cache-srv-'));
   let clock = 10_000;
-  const srv = await startCacheServer({
+  const srv = await CacheServer.startCacheServer({
     host: '127.0.0.1',
     port: 0,
     dir,
@@ -25,7 +25,7 @@ test('cache server enforces auth, hash format, immutable PUT/409, GET/HEAD, /hea
     },
   });
   const auth = { authorization: 'Bearer secret-token-123' };
-  const req = (hash: string, method = 'GET', headers: Record<string, string> = auth) =>
+  const req = (hash: string, method = 'GET', headers: globalThis.Record<string, string> = auth) =>
     fetch(`${srv.url}/v1/cache/${hash}`, { method, headers });
   const put = (hash: string, body: Buffer) =>
     fetch(`${srv.url}/v1/cache/${hash}`, {
@@ -61,7 +61,7 @@ test('cache server enforces auth, hash format, immutable PUT/409, GET/HEAD, /hea
     expect(await code(req('hashCCCC33'))).toBe(200);
 
     const healthRes = await fetch(`${srv.url}/health`);
-    const health = (await healthRes.json()) as Record<string, unknown>;
+    const health = (await healthRes.json()) as globalThis.Record<string, unknown>;
     expect(health).toMatchObject({ ok: true, entries: 2, bytes: 12, hits: 4, misses: 2, puts: 3 });
   } finally {
     await srv.stop();

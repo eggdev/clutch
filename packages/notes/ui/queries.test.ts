@@ -1,21 +1,24 @@
 import { expect, test } from 'bun:test';
 
-import { createNote, noteRecord, renameNote } from '@repo/notes/contract/notes';
+import * as Notes from '@repo/notes/contract/notes';
 import { notesClient } from '@repo/notes/runtime/client';
 import { Note } from '@repo/notes/ui/note';
 import { NoteIds } from '@repo/notes/ui/note-ids';
-import { createPool } from '@repo/sync/runtime/pool';
-import { testStamps } from '@repo/sync/testing/pool-state';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Pool from '@repo/sync/runtime/pool';
+import * as PoolState from '@repo/sync/testing/pool-state';
+import * as Client from '@repo/sync/ui/client';
 import { Deferred, Effect, Fiber, Layer, Stream } from 'effect';
+import { AsyncResult } from 'effect/reactivity';
 import { Query } from 'effect/ui';
 
 test('Effect UI stream queries follow optimistic creates, renames and rejection rollback', async () => {
-  const pool = createPool(notesClient.localChanges, notesClient.contract, { stamps: testStamps() });
+  const pool = Pool.createPool(notesClient.localChanges, notesClient.contract, {
+    stamps: PoolState.testStamps(),
+  });
   const queryLayers = Layer.merge(NoteIds.layer, Note.layer).pipe(
-    Layer.provide(ClientSync.layer(pool)),
+    Layer.provide(Client.ClientSync.layer(pool)),
   );
-  const seen: Array<string | undefined> = [];
+  const seen: (string | undefined)[] = [];
   await Effect.runPromise(
     Effect.scoped(
       Effect.gen(function* () {
@@ -26,7 +29,7 @@ test('Effect UI stream queries follow optimistic creates, renames and rejection 
         const fiber = yield* Note.changes({ id: 'n1' }).pipe(
           Stream.runForEach((result) =>
             Effect.gen(function* () {
-              if (result._tag !== 'Success') {
+              if (!AsyncResult.isSuccess(result)) {
                 return;
               }
               seen.push(result.value?.title);
@@ -40,11 +43,11 @@ test('Effect UI stream queries follow optimistic creates, renames and rejection 
           Effect.forkScoped,
         );
         yield* Deferred.await(initial);
-        pool.run(createNote, { id: 'n1', spaceId: 'general', title: 'Draft' });
+        pool.run(Notes.createNote, { id: 'n1', spaceId: 'general', title: 'Draft' });
         yield* Deferred.await(created);
         expect(yield* NoteIds.get({ spaceId: 'general' })).toEqual(['n1']);
         expect(yield* NoteIds.get({ spaceId: 'other' })).toEqual([]);
-        const renameId = pool.run(renameNote, { id: 'n1', title: 'Updated' });
+        const renameId = pool.run(Notes.renameNote, { id: 'n1', title: 'Updated' });
         yield* Deferred.await(renamed);
         pool.settle([
           {
@@ -61,5 +64,5 @@ test('Effect UI stream queries follow optimistic creates, renames and rejection 
     ).pipe(Effect.provide(Layer.merge(queryLayers, Query.layer()))),
   );
   expect(seen).toEqual([undefined, 'Draft', 'Updated', 'Draft']);
-  expect(pool.get(noteRecord, 'n1')?.title).toBe('Draft');
+  expect(pool.get(Notes.noteRecord, 'n1')?.title).toBe('Draft');
 });

@@ -3,17 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  agentReview,
-  commentUrl,
-  commentsOf,
-  fakeClock,
-  fakeShip,
-  noWrite,
-  sampleFindings,
-} from '@tools/github/fake-run';
-import { headSha, mergingWithFinding, openPr } from '@tools/github/merge-fake';
-import { runPr } from '@tools/github/pr';
+import * as FakeRun from '@tools/github/fake-run';
+import * as MergeFake from '@tools/github/merge-fake';
+import * as Pr from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
 /**
@@ -39,38 +31,51 @@ afterEach(async () => {
 
 test('merge refuses a PR whose head has no trusted agent review, with or without --owner', async () => {
   // Astra's case: a trusted validate only, no agent-review context or comment.
-  const bare: Array<[string, Partial<Result>]> = [
+  const bare: [string, Partial<Result>][] = [
     [
-      `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
+      `gh api --paginate repos/acme/shop/commits/${MergeFake.headSha}/statuses`,
       { out: JSON.stringify({ id: 1, context: 'validate', state: 'success', creator: 'eggdev' }) },
     ],
-    commentsOf('17'),
+    FakeRun.commentsOf('17'),
   ];
   for (const args of [
     ['merge', '17'],
     ['merge', '17', '--owner'],
   ]) {
-    const gh = mergingWithFinding([], bare);
-    await expect(runPr(args, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
+    const gh = MergeFake.mergingWithFinding([], bare);
+    await expect(
+      Pr.runPr(args, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
+    ).rejects.toThrow(
       '#17 has no finished agent review of a3ad000: no review of a3ad000 from eggdev. Run `local-ci rerun acme/shop#17 agent-review` on the local CI host.',
     );
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
   }
   // The rerun names the repository on any GitHub host.
-  const enterprise = mergingWithFinding(
+  const enterprise = MergeFake.mergingWithFinding(
     [],
-    [...bare, openPr('17', headSha, { url: 'https://github.example.com/acme/shop/pull/17' })],
+    [
+      ...bare,
+      MergeFake.openPr('17', MergeFake.headSha, {
+        url: 'https://github.example.com/acme/shop/pull/17',
+      }),
+    ],
   );
   await expect(
-    runPr(['merge', '17'], enterprise.run, noWrite, fakeClock(), fakeShip().after),
+    Pr.runPr(
+      ['merge', '17'],
+      enterprise.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+      FakeRun.fakeShip().after,
+    ),
   ).rejects.toThrow('Run `local-ci rerun acme/shop#17 agent-review` on the local CI host.');
 });
 
 test('merge refuses a head whose agent review ended in an error, as #411 and #413 did, even on the owner word', async () => {
   // Local CI posted an error status and no comment, because the host CLI was logged out.
-  const errored: Array<[string, Partial<Result>]> = [
+  const errored: [string, Partial<Result>][] = [
     [
-      `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
+      `gh api --paginate repos/acme/shop/commits/${MergeFake.headSha}/statuses`,
       {
         out: [
           { id: 1, context: 'validate', state: 'success', creator: 'eggdev' },
@@ -86,14 +91,16 @@ test('merge refuses a head whose agent review ended in an error, as #411 and #41
           .join('\n'),
       },
     ],
-    commentsOf('17'),
+    FakeRun.commentsOf('17'),
   ];
   for (const args of [
     ['merge', '17'],
     ['merge', '17', '--owner'],
   ]) {
-    const gh = mergingWithFinding([], errored);
-    await expect(runPr(args, gh.run, noWrite, fakeClock(), fakeShip().after)).rejects.toThrow(
+    const gh = MergeFake.mergingWithFinding([], errored);
+    await expect(
+      Pr.runPr(args, gh.run, FakeRun.noWrite, FakeRun.fakeClock(), FakeRun.fakeShip().after),
+    ).rejects.toThrow(
       '#17 has no finished agent review of a3ad000: agent-review is error on a3ad000: Agent review CLI failed; check host login. Run `local-ci rerun acme/shop#17 agent-review` on the local CI host.',
     );
     expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
@@ -101,9 +108,9 @@ test('merge refuses a head whose agent review ended in an error, as #411 and #41
 });
 
 test('merge refuses a head whose agent review has a blocking finding', async () => {
-  const blocked: Array<[string, Partial<Result>]> = [
+  const blocked: [string, Partial<Result>][] = [
     [
-      `gh api --paginate repos/acme/shop/commits/${headSha}/statuses`,
+      `gh api --paginate repos/acme/shop/commits/${MergeFake.headSha}/statuses`,
       {
         out: [
           { id: 1, context: 'validate', state: 'success', creator: 'eggdev' },
@@ -111,7 +118,7 @@ test('merge refuses a head whose agent review has a blocking finding', async () 
             id: 2,
             context: 'agent-review',
             state: 'failure',
-            description: `1 blocking findings; ${commentUrl('17', 1)}`,
+            description: `1 blocking findings; ${FakeRun.commentUrl('17', 1)}`,
             creator: 'eggdev',
           },
         ]
@@ -120,15 +127,21 @@ test('merge refuses a head whose agent review has a blocking finding', async () 
       },
     ],
     // The disposition says fixed, but the review of this head still finds it.
-    commentsOf(
+    FakeRun.commentsOf(
       '17',
-      agentReview(headSha, [sampleFindings[0] ?? '']),
+      FakeRun.agentReview(MergeFake.headSha, [FakeRun.sampleFindings[0] ?? '']),
       '## Review disposition\n\n- blocking `tools/github/merge.ts`: fixed in abc1234',
     ),
   ];
-  const gh = mergingWithFinding([], blocked);
+  const gh = MergeFake.mergingWithFinding([], blocked);
   await expect(
-    runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+    Pr.runPr(
+      ['merge', '17', '--owner'],
+      gh.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+      FakeRun.fakeShip().after,
+    ),
   ).rejects.toThrow(
     'The agent review of a3ad000 has 1 blocking finding(s). Fix each one and push, and local CI reviews the new head.',
   );
@@ -142,7 +155,7 @@ const visibleFiles: [string, Partial<Result>] = [
 ];
 
 const shotUrl = (sha: string) =>
-  `https://github.com/acme/shop/raw/${sha}/${headSha.slice(0, 12)}/notes/home-mobile-light.png`;
+  `https://github.com/acme/shop/raw/${sha}/${MergeFake.headSha.slice(0, 12)}/notes/home-mobile-light.png`;
 
 test('merge refuses a user-visible change whose body shows no screens of its head, even on the owner word', async () => {
   const evidence = 'e'.repeat(40);
@@ -151,9 +164,18 @@ test('merge refuses a user-visible change whose body shows no screens of its hea
     '## Intent\n\nA change.\n\n## Screens\n\n`bun run pr shots` fills this section.\n',
     `## Screens\n\n<!-- clutch-screens head=${stale} evidence=${evidence} -->\n![home](${shotUrl(evidence)})\n`,
   ]) {
-    const gh = mergingWithFinding([], [visibleFiles, openPr('17', headSha, { body })]);
+    const gh = MergeFake.mergingWithFinding(
+      [],
+      [visibleFiles, MergeFake.openPr('17', MergeFake.headSha, { body })],
+    );
     await expect(
-      runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+      Pr.runPr(
+        ['merge', '17', '--owner'],
+        gh.run,
+        FakeRun.noWrite,
+        FakeRun.fakeClock(),
+        FakeRun.fakeShip().after,
+      ),
     ).rejects.toThrow(
       '#17 changes files that a user can see (features/notes/web/notes-screen.ts), and',
     );
@@ -164,23 +186,41 @@ test('merge refuses a user-visible change whose body shows no screens of its hea
 test('merge takes a user-visible change with screens of its head, or a reason it shows nothing', async () => {
   const evidence = 'e'.repeat(40);
   for (const body of [
-    `## Intent\n\nroutine: a copy fix\n\n## Screens\n\n<!-- clutch-screens head=${headSha} evidence=${evidence} -->\n| Phone, light | New screen | ![home](${shotUrl(evidence)}) |\n`,
+    `## Intent\n\nroutine: a copy fix\n\n## Screens\n\n<!-- clutch-screens head=${MergeFake.headSha} evidence=${evidence} -->\n| Phone, light | New screen | ![home](${shotUrl(evidence)}) |\n`,
     '## Screens\n\nScreens: none (the rename keeps every label)\n',
   ]) {
-    const gh = mergingWithFinding([], [visibleFiles, openPr('17', headSha, { body })]);
+    const gh = MergeFake.mergingWithFinding(
+      [],
+      [visibleFiles, MergeFake.openPr('17', MergeFake.headSha, { body })],
+    );
     expect(
-      await runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+      await Pr.runPr(
+        ['merge', '17', '--owner'],
+        gh.run,
+        FakeRun.noWrite,
+        FakeRun.fakeClock(),
+        FakeRun.fakeShip().after,
+      ),
     ).toBe(0);
-    expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${headSha}`);
+    expect(gh.calls).toContain(`gh pr merge 17 --merge --match-head-commit ${MergeFake.headSha}`);
   }
 });
 
 test('merge refuses a user-visible change whose Intent names no direction, even on the owner word', async () => {
   const evidence = 'e'.repeat(40);
-  const body = `## Intent\n\nA new screen.\n\n## Screens\n\n<!-- clutch-screens head=${headSha} evidence=${evidence} -->\n![home](${shotUrl(evidence)})\n`;
-  const gh = mergingWithFinding([], [visibleFiles, openPr('17', headSha, { body })]);
+  const body = `## Intent\n\nA new screen.\n\n## Screens\n\n<!-- clutch-screens head=${MergeFake.headSha} evidence=${evidence} -->\n![home](${shotUrl(evidence)})\n`;
+  const gh = MergeFake.mergingWithFinding(
+    [],
+    [visibleFiles, MergeFake.openPr('17', MergeFake.headSha, { body })],
+  );
   await expect(
-    runPr(['merge', '17', '--owner'], gh.run, noWrite, fakeClock(), fakeShip().after),
+    Pr.runPr(
+      ['merge', '17', '--owner'],
+      gh.run,
+      FakeRun.noWrite,
+      FakeRun.fakeClock(),
+      FakeRun.fakeShip().after,
+    ),
   ).rejects.toThrow('and its ## Intent section names no direction.');
   expect(gh.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
 });

@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const alertMeta = {
-  component: 'Alert',
+  component: 'alert',
   whenNotToUse: [],
   aliases: ['callout', 'banner', 'inline message'],
-  example: "Alert(h, { variant: 'destructive', size: 'sm', description: model.error })",
+  example: "alert(h, { variant: 'destructive', size: 'sm', description: model.error })",
 } satisfies ComponentMeta;

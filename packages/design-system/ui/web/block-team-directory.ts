@@ -1,22 +1,11 @@
-import {
-  GROUPS,
-  PEOPLE,
-  emailOf,
-  hueAt,
-  initialsOf,
-} from '@repo/design-system/ui/block-team-directory-data';
+import * as BlockTeamDirectoryData from '@repo/design-system/ui/block-team-directory-data';
 import type { DirectoryPerson, Presence } from '@repo/design-system/ui/block-team-directory-data';
 import type { BlockTeamDirectoryOptions } from '@repo/design-system/ui/block-team-directory-options';
-import {
-  BlockTeamDirectoryMessage as Message,
-  blockTeamDirectorySpec,
-  blockTeamDirectoryState,
-  blockTeamDirectoryView,
-} from '@repo/design-system/ui/block-team-directory-state';
+import * as BlockTeamDirectoryState from '@repo/design-system/ui/block-team-directory-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockTeamDirectoryWeb as web } from '@repo/design-system/ui/web/internal/block-team-directory.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -28,7 +17,7 @@ import { Check, Copy, Search } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const PRESENCE_DOT: Readonly<Record<Presence, string>> = {
+const PRESENCE_DOT: Readonly<globalThis.Record<Presence, string>> = {
   available: 'var(--status-online)',
   away: 'var(--status-away)',
   offline: 'var(--status-offline)',
@@ -71,10 +60,10 @@ const Copier = Mount.make(
     ).pipe(Effect.as(Component.noop)),
 );
 
-const Control = Html.component(blockTeamDirectorySpec).make({
-  ...blockTeamDirectoryState,
+const Control = Html.component(BlockTeamDirectoryState.blockTeamDirectorySpec).make({
+  ...BlockTeamDirectoryState.blockTeamDirectoryState,
   view: (h, model) => {
-    const { visible, current, countFor } = blockTeamDirectoryView(model);
+    const { visible, current, countFor } = BlockTeamDirectoryState.blockTeamDirectoryView(model);
     if (!current) {
       return h.section;
     }
@@ -84,7 +73,7 @@ const Control = Html.component(blockTeamDirectorySpec).make({
       .attr('aria-label', 'Team')
       .class(css(web.tabsGroup))
       .children(
-        GROUPS.map((group) => {
+        BlockTeamDirectoryData.GROUPS.map((group) => {
           const on = model.group === group;
           return h.button
             .key(group)
@@ -101,10 +90,15 @@ const Control = Html.component(blockTeamDirectorySpec).make({
                 !on && blockChromeWeb.hoverInk,
               ),
             )
-            .on('click', Message.SetGroup({ group }))
-            .on('keydown', ({ key }: { readonly key: string }) => Message.GroupKey({ key }), {
-              preventDefault: false,
-            })
+            .on('click', BlockTeamDirectoryState.BlockTeamDirectoryMessage.SetGroup({ group }))
+            .on(
+              'keydown',
+              ({ key }: { readonly key: string }) =>
+                BlockTeamDirectoryState.BlockTeamDirectoryMessage.GroupKey({ key }),
+              {
+                preventDefault: false,
+              },
+            )
             .children(
               group,
               h.span
@@ -121,17 +115,21 @@ const Control = Html.component(blockTeamDirectorySpec).make({
           .class(css(blockChrome.title))
           .children(
             'Directory ',
-            h.span.class(css(web.mutedWeight)).children(`${PEOPLE.length} people`),
+            h.span
+              .class(css(web.mutedWeight))
+              .children(`${BlockTeamDirectoryData.PEOPLE.length} people`),
           ),
         h.label.class(css(web.searchWrap)).children(
           h.span.class(css(blockChromeWeb.srOnly)).children('Search people'),
-          Icon(h, { icon: Search, size: 16 }),
-          Input(h, {})
+          icon(h, { icon: Search, size: 16 }),
+          input(h, {})
             .attr('type', 'search')
             .attr('autocomplete', 'off')
             .attr('placeholder', 'Search name or role')
             .value(model.query)
-            .on('input', ({ value }) => Message.Searched({ value })),
+            .on('input', ({ value }) =>
+              BlockTeamDirectoryState.BlockTeamDirectoryMessage.Searched({ value }),
+            ),
         ),
       ),
       h.div.class(css(web.tabsScroll, blockChromeWeb.noScrollbar)).children(tabs),
@@ -153,17 +151,26 @@ const Control = Html.component(blockTeamDirectorySpec).make({
             !on && blockChromeWeb.hoverFill,
           ),
         )
-        .on('click', Message.Select({ id: p.id }))
-        .on('keydown', ({ key }: { readonly key: string }) => Message.ListKey({ key }), {
-          preventDefault: false,
-        })
+        .on('click', BlockTeamDirectoryState.BlockTeamDirectoryMessage.Select({ id: p.id }))
+        .on(
+          'keydown',
+          ({ key }: { readonly key: string }) =>
+            BlockTeamDirectoryState.BlockTeamDirectoryMessage.ListKey({ key }),
+          {
+            preventDefault: false,
+          },
+        )
         .children(
           h.span.class(css(web.avatarWrap)).children(
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.avatarSmall))
-              .style({ backgroundColor: hueAt(PEOPLE.indexOf(p)) })
-              .children(initialsOf(p.name)),
+              .style({
+                backgroundColor: BlockTeamDirectoryData.hueAt(
+                  BlockTeamDirectoryData.PEOPLE.indexOf(p),
+                ),
+              })
+              .children(BlockTeamDirectoryData.initialsOf(p.name)),
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.dotSmall))
@@ -203,15 +210,19 @@ const Control = Html.component(blockTeamDirectorySpec).make({
       .attr('aria-label', `${current.name}'s profile`)
       .attr('role', 'region')
       .class(css(web.detailPane))
-      .onMount(Copier({ nonce: model.copyNonce, text: emailOf(current) }))
+      .onMount(Copier({ nonce: model.copyNonce, text: BlockTeamDirectoryData.emailOf(current) }))
       .children(
         h.div.class(css(web.detailHero)).children(
           h.span.class(css(web.avatarWrap)).children(
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.avatarLarge))
-              .style({ backgroundColor: hueAt(PEOPLE.indexOf(current)) })
-              .children(initialsOf(current.name)),
+              .style({
+                backgroundColor: BlockTeamDirectoryData.hueAt(
+                  BlockTeamDirectoryData.PEOPLE.indexOf(current),
+                ),
+              })
+              .children(BlockTeamDirectoryData.initialsOf(current.name)),
             h.span
               .attr('aria-hidden', 'true')
               .class(css(web.dotLarge))
@@ -230,15 +241,17 @@ const Control = Html.component(blockTeamDirectorySpec).make({
           ...fact('Where', current.where),
           h.dt.class(css(web.factLabel)).children('Email'),
           h.dd.class(css(web.emailRow)).children(
-            h.span.class(css(blockChromeWeb.truncate)).children(emailOf(current)),
-            Button(h, {
+            h.span
+              .class(css(blockChromeWeb.truncate))
+              .children(BlockTeamDirectoryData.emailOf(current)),
+            button(h, {
               variant: 'ghost',
               className: css(blockChrome.semibold),
-              onPress: Message.Copy(),
+              onPress: BlockTeamDirectoryState.BlockTeamDirectoryMessage.Copy(),
             })
               .attr('aria-label', `Copy ${current.name}'s email`)
               .children(
-                Icon(h, { icon: model.copied ? Check : Copy, size: 16 }),
+                icon(h, { icon: model.copied ? Check : Copy, size: 16 }),
                 model.copied ? 'Copied' : 'Copy',
               ),
           ),
@@ -246,7 +259,7 @@ const Control = Html.component(blockTeamDirectorySpec).make({
         h.p
           .attr('aria-live', 'polite')
           .class(css(blockChromeWeb.srOnly))
-          .children(model.copied ? `Copied ${emailOf(current)}` : ''),
+          .children(model.copied ? `Copied ${BlockTeamDirectoryData.emailOf(current)}` : ''),
       );
 
     return h.section
@@ -258,7 +271,7 @@ const Control = Html.component(blockTeamDirectorySpec).make({
 });
 
 /** Searchable team directory with group filter tabs, keyboard-navigable listbox, and profile detail pane. */
-export function BlockTeamDirectory<M>(h: Html.H<M>, options: BlockTeamDirectoryOptions = {}) {
+export function blockTeamDirectory<M>(h: Html.H<M>, options: BlockTeamDirectoryOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

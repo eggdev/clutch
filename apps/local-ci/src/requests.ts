@@ -3,7 +3,7 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Config } from '@/config';
-import { paths } from '@/config';
+import * as ModConfig from '@/config';
 
 const commitId = /^[0-9a-f]{40}$/u;
 const jobName = /^[\w.-]+$/u;
@@ -12,7 +12,7 @@ const jobName = /^[\w.-]+$/u;
 export const acceptedSuffix = '.accepted';
 
 /** One `local-ci test` request: run `jobs` (or every main check) at `sha` as a push. */
-export type TestRequest = { file: string; repo: string; sha: string; jobs: Array<string> };
+export type TestRequest = { file: string; repo: string; sha: string; jobs: string[] };
 
 /**
  * Leaves a request for the service to test one default-branch commit. The file
@@ -43,7 +43,7 @@ export async function writeTestRequest(
   return id;
 }
 
-function refusal(config: Config, repo: string, sha: string, jobs: Array<string>) {
+function refusal(config: Config, repo: string, sha: string, jobs: string[]) {
   if (!commitId.test(sha)) {
     return 'its commit id is not 40 hex characters';
   }
@@ -64,7 +64,7 @@ export async function readTestRequests(
   config: Config,
   known: ReadonlyMap<string, TestRequest>,
 ) {
-  const fresh: Array<TestRequest> = [];
+  const fresh: TestRequest[] = [];
   const names = existsSync(dir) ? readdirSync(dir).toSorted() : [];
   for (const file of names.filter((name) => !name.startsWith('.') && !known.has(name))) {
     const [repo = '', sha = '', ...jobs] = readFileSync(path.join(dir, file), 'utf-8')
@@ -90,7 +90,7 @@ export async function isAncestor(
   repo: string,
   sha: string,
   branch: string,
-  mirror = path.join(paths.cache, 'mirrors', `${repo}.git`),
+  mirror = path.join(ModConfig.paths.cache, 'mirrors', `${repo}.git`),
 ) {
   const run = Bun.spawn(
     ['git', '-C', mirror, 'merge-base', '--is-ancestor', sha, `refs/heads/${branch}`],

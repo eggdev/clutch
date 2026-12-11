@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
 import { Effect, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -65,7 +65,7 @@ const BareError = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => h.div.children(EmptyState(h, { tone: 'error', title: 'Notes did not load' })),
+  view: (h) => h.div.children(emptyState(h, { tone: 'error', title: 'Notes did not load' })),
 });
 
 test('an error empty state with no icon of its own still draws the alert icon', () =>

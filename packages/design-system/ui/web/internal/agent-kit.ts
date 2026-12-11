@@ -1,8 +1,8 @@
-import { toneColors, tileInk, tileRing } from '@repo/design-system/ui/agent-kit';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
 import type { App } from '@repo/design-system/ui/agent-kit';
 import { agentKit as styles } from '@repo/design-system/ui/styles/agent-kit';
 import { button } from '@repo/design-system/ui/styles/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { agentKitWeb as web } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -42,7 +42,7 @@ export type PillTabsOptions<M> = {
  * work as they do for any radio group. The checked tab is a darker pill, and a
  * count follows the label in small muted type.
  */
-export const PillTabs = <M>(h: Html.H<M>, o: PillTabsOptions<M>) =>
+export const pillTabs = <M>(h: Html.H<M>, o: PillTabsOptions<M>) =>
   h.div
     .key(o.key)
     .attr('role', 'radiogroup')
@@ -73,27 +73,26 @@ export const PillTabs = <M>(h: Html.H<M>, o: PillTabsOptions<M>) =>
               .checked(on)
               .on('change', () => o.onChange(t.value)),
             t.label,
-            t.count === undefined
-              ? null
-              : h.span.class(css(styles.pillCount, web.tabular)).children(String(t.count)),
+            t.count !== undefined &&
+              h.span.class(css(styles.pillCount, web.tabular)).children(String(t.count)),
           );
       }),
     );
 
 /** The rounded square that stands for an app: its color and its icon. */
-export const AppTile = <M>(h: Html.H<M>, app: App, px: 5 | 6 = 6, dim = false, ring = false) => {
+export const appTile = <M>(h: Html.H<M>, app: App, px: 5 | 6 = 6, dim = false, ring = false) => {
   const tile = px === 5 ? styles.tile5 : styles.tile6;
   return h.span
     .attr('aria-hidden', 'true')
     .class(css(styles.tile, tile))
     .style({
-      backgroundColor: toneColors[app.tone].solid,
-      color: tileInk,
+      backgroundColor: AgentKit.toneColors[app.tone].solid,
+      color: AgentKit.tileInk,
       // A ringed tile draws a 2px card-colored rim inside its box, as the source's ring-2 over ring-inset does.
-      boxShadow: ring ? 'inset 0 0 0 2px var(--surface)' : `inset 0 0 0 1px ${tileRing}`,
+      boxShadow: ring ? 'inset 0 0 0 2px var(--surface)' : `inset 0 0 0 1px ${AgentKit.tileRing}`,
       ...(dim ? { opacity: '0.4' } : {}),
     })
-    .children(Icon(h, { icon: app.icon, size: Math.round(px * 4 * 0.58 * 10) / 10 }));
+    .children(icon(h, { icon: app.icon, size: Math.round(px * 4 * 0.58 * 10) / 10 }));
 };
 
 /** The colors a spinner and a status mark take from the theme. */
@@ -105,8 +104,8 @@ export const spinnerColor = {
 } as const;
 
 /** A spinning ring: something is running. */
-export const Spinner = <M>(h: Html.H<M>, px = 16, tone: keyof typeof spinnerColor = 'accent') =>
-  Icon(h, { icon: LoaderCircle, size: px, color: spinnerColor[tone], className: css(web.spin) });
+export const spinner = <M>(h: Html.H<M>, px = 16, tone: keyof typeof spinnerColor = 'accent') =>
+  icon(h, { icon: LoaderCircle, size: px, color: spinnerColor[tone], className: css(web.spin) });
 
 const stops = { 8: web.stop8, 10: web.stop10, 12: web.stop12 } as const;
 type Height = 6 | 7 | 8 | 9 | 10;
@@ -155,9 +154,9 @@ export const agentButton = <M>(h: Html.H<M>, o: AgentButtonOptions) =>
   h.button.attr('type', 'button').class(agentButtonClass(o));
 
 /** A small solid square: Stop. */
-export const StopGlyph = <M>(h: Html.H<M>, px: 8 | 10 | 12 = 10) =>
+export const stopGlyph = <M>(h: Html.H<M>, px: 8 | 10 | 12 = 10) =>
   h.span.attr('aria-hidden', 'true').class(css(web.stop, stops[px]));
 
 /** The blinking bar after streamed text. Hidden from assistive technology. */
-export const Caret = <M>(h: Html.H<M>) =>
+export const caret = <M>(h: Html.H<M>) =>
   h.span.key('caret').attr('aria-hidden', 'true').class(css(web.caret));

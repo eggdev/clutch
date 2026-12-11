@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { OnboardingFlowMessage } from '@repo/design-system/ui/ix-onboarding-state';
+import * as IxOnboardingState from '@repo/design-system/ui/ix-onboarding-state';
 import { onboardingPresence } from '@repo/design-system/ui/web/internal/onboarding-presence';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -144,7 +144,10 @@ test('web onboarding panel exits before the next one enters and takes focus', as
       yield* play.expectMount(
         onboardingPresence({ present: false, direction: 1, enter: false, focus: false, ...motion }),
       );
-      yield* play.mounted(onboardingPresence, OnboardingFlowMessage.ExitedPanel());
+      yield* play.mounted(
+        onboardingPresence,
+        IxOnboardingState.OnboardingFlowMessage.ExitedPanel(),
+      );
       // The next panel enters along the move and takes focus (Next asked for it).
       expect(panelStep(play)).toEqual(['team']);
       yield* play.expectMount(
@@ -154,14 +157,20 @@ test('web onboarding panel exits before the next one enters and takes focus', as
       yield* play.expectMount(
         onboardingPresence({ present: false, direction: -1, enter: true, focus: true, ...motion }),
       );
-      yield* play.mounted(onboardingPresence, OnboardingFlowMessage.ExitedPanel());
+      yield* play.mounted(
+        onboardingPresence,
+        IxOnboardingState.OnboardingFlowMessage.ExitedPanel(),
+      );
       expect(panelStep(play)).toEqual(['welcome']);
       yield* play.expectMount(
         onboardingPresence({ present: true, direction: -1, enter: true, focus: true, ...motion }),
       );
       // A move from the reached-step list swaps the panel but leaves focus in the list.
       yield* play.click(button('Step 2 of 4: Team'));
-      yield* play.mounted(onboardingPresence, OnboardingFlowMessage.ExitedPanel());
+      yield* play.mounted(
+        onboardingPresence,
+        IxOnboardingState.OnboardingFlowMessage.ExitedPanel(),
+      );
       expect(panelStep(play)).toEqual(['team']);
       yield* play.expectMount(
         onboardingPresence({ present: true, direction: 1, enter: true, focus: false, ...motion }),

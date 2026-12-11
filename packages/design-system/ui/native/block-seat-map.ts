@@ -1,78 +1,59 @@
 import { Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  FEE,
-  MAX_SEATS,
-  MAX_ZOOM,
-  SEATS,
-  SEAT_BY_ID,
-  TIERS,
-  ZOOM_STEP,
-  cents,
-  formatMinutes,
-  hallView,
-  plural,
-  seatName,
-  tierOf,
-  usd,
-  usd0,
-} from '@repo/design-system/ui/block-seat-map-data';
+import * as BlockSeatMapData from '@repo/design-system/ui/block-seat-map-data';
 import type { Seat, TierId } from '@repo/design-system/ui/block-seat-map-data';
 import type { BlockSeatMapOptions } from '@repo/design-system/ui/block-seat-map-options';
-import {
-  BlockSeatMapMessage as Message,
-  blockSeatMapSpec,
-  blockSeatMapState,
-} from '@repo/design-system/ui/block-seat-map-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import {
-  NATIVE_MAP_H,
-  NATIVE_MAP_W,
-  renderNativeSeatMapSvg,
-} from '@repo/design-system/ui/native/internal/block-seat-map-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockSeatMapState from '@repo/design-system/ui/block-seat-map-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import * as BlockSeatMapSvg from '@repo/design-system/ui/native/internal/block-seat-map-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Calendar, Clock, Maximize, Minus, Plus, X } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads }).make({
-  ...blockSeatMapState,
+const Control = Native.component({
+  ...BlockSeatMapState.blockSeatMapSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSeatMapState.blockSeatMapState,
   view: (h, model) => {
     const t = h.reads.theme;
     const chrome = blockChrome(t);
     const picked = new Set(model.picks);
     const taken = new Set(model.taken);
     const left = (tier: TierId) =>
-      SEATS.filter(
+      BlockSeatMapData.SEATS.filter(
         (s) => s.tier === tier && s.base === 'open' && !picked.has(s.id) && !taken.has(s.id),
       ).length;
 
-    const vb = hallView(model.zoom, model.cx, model.cy);
+    const vb = BlockSeatMapData.hallView(model.zoom, model.cx, model.cy);
 
     const pickAt = (ox: number, oy: number) => {
-      const vx = vb.x + (ox / NATIVE_MAP_W) * vb.w;
-      const vy = vb.y + (oy / NATIVE_MAP_H) * vb.h;
+      const vx = vb.x + (ox / BlockSeatMapSvg.NATIVE_MAP_W) * vb.w;
+      const vy = vb.y + (oy / BlockSeatMapSvg.NATIVE_MAP_H) * vb.h;
       let best: Seat | undefined;
       let bestDist = 16;
-      for (const s of SEATS) {
+      for (const s of BlockSeatMapData.SEATS) {
         const d = Math.hypot(s.x - vx, s.y - vy);
         if (d < bestDist) {
           bestDist = d;
           best = s;
         }
       }
-      return best === undefined ? undefined : Message.ToggledSeat({ id: best.id });
+      return best === undefined
+        ? undefined
+        : BlockSeatMapState.BlockSeatMapMessage.ToggledSeat({ id: best.id });
     };
 
     const zoomBtn = (
       label: string,
       icon: typeof Plus,
-      message: typeof Message.Type,
+      message: typeof BlockSeatMapState.BlockSeatMapMessage.Type,
       disabled = false,
     ) =>
       Pressable(h, {
@@ -96,17 +77,17 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
           justifyContent: 'center',
           opacity: disabled ? 0.4 : 1,
         })
-        .children(Icon(h, { icon, size: 16, color: t.fg }));
+        .children(uiIcon(h, { icon, size: 16, color: t.fg }));
 
     let rawSubtotal = 0;
     for (const id of model.picks) {
-      const s = SEAT_BY_ID.get(id);
+      const s = BlockSeatMapData.SEAT_BY_ID.get(id);
       if (s !== undefined) {
-        rawSubtotal += tierOf(s.tier).price;
+        rawSubtotal += BlockSeatMapData.tierOf(s.tier).price;
       }
     }
-    const subtotal = cents(rawSubtotal);
-    const fee = cents(model.picks.length * FEE);
+    const subtotal = BlockSeatMapData.cents(rawSubtotal);
+    const fee = BlockSeatMapData.cents(model.picks.length * BlockSeatMapData.FEE);
     const remaining = model.remainingMs;
 
     return h.view.style(chrome.card.view).children(
@@ -121,7 +102,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Icon(h, { icon: Calendar, size: 20, color: t.infoFg })),
+          .children(uiIcon(h, { icon: Calendar, size: 20, color: t.infoFg })),
         h.view
           .style(chrome.headerLead.view)
           .children(
@@ -142,16 +123,19 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
           paddingVertical: sp * 3,
         })
         .children(
-          TIERS.map((tier) => {
+          BlockSeatMapData.TIERS.map((tier) => {
             const on = model.tier === tier.id;
             return Pressable(h, {
-              onPress: Message.PickedTier({ tier: tier.id }),
+              onPress: BlockSeatMapState.BlockSeatMapMessage.PickedTier({ tier: tier.id }),
               props: { pressedStyle: { opacity: 0.85 } },
             })
               .key(tier.id)
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
-              .prop('accessibilityLabel', `${tier.name} ${usd0(tier.price)} ${left(tier.id)} left`)
+              .prop(
+                'accessibilityLabel',
+                `${tier.name} ${BlockSeatMapData.usd0(tier.price)} ${left(tier.id)} left`,
+              )
               .prop('accessibilityState', { selected: on })
               .style({
                 flexDirection: 'row',
@@ -169,23 +153,27 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                 h.view.style({
                   width: 10,
                   height: 10,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   backgroundColor: tier.color,
                 }),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     fontWeight: '600',
                     color: t.fg,
                   })
                   .children(tier.name),
                 h.text
-                  .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fg })
-                  .children(usd0(tier.price)),
+                  .style({
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: sp * 3.5,
+                    color: t.fg,
+                  })
+                  .children(BlockSeatMapData.usd0(tier.price)),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     color: t.fgMuted,
                   })
@@ -207,32 +195,41 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
           .children(
             Pan(h, {
               element: h.view
-                .style({ width: NATIVE_MAP_W, height: NATIVE_MAP_H })
+                .style({
+                  width: BlockSeatMapSvg.NATIVE_MAP_W,
+                  height: BlockSeatMapSvg.NATIVE_MAP_H,
+                })
                 .on('pointerDown', ({ offsetX, offsetY }) => pickAt(offsetX, offsetY)),
               props: { threshold: 6 },
               onMove: (g) =>
-                Message.PannedTo({
-                  cx: model.cx - (g.dx / NATIVE_MAP_W) * vb.w,
-                  cy: model.cy - (g.dy / NATIVE_MAP_H) * vb.h,
+                BlockSeatMapState.BlockSeatMapMessage.PannedTo({
+                  cx: model.cx - (g.dx / BlockSeatMapSvg.NATIVE_MAP_W) * vb.w,
+                  cy: model.cy - (g.dy / BlockSeatMapSvg.NATIVE_MAP_H) * vb.h,
                 }),
-            }).children(renderNativeSeatMapSvg(t, model)),
-            h.view
-              .style({ position: 'absolute', right: sp * 2, bottom: sp * 2, gap: sp })
-              .children(
-                zoomBtn(
-                  'Zoom in',
-                  Plus,
-                  Message.Zoomed({ factor: ZOOM_STEP }),
-                  model.zoom >= MAX_ZOOM - 0.001,
-                ),
-                zoomBtn(
-                  'Zoom out',
-                  Minus,
-                  Message.Zoomed({ factor: 1 / ZOOM_STEP }),
-                  model.zoom <= 1.001,
-                ),
-                zoomBtn('Show the whole hall', Maximize, Message.ResetView()),
+            }).children(BlockSeatMapSvg.renderNativeSeatMapSvg(t, model)),
+            h.view.style({ position: 'absolute', right: sp * 2, bottom: sp * 2, gap: sp }).children(
+              zoomBtn(
+                'Zoom in',
+                Plus,
+                BlockSeatMapState.BlockSeatMapMessage.Zoomed({
+                  factor: BlockSeatMapData.ZOOM_STEP,
+                }),
+                model.zoom >= BlockSeatMapData.MAX_ZOOM - 0.001,
               ),
+              zoomBtn(
+                'Zoom out',
+                Minus,
+                BlockSeatMapState.BlockSeatMapMessage.Zoomed({
+                  factor: 1 / BlockSeatMapData.ZOOM_STEP,
+                }),
+                model.zoom <= 1.001,
+              ),
+              zoomBtn(
+                'Show the whole hall',
+                Maximize,
+                BlockSeatMapState.BlockSeatMapMessage.ResetView(),
+              ),
+            ),
           ),
       ),
       h.view.style({ ...chrome.divider.view, padding: sp * 4, gap: sp * 3 }).children(
@@ -241,41 +238,44 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 fontWeight: '500',
                 color: t.fg,
               })
-              .children(`Your seats ${model.picks.length} of ${MAX_SEATS}`),
-            remaining === 0
-              ? null
-              : h.view
-                  .key('hold-timer')
-                  .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
-                  .children(
-                    Icon(h, { icon: Clock, size: 16, color: t.fgMuted }),
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: sp * 3.5,
-                        color: t.fgMuted,
-                      })
-                      .children(`Held for ${formatMinutes(remaining)}`),
-                  ),
+              .children(`Your seats ${model.picks.length} of ${BlockSeatMapData.MAX_SEATS}`),
+            remaining !== 0 &&
+              h.view
+                .key('hold-timer')
+                .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5 })
+                .children(
+                  uiIcon(h, { icon: Clock, size: 16, color: t.fgMuted }),
+                  h.text
+                    .style({
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      color: t.fgMuted,
+                    })
+                    .children(`Held for ${BlockSeatMapData.formatMinutes(remaining)}`),
+                ),
           ),
         model.picks.length === 0
           ? h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: sp * 3.5,
+                color: t.fgMuted,
+              })
               .children(
                 'Choose up to six seats on the map. We hold them for ten minutes while you book.',
               )
           : h.view.children(
               model.picks.flatMap((id, i) => {
-                const s = SEAT_BY_ID.get(id);
+                const s = BlockSeatMapData.SEAT_BY_ID.get(id);
                 if (s === undefined) {
                   return [];
                 }
-                const tier = tierOf(s.tier);
+                const tier = BlockSeatMapData.tierOf(s.tier);
                 return [
                   h.view
                     .key(id)
@@ -289,36 +289,39 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                     .children(
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
                           fontSize: sp * 3.5,
                           color: t.fg,
                           flex: 1,
                         })
-                        .children(`${seatName(s)}, ${tier.name}`),
+                        .children(`${BlockSeatMapData.seatName(s)}, ${tier.name}`),
                       h.view
                         .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 })
                         .children(
                           h.text
                             .style({
-                              fontFamily: nativeMetrics.fontFamily,
+                              fontFamily: NativeTokens.nativeMetrics.fontFamily,
                               fontSize: sp * 3.5,
                               color: t.fg,
                             })
-                            .children(usd(tier.price)),
+                            .children(BlockSeatMapData.usd(tier.price)),
                           Pressable(h, {
-                            onPress: Message.RemovedSeat({ id }),
+                            onPress: BlockSeatMapState.BlockSeatMapMessage.RemovedSeat({ id }),
                             props: { pressedStyle: { opacity: 0.7 } },
                           })
                             .prop('accessible', true)
                             .prop('accessibilityRole', 'button')
-                            .prop('accessibilityLabel', `Remove ${seatName(s).toLowerCase()}`)
+                            .prop(
+                              'accessibilityLabel',
+                              `Remove ${BlockSeatMapData.seatName(s).toLowerCase()}`,
+                            )
                             .style({
                               width: 24,
                               height: 24,
                               alignItems: 'center',
                               justifyContent: 'center',
                             })
-                            .children(Icon(h, { icon: X, size: 14, color: t.fgMuted })),
+                            .children(uiIcon(h, { icon: X, size: 14, color: t.fgMuted })),
                         ),
                     ),
                 ];
@@ -328,14 +331,18 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
           h.view.style({ flexDirection: 'row', justifyContent: 'space-between' }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 color: t.fgMuted,
               })
-              .children(`Booking fee, ${usd(FEE)} a seat`),
+              .children(`Booking fee, ${BlockSeatMapData.usd(BlockSeatMapData.FEE)} a seat`),
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
-              .children(RollingNumber(h, { key: 'seat-map-fee', text: usd(fee) })),
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: sp * 3.5,
+                color: t.fgMuted,
+              })
+              .children(rollingNumber(h, { key: 'seat-map-fee', text: BlockSeatMapData.usd(fee) })),
           ),
           h.view
             .style({
@@ -346,7 +353,7 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: '500',
                   color: t.fg,
@@ -354,36 +361,42 @@ const Control = Native.component({ ...blockSeatMapSpec, reads: nativeThemeReads 
                 .children('Total'),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: '600',
                   color: t.fg,
                 })
                 .children(
-                  RollingNumber(h, { key: 'seat-map-total', text: usd(cents(subtotal + fee)) }),
+                  rollingNumber(h, {
+                    key: 'seat-map-total',
+                    text: BlockSeatMapData.usd(BlockSeatMapData.cents(subtotal + fee)),
+                  }),
                 ),
             ),
         ),
-        model.status === ''
-          ? null
-          : h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: t.fgMuted })
-              .children(model.status),
-        Button(h, {
+        model.status !== '' &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: sp * 3.5,
+              color: t.fgMuted,
+            })
+            .children(model.status),
+        button(h, {
           disabled: model.picks.length === 0,
           label:
             model.picks.length === 0
               ? 'Choose a seat to book'
-              : `Book ${plural(model.picks.length, 'seat')}`,
-          onPress: Message.Booked(),
+              : `Book ${BlockSeatMapData.plural(model.picks.length, 'seat')}`,
+          onPress: BlockSeatMapState.BlockSeatMapMessage.Booked(),
         }),
       ),
     );
   },
 });
 
-export function BlockSeatMap<M>(h: ThemedH<M>, options: BlockSeatMapOptions = {}) {
+export function blockSeatMap<M>(h: ThemedH<M>, options: BlockSeatMapOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

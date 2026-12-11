@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { git } from '@/git';
+import { Array } from 'effect';
+
+import * as Git from '@/git';
 
 export const phaseNames = ['triage', 'planning', 'design', 'build', 'review', 'deploy'] as const;
 export const phaseStatuses = [
@@ -40,16 +42,16 @@ export type Ticket = {
   now: string | null;
   expected: string | null;
   location: string | null;
-  acceptance: Array<string>;
+  acceptance: string[];
   major: boolean | null;
-  route: Array<PhaseName>;
+  route: PhaseName[];
   routeReason: string | null;
   hold: boolean;
   /** Why the ticket is held, such as the phase that the route needs and Clutch cannot run yet. */
   holdReason: string | null;
   body: string;
-  dependsOn: Array<string>;
-  links: Array<{ kind: (typeof linkKinds)[number]; value: string }>;
+  dependsOn: string[];
+  links: { kind: (typeof linkKinds)[number]; value: string }[];
   createdAt: string;
 };
 
@@ -62,7 +64,7 @@ export type Event = {
   type: 'Ticket' | 'Phase';
   action: 'create' | 'update';
   data: Ticket | Phase;
-  updatedFrom: Record<string, unknown>;
+  updatedFrom: globalThis.Record<string, unknown>;
 };
 
 export type Change = Pick<Event, 'type' | 'action' | 'data' | 'updatedFrom'>;
@@ -174,7 +176,7 @@ const fromVersion1 = 'ALTER TABLE tickets ADD COLUMN hold_reason TEXT; PRAGMA us
 
 /** The old value of each field that differs between `before` and `after`. */
 export function changedFrom<T extends object>(before: T, after: T) {
-  const old: Record<string, unknown> = {};
+  const old: globalThis.Record<string, unknown> = {};
   for (const [key, value] of Object.entries(before)) {
     if (JSON.stringify(value) !== JSON.stringify(after[key as keyof T])) {
       old[key] = value;
@@ -258,7 +260,7 @@ export class TicketStore implements Disposable {
 
   private insertEvent(actor: string, { type, action, data, updatedFrom }: Change) {
     const row = this.db
-      .query<EventRow, Array<string>>(
+      .query<EventRow, string[]>(
         `INSERT INTO events (ticket, delivery_id, created_at, actor, type, action, data, updated_from)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
       )
@@ -301,7 +303,11 @@ export class TicketStore implements Disposable {
           );
         }
         const events = changes
-          .filter((one) => one.action === 'create' || Object.keys(one.updatedFrom).length > 0)
+          .filter(
+            (one) =>
+              one.action === 'create' ||
+              Array.isReadonlyArrayNonEmpty(Object.keys(one.updatedFrom)),
+          )
           .map((one) => ({ one, event: this.insertEvent(actor, one) }));
         return events[0]?.one === main ? events[0].event : null;
       })
@@ -326,9 +332,9 @@ export class TicketStore implements Disposable {
     } = row as TicketRow & { number: number };
     return {
       ...rest,
-      acceptance: JSON.parse(acceptance) as Array<string>,
+      acceptance: JSON.parse(acceptance) as string[],
       major: major === null ? null : major === 1,
-      route: JSON.parse(route) as Array<PhaseName>,
+      route: JSON.parse(route) as PhaseName[],
       routeReason: route_reason,
       hold: hold === 1,
       holdReason: hold_reason,
@@ -348,7 +354,7 @@ export class TicketStore implements Disposable {
   }
 
   /** The ids of every ticket, oldest first. */
-  ids(): Array<string> {
+  ids(): string[] {
     return this.db
       .query<{ id: string }, []>('SELECT id FROM tickets ORDER BY number')
       .all()
@@ -356,7 +362,7 @@ export class TicketStore implements Disposable {
   }
 
   /** The phase rows of a ticket, in route order. */
-  phases(id: string): Array<Phase> {
+  phases(id: string): Phase[] {
     return this.db
       .query<PhaseRow, [string]>('SELECT * FROM phases WHERE ticket = ?')
       .all(id)
@@ -372,7 +378,7 @@ export class TicketStore implements Disposable {
     return row;
   }
 
-  events(filter: { ticket?: string; since?: number } = {}): Array<Event> {
+  events(filter: { ticket?: string; since?: number } = {}): Event[] {
     return this.db
       .query<EventRow, [string | null, string | null, number]>(
         'SELECT * FROM events WHERE (? IS NULL OR ticket = ?) AND number > ? ORDER BY number',
@@ -384,7 +390,7 @@ export class TicketStore implements Disposable {
 
 /** `<git-common-dir>/clutch/tickets.sqlite`: one file for every worktree of the project. */
 export async function storeFile(cwd: string) {
-  const common = await git(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  const common = await Git.git(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
   if (!common.ok) {
     throw new Error('clutch tickets runs inside a git checkout of the project.');
   }

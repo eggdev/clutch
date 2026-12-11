@@ -4,10 +4,10 @@ import path from 'node:path';
 
 import { agentCommand } from '@/agent-command';
 import type { Gh } from '@/doctor/remote';
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { defined } from '@/testing/defined';
-import { fakeGitHub, head } from '@/testing/fake-github';
-import { gitRepo } from '@/testing/git-repo';
+import * as FakeGithub from '@/testing/fake-github';
+import * as GitRepo from '@/testing/git-repo';
 
 const out = spyOn(console, 'log').mockImplementation(() => {});
 const err = spyOn(console, 'error').mockImplementation(() => {});
@@ -26,7 +26,7 @@ const agent = (cli: string, model: string, body: string) =>
 
 /** A project with a factory tree of 3 agents, one for each harness, and issue CL-428. */
 function project() {
-  return gitRepo({
+  return GitRepo.gitRepo({
     'factory/models.yaml': [
       'models:',
       '  - id: claude-opus-5-5',
@@ -53,7 +53,7 @@ function project() {
 
 /** The fake GitHub, with the title, branches and body of PR 7. */
 function github() {
-  const fake = fakeGitHub();
+  const fake = FakeGithub.fakeGitHub();
   const gh: Gh = (args) => {
     if (args[1] === 'repos/o/r/pulls/7') {
       const pull = {
@@ -109,7 +109,7 @@ test('clutch agent prompt prints the agent body, then the issue and the PR', asy
       '- Title: feat(cli): fair checks (CL-428)',
       '- URL: https://github.com/o/r/pull/7',
       '- Branch: `clutch/cl-428-fair-checks` into `main`',
-      `- Head: \`${head}\``,
+      `- Head: \`${FakeGithub.head}\``,
       '',
       '## Intent\n\nFair checks.',
       '',
@@ -178,7 +178,7 @@ test('clutch agent mark saves the early stages, then posts them before the stage
   await using repo = await project();
   const fake = github();
   const { gh } = fake;
-  const sha = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
+  const sha = await Git.gitOrThrow(repo.root, 'rev-parse', 'HEAD');
   const saved = path.join(repo.root, '.git', 'clutch-stages', 'CL-428.json');
 
   const triage = ['mark', 'triage', '--issue', 'CL-428', '--note', 'Verdict: ready.'];
@@ -194,7 +194,7 @@ test('clutch agent mark saves the early stages, then posts them before the stage
   expect(fake.state.comments.map((comment) => comment.body)).toEqual([
     `<!-- clutch-stage:triage:${sha} -->\nStage \`triage\` ran on \`${sha.slice(0, 7)}\` before the PR opened.\n\nVerdict: ready.`,
     `<!-- clutch-stage:spec:${sha} -->\nStage \`spec\` ran on \`${sha.slice(0, 7)}\` before the PR opened.`,
-    `<!-- clutch-stage:implement:${head} -->\nStage \`implement\` ran on \`aaaaaaa\`.`,
+    `<!-- clutch-stage:implement:${FakeGithub.head} -->\nStage \`implement\` ran on \`aaaaaaa\`.`,
   ]);
   expect(stat(saved)).rejects.toThrow();
 
@@ -206,10 +206,12 @@ test('clutch agent mark saves the early stages, then posts them before the stage
   expect(await agentCommand(review, repo.root, { gh })).toBe(0);
   expect(fake.state.comments).toHaveLength(4);
   expect(defined(fake.state.comments[3]).body).toBe(
-    `<!-- clutch-stage:review:${head} -->\nStage \`review\` ran on \`aaaaaaa\`.\n\nVerdict: pass\n\nNo findings.`,
+    `<!-- clutch-stage:review:${FakeGithub.head} -->\nStage \`review\` ran on \`aaaaaaa\`.\n\nVerdict: pass\n\nNo findings.`,
   );
   const [first, second] = out.mock.calls.map((call) => JSON.parse(String(call[0])));
-  expect(first.comments).toEqual([{ role: 'review', head, url: 'https://c/4', edited: false }]);
+  expect(first.comments).toEqual([
+    { role: 'review', head: FakeGithub.head, url: 'https://c/4', edited: false },
+  ]);
   expect(second.comments[0].edited).toBe(true);
 
   const other = 'b'.repeat(40);

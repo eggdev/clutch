@@ -1,21 +1,21 @@
 import { expect, test } from 'bun:test';
 
-import { defineContract } from '@repo/sync/contract/define';
-import { organizationGroup } from '@repo/sync/contract/engine-groups';
-import { record } from '@repo/sync/contract/record';
-import { trimLogJob } from '@repo/sync/jobs/trim-log';
-import { oldestOf, trimLog } from '@repo/sync/repo/trim';
+import * as Define from '@repo/sync/contract/define';
+import * as EngineGroups from '@repo/sync/contract/engine-groups';
+import * as ContractRecord from '@repo/sync/contract/record';
+import * as TrimLog from '@repo/sync/jobs/trim-log';
+import * as Trim from '@repo/sync/repo/trim';
 import { Database } from '@repo/sync/service/database';
-import { EventLog, eventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import type { Change } from '@repo/sync/types/protocol';
 import { ConfigProvider, Effect, Layer } from 'effect';
 
-const cardRecord = record('Card', {
+const cardRecord = ContractRecord.record('Card', {
   fields: { id: 'string', title: 'string' },
-  groups: [organizationGroup.ofScope],
+  groups: [EngineGroups.organizationGroup.ofScope],
 });
-const cards = defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
+const cards = Define.defineContract('cards', { records: [cardRecord], commands: [], loads: [] });
 
 const upsert = (id: string): Change => ({
   model: 'Card',
@@ -37,12 +37,12 @@ const jobContext = {
 };
 
 function run<A, E>(
-  program: Effect.Effect<A, E, EventLog | Database>,
-  env: Record<string, string> = {},
+  program: Effect.Effect<A, E, ServiceEventLog.EventLog | Database>,
+  env: globalThis.Record<string, string> = {},
 ) {
   return Effect.runPromise(
     program.pipe(
-      Effect.provide(Layer.provideMerge(eventLog([cards]), DatabaseTest())),
+      Effect.provide(Layer.provideMerge(ServiceEventLog.eventLog([cards]), DatabaseTest())),
       Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))),
     ),
   );
@@ -51,7 +51,7 @@ function run<A, E>(
 /** Writes the events of `org-a`, each with the age in days that `ages` gives, oldest sync ID first. */
 const writeAged = (changes: ReadonlyArray<Change>, ages: ReadonlyArray<number>) =>
   Effect.gen(function* () {
-    const log = yield* EventLog;
+    const log = yield* ServiceEventLog.EventLog;
     const db = yield* Database;
     for (const [index, change] of changes.entries()) {
       yield* log.commit('org-a', `t${index + 1}`, () => Effect.succeed([change]));
@@ -83,8 +83,8 @@ test('a trim deletes one run of events from the first, up to the newest one befo
       // Event 3 started its transaction before event 2, so its time is older.
       yield* writeAged([upsert('a'), upsert('b'), upsert('c'), upsert('d')], [20, 9, 12, 1]);
       const db = yield* Database;
-      yield* trimLog(db, new Date(Date.now() - 10 * day));
-      return { ...(yield* kept), oldest: yield* oldestOf(db, 'org-a') };
+      yield* Trim.trimLog(db, new Date(Date.now() - 10 * day));
+      return { ...(yield* kept), oldest: yield* Trim.oldestOf(db, 'org-a') };
     }),
   );
   // A cut by time alone would keep 2 and drop 3, and a client at 2 would miss 3.
@@ -97,8 +97,8 @@ test('a trim keeps the newest event of an organization, so its head stays right'
     Effect.gen(function* () {
       yield* writeAged([upsert('a'), upsert('b')], [30, 30]);
       const db = yield* Database;
-      yield* trimLog(db, new Date(Date.now() - day));
-      return { ...(yield* kept), head: yield* (yield* EventLog).head('org-a') };
+      yield* Trim.trimLog(db, new Date(Date.now() - day));
+      return { ...(yield* kept), head: yield* (yield* ServiceEventLog.EventLog).head('org-a') };
     }),
   );
   expect(result.events).toEqual([2]);
@@ -114,7 +114,7 @@ test('a trim deletes a deleted record only when its delete is older than the log
         [30, 30, 30, 1, 1],
       );
       const db = yield* Database;
-      yield* trimLog(db, new Date(Date.now() - 10 * day));
+      yield* Trim.trimLog(db, new Date(Date.now() - 10 * day));
       return yield* kept;
     }),
   );
@@ -126,7 +126,7 @@ test('the trim job deletes nothing when SYNC_LOG_KEEP_DAYS is not set', async ()
   const result = await run(
     Effect.gen(function* () {
       yield* writeAged([upsert('a'), upsert('b')], [400, 300]);
-      yield* trimLogJob.execute({}, jobContext);
+      yield* TrimLog.trimLogJob.execute({}, jobContext);
       return yield* kept;
     }),
   );
@@ -137,7 +137,7 @@ test('the trim job keeps the days that SYNC_LOG_KEEP_DAYS names', async () => {
   const result = await run(
     Effect.gen(function* () {
       yield* writeAged([upsert('a'), upsert('b'), upsert('c')], [40, 20, 1]);
-      yield* trimLogJob.execute({}, jobContext);
+      yield* TrimLog.trimLogJob.execute({}, jobContext);
       return yield* kept;
     }),
     { SYNC_LOG_KEEP_DAYS: '30' },
@@ -150,10 +150,10 @@ test('a transaction sent again after the trim deleted its event applies once, wi
     Effect.gen(function* () {
       yield* writeAged([upsert('a'), upsert('b')], [30, 1]);
       const db = yield* Database;
-      yield* trimLog(db, new Date(Date.now() - 10 * day));
+      yield* Trim.trimLog(db, new Date(Date.now() - 10 * day));
       const before = yield* kept;
       // The client never saw the delta of t1, so it sends t1 again, with another title.
-      const syncId = yield* (yield* EventLog).commit('org-a', 't1', () =>
+      const syncId = yield* (yield* ServiceEventLog.EventLog).commit('org-a', 't1', () =>
         Effect.succeed([{ ...upsert('a'), data: { id: 'a', title: 'again' } }]),
       );
       const titles = yield* db<{ readonly data: string | null }>`
@@ -164,7 +164,9 @@ test('a transaction sent again after the trim deleted its event applies once, wi
         after: yield* kept,
         syncId,
         titles: titles.map((row) =>
-          row.data ? (JSON.parse(row.data) as Record<string, unknown>)['title'] : undefined,
+          row.data
+            ? (JSON.parse(row.data) as globalThis.Record<string, unknown>)['title']
+            : undefined,
         ),
       };
     }),

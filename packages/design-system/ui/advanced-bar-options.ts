@@ -1,5 +1,5 @@
-import { shortDate, weekdayDate } from '@repo/design-system/ui/advanced-cartesian/format';
-import { dateValue } from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -78,7 +78,7 @@ export type AdvancedBarLegendItem = {
 export type AdvancedBarChartOptions = {
   readonly key?: string;
   readonly title: string;
-  readonly data: ReadonlyArray<Readonly<Record<string, unknown>>>;
+  readonly data: ReadonlyArray<Readonly<globalThis.Record<string, unknown>>>;
   readonly xKey?: string;
   readonly series: ReadonlyArray<AdvancedBarSeries>;
   readonly orientation?: AdvancedBarOrientation;
@@ -229,14 +229,14 @@ export const advancedBarBehavior = {
 const defaultMargin = { top: 28, right: 24, bottom: 36, left: 44 } as const;
 const defaultColors = ['#5e6ad2', '#4851ad', '#7380e4'] as const;
 
-function parseRow(row: Readonly<Record<string, unknown>>, xKey: string) {
+function parseRow(row: Readonly<globalThis.Record<string, unknown>>, xKey: string) {
   const raw = row[xKey];
-  const d = dateValue(raw);
+  const d = Scales.dateValue(raw);
   if (d) {
     const day = d.getDay();
     return {
-      label: shortDate(d),
-      tooltipTitle: weekdayDate(d),
+      label: Format.shortDate(d),
+      tooltipTitle: Format.weekdayDate(d),
       time: d.getTime(),
       isWeekend: day === 0 || day === 6,
     };

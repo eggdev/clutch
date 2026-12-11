@@ -1,28 +1,23 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
 import { galaxyOptions } from '@repo/application/ui/gallery-customer-galaxy';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockCustomerGalaxy } from '@repo/design-system/ui/native/block-customer-galaxy';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { blockCustomerGalaxy } from '@repo/design-system/ui/native/block-customer-galaxy';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const book = loadSimulator('NativeGalleryBlockCustomerGalaxy');
+const book = GalleryAnalytics.loadSimulator('NativeGalleryBlockCustomerGalaxy');
 
 /** The accounts failed to load; Retry loads them. */
-const Failing = Native.component({ ...book.spec, reads: nativeThemeReads }).make({
+const Failing = Native.component({ ...book.spec, reads: Theme.nativeThemeReads }).make({
   ...book.state,
   view: (h, model) =>
-    BlockCustomerGalaxy(h, {
+    blockCustomerGalaxy(h, {
       key: 'customer-galaxy',
       ...galaxyOptions(model.data.status === 'ready'),
-      status: loadStatus(model.data.status),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the accounts. Try again.',
-      onRetry: () => book.ask(LoadIntent.Retried()),
+      onRetry: () => book.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -30,15 +25,15 @@ const Failing = Native.component({ ...book.spec, reads: nativeThemeReads }).make
 export function galleryBlockCustomerGalaxy<M>(h: ThemedH<M>) {
   return {
     'block-customer-galaxy': () =>
-      h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
-        BlockCustomerGalaxy(h, { key: 'customer-galaxy', ...galaxyOptions() }),
-        BlockCustomerGalaxy(h, {
+      h.view.style({ gap: NativeTokens.nativeMetrics.spacing * 6 }).children(
+        blockCustomerGalaxy(h, { key: 'customer-galaxy', ...galaxyOptions() }),
+        blockCustomerGalaxy(h, {
           key: 'loading',
           ...galaxyOptions(false),
           status: 'loading',
         }),
-        Failing(h, { key: 'error', props: loadInitial('accounts', 'error') }),
-        BlockCustomerGalaxy(h, { key: 'empty', ...galaxyOptions(false) }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('accounts', 'error') }),
+        blockCustomerGalaxy(h, { key: 'empty', ...galaxyOptions(false) }),
       ),
   };
 }

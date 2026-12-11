@@ -1,9 +1,9 @@
 import type * as Native from '@effect/ui-native/Native';
 import type { ExplorerGeometry } from '@repo/design-system/ui/block-revenue-explorer-data';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
 
@@ -24,10 +24,10 @@ export function nativeDeltaBadge<M>(h: ThemedH<M>, pct: number, good: 'up' | 'do
       paddingVertical: 2,
     })
     .children(
-      Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 11, color: ink }),
+      icon(h, { icon: up ? ArrowUp : ArrowDown, size: 11, color: ink }),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 12,
           fontWeight: '500',
           color: ink,
@@ -48,34 +48,39 @@ export function nativeStatCard<M>(
   return h.view
     .key(id)
     .style({
-      paddingHorizontal: nativeMetrics.spacing * 5,
-      paddingVertical: nativeMetrics.spacing * 3,
+      paddingHorizontal: NativeTokens.nativeMetrics.spacing * 5,
+      paddingVertical: NativeTokens.nativeMetrics.spacing * 3,
       borderBottomWidth: 1,
       borderColor: theme.line,
       gap: 4,
     })
     .children(
       h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fgMuted })
+        .style({
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: 13,
+          color: theme.fgMuted,
+        })
         .children(label),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 24,
           fontWeight: '600',
           color: theme.fg,
         })
-        .children(RollingNumber(h, { key: `revenue-${id}`, text: value })),
-      h.view
-        .style({ flexDirection: 'row', alignItems: 'center', gap: 8 })
-        .children(
-          badge,
-          note === ''
-            ? null
-            : h.text
-                .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 12, color: theme.fgMuted })
-                .children(note),
-        ),
+        .children(rollingNumber(h, { key: `revenue-${id}`, text: value })),
+      h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+        badge,
+        note !== '' &&
+          h.text
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: 12,
+              color: theme.fgMuted,
+            })
+            .children(note),
+      ),
     );
 }
 
@@ -96,7 +101,7 @@ export function nativeExplorerPlot<M>(
   const blue = theme.data1Fill;
   const green = theme.data2Fill;
   const coral = theme.data6Fill;
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: opts.width, height: opts.height })
     .prop('vbWidth', opts.width)
     .prop('vbHeight', opts.height)
@@ -104,49 +109,45 @@ export function nativeExplorerPlot<M>(
     .prop('bbHeight', opts.height)
     .children(
       opts.ticks.map((t) =>
-        chartPath
+        ChartSvg.chartPath
           .key(`g-${t}`)
           .prop('d', `M 0,${opts.geom.yAt(t)} L ${opts.width},${opts.geom.yAt(t)}`)
           .prop('stroke', theme.line)
           .prop('strokeOpacity', 0.7)
           .prop('strokeWidth', 1),
       ),
-      opts.showNew
-        ? chartPath
-            .key('new-fill')
-            .prop('d', opts.geom.newFill)
-            .prop('fill', blue)
-            .prop('fillOpacity', 0.58)
-        : null,
-      opts.showUpgrades
-        ? chartPath
-            .key('up-fill')
-            .prop('d', opts.geom.upgradesFill)
-            .prop('fill', green)
-            .prop('fillOpacity', 0.5)
-        : null,
-      opts.showLost
-        ? chartPath
-            .key('lost-fill')
-            .prop('d', opts.geom.lostFill)
-            .prop('fill', coral)
-            .prop('fillOpacity', 0.55)
-        : null,
-      opts.earlier && opts.geom.prevLine !== null
-        ? chartPath
-            .key('prev-net')
-            .prop('d', opts.geom.prevLine)
-            .prop('fill', 'none')
-            .prop('stroke', theme.fgMuted)
-            .prop('strokeWidth', 1.25)
-        : null,
-      opts.earlier
-        ? chartPath
-            .key('now-net')
-            .prop('d', opts.geom.netLine)
-            .prop('fill', 'none')
-            .prop('stroke', theme.fg)
-            .prop('strokeWidth', 1.75)
-        : null,
+      opts.showNew &&
+        ChartSvg.chartPath
+          .key('new-fill')
+          .prop('d', opts.geom.newFill)
+          .prop('fill', blue)
+          .prop('fillOpacity', 0.58),
+      opts.showUpgrades &&
+        ChartSvg.chartPath
+          .key('up-fill')
+          .prop('d', opts.geom.upgradesFill)
+          .prop('fill', green)
+          .prop('fillOpacity', 0.5),
+      opts.showLost &&
+        ChartSvg.chartPath
+          .key('lost-fill')
+          .prop('d', opts.geom.lostFill)
+          .prop('fill', coral)
+          .prop('fillOpacity', 0.55),
+      opts.earlier &&
+        opts.geom.prevLine !== null &&
+        ChartSvg.chartPath
+          .key('prev-net')
+          .prop('d', opts.geom.prevLine)
+          .prop('fill', 'none')
+          .prop('stroke', theme.fgMuted)
+          .prop('strokeWidth', 1.25),
+      opts.earlier &&
+        ChartSvg.chartPath
+          .key('now-net')
+          .prop('d', opts.geom.netLine)
+          .prop('fill', 'none')
+          .prop('stroke', theme.fg)
+          .prop('strokeWidth', 1.75),
     );
 }

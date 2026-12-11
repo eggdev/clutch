@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { cliRoot } from '@/format';
+import * as Format from '@/format';
 
 /**
  * What the release build puts into the binary with `bun build --define`, in
@@ -16,7 +16,7 @@ export async function clutchVersion() {
   if (build) {
     return build.version;
   }
-  const manifest = (await Bun.file(path.join(cliRoot, 'package.json')).json()) as {
+  const manifest = (await Bun.file(path.join(Format.cliRoot, 'package.json')).json()) as {
     version: string;
   };
   return manifest.version;

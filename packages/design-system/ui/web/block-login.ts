@@ -1,61 +1,39 @@
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
-import {
-  BlockLoginMessage as Message,
-  LOGIN_CODE_LENGTH,
-  blockLoginEmit,
-  blockLoginProps,
-  blockLoginSpec,
-  blockLoginState,
-  loginCodeStatus,
-  loginLabels,
-  loginPending,
-} from '@repo/design-system/ui/block-login-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { InputOTP } from '@repo/design-system/ui/web/input-otp';
+import * as BlockLoginState from '@repo/design-system/ui/block-login-state';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as InputOtp from '@repo/design-system/ui/web/input-otp';
 import { loginFocusTitle } from '@repo/design-system/ui/web/internal/block-login-mount';
 import { loginSignupFlow } from '@repo/design-system/ui/web/internal/block-login-signup';
-import {
-  loginCalendarArt,
-  loginCss,
-  loginDoneView,
-  loginField,
-  loginImmersiveArt,
-  loginLede,
-  loginLogoTile,
-  loginMethodButton,
-  loginOrDivider,
-  loginPasswordInput,
-  loginResendControl,
-  loginServerNote,
-  loginTextInput,
-  loginTitle,
-} from '@repo/design-system/ui/web/internal/block-login-views';
+import * as BlockLoginViews from '@repo/design-system/ui/web/internal/block-login-views';
 import { blockLoginWeb as web } from '@repo/design-system/ui/web/internal/block-login.stylex';
 import type * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import { Html } from 'effect/ui/html';
 import { ArrowRight, Building2, KeyRound, ShieldCheck } from 'lucide';
 
-const Control = Html.component(blockLoginSpec).make({
-  ...blockLoginState,
+const Control = Html.component(BlockLoginState.blockLoginSpec).make({
+  ...BlockLoginState.blockLoginState,
   view: (h, model) => {
     const { props } = h;
-    const l = loginLabels(props);
+    const l = BlockLoginState.loginLabels(props);
     const err = (key: string) => model.errors[key];
-    const pending = (intent: Parameters<typeof loginPending>[1]) => loginPending(props, intent);
-    const serverNote = (key: string) => loginServerNote(h, key, props.error, props.notice);
+    const pending = (intent: Parameters<typeof BlockLoginState.loginPending>[1]) =>
+      BlockLoginState.loginPending(props, intent);
+    const serverNote = (key: string) =>
+      BlockLoginViews.loginServerNote(h, key, props.error, props.notice);
 
     const emailStep = (heading: string) =>
       h.form
         .key('code-email')
-        .class(loginCss(web.colForm))
+        .class(BlockLoginViews.loginCss(web.colForm))
         .attr('novalidate', '')
-        .on('submit', Message.ContinuedEmail(), { preventDefault: true })
+        .on('submit', BlockLoginState.BlockLoginMessage.ContinuedEmail(), { preventDefault: true })
         .children(
-          loginTitle(h, heading),
-          loginLede(h, l.codeLede),
-          loginField(
+          BlockLoginViews.loginTitle(h, heading),
+          BlockLoginViews.loginLede(h, l.codeLede),
+          BlockLoginViews.loginField(
             h,
             {
               id: h.id('login-email'),
@@ -63,7 +41,7 @@ const Control = Html.component(blockLoginSpec).make({
               error: err('email'),
               extra: web.fieldMt5,
             },
-            loginTextInput(h, model, h.id('login-email'), 'email', model.email, {
+            BlockLoginViews.loginTextInput(h, model, h.id('login-email'), 'email', model.email, {
               type: 'email',
               name: 'email',
               autocomplete: 'email',
@@ -72,40 +50,40 @@ const Control = Html.component(blockLoginSpec).make({
             }),
           ),
           serverNote('email'),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             loading: pending('email'),
-            onPress: Message.ContinuedEmail(),
-            className: loginCss(web.submitBtn),
+            onPress: BlockLoginState.BlockLoginMessage.ContinuedEmail(),
+            className: BlockLoginViews.loginCss(web.submitBtn),
           }).children(l.continue),
-          loginOrDivider(h, l.or),
+          BlockLoginViews.loginOrDivider(h, l.or),
           h.div
-            .class(loginCss(web.methods))
+            .class(BlockLoginViews.loginCss(web.methods))
             .children(
-              loginMethodButton(
+              BlockLoginViews.loginMethodButton(
                 h,
                 'passkey',
                 l.passkey,
                 KeyRound,
-                Message.UsedPasskey(),
+                BlockLoginState.BlockLoginMessage.UsedPasskey(),
                 true,
                 pending('passkey'),
               ),
-              loginMethodButton(
+              BlockLoginViews.loginMethodButton(
                 h,
                 'work',
                 l.workAccount,
                 Building2,
-                Message.UsedWorkAccount(),
+                BlockLoginState.BlockLoginMessage.UsedWorkAccount(),
                 false,
                 pending('workAccount'),
               ),
-              loginMethodButton(
+              BlockLoginViews.loginMethodButton(
                 h,
                 'sso',
                 l.sso,
                 ShieldCheck,
-                Message.UsedSso(),
+                BlockLoginState.BlockLoginMessage.UsedSso(),
                 false,
                 pending('sso'),
               ),
@@ -113,24 +91,28 @@ const Control = Html.component(blockLoginSpec).make({
         );
 
     const codeStep = () => {
-      const check = loginCodeStatus(props, model);
+      const check = BlockLoginState.loginCodeStatus(props, model);
       return h.form
         .key('code-code')
-        .class(loginCss(web.colForm))
-        .on('submit', Message.VerifiedCode({ value: null }), { preventDefault: true })
+        .class(BlockLoginViews.loginCss(web.colForm))
+        .on('submit', BlockLoginState.BlockLoginMessage.VerifiedCode({ value: null }), {
+          preventDefault: true,
+        })
         .children(
-          loginTitle(h, l.checkTitle, undefined, false),
+          BlockLoginViews.loginTitle(h, l.checkTitle, undefined, false),
           h.p
-            .class(loginCss(web.lede))
+            .class(BlockLoginViews.loginCss(web.lede))
             .children(
               `${l.checkLede} `,
-              h.strong.class(loginCss(web.ledeStrong)).children(props.codeSentTo ?? ''),
+              h.strong
+                .class(BlockLoginViews.loginCss(web.ledeStrong))
+                .children(props.codeSentTo ?? ''),
               `. ${l.checkLedeEnd}`,
             ),
-          h.div.class(loginCss(web.fieldMt5)).children(
-            InputOTP(h, {
+          h.div.class(BlockLoginViews.loginCss(web.fieldMt5)).children(
+            InputOtp.inputOTP(h, {
               key: 'login-otp',
-              maxLength: LOGIN_CODE_LENGTH,
+              maxLength: BlockLoginState.LOGIN_CODE_LENGTH,
               mode: 'numeric',
               groupEvery: 3,
               label: l.codeLabel,
@@ -141,52 +123,55 @@ const Control = Html.component(blockLoginSpec).make({
               errorMessage: check.message,
               pending: pending('code'),
               labels: { pending: l.checking },
-              onChange: (value: string) => Message.CodeEdited({ value }),
-              onComplete: (value: string) => Message.VerifiedCode({ value }),
+              onChange: (value: string) => BlockLoginState.BlockLoginMessage.CodeEdited({ value }),
+              onComplete: (value: string) =>
+                BlockLoginState.BlockLoginMessage.VerifiedCode({ value }),
             }),
           ),
           serverNote('code'),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             loading: pending('code'),
-            onPress: Message.VerifiedCode({ value: null }),
-            className: loginCss(web.submitBtnMt4),
-          }).children(Icon(h, { icon: ArrowRight, size: 16 }), l.verify),
-          h.div.class(loginCss(web.codeFooter)).children(
-            Button(h, {
+            onPress: BlockLoginState.BlockLoginMessage.VerifiedCode({ value: null }),
+            className: BlockLoginViews.loginCss(web.submitBtnMt4),
+          }).children(icon(h, { icon: ArrowRight, size: 16 }), l.verify),
+          h.div.class(BlockLoginViews.loginCss(web.codeFooter)).children(
+            button(h, {
               variant: 'link',
-              onPress: Message.ChangedEmail(),
-              className: loginCss(web.linkBtn),
+              onPress: BlockLoginState.BlockLoginMessage.ChangedEmail(),
+              className: BlockLoginViews.loginCss(web.linkBtn),
             }).children(l.changeEmail),
-            loginResendControl(h, props.resendInSeconds, l, pending('resend')),
+            BlockLoginViews.loginResendControl(h, props.resendInSeconds, l, pending('resend')),
           ),
         );
     };
 
     const codeFlow = (heading: string) => {
       if (props.done) {
-        return loginDoneView(h, 'code', l.doneTitle, l.doneLede);
+        return BlockLoginViews.loginDoneView(h, 'code', l.doneTitle, l.doneLede);
       }
       return props.codeSentTo === undefined ? emailStep(heading) : codeStep();
     };
 
     const passwordFlow = () =>
       props.done
-        ? loginDoneView(h, 'password', l.doneTitle, l.doneLede)
+        ? BlockLoginViews.loginDoneView(h, 'password', l.doneTitle, l.doneLede)
         : h.form
             .key('password-form')
-            .class(loginCss(web.colForm))
+            .class(BlockLoginViews.loginCss(web.colForm))
             .attr('novalidate', '')
-            .on('submit', Message.SubmittedPassword(), { preventDefault: true })
+            .on('submit', BlockLoginState.BlockLoginMessage.SubmittedPassword(), {
+              preventDefault: true,
+            })
             .children(
               h.div
-                .class(loginCss(web.centredHeader))
+                .class(BlockLoginViews.loginCss(web.centredHeader))
                 .children(
-                  loginLogoTile(h),
-                  loginTitle(h, l.passwordTitle, web.titleMt6),
-                  loginLede(h, l.passwordLede),
+                  BlockLoginViews.loginLogoTile(h),
+                  BlockLoginViews.loginTitle(h, l.passwordTitle, web.titleMt6),
+                  BlockLoginViews.loginLede(h, l.passwordLede),
                 ),
-              loginField(
+              BlockLoginViews.loginField(
                 h,
                 {
                   id: h.id('login-pw-email'),
@@ -194,18 +179,25 @@ const Control = Html.component(blockLoginSpec).make({
                   error: err('pwEmail'),
                   extra: web.fieldMt5,
                 },
-                loginTextInput(h, model, h.id('login-pw-email'), 'pwEmail', model.pwEmail, {
-                  type: 'email',
-                  name: 'email',
-                  autocomplete: 'username',
-                  inputmode: 'email',
-                  placeholder: l.emailPlaceholder,
-                }),
+                BlockLoginViews.loginTextInput(
+                  h,
+                  model,
+                  h.id('login-pw-email'),
+                  'pwEmail',
+                  model.pwEmail,
+                  {
+                    type: 'email',
+                    name: 'email',
+                    autocomplete: 'username',
+                    inputmode: 'email',
+                    placeholder: l.emailPlaceholder,
+                  },
+                ),
               ),
-              loginField(
+              BlockLoginViews.loginField(
                 h,
                 { id: h.id('login-pw'), label: l.password, error: err('pw'), extra: web.fieldMt35 },
-                loginPasswordInput(
+                BlockLoginViews.loginPasswordInput(
                   h,
                   model,
                   h.id('login-pw'),
@@ -217,38 +209,39 @@ const Control = Html.component(blockLoginSpec).make({
                   l,
                 ),
               ),
-              h.div.class(loginCss(web.keepRow)).children(
-                h.div.class(loginCss(web.checkRow)).children(
-                  Checkbox(h, {
+              h.div.class(BlockLoginViews.loginCss(web.keepRow)).children(
+                h.div.class(BlockLoginViews.loginCss(web.checkRow)).children(
+                  WebCheckbox.checkbox(h, {
                     key: 'login-keep',
                     id: h.id('login-keep'),
                     checked: model.keep,
-                    onCheckedChange: (on) => Message.Flagged({ field: 'keep', on }),
+                    onCheckedChange: (on) =>
+                      BlockLoginState.BlockLoginMessage.Flagged({ field: 'keep', on }),
                   }),
                   h.label
                     .attr('for', h.id('login-keep'))
-                    .class(loginCss(web.checkLabel))
+                    .class(BlockLoginViews.loginCss(web.checkLabel))
                     .children(l.keepSignedIn),
                 ),
-                Button(h, {
+                button(h, {
                   variant: 'link',
                   loading: pending('reset'),
-                  onPress: Message.ForgotPassword(),
-                  className: loginCss(web.linkBtn),
+                  onPress: BlockLoginState.BlockLoginMessage.ForgotPassword(),
+                  className: BlockLoginViews.loginCss(web.linkBtn),
                 }).children(l.forgot),
               ),
               serverNote('password'),
-              Button(h, {
+              button(h, {
                 variant: 'primary',
                 loading: pending('password'),
-                onPress: Message.SubmittedPassword(),
-                className: loginCss(web.submitBtnMt3),
+                onPress: BlockLoginState.BlockLoginMessage.SubmittedPassword(),
+                className: BlockLoginViews.loginCss(web.submitBtnMt3),
               }).children(l.signIn),
             );
 
     const signupFlow = () =>
       props.done
-        ? loginDoneView(h, 'signup', l.signupDoneTitle, l.signupDoneLede)
+        ? BlockLoginViews.loginDoneView(h, 'signup', l.signupDoneTitle, l.signupDoneLede)
         : loginSignupFlow(h, model, l, pending('signup'), props);
 
     const column = (
@@ -260,64 +253,61 @@ const Control = Html.component(blockLoginSpec).make({
       centred = false,
     ) =>
       h.div
-        .class(loginCss(web.columnWrap, centred && web.columnWrapCentred))
-        .children(h.div.class(loginCss(colStyle)).children(content));
+        .class(BlockLoginViews.loginCss(web.columnWrap, centred && web.columnWrapCentred))
+        .children(h.div.class(BlockLoginViews.loginCss(colStyle)).children(content));
 
     const splitBody = () =>
       h.div
-        .class(loginCss(web.splitGrid))
+        .class(BlockLoginViews.loginCss(web.splitGrid))
         .children(
           h.div
-            .class(loginCss(web.splitLeft))
+            .class(BlockLoginViews.loginCss(web.splitLeft))
             .children(
               h.div
-                .class(loginCss(web.splitBrand))
-                .children(loginLogoTile(h, true), props.brandName),
-              loginCalendarArt(h),
+                .class(BlockLoginViews.loginCss(web.splitBrand))
+                .children(BlockLoginViews.loginLogoTile(h, true), props.brandName),
+              BlockLoginViews.loginCalendarArt(h),
               props.quoteText === ''
                 ? ''
                 : h.figure
-                    .class(loginCss(web.splitQuote))
+                    .class(BlockLoginViews.loginCss(web.splitQuote))
                     .children(
-                      h.blockquote.class(loginCss(web.splitQuoteText)).children(props.quoteText),
-                      h.figcaption.class(loginCss(web.splitQuoteCap)).children(props.quoteCaption),
+                      h.blockquote
+                        .class(BlockLoginViews.loginCss(web.splitQuoteText))
+                        .children(props.quoteText),
+                      h.figcaption
+                        .class(BlockLoginViews.loginCss(web.splitQuoteCap))
+                        .children(props.quoteCaption),
                     ),
             ),
           h.div
-            .class(loginCss(web.splitRight))
-            .children(h.div.class(loginCss(web.splitFormBox)).children(codeFlow(l.codeTitle))),
+            .class(BlockLoginViews.loginCss(web.splitRight))
+            .children(
+              h.div
+                .class(BlockLoginViews.loginCss(web.splitFormBox))
+                .children(codeFlow(l.codeTitle)),
+            ),
         );
 
     const immersiveBody = () =>
       h.div
-        .class(loginCss(web.immersiveWrap))
+        .class(BlockLoginViews.loginCss(web.immersiveWrap))
         .children(
-          loginImmersiveArt(h),
-          h.div.class(loginCss(web.immersiveCard)).children(codeFlow(l.codeTitle)),
+          BlockLoginViews.loginImmersiveArt(h),
+          h.div.class(BlockLoginViews.loginCss(web.immersiveCard)).children(codeFlow(l.codeTitle)),
         );
 
-    const body = (layout: string) => {
-      switch (layout) {
-        case 'centred': {
-          return column(web.colCentred, passwordFlow(), true);
-        }
-        case 'split': {
-          return splitBody();
-        }
-        case 'immersive': {
-          return immersiveBody();
-        }
-        case 'signup': {
-          return column(web.colSignup, signupFlow());
-        }
-        default: {
-          return column(web.colCode, codeFlow(l.codeTitle));
-        }
-      }
-    };
+    const body = (layout: string) =>
+      Match.value(layout).pipe(
+        Match.when('centred', () => column(web.colCentred, passwordFlow(), true)),
+        Match.when('split', () => splitBody()),
+        Match.when('immersive', () => immersiveBody()),
+        Match.when('signup', () => column(web.colSignup, signupFlow())),
+        Match.orElse(() => column(web.colCode, codeFlow(l.codeTitle))),
+      );
 
     return h.section
-      .class(loginCss(web.card), props.className)
+      .class(BlockLoginViews.loginCss(web.card), props.className)
       .attr('aria-label', props.layout === 'signup' ? l.signupTitle : l.signIn)
       .onMount(loginFocusTitle({ seq: model.focusSeq }))
       .children(body(props.layout));
@@ -329,10 +319,10 @@ const Control = Html.component(blockLoginSpec).make({
  * art, or over art), a password, and sign up. The block checks an address's
  * shape and a password's length, and sends each intent for the caller to answer.
  */
-export function BlockLogin<M>(h: Html.H<M>, options: BlockLoginOptions<M> = {}) {
+export function blockLogin<M>(h: Html.H<M>, options: BlockLoginOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLoginProps(options),
-    onEmit: blockLoginEmit(options),
+    props: BlockLoginState.blockLoginProps(options),
+    onEmit: BlockLoginState.blockLoginEmit(options),
   });
 }

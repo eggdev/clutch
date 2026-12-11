@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { slider } from '@repo/design-system/ui/web/slider';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlLocator, HtmlPlay } from 'effect/ui/html/testing';
@@ -11,7 +11,7 @@ const root = (thumbs?: number) =>
     init: () => null,
     update: {},
     view: (h) =>
-      Slider(h, {
+      slider(h, {
         key: 'range',
         defaultValue: [20, 60],
         attrs: { 'aria-label': 'Range' },

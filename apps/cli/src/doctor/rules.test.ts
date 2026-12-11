@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { trackedFiles } from '@/doctor/detect';
+import * as Detect from '@/doctor/detect';
 import type { Rule } from '@/doctor/registry';
-import { context, evaluate } from '@/doctor/rules';
-import { gitRepo } from '@/testing/git-repo';
+import * as Rules from '@/doctor/rules';
+import * as GitRepo from '@/testing/git-repo';
 
 const fixture = {
   'AGENTS.md': '# Agents\n',
@@ -33,10 +33,13 @@ const fixture = {
     'on: schedule\njobs:\n  a:\n    steps:\n      - uses: actions/checkout@v4\n',
 };
 
-async function check(rule: Rule): Promise<[string, Array<string>]> {
-  await using repo = await gitRepo(fixture);
+async function check(rule: Rule): Promise<[string, string[]]> {
+  await using repo = await GitRepo.gitRepo(fixture);
   await repo.write({ 'UNTRACKED.md': 'x', 'apps/api/AGENTS.md': 'not committed' });
-  const result = await evaluate(rule, context(repo.root, await trackedFiles(repo.root)));
+  const result = await Rules.evaluate(
+    rule,
+    Rules.context(repo.root, await Detect.trackedFiles(repo.root)),
+  );
   return [result.outcome, result.evidence];
 }
 
@@ -77,7 +80,7 @@ test('script and target read package.json and project.json', async () => {
 });
 
 test('workflow matches events, actions, run scripts and pinned refs', async () => {
-  const ci: [string, Array<string>] = ['pass', ['.github/workflows/ci.yml']];
+  const ci: [string, string[]] = ['pass', ['.github/workflows/ci.yml']];
   expect(await check({ workflow: { uses: 'github/codeql-action/' } })).toEqual(ci);
   expect(await check({ workflow: { on: 'pull_request', run: 'nx affected' } })).toEqual(ci);
   expect(await check({ workflow: { pinned: true } })).toEqual(ci);
@@ -109,7 +112,7 @@ test('any ignores an unknown child, and all needs every child', async () => {
 });
 
 test('yaml with `in` passes only on a listed value, or a list that holds one', async () => {
-  const gate = (allowed: Array<string>) =>
+  const gate = (allowed: string[]) =>
     check({ yaml: { file: 'clutch.yaml', path: 'screens.gate', in: allowed } });
   expect(await gate(['observe', 'enforce'])).toEqual([
     'pass',
@@ -139,20 +142,20 @@ test('yaml does not count an empty value', async () => {
 /** The files of a factory fixture, under `prefix` in a repository. */
 async function factoryFixture(name: string, prefix: string) {
   const dir = path.join(import.meta.dir, '../factory/fixtures', name);
-  const files: Record<string, string> = {};
+  const files: globalThis.Record<string, string> = {};
   for (const file of new Bun.Glob('**/*').scanSync({ cwd: dir })) {
     files[path.posix.join(prefix, file)] = await Bun.file(path.join(dir, file)).text();
   }
   return files;
 }
 
-async function factory(files: Record<string, string>) {
-  await using repo = await gitRepo(files);
-  const ctx = context(repo.root, await trackedFiles(repo.root));
+async function factory(files: globalThis.Record<string, string>) {
+  await using repo = await GitRepo.gitRepo(files);
+  const ctx = Rules.context(repo.root, await Detect.trackedFiles(repo.root));
   // Await here: the repository is removed when the function returns.
   return await Promise.all([
-    evaluate({ factory: 'agents' }, ctx),
-    evaluate({ factory: 'check' }, ctx),
+    Rules.evaluate({ factory: 'agents' }, ctx),
+    Rules.evaluate({ factory: 'check' }, ctx),
   ]);
 }
 

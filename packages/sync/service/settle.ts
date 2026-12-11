@@ -1,7 +1,7 @@
 import type { Actor } from '@repo/identity/types/actor';
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
 import type { BuiltInRefusal } from '@repo/sync/contract/command';
-import { EventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import { CommandRejected } from '@repo/sync/types/command-rejected';
 import type { Outcome, Transaction } from '@repo/sync/types/protocol';
 import { ServerUnavailable } from '@repo/sync/types/server-unavailable';
@@ -128,7 +128,7 @@ export function settle<R>(
   change: ServerChange<R> | undefined,
   transaction: Transaction,
   actor: Actor,
-): Effect.Effect<Outcome, ServerUnavailable, R | EventLog> {
+): Effect.Effect<Outcome, ServerUnavailable, R | ServiceEventLog.EventLog> {
   if (!change) {
     return Effect.succeed(
       rejected(transaction, unknownCommand, `The server has no command ${transaction.command}.`),
@@ -136,7 +136,7 @@ export function settle<R>(
   }
   const finalFailure = rejected(transaction, failed, 'The server could not apply this change.');
   return Effect.gen(function* () {
-    const log = yield* EventLog;
+    const log = yield* ServiceEventLog.EventLog;
     const commit = log.commit(actor.organizationId, transaction.id, (db) =>
       change.run(transaction.input, { db, actor }),
     );

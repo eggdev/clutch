@@ -1,6 +1,6 @@
-import { axisValue } from '@repo/design-system/ui/advanced-cartesian/format';
-import { linearTicks, niceDomain } from '@repo/design-system/ui/advanced-cartesian/scales';
-import { axisShapes, circlePath, path } from '@repo/design-system/ui/chart-chrome-axes';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as ChartChromeAxes from '@repo/design-system/ui/chart-chrome-axes';
 import type { Plot, Tick } from '@repo/design-system/ui/chart-chrome-axes';
 import type {
   ChartLegendItem,
@@ -53,8 +53,8 @@ const numberAt = (row: MiniChartSpec['data'][number], key: string) => {
 
 /** The running total of each stack at each row: the lower and upper edge of each series. */
 function stacks(spec: MiniChartSpec, shown: ReadonlyArray<MiniSeries>) {
-  const edges = new Map<string, Array<{ lower: number; upper: number }>>();
-  const totals = new Map<string, Array<number>>();
+  const edges = new Map<string, { lower: number; upper: number }[]>();
+  const totals = new Map<string, number[]>();
   for (const series of shown) {
     const group = series.stackId ?? series.key;
     const running = totals.get(group) ?? spec.data.map(() => 0);
@@ -97,7 +97,7 @@ function barShapes(
     const d = vertical
       ? roundedRect(Math.min(near, far), start, Math.abs(far - near), width, series.radius ?? 0)
       : roundedRect(start, Math.min(near, far), width, Math.abs(far - near), series.radius ?? 0);
-    return path(`${series.key}-bar-${index}`, d, { fill: series.color, opacity });
+    return ChartChromeAxes.path(`${series.key}-bar-${index}`, d, { fill: series.color, opacity });
   });
 }
 
@@ -109,7 +109,7 @@ function curveShapes(series: MiniSeries, points: ReadonlyArray<Point>, opacity: 
       .x((p) => p.x)
       .y((p) => p.y1)
       .curve(curve)(points) ?? '';
-  const shapes: Array<MiniPath> = [];
+  const shapes: MiniPath[] = [];
   if (series.kind === 'area') {
     const fill =
       d3Area<Point>()
@@ -118,19 +118,25 @@ function curveShapes(series: MiniSeries, points: ReadonlyArray<Point>, opacity: 
         .y1((p) => p.y1)
         .curve(curve)(points) ?? '';
     shapes.push(
-      path(`${series.key}-area`, fill, { fill: series.color, fillOpacity: 0.4, opacity }),
+      ChartChromeAxes.path(`${series.key}-area`, fill, {
+        fill: series.color,
+        fillOpacity: 0.4,
+        opacity,
+      }),
     );
   }
   shapes.push(
-    path(`${series.key}-line`, stroke, {
+    ChartChromeAxes.path(`${series.key}-line`, stroke, {
       stroke: series.color,
       strokeWidth: series.width ?? 2,
       opacity,
     }),
   );
   if (series.dots !== undefined) {
-    const dots = points.map((p) => circlePath(p.x, p.y1, series.dots ?? 3)).join(' ');
-    shapes.push(path(`${series.key}-dots`, dots, { fill: series.color, opacity }));
+    const dots = points
+      .map((p) => ChartChromeAxes.circlePath(p.x, p.y1, series.dots ?? 3))
+      .join(' ');
+    shapes.push(ChartChromeAxes.path(`${series.key}-dots`, dots, { fill: series.color, opacity }));
   }
   return shapes;
 }
@@ -170,7 +176,7 @@ function frameOf(spec: MiniChartSpec, state: MiniState): Frame {
   const plot = plotOf(spec);
   const shown = visibleSeries(spec, state);
   const { edges, top } = stacks(spec, shown);
-  const [low, high] = niceDomain([0, top], 5);
+  const [low, high] = Scales.niceDomain([0, top], 5);
   const categoryAxis = vertical ? spec.y : spec.x;
   const labels = spec.data.map((row) => String(row[categoryAxis.dataKey ?? ''] ?? ''));
   const count = labels.length;
@@ -200,9 +206,9 @@ function frameOf(spec: MiniChartSpec, state: MiniState): Frame {
     band,
     center,
     value,
-    valueTicks: linearTicks([low, high], 5).map((v) => ({
+    valueTicks: Scales.linearTicks([low, high], 5).map((v) => ({
       at: value(v),
-      text: valueAxis.format?.(v) ?? axisValue(v),
+      text: valueAxis.format?.(v) ?? Format.axisValue(v),
     })),
     categoryTicks: ticksOf(categoryAxis, labels).map((tick) => ({
       at: center(tick.index),
@@ -214,11 +220,11 @@ function frameOf(spec: MiniChartSpec, state: MiniState): Frame {
 /** The faded grid and, over an inspected row, a band behind its bars or a dashed line through its points. */
 function gridShapes(spec: MiniChartSpec, frame: Frame, hovered: number) {
   const { plot, vertical, center, band } = frame;
-  const paths: Array<MiniPath> = [];
+  const paths: MiniPath[] = [];
   if (spec.grid.horizontal) {
     for (const tick of vertical ? frame.categoryTicks : frame.valueTicks) {
       paths.push(
-        path(`grid-h-${tick.at}`, `M${plot.left},${tick.at} H${plot.right}`, {
+        ChartChromeAxes.path(`grid-h-${tick.at}`, `M${plot.left},${tick.at} H${plot.right}`, {
           stroke: 'line',
           opacity: 0.6,
         }),
@@ -228,7 +234,7 @@ function gridShapes(spec: MiniChartSpec, frame: Frame, hovered: number) {
   if (spec.grid.vertical) {
     for (const tick of vertical ? frame.valueTicks : frame.categoryTicks) {
       paths.push(
-        path(`grid-v-${tick.at}`, `M${tick.at},${plot.top} V${plot.bottom}`, {
+        ChartChromeAxes.path(`grid-v-${tick.at}`, `M${tick.at},${plot.top} V${plot.bottom}`, {
           stroke: 'line',
           opacity: 0.6,
         }),
@@ -243,21 +249,32 @@ function gridShapes(spec: MiniChartSpec, frame: Frame, hovered: number) {
   const height = plot.bottom - plot.top;
   if (!frame.hasBars) {
     paths.push(
-      path('cursor', `M${at},${plot.top} V${plot.bottom}`, { stroke: 'lineStrong', dash: true }),
+      ChartChromeAxes.path('cursor', `M${at},${plot.top} V${plot.bottom}`, {
+        stroke: 'lineStrong',
+        dash: true,
+      }),
     );
   } else if (vertical) {
     paths.push(
-      path('cursor', `M${plot.left},${at - band / 2} h${width} v${band} h${-width} Z`, {
-        fill: 'hover',
-        fillOpacity: 0.5,
-      }),
+      ChartChromeAxes.path(
+        'cursor',
+        `M${plot.left},${at - band / 2} h${width} v${band} h${-width} Z`,
+        {
+          fill: 'hover',
+          fillOpacity: 0.5,
+        },
+      ),
     );
   } else {
     paths.push(
-      path('cursor', `M${at - band / 2},${plot.top} h${band} v${height} h${-band} Z`, {
-        fill: 'hover',
-        fillOpacity: 0.5,
-      }),
+      ChartChromeAxes.path(
+        'cursor',
+        `M${at - band / 2},${plot.top} h${band} v${height} h${-band} Z`,
+        {
+          fill: 'hover',
+          fillOpacity: 0.5,
+        },
+      ),
     );
   }
   return paths;
@@ -290,7 +307,7 @@ function seriesShapes(spec: MiniChartSpec, frame: Frame, state: MiniState) {
 }
 
 /** The area of each row: a column across the plot, or a row across it for a vertical chart. */
-function columnsOf(frame: Frame): Array<MiniColumn> {
+function columnsOf(frame: Frame): MiniColumn[] {
   const { plot, start, extent, band, center } = frame;
   return frame.labels.map((label, index) => {
     const from = Math.max(start, center(index) - band / 2);
@@ -305,14 +322,14 @@ function columnsOf(frame: Frame): Array<MiniColumn> {
 export function miniChartScene(spec: MiniChartSpec, state: MiniState): MiniScene {
   const frame = frameOf(spec, state);
   const { vertical, plot } = frame;
-  const xAxis = axisShapes(
+  const xAxis = ChartChromeAxes.axisShapes(
     'x',
     spec.x,
     vertical ? frame.valueTicks : frame.categoryTicks,
     plot,
     spec.x.orientation ?? 'bottom',
   );
-  const yAxis = axisShapes(
+  const yAxis = ChartChromeAxes.axisShapes(
     'y',
     spec.y,
     vertical ? frame.categoryTicks : frame.valueTicks,

@@ -2,23 +2,18 @@
  * Directions A and B of the notes-list proposal, with C in notes-list-overview.ts.
  * Each differs in structure: where spaces live, and what the screen puts first.
  */
-import {
-  menuItem,
-  menuRadioGroup,
-  menuRadioItem,
-  menuSeparator,
-} from '@repo/design-system/ui/menu-nodes';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Item, ItemList } from '@repo/design-system/ui/web/item';
-import { Label } from '@repo/design-system/ui/web/label';
-import { Screen } from '@repo/design-system/ui/web/screen';
-import { Select } from '@repo/design-system/ui/web/select';
-import { Separator } from '@repo/design-system/ui/web/separator';
-import { SidebarGroup, SidebarGroupLabel, SidebarItem } from '@repo/design-system/ui/web/sidebar';
-import { TextArea } from '@repo/design-system/ui/web/text-area';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as Item from '@repo/design-system/ui/web/item';
+import { label as uiLabel } from '@repo/design-system/ui/web/label';
+import { screen as uiScreen } from '@repo/design-system/ui/web/screen';
+import { select } from '@repo/design-system/ui/web/select';
+import { separator } from '@repo/design-system/ui/web/separator';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
+import { textArea } from '@repo/design-system/ui/web/text-area';
 import { ChevronLeft, ChevronsUpDown, Hash, Plus } from 'lucide';
 
 import { notJoined } from '@/src/proposals/notes-list-outside';
@@ -36,7 +31,7 @@ import {
 } from '@/src/proposals/notes-list-states';
 
 const newSpace = (h: ProposalH, className?: string) =>
-  Button(h, {
+  button(h, {
     label: 'Create space',
     variant: 'ghost',
     size: 'sm',
@@ -51,12 +46,12 @@ const others = spaces.filter((candidate) => !candidate.member);
 /** A: spaces are navigation, so they sit in a rail with the current one marked. */
 function rail(h: ProposalH, here: Space) {
   const group = (label: string, member: boolean) =>
-    SidebarGroup(h, { spaced: !member }).children(
-      SidebarGroupLabel(h).children(label),
+    WebSidebar.sidebarGroup(h, { spaced: !member }).children(
+      WebSidebar.sidebarGroupLabel(h).children(label),
       spaces
         .filter((candidate) => candidate.member === member)
         .map((candidate) =>
-          SidebarItem(h, {
+          WebSidebar.sidebarItem(h, {
             key: candidate.id,
             icon: Hash,
             label: candidate.name,
@@ -81,8 +76,8 @@ function rail(h: ProposalH, here: Space) {
 function phoneSpaces(h: ProposalH, here: Space, id: string) {
   return h.div.class('flex items-end gap-2 @xl:hidden').children(
     h.div.class('flex min-w-0 flex-1 flex-col gap-1.5').children(
-      Label(h, { htmlFor: id }).children('Space'),
-      Select(h, {
+      uiLabel(h, { htmlFor: id }).children('Space'),
+      select(h, {
         key: 'space-select',
         id,
         items: spaces.map((candidate) => ({ value: candidate.id, label: candidate.name })),
@@ -125,12 +120,12 @@ export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'li
             h,
             title(h, here.name, state),
             canLeave(here) &&
-              Button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
+              button(h, { label: 'Leave space', variant: 'ghost', size: 'sm', onPress: press }),
           ),
           composer(h, `a-${width}-${frame}`, frame === 'rejected'),
           notesBody(h, state),
         ];
-  const screen = Screen(h)
+  const screen = uiScreen(h)
     .class('@container')
     .children(
       h.div
@@ -148,28 +143,30 @@ export function railDirection(h: ProposalH, width: Width, frame: RailFrame = 'li
 /** B: capture is the job, so the composer leads and spaces step back into a menu. */
 /** The switcher for the space on screen. A space you are not in is not checked, and offers no Leave. */
 function spaceSwitcher(h: ProposalH, here: Space = current) {
-  return DropdownMenu<typeof press>(h, {
+  return dropdownMenu<typeof press>(h, {
     key: 'space-switcher',
     align: 'end',
-    trigger: Button(h, {
+    trigger: button(h, {
       label: 'Switch space',
       variant: 'ghost',
       size: 'sm',
       icon: ChevronsUpDown,
     }),
     nodes: [
-      menuRadioGroup(
+      MenuNodes.menuRadioGroup(
         { value: here.member ? here.id : '', onValueChange: () => press },
-        ...members.map((candidate) => menuRadioItem({ value: candidate.id }, candidate.name)),
+        ...members.map((candidate) =>
+          MenuNodes.menuRadioItem({ value: candidate.id }, candidate.name),
+        ),
       ),
-      menuSeparator(),
-      menuItem({ value: 'browse', onSelect: () => press }, 'Browse other spaces'),
-      menuItem({ value: 'new', onSelect: () => press }, 'Create space'),
+      MenuNodes.menuSeparator(),
+      MenuNodes.menuItem({ value: 'browse', onSelect: () => press }, 'Browse other spaces'),
+      MenuNodes.menuItem({ value: 'new', onSelect: () => press }, 'Create space'),
       // Leave comes last and set apart, for any space but General.
       ...(here.member && canLeave(here)
         ? [
-            menuSeparator<typeof press>(),
-            menuItem<typeof press>(
+            MenuNodes.menuSeparator<typeof press>(),
+            MenuNodes.menuItem<typeof press>(
               { value: 'leave', destructive: true, onSelect: () => press },
               `Leave ${here.name}`,
             ),
@@ -189,25 +186,25 @@ const back = (h: ProposalH) =>
     .class(
       'inline-flex min-h-11 items-center gap-1 self-start rounded-control text-label text-accent-text focus-visible:shadow-ring-offset',
     )
-    .children(Icon(h, { icon: ChevronLeft, size: 16 }), 'Back to notes');
+    .children(icon(h, { icon: ChevronLeft, size: 16 }), 'Back to notes');
 
 /** `none` is a member of every space: nothing is left to join. */
 function browse(h: ProposalH, none: boolean) {
   const body = none
-    ? EmptyState(h, {
-        icon: Icon(h, { icon: Hash, size: 24 }),
+    ? emptyState(h, {
+        icon: icon(h, { icon: Hash, size: 24 }),
         title: 'You are in every space',
         description: 'A new space starts with no notes, and anyone in the workspace can join it.',
-        action: Button(h, {
+        action: button(h, {
           label: 'Create space',
           variant: 'primary',
           size: 'sm',
           onPress: press,
         }),
       })
-    : ItemList(h, { className: '-mx-4' }).children(
+    : Item.itemList(h, { className: '-mx-4' }).children(
         others.map((candidate) =>
-          Item(h, {
+          Item.item(h, {
             title: candidate.name,
             wrap: true,
             interactive: false,
@@ -215,19 +212,19 @@ function browse(h: ProposalH, none: boolean) {
           }).key(candidate.id),
         ),
       );
-  return Screen(h).children(back(h), title(h, 'Other spaces'), body);
+  return uiScreen(h).children(back(h), title(h, 'Other spaces'), body);
 }
 
 function openNote(h: ProposalH, width: Width) {
   const note = notes[2] ?? { id: 'n3', title: '', edited: '' };
   const id = `b-note-${width}`;
-  return Screen(h).children(
+  return uiScreen(h).children(
     back(h),
     title(h, 'Note'),
     h.div.class('flex flex-col gap-1').children(
       // TextArea draws its own Field. The description is read out with the field, so the user
       // knows there is no Save button.
-      TextArea(h, {
+      textArea(h, {
         id,
         label: 'Title',
         description: `Edited ${editedLabel(note.edited)}. Changes save as you type.`,
@@ -237,9 +234,9 @@ function openNote(h: ProposalH, width: Width) {
         onUpdate: () => press,
       }),
     ),
-    Separator(h),
+    separator(h),
     // It opens the AlertDialog that confirms, so the opener is ghost and the confirm is destructive.
-    Button(h, {
+    button(h, {
       label: 'Delete note',
       variant: 'ghost',
       size: 'sm',
@@ -261,11 +258,11 @@ export function composerDirection(h: ProposalH, width: Width, frame: ComposerFra
       h,
       width,
       'Notes',
-      Screen(h).children(...notJoined(h, outside, spaceSwitcher(h, outside))),
+      uiScreen(h).children(...notJoined(h, outside, spaceSwitcher(h, outside))),
     );
   }
   const state: State = frame === 'rejected' ? 'list' : frame;
-  const screen = Screen(h).children(
+  const screen = uiScreen(h).children(
     titleRow(h, title(h, current.name, state), spaceSwitcher(h)),
     composer(h, `b-${width}-${frame}`, frame === 'rejected'),
     notesBody(h, state, 'items'),

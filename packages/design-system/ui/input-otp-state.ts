@@ -1,5 +1,5 @@
 import type { InputOTPMode, InputOTPOptions } from '@repo/design-system/ui/input-otp-options';
-import { otpTyped } from '@repo/design-system/ui/input-otp-selection';
+import * as InputOtpSelection from '@repo/design-system/ui/input-otp-selection';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -59,7 +59,7 @@ export const otpDisplay = (p: Props, m: Model) => p.value ?? m.value;
 export const otpPatternSource = (pattern: string | RegExp | undefined) =>
   pattern instanceof RegExp ? pattern.source : pattern;
 
-const modePatterns: Record<InputOTPMode, string> = {
+const modePatterns: globalThis.Record<InputOTPMode, string> = {
   numeric: '^[0-9]+$',
   alphanumeric: '^[0-9a-zA-Z]+$',
 };
@@ -116,8 +116,8 @@ export function otpNote(
 export function otpGroups(maxLength: number, groupEvery: number | undefined) {
   const size =
     groupEvery !== undefined && groupEvery > 0 ? Math.floor(groupEvery) : Math.max(1, maxLength);
-  return Array.from({ length: Math.ceil(maxLength / size) }, (_group, group) =>
-    Array.from(
+  return globalThis.Array.from({ length: Math.ceil(maxLength / size) }, (_group, group) =>
+    globalThis.Array.from(
       { length: Math.min(size, maxLength - group * size) },
       (_slot, offset) => group * size + offset,
     ),
@@ -128,7 +128,11 @@ const otp = Component.define(otpSpec);
 const typed = ($: Update, raw: string) => {
   const { maxLength, pattern, pasteTransformer } = $.props;
   const current = otpDisplay($.props, $.model);
-  const next = otpTyped(raw, current, { maxLength, pattern, transform: pasteTransformer });
+  const next = InputOtpSelection.otpTyped(raw, current, {
+    maxLength,
+    pattern,
+    transform: pasteTransformer,
+  });
   const answered = $.model.answered + 1;
   if (next === undefined || next === current) {
     return $.evolve({ answered });
@@ -167,7 +171,7 @@ export const otpState = {
 export function otpView(p: Props, m: Model) {
   const value = otpDisplay(p, m);
   const { maxLength, placeholder } = p;
-  const slots = Array.from({ length: maxLength }, (_, index) => {
+  const slots = globalThis.Array.from({ length: maxLength }, (_, index) => {
     const { start, end } = m;
     const isActive =
       m.focused &&

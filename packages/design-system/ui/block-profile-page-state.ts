@@ -1,9 +1,4 @@
-import {
-  INITIAL_PROFILE,
-  PROFILE_FIELDS,
-  PROFILE_PROJECTS,
-  PROFILE_SITE,
-} from '@repo/design-system/ui/block-profile-page-data';
+import * as BlockProfilePageData from '@repo/design-system/ui/block-profile-page-data';
 import { Effect, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -48,8 +43,8 @@ type Update = Component.Update<
 
 const state = {
   init: definition.init(() => ({
-    profile: INITIAL_PROFILE,
-    draft: INITIAL_PROFILE,
+    profile: BlockProfilePageData.INITIAL_PROFILE,
+    draft: BlockProfilePageData.INITIAL_PROFILE,
     open: false,
     tab: 'activity',
     starred: ['saturday'],
@@ -62,7 +57,8 @@ const state = {
     SelectedTab: ($, { value }) => $.evolve({ tab: value }),
     Starred: ($, { id }) => {
       const on = $.model.starred.includes(id);
-      const title = PROFILE_PROJECTS.find((p) => p.id === id)?.title ?? 'project';
+      const title =
+        BlockProfilePageData.PROFILE_PROJECTS.find((p) => p.id === id)?.title ?? 'project';
       return $.evolve({
         starred: on ? $.model.starred.filter((s) => s !== id) : [...$.model.starred, id],
         notice: `${on ? 'Unstarred' : 'Starred'} ${title}.`,
@@ -71,7 +67,7 @@ const state = {
     Shared: ($) =>
       $.evolve({
         shareNonce: $.model.shareNonce + 1,
-        notice: `Share this link: https://${PROFILE_SITE}`,
+        notice: `Share this link: https://${BlockProfilePageData.PROFILE_SITE}`,
       }),
     StatsReady: ($) => $.evolve({ statsReady: true }),
     SetOpen: ($, { open }) =>
@@ -88,9 +84,11 @@ const state = {
         return $.evolve({ invalid: true });
       }
       const trimmed = Object.fromEntries(
-        PROFILE_FIELDS.map((f) => [f.id, ($.model.draft[f.id] ?? '').trim()]),
+        BlockProfilePageData.PROFILE_FIELDS.map((f) => [f.id, ($.model.draft[f.id] ?? '').trim()]),
       );
-      const changed = PROFILE_FIELDS.filter((f) => trimmed[f.id] !== $.model.profile[f.id]).length;
+      const changed = BlockProfilePageData.PROFILE_FIELDS.filter(
+        (f) => trimmed[f.id] !== $.model.profile[f.id],
+      ).length;
       return $.evolve({
         profile: trimmed,
         draft: trimmed,

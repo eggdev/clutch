@@ -10,7 +10,7 @@ const nextPhase = {
   sent: { after: 500, phase: 'reply1' },
   reply1: { after: 1400, phase: 'reply2' },
   reply2: { after: 1200, phase: 'done' },
-} as const satisfies Partial<Record<Phase, { after: number; phase: Phase }>>;
+} as const satisfies Partial<globalThis.Record<Phase, { after: number; phase: Phase }>>;
 
 export const ChatEntry = Schema.Struct({
   id: Schema.Number,
@@ -154,25 +154,14 @@ export const agentChatState = {
     phase: 'done',
     thread: [...seedThread],
   }),
-  update: ($: Update, m: typeof AgentChatMessage.Type) => {
-    switch (m._tag) {
-      case 'TabSelected': {
-        return $.evolve({ tab: m.index });
-      }
-      case 'Typed': {
-        return $.evolve({ draft: m.value });
-      }
-      case 'Submitted': {
-        return send($, $.model.draft, true);
-      }
-      case 'Suggested': {
-        return send($, m.text, false);
-      }
-      case 'Advanced': {
-        return advance($, m.from, m.at);
-      }
-    }
-  },
+  update: ($: Update, m: typeof AgentChatMessage.Type) =>
+    AgentChatMessage.match(m, {
+      TabSelected: ({ index }) => $.evolve({ tab: index }),
+      Typed: ({ value }) => $.evolve({ draft: value }),
+      Submitted: () => send($, $.model.draft, true),
+      Suggested: ({ text }) => send($, text, false),
+      Advanced: ({ from, at }) => advance($, from, at),
+    }),
   /** One timer for the phase in play, keyed by the phase and the thread it will extend. */
   subscriptions: ({
     model,

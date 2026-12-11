@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { journeyChannels, journeySteps } from '@repo/design-system/fixtures/journey-flow';
-import { BlockJourneyFlow } from '@repo/design-system/ui/web/block-journey-flow';
+import * as JourneyFlow from '@repo/design-system/fixtures/journey-flow';
+import { blockJourneyFlow } from '@repo/design-system/ui/web/block-journey-flow';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -97,10 +97,10 @@ const Localized = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockJourneyFlow(h, {
+    blockJourneyFlow(h, {
       title: 'Buchungsweg',
-      channels: journeyChannels,
-      steps: journeySteps,
+      channels: JourneyFlow.journeyChannels,
+      steps: JourneyFlow.journeySteps,
       diagramLabel: 'Buchungsweg nach Kanal',
       locale: 'de-DE',
       empty: { title: 'Noch keine Besuche' },

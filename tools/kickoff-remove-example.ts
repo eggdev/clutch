@@ -2,8 +2,8 @@ import { existsSync } from 'node:fs';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { defaultBranchBase } from '@tools/check-base';
-import { starterAt } from '@tools/kickoff-strip';
+import * as CheckBase from '@tools/check-base';
+import * as KickoffStrip from '@tools/kickoff-strip';
 import { isMap, isSeq, parseDocument } from 'yaml';
 
 /**
@@ -53,7 +53,7 @@ const jsonText = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** A tsconfig without its references to the example. */
 function tsconfigWithout(text: string) {
-  const config = json(text) as { references?: Array<{ path: string }> };
+  const config = json(text) as { references?: { path: string }[] };
   const kept = config.references?.filter((reference) => !inExample.test(reference.path));
   if (!kept || kept.length === config.references?.length) {
     return text;
@@ -87,7 +87,7 @@ function packageListWithout(text: string, file: string) {
   return replaceOnce(
     file,
     listed,
-    /,\s*notes(?:Client|Server)\b|\bnotes(?:Client|Server),\s*/u,
+    /,\s*(?:[A-Za-z_]\w*\.)?notes(?:Client|Server)\b|\b(?:[A-Za-z_]\w*\.)?notes(?:Client|Server),\s*/u,
     '',
   );
 }
@@ -98,12 +98,12 @@ const Home = Native.component({
   name: 'Home',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
-    Screen(h).children(h.view.style({ padding: 32 }).children(Heading(h).children('Home'))),
+    screen(h).children(h.view.style({ padding: 32 }).children(heading(h).children('Home'))),
 });
 
 `;
@@ -125,28 +125,33 @@ const edits: Record<string, (text: string, file: string) => string> = {
     replaceOnce(
       file,
       dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
-      'Home: () => Home(h, {}),',
-      'Home: () => Screen(h).children(h.h1.children(appName)),',
+      /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(h, \{\}\),/u,
+      'Home: () => screen(h).children(h.h1.children(appName)),',
     ),
   'apps/native/src/app.ts': (text, file) =>
     replaceOnce(
       file,
-      dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
-      'const Message = UiSchema.TaggedEnum({',
-      `${nativeHome}const Message = UiSchema.TaggedEnum({`,
+      replaceOnce(
+        file,
+        dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
+        /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(s, \{\}\),/u,
+        'Home: () => Home(s, {}),',
+      ),
+      'const NavigationMessage = UiSchema.TaggedEnum({',
+      `${nativeHome}const NavigationMessage = UiSchema.TaggedEnum({`,
     ),
   'apps/api/src/main.ts': (text, file) =>
     replaceOnce(
       file,
       dropLine(file, text, importsExample),
-      'Layer.provide(WebhookSignatureLive), ',
+      /Layer\.provide\((?:[A-Za-z_]\w*\.)?WebhookSignatureLive\), /u,
       '',
     ),
   'apps/api/src/test/socket.ts': (text, file) =>
     dropLine(
       file,
       dropLine(file, text, importsExample),
-      /^\s*Layer\.provide\(WebhookSignatureTest\),$/u,
+      /^\s*Layer\.provide\((?:[A-Za-z_]\w*\.)?WebhookSignatureTest\),$/u,
     ),
   'docs/contributing/architecture/primitives.yaml': (text) => {
     const doc = parseDocument(text);
@@ -167,7 +172,7 @@ const edits: Record<string, (text: string, file: string) => string> = {
     return doc.toString({ lineWidth: 0 });
   },
   '.agents/skills/verify/verification.json': (text) => {
-    const config = json(text) as { flows: Record<string, { paths?: Array<string> }> };
+    const config = json(text) as { flows: Record<string, { paths?: string[] }> };
     config.flows = Object.fromEntries(
       Object.entries(config.flows)
         .filter(([, flow]) => !flow.paths?.some((entry) => /^features\/notes(?:\/|$)/u.test(entry)))
@@ -266,7 +271,7 @@ async function manifests(root: string) {
 
 /** Every file of the apps and packages that still imports the example. Tool tests only name it as a fixture. */
 async function leftovers(root: string) {
-  const left: Array<string> = [];
+  const left: string[] = [];
   const scan = new Bun.Glob('{apps,packages,features}/**/*.{ts,tsx,json}').scan({
     cwd: root,
   });
@@ -290,11 +295,11 @@ export type Edit = { file: string; text: string; next: string };
  * Every edit of the removal in `root`, read and made in memory, so a drifted
  * anchor throws before the first write. None when the example is gone.
  */
-export async function planEdits(root: string): Promise<Array<Edit>> {
+export async function planEdits(root: string): Promise<Edit[]> {
   if (!exampleFolders.some((folder) => existsSync(path.join(root, folder)))) {
     return [];
   }
-  const planned: Array<Edit> = [];
+  const planned: Edit[] = [];
   for (const [file, edit] of Object.entries(edits)) {
     const full = path.join(root, file);
     if (existsSync(full)) {
@@ -319,7 +324,7 @@ async function removeExample(root: string) {
   if (planned.length === 0) {
     return [];
   }
-  const changed: Array<string> = [];
+  const changed: string[] = [];
   for (const { file, next } of planned) {
     await writeFile(path.join(root, file), next);
     changed.push(file);
@@ -348,14 +353,14 @@ async function removeExample(root: string) {
 
 /** Why the removal must not run in `root`, or null when its branch starts from the template's starter. */
 export async function refusal(root: string) {
-  const base = defaultBranchBase(root);
-  return base && (await starterAt(root, base))
+  const base = CheckBase.defaultBranchBase(root);
+  return base && (await KickoffStrip.starterAt(root, base))
     ? null
     : 'the base of this branch is not the template starter, so the notes example is not removed here. It goes with the strip and the first feature, in the first pull request of a project made with `gh repo create --template`.';
 }
 
 /** Runs a command in `root` and throws with its output when it fails. */
-function step(root: string, command: Array<string>) {
+function step(root: string, command: string[]) {
   const run = Bun.spawnSync(command, { cwd: root, stdout: 'pipe', stderr: 'pipe' });
   if (run.exitCode !== 0) {
     throw new Error(

@@ -1,16 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { stepIxHideOnScroll } from '@repo/design-system/ui/ix-hide-on-scroll-state';
-import {
-  ixScrollSpyActiveSection,
-  ixScrollSpyReadingLine,
-  ixScrollSpyScrollTarget,
-} from '@repo/design-system/ui/ix-scroll-spy-state';
-import {
-  condenseProgress,
-  stickyHeaderFrame,
-  stickyHeaderMetrics,
-} from '@repo/design-system/ui/ix-sticky-header-state';
+import * as IxHideOnScrollState from '@repo/design-system/ui/ix-hide-on-scroll-state';
+import * as IxScrollSpyState from '@repo/design-system/ui/ix-scroll-spy-state';
+import * as IxStickyHeaderState from '@repo/design-system/ui/ix-sticky-header-state';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -54,9 +46,9 @@ test('web ix-scroll-spy renders accessible section links and updates active sect
       ).toBeUndefined();
       expect(play.root.text()).toContain('Active: spy-pricing');
 
-      const line = ixScrollSpyReadingLine(0, 300, 150, 600, 24);
+      const line = IxScrollSpyState.ixScrollSpyReadingLine(0, 300, 150, 600, 24);
       expect(
-        ixScrollSpyActiveSection(
+        IxScrollSpyState.ixScrollSpyActiveSection(
           [
             { id: 'spy-overview', top: -150 },
             { id: 'spy-features', top: 60 },
@@ -66,7 +58,7 @@ test('web ix-scroll-spy renders accessible section links and updates active sect
           false,
         ),
       ).toBe('spy-features');
-      expect(ixScrollSpyScrollTarget(240, 300, 600, 24)).toBeGreaterThan(0);
+      expect(IxScrollSpyState.ixScrollSpyScrollTarget(240, 300, 600, 24)).toBeGreaterThan(0);
     }),
   ));
 
@@ -83,9 +75,17 @@ test('web ix-sticky-header renders accessible region, heading, and condenses pas
       );
       expect(play.root.get(header).attrs?.['data-condensed']).toBe('false');
 
-      const { tall, travel, range } = stickyHeaderMetrics(68, 48);
-      const start = stickyHeaderFrame(condenseProgress(0, range), tall, travel);
-      const end = stickyHeaderFrame(condenseProgress(range, range), tall, travel);
+      const { tall, travel, range } = IxStickyHeaderState.stickyHeaderMetrics(68, 48);
+      const start = IxStickyHeaderState.stickyHeaderFrame(
+        IxStickyHeaderState.condenseProgress(0, range),
+        tall,
+        travel,
+      );
+      const end = IxStickyHeaderState.stickyHeaderFrame(
+        IxStickyHeaderState.condenseProgress(range, range),
+        tall,
+        travel,
+      );
       expect(start.condensed).toBe(false);
       expect(start.edgeOpacity).toBe(0);
       expect(start.bigOpacity).toBe(1);
@@ -110,15 +110,27 @@ test('web ix-hide-on-scroll renders bar, region, and hides/reveals by scroll dir
 
       const props = { hideAfter: 14, revealAfter: 10, topGuard: 24, pinned: false };
       let state = { hidden: false, atTop: true, focusWithin: false, lastY: 0, accum: 0 };
-      state = stepIxHideOnScroll(state, props, { scrollTop: 30, maxScroll: 500 });
+      state = IxHideOnScrollState.stepIxHideOnScroll(state, props, {
+        scrollTop: 30,
+        maxScroll: 500,
+      });
       expect(state.atTop).toBe(false);
       expect(state.hidden).toBe(true);
-      state = stepIxHideOnScroll(state, props, { scrollTop: 15, maxScroll: 500 });
+      state = IxHideOnScrollState.stepIxHideOnScroll(state, props, {
+        scrollTop: 15,
+        maxScroll: 500,
+      });
       expect(state.atTop).toBe(true);
       expect(state.hidden).toBe(false);
-      state = stepIxHideOnScroll(state, props, { scrollTop: 60, maxScroll: 500 });
+      state = IxHideOnScrollState.stepIxHideOnScroll(state, props, {
+        scrollTop: 60,
+        maxScroll: 500,
+      });
       expect(state.hidden).toBe(true);
-      state = stepIxHideOnScroll(state, props, { scrollTop: 48, maxScroll: 500 });
+      state = IxHideOnScrollState.stepIxHideOnScroll(state, props, {
+        scrollTop: 48,
+        maxScroll: 500,
+      });
       expect(state.hidden).toBe(false);
     }),
   ));

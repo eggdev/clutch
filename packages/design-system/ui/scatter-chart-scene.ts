@@ -1,14 +1,5 @@
-import {
-  axisValue,
-  groupedInteger,
-  shortDate,
-  weekdayDate,
-} from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  linearTicks,
-  niceDomain,
-  timeSeriesYDomain,
-} from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 import type { ScatterProps } from '@repo/design-system/ui/scatter-chart-options';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -72,11 +63,11 @@ export function circlePath(cx: number, cy: number, r: number): string {
 }
 
 function formatX(date: Date, mode: 'shortDate' | 'month'): string {
-  return mode === 'month' ? (months[date.getMonth()] ?? '') : shortDate(date);
+  return mode === 'month' ? (months[date.getMonth()] ?? '') : Format.shortDate(date);
 }
 
 function collectValues(props: ScatterProps): ReadonlyArray<number> {
-  const allValues: Array<number> = [];
+  const allValues: number[] = [];
   for (const row of props.data) {
     for (const s of props.series) {
       const v = row.values[s.key];
@@ -94,7 +85,7 @@ function buildXTicks(
   xScale: (t: number) => number,
 ): ReadonlyArray<ScatterXTick> {
   const tickCount = Math.min(uniqueTimes.length, xLabelFormat === 'month' ? 6 : 5);
-  const ticks: Array<ScatterXTick> = [];
+  const ticks: ScatterXTick[] = [];
   for (let i = 0; i < tickCount; i++) {
     const idx = tickCount === 1 ? 0 : Math.round((i / (tickCount - 1)) * (uniqueTimes.length - 1));
     const t = uniqueTimes[idx];
@@ -114,7 +105,7 @@ function buildPoints(
   xScale: (t: number) => number,
   yScale: (v: number) => number,
 ): ReadonlyArray<ScatterPointScene> {
-  const points: Array<ScatterPointScene> = [];
+  const points: ScatterPointScene[] = [];
   let pointIndex = 0;
   for (let sIdx = 0; sIdx < props.series.length; sIdx++) {
     const series = props.series[sIdx];
@@ -152,9 +143,10 @@ function buildPoints(
         strokeWidth: series.strokeWidth,
         inactiveMode: series.inactiveMode,
         value: val,
-        formattedValue: groupedInteger(val),
+        formattedValue: Format.groupedInteger(val),
         dateLabel: formatX(date, props.xLabelFormat),
-        fullDateLabel: props.xLabelFormat === 'month' ? formatX(date, 'month') : weekdayDate(date),
+        fullDateLabel:
+          props.xLabelFormat === 'month' ? formatX(date, 'month') : Format.weekdayDate(date),
       });
       pointIndex += 1;
     }
@@ -184,7 +176,7 @@ export function scatterScene(
   const uniqueTimes = [...new Set(times)].toSorted((a, b) => a - b);
   const bandStep = uniqueTimes.length > 1 ? innerWidth / (uniqueTimes.length - 1) : innerWidth / 2;
 
-  const [yMin, yMax] = niceDomain(timeSeriesYDomain(collectValues(props)), 5);
+  const [yMin, yMax] = Scales.niceDomain(Scales.timeSeriesYDomain(collectValues(props)), 5);
   const ySpan = yMax - yMin || 1;
 
   const xScale = (t: number) =>
@@ -201,9 +193,9 @@ export function scatterScene(
     innerHeight,
     points: buildPoints(props, innerWidth, innerHeight, bandStep, xScale, yScale),
     xTicks: buildXTicks(uniqueTimes, props.xLabelFormat, xScale),
-    yTicks: linearTicks([yMin, yMax], 5).map((v) => ({
+    yTicks: Scales.linearTicks([yMin, yMax], 5).map((v) => ({
       y: yScale(v),
-      label: axisValue(v),
+      label: Format.axisValue(v),
     })),
     showGrid: props.showGrid,
   };

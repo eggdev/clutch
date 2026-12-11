@@ -1,12 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
 import type { SearchInputOptions } from '@repo/design-system/ui/field-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeInput } from '@repo/design-system/ui/native/internal/specialty-input';
 import { specialty } from '@repo/design-system/ui/native/styles/specialty-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Search, X } from 'lucide';
 
-export function SearchInput<M>(h: ThemedH<M>, options: SearchInputOptions<M> = {}) {
+export function searchInput<M>(h: ThemedH<M>, options: SearchInputOptions<M> = {}) {
   const { value, onInput, onClear, attrs } = options;
   const showClear = Boolean(value && onClear);
   const style = specialty(h.reads.theme);
@@ -28,12 +28,12 @@ export function SearchInput<M>(h: ThemedH<M>, options: SearchInputOptions<M> = {
       .prop('pointerEvents', 'none')
       .prop('accessibilityElementsHidden', true)
       .style({ ...style.adorn.view, ...style.left.view })
-      .children(Icon(h, { icon: Search, size: 16, color: h.reads.theme.fgMuted })),
+      .children(icon(h, { icon: Search, size: 16, color: h.reads.theme.fgMuted })),
     showClear &&
       Pressable(h, { onPress: () => onClear?.(), props: { hitSlop: 8 } })
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', 'Clear search')
         .style({ ...style.adorn.view, ...style.right.view })
-        .children(Icon(h, { icon: X, size: 16, color: h.reads.theme.fgMuted })),
+        .children(icon(h, { icon: X, size: 16, color: h.reads.theme.fgMuted })),
   );
 }

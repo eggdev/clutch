@@ -1,28 +1,15 @@
-import {
-  FREE_DELIVERY_FROM,
-  GREEN_COLOR,
-  GREEN_SOFT,
-  MAX_QTY,
-  ORDER_ID,
-  PROMOS,
-  kitShapes,
-  supplyOf,
-  usd,
-} from '@repo/design-system/ui/block-cart-drawer-data';
+import * as BlockCartDrawerData from '@repo/design-system/ui/block-cart-drawer-data';
 import type { CartLine, KitKind } from '@repo/design-system/ui/block-cart-drawer-data';
 import type { BlockCartDrawerModel } from '@repo/design-system/ui/block-cart-drawer-state';
-import {
-  BlockCartDrawerMessage as Message,
-  blockCartDrawerView,
-} from '@repo/design-system/ui/block-cart-drawer-state';
+import * as BlockCartDrawerState from '@repo/design-system/ui/block-cart-drawer-state';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import { IconButton, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import {
   blockCartDrawer,
   blockCartDrawerNative,
@@ -31,7 +18,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { formatHex8, parse } from 'culori';
 import { CircleCheck, Minus, Plus, Tag, Trash2, Truck, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockCartDrawerState.BlockCartDrawerMessage.Type>;
 
 const ROUND_CAP = 1;
 const tabular = { fontVariant: ['tabular-nums'] } as const;
@@ -62,8 +49,8 @@ const fillOf = (css: string, opacity = 1): string => {
 
 export function kitArtNative<M>(h: ThemedH<M>, kind: KitKind, width: number, height: number) {
   const { theme } = h.reads;
-  const shapes = kitShapes(kind, theme.surface, theme.line);
-  return chartSurface
+  const shapes = BlockCartDrawerData.kitShapes(kind, theme.surface, theme.line);
+  return ChartSvg.chartSurface
     .prop('vbWidth', 120)
     .prop('vbHeight', 90)
     .prop('bbWidth', width)
@@ -71,7 +58,7 @@ export function kitArtNative<M>(h: ThemedH<M>, kind: KitKind, width: number, hei
     .style({ width, height })
     .children(
       shapes.map((shape, i) => {
-        let node = chartPath
+        let node = ChartSvg.chartPath
           .key(`${kind}-${i}`)
           .prop('d', shape.d)
           .prop('fill', shape.fill === undefined ? 'none' : fillOf(shape.fill, shape.fillOpacity));
@@ -95,19 +82,23 @@ const receipt = (h: H) => {
     .prop('role', 'status')
     .style(st.receipt.view)
     .children(
-      Icon(h, { icon: CircleCheck, size: 40, color: nativeColor(GREEN_COLOR) }),
-      h.text.style(st.receiptTitle.text).children(`Order ${ORDER_ID} placed`),
+      icon(h, { icon: CircleCheck, size: 40, color: nativeColor(BlockCartDrawerData.GREEN_COLOR) }),
+      h.text.style(st.receiptTitle.text).children(`Order ${BlockCartDrawerData.ORDER_ID} placed`),
       h.text
         .style(st.receiptSub.text)
         .children('It ships tomorrow to Harbour Street Clinic. A receipt is on its way.'),
-      Button(h, { variant: 'outline', label: 'Keep shopping', onPress: Message.KeptShopping() }),
+      button(h, {
+        variant: 'outline',
+        label: 'Keep shopping',
+        onPress: BlockCartDrawerState.BlockCartDrawerMessage.KeptShopping(),
+      }),
     );
 };
 
 const lineItem = (h: H, line: CartLine, index: number) => {
   const { theme } = h.reads;
   const st = cartStyles(theme);
-  const s = supplyOf(line.id);
+  const s = BlockCartDrawerData.supplyOf(line.id);
   if (s === undefined) {
     return null;
   }
@@ -121,47 +112,52 @@ const lineItem = (h: H, line: CartLine, index: number) => {
         .style(st.lineThumb.view)
         .children(kitArtNative(h, s.kind, 48, 40)),
       h.view.style({ ...st.lineBody.view, flexShrink: 1 }).children(
-        h.view
-          .style(st.lineHead.view)
-          .children(
-            h.text.style({ ...st.lineName.view, ...st.lineName.text }).children(s.name),
-            h.text
-              .style({ ...st.linePrice.text, ...tabular })
-              .children(
-                RollingNumber(h, { key: `line-${s.id}-price`, text: usd(s.price * line.qty) }),
-              ),
+        h.view.style(st.lineHead.view).children(
+          h.text.style({ ...st.lineName.view, ...st.lineName.text }).children(s.name),
+          h.text.style({ ...st.linePrice.text, ...tabular }).children(
+            rollingNumber(h, {
+              key: `line-${s.id}-price`,
+              text: BlockCartDrawerData.usd(s.price * line.qty),
+            }),
           ),
+        ),
         h.view.style({ ...st.lineControls.view, flexWrap: 'wrap' }).children(
           h.view.style(st.qtyGroup.view).children(
-            IconButton(h, {
+            AgentKit.iconButton(h, {
               label: `Remove one from quantity of ${less}`,
               variant: 'ghost',
               px: 8,
               disabled: line.qty <= 1,
-              onPress: Message.ChangedQuantity({ id: s.id, qty: line.qty - 1 }),
+              onPress: BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                id: s.id,
+                qty: line.qty - 1,
+              }),
             })
               .key('less')
-              .children(Icon(h, { icon: Minus, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: Minus, size: 16, color: theme.fg })),
             h.text
               .prop('accessibilityLabel', `Quantity of ${s.name}, ${line.qty}`)
               .style({ ...st.qtyVal.text, ...st.qtyVal.view, ...tabular })
-              .children(RollingNumber(h, { key: `line-${s.id}-qty`, text: String(line.qty) })),
-            IconButton(h, {
+              .children(rollingNumber(h, { key: `line-${s.id}-qty`, text: String(line.qty) })),
+            AgentKit.iconButton(h, {
               label: `Add one to quantity of ${less}`,
               variant: 'ghost',
               px: 8,
-              disabled: line.qty >= MAX_QTY,
-              onPress: Message.ChangedQuantity({ id: s.id, qty: line.qty + 1 }),
+              disabled: line.qty >= BlockCartDrawerData.MAX_QTY,
+              onPress: BlockCartDrawerState.BlockCartDrawerMessage.ChangedQuantity({
+                id: s.id,
+                qty: line.qty + 1,
+              }),
             })
               .key('more')
-              .children(Icon(h, { icon: Plus, size: 16, color: theme.fg })),
+              .children(icon(h, { icon: Plus, size: 16, color: theme.fg })),
           ),
-          TextButton(h, {
+          AgentKit.textButton(h, {
             label: `Remove ${s.name}`,
             text: 'Remove',
             variant: 'ghost',
             icon: Trash2,
-            onPress: Message.RemovedItem({ id: s.id }),
+            onPress: BlockCartDrawerState.BlockCartDrawerMessage.RemovedItem({ id: s.id }),
           }),
         ),
       ),
@@ -171,31 +167,42 @@ const lineItem = (h: H, line: CartLine, index: number) => {
 const promo = (h: H, model: BlockCartDrawerModel) => {
   const { theme } = h.reads;
   const st = cartStyles(theme);
-  const green = nativeColor(GREEN_COLOR);
+  const green = nativeColor(BlockCartDrawerData.GREEN_COLOR);
   if (model.code !== '') {
     return h.view.style(st.promoChipWrap.view).children(
-      h.view.style({ ...st.promoChip.view, backgroundColor: nativeColor(GREEN_SOFT) }).children(
-        Icon(h, { icon: Tag, size: 14, color: green }),
-        h.text.style({ ...st.promoChip.text, color: green }).children(model.code),
-        IconButton(h, {
-          label: `Remove code ${model.code}`,
-          variant: 'ghost',
-          px: 6,
-          onPress: Message.RemovedCode(),
-        }).children(Icon(h, { icon: X, size: 12, color: green })),
-      ),
+      h.view
+        .style({
+          ...st.promoChip.view,
+          backgroundColor: nativeColor(BlockCartDrawerData.GREEN_SOFT),
+        })
+        .children(
+          icon(h, { icon: Tag, size: 14, color: green }),
+          h.text.style({ ...st.promoChip.text, color: green }).children(model.code),
+          AgentKit.iconButton(h, {
+            label: `Remove code ${model.code}`,
+            variant: 'ghost',
+            px: 6,
+            onPress: BlockCartDrawerState.BlockCartDrawerMessage.RemovedCode(),
+          }).children(icon(h, { icon: X, size: 12, color: green })),
+        ),
     );
   }
   return h.view.style(st.promoForm.view).children(
     h.view.style(st.promoRow.view).children(
       h.view.style({ flexGrow: 1, flexShrink: 1, minWidth: 0 }).children(
-        Input(h, {})
+        input(h, {})
           .prop('value', model.draft)
           .prop('placeholder', 'Promo code')
           .prop('accessibilityLabel', 'Promo code')
-          .on('input', ({ value }) => Message.EditedCode({ value })),
+          .on('input', ({ value }) =>
+            BlockCartDrawerState.BlockCartDrawerMessage.EditedCode({ value }),
+          ),
       ),
-      Button(h, { variant: 'outline', label: 'Apply', onPress: Message.AppliedCode() }),
+      button(h, {
+        variant: 'outline',
+        label: 'Apply',
+        onPress: BlockCartDrawerState.BlockCartDrawerMessage.AppliedCode(),
+      }),
     ),
     h.text
       .prop('accessibilityLiveRegion', 'polite')
@@ -206,8 +213,8 @@ const promo = (h: H, model: BlockCartDrawerModel) => {
 
 const totals = (h: H, model: BlockCartDrawerModel) => {
   const st = cartStyles(h.reads.theme);
-  const view = blockCartDrawerView(model);
-  const green = nativeColor(GREEN_COLOR);
+  const view = BlockCartDrawerState.blockCartDrawerView(model);
+  const green = nativeColor(BlockCartDrawerData.GREEN_COLOR);
   const row = (label: string, value: string, key: string, tint?: string) =>
     h.view
       .key(key)
@@ -220,44 +227,52 @@ const totals = (h: H, model: BlockCartDrawerModel) => {
             ...tabular,
             ...(tint === undefined ? {} : { color: tint }),
           })
-          .children(RollingNumber(h, { key: `row-${key}`, text: value })),
+          .children(rollingNumber(h, { key: `row-${key}`, text: value })),
       );
   return h.view.style(st.totalsList.view).children(
-    row('Subtotal', usd(view.totals.subtotal), 'subtotal'),
-    view.totals.discount > 0
-      ? row(
-          PROMOS[model.code]?.label ?? 'Discount',
-          `-${usd(view.totals.discount)}`,
-          'discount',
-          green,
-        )
-      : null,
-    row('Delivery', view.totals.delivery === 0 ? 'Free' : usd(view.totals.delivery), 'delivery'),
+    row('Subtotal', BlockCartDrawerData.usd(view.totals.subtotal), 'subtotal'),
+    view.totals.discount > 0 &&
+      row(
+        BlockCartDrawerData.PROMOS[model.code]?.label ?? 'Discount',
+        `-${BlockCartDrawerData.usd(view.totals.discount)}`,
+        'discount',
+        green,
+      ),
+    row(
+      'Delivery',
+      view.totals.delivery === 0 ? 'Free' : BlockCartDrawerData.usd(view.totals.delivery),
+      'delivery',
+    ),
     h.view
       .key('total')
       .style(st.totalLineFinal.view)
       .children(
         h.text.style(st.totalTermBold.text).children('Total'),
-        h.text
-          .style({ ...st.totalAmount.text, ...tabular })
-          .children(RollingNumber(h, { key: 'row-total', text: usd(view.totals.total) })),
+        h.text.style({ ...st.totalAmount.text, ...tabular }).children(
+          rollingNumber(h, {
+            key: 'row-total',
+            text: BlockCartDrawerData.usd(view.totals.total),
+          }),
+        ),
       ),
   );
 };
 
 const delivery = (h: H, model: BlockCartDrawerModel) => {
   const st = cartStyles(h.reads.theme);
-  const { totals: sums, toFree, free } = blockCartDrawerView(model);
-  const green = nativeColor(GREEN_COLOR);
-  const progress = Math.min(1, sums.subtotal / FREE_DELIVERY_FROM);
+  const { totals: sums, toFree, free } = BlockCartDrawerState.blockCartDrawerView(model);
+  const green = nativeColor(BlockCartDrawerData.GREEN_COLOR);
+  const progress = Math.min(1, sums.subtotal / BlockCartDrawerData.FREE_DELIVERY_FROM);
   return h.view.style(st.deliveryBox.view).children(
     h.view.style(st.deliveryText.view).children(
-      Icon(h, { icon: Truck, size: 16, color: green }),
+      icon(h, { icon: Truck, size: 16, color: green }),
       h.text
         .prop('accessibilityLiveRegion', 'polite')
         .style(st.deliveryText.text)
         .children(
-          free ? 'Delivery is free on this order.' : `Add ${usd(toFree)} more for free delivery.`,
+          free
+            ? 'Delivery is free on this order.'
+            : `Add ${BlockCartDrawerData.usd(toFree)} more for free delivery.`,
         ),
     ),
     h.view
@@ -266,8 +281,8 @@ const delivery = (h: H, model: BlockCartDrawerModel) => {
       .prop('accessibilityLabel', 'Progress toward free delivery')
       .prop('accessibilityValue', {
         min: 0,
-        max: FREE_DELIVERY_FROM,
-        now: Math.min(sums.subtotal, FREE_DELIVERY_FROM),
+        max: BlockCartDrawerData.FREE_DELIVERY_FROM,
+        now: Math.min(sums.subtotal, BlockCartDrawerData.FREE_DELIVERY_FROM),
       })
       .style(st.progressTrack.view)
       .children(
@@ -297,10 +312,10 @@ export function cartDrawerBody(h: H, model: BlockCartDrawerModel) {
     h.view.style(st.cartFoot.view).children(
       promo(h, model),
       totals(h, model),
-      Button(h, {
+      button(h, {
         label: 'Check out',
         disabled: model.lines.length === 0,
-        onPress: Message.CheckedOut(),
+        onPress: BlockCartDrawerState.BlockCartDrawerMessage.CheckedOut(),
       }),
       h.text.style(st.cardNote.text).children('Pays with Visa ending 4242 on file.'),
     ),

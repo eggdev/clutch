@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { ResizablePanelGroup } from '@repo/design-system/ui/native/resizable';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import { resizablePanelGroup } from '@repo/design-system/ui/native/resizable';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ResizableCommand } from '@repo/design-system/ui/resizable-options';
 import { Schema } from 'effect';
@@ -30,7 +30,7 @@ const framed = (h: ThemedH<unknown>) =>
 
 const Demo = Native.component({
   name: 'ResizableGalleryNative',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     show: Schema.Boolean,
     middle: Schema.Boolean,
@@ -85,7 +85,7 @@ const Demo = Native.component({
     const note = (text: string) =>
       h.text.style({ color: theme.fgMuted, fontSize: 14, lineHeight: 20 }).children(text);
     const button = (text: string, onPress: typeof Message.Type) =>
-      Button(h, { variant: 'outline', size: 'sm', label: text, onPress });
+      uiButton(h, { variant: 'outline', size: 'sm', label: text, onPress });
     const command: ResizableCommand | undefined =
       model.seq === 0
         ? undefined
@@ -99,14 +99,14 @@ const Demo = Native.component({
     const strip = { ...box, height: 48 };
     return h.view.style({ gap: 32 }).children(
       h.view.style({ ...box, height: 200 }).children(
-        ResizablePanelGroup<typeof Message.Type, Component.Shared<'NativeThemeProvider'>>(h, {
+        resizablePanelGroup<typeof Message.Type, Component.Shared<'NativeThemeProvider'>>(h, {
           key: 'main',
           direction: 'horizontal',
           view: (g) => [
             g.panel({ defaultSize: 50 }).children(label('One')),
             g.handle({ withHandle: true, label: 'Resize One' }),
             g.panel({ defaultSize: 50 }).children(
-              ResizablePanelGroup(h, {
+              resizablePanelGroup(h, {
                 key: 'nested',
                 direction: 'vertical',
                 view: (n) => [
@@ -120,7 +120,7 @@ const Demo = Native.component({
         }),
       ),
       h.view.style(strip).children(
-        ResizablePanelGroup(h, {
+        resizablePanelGroup(h, {
           key: 'split',
           direction: 'horizontal',
           view: (g) => [
@@ -142,7 +142,7 @@ const Demo = Native.component({
           ),
         h.view.style(strip).children(
           model.show
-            ? ResizablePanelGroup(h, {
+            ? resizablePanelGroup(h, {
                 key: 'persist',
                 direction: 'horizontal',
                 autoSaveId: 'demo-persist',
@@ -188,7 +188,7 @@ const Demo = Native.component({
       h.view.style({ gap: 8, alignItems: 'flex-start' }).children(
         button(model.middle ? 'Hide middle' : 'Show middle', Message.ToggleMiddle()),
         h.view.style({ ...strip, alignSelf: 'stretch' }).children(
-          ResizablePanelGroup(h, {
+          resizablePanelGroup(h, {
             key: 'dynamic',
             direction: 'horizontal',
             autoSaveId: 'demo-dynamic',

@@ -1,13 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import {
-  blockLeadScoringProps,
-  blockLeadScoringView,
-} from '@repo/design-system/ui/block-lead-scoring-state';
-import {
-  blockModelArenaProps,
-  blockModelArenaView,
-} from '@repo/design-system/ui/block-model-arena-state';
+import * as BlockLeadScoringState from '@repo/design-system/ui/block-lead-scoring-state';
+import * as BlockModelArenaState from '@repo/design-system/ui/block-model-arena-state';
 
 const lead = (id: string, scores: ReadonlyArray<number>) => ({
   id,
@@ -28,27 +22,37 @@ test('lead scoring summary uses singular and plural forms', () => {
     locale: 'en-US',
     empty: { title: 'No new leads' },
   };
-  const one = blockLeadScoringView(blockLeadScoringProps({ ...base, leads: [lead('a', [90])] }), {
-    sort: 'score',
-    open: '',
-  });
+  const one = BlockLeadScoringState.blockLeadScoringView(
+    BlockLeadScoringState.blockLeadScoringProps({ ...base, leads: [lead('a', [90])] }),
+    {
+      sort: 'score',
+      open: '',
+    },
+  );
   expect(one.summary).toBe('1 lead, 1 strong fit');
 
-  const rescoringOne = blockLeadScoringView(
-    blockLeadScoringProps({ ...base, leads: [lead('a', [90])], rescoring: true }),
+  const rescoringOne = BlockLeadScoringState.blockLeadScoringView(
+    BlockLeadScoringState.blockLeadScoringProps({
+      ...base,
+      leads: [lead('a', [90])],
+      rescoring: true,
+    }),
     { sort: 'score', open: '' },
   );
   expect(rescoringOne.summary).toBe('Rescoring 1 lead');
 
-  const two = blockLeadScoringView(
-    blockLeadScoringProps({ ...base, leads: [lead('a', [90]), lead('b', [50])] }),
+  const two = BlockLeadScoringState.blockLeadScoringView(
+    BlockLeadScoringState.blockLeadScoringProps({
+      ...base,
+      leads: [lead('a', [90]), lead('b', [50])],
+    }),
     { sort: 'score', open: '' },
   );
   expect(two.summary).toBe('2 leads, 1 strong fit');
 });
 
 test('model arena rank label uses singular and plural vote forms', () => {
-  const props = blockModelArenaProps({
+  const props = BlockModelArenaState.blockModelArenaProps({
     title: 'Model arena',
     models: [
       { id: 'm1', name: 'Juniper 3', maker: 'Kestrel', blurb: 'Balanced' },
@@ -61,7 +65,11 @@ test('model arena rank label uses singular and plural vote forms', () => {
     locale: 'en-US',
     empty: { title: 'No votes yet' },
   });
-  const view = blockModelArenaView(props, { prompt: '', hide: true, pressed: null });
+  const view = BlockModelArenaState.blockModelArenaView(props, {
+    prompt: '',
+    hide: true,
+    pressed: null,
+  });
   const [first, second] = view.ranked;
   expect(first && view.rankLabel(first)).toBe('Juniper 3, rating 1,284, 1 vote');
   expect(second && view.rankLabel(second)).toBe('Larch Flash, rating 1,210, 2 votes');

@@ -1,24 +1,18 @@
-import {
-  paymentsProps,
-  PaymentsMessage,
-  paymentsSpec,
-  formatMoney,
-  rangeOf,
-} from '@repo/design-system/ui/studio-charts-options';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type { StudioPaymentsChartOptions } from '@repo/design-system/ui/studio-charts-options';
-import { paymentsScene, paymentsState } from '@repo/design-system/ui/studio-charts-scene';
+import * as StudioChartsScene from '@repo/design-system/ui/studio-charts-scene';
 import type { PaymentsScene } from '@repo/design-system/ui/studio-charts-scene';
 import { studioKit } from '@repo/design-system/ui/styles/studio-kit';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { studioKitWeb } from '@repo/design-system/ui/web/internal/studio-kit.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CreditCard } from 'lucide';
 
-type H = Html.H<typeof PaymentsMessage.Type>;
+type H = Html.H<typeof StudioChartsOptions.PaymentsMessage.Type>;
 const muted = 'var(--fg-muted)';
-const clear = PaymentsMessage.Hovered({ method: -1, branch: -1 });
+const clear = StudioChartsOptions.PaymentsMessage.Hovered({ method: -1, branch: -1 });
 
 function plot(h: H, scene: PaymentsScene) {
   const { width, height, left, top } = scene;
@@ -58,18 +52,15 @@ function plot(h: H, scene: PaymentsScene) {
               .class(stylex.props(studioKitWeb.mark, studioKitWeb.reveal).className)
               .attr('opacity', seg.dim ? '0.3' : '1')
               .children(
-                seg.fillD
-                  ? h.path.attrs({ d: seg.fillD, fill: seg.color, 'fill-opacity': '0.2' })
-                  : null,
-                seg.dotsD
-                  ? h.path.attrs({
-                      d: seg.dotsD,
-                      fill: 'none',
-                      stroke: seg.color,
-                      'stroke-width': '2.4',
-                      'stroke-dasharray': '2.4 1.6',
-                    })
-                  : null,
+                seg.fillD && h.path.attrs({ d: seg.fillD, fill: seg.color, 'fill-opacity': '0.2' }),
+                seg.dotsD &&
+                  h.path.attrs({
+                    d: seg.dotsD,
+                    fill: 'none',
+                    stroke: seg.color,
+                    'stroke-width': '2.4',
+                    'stroke-dasharray': '2.4 1.6',
+                  }),
               ),
           ),
           scene.segments.map((seg) =>
@@ -86,25 +77,34 @@ function plot(h: H, scene: PaymentsScene) {
               })
               .on(
                 'pointerenter',
-                PaymentsMessage.Hovered({ method: seg.method, branch: seg.branch }),
+                StudioChartsOptions.PaymentsMessage.Hovered({
+                  method: seg.method,
+                  branch: seg.branch,
+                }),
               )
-              .on('click', PaymentsMessage.Pinned({ method: seg.method, branch: seg.branch })),
+              .on(
+                'click',
+                StudioChartsOptions.PaymentsMessage.Pinned({
+                  method: seg.method,
+                  branch: seg.branch,
+                }),
+              ),
           ),
         ),
     );
 }
 
-const Control = Html.component(paymentsSpec).make({
-  ...paymentsState,
+const Control = Html.component(StudioChartsOptions.paymentsSpec).make({
+  ...StudioChartsScene.paymentsState,
   view: (h, model) => {
     const { title, methods, ranges, className } = h.props;
-    const range = rangeOf(ranges, model.range);
+    const range = StudioChartsOptions.rangeOf(ranges, model.range);
     if (!range) {
       return h.div.class(stylex.props(studioKit.stack).className, className);
     }
     const litMethod = model.hoverMethod >= 0 ? model.hoverMethod : model.pinMethod;
     const litBranch = model.hoverBranch >= 0 ? model.hoverBranch : model.pinBranch;
-    const scene = paymentsScene({ range, methods, litMethod, litBranch });
+    const scene = StudioChartsScene.paymentsScene({ range, methods, litMethod, litBranch });
     const tip = scene.segments.find(
       (seg) => seg.method === model.hoverMethod && seg.branch === model.hoverBranch,
     );
@@ -121,7 +121,7 @@ const Control = Html.component(paymentsSpec).make({
                 .class(stylex.props(studioKit.titleLeft).className)
                 .children(
                   h.span.class(stylex.props(studioKit.title).className).children(title),
-                  Icon(h, { icon: CreditCard, size: 14, color: muted }),
+                  icon(h, { icon: CreditCard, size: 14, color: muted }),
                 ),
               h.span.class(stylex.props(studioKit.caption).className).children(range.caption),
             ),
@@ -130,7 +130,7 @@ const Control = Html.component(paymentsSpec).make({
             .children(
               h.span
                 .class(stylex.props(studioKit.total, studioKitWeb.tabular).className)
-                .children(formatMoney(scene.total)),
+                .children(StudioChartsOptions.formatMoney(scene.total)),
               h.span
                 .class(
                   stylex.props(
@@ -159,11 +159,14 @@ const Control = Html.component(paymentsSpec).make({
                     litMethod >= 0 && litMethod !== i && studioKit.dim,
                   ).className,
                 )
-                .on('pointerenter', PaymentsMessage.Hovered({ method: i, branch: -1 }))
+                .on(
+                  'pointerenter',
+                  StudioChartsOptions.PaymentsMessage.Hovered({ method: i, branch: -1 }),
+                )
                 .on('pointerleave', clear)
-                .on('focus', PaymentsMessage.Hovered({ method: i, branch: -1 }))
+                .on('focus', StudioChartsOptions.PaymentsMessage.Hovered({ method: i, branch: -1 }))
                 .on('blur', clear)
-                .on('click', PaymentsMessage.Pinned({ method: i, branch: -1 }))
+                .on('click', StudioChartsOptions.PaymentsMessage.Pinned({ method: i, branch: -1 }))
                 .children(
                   h.span
                     .class(stylex.props(studioKit.swatch).className)
@@ -183,26 +186,23 @@ const Control = Html.component(paymentsSpec).make({
             })
             .children(
               plot(h, scene),
-              tip
-                ? h.div
-                    .key('tooltip')
-                    .class(
-                      stylex.props(
-                        studioKit.tooltip,
-                        tip.x > scene.innerWidth / 2
-                          ? studioKit.tooltipLeft
-                          : studioKit.tooltipRight,
-                      ).className,
-                    )
-                    .children(
-                      h.span
-                        .class(stylex.props(studioKit.tooltipTitle).className)
-                        .children(tip.title),
-                      h.span
-                        .class(stylex.props(studioKit.tooltipValue, studioKitWeb.tabular).className)
-                        .children(formatMoney(tip.amount)),
-                    )
-                : null,
+              tip &&
+                h.div
+                  .key('tooltip')
+                  .class(
+                    stylex.props(
+                      studioKit.tooltip,
+                      tip.x > scene.innerWidth / 2 ? studioKit.tooltipLeft : studioKit.tooltipRight,
+                    ).className,
+                  )
+                  .children(
+                    h.span
+                      .class(stylex.props(studioKit.tooltipTitle).className)
+                      .children(tip.title),
+                    h.span
+                      .class(stylex.props(studioKit.tooltipValue, studioKitWeb.tabular).className)
+                      .children(StudioChartsOptions.formatMoney(tip.amount)),
+                  ),
             ),
           h.div.class(stylex.props(studioKit.branchRow).className).children(
             range.branches.map((branch, i) =>
@@ -210,11 +210,14 @@ const Control = Html.component(paymentsSpec).make({
                 .key(`branch-${model.range}-${i}`)
                 .attrs({ type: 'button', 'aria-pressed': model.pinBranch === i ? 'true' : 'false' })
                 .class(stylex.props(studioKit.branch, studioKitWeb.row).className)
-                .on('pointerenter', PaymentsMessage.Hovered({ method: -1, branch: i }))
+                .on(
+                  'pointerenter',
+                  StudioChartsOptions.PaymentsMessage.Hovered({ method: -1, branch: i }),
+                )
                 .on('pointerleave', clear)
-                .on('focus', PaymentsMessage.Hovered({ method: -1, branch: i }))
+                .on('focus', StudioChartsOptions.PaymentsMessage.Hovered({ method: -1, branch: i }))
                 .on('blur', clear)
-                .on('click', PaymentsMessage.Pinned({ method: -1, branch: i }))
+                .on('click', StudioChartsOptions.PaymentsMessage.Pinned({ method: -1, branch: i }))
                 .children(
                   h.span
                     .class(
@@ -240,7 +243,9 @@ const Control = Html.component(paymentsSpec).make({
                       ...methods.map((method, k) =>
                         h.td
                           .key(`cell-${k}`)
-                          .children(`${method.label}: ${formatMoney(branch.amounts[k] ?? 0)}`),
+                          .children(
+                            `${method.label}: ${StudioChartsOptions.formatMoney(branch.amounts[k] ?? 0)}`,
+                          ),
                       ),
                     ),
                 ),
@@ -253,11 +258,11 @@ const Control = Html.component(paymentsSpec).make({
         .class(stylex.props(studioKit.rangeGroup).className)
         .children(
           ranges.map((item) =>
-            Button(h, {
+            button(h, {
               label: item.label,
               size: 'sm',
               variant: item.value === model.range ? 'secondary' : 'ghost',
-              onPress: PaymentsMessage.Picked({ range: item.value }),
+              onPress: StudioChartsOptions.PaymentsMessage.Picked({ range: item.value }),
             })
               .key(item.value)
               .attr('aria-pressed', item.value === model.range ? 'true' : 'false'),
@@ -277,13 +282,13 @@ const Control = Html.component(paymentsSpec).make({
  * StudioPaymentsChart(h, { title: 'Payments', methods, ranges })
  * ```
  */
-export function StudioPaymentsChart<M = never>(
+export function studioPaymentsChart<M = never>(
   h: Html.H<M>,
   options: StudioPaymentsChartOptions<M>,
 ) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: paymentsProps(options),
+    props: StudioChartsOptions.paymentsProps(options),
     onEmit: {
       RangeChanged: ({ range }) => options.onRangeChange?.(range),
       SelectionChanged: ({ method, branch }) => options.onSelectionChange?.({ method, branch }),

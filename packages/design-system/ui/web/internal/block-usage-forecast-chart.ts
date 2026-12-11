@@ -1,13 +1,10 @@
-import { buildForecastGeometry, clamp } from '@repo/design-system/ui/block-usage-forecast-data';
+import * as BlockUsageForecastData from '@repo/design-system/ui/block-usage-forecast-data';
 import type { ForecastRow, UsageDef } from '@repo/design-system/ui/block-usage-forecast-data';
-import { BlockUsageForecastMessage as Message } from '@repo/design-system/ui/block-usage-forecast-state';
+import * as BlockUsageForecastState from '@repo/design-system/ui/block-usage-forecast-state';
 import type { UsageText, UsageView } from '@repo/design-system/ui/block-usage-forecast-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  budgetHandleDrag,
-  forecastPlotTrack,
-} from '@repo/design-system/ui/web/internal/block-usage-forecast-mount';
+import * as BlockUsageForecastMount from '@repo/design-system/ui/web/internal/block-usage-forecast-mount';
 import { blockUsageForecastWeb as web } from '@repo/design-system/ui/web/internal/block-usage-forecast.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -33,26 +30,26 @@ function handleBudgetKey(
   budget: number,
   key: string,
   shift: boolean,
-): typeof Message.Type | undefined {
+): typeof BlockUsageForecastState.BlockUsageForecastMessage.Type | undefined {
   const big = usage.step * 5;
   const step = shift ? big : usage.step;
   if (key === 'ArrowUp' || key === 'ArrowRight') {
-    return Message.SetBudget({ value: budget + step });
+    return BlockUsageForecastState.BlockUsageForecastMessage.SetBudget({ value: budget + step });
   }
   if (key === 'ArrowDown' || key === 'ArrowLeft') {
-    return Message.SetBudget({ value: budget - step });
+    return BlockUsageForecastState.BlockUsageForecastMessage.SetBudget({ value: budget - step });
   }
   if (key === 'PageUp') {
-    return Message.SetBudget({ value: budget + big });
+    return BlockUsageForecastState.BlockUsageForecastMessage.SetBudget({ value: budget + big });
   }
   if (key === 'PageDown') {
-    return Message.SetBudget({ value: budget - big });
+    return BlockUsageForecastState.BlockUsageForecastMessage.SetBudget({ value: budget - big });
   }
   if (key === 'Home') {
-    return Message.SetBudget({ value: usage.step });
+    return BlockUsageForecastState.BlockUsageForecastMessage.SetBudget({ value: usage.step });
   }
   if (key === 'End') {
-    return Message.SetBudget({ value: usage.top });
+    return BlockUsageForecastState.BlockUsageForecastMessage.SetBudget({ value: usage.top });
   }
   return undefined;
 }
@@ -62,26 +59,30 @@ function handlePlotKey(
   days: number,
   key: string,
   shift: boolean,
-): typeof Message.Type | undefined {
+): typeof BlockUsageForecastState.BlockUsageForecastMessage.Type | undefined {
   const at = activeIndex >= 0 ? activeIndex : days - 1;
   const step = shift ? 4 : 1;
   if (key === 'ArrowLeft' || key === 'ArrowDown') {
-    return Message.FocusedDay({ index: clamp(at - step, 0, days - 1) });
+    return BlockUsageForecastState.BlockUsageForecastMessage.FocusedDay({
+      index: BlockUsageForecastData.clamp(at - step, 0, days - 1),
+    });
   }
   if (key === 'ArrowRight' || key === 'ArrowUp') {
-    return Message.FocusedDay({ index: clamp(at + step, 0, days - 1) });
+    return BlockUsageForecastState.BlockUsageForecastMessage.FocusedDay({
+      index: BlockUsageForecastData.clamp(at + step, 0, days - 1),
+    });
   }
   if (key === 'Home') {
-    return Message.FocusedDay({ index: 0 });
+    return BlockUsageForecastState.BlockUsageForecastMessage.FocusedDay({ index: 0 });
   }
   if (key === 'End') {
-    return Message.FocusedDay({ index: days - 1 });
+    return BlockUsageForecastState.BlockUsageForecastMessage.FocusedDay({ index: days - 1 });
   }
   return undefined;
 }
 
 function renderForecastTooltip(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockUsageForecastState.BlockUsageForecastMessage.Type>,
   t: UsageText,
   usage: UsageDef,
   budget: number,
@@ -114,16 +115,15 @@ function renderForecastTooltip(
                 ),
               h.span.class(css(web.tipVal)).children(`${t.int(activeRow.y)} ${usage.unit}`),
             ),
-          activeRow.forecast
-            ? h.div
-                .class(css(web.tipRow))
-                .children(
-                  h.span.class(css(web.tipLabel)).children(t.labels.range),
-                  h.span
-                    .class(css(web.tipVal))
-                    .children(`${t.int(activeRow.low)} ${t.labels.to} ${t.int(activeRow.high)}`),
-                )
-            : undefined,
+          activeRow.forecast &&
+            h.div
+              .class(css(web.tipRow))
+              .children(
+                h.span.class(css(web.tipLabel)).children(t.labels.range),
+                h.span
+                  .class(css(web.tipVal))
+                  .children(`${t.int(activeRow.low)} ${t.labels.to} ${t.int(activeRow.high)}`),
+              ),
           h.div
             .class(css(web.tipRow))
             .children(
@@ -145,7 +145,7 @@ function renderForecastTooltip(
 
 /** Interactive SVG forecast chart, draggable budget slider handle and hover tooltip. */
 export function renderForecastChart(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockUsageForecastState.BlockUsageForecastMessage.Type>,
   v: UsageView,
   pending: boolean,
   /** The id of the failed-save note when this meter's last save failed: the handle takes the error border and points at it. */
@@ -153,7 +153,15 @@ export function renderForecastChart(
 ) {
   const { t, usage, rows, today, budget, crossing, ticks, activeIndex, activeRow, handleText } = v;
   const days = rows.length;
-  const geom = buildForecastGeometry(rows, usage.top, budget, crossing, today, 100, 100);
+  const geom = BlockUsageForecastData.buildForecastGeometry(
+    rows,
+    usage.top,
+    budget,
+    crossing,
+    today,
+    100,
+    100,
+  );
   const gradientId = h.id(`usage-forecast-fill-${usage.id}`);
   const firstDate = rows[0]?.date ?? v.lastDate;
   const todayDate = rows[today - 1]?.date ?? v.lastDate;
@@ -189,9 +197,12 @@ export function renderForecastChart(
           'aria-label': `${t.labels.usageByDay}, ${t.monthDay(firstDate)} ${t.labels.to} ${t.monthDay(lastDate)}. ${t.labels.chartHelp}`,
         })
         .class(css(web.plot))
-        .onMount(forecastPlotTrack({ days }))
-        .on('focus', Message.FocusedDay({ index: days - 1 }))
-        .on('blur', Message.BlurredChart())
+        .onMount(BlockUsageForecastMount.forecastPlotTrack({ days }))
+        .on(
+          'focus',
+          BlockUsageForecastState.BlockUsageForecastMessage.FocusedDay({ index: days - 1 }),
+        )
+        .on('blur', BlockUsageForecastState.BlockUsageForecastMessage.BlurredChart())
         .on(
           'keydown',
           ({ key, shift }) =>
@@ -281,31 +292,29 @@ export function renderForecastChart(
                 'stroke-dasharray': '2 3',
                 'vector-effect': 'non-scaling-stroke',
               }),
-              geom.mark === null
-                ? undefined
-                : h.line.key('drop').attrs({
-                    x1: String(geom.mark.x),
-                    x2: String(geom.mark.x),
-                    y1: String(geom.mark.y),
-                    y2: String(geom.base),
-                    stroke: 'var(--fg)',
-                    'stroke-opacity': '0.7',
-                    'stroke-width': '1',
-                    'stroke-dasharray': '2 3',
-                    'vector-effect': 'non-scaling-stroke',
-                  }),
-            ),
-          geom.mark === null
-            ? undefined
-            : h.span
-                .key('cross-dot')
-                .attr('aria-hidden', 'true')
-                .class(css(web.hoverDot))
-                .style({
-                  left: `${geom.mark.x}%`,
-                  top: `${geom.mark.y}%`,
-                  backgroundColor: 'var(--fg)',
+              geom.mark !== null &&
+                h.line.key('drop').attrs({
+                  x1: String(geom.mark.x),
+                  x2: String(geom.mark.x),
+                  y1: String(geom.mark.y),
+                  y2: String(geom.base),
+                  stroke: 'var(--fg)',
+                  'stroke-opacity': '0.7',
+                  'stroke-width': '1',
+                  'stroke-dasharray': '2 3',
+                  'vector-effect': 'non-scaling-stroke',
                 }),
+            ),
+          geom.mark !== null &&
+            h.span
+              .key('cross-dot')
+              .attr('aria-hidden', 'true')
+              .class(css(web.hoverDot))
+              .style({
+                left: `${geom.mark.x}%`,
+                top: `${geom.mark.y}%`,
+                backgroundColor: 'var(--fg)',
+              }),
           h.span
             .key('caption-today')
             .attr('aria-hidden', 'true')
@@ -335,7 +344,13 @@ export function renderForecastChart(
             })
             .class(css(web.handle, errorId !== undefined && web.handleError))
             .style({ top: `${budgetTopPct}%` })
-            .onMount(budgetHandleDrag({ budget, top: usage.top, step: usage.step }))
+            .onMount(
+              BlockUsageForecastMount.budgetHandleDrag({
+                budget,
+                top: usage.top,
+                step: usage.step,
+              }),
+            )
             .on(
               'keydown',
               ({ key, shift }) =>
@@ -343,27 +358,24 @@ export function renderForecastChart(
               { preventDefault: true },
             )
             .children(
-              Icon(h, { icon: GripVertical, size: 12 }),
+              icon(h, { icon: GripVertical, size: 12 }),
               h.span
                 .key('label')
                 .children(
                   `${t.labels.budget} ${t.int(budget)}${pending ? ` · ${t.labels.saving}` : ''}`,
                 ),
             ),
-          activeRow === undefined
-            ? undefined
-            : h.span
-                .key('hover-dot')
-                .attr('aria-hidden', 'true')
-                .class(css(web.hoverDot))
-                .style({
-                  left: `${activeX}%`,
-                  top: `${activeY}%`,
-                  backgroundColor: 'var(--data-1-ink)',
-                }),
-          activeRow === undefined
-            ? undefined
-            : renderForecastTooltip(h, t, usage, budget, activeRow, activeX),
+          activeRow !== undefined &&
+            h.span
+              .key('hover-dot')
+              .attr('aria-hidden', 'true')
+              .class(css(web.hoverDot))
+              .style({
+                left: `${activeX}%`,
+                top: `${activeY}%`,
+                backgroundColor: 'var(--data-1-ink)',
+              }),
+          activeRow !== undefined && renderForecastTooltip(h, t, usage, budget, activeRow, activeX),
           h.span
             .key('chart-sr')
             .attr('aria-live', 'polite')

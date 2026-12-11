@@ -1,16 +1,16 @@
 import { expect, test } from 'bun:test';
 
-import { directStart, guardDevServers } from '@tools/agent-hooks/guard-dev-servers';
+import * as GuardDevServers from '@tools/agent-hooks/guard-dev-servers';
 import type { Payload } from '@tools/agent-hooks/payload';
-import { simulatorTools } from '@tools/agent-hooks/simulator-tools';
+import * as SimulatorTools from '@tools/agent-hooks/simulator-tools';
 
 /** The lines in `lines` that `directStart` does not sort into `kind`. */
-const missed = (lines: Array<string>, kind: string) =>
-  lines.filter((line) => directStart(line)?.kind !== kind);
+const missed = (lines: string[], kind: string) =>
+  lines.filter((line) => GuardDevServers.directStart(line)?.kind !== kind);
 
 /** The decision and reason that the hook gives a payload, or null when it lets the call run. */
 function answer(payload: Payload, agent: 'claude' | 'codex' = 'claude') {
-  const outcome = guardDevServers(payload, { agent, root: '/repo' });
+  const outcome = GuardDevServers.guardDevServers(payload, { agent, root: '/repo' });
   expect(outcome.exitCode).toBe(0);
   return outcome.stdout ? JSON.parse(outcome.stdout).hookSpecificOutput : null;
 }
@@ -102,7 +102,7 @@ test('the dev command, reads and builds that make no device or native app pass',
     './gradlew tasks',
     'one build',
   ];
-  expect(allowed.filter((line) => directStart(line) !== null)).toEqual([]);
+  expect(allowed.filter((line) => GuardDevServers.directStart(line) !== null)).toEqual([]);
 });
 
 test('both tools get a deny that names the fix for each kind', () => {
@@ -122,28 +122,40 @@ test('both tools get a deny that names the fix for each kind', () => {
 
 test('a Simulator tool build is denied, and a control call that names a device is denied', () => {
   expect(
-    answer({ tool_name: simulatorTools.build, tool_input: { action: 'build', scheme: 'App' } })
-      .permissionDecisionReason,
+    answer({
+      tool_name: SimulatorTools.simulatorTools.build,
+      tool_input: { action: 'build', scheme: 'App' },
+    }).permissionDecisionReason,
   ).toContain(
     'Run `mise exec -- bun run native:build` instead. It makes a build only when no build of the native fingerprint exists.',
   );
   expect(
-    answer({ tool_name: simulatorTools.build, tool_input: { action: 'build_status' } }),
+    answer({
+      tool_name: SimulatorTools.simulatorTools.build,
+      tool_input: { action: 'build_status' },
+    }),
   ).toBeNull();
   for (const pick of [{ device: 'iPhone 17 Pro' }, { udid: 'ABC-123' }]) {
     expect(
-      answer({ tool_name: simulatorTools.control, tool_input: { action: 'attach', ...pick } })
-        .permissionDecisionReason,
+      answer({
+        tool_name: SimulatorTools.simulatorTools.control,
+        tool_input: { action: 'attach', ...pick },
+      }).permissionDecisionReason,
     ).toContain("Open a device of the shared pool with T3 Code's `device_open` instead. See");
   }
   for (const action of ['attach', 'launch', 'screenshot', 'tap']) {
-    expect(answer({ tool_name: simulatorTools.control, tool_input: { action } })).toBeNull();
+    expect(
+      answer({ tool_name: SimulatorTools.simulatorTools.control, tool_input: { action } }),
+    ).toBeNull();
   }
 });
 
 /** The hint that the hook gives a shell line, or null. It never sets a decision. */
 function hint(command: string) {
-  const outcome = guardDevServers({ tool_input: { command } }, { agent: 'claude', root: '/repo' });
+  const outcome = GuardDevServers.guardDevServers(
+    { tool_input: { command } },
+    { agent: 'claude', root: '/repo' },
+  );
   expect(outcome.exitCode).toBe(0);
   if (!outcome.stdout) {
     return null;
@@ -194,6 +206,6 @@ test('a direct merge of a pull request is refused, so every merge passes the gat
     'curl https://api.github.com/repos/eggdev/clutch/pulls/411/merge',
     'gh api graphql -f query=\'query { repository(owner: "eggdev", name: "clutch") { id } }\'',
   ]) {
-    expect(directStart(line)).toBeNull();
+    expect(GuardDevServers.directStart(line)).toBeNull();
   }
 });

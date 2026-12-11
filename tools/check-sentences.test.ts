@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { checkSentences, countWords, findLongSentences } from '@tools/check-sentences';
+import * as CheckSentences from '@tools/check-sentences';
 import { inRepo } from '@tools/testing/in-repo';
 
 /** A long sentence from the docs before the rule: a list folded into one sentence. */
@@ -9,16 +9,20 @@ const folded =
 
 test('inline code counts as one word, and a link counts as its text', () => {
   expect(
-    countWords('Run `mise exec -- bun run validate` and read [the checks page](./checks.md).'),
+    CheckSentences.countWords(
+      'Run `mise exec -- bun run validate` and read [the checks page](./checks.md).',
+    ),
   ).toBe(7);
 });
 
 test('a folded list fails with its line, and the same facts as a list pass', () => {
-  expect(findLongSentences('docs/principles/two-way-doors.md', `# Doors\n\n${folded}`)).toEqual([
+  expect(
+    CheckSentences.findLongSentences('docs/principles/two-way-doors.md', `# Doors\n\n${folded}`),
+  ).toEqual([
     'docs/principles/two-way-doors.md:3: 38 words, "A change is one-way when a copy outlives the deploy: a migra…"',
   ]);
   expect(
-    findLongSentences(
+    CheckSentences.findLongSentences(
       'docs/principles/two-way-doors.md',
       'A change is one-way when a copy outlives the deploy. Examples are:\n\n- a migration that ran\n- a saved document on a device\n',
     ),
@@ -42,7 +46,9 @@ test('a bold lead sentence ends a sentence, and code, comments and tables are pr
     '| Short cell | Another short cell |',
     '| ---------- | ------------------ |',
   ].join('\n');
-  expect(findLongSentences('docs/principles/one-gate-per-feature.md', page)).toEqual([]);
+  expect(CheckSentences.findLongSentences('docs/principles/one-gate-per-feature.md', page)).toEqual(
+    [],
+  );
 });
 
 test('only docs/ is checked, and decision records are skipped', async () => {
@@ -54,7 +60,7 @@ test('only docs/ is checked, and decision records are skipped', async () => {
         'AGENTS.md': folded,
         '.agents/skills/kickoff/SKILL.md': folded,
       },
-      checkSentences,
+      CheckSentences.checkSentences,
     ),
   ).toEqual([
     'docs/principles/two-way-doors.md:1: 38 words, "A change is one-way when a copy outlives the deploy: a migra…"',

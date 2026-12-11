@@ -1,14 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { LINK, RELATED, SOURCES } from '@repo/design-system/ui/block-ai-answer-data';
+import * as BlockAiAnswerData from '@repo/design-system/ui/block-ai-answer-data';
 import type { AnswerSource } from '@repo/design-system/ui/block-ai-answer-data';
-import { AnswerMessage as Message } from '@repo/design-system/ui/block-ai-answer-state';
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import { menuItem } from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import { CopyPill } from '@repo/design-system/ui/native/internal/block-answer-blocks';
-import { Popover } from '@repo/design-system/ui/native/popover';
+import * as BlockAiAnswerState from '@repo/design-system/ui/block-ai-answer-state';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockAnswerBlocks from '@repo/design-system/ui/native/internal/block-answer-blocks';
+import { popover } from '@repo/design-system/ui/native/popover';
 import { blockAiAnswer } from '@repo/design-system/ui/native/styles/block-ai-answer';
 import { blockAiAnswerParts } from '@repo/design-system/ui/native/styles/block-ai-answer-parts';
 import { button } from '@repo/design-system/ui/native/styles/button';
@@ -16,7 +16,7 @@ import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, Plus, Share2, Sparkles } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAiAnswerState.AnswerMessage.Type>;
 
 const card = (h: H, s: AnswerSource, lit: boolean) => {
   const pt = blockAiAnswerParts(h.reads.theme);
@@ -28,7 +28,7 @@ const card = (h: H, s: AnswerSource, lit: boolean) => {
     .style({
       ...pt.card.view,
       ...(lit && pt.cardLit.view),
-      ...(lit && { backgroundColor: withAlpha(theme.accent, 0.1) }),
+      ...(lit && { backgroundColor: BlockColors.withAlpha(theme.accent, 0.1) }),
     })
     .children(
       h.view
@@ -53,12 +53,12 @@ export const strip = (
 ) => {
   const pt = blockAiAnswerParts(h.reads.theme);
   const { theme } = h.reads;
-  const label = o.pending ? 'Reading sources' : `${SOURCES.length} sources`;
+  const label = o.pending ? 'Reading sources' : `${BlockAiAnswerData.SOURCES.length} sources`;
   const stack = h.view
     .prop('accessibilityElementsHidden', true)
     .style(pt.stack.view)
     .children(
-      SOURCES.map((s, i) =>
+      BlockAiAnswerData.SOURCES.map((s, i) =>
         h.view
           .key(`stack-${s.n}`)
           .style({
@@ -73,7 +73,10 @@ export const strip = (
     .key('ai-answer-sources')
     .style(pt.strip.view)
     .children(
-      Pressable(h, { onPress: Message.ToggledSources(), props: { pressedStyle: { opacity: 0.8 } } })
+      Pressable(h, {
+        onPress: BlockAiAnswerState.AnswerMessage.ToggledSources(),
+        props: { pressedStyle: { opacity: 0.8 } },
+      })
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
         .prop('accessibilityLabel', label)
@@ -82,14 +85,13 @@ export const strip = (
         .children(
           stack,
           h.text.style({ ...pt.stripToggle.text, ...pt.stripLabel.text }).children(label),
-          Icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
+          icon(h, { icon: ChevronDown, size: 14, color: theme.fgMuted }),
         ),
-      o.open
-        ? h.view
-            .key('ai-answer-panel')
-            .style(pt.cards.view)
-            .children(SOURCES.map((s) => card(h, s, o.lit === s.n)))
-        : null,
+      o.open &&
+        h.view
+          .key('ai-answer-panel')
+          .style(pt.cards.view)
+          .children(BlockAiAnswerData.SOURCES.map((s) => card(h, s, o.lit === s.n))),
     );
 };
 
@@ -100,14 +102,14 @@ export const header = (h: H, copied: string) => {
   const b = button(h.reads.theme);
   const { theme } = h.reads;
   return h.view.style(st.header.view).children(
-    TextButton(h, {
+    AgentKit.textButton(h, {
       label: 'New thread',
       variant: 'ghost',
       icon: Plus,
       iconColor: theme.fgMuted,
-      onPress: Message.NewThread(),
+      onPress: BlockAiAnswerState.AnswerMessage.NewThread(),
     }).key('new-thread'),
-    Popover(h, {
+    popover(h, {
       key: 'ai-answer-share',
       view: (p) =>
         h.view.children(
@@ -118,7 +120,7 @@ export const header = (h: H, copied: string) => {
                 .style({ ...b.base.view, ...b.outline.view, ...b.sm.view }),
             )
             .children(
-              Icon(h, { icon: Share2, size: 14, color: theme.fg }),
+              icon(h, { icon: Share2, size: 14, color: theme.fg }),
               h.text
                 .style({ ...b.base.text, ...b.outline.text, fontSize: 14, lineHeight: 20 })
                 .children('Share'),
@@ -137,12 +139,15 @@ export const header = (h: H, copied: string) => {
                   .prop('editable', false)
                   .prop('accessibilityLabel', 'Link to this answer')
                   .style({ ...pt.link.view, ...pt.link.text })
-                  .value(LINK),
-                CopyPill(h, {
+                  .value(BlockAiAnswerData.LINK),
+                BlockAnswerBlocks.copyPill(h, {
                   key: 'ai-answer-copy-link',
                   label: 'Copy link',
                   copied: copied === 'link',
-                  onPress: Message.Copy({ id: 'link', value: LINK }),
+                  onPress: BlockAiAnswerState.AnswerMessage.Copy({
+                    id: 'link',
+                    value: BlockAiAnswerData.LINK,
+                  }),
                   variant: 'link',
                 }),
               ),
@@ -155,20 +160,29 @@ export const header = (h: H, copied: string) => {
 
 /** The Regenerate menu. */
 export const regenerate = (h: H) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: 'ai-answer-regenerate',
     trigger: { label: 'Regenerate', variant: 'ghost' },
     nodes: [
-      menuItem(
-        { value: 'full', onSelect: () => Message.Regenerated({ variant: 'full' }) },
+      MenuNodes.menuItem(
+        {
+          value: 'full',
+          onSelect: () => BlockAiAnswerState.AnswerMessage.Regenerated({ variant: 'full' }),
+        },
         'Regenerate',
       ),
-      menuItem(
-        { value: 'short', onSelect: () => Message.Regenerated({ variant: 'short' }) },
+      MenuNodes.menuItem(
+        {
+          value: 'short',
+          onSelect: () => BlockAiAnswerState.AnswerMessage.Regenerated({ variant: 'short' }),
+        },
         'Shorter',
       ),
-      menuItem(
-        { value: 'detail', onSelect: () => Message.Regenerated({ variant: 'detail' }) },
+      MenuNodes.menuItem(
+        {
+          value: 'detail',
+          onSelect: () => BlockAiAnswerState.AnswerMessage.Regenerated({ variant: 'detail' }),
+        },
         'With more detail',
       ),
     ],
@@ -179,7 +193,7 @@ export const empty = (h: H) => {
   const st = blockAiAnswer(h.reads.theme);
   const { theme } = h.reads;
   return h.view.style(st.empty.view).children(
-    Icon(h, { icon: Sparkles, size: 24, color: theme.successFg }),
+    icon(h, { icon: Sparkles, size: 24, color: theme.successFg }),
     h.text.prop('accessibilityRole', 'header').style(st.emptyTitle.text).children('Ask a question'),
     h.text
       .style(st.emptySub.text)
@@ -187,9 +201,9 @@ export const empty = (h: H) => {
         'Answers cite the sources they were built from. They are sample text in this demo.',
       ),
     h.view.style(st.starters.view).children(
-      RELATED.map((r, i) =>
+      BlockAiAnswerData.RELATED.map((r, i) =>
         Pressable(h, {
-          onPress: Message.Asked({ topic: i + 1, question: r.question }),
+          onPress: BlockAiAnswerState.AnswerMessage.Asked({ topic: i + 1, question: r.question }),
           props: { pressedStyle: { opacity: 0.8 } },
         })
           .key(`start-${i}`)
@@ -213,9 +227,9 @@ export const related = (h: H) => {
     .children(
       h.text.prop('accessibilityRole', 'header').style(st.relatedTitle.text).children('Related'),
       h.view.style(st.relatedList.view).children(
-        RELATED.map((r, i) =>
+        BlockAiAnswerData.RELATED.map((r, i) =>
           Pressable(h, {
-            onPress: Message.Asked({ topic: i + 1, question: r.question }),
+            onPress: BlockAiAnswerState.AnswerMessage.Asked({ topic: i + 1, question: r.question }),
             props: { pressedStyle: { opacity: 0.8 } },
           })
             .key(`related-${i}`)
@@ -225,7 +239,7 @@ export const related = (h: H) => {
             .style(st.relatedItem.view)
             .children(
               h.text.style({ ...st.relatedItem.text, flexShrink: 1 }).children(r.question),
-              Icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
+              icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
             ),
         ),
       ),
@@ -251,5 +265,7 @@ export const field = (h: H, label: string, draft: string) => {
       textAlignVertical: 'top',
     })
     .value(draft)
-    .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value }));
+    .on('input', ({ value }: { readonly value: string }) =>
+      BlockAiAnswerState.AnswerMessage.Typed({ value }),
+    );
 };

@@ -29,7 +29,7 @@ export function loginFieldProps(
   id: string,
   error: string | undefined,
   hasHint = false,
-): Record<string, string | undefined> {
+): globalThis.Record<string, string | undefined> {
   return {
     id,
     'aria-invalid': error === undefined ? undefined : 'true',

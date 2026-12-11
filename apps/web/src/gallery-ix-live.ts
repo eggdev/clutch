@@ -1,14 +1,9 @@
-import {
-  activityHookInit,
-  ixActivityHookSchema,
-  ixLiveActivityActions,
-  makeIxActivityLingerCommand,
-} from '@repo/design-system/ui/ix-live-activity-state';
+import * as IxLiveActivityState from '@repo/design-system/ui/ix-live-activity-state';
 import { color, radius, shadow, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { IxLiveActivity } from '@repo/design-system/ui/web/ix-live-activity';
-import { IxNewItemsPill } from '@repo/design-system/ui/web/ix-new-items-pill';
-import { IxPresenceAvatars } from '@repo/design-system/ui/web/ix-presence-avatars';
+import { button } from '@repo/design-system/ui/web/button';
+import { ixLiveActivity } from '@repo/design-system/ui/web/ix-live-activity';
+import { ixNewItemsPill } from '@repo/design-system/ui/web/ix-new-items-pill';
+import { ixPresenceAvatars } from '@repo/design-system/ui/web/ix-presence-avatars';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -83,19 +78,20 @@ const LiveActivityMessage = UiSchema.TaggedEnum({
 });
 
 const LINGER_MS = 6000;
-const LingerCommand = makeIxActivityLingerCommand('GalleryIxLiveActivityLinger', (timer) =>
-  LiveActivityMessage.Lingered({ timer }),
+const LingerCommand = IxLiveActivityState.makeIxActivityLingerCommand(
+  'GalleryIxLiveActivityLinger',
+  (timer) => LiveActivityMessage.Lingered({ timer }),
 );
 
 const LiveActivityDemo = Html.component({
   name: 'GalleryIxLiveActivityDemo',
-  model: Schema.Struct({ hook: ixActivityHookSchema }),
+  model: Schema.Struct({ hook: IxLiveActivityState.ixActivityHookSchema }),
   message: LiveActivityMessage,
 }).make({
-  init: () => ({ hook: activityHookInit() }),
+  init: () => ({ hook: IxLiveActivityState.activityHookInit() }),
   update: {
     ClickedStart: ($) => {
-      const [hook] = ixLiveActivityActions.start($.model.hook, {
+      const [hook] = IxLiveActivityState.ixLiveActivityActions.start($.model.hook, {
         title: 'Uploading report',
         detail: 'quarterly-report.pdf · 4.2 MB',
         progress: 0.35,
@@ -105,55 +101,60 @@ const LiveActivityDemo = Html.component({
     ClickedProgress: ($) =>
       $.evolve({
         hook: (hook) =>
-          ixLiveActivityActions.update(hook, {
+          IxLiveActivityState.ixLiveActivityActions.update(hook, {
             progress: Math.min(1, (hook.activity?.progress ?? 0) + 0.3),
           }),
       }),
     ClickedSucceed: ($) => {
-      const [hook, linger] = ixLiveActivityActions.succeed($.model.hook, undefined, LINGER_MS);
+      const [hook, linger] = IxLiveActivityState.ixLiveActivityActions.succeed(
+        $.model.hook,
+        undefined,
+        LINGER_MS,
+      );
       return $.evolve({ hook }).run(LingerCommand.make(linger));
     },
     ClickedFail: ($) =>
       $.evolve({
         hook: (hook) =>
-          ixLiveActivityActions.fail(
+          IxLiveActivityState.ixLiveActivityActions.fail(
             hook,
             { title: 'Upload failed', detail: 'The connection dropped' },
             { label: 'Retry' },
           ),
       }),
-    Dismissed: ($) => $.evolve({ hook: (hook) => ixLiveActivityActions.dismiss(hook) }),
+    Dismissed: ($) =>
+      $.evolve({ hook: (hook) => IxLiveActivityState.ixLiveActivityActions.dismiss(hook) }),
     Lingered: ($, { timer }) =>
-      $.evolve({ hook: (hook) => ixLiveActivityActions.lingered(hook, timer) }),
+      $.evolve({ hook: (hook) => IxLiveActivityState.ixLiveActivityActions.lingered(hook, timer) }),
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.column).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Start',
           onPress: LiveActivityMessage.ClickedStart(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Progress',
           onPress: LiveActivityMessage.ClickedProgress(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Succeed',
           onPress: LiveActivityMessage.ClickedSucceed(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Fail',
           onPress: LiveActivityMessage.ClickedFail(),
         }),
       ),
-      IxLiveActivity(h, {
+      ixLiveActivity(h, {
         key: 'activity',
         activity: model.hook.activity,
         onDismiss: () => LiveActivityMessage.Dismissed(),
@@ -188,15 +189,18 @@ const NewItemsPillDemo = Html.component({
       }),
   },
   view: (h, model) => {
-    const ids = Array.from({ length: model.visibleCount }, (_, i) => model.visibleCount - i);
+    const ids = globalThis.Array.from(
+      { length: model.visibleCount },
+      (_, i) => model.visibleCount - i,
+    );
     return h.div.class(stylex.props(layout.column).className).children(
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           label: 'Add item',
           onPress: NewItemsMessage.ClickedAddItem(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'secondary',
           label: 'Flush',
@@ -219,7 +223,7 @@ const NewItemsPillDemo = Html.component({
                 ),
               ),
           ),
-        IxNewItemsPill(h, {
+        ixNewItemsPill(h, {
           key: 'feed-pill',
           count: model.pending,
           onFlush: (caught) => NewItemsMessage.Flushed({ caught }),
@@ -274,7 +278,7 @@ const PresenceAvatarsDemo = Html.component({
       .map((id) => everyone.find((person) => person.id === id))
       .filter((person): person is (typeof everyone)[number] => person !== undefined);
     return h.div.class(stylex.props(layout.column).className).children(
-      IxPresenceAvatars(h, {
+      ixPresenceAvatars(h, {
         key: 'here',
         people,
         max: 4,
@@ -283,13 +287,13 @@ const PresenceAvatarsDemo = Html.component({
           PresenceMessage.Picked({ names: hidden.map((person) => person.name).join(', ') }),
       }),
       h.div.class(stylex.props(layout.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Join',
           onPress: PresenceMessage.Joined(),
         }),
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Leave',

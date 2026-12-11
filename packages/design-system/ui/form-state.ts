@@ -43,7 +43,7 @@ const initial = (values: FormValues) => ({
   focusName: '',
 });
 function validation(check: typeof resolver.Type | undefined, values: FormValues) {
-  const result: Record<string, string> = {};
+  const result: globalThis.Record<string, string> = {};
   for (const [name, message] of Object.entries(check?.(values) ?? {})) {
     if (message) {
       result[name] = message;

@@ -60,7 +60,7 @@ function coverShapes<M>(h: Html.H<M>, track: MediaTrack) {
   ];
 }
 
-export function MediaCoverSvg<M>(h: Html.H<M>, track: MediaTrack) {
+export function mediaCoverSvg<M>(h: Html.H<M>, track: MediaTrack) {
   const { from, to } = track;
   const gradient = `media-cover-${track.id}`;
   const shapes = coverShapes(h, track);

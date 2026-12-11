@@ -4,22 +4,16 @@ import { parseArgs } from 'node:util';
 
 import { loadClutchConfig } from '@/clutch-config/load';
 import { commandResult } from '@/command-result';
-import { git, gitOrThrow } from '@/git';
-import {
-  changedLines,
-  changeLabels,
-  ownedPrefixes,
-  sizeLabel,
-  workspaceGlobs,
-} from '@/labels/compute';
+import * as Git from '@/git';
+import * as Compute from '@/labels/compute';
 
 /** The workspace globs of the project's root `package.json`. None without one. */
 async function workspaces(root: string) {
   const text = await readFile(path.join(root, 'package.json'), 'utf-8').catch(() => 'null');
-  return workspaceGlobs(JSON.parse(text));
+  return Compute.workspaceGlobs(JSON.parse(text));
 }
 
-async function run(args: Array<string>, cwd: string): Promise<number> {
+async function run(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -29,10 +23,10 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       json: { type: 'boolean' },
     },
   });
-  const top = await git(cwd, 'rev-parse', '--show-toplevel');
+  const top = await Git.git(cwd, 'rev-parse', '--show-toplevel');
   const root = top.ok ? top.out : cwd;
   const base = values.base ?? 'origin/HEAD';
-  const out = await gitOrThrow(
+  const out = await Git.gitOrThrow(
     root,
     'diff',
     '--name-only',
@@ -40,18 +34,18 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
     `${base}...${values.head}`,
   );
   const files = out ? out.split('\n') : [];
-  const labels = changeLabels(values.title, files, await workspaces(root));
+  const labels = Compute.changeLabels(values.title, files, await workspaces(root));
   const loaded = await loadClutchConfig(root);
   const limits = (loaded.kind === 'loaded' && loaded.config.pr_size) || { warn: 300, exclude: [] };
-  const numstat = await gitOrThrow(
+  const numstat = await Git.gitOrThrow(
     root,
     'diff',
     '--numstat',
     '--no-renames',
     `${base}...${values.head}`,
   );
-  const lines = changedLines(numstat, limits.exclude);
-  const size = sizeLabel(lines);
+  const lines = Compute.changedLines(numstat, limits.exclude);
+  const size = Compute.sizeLabel(lines);
   labels.apply.push(size);
   labels.define.push(size);
   // A warning, never a failure: the exit code stays 0.
@@ -63,7 +57,7 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
     console.log(
       JSON.stringify({
         schemaVersion: 1,
-        owned: ownedPrefixes,
+        owned: Compute.ownedPrefixes,
         ...labels,
         size: { lines, warn: limits.warn, warning },
       }),
@@ -78,6 +72,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch labels`: the kind and area labels of a change, from its title and its paths. */
-export function labelsCommand(args: Array<string>, cwd: string): Promise<number> {
+export function labelsCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), args.includes('--json'));
 }

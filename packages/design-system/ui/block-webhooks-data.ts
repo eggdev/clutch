@@ -1,5 +1,5 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import { Effect, Schema } from 'effect';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import { Effect, Match, Schema } from 'effect';
 
 const DeliveryState = Schema.Literals(['ok', 'failed', 'retrying']);
 
@@ -43,11 +43,11 @@ export const RETRY_AT = at(16, 58);
 /** How long a manual retry takes before the endpoint answers. */
 export const RETRY_MS = 1100;
 
-export const BAR_DELIVERED = hueColors.sky.fill;
-export const BAR_FAILED = hueColors.orange.fill;
+export const BAR_DELIVERED = BlockColors.hueColors.sky.fill;
+export const BAR_FAILED = BlockColors.hueColors.orange.fill;
 
 /** Spread `total` over `base`'s shape, whole numbers, summing exactly. */
-const fit = (base: ReadonlyArray<number>, total: number): Array<number> => {
+const fit = (base: ReadonlyArray<number>, total: number): number[] => {
   const sum = base.reduce((a, b) => a + b, 0);
   const scaled = base.map((n) => Math.round((n * total) / sum));
   const diff = total - scaled.reduce((a, b) => a + b, 0);
@@ -57,8 +57,8 @@ const fit = (base: ReadonlyArray<number>, total: number): Array<number> => {
 
 const SHAPE = [4, 5, 4, 5, 5, 4, 4, 12, 10, 16, 9, 13, 14, 11, 15, 11, 10, 16, 12, 15, 5, 5, 5, 6];
 
-export const none = (hours: number): Array<number> => Array.from({ length: hours }, () => 0);
-const spike = (spec: Readonly<Record<number, number>>): Array<number> =>
+export const none = (hours: number): number[] => globalThis.Array.from({ length: hours }, () => 0);
+const spike = (spec: Readonly<globalThis.Record<number, number>>): number[] =>
   none(24).map((_, i) => spec[i] ?? 0);
 
 const demoSecret = (suffix: string) => ['whsec', 'test', suffix].join('_');
@@ -236,44 +236,34 @@ export const formatClock = (ms: number, seconds = false): string => {
 
 const iso = (ms: number) => `${new Date(ms).toISOString().slice(0, 19)}Z`;
 
-const dataFor = (d: Delivery): Record<string, unknown> => {
+const dataFor = (d: Delivery): globalThis.Record<string, unknown> => {
   const kind = d.event.split('.')[0];
-  switch (kind) {
-    case 'invoice':
-    case 'payment': {
-      return {
-        invoice_id: `inv_test_${d.ref}`,
-        amount_cents: 7800,
-        currency: 'gbp',
-        clinic: 'Mill Lane',
-      };
-    }
-    case 'reminder':
-    case 'reply': {
-      return {
-        message_id: `msg_test_${d.ref}`,
-        channel: 'sms',
-        booking_id: `bk_test_${d.ref}`,
-        clinic: 'Northgate',
-      };
-    }
-    case 'patient': {
-      return {
-        patient_id: `pt_test_${d.ref}`,
-        changed: ['phone', 'preferred_clinic'],
-        clinic: 'Harbour Street',
-      };
-    }
-    default: {
-      return {
-        booking_id: `bk_test_${d.ref}`,
-        clinic: 'Harbour Street',
-        practitioner: 'Dr Lena Moss',
-        room: 'Room 3',
-        starts_at: '2026-11-02T09:30:00Z',
-      };
-    }
-  }
+  return Match.value(kind).pipe(
+    Match.whenOr('invoice', 'payment', () => ({
+      invoice_id: `inv_test_${d.ref}`,
+      amount_cents: 7800,
+      currency: 'gbp',
+      clinic: 'Mill Lane',
+    })),
+    Match.whenOr('reminder', 'reply', () => ({
+      message_id: `msg_test_${d.ref}`,
+      channel: 'sms',
+      booking_id: `bk_test_${d.ref}`,
+      clinic: 'Northgate',
+    })),
+    Match.when('patient', () => ({
+      patient_id: `pt_test_${d.ref}`,
+      changed: ['phone', 'preferred_clinic'],
+      clinic: 'Harbour Street',
+    })),
+    Match.orElse(() => ({
+      booking_id: `bk_test_${d.ref}`,
+      clinic: 'Harbour Street',
+      practitioner: 'Dr Lena Moss',
+      room: 'Room 3',
+      starts_at: '2026-11-02T09:30:00Z',
+    })),
+  );
 };
 
 export const payloadText = (e: Endpoint, d: Delivery): string =>
@@ -312,7 +302,7 @@ export const URL_OK = /^https:\/\/[^\s/]+\.[^\s/]+/u;
 
 const encoder = new TextEncoder();
 const toHex = (bytes: Uint8Array): string =>
-  Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  globalThis.Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 
 /** The HMAC-SHA-256 of `message` under `secret`, as lowercase hex, from `crypto.subtle`. */
 export const hmacSha256Hex = (secret: string, message: string): Effect.Effect<string, unknown> =>

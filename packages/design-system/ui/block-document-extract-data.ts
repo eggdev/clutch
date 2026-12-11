@@ -69,7 +69,7 @@ export const prettyExtractJson = (value: ExtractJson, depth = 0): string => {
   if (value === null || typeof value !== 'object') {
     return JSON.stringify(value);
   }
-  if (Array.isArray(value)) {
+  if (globalThis.Array.isArray(value)) {
     if (value.length === 0) {
       return '[]';
     }

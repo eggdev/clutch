@@ -1,4 +1,4 @@
-import { slotAt } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { DataSlot } from '@repo/design-system/ui/block-colors';
 
 /**
@@ -31,7 +31,7 @@ export type AiEffort = {
  * one model keeps one color wherever the same list is passed.
  */
 export const modelSlot = (models: ReadonlyArray<AiModel>, id: string): DataSlot =>
-  slotAt(
+  BlockAnalytics.slotAt(
     Math.max(
       0,
       models.findIndex((m) => m.id === id),

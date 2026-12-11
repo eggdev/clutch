@@ -33,7 +33,7 @@ export const McpServerSchema = Schema.Struct({
 });
 export type McpServer = typeof McpServerSchema.Type;
 
-export const MCP_TONE_HEX: Readonly<Record<McpTone, string>> = {
+export const MCP_TONE_HEX: Readonly<globalThis.Record<McpTone, string>> = {
   blue: 'oklch(0.707 0.165 254.6)',
   green: 'oklch(0.792 0.209 151.7)',
   orange: 'oklch(0.75 0.183 55.9)',
@@ -41,7 +41,7 @@ export const MCP_TONE_HEX: Readonly<Record<McpTone, string>> = {
   pink: 'oklch(0.718 0.202 349.8)',
 };
 
-export const MCP_TONE_TINT: Readonly<Record<McpTone, string>> = {
+export const MCP_TONE_TINT: Readonly<globalThis.Record<McpTone, string>> = {
   blue: 'oklch(0.707 0.165 254.6 / 16%)',
   green: 'oklch(0.792 0.209 151.7 / 16%)',
   orange: 'oklch(0.75 0.183 55.9 / 16%)',
@@ -49,7 +49,7 @@ export const MCP_TONE_TINT: Readonly<Record<McpTone, string>> = {
   pink: 'oklch(0.718 0.202 349.8 / 16%)',
 };
 
-const APP_ICONS: Readonly<Record<string, IconNode>> = {
+const APP_ICONS: Readonly<globalThis.Record<string, IconNode>> = {
   diary: Calendar,
   records: Database,
   payments: Wallet,

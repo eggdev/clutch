@@ -1,10 +1,10 @@
-import { Button } from '@repo/design-system/ui/native/button';
-import { HoverCard } from '@repo/design-system/ui/native/hover-card';
-import { Input } from '@repo/design-system/ui/native/input';
-import { Popover } from '@repo/design-system/ui/native/popover';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import { hoverCard } from '@repo/design-system/ui/native/hover-card';
+import { input } from '@repo/design-system/ui/native/input';
+import { popover } from '@repo/design-system/ui/native/popover';
 import { button } from '@repo/design-system/ui/native/styles/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { Tooltip, TooltipProvider } from '@repo/design-system/ui/native/tooltip';
+import * as NativeTooltip from '@repo/design-system/ui/native/tooltip';
 import type { PopoverPlacement } from '@repo/design-system/ui/popover-options';
 
 type Box<M> = ReturnType<ThemedH<M>['view']['attr']>;
@@ -30,7 +30,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
           .children(label),
       );
   const simple = (key: string, label: string, text: string, position: PopoverPlacement) =>
-    Popover(h, {
+    popover(h, {
       key,
       ...position,
       view: (p) =>
@@ -44,7 +44,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
       .style({ flexDirection: 'row', alignItems: 'center', gap: 16 })
       .children(
         h.text.style({ ...small, flex: 1 }).children(label),
-        Input(h, { size: 'sm' })
+        input(h, { size: 'sm' })
           .prop('nativeID', id)
           .prop('accessibilityLabel', label)
           .value(value)
@@ -66,7 +66,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
     position: PopoverPlacement & { readonly openDelay?: number; readonly closeDelay?: number },
     body: Body<M>,
   ) =>
-    HoverCard(h, {
+    hoverCard(h, {
       key,
       ...position,
       view: (c) => h.view.children(link(c.trigger(), label), c.content()?.children(body)),
@@ -77,7 +77,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
     text: string,
     position: PopoverPlacement & { readonly slow?: boolean },
   ) =>
-    Tooltip(h, {
+    NativeTooltip.tooltip(h, {
       key,
       ...position,
       view: (t) =>
@@ -90,7 +90,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
     popover: () =>
       h.view.style({ gap: 24 }).children(
         row().children(
-          Popover(h, {
+          popover(h, {
             key: 'dimensions',
             view: (p) =>
               h.view.children(
@@ -136,7 +136,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
             sideOffset: 12,
           }),
         ),
-        Button(h, { label: 'Outside', variant: 'secondary' }).style({ alignSelf: 'flex-start' }),
+        uiButton(h, { label: 'Outside', variant: 'secondary' }).style({ alignSelf: 'flex-start' }),
       ),
     'hover-card': () =>
       h.view.style({ gap: 32 }).children(
@@ -174,7 +174,7 @@ export function galleryPopovers<M>(h: ThemedH<M>) {
           ),
       ),
     tooltip: () =>
-      TooltipProvider(h, {
+      NativeTooltip.tooltipProvider(h, {
         view: () =>
           h.view.style({ gap: 24 }).children(
             row().children(

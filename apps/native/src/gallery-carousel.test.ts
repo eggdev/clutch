@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Carousel } from '@repo/design-system/ui/native/carousel';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { carousel } from '@repo/design-system/ui/native/carousel';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -12,7 +12,7 @@ import { galleryCarousel } from '@/src/gallery-carousel';
 const Message = UiSchema.TaggedEnum({ Selected: { index: Schema.Number, count: Schema.Number } });
 const Inner = Native.component({
   name: 'NativeCarouselInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ index: Schema.Number, count: Schema.Number }),
   message: Message,
 }).make({
@@ -20,7 +20,7 @@ const Inner = Native.component({
   update: { Selected: ($, { index, count }) => $.evolve({ index, count }) },
   view: (h, model) =>
     h.view.children(
-      Carousel(h, {
+      carousel(h, {
         key: 'test',
         count: 3,
         onSelect: ({ index, count }) => Message.Selected({ index, count }),
@@ -42,12 +42,12 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const Gallery = Native.component({
   name: 'NativeCarouselGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({ init: () => null, update: {}, view: (h) => galleryCarousel(h).carousel() });
@@ -58,7 +58,7 @@ const GalleryRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Gallery(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Gallery(h, {}) }),
 });
 
 const labelled = (label: string) =>

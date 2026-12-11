@@ -1,4 +1,5 @@
 import type { CommandItemNode } from '@repo/design-system/ui/command-options';
+import { Match, Option } from 'effect';
 
 /** The enabled items of the list in page order, and the same items by group. */
 export type CommandStops = {
@@ -75,32 +76,16 @@ export function commandMove(
     );
   };
   const vim = options.vim && event.ctrl;
-  switch (event.key) {
-    case 'ArrowDown': {
-      return move(1);
-    }
-    case 'ArrowUp': {
-      return move(-1);
-    }
-    case 'n':
-    case 'j': {
-      return vim ? move(1) : undefined;
-    }
-    case 'p':
-    case 'k': {
-      return vim ? move(-1) : undefined;
-    }
-    case 'Home': {
-      return highlight(stops.items[0]);
-    }
-    case 'End': {
-      return highlight(stops.items.at(-1));
-    }
-    case 'Enter': {
-      return selected === '' ? undefined : { kind: 'choose' };
-    }
-    default: {
-      return undefined;
-    }
-  }
+  const choose: CommandMove = { kind: 'choose' };
+  return Match.value(event.key).pipe(
+    Match.when('ArrowDown', () => move(1)),
+    Match.when('ArrowUp', () => move(-1)),
+    Match.whenOr('n', 'j', () => (vim ? move(1) : undefined)),
+    Match.whenOr('p', 'k', () => (vim ? move(-1) : undefined)),
+    Match.when('Home', () => highlight(stops.items[0])),
+    Match.when('End', () => highlight(stops.items.at(-1))),
+    Match.when('Enter', () => (selected === '' ? undefined : choose)),
+    Match.option,
+    Option.getOrUndefined,
+  );
 }

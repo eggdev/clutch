@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { AgentChat } from '@repo/design-system/ui/web/agent-chat';
-import { ImageGeneration } from '@repo/design-system/ui/web/image-generation';
+import { agentChat } from '@repo/design-system/ui/web/agent-chat';
+import { imageGeneration } from '@repo/design-system/ui/web/image-generation';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -28,7 +28,7 @@ const FastChatRoot = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentChat(h, { key: 'fast-chat', pace: 0 }),
+  view: (h) => agentChat(h, { key: 'fast-chat', pace: 0 }),
 });
 
 const ImageGalleryRoot = Html.component({
@@ -48,7 +48,7 @@ const SingleImageRoot = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => ImageGeneration(h, { key: 'single-image' }),
+  view: (h) => imageGeneration(h, { key: 'single-image' }),
 });
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>

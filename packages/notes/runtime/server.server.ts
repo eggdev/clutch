@@ -1,12 +1,12 @@
 import { createNoteServer } from '@repo/notes/commands/create-note.server';
 import { deleteNoteServer } from '@repo/notes/commands/delete-note.server';
 import { renameNoteServer } from '@repo/notes/commands/rename-note.server';
-import { notesContract } from '@repo/notes/contract/notes';
+import * as Notes from '@repo/notes/contract/notes';
 import { countNotes } from '@repo/notes/jobs/count-notes';
 import { importNoteRoute } from '@repo/notes/runtime/routes.server';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { migratePackage } from '@repo/sync/service/migrations';
-import { serverPackage } from '@repo/sync/service/server-package.server';
+import * as ServerPackage from '@repo/sync/service/server-package.server';
 
 /** Runs the migrations of the notes tables. */
 export function migrateNotes(db: SqlDatabase) {
@@ -19,7 +19,7 @@ export function migrateNotes(db: SqlDatabase) {
  * here, or a declared job or route with no code, does not compile. The server
  * app lists it in `packages`.
  */
-export const notesServer = serverPackage(notesContract, {
+export const notesServer = ServerPackage.serverPackage(Notes.notesContract, {
   changes: [createNoteServer, renameNoteServer, deleteNoteServer],
   jobs: [countNotes],
   routes: [importNoteRoute],

@@ -1,4 +1,4 @@
-import { clientLifetime } from '@repo/application/ui/client';
+import * as Client from '@repo/application/ui/client';
 
 import '@/global.css';
 import { AppRoute } from '@repo/application/ui/routes';
@@ -18,7 +18,7 @@ if (!element) {
 }
 
 registerServiceWorker();
-clientLifetime(
+Client.clientLifetime(
   application,
   Layer.launch(
     BrowserHost.mount(

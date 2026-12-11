@@ -1,15 +1,7 @@
 import type { ChoroplethChartOptions } from '@repo/design-system/ui/choropleth-chart-options';
 import { choroplethScene } from '@repo/design-system/ui/choropleth-chart-scene';
-import {
-  chartPath,
-  chartSurface,
-  themePaint,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  specialtyLegendView,
-  specialtyTipView,
-  specialtyTouch,
-} from '@repo/design-system/ui/native/internal/specialty-tip';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as SpecialtyTip from '@repo/design-system/ui/native/internal/specialty-tip';
 import { chartsSpecialty } from '@repo/design-system/ui/native/styles/charts-specialty';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -17,7 +9,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * Public native adapter for the shared choropleth geometry. A first touch inspects a region, a
  * second touch on it zooms to it, and a touch off the land zooms back out.
  */
-export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<M>) {
+export function choroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<M>) {
   const t = h.reads.theme;
   const s = chartsSpecialty(t);
   const scene = choroplethScene(props);
@@ -36,7 +28,7 @@ export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<
   const shapes = [
     ...(scene.showGraticule
       ? scene.graticule.map((line) =>
-          chartPath
+          ChartSvg.chartPath
             .key(line.key)
             .prop('d', line.path)
             .prop('fill', 'none')
@@ -47,10 +39,10 @@ export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<
       : []),
     ...scene.regions.map((region) => {
       const active = hovered === region.index || scene.selectedId === region.id;
-      return chartPath
+      return ChartSvg.chartPath
         .key(region.id)
         .prop('d', region.path)
-        .prop('fill', themePaint(t, region.color))
+        .prop('fill', ChartSvg.themePaint(t, region.color))
         .prop('stroke', active ? t.fg : t.bg)
         .prop('strokeWidth', ((active ? 2 : 1) * view.width) / scene.width)
         .prop('opacity', hovered === null || active ? 1 : 0.6);
@@ -58,7 +50,7 @@ export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<
   ];
   return h.view.children(
     h.view.style({ ...s.root.view, width: scene.width, height: scene.height }).children(
-      chartSurface
+      ChartSvg.chartSurface
         .style(s.fill.view)
         .prop('minX', view.x)
         .prop('minY', view.y)
@@ -67,7 +59,7 @@ export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<
         .prop('bbWidth', '100%')
         .prop('bbHeight', '100%')
         .children(shapes),
-      specialtyTouch(h, {
+      SpecialtyTip.specialtyTouch(h, {
         label: scene.ariaLabel,
         value: hovered === null ? 'No region selected' : (scene.regions[hovered]?.summary ?? ''),
         onPoint: (x, y) => {
@@ -90,8 +82,8 @@ export function ChoroplethChart<M>(h: ThemedH<M>, props: ChoroplethChartOptions<
         },
         onActivate: () => (hovered === null ? undefined : toggle(hovered)),
       }),
-      tip && specialtyTipView(h, tip, scene),
+      tip && SpecialtyTip.specialtyTipView(h, tip, scene),
     ),
-    specialtyLegendView(h, scene.legend),
+    SpecialtyTip.specialtyLegendView(h, scene.legend),
   );
 }

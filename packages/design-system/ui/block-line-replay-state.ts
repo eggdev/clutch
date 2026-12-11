@@ -1,12 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  percent,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import { smoothSpline } from '@repo/design-system/ui/block-line-replay-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockLineReplayData from '@repo/design-system/ui/block-line-replay-data';
 import { lineReplayLabels } from '@repo/design-system/ui/block-line-replay-options';
 import type { BlockLineReplayOptions } from '@repo/design-system/ui/block-line-replay-options';
 import { Schema, Stream } from 'effect';
@@ -39,7 +32,7 @@ export const blockLineReplaySpec = {
     moments: Schema.Array(
       Schema.Struct({ at: Schema.Number, title: Schema.String, text: Schema.String }),
     ),
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     step: Schema.Number,
@@ -112,7 +105,7 @@ export const blockLineReplayProps = <M>(options: BlockLineReplayOptions<M>): Pro
   today: options.today,
   typical: options.typical,
   moments: options.moments,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -129,12 +122,12 @@ const timeOf = (iso: string) => {
 };
 
 export function blockLineReplayView(props: Props, model: BlockLineReplayModel) {
-  const labels = withLabels(lineReplayLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(lineReplayLabels, props.labels);
   const clock = new Intl.DateTimeFormat(props.locale, { hour: '2-digit', minute: '2-digit' });
   const start = timeOf(props.start).getTime();
   const timeAt = (i: number) => clock.format(new Date(start + i * props.stepMinutes * 60_000));
-  const int = count(props.locale);
-  const pct = percent(props.locale, 1);
+  const int = BlockAnalytics.count(props.locale);
+  const pct = BlockAnalytics.percent(props.locale, 1);
   const signed = (n: number) => `${n < 0 ? '−' : '+'}${pct(Math.abs(n))}`;
   const last = lastOf(props);
   const step = Math.min(last, model.step);
@@ -154,11 +147,11 @@ export function blockLineReplayView(props: Props, model: BlockLineReplayModel) {
   const current = moments.findIndex((m) => m.at === step);
   const currentMoment = current === -1 ? undefined : moments[current];
   const words = { time: timeAt(step), now: int(now), base: int(base) };
-  let status = fill(labels.status, words);
+  let status = BlockAnalytics.fill(labels.status, words);
   if (model.playing) {
     status = labels.playing;
   } else if (currentMoment !== undefined) {
-    status = fill(labels.stoppedAt, { ...words, moment: currentMoment.title });
+    status = BlockAnalytics.fill(labels.stoppedAt, { ...words, moment: currentMoment.title });
   }
   const slice = today.slice(0, step + 1).map((v, i) => [px(i), py(v)] as const);
   return {
@@ -178,8 +171,8 @@ export function blockLineReplayView(props: Props, model: BlockLineReplayModel) {
     signed,
     px,
     py,
-    line: smoothSpline(slice),
-    typicalPath: smoothSpline(typical.map((v, i) => [px(i), py(v)] as const)),
+    line: BlockLineReplayData.smoothSpline(slice),
+    typicalPath: BlockLineReplayData.smoothSpline(typical.map((v, i) => [px(i), py(v)] as const)),
     isEmpty: today.length === 0,
   };
 }

@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockConnectedScatterMeta = {
-  component: 'BlockConnectedScatter',
+  component: 'blockConnectedScatter',
   whenNotToUse: [
     {
       when: 'One measure over time, with no second measure to trade it against.',
@@ -11,5 +11,5 @@ export const blockConnectedScatterMeta = {
   ],
   aliases: ['payback scatter', 'cost against payback', 'unit economics', 'CAC payback'],
   example:
-    "BlockConnectedScatter(h, { key: 'connected-scatter', title: 'Cost of new clinics', channels: scatterChannels, target: scatterTarget, currency: 'USD', empty: { title: 'No clinics won yet' } })",
+    "blockConnectedScatter(h, { key: 'connected-scatter', title: 'Cost of new clinics', channels: scatterChannels, target: scatterTarget, currency: 'USD', empty: { title: 'No clinics won yet' } })",
 } satisfies ComponentMeta;

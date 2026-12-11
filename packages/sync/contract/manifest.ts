@@ -4,6 +4,7 @@ import type { InputField } from '@repo/sync/contract/fields';
 import type { GroupRef } from '@repo/sync/contract/groups';
 import type { RouteDeclaration } from '@repo/sync/contract/route';
 import { sorted } from '@repo/sync/contract/sort';
+import { Match } from 'effect';
 
 /**
  * The manifest: every record, command and load function of the contracts of
@@ -22,20 +23,20 @@ export type ManifestKind =
   | { readonly kind: 'string'; readonly min: number; readonly max: number }
   | { readonly kind: 'enum'; readonly values: ReadonlyArray<string> }
   | { readonly kind: 'list'; readonly of: ManifestKind }
-  | { readonly kind: 'shape'; readonly fields: Readonly<Record<string, ManifestKind>> }
+  | { readonly kind: 'shape'; readonly fields: Readonly<globalThis.Record<string, ManifestKind>> }
   | { readonly kind: 'optional'; readonly of: ManifestKind };
 
 export type ManifestRecord = {
   readonly name: string;
   readonly contract: string;
-  readonly fields: Readonly<Record<string, ManifestKind>>;
+  readonly fields: Readonly<globalThis.Record<string, ManifestKind>>;
   readonly groups: ReadonlyArray<string>;
 };
 
 export type ManifestCommand = {
   readonly name: string;
   readonly contract: string;
-  readonly input: Readonly<Record<string, ManifestKind>>;
+  readonly input: Readonly<globalThis.Record<string, ManifestKind>>;
   readonly waits: string;
   readonly access: string;
   /** The permission that the command needs on its group, or `null` for none. */
@@ -57,7 +58,7 @@ export type ManifestLoad = {
 export type ManifestJob = {
   readonly name: string;
   readonly contract: string;
-  readonly payload: Readonly<Record<string, ManifestKind>>;
+  readonly payload: Readonly<globalThis.Record<string, ManifestKind>>;
 };
 
 /** An HTTP route as the manifest lists it. `body` is `'none'` for a route that reads no body. */
@@ -66,7 +67,7 @@ export type ManifestRoute = {
   readonly contract: string;
   readonly method: string;
   readonly path: string;
-  readonly body: Readonly<Record<string, ManifestKind>> | 'none';
+  readonly body: Readonly<globalThis.Record<string, ManifestKind>> | 'none';
   readonly says: string;
 };
 
@@ -111,35 +112,30 @@ function kindOf(kind: InputField): ManifestKind {
   if (typeof kind !== 'object') {
     return kind;
   }
-  switch (kind.kind) {
-    case 'string': {
-      return { kind: 'string', min: kind.min ?? 0, max: kind.max };
-    }
-    case 'enum': {
-      return { kind: 'enum', values: sorted(kind.values) };
-    }
-    case 'list': {
-      return { kind: 'list', of: kindOf(kind.of) };
-    }
-    case 'shape': {
-      return {
+  return Match.value(kind).pipe(
+    Match.withReturnType<ManifestKind>(),
+    Match.discriminatorsExhaustive('kind')({
+      string: (field) => ({ kind: 'string', min: field.min ?? 0, max: field.max }),
+      enum: (field) => ({ kind: 'enum', values: sorted(field.values) }),
+      list: (field) => ({ kind: 'list', of: kindOf(field.of) }),
+      shape: (field) => ({
         kind: 'shape',
         fields: Object.fromEntries(
           sorted(
-            Object.entries(kind.fields).map(([name, of]) => [name, kindOf(of)] as const),
+            Object.entries(field.fields).map(([name, of]) => [name, kindOf(of)] as const),
             ([a], [b]) => a.localeCompare(b),
           ),
         ),
-      };
-    }
-    case 'optional': {
-      return { kind: 'optional', of: kindOf(kind.of) };
-    }
-  }
+      }),
+      optional: (field) => ({ kind: 'optional', of: kindOf(field.of) }),
+    }),
+  );
 }
 
 /** The fields of a record or an input, with their names in order. */
-function fieldsOf(fields: Readonly<Record<string, InputField>>): Record<string, ManifestKind> {
+function fieldsOf(
+  fields: Readonly<globalThis.Record<string, InputField>>,
+): globalThis.Record<string, ManifestKind> {
   return Object.fromEntries(
     sorted(
       Object.entries(fields).map(([name, kind]) => [name, kindOf(kind)] as const),

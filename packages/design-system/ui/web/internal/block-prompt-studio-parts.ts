@@ -1,7 +1,7 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { wordDiff } from '@repo/design-system/ui/block-prompt-studio-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockPromptStudioData from '@repo/design-system/ui/block-prompt-studio-data';
 import type { DiffPart, Version } from '@repo/design-system/ui/block-prompt-studio-data';
-import { BlockPromptStudioMessage as Message } from '@repo/design-system/ui/block-prompt-studio-state';
+import * as BlockPromptStudioState from '@repo/design-system/ui/block-prompt-studio-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockPromptStudioWeb as web } from '@repo/design-system/ui/web/internal/block-prompt-studio.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -26,8 +26,8 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
   stylex.props(...styles).className;
 
 export const greenTint = {
-  backgroundColor: withAlpha(hueColors.green.fill, 0.16),
-  color: hueColors.green.ink,
+  backgroundColor: BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.16),
+  color: BlockColors.hueColors.green.ink,
 };
 
 function diffPartView<M>(h: Html.H<M>, part: DiffPart, idx: number) {
@@ -41,8 +41,8 @@ function diffPartView<M>(h: Html.H<M>, part: DiffPart, idx: number) {
     .key(`d-${idx}`)
     .class(css(web.diffDel))
     .style({
-      backgroundColor: withAlpha(hueColors.rose.fill, 0.16),
-      color: hueColors.rose.ink,
+      backgroundColor: BlockColors.withAlpha(BlockColors.hueColors.rose.fill, 0.16),
+      color: BlockColors.hueColors.rose.ink,
     })
     .children(part.text);
 }
@@ -61,7 +61,11 @@ export function diffSectionView<M>(
       h.p.class(css(web.diffHeading)).children(`Changes from v${prod.n} to v${version.n}`),
       h.p
         .class(css(web.diffBody))
-        .children(wordDiff(prod[tab], text).map((part, idx) => diffPartView(h, part, idx))),
+        .children(
+          BlockPromptStudioData.wordDiff(prod[tab], text).map((part, idx) =>
+            diffPartView(h, part, idx),
+          ),
+        ),
     );
 }
 
@@ -94,9 +98,8 @@ export function versionRowView<M>(
               .children(v.title),
             h.span.class(css(web.versionSaved, blockChromeWeb.truncate)).children(v.saved),
           ),
-        v.n === production
-          ? h.span.class(css(web.badgeChip)).style(greenTint).children('Production')
-          : null,
+        v.n === production &&
+          h.span.class(css(web.badgeChip)).style(greenTint).children('Production'),
       ),
   );
 }
@@ -105,4 +108,7 @@ export const promptShortcut = (e: {
   readonly key: string;
   readonly ctrl: boolean;
   readonly meta: boolean;
-}) => ((e.ctrl || e.meta) && e.key === 'Enter' ? Message.Ran() : undefined);
+}) =>
+  (e.ctrl || e.meta) && e.key === 'Enter'
+    ? BlockPromptStudioState.BlockPromptStudioMessage.Ran()
+    : undefined;

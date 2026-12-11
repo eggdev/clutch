@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { Array } from 'effect';
 import { parse } from 'yaml';
 
 const registryFile = 'docs/contributing/capabilities/registry.yaml';
@@ -22,16 +23,16 @@ const workflowFields = ['on', 'uses', 'run', 'pinned'];
 export type WorkflowMatch = { on?: string; uses?: string; run?: string; pinned?: boolean };
 
 export type Rule =
-  | { file: string; min?: number; exclude?: Array<string> }
+  | { file: string; min?: number; exclude?: string[] }
   | { grep: { files: string; pattern: string } }
   | { script: string }
   | { target: string }
   | { workflow: WorkflowMatch }
-  | { yaml: { file: string; path: string; in?: Array<string | number | boolean> } }
+  | { yaml: { file: string; path: string; in?: (string | number | boolean)[] } }
   | { remote: string }
   | { factory: 'agents' | 'check' }
-  | { any: Array<Rule> }
-  | { all: Array<Rule> };
+  | { any: Rule[] }
+  | { all: Rule[] };
 
 export type CapabilityEntry = {
   id: string;
@@ -42,23 +43,23 @@ export type CapabilityEntry = {
   effort: string;
   research?: { rank: number; priority: number; adoption_top: number };
   doc: string;
-  detect: Array<Rule>;
-  partial_if?: Array<Rule>;
+  detect: Rule[];
+  partial_if?: Rule[];
 };
 
 /** A problem in the registry. `id` names the entry, `field` the YAML path inside it. */
 export type RegistryError = { id: string; field: string; message: string };
 
-type Data = Record<string, unknown>;
+type Data = globalThis.Record<string, unknown>;
 
 function isObject(value: unknown): value is Data {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 }
 
 const text = (value: unknown) => typeof value === 'string' && value.length > 0;
 
 /** The problem with the body of one rule kind, or nothing when it is fine. */
-const kindChecks: Record<string, (value: unknown) => string | undefined> = {
+const kindChecks: globalThis.Record<string, (value: unknown) => string | undefined> = {
   file: (value) => (text(value) ? undefined : 'Expected a glob.'),
   grep: (value) =>
     isObject(value) && text(value['files']) && text(value['pattern'])
@@ -68,7 +69,7 @@ const kindChecks: Record<string, (value: unknown) => string | undefined> = {
   target: (value) => (text(value) ? undefined : 'Expected a target name.'),
   workflow: (value) =>
     isObject(value) &&
-    Object.keys(value).length > 0 &&
+    Array.isReadonlyArrayNonEmpty(Object.keys(value)) &&
     Object.keys(value).every((key) => workflowFields.includes(key))
       ? undefined
       : `Expected one or more of ${workflowFields.join(', ')}.`,
@@ -78,7 +79,7 @@ const kindChecks: Record<string, (value: unknown) => string | undefined> = {
     text(value['path']) &&
     Object.keys(value).every((key) => ['file', 'path', 'in'].includes(key)) &&
     (value['in'] === undefined ||
-      (Array.isArray(value['in']) &&
+      (globalThis.Array.isArray(value['in']) &&
         value['in'].length > 0 &&
         value['in'].every((item) => ['string', 'number', 'boolean'].includes(typeof item))))
       ? undefined
@@ -109,7 +110,7 @@ function checkRule(rule: unknown, at: string, fail: (field: string, message: str
   }
   const body = rule[kind];
   if (kind === 'any' || kind === 'all') {
-    if (!Array.isArray(body) || body.length === 0) {
+    if (!globalThis.Array.isArray(body) || body.length === 0) {
       fail(`${at}.${kind}`, 'Expected a list of rules.');
       return;
     }
@@ -130,7 +131,7 @@ function checkRule(rule: unknown, at: string, fail: (field: string, message: str
 }
 
 function checkRules(value: unknown, field: string, fail: (field: string, message: string) => void) {
-  if (!Array.isArray(value) || value.length === 0) {
+  if (!globalThis.Array.isArray(value) || value.length === 0) {
     fail(field, 'Expected a list of rules.');
     return;
   }
@@ -140,7 +141,7 @@ function checkRules(value: unknown, field: string, fail: (field: string, message
 }
 
 /** Field checks for one entry. Each returns a problem, or nothing when the value is fine. */
-const fieldChecks: Record<string, (value: unknown) => string | undefined> = {
+const fieldChecks: globalThis.Record<string, (value: unknown) => string | undefined> = {
   name: (value) => (text(value) ? undefined : 'Expected a name.'),
   category: (value) =>
     categories.includes(String(value)) ? undefined : `Expected one of ${categories.join(', ')}.`,
@@ -155,7 +156,7 @@ const fieldChecks: Record<string, (value: unknown) => string | undefined> = {
       : 'Expected a page under docs/contributing/capabilities/.',
 };
 
-function checkEntry(entry: Data, index: number, errors: Array<RegistryError>) {
+function checkEntry(entry: Data, index: number, errors: RegistryError[]) {
   const id = typeof entry['id'] === 'string' ? entry['id'] : `#${index}`;
   const fail = (field: string, message: string) => errors.push({ id, field, message });
   if (typeof entry['id'] !== 'string' || !/^[a-z][a-z0-9_]*$/u.test(entry['id'])) {
@@ -175,13 +176,13 @@ function checkEntry(entry: Data, index: number, errors: Array<RegistryError>) {
 
 /** Checks parsed registry data. Returns the entries only when there is no error. */
 export function validateRegistry(data: unknown) {
-  const errors: Array<RegistryError> = [];
-  if (!isObject(data) || data['version'] !== 1 || !Array.isArray(data['capabilities'])) {
+  const errors: RegistryError[] = [];
+  if (!isObject(data) || data['version'] !== 1 || !globalThis.Array.isArray(data['capabilities'])) {
     errors.push({ id: '', field: '', message: 'Expected version: 1 and a capabilities list.' });
     return { errors };
   }
   const seen = new Set<string>();
-  for (const [index, entry] of (data['capabilities'] as Array<unknown>).entries()) {
+  for (const [index, entry] of (data['capabilities'] as unknown[]).entries()) {
     if (!isObject(entry)) {
       errors.push({ id: `#${index}`, field: '', message: 'Expected a map.' });
       continue;
@@ -196,15 +197,15 @@ export function validateRegistry(data: unknown) {
   }
   return errors.length > 0
     ? { errors }
-    : { capabilities: data['capabilities'] as Array<CapabilityEntry>, errors };
+    : { capabilities: data['capabilities'] as CapabilityEntry[], errors };
 }
 
 /**
  * Each capability has one page, and each page has one capability. `pages`
  * lists the Markdown files in the capabilities folder, without `index.md`.
  */
-export function docProblems(capabilities: Array<CapabilityEntry>, pages: Array<string>) {
-  const errors: Array<RegistryError> = [];
+export function docProblems(capabilities: CapabilityEntry[], pages: string[]) {
+  const errors: RegistryError[] = [];
   const documented = new Set(capabilities.map((entry) => entry.doc));
   for (const entry of capabilities) {
     if (!pages.includes(entry.doc)) {

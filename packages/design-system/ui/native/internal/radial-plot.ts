@@ -1,12 +1,7 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import {
-  chartArcText as arcText,
-  chartDefs as defs,
-  chartPath as path,
-  chartText as textAt,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { radialTooltipSize, radialTooltipSpot } from '@repo/design-system/ui/radial-chart-geometry';
+import * as UiRadialChartGeometry from '@repo/design-system/ui/radial-chart-geometry';
 import type {
   RadialChartGeometry,
   radialTooltip,
@@ -24,26 +19,26 @@ export function radialShapes(scene: RadialChartGeometry, t: Theme) {
   const { cx, cy, center } = scene;
   return [
     scene.labels.length > 0 &&
-      defs.children(
+      ChartSvg.chartDefs.children(
         scene.labels.map((label) =>
-          path.key(`def-${label.id}`).prop('name', label.id).prop('d', label.path),
+          ChartSvg.chartPath.key(`def-${label.id}`).prop('name', label.id).prop('d', label.path),
         ),
       ),
     ...scene.discs.map((radius, i) =>
-      path
+      ChartSvg.chartPath
         .key(`disc-${radius}`)
         .prop('d', circle(cx, cy, radius))
         .prop('fill', i === 0 ? t.surface : t.bg),
     ),
     ...scene.spokes.map((spoke, i) =>
-      path
+      ChartSvg.chartPath
         .key(`spoke-${i}`)
         .prop('d', `M ${spoke.from.x},${spoke.from.y} L ${spoke.to.x},${spoke.to.y}`)
         .prop('fill', 'none')
         .prop('stroke', t.line),
     ),
     ...scene.rings.map((radius) =>
-      path
+      ChartSvg.chartPath
         .key(`ring-${radius}`)
         .prop('d', circle(cx, cy, radius))
         .prop('fill', 'none')
@@ -52,17 +47,26 @@ export function radialShapes(scene: RadialChartGeometry, t: Theme) {
     ...scene.items.flatMap((item) => [
       ...item.bars.flatMap((bar) =>
         bar.track
-          ? [path.key(`track-${bar.key}`).prop('d', bar.track).prop('fill', t.surface)]
+          ? [
+              ChartSvg.chartPath
+                .key(`track-${bar.key}`)
+                .prop('d', bar.track)
+                .prop('fill', t.surface),
+            ]
           : [],
       ),
       ...item.bars.flatMap((bar) =>
-        bar.path ? [path.key(bar.key).prop('d', bar.path).prop('fill', bar.color)] : [],
+        bar.path
+          ? [ChartSvg.chartPath.key(bar.key).prop('d', bar.path).prop('fill', bar.color)]
+          : [],
       ),
     ]),
-    ...scene.labels.map((label) => arcText(label.id, label.text, t.onAccent, 11).key(label.id)),
+    ...scene.labels.map((label) =>
+      ChartSvg.chartArcText(label.id, label.text, t.onAccent, 11).key(label.id),
+    ),
     ...(center
       ? [
-          textAt(
+          ChartSvg.chartText(
             cx,
             cy - (center.size === 'large' ? 0 : 16),
             center.value,
@@ -72,7 +76,7 @@ export function radialShapes(scene: RadialChartGeometry, t: Theme) {
             'bold',
             center.size === 'large' ? 'middle' : 'baseline',
           ).key('center-value'),
-          textAt(
+          ChartSvg.chartText(
             cx,
             cy + (center.size === 'large' ? 24 : 4),
             center.text,
@@ -87,7 +91,7 @@ export function radialShapes(scene: RadialChartGeometry, t: Theme) {
   ];
 }
 
-const label = { fontFamily: nativeMetrics.fontFamily, fontSize: 12 } as const;
+const label = { fontFamily: NativeTokens.nativeMetrics.fontFamily, fontSize: 12 } as const;
 
 /** The card for the inspected row, beside the touch like the web tooltip. */
 export function radialTooltipView<M>(
@@ -97,7 +101,11 @@ export function radialTooltipView<M>(
   anchor: { readonly x: number; readonly y: number },
 ) {
   const t = h.reads.theme;
-  const spot = radialTooltipSpot(scene, anchor, radialTooltipSize(tip));
+  const spot = UiRadialChartGeometry.radialTooltipSpot(
+    scene,
+    anchor,
+    UiRadialChartGeometry.radialTooltipSize(tip),
+  );
   return h.view
     .style({
       position: 'absolute',

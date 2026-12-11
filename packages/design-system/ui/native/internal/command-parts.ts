@@ -2,33 +2,36 @@ import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { CommandNode, CommandParts } from '@repo/design-system/ui/command-options';
 import type { CommandConfig, CommandStore } from '@repo/design-system/ui/command-state';
-import {
-  commandMessage,
-  commandPass,
-  commandSpec,
-  commandState,
-} from '@repo/design-system/ui/command-state';
+import * as CommandState from '@repo/design-system/ui/command-state';
 import type { Tree } from '@repo/design-system/ui/command-tree';
-import { isCommandNode } from '@repo/design-system/ui/command-tree';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as CommandTree from '@repo/design-system/ui/command-tree';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { command } from '@repo/design-system/ui/native/styles/command';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import { Match } from 'effect';
 import type { Component, View } from 'effect/ui';
 import { Search } from 'lucide';
 
-export const Control = Native.component({ ...commandSpec, reads: nativeThemeReads }).make({
-  ...commandState,
+export const Control = Native.component({
+  ...CommandState.commandSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...CommandState.commandState,
   parts: (p, model) => ({
     search: model.search,
     value: p.props.value ?? model.value,
     dom: model.dom,
     baseId: p.id('cmdk'),
     input: p.part('input', (b, compute: (search: string) => ReadonlyArray<string>) =>
-      b.on('input', ({ value }) => commandMessage.Searched({ search: value, dom: compute(value) })),
+      b.on('input', ({ value }) =>
+        CommandState.commandMessage.Searched({ search: value, dom: compute(value) }),
+      ),
     ),
     item: p.part('view', (b, value: string, disabled: boolean) =>
-      disabled ? b : Pressable({ view: b }, { onPress: commandMessage.Chosen({ value }) }),
+      disabled
+        ? b
+        : Pressable({ view: b }, { onPress: CommandState.commandMessage.Chosen({ value }) }),
     ),
   }),
 });
@@ -70,7 +73,7 @@ export function commandPart<M>(
 ) {
   const s = command(h.reads.theme);
   return (known: Tree | undefined) => {
-    const pass = commandPass<M, Native.NoTextInput<M>, NativeInline<M>>(
+    const pass = CommandState.commandPass<M, Native.NoTextInput<M>, NativeInline<M>>(
       storeOf(parts),
       config,
       known,
@@ -95,57 +98,53 @@ export function commandPart<M>(
           ...(afterShown && s.groupAfter.view),
         })
         .children(
-          titled
-            ? h.text
-                .prop('accessibilityRole', 'header')
-                .style({ ...s.heading.view, ...s.heading.text })
-                .children(node.heading)
-            : null,
+          titled &&
+            h.text
+              .prop('accessibilityRole', 'header')
+              .style({ ...s.heading.view, ...s.heading.text })
+              .children(node.heading),
           ...inner,
         );
     };
-    const renderNode = (node: NativeNode<M>): Native.NoTextInput<M> | null => {
-      switch (node.kind) {
-        case 'item': {
-          const active = node.value === selected;
+    const renderNode = (node: NativeNode<M>): Native.NoTextInput<M> | null =>
+      Match.value(node).pipe(
+        Match.discriminator('kind')('item', (item) => {
+          const active = item.value === selected;
           return parts
             .item(
               h.view
-                .key(node.id)
+                .key(item.id)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'menuitem')
-                .prop('accessibilityState', { selected: active, disabled: node.disabled })
+                .prop('accessibilityState', { selected: active, disabled: item.disabled })
                 .style({
                   ...s.item.view,
                   ...(dialog && s.itemDialog.view),
                   ...(active && s.selected.view),
-                  ...(node.disabled && s.disabled.view),
+                  ...(item.disabled && s.disabled.view),
                 }),
-              node.value,
-              node.disabled,
+              item.value,
+              item.disabled,
             )
-            .children(...node.children);
-        }
-        case 'separator': {
-          return h.view.key(node.id).style(s.separator.view);
-        }
-        case 'empty': {
-          return h.text
-            .key(node.id)
+            .children(...item.children);
+        }),
+        Match.discriminator('kind')('separator', (separator) =>
+          h.view.key(separator.id).style(s.separator.view),
+        ),
+        Match.discriminator('kind')('empty', (empty) =>
+          h.text
+            .key(empty.id)
             .style({ ...s.empty.view, ...s.empty.text })
-            .children(...node.children);
-        }
-        default: {
-          return null;
-        }
-      }
-    };
-    const renderNodes = (nodes: ReadonlyArray<NativeNode<M>>): Array<Native.NoTextInput<M>> => {
+            .children(...empty.children),
+        ),
+        Match.orElse(() => null),
+      );
+    const renderNodes = (nodes: ReadonlyArray<NativeNode<M>>): Native.NoTextInput<M>[] => {
       if (layout === undefined) {
         return [];
       }
       let afterShown = false;
-      const out: Array<Native.NoTextInput<M>> = [];
+      const out: Native.NoTextInput<M>[] = [];
       for (const node of layout.rendered(nodes)) {
         if (node.kind === 'group') {
           const shown = layout.resolved.groupsShown.has(node.id);
@@ -172,7 +171,7 @@ export function commandPart<M>(
           h.view
             .prop('accessibilityElementsHidden', true)
             .style(s.glyph.view)
-            .children(Icon(h, { icon: Search, size: iconSize })),
+            .children(icon(h, { icon: Search, size: iconSize })),
           parts.input(
             h.input
               .prop('placeholder', options.placeholder)
@@ -187,14 +186,18 @@ export function commandPart<M>(
           ),
         ),
       list: (_options, ...children) => {
-        const own = children.filter((child): child is NativeNode<M> => isCommandNode(child));
+        const own = children.filter((child): child is NativeNode<M> =>
+          CommandTree.isCommandNode(child),
+        );
         pass.listed(own);
         return h.scroll
           .prop('keyboardShouldPersistTaps', 'handled')
           .prop('accessibilityRole', 'list')
           .style(s.list.view)
           .children(
-            ...children.filter((child): child is Native.NoTextInput<M> => !isCommandNode(child)),
+            ...children.filter(
+              (child): child is Native.NoTextInput<M> => !CommandTree.isCommandNode(child),
+            ),
             ...renderNodes(own),
           );
       },

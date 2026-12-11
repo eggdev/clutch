@@ -181,6 +181,7 @@ export const ruleNames = [
   'testing-imports',
   'no-internal-mocks',
   'no-reexports',
+  'namespace-imports',
 ];
 
 /** Whether a language applies to a file, by package name, path inside a package or file pattern. */
@@ -279,6 +280,66 @@ function report(context, rule, descriptor, value = valueOf(descriptor.node)) {
     context.report(descriptor);
   }
 }
+
+const runtimeExportCounts = new Map();
+
+/** Resolves an internal project alias (`@repo/`, `@features/`, `@tools/`, `@/`) to a file on disk, or null. */
+function resolveProjectFile(file, specifier) {
+  let base = null;
+  if (specifier.startsWith('@repo/')) {
+    base = path.join(file.root, 'packages', specifier.slice('@repo/'.length));
+  } else if (specifier.startsWith('@features/')) {
+    base = path.join(file.root, 'features', specifier.slice('@features/'.length));
+  } else if (specifier.startsWith('@tools/')) {
+    base = path.join(file.root, 'tools', specifier.slice('@tools/'.length));
+  } else if (specifier.startsWith('@/') && file.tier === 'apps' && file.name) {
+    base = path.join(file.root, 'apps', file.name, 'src', specifier.slice(2));
+  }
+  if (!base) {
+    return null;
+  }
+  for (const ext of ['.ts', '.tsx', '.mjs', '.js']) {
+    const candidate = `${base}${ext}`;
+    if (existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return existsSync(base) ? base : null;
+}
+
+/** Counts distinct runtime value exports declared in `targetFile`, cached per lint run. */
+function countRuntimeExports(targetFile) {
+  if (runtimeExportCounts.has(targetFile)) {
+    return runtimeExportCounts.get(targetFile);
+  }
+  const text = readFileSync(targetFile, 'utf-8');
+  const names = new Set();
+  for (const match of text.matchAll(
+    /^export\s+(?:declare\s+)?(?:async\s+)?(?:function\*?|const|let|var|class|enum)\s+([A-Za-z_$][\w$]*)/gmu,
+  )) {
+    names.add(match[1]);
+  }
+  for (const match of text.matchAll(/^export\s+(?!type\b)\{([^}]+)\}/gmu)) {
+    for (const part of match[1].split(',')) {
+      const trimmed = part.trim();
+      if (!trimmed || trimmed.startsWith('type ')) {
+        continue;
+      }
+      const alias = trimmed
+        .split(/\s+as\s+/u)
+        .at(-1)
+        ?.trim();
+      if (alias) {
+        names.add(alias);
+      }
+    }
+  }
+  runtimeExportCounts.set(targetFile, names.size);
+  return names.size;
+}
+
+/** StyleX files require named imports for compile-time static evaluation. */
+const isStylexSpecifier = (value) => value.endsWith('.stylex') || /\/styles\//u.test(value);
 
 export default {
   meta: { name: 'repo-imports' },
@@ -606,6 +667,53 @@ export default {
           }
         };
         return { ExportNamedDeclaration: check, ExportAllDeclaration: check };
+      },
+    },
+    'namespace-imports': {
+      meta: {
+        type: 'problem',
+        schema: [],
+        messages: {
+          namespace:
+            "Import multi-export project module `{{specifier}}` as a namespace (`import * as Name from '{{specifier}}'`) instead of naming its exports. See .agents/traits/import-modules-as-namespaces.md.",
+        },
+      },
+      create(context) {
+        const file = locate(filenameOf(context));
+        if (!file) {
+          return {};
+        }
+        return {
+          ImportDeclaration(node) {
+            if (node.importKind === 'type') {
+              return;
+            }
+            const specifier = valueOf(node.source);
+            if (
+              typeof specifier !== 'string' ||
+              !internal(specifier) ||
+              specifier.startsWith('.') ||
+              isStylexSpecifier(specifier)
+            ) {
+              return;
+            }
+            const hasValueNamed = node.specifiers.some(
+              (item) => item.type === 'ImportSpecifier' && item.importKind !== 'type',
+            );
+            if (!hasValueNamed) {
+              return;
+            }
+            const resolved = resolveProjectFile(file, specifier);
+            if (resolved && countRuntimeExports(resolved) > 1) {
+              report(
+                context,
+                'namespace-imports',
+                { node, messageId: 'namespace', data: { specifier } },
+                specifier,
+              );
+            }
+          },
+        };
       },
     },
   },

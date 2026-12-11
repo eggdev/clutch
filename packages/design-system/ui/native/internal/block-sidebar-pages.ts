@@ -1,21 +1,16 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { ARTICLES, inFolder } from '@repo/design-system/ui/block-sidebar-content-data';
-import {
-  STATUS_TONE,
-  TONE_STYLE,
-  labelOf,
-  pageFor,
-} from '@repo/design-system/ui/block-sidebar-data';
+import * as BlockSidebarContentData from '@repo/design-system/ui/block-sidebar-content-data';
+import * as BlockSidebarData from '@repo/design-system/ui/block-sidebar-data';
 import type { SidebarLayout, SidebarSection } from '@repo/design-system/ui/block-sidebar-data';
-import { BlockSidebarMessage as Message } from '@repo/design-system/ui/block-sidebar-state';
+import * as BlockSidebarState from '@repo/design-system/ui/block-sidebar-state';
 import type { BlockSidebarModel } from '@repo/design-system/ui/block-sidebar-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const sp = nativeMetrics.spacing;
-type H = ThemedH<typeof Message.Type>;
+const sp = NativeTokens.nativeMetrics.spacing;
+type H = ThemedH<typeof BlockSidebarState.BlockSidebarMessage.Type>;
 
 export function renderNativeSidebarStatsPage(
   h: H,
@@ -25,8 +20,8 @@ export function renderNativeSidebarStatsPage(
   clinicName: string,
 ) {
   const { theme } = h.reads;
-  const page = pageFor(current);
-  const title = labelOf(sections, current);
+  const page = BlockSidebarData.pageFor(current);
+  const title = BlockSidebarData.labelOf(sections, current);
   const sub =
     layout === 'workspace' ? `${clinicName}, Thursday 12 November` : 'Thursday 12 November';
 
@@ -43,11 +38,15 @@ export function renderNativeSidebarStatsPage(
       .children(
         h.text
           .prop('numberOfLines', 1)
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3, color: theme.fgMuted })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: sp * 3,
+            color: theme.fgMuted,
+          })
           .children(label),
         h.text
           .style({
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 5,
             fontWeight: '600',
             color: theme.fg,
@@ -61,14 +60,18 @@ export function renderNativeSidebarStatsPage(
       h.text
         .prop('accessibilityRole', 'header')
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: sp * 5,
           fontWeight: '600',
           color: theme.fg,
         })
         .children(title),
       h.text
-        .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: theme.fgMuted })
+        .style({
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+          fontSize: sp * 3.5,
+          color: theme.fgMuted,
+        })
         .children(sub),
     ),
     h.view
@@ -91,7 +94,7 @@ export function renderNativeSidebarStatsPage(
       h.text
         .prop('accessibilityRole', 'header')
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: sp * 3.5,
           fontWeight: '500',
           color: theme.fg,
@@ -108,7 +111,7 @@ export function renderNativeSidebarStatsPage(
         })
         .children(
           page.visits.map((x, i) => {
-            const tone = TONE_STYLE[STATUS_TONE[x.status]];
+            const tone = BlockSidebarData.TONE_STYLE[BlockSidebarData.STATUS_TONE[x.status]];
             return h.view
               .key(`visit-${i}`)
               .style({
@@ -122,7 +125,7 @@ export function renderNativeSidebarStatsPage(
                 h.text
                   .style({
                     width: sp * 11,
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3,
                     color: theme.fgMuted,
                     fontVariant: ['tabular-nums'],
@@ -132,7 +135,7 @@ export function renderNativeSidebarStatsPage(
                   h.text
                     .prop('numberOfLines', 1)
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3.5,
                       fontWeight: '500',
                       color: theme.fg,
@@ -141,7 +144,7 @@ export function renderNativeSidebarStatsPage(
                   h.text
                     .prop('numberOfLines', 1)
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3,
                       color: theme.fgMuted,
                     })
@@ -149,7 +152,7 @@ export function renderNativeSidebarStatsPage(
                 ),
                 h.view
                   .style({
-                    borderRadius: nativeMetrics.radiusPill,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
                     paddingHorizontal: sp * 2,
                     paddingVertical: sp * 0.5,
                     backgroundColor: nativeColor(tone.bg),
@@ -157,7 +160,7 @@ export function renderNativeSidebarStatsPage(
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 3,
                         fontWeight: '500',
                         color: nativeColor(tone.fg),
@@ -174,7 +177,7 @@ export function renderNativeSidebarStatsPage(
 export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, current: string) {
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
-  const list = inFolder(current);
+  const list = BlockSidebarContentData.inFolder(current);
   const open = list.find((m) => m.id === model.mail) ?? list[0];
 
   return h.view.style({ padding: sp * 4, gap: sp * 4 }).children(
@@ -183,7 +186,7 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
         const unread = model.unread.includes(m.id);
         const on = open?.id === m.id;
         return Pressable(h, {
-          onPress: Message.PickedMail({ id: m.id }),
+          onPress: BlockSidebarState.BlockSidebarMessage.PickedMail({ id: m.id }),
           props: { pressedStyle: { opacity: 0.85 } },
         })
           .key(m.id)
@@ -199,19 +202,18 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
           })
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-              unread
-                ? h.view.style({
-                    width: sp * 2,
-                    height: sp * 2,
-                    borderRadius: nativeMetrics.radiusPill,
-                    backgroundColor: theme.accent,
-                  })
-                : null,
+              unread &&
+                h.view.style({
+                  width: sp * 2,
+                  height: sp * 2,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                  backgroundColor: theme.accent,
+                }),
               h.text
                 .prop('numberOfLines', 1)
                 .style({
                   flex: 1,
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: unread ? '600' : '400',
                   color: theme.fg,
@@ -219,7 +221,7 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
                 .children(m.from),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3,
                   color: theme.fgMuted,
                 })
@@ -227,7 +229,11 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
             ),
             h.text
               .prop('numberOfLines', 1)
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: theme.fg })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: sp * 3.5,
+                color: theme.fg,
+              })
               .children(m.subject),
           );
       }),
@@ -246,7 +252,7 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
             h.text
               .prop('accessibilityRole', 'header')
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 4.5,
                 fontWeight: '600',
                 color: theme.fg,
@@ -254,21 +260,23 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
               .children(open.subject),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 color: theme.fgMuted,
               })
               .children(`From ${open.from}, ${open.time}`),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 color: theme.fg,
               })
               .children(open.body),
             h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
               Pressable(h, {
-                onPress: Message.Acted({ text: `Reply to ${open.from} started.` }),
+                onPress: BlockSidebarState.BlockSidebarMessage.Acted({
+                  text: `Reply to ${open.from} started.`,
+                }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .prop('accessible', true)
@@ -279,7 +287,9 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
                   h.text.style({ ...chrome.button.text, ...chrome.primary.text }).children('Reply'),
                 ),
               Pressable(h, {
-                onPress: Message.Acted({ text: `Booking for ${open.from} opened.` }),
+                onPress: BlockSidebarState.BlockSidebarMessage.Acted({
+                  text: `Booking for ${open.from} opened.`,
+                }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .prop('accessible', true)
@@ -292,25 +302,30 @@ export function renderNativeSidebarMailPage(h: H, model: BlockSidebarModel, curr
                     .children('Open booking'),
                 ),
             ),
-            model.status === ''
-              ? null
-              : h.text
-                  .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: sp * 3,
-                    color: theme.fgMuted,
-                  })
-                  .children(model.status),
+            model.status !== '' &&
+              h.text
+                .style({
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: sp * 3,
+                  color: theme.fgMuted,
+                })
+                .children(model.status),
           )
       : h.text
-          .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: theme.fgMuted })
+          .style({
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+            fontSize: sp * 3.5,
+            color: theme.fgMuted,
+          })
           .children('No messages in this folder.'),
   );
 }
 
 export function renderNativeSidebarDocsPage(h: H, _model: BlockSidebarModel, current: string) {
   const { theme } = h.reads;
-  const a = ARTICLES.find((x) => x.id === current) ?? ARTICLES[0];
+  const a =
+    BlockSidebarContentData.ARTICLES.find((x) => x.id === current) ??
+    BlockSidebarContentData.ARTICLES[0];
   if (a === undefined) {
     return h.view;
   }
@@ -318,14 +333,18 @@ export function renderNativeSidebarDocsPage(h: H, _model: BlockSidebarModel, cur
     h.text
       .prop('accessibilityRole', 'header')
       .style({
-        fontFamily: nativeMetrics.fontFamily,
+        fontFamily: NativeTokens.nativeMetrics.fontFamily,
         fontSize: sp * 5,
         fontWeight: '600',
         color: theme.fg,
       })
       .children(a.title),
     h.text
-      .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: theme.fgMuted })
+      .style({
+        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+        fontSize: sp * 3.5,
+        color: theme.fgMuted,
+      })
       .children(a.intro),
     a.sections.map((s) =>
       h.view
@@ -335,14 +354,18 @@ export function renderNativeSidebarDocsPage(h: H, _model: BlockSidebarModel, cur
           h.text
             .prop('accessibilityRole', 'header')
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: '600',
               color: theme.fg,
             })
             .children(s.heading),
           h.text
-            .style({ fontFamily: nativeMetrics.fontFamily, fontSize: sp * 3.5, color: theme.fg })
+            .style({
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: sp * 3.5,
+              color: theme.fg,
+            })
             .children(s.text),
         ),
     ),

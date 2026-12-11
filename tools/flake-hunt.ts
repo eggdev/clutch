@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { quarantined, registryFile } from '@tools/flaky';
+import * as Flaky from '@tools/flaky';
 import type { FlakyTest } from '@tools/flaky';
 import { testCases } from '@tools/junit';
 
@@ -24,7 +24,7 @@ export type Tally = {
 };
 
 /** The passes and failures of each test in a bun JUnit report, by file and name. A skipped run counts as neither. */
-export function tally(junit: string): Array<Tally> {
+export function tally(junit: string): Tally[] {
   const tests = new Map<string, Tally>();
   for (const { file, name, failed } of testCases(junit)) {
     const key = `${file}\n${name}`;
@@ -78,7 +78,7 @@ export function issueBody(flake: Tally, runUrl: string): string {
   return [
     '## Goal',
     '',
-    `\`${flake.file}\` "${flake.name}" passes every time, and leaves the quarantine in \`${registryFile}\`.`,
+    `\`${flake.file}\` "${flake.name}" passes every time, and leaves the quarantine in \`${Flaky.registryFile}\`.`,
     '',
     '## Context',
     '',
@@ -88,7 +88,7 @@ export function issueBody(flake: Tally, runUrl: string): string {
     '',
     '1. Find what the test depends on that changes between runs: time, order, a shared file, a port or a random value.',
     '2. Make the test wait for the event it needs, or own the state it uses. Never skip it.',
-    `3. Remove its entry from \`${registryFile}\`.`,
+    `3. Remove its entry from \`${Flaky.registryFile}\`.`,
     '',
     '## Acceptance criteria',
     '',
@@ -134,7 +134,7 @@ if (import.meta.main) {
   }
   const root = process.cwd();
   const today = new Date().toISOString().slice(0, 10);
-  const known = quarantined(root);
+  const known = Flaky.quarantined(root);
   const flakes = newFlakes(tally(readFileSync(junitFile, 'utf-8')), known);
   for (const flake of flakes) {
     console.log(
@@ -145,10 +145,10 @@ if (import.meta.main) {
     const added = flakes.map((flake) =>
       entryFor(flake, fileIssue(root, flake, phase, runUrl), today, runUrl),
     );
-    const file = path.join(root, registryFile);
+    const file = path.join(root, Flaky.registryFile);
     const registry = (
       existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : { tests: [] }
-    ) as { tests: Array<FlakyTest> };
+    ) as { tests: FlakyTest[] };
     registry.tests.push(...added);
     writeFileSync(file, `${JSON.stringify(registry, null, 2)}\n`);
   }

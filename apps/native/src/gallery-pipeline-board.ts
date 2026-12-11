@@ -1,13 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  samplePipelineCards,
-  samplePipelineLongCards,
-  samplePipelineStages,
-} from '@repo/design-system/fixtures/pipeline-board';
-import { PipelineBoard } from '@repo/design-system/ui/native/pipeline-board';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as PipelineBoard from '@repo/design-system/fixtures/pipeline-board';
+import { pipelineBoard } from '@repo/design-system/ui/native/pipeline-board';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { applyPipelineMove } from '@repo/design-system/ui/pipeline-board-options';
+import * as UiPipelineBoardOptions from '@repo/design-system/ui/pipeline-board-options';
 import type {
   PipelineBoardOptions,
   PipelineMove,
@@ -41,13 +37,14 @@ type Msg = typeof PipelineDemoMessage.Type;
 /** The caller side of the board: it applies each move, and Retry clears the error. */
 const NativePipelineDemo = Native.component({
   name: 'NativeGalleryPipelineBoardDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ cards: Schema.Array(CardSchema), failed: Schema.Boolean }),
   message: PipelineDemoMessage,
 }).make({
-  init: () => ({ cards: samplePipelineCards, failed: true }),
+  init: () => ({ cards: PipelineBoard.samplePipelineCards, failed: true }),
   update: {
-    Moved: ($, { move }) => $.evolve({ cards: applyPipelineMove($.model.cards, move) }),
+    Moved: ($, { move }) =>
+      $.evolve({ cards: UiPipelineBoardOptions.applyPipelineMove($.model.cards, move) }),
     Retried: ($) => $.evolve({ failed: false }),
   },
   view: (h, model) => {
@@ -59,10 +56,10 @@ const NativePipelineDemo = Native.component({
       > = {},
       cards: ReadonlyArray<(typeof model.cards)[number]> = model.cards,
     ) =>
-      PipelineBoard(h, {
+      pipelineBoard(h, {
         key,
         title: 'Sales pipeline',
-        stages: samplePipelineStages,
+        stages: PipelineBoard.samplePipelineStages,
         cards,
         // Only the stored leads take moves, so only they say how; the sample boards are read-only.
         ...(cards === model.cards && extra.status === undefined
@@ -92,7 +89,11 @@ const NativePipelineDemo = Native.component({
       { label: 'Empty', view: board('pipeline-empty', {}, []) },
       {
         label: 'Long text',
-        view: board('pipeline-long', { defaultView: 'list' }, samplePipelineLongCards),
+        view: board(
+          'pipeline-long',
+          { defaultView: 'list' },
+          PipelineBoard.samplePipelineLongCards,
+        ),
       },
     ]);
   },

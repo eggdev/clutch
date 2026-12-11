@@ -1,14 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { DIFF } from '@repo/design-system/ui/block-agent-run-data';
-import { STAGES, stageOf, stepStatus } from '@repo/design-system/ui/block-agent-tasks-data';
+import * as BlockAgentRunData from '@repo/design-system/ui/block-agent-run-data';
+import * as BlockAgentTasksData from '@repo/design-system/ui/block-agent-tasks-data';
 import type { Task } from '@repo/design-system/ui/block-agent-tasks-data';
-import { TasksMessage as Message } from '@repo/design-system/ui/block-agent-tasks-state';
+import * as BlockAgentTasksState from '@repo/design-system/ui/block-agent-tasks-state';
 import type { TasksModel } from '@repo/design-system/ui/block-agent-tasks-state';
-import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import { spinner } from '@repo/design-system/ui/native/spinner';
 import { blockAgentTasks } from '@repo/design-system/ui/native/styles/block-agent-tasks';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -23,8 +23,8 @@ import {
   Play,
 } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
-type Pick = (value: string) => typeof Message.Type;
+type H = ThemedH<typeof BlockAgentTasksState.TasksMessage.Type>;
+type Pick = (value: string) => typeof BlockAgentTasksState.TasksMessage.Type;
 
 const chip = (
   h: H,
@@ -36,14 +36,14 @@ const chip = (
     readonly onPick: Pick;
   },
 ) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: o.key,
     trigger: { label: o.current, variant: 'outline' },
     nodes: [
-      menuLabel({}, o.label),
-      menuRadioGroup(
+      MenuNodes.menuLabel({}, o.label),
+      MenuNodes.menuRadioGroup(
         { value: o.current, onValueChange: (v: string) => o.onPick(v) },
-        ...o.values.map((v) => menuRadioItem({ value: v, label: v }, v)),
+        ...o.values.map((v) => MenuNodes.menuRadioItem({ value: v, label: v }, v)),
       ),
     ],
   });
@@ -73,7 +73,9 @@ export const composer = (h: H, model: TasksModel, lists: Lists) => {
         textAlignVertical: 'top',
       })
       .value(model.draft)
-      .on('input', ({ value }: { readonly value: string }) => Message.Typed({ value })),
+      .on('input', ({ value }: { readonly value: string }) =>
+        BlockAgentTasksState.TasksMessage.Typed({ value }),
+      ),
     h.view.style(s.composerRow.view).children(
       h.view.style(s.chips.view).children(
         chip(h, {
@@ -81,31 +83,31 @@ export const composer = (h: H, model: TasksModel, lists: Lists) => {
           label: 'Repository',
           current: model.repo,
           values: lists.repos,
-          onPick: (value) => Message.Repo({ value }),
+          onPick: (value) => BlockAgentTasksState.TasksMessage.Repo({ value }),
         }),
         chip(h, {
           key: 'tasks-branch',
           label: 'Branch',
           current: model.branch,
           values: lists.branches,
-          onPick: (value) => Message.Branch({ value }),
+          onPick: (value) => BlockAgentTasksState.TasksMessage.Branch({ value }),
         }),
         chip(h, {
           key: 'tasks-model',
           label: 'Model',
           current: model.model,
           values: lists.models,
-          onPick: (value) => Message.Model({ value }),
+          onPick: (value) => BlockAgentTasksState.TasksMessage.Model({ value }),
         }),
       ),
       h.view.style(s.startGroup.view).children(
-        TextButton(h, {
+        AgentKit.textButton(h, {
           label: 'Start',
           variant: 'primary',
           icon: Play,
           iconColor: h.reads.theme.onAccent,
           disabled: empty,
-          onPress: Message.Start(),
+          onPress: BlockAgentTasksState.TasksMessage.Start(),
         }).key('start'),
       ),
     ),
@@ -123,7 +125,7 @@ const statusLine = (h: H, t: Task) => {
     return h.view
       .style(s.status.view)
       .children(
-        Spinner(h, { size: 'sm' }),
+        spinner(h, { size: 'sm' }),
         textOf(
           h,
           s.status.text,
@@ -134,7 +136,7 @@ const statusLine = (h: H, t: Task) => {
   if (t.state === 'running') {
     return h.text
       .style({ ...quiet, ...s.statusInk.text })
-      .children(STAGES[stageOf(t.age)]?.label ?? '');
+      .children(BlockAgentTasksData.STAGES[BlockAgentTasksData.stageOf(t.age)]?.label ?? '');
   }
   if (t.state === 'canceled') {
     return textOf(h, quiet, 'Cancelled before it finished');
@@ -143,14 +145,14 @@ const statusLine = (h: H, t: Task) => {
     return h.view
       .style(s.status.view)
       .children(
-        Icon(h, { icon: GitMerge, size: 14, color: DIFF.pr }),
+        icon(h, { icon: GitMerge, size: 14, color: BlockAgentRunData.DIFF.pr }),
         textOf(h, s.status.text, `Merged as pull request ${t.pr}`),
       );
   }
   const opened = t.state === 'pr';
   return h.view.style(s.ready.view).children(
     h.view.style(s.readyMark.view).children(
-      Icon(h, {
+      icon(h, {
         icon: opened ? GitPullRequest : CircleCheck,
         size: 14,
         color: theme.successFg,
@@ -163,7 +165,9 @@ const statusLine = (h: H, t: Task) => {
       .style(s.counts.view)
       .children(
         h.text.style({ ...s.counts.text, color: theme.successFg }).children(`+${t.adds}`),
-        h.text.style({ ...s.counts.text, color: DIFF.delInk }).children(`-${t.dels}`),
+        h.text
+          .style({ ...s.counts.text, color: BlockAgentRunData.DIFF.delInk })
+          .children(`-${t.dels}`),
       ),
     textOf(h, { ...s.ready.text, ...s.quiet.text }, `${t.files} files`),
     textOf(h, { ...s.ready.text, ...s.quiet.text }, `${t.checks} of ${t.checks} checks passed`),
@@ -173,32 +177,32 @@ const statusLine = (h: H, t: Task) => {
 const action = (h: H, t: Task) => {
   const { theme } = h.reads;
   if (t.state === 'running') {
-    return TextButton(h, {
+    return AgentKit.textButton(h, {
       label: `Cancel: ${t.title}`,
       text: 'Cancel',
       variant: 'outline',
-      onPress: Message.Cancel({ id: t.id }),
+      onPress: BlockAgentTasksState.TasksMessage.Cancel({ id: t.id }),
     }).key(`cancel-${t.id}`);
   }
   if (t.state === 'ready') {
-    return TextButton(h, {
+    return AgentKit.textButton(h, {
       label: `Create pull request: ${t.title}`,
       text: 'Create pull request',
       variant: 'primary',
       icon: GitPullRequest,
       iconColor: theme.onAccent,
       disabled: t.op !== '',
-      onPress: Message.OpenPr({ id: t.id }),
+      onPress: BlockAgentTasksState.TasksMessage.OpenPr({ id: t.id }),
     }).key(`pr-${t.id}`);
   }
   if (t.state === 'pr') {
-    return TextButton(h, {
+    return AgentKit.textButton(h, {
       label: `Merge pull request ${t.pr}`,
       text: 'Merge',
       variant: 'outline',
       icon: GitMerge,
       disabled: t.op !== '',
-      onPress: Message.Merge({ id: t.id }),
+      onPress: BlockAgentTasksState.TasksMessage.Merge({ id: t.id }),
     }).key(`merge-${t.id}`);
   }
   return null;
@@ -211,13 +215,13 @@ const steps = (h: H, t: Task) => {
     .prop('accessibilityLabel', `Steps for ${t.title}`)
     .style(s.steps.view)
     .children(
-      STAGES.slice(1).map((st, i) => {
-        const { done, current, todo } = stepStatus(t, i);
+      BlockAgentTasksData.STAGES.slice(1).map((st, i) => {
+        const { done, current, todo } = BlockAgentTasksData.stepStatus(t, i);
         let mark;
         if (done && t.state !== 'canceled') {
-          mark = Icon(h, { icon: Check, size: 14, color: theme.successFg });
+          mark = icon(h, { icon: Check, size: 14, color: theme.successFg });
         } else if (current) {
-          mark = Spinner(h, { size: 'sm' });
+          mark = spinner(h, { size: 'sm' });
         } else {
           mark = h.text.style({ ...s.stepDot.text, ...s.stepDot.view }).children('·');
         }
@@ -249,7 +253,7 @@ export const taskRow = (h: H, t: Task, expanded: boolean) => {
     .children(
       h.view.style(s.cardRow.view).children(
         Pressable(h, {
-          onPress: Message.Toggle({ id: t.id }),
+          onPress: BlockAgentTasksState.TasksMessage.Toggle({ id: t.id }),
           props: { hitSlop: 8, pressedStyle: { opacity: 0.8 } },
         })
           .prop('accessible', true)
@@ -258,7 +262,7 @@ export const taskRow = (h: H, t: Task, expanded: boolean) => {
           .prop('accessibilityState', { expanded })
           .style(s.toggle.view)
           .children(
-            Icon(h, {
+            icon(h, {
               icon: expanded ? ChevronDown : ChevronRight,
               size: 16,
               color: theme.fgMuted,
@@ -275,7 +279,7 @@ export const taskRow = (h: H, t: Task, expanded: boolean) => {
                 h.view
                   .style(s.branch.view)
                   .children(
-                    Icon(h, { icon: GitBranch, size: 12, color: theme.fgMuted }),
+                    icon(h, { icon: GitBranch, size: 12, color: theme.fgMuted }),
                     textOf(h, s.meta.text, t.branch),
                   ),
                 textOf(h, s.meta.text, t.model),
@@ -285,6 +289,6 @@ export const taskRow = (h: H, t: Task, expanded: boolean) => {
           ),
         h.view.style(s.action.view).children(action(h, t)),
       ),
-      expanded ? steps(h, t) : null,
+      expanded && steps(h, t),
     );
 };

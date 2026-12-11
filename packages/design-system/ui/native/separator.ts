@@ -1,9 +1,9 @@
-import { separator } from '@repo/design-system/ui/native/styles/separator';
+import { separator as separatorStyles } from '@repo/design-system/ui/native/styles/separator';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SeparatorOptions } from '@repo/design-system/ui/options';
 
-export function Separator<M>(h: ThemedH<M>, options: SeparatorOptions = {}) {
-  const styles = separator(h.reads.theme);
+export function separator<M>(h: ThemedH<M>, options: SeparatorOptions = {}) {
+  const styles = separatorStyles(h.reads.theme);
   const decorative = options.decorative ?? true;
   return h.view
     .prop('accessible', !decorative)

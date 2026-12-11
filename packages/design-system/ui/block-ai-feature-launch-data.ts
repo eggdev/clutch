@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { Calendar, Clock, UsersRound } from 'lucide';
@@ -45,20 +45,20 @@ export const BENEFITS: ReadonlyArray<Benefit> = [
   {
     icon: Calendar,
     text: 'Rooms stay booked after late cancellations',
-    wash: withAlpha(blue.fill, 0.2),
+    wash: BlockColors.withAlpha(blue.fill, 0.2),
     ink: blue.ink,
   },
   {
     icon: UsersRound,
     text: 'Patients on the waitlist are seen sooner',
-    wash: withAlpha(hueColors.emerald.fill, 0.2),
-    ink: hueColors.emerald.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.emerald.fill, 0.2),
+    ink: BlockColors.hueColors.emerald.ink,
   },
   {
     icon: Clock,
     text: 'The front desk keeps its morning',
-    wash: withAlpha(hueColors.violet.fill, 0.2),
-    ink: hueColors.violet.ink,
+    wash: BlockColors.withAlpha(BlockColors.hueColors.violet.fill, 0.2),
+    ink: BlockColors.hueColors.violet.ink,
   },
 ];
 
@@ -67,11 +67,11 @@ export const STEP_BEATS = 36;
 
 /** The colors of the schedule's cells, which have no token. */
 export const CELL = {
-  booked: withAlpha(hueColors.sky.fill, 0.15),
-  free: withAlpha(hueColors.orange.fill, 0.15),
+  booked: BlockColors.withAlpha(BlockColors.hueColors.sky.fill, 0.15),
+  free: BlockColors.withAlpha(BlockColors.hueColors.orange.fill, 0.15),
   freeInk: 'oklch(90.1% 0.076 70.697)',
-  freeLine: withAlpha('oklch(75% 0.183 55.934)', 0.7),
-  filled: withAlpha(SUCCESS, 0.2),
+  freeLine: BlockColors.withAlpha('oklch(75% 0.183 55.934)', 0.7),
+  filled: BlockColors.withAlpha(SUCCESS, 0.2),
   filledInk: SUCCESS,
   /** The card color at 40%, for a room with nothing booked. */
   empty: '#0d0e1166',

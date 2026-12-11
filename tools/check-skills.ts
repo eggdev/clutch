@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { Option } from 'effect';
 
-function checkVerifyConfiguration(folder: string): Array<string> {
+function checkVerifyConfiguration(folder: string): string[] {
   const config = path.join(folder, 'verification.json');
   if (!existsSync(config)) {
     return ['verify: missing committed verification.json'];
@@ -23,9 +23,9 @@ function checkVerifyConfiguration(folder: string): Array<string> {
   return [];
 }
 
-export function checkSkills(root: string): Array<string> {
+export function checkSkills(root: string): string[] {
   const directory = path.join(root, '.agents/skills');
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   if (!existsSync(directory)) {
     return errors;
   }

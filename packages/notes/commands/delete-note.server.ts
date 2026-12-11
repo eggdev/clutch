@@ -1,29 +1,29 @@
-import { spaceGroup } from '@repo/access/contract/access';
-import { deletedNote } from '@repo/notes/contract/crud';
-import { deleteNote, noteRecord } from '@repo/notes/contract/notes';
+import * as Access from '@repo/access/contract/access';
+import * as Crud from '@repo/notes/contract/crud';
+import * as Notes from '@repo/notes/contract/notes';
 import { countNotes } from '@repo/notes/jobs/count-notes';
-import { findNote, removeNote, toRecord } from '@repo/notes/repo/notes';
+import * as RepoNotes from '@repo/notes/repo/notes';
 import { serverChange } from '@repo/sync/commands/server-change.server';
-import { deleteChange } from '@repo/sync/contract/change';
-import { Outbox } from '@repo/sync/service/jobs';
+import * as Change from '@repo/sync/contract/change';
+import * as Jobs from '@repo/sync/service/jobs';
 import { Effect } from 'effect';
 
-export const deleteNoteServer = serverChange(deleteNote, {
+export const deleteNoteServer = serverChange(Notes.deleteNote, {
   group: (input, { db, actor }) =>
-    findNote(db, actor.organizationId, input.id).pipe(
-      Effect.map((note) => (note ? spaceGroup.of(note.spaceId) : null)),
+    RepoNotes.findNote(db, actor.organizationId, input.id).pipe(
+      Effect.map((note) => (note ? Access.spaceGroup.of(note.spaceId) : null)),
     ),
   run: (input, { db, actor, refuse }) =>
     Effect.gen(function* () {
-      const note = yield* findNote(db, actor.organizationId, input.id);
+      const note = yield* RepoNotes.findNote(db, actor.organizationId, input.id);
       if (!note) {
         return yield* refuse('not-found', 'This note does not exist.');
       }
-      if (deletedNote(toRecord(note), input.id) !== undefined) {
+      if (Crud.deletedNote(RepoNotes.toRecord(note), input.id) !== undefined) {
         return yield* refuse('not-found', 'This note does not exist.');
       }
-      const removed = yield* removeNote(db, note);
-      const outbox = yield* Outbox;
+      const removed = yield* RepoNotes.removeNote(db, note);
+      const outbox = yield* Jobs.Outbox;
       yield* outbox.enqueue(
         db,
         countNotes,
@@ -34,7 +34,9 @@ export const deleteNoteServer = serverChange(deleteNote, {
         },
       );
       return [
-        deleteChange(noteRecord, toRecord(removed), { organizationId: actor.organizationId }),
+        Change.deleteChange(Notes.noteRecord, RepoNotes.toRecord(removed), {
+          organizationId: actor.organizationId,
+        }),
       ];
     }),
 });

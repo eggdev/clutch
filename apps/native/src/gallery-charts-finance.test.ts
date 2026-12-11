@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -19,7 +19,7 @@ const Mount = (route: Route) =>
     name: `ChartsFinance-${route}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => galleryChartsFinance(h)[route]() });
 
 const Root = (route: Route) =>
@@ -30,7 +30,7 @@ const Root = (route: Route) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Mount(route)(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Mount(route)(h, {}) }),
   });
 
 const isAdjustable = (node: Locator.Node) => node.props?.['accessibilityRole'] === 'adjustable';

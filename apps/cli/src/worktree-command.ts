@@ -3,16 +3,16 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
-import { git, gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { issuesCommand } from '@/issues-command';
-import { gitBackend } from '@/worktree/git-backend';
-import { formatWorktrees, listWorktrees } from '@/worktree/list';
+import * as GitBackend from '@/worktree/git-backend';
+import * as WorktreeList from '@/worktree/list';
 import type { FindPr } from '@/worktree/list';
 import { newWorktree } from '@/worktree/new';
 import type { NewWorktreeSteps } from '@/worktree/new';
-import { pruneWorktrees } from '@/worktree/prune';
+import * as Prune from '@/worktree/prune';
 import { removeWorktree } from '@/worktree/remove';
-import { worktreeSettings } from '@/worktree/settings';
+import * as Settings from '@/worktree/settings';
 
 /**
  * The main checkout of the repository that holds `cwd`. From inside a task
@@ -20,13 +20,18 @@ import { worktreeSettings } from '@/worktree/settings';
  * stay the same.
  */
 async function mainCheckout(cwd: string) {
-  const common = await gitOrThrow(cwd, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  const common = await Git.gitOrThrow(
+    cwd,
+    'rev-parse',
+    '--path-format=absolute',
+    '--git-common-dir',
+  );
   return path.dirname(common);
 }
 
 /** The remote default branch, such as `origin/main`, or `main` without a remote. */
 async function defaultBase(root: string) {
-  const remote = await git(root, 'rev-parse', '--abbrev-ref', 'origin/HEAD');
+  const remote = await Git.git(root, 'rev-parse', '--abbrev-ref', 'origin/HEAD');
   return remote.ok ? remote.out : 'main';
 }
 
@@ -35,11 +40,11 @@ async function hasDevScript(cwd: string) {
   if (!text) {
     return false;
   }
-  const manifest = JSON.parse(text) as { scripts?: Record<string, string> };
+  const manifest = JSON.parse(text) as { scripts?: globalThis.Record<string, string> };
   return Boolean(manifest.scripts?.['dev']);
 }
 
-async function run(command: Array<string>, cwd: string) {
+async function run(command: string[], cwd: string) {
   const proc = Bun.spawn(command, { cwd, stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -57,9 +62,11 @@ async function run(command: Array<string>, cwd: string) {
 function realSteps(repoRoot: string, base: string, json: boolean): NewWorktreeSteps {
   const remote = base.includes('/') ? base.slice(0, base.indexOf('/')) : null;
   return {
-    backend: gitBackend(repoRoot),
+    backend: GitBackend.gitBackend(repoRoot),
     fetch: () =>
-      remote ? git(repoRoot, 'fetch', '--quiet', remote) : Promise.resolve({ ok: true, err: '' }),
+      remote
+        ? Git.git(repoRoot, 'fetch', '--quiet', remote)
+        : Promise.resolve({ ok: true, err: '' }),
     shell: (command, cwd) =>
       Bun.spawn(['sh', '-c', command], { cwd, stdio: ['inherit', json ? 2 : 'inherit', 'inherit'] })
         .exited,
@@ -112,7 +119,7 @@ const findPr =
     return { ...pr, head: headRefOid };
   };
 
-async function runCommand(args: Array<string>, cwd: string): Promise<number> {
+async function runCommand(args: string[], cwd: string): Promise<number> {
   const [action, ...rest] = args;
   const repoRoot = await mainCheckout(cwd);
   if (action === 'new') {
@@ -135,7 +142,7 @@ async function runCommand(args: Array<string>, cwd: string): Promise<number> {
         slug: positionals[0],
         ...(values.issue === undefined ? {} : { issue: values.issue }),
         base,
-        settings: await worktreeSettings(repoRoot),
+        settings: await Settings.worktreeSettings(repoRoot),
         ...(values.runner === undefined ? {} : { runner: values.runner }),
         check: values.check ?? false,
       },
@@ -158,9 +165,9 @@ async function runCommand(args: Array<string>, cwd: string): Promise<number> {
         slug: positionals[0],
         force: values.force ?? false,
         base: values.base ?? (await defaultBase(repoRoot)),
-        settings: await worktreeSettings(repoRoot),
+        settings: await Settings.worktreeSettings(repoRoot),
       },
-      { backend: gitBackend(repoRoot), stopServers, log: (line) => console.log(line) },
+      { backend: GitBackend.gitBackend(repoRoot), stopServers, log: (line) => console.log(line) },
     );
     return 0;
   }
@@ -169,14 +176,14 @@ async function runCommand(args: Array<string>, cwd: string): Promise<number> {
       args: rest,
       options: { 'dry-run': { type: 'boolean' }, base: { type: 'string' } },
     });
-    const results = await pruneWorktrees(
+    const results = await Prune.pruneWorktrees(
       {
         base: values.base ?? (await defaultBase(repoRoot)),
         cwd: await realpath(cwd),
         dryRun: values['dry-run'] ?? false,
       },
       {
-        backend: gitBackend(repoRoot),
+        backend: GitBackend.gitBackend(repoRoot),
         findPr: findPr(repoRoot),
         stopServers,
         log: (line) => console.log(line),
@@ -186,8 +193,13 @@ async function runCommand(args: Array<string>, cwd: string): Promise<number> {
   }
   if (action === 'list') {
     const { values } = parseArgs({ args: rest, options: { json: { type: 'boolean' } } });
-    const worktrees = await listWorktrees(gitBackend(repoRoot), findPr(repoRoot));
-    console.log(values.json ? JSON.stringify(worktrees, null, 2) : formatWorktrees(worktrees));
+    const worktrees = await WorktreeList.listWorktrees(
+      GitBackend.gitBackend(repoRoot),
+      findPr(repoRoot),
+    );
+    console.log(
+      values.json ? JSON.stringify(worktrees, null, 2) : WorktreeList.formatWorktrees(worktrees),
+    );
     return 0;
   }
   throw new Error(
@@ -196,6 +208,6 @@ async function runCommand(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch worktree`: a separate checkout for each task, through the git backend. */
-export function worktreeCommand(args: Array<string>, cwd: string): Promise<number> {
+export function worktreeCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => runCommand(args, cwd), false);
 }

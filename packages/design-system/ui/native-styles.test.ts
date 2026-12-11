@@ -1,12 +1,12 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { List, ListHeader, ListItem, ListNote, ListRow } from '@repo/design-system/ui/native/list';
-import { Screen } from '@repo/design-system/ui/native/screen';
-import { TextField } from '@repo/design-system/ui/native/text-field';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button as uiButton } from '@repo/design-system/ui/native/button';
+import * as NativeList from '@repo/design-system/ui/native/list';
+import { screen } from '@repo/design-system/ui/native/screen';
+import { textField } from '@repo/design-system/ui/native/text-field';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ButtonVariant } from '@repo/design-system/ui/options';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -50,28 +50,30 @@ const SampleMessage = UiSchema.TaggedEnum({ Pressed: {}, Typed: { value: Schema.
 
 const StyleSamples = Native.component({
   name: 'NativeDesignSystemStyleSamples',
-  model: Schema.Struct({}),
+  model: Schema.Null,
   message: SampleMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: () => ({}),
+  init: () => null,
   update: { Pressed: ($) => $, Typed: ($) => $ },
   view: (h) =>
-    Screen(h).children(
+    screen(h).children(
       ...buttonSamples.map(({ variant, small, disabled, label }) =>
-        Button(h, { label, variant, small, disabled, onPress: SampleMessage.Pressed() }),
+        uiButton(h, { label, variant, small, disabled, onPress: SampleMessage.Pressed() }),
       ),
-      List(h).prop('testID', 'list'),
-      ListItem(h).prop('testID', 'item'),
-      ...rowSamples.map(({ first, last, id }) => ListRow(h, { first, last }).prop('testID', id)),
-      ListHeader(h).prop('testID', 'header'),
-      ListNote(h).prop('testID', 'note'),
-      TextField(h, {
+      NativeList.list(h).prop('testID', 'list'),
+      NativeList.listItem(h).prop('testID', 'item'),
+      ...rowSamples.map(({ first, last, id }) =>
+        NativeList.listRow(h, { first, last }).prop('testID', id),
+      ),
+      NativeList.listHeader(h).prop('testID', 'header'),
+      NativeList.listNote(h).prop('testID', 'note'),
+      textField(h, {
         label: 'enabled',
         value: '',
         onUpdate: (value) => SampleMessage.Typed({ value }),
       }),
-      TextField(h, {
+      textField(h, {
         label: 'disabled',
         value: '',
         disabled: true,
@@ -87,12 +89,12 @@ const StyleRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => StyleSamples(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => StyleSamples(h, {}) }),
 });
 
 /** The style each control drew before StyleX generated it, for each palette. */
 const expected = (t: NativePalette) => {
-  const foreground: Record<ButtonVariant, string> = {
+  const foreground: globalThis.Record<ButtonVariant, string> = {
     primary: t.onAccent,
     secondary: t.secondaryFg,
     outline: t.fg,
@@ -100,7 +102,7 @@ const expected = (t: NativePalette) => {
     ghost: t.fgMuted,
     link: t.accentText,
   };
-  const background: Record<ButtonVariant, string> = {
+  const background: globalThis.Record<ButtonVariant, string> = {
     primary: t.accent,
     secondary: t.press,
     outline: 'transparent',
@@ -259,10 +261,10 @@ test('native controls keep their style in each palette', async () => {
           fields: ['enabled', 'disabled'].map((label) => props(byLabel(label))),
         });
         yield* TestHost.settle;
-        expect(drawn()).toStrictEqual(expected(nativeTokens.light));
+        expect(drawn()).toStrictEqual(expected(NativeTokens.nativeTokens.light));
         device.setColorScheme('dark');
         yield* TestHost.settle;
-        expect(drawn()).toStrictEqual(expected(nativeTokens.dark));
+        expect(drawn()).toStrictEqual(expected(NativeTokens.nativeTokens.dark));
       }),
     ).pipe(Effect.provide(Layer.mergeAll(TestHost.layer(), TestDevice.layer('ios')))),
   );

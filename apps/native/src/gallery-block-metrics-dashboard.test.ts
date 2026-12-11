@@ -1,5 +1,5 @@
 import { dashboardOptions } from '@repo/application/ui/gallery-metrics-dashboard';
-import { BlockMetricsDashboard } from '@repo/design-system/ui/native/block-metrics-dashboard';
+import { blockMetricsDashboard } from '@repo/design-system/ui/native/block-metrics-dashboard';
 import { Effect } from 'effect';
 import { Play } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -45,7 +45,7 @@ test('native metrics dashboard shows loading, an error that retries and an empty
 
 const options = dashboardOptions('30');
 const FirstPeriod = galleryRoot('NativeMetricsDashboardFirstPeriodTest', (h) =>
-  BlockMetricsDashboard(h, {
+  blockMetricsDashboard(h, {
     key: 'first',
     ...options,
     metrics: options.metrics.map((m, i) => ({

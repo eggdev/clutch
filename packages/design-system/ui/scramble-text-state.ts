@@ -27,7 +27,9 @@ export const scrambleFrame = (text: string, step: number) =>
 /** An 8-4 invite code, for something to scramble to. */
 export const randomCode = (random: () => number = Math.random) => {
   const pick = (length: number) =>
-    Array.from({ length }, () => ALPHABET.charAt(Math.floor(random() * ALPHABET.length))).join('');
+    globalThis.Array.from({ length }, () =>
+      ALPHABET.charAt(Math.floor(random() * ALPHABET.length)),
+    ).join('');
   return `${pick(8)}-${pick(4)}`;
 };
 

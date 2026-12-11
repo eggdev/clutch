@@ -1,4 +1,4 @@
-import { palette } from '@repo/design-system/ui/chart-palette';
+import * as ChartPalette from '@repo/design-system/ui/chart-palette';
 import type { RadarChartName, RadarDatum, RadarSeries } from '@repo/design-system/ui/radar-chart';
 
 const months = ['January', 'February', 'March', 'April', 'May', 'June'] as const;
@@ -22,8 +22,8 @@ function rows(
   }));
 }
 
-const desktopColor = palette[0];
-const mobileColor = palette[1];
+const desktopColor = ChartPalette.palette[0];
+const mobileColor = ChartPalette.palette[1];
 
 function series(
   key: 'desktop' | 'mobile',
@@ -93,7 +93,7 @@ const filled = series('desktop', { fillOpacity: 0.5 });
 const pair = [series('desktop', { fillOpacity: 0.6 }), series('mobile')];
 const both = rows(customDesktop, customMobile);
 
-export const variants: Record<RadarChartName, RadarVariant> = {
+export const variants: globalThis.Record<RadarChartName, RadarVariant> = {
   'chart-radar': {
     ...base,
     title: 'Radar Chart',

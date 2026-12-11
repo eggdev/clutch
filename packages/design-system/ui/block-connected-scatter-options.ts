@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** One period of a channel: what it spent, won and earns back. */
@@ -46,7 +46,7 @@ export type BlockConnectedScatterLabels = BlockStatusLabels & {
 };
 
 export const connectedScatterLabels: BlockConnectedScatterLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   channel: 'Channel',
   cost: 'Cost per customer',
   months: 'Months to earn back',

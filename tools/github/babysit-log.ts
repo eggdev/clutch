@@ -44,18 +44,18 @@ export type Round = {
   run: string;
   /** The event that dispatched the round, such as `issue_comment` or `schedule`. */
   event: string;
-  triggers: Array<string>;
+  triggers: string[];
   head: string;
   sync: 'none' | 'merge' | 'conflict-merged' | 'conflict-stuck';
-  items: Array<Item>;
+  items: Item[];
   /** The commit this round pushed, or null. */
   pushed: string | null;
-  cost: { usd: number; models: Array<string> };
+  cost: { usd: number; models: string[] };
   outcome: 'done' | 'waiting-owner' | 'stuck' | 'nothing';
   note: string;
 };
 
-export type BabysitLog = { version: 1; answered: Array<number>; rounds: Array<Round> };
+export type BabysitLog = { version: 1; answered: number[]; rounds: Round[] };
 
 /** The rounds the JSON keeps, and the rounds the comment shows. A comment holds at most 65536 characters. */
 const keptRounds = 40;
@@ -84,7 +84,7 @@ export function roundsToday(log: BabysitLog, now: string) {
 }
 
 /** The log with one more round. Answered comment ids are kept once. */
-export function addRound(log: BabysitLog, round: Round, answered: Array<number>): BabysitLog {
+export function addRound(log: BabysitLog, round: Round, answered: number[]): BabysitLog {
   return {
     version: 1,
     answered: [...new Set([...log.answered, ...answered])],
@@ -148,7 +148,7 @@ export function fitted(log: BabysitLog): BabysitLog {
 export function renderLog(log: BabysitLog) {
   const total = log.rounds.reduce((sum, round) => sum + round.cost.usd, 0);
   // The newest rounds that fit beside the JSON. The JSON and the artifacts keep the rest.
-  const rounds: Array<string> = [];
+  const rounds: string[] = [];
   let size = 0;
   for (const [index, round] of [...log.rounds.entries()].toReversed()) {
     const text = renderRound(round, index);

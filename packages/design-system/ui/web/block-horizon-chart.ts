@@ -1,25 +1,12 @@
-import {
-  ROW_H,
-  ROW_PITCH,
-  bandLabel,
-  bandOpacity,
-  bandPath,
-} from '@repo/design-system/ui/block-horizon-chart-data';
+import * as BlockHorizonChartData from '@repo/design-system/ui/block-horizon-chart-data';
 import type { HorizonSeries } from '@repo/design-system/ui/block-horizon-chart-data';
 import type { BlockHorizonChartOptions } from '@repo/design-system/ui/block-horizon-chart-options';
-import {
-  BlockHorizonChartMessage as Message,
-  blockHorizonChartEmit,
-  blockHorizonChartProps,
-  blockHorizonChartSpec,
-  blockHorizonChartState,
-  blockHorizonChartView,
-} from '@repo/design-system/ui/block-horizon-chart-state';
+import * as BlockHorizonChartState from '@repo/design-system/ui/block-horizon-chart-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { horizonPlotTrack } from '@repo/design-system/ui/web/internal/block-horizon-chart-mount';
 import { blockHorizonChartWeb as web } from '@repo/design-system/ui/web/internal/block-horizon-chart.stylex';
@@ -30,11 +17,11 @@ import { ArrowDown, ArrowUp } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockHorizonChartSpec).make({
-  ...blockHorizonChartState,
+const Control = Html.component(BlockHorizonChartState.blockHorizonChartSpec).make({
+  ...BlockHorizonChartState.blockHorizonChartState,
   view: (h, model) => {
     const { props } = h;
-    const v = blockHorizonChartView(props, model);
+    const v = BlockHorizonChartState.blockHorizonChartView(props, model);
     const { labels, rows, count, cursor, day, date, summary, cursorSeries, crosshairX } = v;
     const titleId = h.id('horizon-chart-title');
     const summaryId = h.id('horizon-chart-summary');
@@ -47,8 +34,8 @@ const Control = Html.component(blockHorizonChartSpec).make({
         .children(
           h.span
             .class(css(web.legendSideLabel))
-            .children(Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), label),
-          ...Array.from({ length: count }, (_, i) =>
+            .children(icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }), label),
+          ...globalThis.Array.from({ length: count }, (_, i) =>
             h.span
               .key(`swatch-${label}-${i}`)
               .class(css(web.swatchItem))
@@ -56,8 +43,8 @@ const Control = Html.component(blockHorizonChartSpec).make({
                 h.span
                   .attr('aria-hidden', 'true')
                   .class(css(web.swatch, SIDE[side]))
-                  .style({ opacity: String(bandOpacity(i, count)) }),
-                bandLabel(i, count, v.pct),
+                  .style({ opacity: String(BlockHorizonChartData.bandOpacity(i, count)) }),
+                BlockHorizonChartData.bandLabel(i, count, v.pct),
               ),
           ),
         );
@@ -66,25 +53,25 @@ const Control = Html.component(blockHorizonChartSpec).make({
       h.svg
         .key(`strip-${s.id}`)
         .attrs({
-          viewBox: `0 0 ${v.days - 1} ${ROW_H}`,
+          viewBox: `0 0 ${v.days - 1} ${BlockHorizonChartData.ROW_H}`,
           preserveAspectRatio: 'none',
           'aria-hidden': 'true',
-          height: String(ROW_H),
+          height: String(BlockHorizonChartData.ROW_H),
         })
         .class(css(web.stripSvg))
         .children(
-          ...Array.from({ length: count }, (_, i) =>
+          ...globalThis.Array.from({ length: count }, (_, i) =>
             h.path.key(`up-${i}`).attrs({
-              d: bandPath(s.gap, 1, i, count),
+              d: BlockHorizonChartData.bandPath(s.gap, 1, i, count),
               fill: 'var(--data-1-fill)',
-              'fill-opacity': String(bandOpacity(i, count)),
+              'fill-opacity': String(BlockHorizonChartData.bandOpacity(i, count)),
             }),
           ),
-          ...Array.from({ length: count }, (_, i) =>
+          ...globalThis.Array.from({ length: count }, (_, i) =>
             h.path.key(`down-${i}`).attrs({
-              d: bandPath(s.gap, -1, i, count),
+              d: BlockHorizonChartData.bandPath(s.gap, -1, i, count),
               fill: 'var(--data-6-fill)',
-              'fill-opacity': String(bandOpacity(i, count)),
+              'fill-opacity': String(BlockHorizonChartData.bandOpacity(i, count)),
             }),
           ),
         );
@@ -104,12 +91,13 @@ const Control = Html.component(blockHorizonChartSpec).make({
             .class(css(web.controlGroup))
             .children(
               h.span.class(css(web.controlLabel)).attr('aria-hidden', 'true').children(labels.sort),
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'horizon-sort',
                 label: labels.sortBy,
                 options: v.sorts,
                 value: model.sort,
-                onChange: (value) => Message.PickedSort({ value }),
+                onChange: (value) =>
+                  BlockHorizonChartState.BlockHorizonChartMessage.PickedSort({ value }),
               }),
             ),
           h.div
@@ -120,12 +108,13 @@ const Control = Html.component(blockHorizonChartSpec).make({
                 .class(css(web.controlLabel))
                 .attr('aria-hidden', 'true')
                 .children(labels.bands),
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'horizon-bands',
                 label: labels.bandsLabel,
                 options: v.bandOptions,
                 value: String(count),
-                onChange: (value) => Message.PickedBands({ value }),
+                onChange: (value) =>
+                  BlockHorizonChartState.BlockHorizonChartMessage.PickedBands({ value }),
               }),
             ),
         ),
@@ -137,10 +126,12 @@ const Control = Html.component(blockHorizonChartSpec).make({
         .attr('aria-busy', props.status === 'loading' ? 'true' : undefined)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
-            retry: props.canRetry ? Message.Retried() : undefined,
+            retry: props.canRetry
+              ? BlockHorizonChartState.BlockHorizonChartMessage.Retried()
+              : undefined,
             empty: props.empty,
             isEmpty: rows.length === 0,
             labels,
@@ -213,28 +204,48 @@ const Control = Html.component(blockHorizonChartSpec).make({
                 .attr('tabindex', '0')
                 .attr('aria-label', `${props.gridLabel}. ${labels.keysHelp}`)
                 .attr('aria-describedby', summaryId)
-                .on('focus', Message.Focused())
-                .on('blur', Message.Blurred())
+                .on('focus', BlockHorizonChartState.BlockHorizonChartMessage.Focused())
+                .on('blur', BlockHorizonChartState.BlockHorizonChartMessage.Blurred())
                 .on(
                   'keydown',
                   ({ key, shift }) => {
                     const at = cursor ?? { day: v.days - 1, row: 0 };
                     const step = shift ? 7 : 1;
-                    let msg: typeof Message.Type | undefined;
+                    let msg:
+                      | typeof BlockHorizonChartState.BlockHorizonChartMessage.Type
+                      | undefined;
                     if (key === 'ArrowLeft') {
-                      msg = Message.Moved({ day: at.day - step, row: at.row });
+                      msg = BlockHorizonChartState.BlockHorizonChartMessage.Moved({
+                        day: at.day - step,
+                        row: at.row,
+                      });
                     } else if (key === 'ArrowRight') {
-                      msg = Message.Moved({ day: at.day + step, row: at.row });
+                      msg = BlockHorizonChartState.BlockHorizonChartMessage.Moved({
+                        day: at.day + step,
+                        row: at.row,
+                      });
                     } else if (key === 'ArrowUp') {
-                      msg = Message.Moved({ day: at.day, row: at.row - 1 });
+                      msg = BlockHorizonChartState.BlockHorizonChartMessage.Moved({
+                        day: at.day,
+                        row: at.row - 1,
+                      });
                     } else if (key === 'ArrowDown') {
-                      msg = Message.Moved({ day: at.day, row: at.row + 1 });
+                      msg = BlockHorizonChartState.BlockHorizonChartMessage.Moved({
+                        day: at.day,
+                        row: at.row + 1,
+                      });
                     } else if (key === 'Home') {
-                      msg = Message.Moved({ day: 0, row: at.row });
+                      msg = BlockHorizonChartState.BlockHorizonChartMessage.Moved({
+                        day: 0,
+                        row: at.row,
+                      });
                     } else if (key === 'End') {
-                      msg = Message.Moved({ day: v.days - 1, row: at.row });
+                      msg = BlockHorizonChartState.BlockHorizonChartMessage.Moved({
+                        day: v.days - 1,
+                        row: at.row,
+                      });
                     } else if (key === 'Escape') {
-                      msg = Message.Left();
+                      msg = BlockHorizonChartState.BlockHorizonChartMessage.Left();
                     }
                     return msg;
                   },
@@ -258,7 +269,9 @@ const Control = Html.component(blockHorizonChartSpec).make({
                           h.span
                             .key('dot')
                             .class(css(web.crosshairDot))
-                            .style({ top: `${cursor.row * ROW_PITCH + ROW_H / 2}px` }),
+                            .style({
+                              top: `${cursor.row * BlockHorizonChartData.ROW_PITCH + BlockHorizonChartData.ROW_H / 2}px`,
+                            }),
                         ),
                   cursor === null || cursorSeries === null
                     ? ''
@@ -266,7 +279,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
                         .key('tip')
                         .class(css(web.tip))
                         .style({
-                          top: `${cursor.row * ROW_PITCH + ROW_H / 2}px`,
+                          top: `${cursor.row * BlockHorizonChartData.ROW_PITCH + BlockHorizonChartData.ROW_H / 2}px`,
                           ...(crosshairX > 55
                             ? { right: `${100 - crosshairX}%`, marginRight: '14px' }
                             : { left: `${crosshairX}%`, marginLeft: '14px' }),
@@ -304,7 +317,7 @@ const Control = Html.component(blockHorizonChartSpec).make({
                       .key(`latest-${s.id}`)
                       .class(css(web.latestCell))
                       .children(
-                        Icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12 }),
+                        icon(h, { icon: g >= 0 ? ArrowUp : ArrowDown, size: 12 }),
                         v.signed(g),
                         h.span.class(css(blockChromeWeb.srOnly)).children(v.gapWord(g)),
                       );
@@ -326,10 +339,10 @@ const Control = Html.component(blockHorizonChartSpec).make({
  * Horizon chart: daily series folded into bands above and below each one's
  * average, with sorting, band count, crosshair and keyboard scrub.
  */
-export function BlockHorizonChart<M>(h: Html.H<M>, options: BlockHorizonChartOptions<M>) {
+export function blockHorizonChart<M>(h: Html.H<M>, options: BlockHorizonChartOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockHorizonChartProps(options),
-    onEmit: blockHorizonChartEmit(options),
+    props: BlockHorizonChartState.blockHorizonChartProps(options),
+    onEmit: BlockHorizonChartState.blockHorizonChartEmit(options),
   });
 }

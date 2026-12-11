@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 
 import { Database } from '@repo/sync/service/database';
-import { passingFailure } from '@repo/sync/service/settle';
+import * as Settle from '@repo/sync/service/settle';
 import { DatabaseTest } from '@repo/sync/testing/database';
 import { Effect } from 'effect';
 
 for (const code of ['SQLITE_BUSY', 'SQLITE_BUSY_SNAPSHOT', 'SQLITE_LOCKED']) {
   test(`SQLite: a failure with the code ${code} passes`, () => {
     const error = Object.assign(new Error('database is locked'), { code });
-    expect(passingFailure(error)).toBe(true);
+    expect(Settle.passingFailure(error)).toBe(true);
   });
 }
 
@@ -27,5 +27,5 @@ test('SQLite: a real constraint failure from the driver does not pass', async ()
         .pipe(Effect.flip);
     }).pipe(Effect.provide(DatabaseTest())),
   );
-  expect(passingFailure(failure)).toBe(false);
+  expect(Settle.passingFailure(failure)).toBe(false);
 });

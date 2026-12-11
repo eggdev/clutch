@@ -1,19 +1,11 @@
-import { KB_EMBEDS, kbPlural } from '@repo/design-system/ui/block-knowledge-base-data';
+import * as BlockKnowledgeBaseData from '@repo/design-system/ui/block-knowledge-base-data';
 import type { BlockKnowledgeBaseOptions } from '@repo/design-system/ui/block-knowledge-base-options';
-import {
-  BlockKnowledgeBaseMessage as Message,
-  blockKnowledgeBaseSpec,
-  blockKnowledgeBaseState,
-  blockKnowledgeBaseView,
-} from '@repo/design-system/ui/block-knowledge-base-state';
+import * as BlockKnowledgeBaseState from '@repo/design-system/ui/block-knowledge-base-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  kbSourcesTab,
-  kbTestTab,
-} from '@repo/design-system/ui/web/internal/block-knowledge-base-views';
+import * as BlockKnowledgeBaseViews from '@repo/design-system/ui/web/internal/block-knowledge-base-views';
 import { blockKnowledgeBaseWeb as web } from '@repo/design-system/ui/web/internal/block-knowledge-base.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -22,10 +14,11 @@ import { Check, ChevronDown, Plus, Settings } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockKnowledgeBaseSpec).make({
-  ...blockKnowledgeBaseState,
+const Control = Html.component(BlockKnowledgeBaseState.blockKnowledgeBaseSpec).make({
+  ...BlockKnowledgeBaseState.blockKnowledgeBaseState,
   view: (h, model) => {
-    const { searchable, searchableCount, summaryText } = blockKnowledgeBaseView(model);
+    const { searchable, searchableCount, summaryText } =
+      BlockKnowledgeBaseState.blockKnowledgeBaseView(model);
 
     const tabs = [
       { value: 'sources', label: `Sources (${model.sources.length})` },
@@ -45,38 +38,45 @@ const Control = Html.component(blockKnowledgeBaseSpec).make({
               h.p
                 .class(css(blockChrome.subtitle))
                 .children(
-                  `${kbPlural(model.sources.length, 'source')}, ${searchable.toLocaleString('en-US')} passages searchable, ${model.embed}`,
+                  `${BlockKnowledgeBaseData.kbPlural(model.sources.length, 'source')}, ${searchable.toLocaleString('en-US')} passages searchable, ${model.embed}`,
                 ),
             ),
           h.div.class(css(web.headerActions)).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'icon-sm',
-              onPress: Message.ToggleMenu({ menu: 'settings' }),
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.ToggleMenu({
+                menu: 'settings',
+              }),
             })
               .attr('aria-label', 'Knowledge base settings')
-              .children(Icon(h, { icon: Settings, size: 16 })),
-            Button(h, {
+              .children(icon(h, { icon: Settings, size: 16 })),
+            button(h, {
               variant: 'outline',
               size: 'sm',
-              onPress: Message.ToggleMenu({ menu: 'add' }),
+              onPress: BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.ToggleMenu({
+                menu: 'add',
+              }),
             }).children(
-              Icon(h, { icon: Plus, size: 16 }),
+              icon(h, { icon: Plus, size: 16 }),
               'Add source',
-              Icon(h, { icon: ChevronDown, size: 14 }),
+              icon(h, { icon: ChevronDown, size: 14 }),
             ),
             model.menu === 'settings'
               ? h.div.class(css(web.popoverMenu)).children(
                   h.span.class(css(web.popoverLabel)).children('Embedding model for new sources'),
-                  ...KB_EMBEDS.map((embed) =>
+                  ...BlockKnowledgeBaseData.KB_EMBEDS.map((embed) =>
                     h.button
                       .key(embed)
                       .attr('type', 'button')
                       .class(css(web.popoverItem))
-                      .on('click', Message.Embed({ value: embed }))
+                      .on(
+                        'click',
+                        BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Embed({ value: embed }),
+                      )
                       .children(
                         embed,
-                        model.embed === embed ? Icon(h, { icon: Check, size: 14 }) : '',
+                        model.embed === embed ? icon(h, { icon: Check, size: 14 }) : '',
                       ),
                   ),
                 )
@@ -88,12 +88,12 @@ const Control = Html.component(blockKnowledgeBaseSpec).make({
                     h.button
                       .attr('type', 'button')
                       .class(css(web.popoverItem))
-                      .on('click', Message.AddWebOpen())
+                      .on('click', BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddWebOpen())
                       .children('Add a web page'),
                     h.button
                       .attr('type', 'button')
                       .class(css(web.popoverItem))
-                      .on('click', Message.AddFolder())
+                      .on('click', BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.AddFolder())
                       .children('Connect a shared folder'),
                   )
               : '',
@@ -120,19 +120,24 @@ const Control = Html.component(blockKnowledgeBaseSpec).make({
                       active && blockChrome.pickerLabelOn,
                     ),
                   )
-                  .on('click', Message.Tab({ value: t.value }))
+                  .on(
+                    'click',
+                    BlockKnowledgeBaseState.BlockKnowledgeBaseMessage.Tab({ value: t.value }),
+                  )
                   .children(t.label);
               }),
             ),
           h.p.class(css(web.summaryText)).children(summaryText),
         ),
-        model.tab === 'sources' ? kbSourcesTab(h, model) : kbTestTab(h, model, searchableCount),
+        model.tab === 'sources'
+          ? BlockKnowledgeBaseViews.kbSourcesTab(h, model)
+          : BlockKnowledgeBaseViews.kbTestTab(h, model, searchableCount),
         h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.note),
       );
   },
 });
 
-export function BlockKnowledgeBase<M>(h: Html.H<M>, options: BlockKnowledgeBaseOptions = {}) {
+export function blockKnowledgeBase<M>(h: Html.H<M>, options: BlockKnowledgeBaseOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

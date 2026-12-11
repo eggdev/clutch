@@ -1,4 +1,4 @@
-import { must, prWithHead } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Clock } from '@tools/github/github';
 
 export type Result = { ok: boolean; out: string; err: string };
@@ -9,7 +9,7 @@ export type Result = { ok: boolean; out: string; err: string };
  * `cwd` runs it in another folder than the repository root.
  */
 export type Run = (
-  command: Array<string>,
+  command: string[],
   options?: { inherit?: boolean; env?: Record<string, string>; cwd?: string },
 ) => Promise<Result>;
 
@@ -32,8 +32,8 @@ export type OpenPr = { number: number; base: string };
 export async function stackAbove(
   head: string,
   prWithBase: (branch: string) => Promise<{ number: number; head: string } | undefined>,
-  found: Array<number> = [],
-): Promise<Array<number>> {
+  found: number[] = [],
+): Promise<number[]> {
   if (found.length >= 20) {
     throw new Error(`The stack is deeper than 20 PRs above ${head}. Check the PR bases.`);
   }
@@ -51,8 +51,8 @@ export async function openBelow(
   base: string,
   defaultBranch: string,
   openWithHead: (branch: string) => Promise<OpenPr | undefined>,
-  above: Array<number> = [],
-): Promise<{ below: Array<number>; root: string }> {
+  above: number[] = [],
+): Promise<{ below: number[]; root: string }> {
   if (base === defaultBranch) {
     return { below: above, root: base };
   }
@@ -82,12 +82,12 @@ export async function ontoTrunk(
   timing: { clock: Clock; timeout: number; interval: number },
 ) {
   const { number, base, trunk } = pr;
-  const { below } = await openBelow(base, trunk, (head) => prWithHead(run, head));
+  const { below } = await openBelow(base, trunk, (head) => Github.prWithHead(run, head));
   const [bottom] = below;
   if (bottom !== undefined) {
     throw new Error(notBottom(number, bottom, trunk));
   }
-  const ahead = await must(run, [
+  const ahead = await Github.must(run, [
     'gh',
     'api',
     `repos/{owner}/{repo}/compare/${trunk}...${base}`,
@@ -99,13 +99,13 @@ export async function ontoTrunk(
       `#${number} targets ${base}, which has no open PR and is not in ${trunk}. Open or merge the PR of ${base} first.`,
     );
   }
-  await must(run, ['gh', 'pr', 'edit', number, '--base', trunk]);
+  await Github.must(run, ['gh', 'pr', 'edit', number, '--base', trunk]);
   console.log(
     `#${number} targeted ${base}, which ${trunk} already holds. It now targets ${trunk}.`,
   );
   const end = timing.clock.now() + timing.timeout;
   const view = ['gh', 'pr', 'view', number, '--json', 'mergeable', '--jq', '.mergeable'];
-  while ((await must(run, view)) === 'UNKNOWN' && timing.clock.now() < end) {
+  while ((await Github.must(run, view)) === 'UNKNOWN' && timing.clock.now() < end) {
     await timing.clock.sleep(timing.interval);
   }
 }
@@ -119,7 +119,7 @@ const stackRefusal = /part of a stack/iu;
  * so the stack stays a plain chain of bases.
  */
 async function unstack(run: Run, repo: string, number: string, log: (line: string) => void) {
-  const stack = await must(run, [
+  const stack = await Github.must(run, [
     'gh',
     'api',
     `repos/${repo}/pulls/${number}`,
@@ -129,7 +129,13 @@ async function unstack(run: Run, repo: string, number: string, log: (line: strin
   if (!stack) {
     throw new Error(`GitHub refuses #${number} as part of a stack, but reports no stack on it.`);
   }
-  await must(run, ['gh', 'api', '--method', 'POST', `repos/${repo}/stacks/${stack}/unstack`]);
+  await Github.must(run, [
+    'gh',
+    'api',
+    '--method',
+    'POST',
+    `repos/${repo}/stacks/${stack}/unstack`,
+  ]);
   log(`Unlinked GitHub stack ${stack}, so #${number} merges plainly at its checked head.`);
 }
 
@@ -157,7 +163,7 @@ async function retargetAbove(run: Run, branch: string, trunk: string, log: (line
     );
     return;
   }
-  for (const { number } of JSON.parse(list.out.trim() || '[]') as Array<{ number: number }>) {
+  for (const { number } of JSON.parse(list.out.trim() || '[]') as { number: number }[]) {
     const edited = await run(['gh', 'pr', 'edit', String(number), '--base', trunk]);
     log(
       edited.ok

@@ -1,20 +1,15 @@
-import {
-  LOGIN_DAYS,
-  LOGIN_HOUR_LINES,
-  LOGIN_SCHEDULE,
-  loginFieldProps,
-} from '@repo/design-system/ui/block-login-art';
+import * as BlockLoginArt from '@repo/design-system/ui/block-login-art';
 import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
-import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
+import * as BlockLoginState from '@repo/design-system/ui/block-login-state';
 import type {
   BlockLoginModel,
   LoginFlagField,
   LoginTextField,
 } from '@repo/design-system/ui/block-login-state';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLoginWeb as web } from '@repo/design-system/ui/web/internal/block-login.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -22,7 +17,7 @@ import type { Html } from 'effect/ui/html';
 import { CircleAlert, CircleCheck, Eye, EyeOff, Sprout } from 'lucide';
 import type { IconNode } from 'lucide';
 
-export type LoginH = Html.H<typeof Message.Type>;
+export type LoginH = Html.H<typeof BlockLoginState.BlockLoginMessage.Type>;
 export type LoginContent =
   | string
   | ReturnType<typeof loginTextInput>
@@ -61,7 +56,7 @@ export function loginLogoTile(h: LoginH, small = false) {
   return h.span
     .class(loginCss(web.logoTile, small && web.logoTileSm))
     .attr('aria-hidden', 'true')
-    .children(Icon(h, { icon: Sprout, size: small ? 14 : 18 }));
+    .children(uiIcon(h, { icon: Sprout, size: small ? 14 : 18 }));
 }
 
 export function loginOrDivider(h: LoginH, text: string) {
@@ -110,12 +105,14 @@ export function loginTextInput(
   id: string,
   field: LoginTextField,
   value: string,
-  attrs: Readonly<Record<string, string>> = {},
+  attrs: Readonly<globalThis.Record<string, string>> = {},
 ) {
-  return Input(h, { className: loginCss(web.inputBase) })
-    .attrs({ ...loginFieldProps(id, model.errors[field]), ...attrs })
+  return input(h, { className: loginCss(web.inputBase) })
+    .attrs({ ...BlockLoginArt.loginFieldProps(id, model.errors[field]), ...attrs })
     .value(value)
-    .on('input', ({ value: next }) => Message.Edited({ field, value: next }));
+    .on('input', ({ value: next }) =>
+      BlockLoginState.BlockLoginMessage.Edited({ field, value: next }),
+    );
 }
 
 export function loginPasswordInput(
@@ -130,24 +127,26 @@ export function loginPasswordInput(
   labels: BlockLoginLabels,
 ) {
   return h.div.class(loginCss(web.pwRow)).children(
-    Input(h, { className: loginCss(web.pwInput) })
+    input(h, { className: loginCss(web.pwInput) })
       .attrs({
-        ...loginFieldProps(id, model.errors[field], field === 'suPw'),
+        ...BlockLoginArt.loginFieldProps(id, model.errors[field], field === 'suPw'),
         type: shown ? 'text' : 'password',
         autocomplete: auto,
         name: id,
       })
       .value(value)
-      .on('input', ({ value: next }) => Message.Edited({ field, value: next })),
-    Button(h, {
+      .on('input', ({ value: next }) =>
+        BlockLoginState.BlockLoginMessage.Edited({ field, value: next }),
+      ),
+    button(h, {
       variant: 'outline',
       size: 'icon',
-      onPress: Message.Flagged({ field: flag, on: !shown }),
+      onPress: BlockLoginState.BlockLoginMessage.Flagged({ field: flag, on: !shown }),
     })
       .key(`${id}-toggle`)
       .attr('aria-label', shown ? labels.hidePassword : labels.showPassword)
       .attr('aria-pressed', shown ? 'true' : 'false')
-      .children(Icon(h, { icon: shown ? EyeOff : Eye, size: 16 })),
+      .children(uiIcon(h, { icon: shown ? EyeOff : Eye, size: 16 })),
   );
 }
 
@@ -156,18 +155,18 @@ export function loginMethodButton(
   key: string,
   label: string,
   icon: IconNode,
-  message: typeof Message.Type,
+  message: typeof BlockLoginState.BlockLoginMessage.Type,
   quiet = false,
   loading = false,
 ) {
-  return Button(h, {
+  return button(h, {
     variant: quiet ? 'secondary' : 'outline',
     onPress: message,
     loading,
     className: loginCss(web.methodBtn, quiet && web.methodBtnQuiet),
   })
     .key(key)
-    .children(Icon(h, { icon, size: 14 }), label);
+    .children(uiIcon(h, { icon, size: 14 }), label);
 }
 
 export function loginDoneView(h: LoginH, key: string, heading: string, text: string) {
@@ -179,7 +178,7 @@ export function loginDoneView(h: LoginH, key: string, heading: string, text: str
       h.span
         .class(loginCss(web.doneBadge))
         .attr('aria-hidden', 'true')
-        .children(Icon(h, { icon: CircleCheck, size: 20 })),
+        .children(uiIcon(h, { icon: CircleCheck, size: 20 })),
       loginTitle(h, heading, web.titleMt4),
       loginLede(h, text, web.ledeMax),
     );
@@ -190,21 +189,23 @@ export function loginCalendarArt(h: LoginH) {
     .class(loginCss(web.calWrap))
     .attr('aria-hidden', 'true')
     .children(
-      h.div.class(loginCss(web.calDays)).children(LOGIN_DAYS.map((d) => h.span.key(d).children(d))),
+      h.div
+        .class(loginCss(web.calDays))
+        .children(BlockLoginArt.LOGIN_DAYS.map((d) => h.span.key(d).children(d))),
       h.div.class(loginCss(web.calBody)).children(
-        LOGIN_HOUR_LINES.map((top) =>
+        BlockLoginArt.LOGIN_HOUR_LINES.map((top) =>
           h.div
             .key(`line-${top}`)
             .class(loginCss(web.calLine))
             .style({ top: `${top}px` }),
         ),
         h.div.class(loginCss(web.calCols)).children(
-          LOGIN_DAYS.map((d, day) =>
+          BlockLoginArt.LOGIN_DAYS.map((d, day) =>
             h.div
               .key(`day-${d}`)
               .class(loginCss(web.calCol))
               .children(
-                LOGIN_SCHEDULE.filter((s) => s.day === day).map((s) =>
+                BlockLoginArt.LOGIN_SCHEDULE.filter((s) => s.day === day).map((s) =>
                   h.div
                     .key(`block-${day}-${s.top}`)
                     .class(loginCss(web.calSlot, TONE_STYLE[s.tone]))
@@ -255,10 +256,10 @@ export function loginResendControl(
         .class(loginCss(web.resendWait, blockChromeWeb.tabular))
         .attr('aria-live', 'off')
         .children(`${labels.resendIn} ${seconds} ${labels.seconds}`)
-    : Button(h, {
+    : button(h, {
         variant: 'link',
         loading,
-        onPress: Message.ResentCode(),
+        onPress: BlockLoginState.BlockLoginMessage.ResentCode(),
         className: loginCss(web.linkBtn),
       })
         .key('resend-now')
@@ -273,7 +274,7 @@ export function loginServerNote(h: LoginH, key: string, error: string, notice: s
   return [
     error === ''
       ? ''
-      : Alert(h, { variant: 'destructive', icon: CircleAlert, description: error })
+      : WebAlert.alert(h, { variant: 'destructive', icon: CircleAlert, description: error })
           .key(`${key}-error`)
           .class(loginCss(web.serverError)),
     notice === ''

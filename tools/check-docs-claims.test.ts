@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { checkDocsClaims, findClaims, findPrincipleGaps } from '@tools/check-docs-claims';
+import * as CheckDocsClaims from '@tools/check-docs-claims';
 import type { Enforcers } from '@tools/check-docs-claims';
 import { inRepo } from '@tools/testing/in-repo';
 
@@ -14,7 +14,9 @@ const enforcers: Enforcers = {
   root: '/nowhere',
 };
 const problems = (content: string, file = 'docs/contributing/a.md') =>
-  findClaims(file, content, enforcers).map((claim) => `${claim.line}: ${claim.problem}`);
+  CheckDocsClaims.findClaims(file, content, enforcers).map(
+    (claim) => `${claim.line}: ${claim.problem}`,
+  );
 
 test('a claim that names no enforcer fails, from a real doc that promised a missing check', () => {
   expect(
@@ -74,7 +76,7 @@ test('the check reads targets, lint rules and hooks from the repository', async 
         'docs/contributing/a.md':
           '`check-file-size` rejects big files. `no-reexports` rejects re-exports. `guard-guardrails` refuses edits.\n\nA check rejects a missing helper.\n',
       },
-      checkDocsClaims,
+      CheckDocsClaims.checkDocsClaims,
     ),
   ).toEqual([
     'docs/contributing/a.md:3: "A check rejects a missing helper." claims enforcement but names no check, lint rule, test or hook that exists.',
@@ -83,8 +85,8 @@ test('the check reads targets, lint rules and hooks from the repository', async 
 
 const principlesTable = (rows: string) =>
   `| Principle | When to open it | Held by |\n| --- | --- | --- |\n${rows}`;
-const gaps = (pages: Array<string>, rows: string, review = '') =>
-  findPrincipleGaps(pages, principlesTable(rows), review, enforcers);
+const gaps = (pages: string[], rows: string, review = '') =>
+  CheckDocsClaims.findPrincipleGaps(pages, principlesTable(rows), review, enforcers);
 
 test('each principle page needs a row, and the message names the page', () => {
   expect(gaps(['a.md', 'b.md'], '| [A](./a.md) | Always | `check-file-size` |\n')).toEqual([
@@ -106,7 +108,7 @@ test('a Held by cell that is empty or names a missing check fails', () => {
 
 test('a table with no Held by column leaves each of its rows empty', () => {
   expect(
-    findPrincipleGaps(
+    CheckDocsClaims.findPrincipleGaps(
       ['a.md'],
       '| Principle | When |\n| --- | --- |\n| [A](./a.md) | Always |\n',
       '',
@@ -134,7 +136,7 @@ test('the check reads the principles index and its pages from the repository', a
         'docs/principles/a.md': '# A\n',
         'docs/principles/new-rule.md': '# New rule\n',
       },
-      checkDocsClaims,
+      CheckDocsClaims.checkDocsClaims,
     ),
   ).toEqual([
     'docs/principles/index.md: docs/principles/new-rule.md has no row. Add one with its `Held by` cell.',

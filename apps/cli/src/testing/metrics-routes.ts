@@ -14,8 +14,8 @@ export const person = { login: 'jane', type: 'User' };
  * A fake `gh` that answers GET routes from `routes`: by path and query without
  * the paging, else by path alone. Any write fails.
  */
-export function fakeGh(routes: Record<string, unknown>) {
-  const calls: Array<Array<string>> = [];
+export function fakeGh(routes: globalThis.Record<string, unknown>) {
+  const calls: string[][] = [];
   const gh: Gh = (args) => {
     calls.push(args);
     const [route = '', query = ''] = (args.at(-1) ?? '').split('?');
@@ -41,9 +41,9 @@ type Shape = {
   trailer: string;
   ref: string;
   author: { login: string; type: string };
-  labels: Array<string>;
-  files: Array<[string, number, number]>;
-  comments?: Array<string>;
+  labels: string[];
+  files: [string, number, number][];
+  comments?: string[];
 };
 
 export const pullRoutes = (number: number, shape: Shape) => ({
@@ -87,7 +87,7 @@ export const pullRoutes = (number: number, shape: Shape) => ({
       : [],
 });
 
-export const routes: Record<string, unknown> = {
+export const routes: globalThis.Record<string, unknown> = {
   'search/issues': { items: [{ number: 1 }, { number: 2 }] },
   // An agent PR that auto-merge merged at the low step, with a lockfile that does not count.
   ...pullRoutes(1, {

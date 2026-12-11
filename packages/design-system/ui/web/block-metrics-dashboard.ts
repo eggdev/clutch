@@ -1,31 +1,20 @@
-import { withLabels } from '@repo/design-system/ui/block-analytics';
-import { csvHref } from '@repo/design-system/ui/block-metrics-dashboard-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMetricsDashboardData from '@repo/design-system/ui/block-metrics-dashboard-data';
 import type { MetricWindow } from '@repo/design-system/ui/block-metrics-dashboard-data';
 import { metricsDashboardLabels } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { BlockMetricsDashboardOptions } from '@repo/design-system/ui/block-metrics-dashboard-options';
 import type { DashboardView } from '@repo/design-system/ui/block-metrics-dashboard-state';
-import {
-  BlockMetricsDashboardMessage as Message,
-  blockMetricsDashboardEmit,
-  blockMetricsDashboardProps,
-  blockMetricsDashboardSpec,
-  blockMetricsDashboardState,
-  blockMetricsDashboardView,
-  deltaOf,
-} from '@repo/design-system/ui/block-metrics-dashboard-state';
+import * as BlockMetricsDashboardState from '@repo/design-system/ui/block-metrics-dashboard-state';
 import { blockAnalytics as analytics } from '@repo/design-system/ui/styles/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { BlockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { blockRangePicker } from '@repo/design-system/ui/web/block-range-picker';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  renderDashboardSparkline,
-  renderDashboardTrendChart,
-} from '@repo/design-system/ui/web/internal/block-metrics-dashboard-chart';
+import * as BlockMetricsDashboardChart from '@repo/design-system/ui/web/internal/block-metrics-dashboard-chart';
 import { blockMetricsDashboardWeb as web } from '@repo/design-system/ui/web/internal/block-metrics-dashboard.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowDown, ArrowUp, Download } from 'lucide';
@@ -33,15 +22,15 @@ import { ArrowDown, ArrowUp, Download } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockMetricsDashboardSpec).make({
-  ...blockMetricsDashboardState,
+const Control = Html.component(BlockMetricsDashboardState.blockMetricsDashboardSpec).make({
+  ...BlockMetricsDashboardState.blockMetricsDashboardState,
   view: (h, model) => {
     const p = h.props;
-    const view = blockMetricsDashboardView(p, model);
-    const labels = view?.labels ?? withLabels(metricsDashboardLabels, p.labels);
+    const view = BlockMetricsDashboardState.blockMetricsDashboardView(p, model);
+    const labels = view?.labels ?? BlockAnalytics.withLabels(metricsDashboardLabels, p.labels);
     const titleId = h.id('metrics-dashboard-title');
     const deltaBadge = (v: DashboardView, win: MetricWindow, goodDir: 'up' | 'down') => {
-      const { neutral, up, text } = deltaOf(win, labels, v.pct);
+      const { neutral, up, text } = BlockMetricsDashboardState.deltaOf(win, labels, v.pct);
       if (neutral) {
         return h.span.class(css(web.deltaRow, web.deltaNeutral)).children(text);
       }
@@ -49,7 +38,7 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
       return h.span
         .class(css(web.deltaRow, blockChromeWeb.tabular, isGood ? web.deltaGood : web.deltaBad))
         .children(
-          Icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
+          icon(h, { icon: up ? ArrowUp : ArrowDown, size: 12 }),
           h.span.class(css(blockChromeWeb.srOnly)).children(up ? labels.up : labels.down),
           text,
         );
@@ -100,22 +89,25 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                       blockChromeWeb.buttonReset,
                     ),
                   )
-                  .on('click', Message.PickedMetric({ id: m.id }))
+                  .on(
+                    'click',
+                    BlockMetricsDashboardState.BlockMetricsDashboardMessage.PickedMetric({
+                      id: m.id,
+                    }),
+                  )
                   .children(
-                    on
-                      ? h.span.key('mark').attr('aria-hidden', 'true').class(css(web.tileMark))
-                      : undefined,
+                    on && h.span.key('mark').attr('aria-hidden', 'true').class(css(web.tileMark)),
                     h.span
                       .key('text')
                       .class(css(web.tileText))
                       .children(
                         h.span.class(css(web.tileLabel)).children(m.label),
                         h.span.class(css(web.tileValueRow)).children(
-                          RollingNumber(h, {
+                          rollingNumber(h, {
                             key: `${m.id}-value`,
                             text: v.totalOf(m, win.total),
                           }),
-                          m.unit === '' ? undefined : h.span.children(m.unit),
+                          m.unit !== '' && h.span.children(m.unit),
                         ),
                         deltaBadge(v, win, m.good),
                       ),
@@ -123,7 +115,9 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                       .key('spark')
                       .attr('aria-hidden', 'true')
                       .class(css(web.sparkWrap))
-                      .children(renderDashboardSparkline(h, win.current, on)),
+                      .children(
+                        BlockMetricsDashboardChart.renderDashboardSparkline(h, win.current, on),
+                      ),
                   );
               }),
             ),
@@ -132,15 +126,16 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
               h.h3.class(css(web.chartTitle)).children(v.byDay),
               h.label.class(css(web.compareLabel)).children(
                 v.compareText,
-                Switch(h, {
+                switchControl(h, {
                   key: 'metrics-dashboard-compare',
                   checked: model.compare,
-                  onCheckedChange: (on) => Message.ToggledCompare({ on }),
+                  onCheckedChange: (on) =>
+                    BlockMetricsDashboardState.BlockMetricsDashboardMessage.ToggledCompare({ on }),
                 }),
               ),
             ),
             h.p.attr('aria-live', 'polite').class(css(web.peakLine)).children(v.peakText),
-            renderDashboardTrendChart(h, v, model.compare),
+            BlockMetricsDashboardChart.renderDashboardTrendChart(h, v, model.compare),
           ),
         ),
         p.splits.length > 0 &&
@@ -161,18 +156,22 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
             ),
           h.div.class(css(web.headerActions)).children(
             p.ranges.length > 1 &&
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'metrics-dashboard-range',
                 label: labels.range,
                 options: p.ranges,
                 value: p.range ?? model.range,
-                onChange: (r) => Message.PickedRange({ range: r }),
+                onChange: (r) =>
+                  BlockMetricsDashboardState.BlockMetricsDashboardMessage.PickedRange({ range: r }),
               }),
             view !== null &&
               p.downloadName !== '' &&
               p.status === 'ready' &&
               h.a
-                .attrs({ href: csvHref(view.w), download: `${p.downloadName}.csv` })
+                .attrs({
+                  href: BlockMetricsDashboardData.csvHref(view.w),
+                  download: `${p.downloadName}.csv`,
+                })
                 .class(
                   css(
                     blockChrome.button,
@@ -183,13 +182,15 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
                     web.downloadLink,
                   ),
                 )
-                .children(Icon(h, { icon: Download, size: 14 }), labels.download),
+                .children(icon(h, { icon: Download, size: 14 }), labels.download),
           ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockMetricsDashboardState.BlockMetricsDashboardMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: view === null,
           labels,
@@ -204,10 +205,10 @@ const Control = Html.component(blockMetricsDashboardSpec).make({
  * Metrics dashboard: pick a range and a figure, read its trend against the
  * period before, and see where it came from.
  */
-export function BlockMetricsDashboard<M>(h: Html.H<M>, options: BlockMetricsDashboardOptions<M>) {
+export function blockMetricsDashboard<M>(h: Html.H<M>, options: BlockMetricsDashboardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMetricsDashboardProps(options),
-    onEmit: blockMetricsDashboardEmit(options),
+    props: BlockMetricsDashboardState.blockMetricsDashboardProps(options),
+    onEmit: BlockMetricsDashboardState.blockMetricsDashboardEmit(options),
   });
 }

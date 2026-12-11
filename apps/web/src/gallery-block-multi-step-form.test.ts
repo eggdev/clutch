@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { BlockMultiStepForm } from '@repo/design-system/ui/web/block-multi-step-form';
+import { blockMultiStepForm } from '@repo/design-system/ui/web/block-multi-step-form';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -28,7 +28,7 @@ const FastDemo = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => BlockMultiStepForm(h, { key: 'multi-step-form-fast', createMs: 50 }),
+  view: (h) => blockMultiStepForm(h, { key: 'multi-step-form-fast', createMs: 50 }),
 });
 
 const run = <A>(

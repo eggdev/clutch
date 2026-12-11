@@ -7,15 +7,7 @@ import type {
 } from '@repo/design-system/ui/command-options';
 import { commandScore } from '@repo/design-system/ui/command-score';
 import type { Resolved, Tree } from '@repo/design-system/ui/command-tree';
-import {
-  initialDom,
-  isCommandNode,
-  itemsInOrder,
-  LIST,
-  nextDom,
-  resolve,
-  siblingsOf,
-} from '@repo/design-system/ui/command-tree';
+import * as CommandTree from '@repo/design-system/ui/command-tree';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
@@ -119,15 +111,15 @@ function selectionOf(
 
 function layoutOf<M>(known: Tree, store: CommandStore, config: CommandConfig<M>): Layout {
   const filter = config.filter ?? defaultFilter;
-  const resolved = resolve(known, store.search, config.shouldFilter, filter);
+  const resolved = CommandTree.resolve(known, store.search, config.shouldFilter, filter);
   const stored =
     store.dom.length > 0
       ? store.dom
-      : initialDom(known, resolve(known, '', config.shouldFilter, filter));
+      : CommandTree.initialDom(known, CommandTree.resolve(known, '', config.shouldFilter, filter));
   // A node the stored order lacks (a view that changed) goes last.
   const missing = [...resolved.mounted].filter((id) => !stored.includes(id));
   const dom = [...stored.filter((id) => resolved.mounted.has(id)), ...missing];
-  const items = itemsInOrder(known, dom);
+  const items = CommandTree.itemsInOrder(known, dom);
   const selectedValue = selectionOf(store.value, items, known.list !== null);
   const selectedItem =
     selectedValue === '' ? undefined : items.find((item) => item.value === selectedValue);
@@ -139,12 +131,12 @@ function layoutOf<M>(known: Tree, store: CommandStore, config: CommandConfig<M>)
       return node === undefined ? [] : [node];
     });
   };
-  const listItems = enabled(itemsInOrder(known, dom, [LIST]));
-  const groups = ordered(siblingsOf(known, LIST))
+  const listItems = enabled(CommandTree.itemsInOrder(known, dom, [CommandTree.LIST]));
+  const groups = ordered(CommandTree.siblingsOf(known, CommandTree.LIST))
     .filter((node): node is CommandGroupNode => node.kind === 'group')
     .map((group) => ({
       id: group.id,
-      items: enabled(itemsInOrder(known, dom, [group.id])),
+      items: enabled(CommandTree.itemsInOrder(known, dom, [group.id])),
     }));
   return {
     resolved,
@@ -250,7 +242,7 @@ export function commandPass<M, Content, Inline = Content>(
     tree: (): Tree => ({ root: known?.root ?? [], list: known?.list ?? listed }),
     /** The order of the nodes after the search changes to `search`. */
     compute: (search: string) =>
-      nextDom(
+      CommandTree.nextDom(
         known ?? { root: [], list: null },
         store.dom,
         search,
@@ -261,7 +253,7 @@ export function commandPass<M, Content, Inline = Content>(
 }
 
 function isList<T>(value: T | ReadonlyArray<T>): value is ReadonlyArray<T> {
-  return Array.isArray(value);
+  return globalThis.Array.isArray(value);
 }
 
 /**
@@ -280,7 +272,8 @@ export function commandChildren<Parts, Out, Content, Inline>(
   ) => Out | CommandNode<Content, Inline> | ReadonlyArray<Out | CommandNode<Content, Inline>>,
 ) {
   type Piece = Out | CommandNode<Content, Inline>;
-  const isNode = (piece: Piece): piece is CommandNode<Content, Inline> => isCommandNode(piece);
+  const isNode = (piece: Piece): piece is CommandNode<Content, Inline> =>
+    CommandTree.isCommandNode(piece);
   const piecesOf = (parts: Parts): ReadonlyArray<Piece> => {
     const result = view(parts);
     return isList<Piece>(result) ? result : [result];
@@ -291,7 +284,7 @@ export function commandChildren<Parts, Out, Content, Inline>(
   const out = piecesOf(second.parts);
   const rendered = second.render(out.filter(isNode));
   let placed = false;
-  const children: Array<Out> = [];
+  const children: Out[] = [];
   for (const child of out) {
     if (!isNode(child)) {
       children.push(child);

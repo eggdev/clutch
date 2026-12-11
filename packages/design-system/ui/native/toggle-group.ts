@@ -1,12 +1,12 @@
 import type { ToggleGroupOptions } from '@repo/design-system/ui/choice-options';
-import { toggleProps } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { ChoiceControl } from '@repo/design-system/ui/native/internal/choice-control';
 import type { ChoiceView, ChoiceText } from '@repo/design-system/ui/native/internal/choice-control';
 import { choice } from '@repo/design-system/ui/native/styles/choice-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-export function ToggleGroup<M, R = never>(
+export function toggleGroup<M, R = never>(
   h: ThemedH<M>,
   options: ToggleGroupOptions<
     M,
@@ -15,7 +15,7 @@ export function ToggleGroup<M, R = never>(
     Exclude<View.Content<M, R>, View.Text>
   >,
 ) {
-  const props = toggleProps(options);
+  const props = ChoiceState.toggleProps(options);
   const single = props.mode === 'single';
   const toolbar = options.variant === 'toolbar';
   const pill = options.variant === 'pill';

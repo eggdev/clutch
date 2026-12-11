@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { bundleProblems, checkBundle, firstScreen, moduleBudget } from '@tools/check-bundle';
+import * as CheckBundle from '@tools/check-bundle';
 import { inRepo } from '@tools/testing/in-repo';
 
 const budget = 391;
-const count = (dist: string) => bundleProblems(dist, budget);
+const count = (dist: string) => CheckBundle.bundleProblems(dist, budget);
 
 const manifest = JSON.stringify({
   'virtual:entry': {
@@ -20,13 +20,13 @@ const manifest = JSON.stringify({
 });
 
 /** A built page that names each file as a module script, and the first also as a preload. */
-const page = (...files: Array<string>) =>
+const page = (...files: string[]) =>
   [
     `<link rel="modulepreload" fetchPriority="low" href="/${files[0] ?? ''}"/>`,
     ...files.map((file) => `<script type="module" src="/${file}" async=""></script>`),
   ].join('');
 
-type Modules = { entry: Array<string>; vendor: Array<string>; notes: Array<string> };
+type Modules = { entry: string[]; vendor: string[]; notes: string[] };
 
 /** A built client folder: a home page, a notes page that loads one more chunk, and a chunk that loads later. */
 const dist = (modules: Modules, later = ['node_modules/effect/dist/Effect.js']) => ({
@@ -49,7 +49,7 @@ const few: Modules = {
 };
 
 test('the first screen of a page is its scripts and their static imports, not a dynamic import', () => {
-  expect(firstScreen(page('assets/entry.js'), JSON.parse(manifest))).toEqual([
+  expect(CheckBundle.firstScreen(page('assets/entry.js'), JSON.parse(manifest))).toEqual([
     'assets/entry.js',
     'assets/vendor.js',
   ]);
@@ -124,7 +124,7 @@ test('the project config controls the module limit', async () => {
   for (const max of [3, 4]) {
     const result = await inRepo(
       { ...dist(few), 'clutch.yaml': `bundle:\n  max_modules: ${max}\n` },
-      (root) => bundleProblems(root, moduleBudget(root)),
+      (root) => CheckBundle.bundleProblems(root, CheckBundle.moduleBudget(root)),
     );
     expect(result.problems.length).toBe(max === 3 ? 1 : 0);
   }
@@ -138,7 +138,7 @@ test('a missing or invalid module budget needs a project setting', async () => {
     'bundle: {max_modules: "4"}',
   ]) {
     await inRepo({ 'clutch.yaml': value }, (root) => {
-      expect(() => moduleBudget(root)).toThrow('positive integer');
+      expect(() => CheckBundle.moduleBudget(root)).toThrow('positive integer');
     });
   }
 });
@@ -156,7 +156,7 @@ test('a repository without web apps needs no bundle budget, through the API or C
         ...apps,
       },
       (root) => {
-        expect(checkBundle(root)).toEqual([]);
+        expect(CheckBundle.checkBundle(root)).toEqual([]);
         const run = Bun.spawnSync(
           [process.execPath, path.join(import.meta.dir, 'check-bundle.ts')],
           { cwd: root },
@@ -178,7 +178,7 @@ test('a web app still requires a module budget', async () => {
       }),
     },
     (root) => {
-      expect(() => checkBundle(root)).toThrow('Set bundle.max_modules');
+      expect(() => CheckBundle.checkBundle(root)).toThrow('Set bundle.max_modules');
     },
   );
 });

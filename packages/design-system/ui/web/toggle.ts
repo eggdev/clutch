@@ -1,12 +1,12 @@
 import type { ToggleOptions } from '@repo/design-system/ui/options';
-import { toggle } from '@repo/design-system/ui/styles/toggle';
-import { toggleSpec, ToggleMessage, ToggleEvent } from '@repo/design-system/ui/toggle-state';
+import { toggle as toggleStyles } from '@repo/design-system/ui/styles/toggle';
+import * as ToggleState from '@repo/design-system/ui/toggle-state';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Toggle as KitToggle } from 'effect/ui/kit';
 
-const ToggleControl = Html.component(toggleSpec).make({
+const ToggleControl = Html.component(ToggleState.toggleSpec).make({
   init: ($) => ({ pressed: $.props.defaultPressed ?? false }),
   update: {
     Pressed: ($) => {
@@ -15,7 +15,7 @@ const ToggleControl = Html.component(toggleSpec).make({
       }
       const pressed = !($.props.pressed ?? $.model.pressed);
       return ($.props.pressed === undefined ? $.evolve({ pressed }) : $).emit(
-        ToggleEvent.Changed({ pressed }),
+        ToggleState.ToggleEvent.Changed({ pressed }),
       );
     },
   },
@@ -24,16 +24,19 @@ const ToggleControl = Html.component(toggleSpec).make({
     const disabled = h.props.disabled ?? false;
     const outline = h.props.variant === 'outline';
     const size = h.props.size === 'default' ? 'regular' : (h.props.size ?? 'regular');
-    return KitToggle(h, { props: { pressed, disabled }, onToggle: () => ToggleMessage.Pressed() })
+    return KitToggle(h, {
+      props: { pressed, disabled },
+      onToggle: () => ToggleState.ToggleMessage.Pressed(),
+    })
       .attrs(h.props.attrs ?? {})
       .attr('data-state', pressed ? 'on' : 'off')
       .class(
         stylex.props(
-          toggle.base,
-          toggle[size],
-          outline && toggle.outline,
-          pressed && toggle.selected,
-          disabled && toggle.disabled,
+          toggleStyles.base,
+          toggleStyles[size],
+          outline && toggleStyles.outline,
+          pressed && toggleStyles.selected,
+          disabled && toggleStyles.disabled,
         ).className,
         h.props.className,
       )
@@ -41,7 +44,7 @@ const ToggleControl = Html.component(toggleSpec).make({
   },
 });
 
-export function Toggle<M, R = never>(h: Html.H<M>, options: ToggleOptions<M, View.Input<M, R>>) {
+export function toggle<M, R = never>(h: Html.H<M>, options: ToggleOptions<M, View.Input<M, R>>) {
   const { key, onPressedChange, children, ...props } = options;
   return ToggleControl(h, {
     key,

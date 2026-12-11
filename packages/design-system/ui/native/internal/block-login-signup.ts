@@ -1,16 +1,10 @@
 import type { BlockLoginLabels } from '@repo/design-system/ui/block-login-options';
-import { BlockLoginMessage as Message } from '@repo/design-system/ui/block-login-state';
+import * as BlockLoginState from '@repo/design-system/ui/block-login-state';
 import type { BlockLoginModel } from '@repo/design-system/ui/block-login-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import {
-  loginNativeField,
-  loginNativePasswordInput,
-  loginNativePrimaryBtn,
-  loginNativeServerNote,
-  loginNativeTextInput,
-} from '@repo/design-system/ui/native/internal/block-login-views';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
+import * as BlockLoginViews from '@repo/design-system/ui/native/internal/block-login-views';
 import type { LoginNativeH } from '@repo/design-system/ui/native/internal/block-login-views';
 
 export function loginNativeSignupFlow(
@@ -28,7 +22,7 @@ export function loginNativeSignupFlow(
     .children(
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 18,
           lineHeight: 26,
           fontWeight: '500',
@@ -37,7 +31,7 @@ export function loginNativeSignupFlow(
         .children(l.signupTitle),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 14,
           lineHeight: 20,
           color: theme.fgMuted,
@@ -50,31 +44,31 @@ export function loginNativeSignupFlow(
           h.view
             .style({ flex: 1 })
             .children(
-              loginNativeField(
+              BlockLoginViews.loginNativeField(
                 h,
                 theme,
                 { label: l.name, error: err('suName') },
-                loginNativeTextInput(h, 'suName', model.suName),
+                BlockLoginViews.loginNativeTextInput(h, 'suName', model.suName),
               ),
             ),
           h.view
             .style({ flex: 1 })
             .children(
-              loginNativeField(
+              BlockLoginViews.loginNativeField(
                 h,
                 theme,
                 { label: l.organization, note: l.optional },
-                loginNativeTextInput(h, 'suClinic', model.suClinic),
+                BlockLoginViews.loginNativeTextInput(h, 'suClinic', model.suClinic),
               ),
             ),
         ),
-      loginNativeField(
+      BlockLoginViews.loginNativeField(
         h,
         theme,
         { label: l.workEmail, error: err('suEmail'), marginTop: 6 },
-        loginNativeTextInput(h, 'suEmail', model.suEmail, l.emailPlaceholder),
+        BlockLoginViews.loginNativeTextInput(h, 'suEmail', model.suEmail, l.emailPlaceholder),
       ),
-      loginNativeField(
+      BlockLoginViews.loginNativeField(
         h,
         theme,
         {
@@ -83,25 +77,34 @@ export function loginNativeSignupFlow(
           hint: l.passwordHint,
           marginTop: 6,
         },
-        loginNativePasswordInput(h, theme, 'suPw', model.suPw, model.suShow, 'suShow', l),
+        BlockLoginViews.loginNativePasswordInput(
+          h,
+          theme,
+          'suPw',
+          model.suPw,
+          model.suShow,
+          'suShow',
+          l,
+        ),
       ),
       h.view.style({ marginTop: 6 }).children(
-        Checkbox(h, {
+        NativeCheckbox.checkbox(h, {
           key: 'login-su-accept',
           label: l.accept,
           checked: model.suAccept,
-          onCheckedChange: (on) => Message.Flagged({ field: 'suAccept', on }),
+          onCheckedChange: (on) =>
+            BlockLoginState.BlockLoginMessage.Flagged({ field: 'suAccept', on }),
         }),
       ),
       h.text
         .style({ minHeight: 16, fontSize: 12, color: theme.errorFg, marginTop: 4 })
         .children(err('suAccept') ?? ''),
-      loginNativeServerNote(h, theme, server.error, server.notice),
-      loginNativePrimaryBtn(
+      BlockLoginViews.loginNativeServerNote(h, theme, server.error, server.notice),
+      BlockLoginViews.loginNativePrimaryBtn(
         h,
         'submit-signup',
         l.createAccount,
-        Message.SubmittedSignup(),
+        BlockLoginState.BlockLoginMessage.SubmittedSignup(),
         8,
         pending,
       ),

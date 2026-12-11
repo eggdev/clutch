@@ -7,7 +7,7 @@ import type {
 /** Sample work across Fernhill's five teams for BlockSemanticZoom: teams, projects, tasks. */
 type RawTask = readonly [name: string, status: WorkStatus, due: string | null, who: string];
 
-const PEOPLE: Readonly<Record<string, string>> = {
+const PEOPLE: Readonly<globalThis.Record<string, string>> = {
   IM: 'Iris Moon',
   CD: 'Cara Doyle',
   DP: 'Dev Patel',

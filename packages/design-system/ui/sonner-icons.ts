@@ -27,25 +27,16 @@ const error: SonnerMark = {
   path: 'M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z',
 };
 
+const SONNER_MARKS: Readonly<Partial<globalThis.Record<SonnerType, SonnerMark>>> = {
+  success,
+  info,
+  warning,
+  error,
+};
+
 /** The mark of a type of toast; the others have none. */
 export function sonnerMark(type: SonnerType | undefined): SonnerMark | undefined {
-  switch (type) {
-    case 'success': {
-      return success;
-    }
-    case 'info': {
-      return info;
-    }
-    case 'warning': {
-      return warning;
-    }
-    case 'error': {
-      return error;
-    }
-    default: {
-      return undefined;
-    }
-  }
+  return type === undefined ? undefined : SONNER_MARKS[type];
 }
 
 /** The cross of the close button: two strokes in a 24-unit box. */

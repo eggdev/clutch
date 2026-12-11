@@ -52,7 +52,7 @@ export function revenueOf(startingMrr: number, months: ReadonlyArray<RevenueMont
   const added = months.map((m) => m.added);
   const upgrades = months.map((m) => m.upgrades);
   const lost = months.map((m) => m.lost);
-  const mrr: Array<number> = [startingMrr];
+  const mrr: number[] = [startingMrr];
   for (const [i, m] of months.entries()) {
     mrr.push((mrr[i] ?? 0) + m.added + m.upgrades - m.lost);
   }
@@ -161,8 +161,8 @@ export function buildExplorerGeometry(
   const lostTopPts = rows.map((r, i) => [xAt(i), yAt(-r.lost)] as const);
   const netPts = rows.map((r, i) => [xAt(i), yAt(r.net)] as const);
 
-  const prevSegments: Array<string> = [];
-  let run: Array<readonly [number, number]> = [];
+  const prevSegments: string[] = [];
+  let run: (readonly [number, number])[] = [];
   for (const [i, r] of rows.entries()) {
     if (r.prevNet !== null) {
       run.push([xAt(i), yAt(r.prevNet)]);

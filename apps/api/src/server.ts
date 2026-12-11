@@ -1,22 +1,22 @@
-import { SyncGroupsFromAccess } from '@repo/access/service/access';
+import * as Access from '@repo/access/service/access';
 import { Actors } from '@repo/identity/service/actors';
 import { Auth } from '@repo/identity/service/auth';
 import type { ServerChange, ServicesOf } from '@repo/sync/commands/server-change.server';
 import { HttpRoutes } from '@repo/sync/runtime/http-routes.server';
-import { JobRunner } from '@repo/sync/runtime/job-runner.server';
+import * as RuntimeJobRunner from '@repo/sync/runtime/job-runner.server';
 import { syncSchedules } from '@repo/sync/runtime/jobs.server';
-import { mcpRoute } from '@repo/sync/runtime/mcp.server';
+import * as Mcp from '@repo/sync/runtime/mcp.server';
 import { migrateSync } from '@repo/sync/runtime/migrate.server';
 import { SyncServer } from '@repo/sync/runtime/server.server';
 import { Database } from '@repo/sync/service/database';
-import { eventLog } from '@repo/sync/service/event-log';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
 import type { EventLog } from '@repo/sync/service/event-log';
-import { OutboxLive } from '@repo/sync/service/jobs';
+import * as Jobs from '@repo/sync/service/jobs';
 import type { Outbox, RunnableJob } from '@repo/sync/service/jobs';
 import type { Route, RouteServicesOf } from '@repo/sync/service/routes';
-import { serverOf } from '@repo/sync/service/server-package.server';
+import * as ServiceServerPackage from '@repo/sync/service/server-package.server';
 import type { ServerPackage } from '@repo/sync/service/server-package.server';
-import { Sessions, SessionsLive } from '@repo/sync/service/sessions';
+import * as ServiceSessions from '@repo/sync/service/sessions';
 import type { SyncGroups } from '@repo/sync/service/sync-groups';
 import type { Wake } from '@repo/sync/service/wake';
 import { Config, Effect, Layer, Option } from 'effect';
@@ -78,7 +78,7 @@ const authRoutes = Layer.effectDiscard(
       return;
     }
     const auth = maybeAuth.value;
-    const sessions = yield* Sessions;
+    const sessions = yield* ServiceSessions.Sessions;
     yield* router.add('*', '/api/auth/*', (request) =>
       Effect.gen(function* () {
         const isSignOut =
@@ -117,11 +117,11 @@ export function api<E, R>(
     jobs,
     routes: packageRoutes,
     migrations,
-  } = serverOf([...packages, ...more]);
+  } = ServiceServerPackage.serverOf([...packages, ...more]);
   /** The HTTP routes of the packages, and the MCP endpoint that serves each command with a `tool` declaration. */
   const routes = [
     ...packageRoutes,
-    mcpRoute<ServicesOf<typeof serverChanges>>(serverChanges, contracts),
+    Mcp.mcpRoute<ServicesOf<typeof serverChanges>>(serverChanges, contracts),
   ];
   /** Runs the migrations of the sync engine, then of each package, before the server takes a request. */
   const migrated = Layer.effectDiscard(
@@ -143,12 +143,12 @@ export function api<E, R>(
     ),
   ).pipe(
     Layer.provide(RpcSerialization.layerJson),
-    Layer.provideMerge(JobRunner(jobs, syncSchedules, contracts)),
-    Layer.provide(eventLog(contracts)),
-    Layer.provide(OutboxLive),
-    Layer.provide(SyncGroupsFromAccess),
+    Layer.provideMerge(RuntimeJobRunner.JobRunner(jobs, syncSchedules, contracts)),
+    Layer.provide(ServiceEventLog.eventLog(contracts)),
+    Layer.provide(Jobs.OutboxLive),
+    Layer.provide(Access.SyncGroupsFromAccess),
     // The app keeps `Sessions`, so a sign-out can end a user's sockets.
-    Layer.provideMerge(SessionsLive),
+    Layer.provideMerge(ServiceSessions.SessionsLive),
     // One wake for the event log and the sessions.
     Layer.provide(Layer.provideMerge(migrated, database)),
   );

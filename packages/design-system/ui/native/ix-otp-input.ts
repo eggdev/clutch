@@ -1,29 +1,24 @@
 import * as Native from '@effect/ui-native/Native';
 import type { IxOtpInputOptions } from '@repo/design-system/ui/ix-otp-input-options';
-import {
-  ixOtpBindings,
-  ixOtpEffectiveChars,
-  ixOtpHasStatus,
-  ixOtpMessage,
-  ixOtpSpec,
-  ixOtpState,
-  ixOtpStatusMessage,
-} from '@repo/design-system/ui/ix-otp-input-state';
-import { ixOtpInput } from '@repo/design-system/ui/native/styles/ix-otp-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxOtpInputState from '@repo/design-system/ui/ix-otp-input-state';
+import { ixOtpInput as ixOtpInputStyles } from '@repo/design-system/ui/native/styles/ix-otp-input';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make({
-  ...ixOtpState,
+const Control = Native.component({
+  ...IxOtpInputState.ixOtpSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...IxOtpInputState.ixOtpState,
   view: (h, model) => {
     const { length, mode, status, label, groupEvery, disabled, fill } = h.props;
-    const styles = ixOtpInput(h.reads.theme);
-    const chars = ixOtpEffectiveChars(h.props, model);
+    const styles = ixOtpInputStyles(h.reads.theme);
+    const chars = IxOtpInputState.ixOtpEffectiveChars(h.props, model);
     const value = chars.join('');
     const error = status === 'error';
     const success = status === 'success';
-    const hasStatus = ixOtpHasStatus(h.props);
-    const statusText = ixOtpStatusMessage(h.props);
+    const hasStatus = IxOtpInputState.ixOtpHasStatus(h.props);
+    const statusText = IxOtpInputState.ixOtpStatusMessage(h.props);
 
     return h.view
       .style({ ...styles.root.view, ...(fill ? styles.rootFill.view : undefined) })
@@ -31,7 +26,7 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
         h.view
           .style({ ...styles.group.view, ...(fill ? styles.groupFill.view : undefined) })
           .children(
-            Array.from({ length }, (_, index) => {
+            globalThis.Array.from({ length }, (_, index) => {
               const char = chars[index] ?? '';
               const active = model.focused === index;
               const hasGap = groupEvery > 0 && index > 0 && index % groupEvery === 0;
@@ -53,8 +48,8 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
                   ...(disabled ? styles.cellDisabled.view : undefined),
                 })
                 .children(
-                  char ? h.text.style(styles.glyph.text).children(char) : null,
-                  showCaret ? h.view.style(styles.caret.view) : null,
+                  Boolean(char) && h.text.style(styles.glyph.text).children(char),
+                  showCaret && h.view.style(styles.caret.view),
                 );
             }),
             h.input
@@ -69,26 +64,27 @@ const Control = Native.component({ ...ixOtpSpec, reads: nativeThemeReads }).make
               .prop('accessibilityLabel', label)
               .prop('accessibilityHint', hasStatus ? statusText : undefined)
               .style({ ...styles.nativeField.view, ...styles.nativeField.text })
-              .on('input', ({ value: next }) => ixOtpMessage.ReplacedAll({ text: next }))
-              .on('focus', () =>
-                ixOtpMessage.Focused({ index: Math.min(value.length, length - 1) }),
+              .on('input', ({ value: next }) =>
+                IxOtpInputState.ixOtpMessage.ReplacedAll({ text: next }),
               )
-              .on('blur', ixOtpMessage.Blurred()),
+              .on('focus', () =>
+                IxOtpInputState.ixOtpMessage.Focused({ index: Math.min(value.length, length - 1) }),
+              )
+              .on('blur', IxOtpInputState.ixOtpMessage.Blurred()),
           ),
-        hasStatus
-          ? h.text
-              .prop('accessibilityLiveRegion', 'polite')
-              .style({
-                ...styles.status.text,
-                ...(error ? styles.statusError.text : undefined),
-                ...(success ? styles.statusSuccess.text : undefined),
-              })
-              .children(statusText)
-          : null,
+        hasStatus &&
+          h.text
+            .prop('accessibilityLiveRegion', 'polite')
+            .style({
+              ...styles.status.text,
+              ...(error ? styles.statusError.text : undefined),
+              ...(success ? styles.statusSuccess.text : undefined),
+            })
+            .children(statusText),
       );
   },
 });
 
-export function IxOtpInput<M>(h: ThemedH<M>, options: IxOtpInputOptions<M> = {}) {
-  return Control(h, ixOtpBindings(options));
+export function ixOtpInput<M>(h: ThemedH<M>, options: IxOtpInputOptions<M> = {}) {
+  return Control(h, IxOtpInputState.ixOtpBindings(options));
 }

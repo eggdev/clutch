@@ -2,9 +2,6 @@
   "schemaVersion": 1,
   "about": "Old design findings by file, rule and text. `bun tools/check-design-system.ts` lowers each count; it never raises one. See docs/contributing/setup/checks.md#design-baseline.",
   "findings": {
-    "apps/native/src/app.ts": {
-      "repo-components/no-restyle": { "style({ paddingHorizontal: nativeMetrics.spacing * 4 })": 1 }
-    },
     "apps/native/src/gallery-ai-visuals.ts": {
       "repo-components/design-system-only": { "h.text": 4 }
     },

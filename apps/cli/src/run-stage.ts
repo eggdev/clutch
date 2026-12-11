@@ -1,7 +1,7 @@
 import { appendFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import type { Stage } from '@/next-step';
 import type { Provider } from '@/providers';
 
@@ -87,7 +87,7 @@ function commandFor(provider: Provider, stage: RunnableStage) {
  * migration, so each commit before that would fail. The migration ends with a
  * full `validate`.
  */
-function withoutGitHooks(env: Record<string, string | undefined>) {
+function withoutGitHooks(env: globalThis.Record<string, string | undefined>) {
   const count = Number(env['GIT_CONFIG_COUNT'] ?? 0);
   return {
     ...env,
@@ -107,7 +107,7 @@ export async function runStage(options: {
   provider: Provider;
   stage: RunnableStage;
   root: string;
-  env: Record<string, string | undefined>;
+  env: globalThis.Record<string, string | undefined>;
   onEvent?: (line: string) => void;
 }) {
   const { provider, stage, root } = options;
@@ -122,7 +122,7 @@ export async function runStage(options: {
     return proc.exited;
   }
 
-  const gitDir = path.resolve(root, await gitOrThrow(root, 'rev-parse', '--git-dir'));
+  const gitDir = path.resolve(root, await Git.gitOrThrow(root, 'rev-parse', '--git-dir'));
   const log = path.join(gitDir, `template-install-${stage}.log`);
   const proc = Bun.spawn(cmd, {
     cwd: root,

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { RunnersConfig } from '@/runners';
-import { createRunnerPool } from '@/runners';
+import * as Runners from '@/runners';
 
 const t = (s: string) => `2026-12-11T00:${s}Z`;
 const cLab = ['self-hosted', 'linux', 'ARM64', 'clutch-ci'];
@@ -12,7 +12,7 @@ const mkRun = (id: number, event: string, status: string, s: string) => ({
   status,
   created_at: t(s),
 });
-const mkJob = (id: number, labels: Array<string>, s: string) => ({
+const mkJob = (id: number, labels: string[], s: string) => ({
   id,
   status: 'queued',
   labels,
@@ -39,14 +39,14 @@ const baseConfig: RunnersConfig = {
 };
 
 test('shared pool caps slots across repos, prioritizes push over PR, passes JIT on stdin & token in env', async () => {
-  const launched: Array<{ args: Array<string>; stdin: string; env: Record<string, string> }> = [];
-  const releases: Array<() => void> = [];
+  const launched: { args: string[]; stdin: string; env: globalThis.Record<string, string> }[] = [];
+  const releases: (() => void)[] = [];
   const completedRuns = new Set<number>();
   let etagVersion = 0;
   let time = 1_000_000;
   let etagHits = 0;
 
-  const pool = createRunnerPool({
+  const pool = Runners.createRunnerPool({
     now: () => time,
     hostname: () => 'spark',
     mkdir: () => Promise.resolve(),
@@ -75,7 +75,7 @@ test('shared pool caps slots across repos, prioritizes push over PR, passes JIT 
           },
         });
       }
-      const routes: Record<string, { etag?: string; data: unknown }> = {
+      const routes: globalThis.Record<string, { etag?: string; data: unknown }> = {
         'neighborhood/actions/runs?per_page=30': {
           etag: '"n-0"',
           data: { workflow_runs: [mkRun(201, 'pull_request', 'queued', '00:30')] },
@@ -140,7 +140,7 @@ test('shared pool caps slots across repos, prioritizes push over PR, passes JIT 
 });
 
 test('count-based tracking prevents duplicate burst launches and immediately replaces a crashed boot container', async () => {
-  const releases: Array<() => void> = [];
+  const releases: (() => void)[] = [];
   let jobStates = ['queued', 'queued', 'queued'];
   const config: RunnersConfig = {
     poll_seconds: 10,
@@ -149,7 +149,7 @@ test('count-based tracking prevents duplicate burst launches and immediately rep
     defaults: { cpus: 4, memory: '12g', shm_size: '2g' },
     repos: { 'eggdev/neighborhood': { image: 'neighborhood-runner:current', labels: nLab } },
   };
-  const pool = createRunnerPool({
+  const pool = Runners.createRunnerPool({
     now: () => 2_000_000,
     hostname: () => 'spark',
     mkdir: () => Promise.resolve(),

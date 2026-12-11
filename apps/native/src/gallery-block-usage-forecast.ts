@@ -1,51 +1,39 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
-import {
-  BudgetIntent,
-  budgetSimulator,
-  savingMeter,
-  usageSaveFailed,
-  metersWith,
-  usageCopy,
-  usageInitial,
-} from '@repo/application/ui/gallery-usage-forecast';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockUsageForecast } from '@repo/design-system/ui/native/block-usage-forecast';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
+import * as GalleryUsageForecast from '@repo/application/ui/gallery-usage-forecast';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { blockUsageForecast } from '@repo/design-system/ui/native/block-usage-forecast';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const billing = budgetSimulator('NativeGalleryBlockUsageForecast');
+const billing = GalleryUsageForecast.budgetSimulator('NativeGalleryBlockUsageForecast');
 
-const Live = Native.component({ ...billing.spec, reads: nativeThemeReads }).make({
+const Live = Native.component({ ...billing.spec, reads: Theme.nativeThemeReads }).make({
   ...billing.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
-      ...usageCopy,
-      meters: metersWith(model.data.budgets),
-      pendingBudget: savingMeter((match) => billing.pending(model, match)),
-      onBudgetChange: (change) => billing.ask(BudgetIntent.BudgetChanged(change)),
+      ...GalleryUsageForecast.usageCopy,
+      meters: GalleryUsageForecast.metersWith(model.data.budgets),
+      pendingBudget: GalleryUsageForecast.savingMeter((match) => billing.pending(model, match)),
+      onBudgetChange: (change) =>
+        billing.ask(GalleryUsageForecast.BudgetIntent.BudgetChanged(change)),
     }),
 });
 
-const meters = loadSimulator('NativeGalleryBlockUsageForecastLoad');
+const meters = GalleryAnalytics.loadSimulator('NativeGalleryBlockUsageForecastLoad');
 
 /** The meters failed to report; Retry loads them. */
-const Failing = Native.component({ ...meters.spec, reads: nativeThemeReads }).make({
+const Failing = Native.component({ ...meters.spec, reads: Theme.nativeThemeReads }).make({
   ...meters.state,
   view: (h, model) =>
-    BlockUsageForecast(h, {
+    blockUsageForecast(h, {
       key: 'usage-forecast',
-      ...usageCopy,
-      meters: model.data.status === 'ready' ? metersWith({}) : [],
-      status: loadStatus(model.data.status),
+      ...GalleryUsageForecast.usageCopy,
+      meters: model.data.status === 'ready' ? GalleryUsageForecast.metersWith({}) : [],
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load usage. Usage is still counted. Try again.',
-      onRetry: () => meters.ask(LoadIntent.Retried()),
+      onRetry: () => meters.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -53,16 +41,23 @@ const Failing = Native.component({ ...meters.spec, reads: nativeThemeReads }).ma
 export function galleryBlockUsageForecast<M>(h: ThemedH<M>) {
   return {
     'block-usage-forecast': () =>
-      h.view.style({ gap: nativeMetrics.spacing * 6 }).children(
-        Live(h, { key: 'live', props: usageInitial }),
-        BlockUsageForecast(h, { key: 'loading', ...usageCopy, meters: [], status: 'loading' }),
-        Failing(h, { key: 'error', props: loadInitial('meters', 'error') }),
-        BlockUsageForecast(h, { key: 'empty', ...usageCopy, meters: [] }),
-        BlockUsageForecast(h, {
+      h.view.style({ gap: NativeTokens.nativeMetrics.spacing * 6 }).children(
+        Live(h, { key: 'live', props: GalleryUsageForecast.usageInitial }),
+        blockUsageForecast(h, {
+          key: 'loading',
+          ...GalleryUsageForecast.usageCopy,
+          meters: [],
+          status: 'loading',
+        }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('meters', 'error') }),
+        blockUsageForecast(h, { key: 'empty', ...GalleryUsageForecast.usageCopy, meters: [] }),
+        blockUsageForecast(h, {
           key: 'save-failed',
-          ...usageCopy,
-          meters: metersWith(usageInitial.initial.budgets),
-          budgetError: usageSaveFailed,
+          ...GalleryUsageForecast.usageCopy,
+          meters: GalleryUsageForecast.metersWith(
+            GalleryUsageForecast.usageInitial.initial.budgets,
+          ),
+          budgetError: GalleryUsageForecast.usageSaveFailed,
         }),
       ),
   };

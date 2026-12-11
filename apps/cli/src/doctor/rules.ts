@@ -1,18 +1,19 @@
 import path from 'node:path';
 
+import { Array } from 'effect';
 import { parse } from 'yaml';
 
 import { loadClutchConfig } from '@/clutch-config/load';
 import type { Rule, WorkflowMatch } from '@/doctor/registry';
-import { checkFactoryTree, factoryTreeRoot } from '@/factory/check';
+import * as Check from '@/factory/check';
 
 type Outcome = 'pass' | 'fail' | 'unknown';
-export type RuleResult = { outcome: Outcome; evidence: Array<string> };
+export type RuleResult = { outcome: Outcome; evidence: string[] };
 
 /** What every rule reads: the tracked files, listed once, and their text. */
 export type Context = {
   root: string;
-  files: Array<string>;
+  files: string[];
   remote: boolean;
   /** Evaluates a `remote:` rule against GitHub. Only `--remote` provides it. */
   probe?: (name: string) => Promise<RuleResult>;
@@ -26,7 +27,7 @@ async function readTracked(root: string, tracked: Set<string>, file: string) {
 }
 
 /** A context for `root`. `files` is the output of `git ls-files`. Each file is read at most once. */
-export function context(root: string, files: Array<string>, remote = false): Context {
+export function context(root: string, files: string[], remote = false): Context {
   const tracked = new Set(files);
   const cache = new Map<string, Promise<string | undefined>>();
   const read = (file: string) => {
@@ -40,10 +41,10 @@ export function context(root: string, files: Array<string>, remote = false): Con
   return { root, files, remote, read };
 }
 
-const pass = (evidence: Array<string>): RuleResult => ({ outcome: 'pass', evidence });
+const pass = (evidence: string[]): RuleResult => ({ outcome: 'pass', evidence });
 const fail: RuleResult = { outcome: 'fail', evidence: [] };
 
-function matching(files: Array<string>, glob: string, exclude: Array<string> = []) {
+function matching(files: string[], glob: string, exclude: string[] = []) {
   const include = new Bun.Glob(glob);
   const skip = exclude.map((pattern) => new Bun.Glob(pattern));
   return files.filter(
@@ -51,7 +52,10 @@ function matching(files: Array<string>, glob: string, exclude: Array<string> = [
   );
 }
 
-async function json(ctx: Context, file: string): Promise<Record<string, unknown> | undefined> {
+async function json(
+  ctx: Context,
+  file: string,
+): Promise<globalThis.Record<string, unknown> | undefined> {
   const text = await ctx.read(file);
   if (text === undefined) {
     return undefined;
@@ -64,8 +68,8 @@ async function json(ctx: Context, file: string): Promise<Record<string, unknown>
 }
 
 /** The values under `key` anywhere in `value`, such as every `uses:` in a workflow. */
-function collect(value: unknown, key: string, found: Array<unknown> = []): Array<unknown> {
-  if (Array.isArray(value)) {
+function collect(value: unknown, key: string, found: unknown[] = []): unknown[] {
+  if (globalThis.Array.isArray(value)) {
     for (const item of value) {
       collect(item, key, found);
     }
@@ -80,11 +84,11 @@ function collect(value: unknown, key: string, found: Array<unknown> = []): Array
   return found;
 }
 
-function events(on: unknown): Array<string> {
+function events(on: unknown): string[] {
   if (typeof on === 'string') {
     return [on];
   }
-  if (Array.isArray(on)) {
+  if (globalThis.Array.isArray(on)) {
     return on.map(String);
   }
   return typeof on === 'object' && on !== null ? Object.keys(on) : [];
@@ -92,7 +96,7 @@ function events(on: unknown): Array<string> {
 
 const pinnedRef = /@[0-9a-f]{40}$/u;
 
-function workflowMatches(doc: Record<string, unknown>, match: WorkflowMatch) {
+function workflowMatches(doc: globalThis.Record<string, unknown>, match: WorkflowMatch) {
   // YAML 1.1 reads a bare `on:` key as the boolean true.
   const on = doc['on'] ?? doc['true'];
   const uses = collect(doc['jobs'], 'uses').map(String);
@@ -110,7 +114,7 @@ function workflowMatches(doc: Record<string, unknown>, match: WorkflowMatch) {
   return !match.pinned || (remote.length > 0 && remote.every((ref) => pinnedRef.test(ref)));
 }
 
-function targetsOf(doc: Record<string, unknown> | undefined): object {
+function targetsOf(doc: globalThis.Record<string, unknown> | undefined): object {
   const nx = doc?.['nx'] as { targets?: object } | undefined;
   return (doc?.['targets'] as object | undefined) ?? nx?.targets ?? {};
 }
@@ -130,7 +134,7 @@ function valueAt(doc: unknown, dotted: string): unknown {
       return undefined;
     }
     // nosemgrep: prototype-pollution-loop -- reads only, and Object.hasOwn skips inherited keys.
-    value = (value as Record<string, unknown>)[key];
+    value = (value as globalThis.Record<string, unknown>)[key];
   }
   return value;
 }
@@ -140,12 +144,12 @@ function hasValue(value: unknown) {
   if (value === undefined || value === null || value === '') {
     return false;
   }
-  return typeof value !== 'object' || Object.keys(value).length > 0;
+  return typeof value !== 'object' || Array.isReadonlyArrayNonEmpty(Object.keys(value));
 }
 
 /** The items of `value` that `allowed` names: the value itself, or the items of a list. */
 const allowedIn = (value: unknown, allowed: ReadonlyArray<unknown>) =>
-  (Array.isArray(value) ? value : [value]).filter((item) => allowed.includes(item));
+  (globalThis.Array.isArray(value) ? value : [value]).filter((item) => allowed.includes(item));
 
 /** The factory tree root from the project root, or a result that says why it is unknown. */
 async function factoryRoot(ctx: Context): Promise<string | RuleResult> {
@@ -153,7 +157,7 @@ async function factoryRoot(ctx: Context): Promise<string | RuleResult> {
   if (loaded.kind === 'invalid') {
     return { outcome: 'unknown', evidence: ['clutch.yaml is not valid'] };
   }
-  return factoryTreeRoot(loaded.kind === 'loaded' ? loaded.config : undefined);
+  return Check.factoryTreeRoot(loaded.kind === 'loaded' ? loaded.config : undefined);
 }
 
 /** `agents`: git tracks an agent file in the tree. `check`: the tree in the working tree passes `clutch factory --check`. */
@@ -166,7 +170,7 @@ async function factoryRule(rule: { factory: 'agents' | 'check' }, ctx: Context) 
     const found = matching(ctx.files, path.posix.join(root, 'agents/*/agent.md'));
     return found.length > 0 ? pass(found) : fail;
   }
-  const { counts, problems } = await checkFactoryTree(path.join(ctx.root, root), ctx.root);
+  const { counts, problems } = await Check.checkFactoryTree(path.join(ctx.root, root), ctx.root);
   if (counts.agents === 0) {
     return fail;
   }
@@ -181,7 +185,7 @@ async function factoryRule(rule: { factory: 'agents' | 'check' }, ctx: Context) 
 }
 
 /** Combines child results. An unknown child counts only when every child is unknown. */
-function combine(kind: 'any' | 'all', results: Array<RuleResult>): RuleResult {
+function combine(kind: 'any' | 'all', results: RuleResult[]): RuleResult {
   const evidence = results.flatMap((result) => result.evidence);
   const known = results.filter((result) => result.outcome !== 'unknown');
   if (known.length === 0) {
@@ -200,7 +204,7 @@ type Evaluator = (rule: never, ctx: Context) => Promise<RuleResult>;
 
 /** One evaluator per rule kind. `any` and `all` are in `evaluate`. */
 const evaluators = {
-  file: (rule: { file: string; min?: number; exclude?: Array<string> }, ctx: Context) => {
+  file: (rule: { file: string; min?: number; exclude?: string[] }, ctx: Context) => {
     const found = matching(ctx.files, rule.file, rule.exclude);
     return Promise.resolve(found.length >= (rule.min ?? 1) ? pass(found) : fail);
   },
@@ -232,7 +236,7 @@ const evaluators = {
     return found.length > 0 ? pass(found) : fail;
   },
   yaml: async (
-    rule: { yaml: { file: string; path: string; in?: Array<string | number | boolean> } },
+    rule: { yaml: { file: string; path: string; in?: (string | number | boolean)[] } },
     ctx: Context,
   ) => {
     const { file, path: dotted, in: allowed } = rule.yaml;
@@ -249,7 +253,7 @@ const evaluators = {
       ? ctx.probe(rule.remote)
       : Promise.resolve({ outcome: 'unknown', evidence: [`remote ${rule.remote} not checked`] }),
   factory: factoryRule,
-} satisfies Record<string, Evaluator>;
+} satisfies globalThis.Record<string, Evaluator>;
 
 /** Evaluates one rule against the repository in `ctx`. */
 export async function evaluate(rule: Rule, ctx: Context): Promise<RuleResult> {

@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { sshOptions } from '@tools/native/build-machine';
-import { cutDevLink, linkDevServers } from '@tools/native/dev-link';
+import * as BuildMachine from '@tools/native/build-machine';
+import * as DevLink from '@tools/native/dev-link';
 import type { DevServer } from '@tools/native/dev-link';
 import { inRepo } from '@tools/testing/in-repo';
 
-const servers: Array<DevServer> = [
+const servers: DevServer[] = [
   { url: 'http://clutch.localhost:1355', health: '/' },
   { url: 'http://api.clutch.localhost:1355', health: '/health' },
 ];
@@ -30,7 +30,7 @@ type Answers = {
  * (one code per look, the last repeats), the forward, each probe and the kill.
  */
 function fake(answers: Answers = {}, forwardError = '') {
-  const calls: Array<ReadonlyArray<string>> = [];
+  const calls: ReadonlyArray<string>[] = [];
   const looks = [...(answers.running ?? [0])];
   const capture = (argv: ReadonlyArray<string>) => {
     calls.push(argv);
@@ -56,9 +56,9 @@ const machine = () => ({ ssh: 'builder.test', root: '/builds' });
 const quiet = (line: string) => line.length;
 
 function link(list: ReadonlyArray<DevServer>, runner: ReturnType<typeof fake>) {
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   const run = () =>
-    linkDevServers(list, {
+    DevLink.linkDevServers(list, {
       log: (line) => lines.push(line),
       machine,
       capture: runner.capture,
@@ -73,7 +73,7 @@ const pattern = '-R 11355:127\\.0\\.0\\.1:1355 builder\\.test$';
 const look = ['pgrep', '-f', '--', pattern];
 const probe = (url: string) => [
   'ssh',
-  ...sshOptions,
+  ...BuildMachine.sshOptions,
   'builder.test',
   `zsh -lc 'curl -sS -o /dev/null -w "%{http_code}" -m 5 "${url}"'`,
 ];
@@ -103,7 +103,7 @@ test('when no forward runs, the link starts its own, probes each server, and say
     'ssh',
     '-f',
     '-N',
-    ...sshOptions,
+    ...BuildMachine.sshOptions,
     '-o',
     'ExitOnForwardFailure=yes',
     '-R',
@@ -174,9 +174,9 @@ test('a forward that this link started stops again when the link fails, also whe
 });
 
 function cut(runner: ReturnType<typeof fake>) {
-  const waits: Array<number> = [];
+  const waits: number[] = [];
   const run = () =>
-    cutDevLink(servers, {
+    DevLink.cutDevLink(servers, {
       log: quiet,
       machine,
       capture: runner.capture,
@@ -239,10 +239,10 @@ test('a probe that cannot run fails the cut, and never counts as offline', () =>
 test('the HTTPS probe keeps the device hostname and uses the public proxy CA over ssh stdin', async () => {
   await inRepo({ 'ca.pem': 'public test certificate' }, (root) => {
     const runner = fake();
-    const inputs: Array<string | undefined> = [];
+    const inputs: (string | undefined)[] = [];
     const https = [{ url: 'https://api.clutch.localhost:1355', health: '/health' }];
     expect(
-      linkDevServers(https, {
+      DevLink.linkDevServers(https, {
         machine,
         log: quiet,
         port: 11_355,

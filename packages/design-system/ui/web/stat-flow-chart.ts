@@ -1,17 +1,13 @@
 import type { StatFlowChartOptions } from '@repo/design-system/ui/stat-flow-chart-options';
-import {
-  statFlowScene,
-  statFlowSparkHeight,
-  statFlowSparkWidth,
-} from '@repo/design-system/ui/stat-flow-chart-scene';
+import * as StatFlowChartScene from '@repo/design-system/ui/stat-flow-chart-scene';
 import { chartsFinance as styles } from '@repo/design-system/ui/styles/charts-finance';
 import { chartsFinanceWeb as webStyles } from '@repo/design-system/ui/web/internal/charts-finance.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** KPI metric card with tabular-nums value, optional delta badge, and inline mini sparkline. */
-export function StatFlowChart<M>(h: Html.H<M>, options: StatFlowChartOptions) {
-  const scene = statFlowScene(options);
+export function statFlowChart<M>(h: Html.H<M>, options: StatFlowChartOptions) {
+  const scene = StatFlowChartScene.statFlowScene(options);
   const gradId = `${h.id(`stat-${options.label}`)}-spark`;
   const ariaLabel = scene.deltaLabel
     ? `${options.label}: ${scene.fullText} (${scene.deltaLabel})`
@@ -59,13 +55,13 @@ export function StatFlowChart<M>(h: Html.H<M>, options: StatFlowChartOptions) {
       scene.hasSparkline &&
         h.div
           .class(stylex.props(styles.statSpark).className)
-          .style({ height: `${statFlowSparkHeight}px` })
+          .style({ height: `${StatFlowChartScene.statFlowSparkHeight}px` })
           .children(
             h.svg
               .class(stylex.props(webStyles.svg).className)
               .attrs({
                 'aria-hidden': 'true',
-                viewBox: `0 0 ${statFlowSparkWidth} ${statFlowSparkHeight}`,
+                viewBox: `0 0 ${StatFlowChartScene.statFlowSparkWidth} ${StatFlowChartScene.statFlowSparkHeight}`,
               })
               .children(
                 h.defs.children(

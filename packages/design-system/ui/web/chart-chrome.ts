@@ -1,32 +1,19 @@
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import type {
   ChartChromeCardOptions,
   ChartLegendItem,
 } from '@repo/design-system/ui/chart-chrome-options';
-import {
-  ChartChromeMessage,
-  chartChromeBehavior,
-  chartChromeSpec,
-  cursorCells,
-  hoverLegendItems,
-  idleMiniState,
-  legendHoverChart,
-  progressLegendItems,
-} from '@repo/design-system/ui/chart-chrome-options';
-import {
-  cursorPanelAt,
-  legendShare,
-  miniChartScene,
-} from '@repo/design-system/ui/chart-chrome-scene';
+import * as ChartChromeOptions from '@repo/design-system/ui/chart-chrome-options';
+import * as ChartChromeScene from '@repo/design-system/ui/chart-chrome-scene';
 import { chartsChrome as styles } from '@repo/design-system/ui/styles/charts-chrome';
 import { chromeMotion as motion } from '@repo/design-system/ui/web/internal/charts-chrome.stylex';
-import { MiniChart } from '@repo/design-system/ui/web/internal/mini-chart';
+import * as MiniChart from '@repo/design-system/ui/web/internal/mini-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-type Msg = typeof ChartChromeMessage.Type;
+type Msg = typeof ChartChromeOptions.ChartChromeMessage.Type;
 
 type Style = false | null | undefined | stylex.StyleXStyles;
 const cx = (...styleList: ReadonlyArray<Style>) => stylex.props(...styleList).className;
@@ -42,7 +29,7 @@ type ChromeLegendOptions = {
 };
 
 function progress(h: Html.H<Msg>, item: ChartLegendItem) {
-  const share = legendShare(item);
+  const share = ChartChromeScene.legendShare(item);
   return h.div
     .key('progress')
     .class(cx(styles.progressTrack))
@@ -62,22 +49,21 @@ function progress(h: Html.H<Msg>, item: ChartLegendItem) {
 }
 
 /** The rows of a legend: hovering or focusing one dims the others, and a bar can show how far each figure reaches. */
-function ChromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
+function chromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
   const { hovered, onHover } = options;
   return h.div
     .key(options.label)
     .class(cx(styles.chromeLegend))
     .children(
-      options.title === undefined
-        ? null
-        : h.div.key('title').class(cx(styles.chromeTitle)).children(options.title),
+      options.title !== undefined &&
+        h.div.key('title').class(cx(styles.chromeTitle)).children(options.title),
       h.div
         .key('rows')
         .class(cx(styles.chromeLegend))
         .attrs({ role: 'list', 'aria-label': options.label })
         .children(
           options.items.map((item, index) => {
-            const share = Math.round(legendShare(item));
+            const share = Math.round(ChartChromeScene.legendShare(item));
             const figure = options.showPercentage && item.maxValue ? `, ${share}%` : '';
             return h.div
               .key(item.label)
@@ -92,7 +78,7 @@ function ChromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
               .attrs({
                 role: 'listitem',
                 tabindex: '0',
-                'aria-label': `${item.label}: ${groupedInteger(item.value)}${figure}`,
+                'aria-label': `${item.label}: ${Format.groupedInteger(item.value)}${figure}`,
               })
               .on('pointerenter', onHover(index))
               .on('pointerleave', onHover(-1))
@@ -108,12 +94,13 @@ function ChromeLegend(h: Html.H<Msg>, options: ChromeLegendOptions) {
                       .attrs({ 'aria-hidden': 'true' })
                       .style({ backgroundColor: item.color }),
                     h.span.class(cx(styles.chromeLabel)).children(item.label),
-                    h.span.class(cx(styles.chromeValue)).children(groupedInteger(item.value)),
-                    options.showPercentage && item.maxValue
-                      ? h.span.class(cx(styles.chromePercent)).children(`${share}%`)
-                      : null,
+                    h.span
+                      .class(cx(styles.chromeValue))
+                      .children(Format.groupedInteger(item.value)),
+                    Boolean(options.showPercentage && item.maxValue) &&
+                      h.span.class(cx(styles.chromePercent)).children(`${share}%`),
                   ),
-                options.showProgress && item.maxValue ? progress(h, item) : null,
+                Boolean(options.showProgress && item.maxValue) && progress(h, item),
               );
           }),
         ),
@@ -134,7 +121,7 @@ const trackBox = Mount.makeStream(
           const box = node.getBoundingClientRect();
           Queue.offerUnsafe(
             queue,
-            ChartChromeMessage.Boxed({
+            ChartChromeOptions.ChartChromeMessage.Boxed({
               left: box.left,
               top: box.top,
               width: box.width,
@@ -157,43 +144,43 @@ const trackBox = Mount.makeStream(
     ),
 );
 
-type Model = ReturnType<typeof chartChromeBehavior.init>;
+type Model = ReturnType<typeof ChartChromeOptions.chartChromeBehavior.init>;
 
 function cursorCard(h: Html.H<Msg>, model: Model) {
-  const cell = cursorCells[model.index] ?? cursorCells[0];
-  const place = cursorPanelAt(model, model);
+  const cell = ChartChromeOptions.cursorCells[model.index] ?? ChartChromeOptions.cursorCells[0];
+  const place = ChartChromeScene.cursorPanelAt(model, model);
   return h.div
     .class(cx(styles.cursorBox))
     .attrs({ role: 'group', 'aria-label': 'Visits by region' })
     .onMount(trackBox({ name: 'charts-cursor-tooltip' }))
-    .on('pointermove', ({ x, y }) => ChartChromeMessage.Moved({ x, y }))
+    .on('pointermove', ({ x, y }) => ChartChromeOptions.ChartChromeMessage.Moved({ x, y }))
     .children(
       h.div
         .key('cells')
         .class(cx(styles.cursorRow))
         .attrs({ role: 'list', 'aria-label': 'Regions' })
         .children(
-          cursorCells.map((item, index) =>
+          ChartChromeOptions.cursorCells.map((item, index) =>
             h.div
               .key(item.name)
               .class(
                 cx(
                   styles.cursorCell,
                   motion.cell,
-                  index === cursorCells.length - 1 && styles.cursorCellLast,
+                  index === ChartChromeOptions.cursorCells.length - 1 && styles.cursorCellLast,
                 ),
               )
               .attrs({
                 role: 'listitem',
                 tabindex: '0',
-                'aria-label': `${item.name}: ${groupedInteger(item.visits)} visits`,
+                'aria-label': `${item.name}: ${Format.groupedInteger(item.visits)} visits`,
               })
-              .on('pointerenter', ChartChromeMessage.Entered({ index }))
-              .on('pointerleave', ChartChromeMessage.Left())
-              .on('focus', ChartChromeMessage.Focused({ index }))
-              .on('blur', ChartChromeMessage.Left())
+              .on('pointerenter', ChartChromeOptions.ChartChromeMessage.Entered({ index }))
+              .on('pointerleave', ChartChromeOptions.ChartChromeMessage.Left())
+              .on('focus', ChartChromeOptions.ChartChromeMessage.Focused({ index }))
+              .on('blur', ChartChromeOptions.ChartChromeMessage.Left())
               .on('keydown', (event) =>
-                event.key === 'Escape' ? ChartChromeMessage.Left() : undefined,
+                event.key === 'Escape' ? ChartChromeOptions.ChartChromeMessage.Left() : undefined,
               )
               .children(item.name),
           ),
@@ -211,31 +198,34 @@ function cursorCard(h: Html.H<Msg>, model: Model) {
           h.div
             .key('visits')
             .class(cx(styles.cursorText))
-            .children(`${groupedInteger(cell?.visits ?? 0)} visits`),
+            .children(`${Format.groupedInteger(cell?.visits ?? 0)} visits`),
         ),
     );
 }
 
 function hoverCard(h: Html.H<Msg>, model: Model) {
-  const series = legendHoverChart.series[model.hovered];
-  const scene = miniChartScene(legendHoverChart, { ...idleMiniState, active: series?.key ?? '' });
+  const series = ChartChromeOptions.legendHoverChart.series[model.hovered];
+  const scene = ChartChromeScene.miniChartScene(ChartChromeOptions.legendHoverChart, {
+    ...ChartChromeOptions.idleMiniState,
+    active: series?.key ?? '',
+  });
   return h.div.class(cx(styles.root)).children(
-    MiniChart(h, { scene }),
+    MiniChart.miniChart(h, { scene }),
     h.div
       .key('legends')
       .class(cx(styles.chromeColumns))
       .children(
-        ChromeLegend(h, {
-          items: hoverLegendItems,
+        chromeLegend(h, {
+          items: ChartChromeOptions.hoverLegendItems,
           label: 'Chart legend',
           hovered: model.hovered,
-          onHover: (index) => ChartChromeMessage.Hovered({ index }),
+          onHover: (index) => ChartChromeOptions.ChartChromeMessage.Hovered({ index }),
         }),
-        ChromeLegend(h, {
-          items: hoverLegendItems,
+        chromeLegend(h, {
+          items: ChartChromeOptions.hoverLegendItems,
           label: 'Uncontrolled legend',
           hovered: model.local,
-          onHover: (index) => ChartChromeMessage.Localized({ index }),
+          onHover: (index) => ChartChromeOptions.ChartChromeMessage.Localized({ index }),
         }),
       ),
   );
@@ -243,22 +233,22 @@ function hoverCard(h: Html.H<Msg>, model: Model) {
 
 function progressCard(h: Html.H<Msg>, model: Model) {
   return h.div.class(cx(styles.chromeStack)).children(
-    ChromeLegend(h, {
-      items: progressLegendItems,
+    chromeLegend(h, {
+      items: ChartChromeOptions.progressLegendItems,
       label: 'Uncontrolled legend',
       title: 'Uncontrolled legend',
       hovered: model.local,
       showPercentage: true,
       showProgress: true,
-      onHover: (index) => ChartChromeMessage.Localized({ index }),
+      onHover: (index) => ChartChromeOptions.ChartChromeMessage.Localized({ index }),
     }),
-    ChromeLegend(h, {
-      items: progressLegendItems,
+    chromeLegend(h, {
+      items: ChartChromeOptions.progressLegendItems,
       label: 'Chart legend',
       title: 'Chart legend',
       hovered: model.hovered,
       showProgress: true,
-      onHover: (index) => ChartChromeMessage.Hovered({ index }),
+      onHover: (index) => ChartChromeOptions.ChartChromeMessage.Hovered({ index }),
     }),
   );
 }
@@ -269,8 +259,8 @@ const views = {
   'charts-legend-progress': progressCard,
 };
 
-const Card = Html.component(chartChromeSpec).make({
-  ...chartChromeBehavior,
+const Card = Html.component(ChartChromeOptions.chartChromeSpec).make({
+  ...ChartChromeOptions.chartChromeBehavior,
   view: (h, model) => views[h.props.name](h, model),
 });
 
@@ -278,6 +268,6 @@ const Card = Html.component(chartChromeSpec).make({
  * The chart chrome demos: a tooltip that follows the cursor over a grid, and the hover and progress
  * legends, whose rows dim the others.
  */
-export function ChartChromeCard<M>(h: Html.H<M>, options: ChartChromeCardOptions) {
+export function chartChromeCard<M>(h: Html.H<M>, options: ChartChromeCardOptions) {
   return Card(h, { key: options.name, props: { name: options.name } });
 }

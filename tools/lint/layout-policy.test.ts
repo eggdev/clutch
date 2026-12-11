@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { isExempt, readsWidth } from '@tools/lint/layout-policy.mjs';
+import * as LayoutPolicyMjs from '@tools/lint/layout-policy.mjs';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -18,7 +18,7 @@ const shell = 'apps/app/app/_layout+ssg.tsx';
 async function lint(
   files: Record<string, string>,
   env: Record<string, string> = {},
-): Promise<Array<string>> {
+): Promise<string[]> {
   const directory = await mkdtemp(path.join(tmpdir(), 'layout-rule-'));
   try {
     for (const [name, source] of Object.entries({
@@ -53,7 +53,7 @@ async function lint(
     return result.diagnostics
       .filter((item: { code: string }) => item.code === 'repo-layout(no-viewport-reads)')
       .map(
-        (item: { filename: string; labels: Array<{ span: { line: number } }> }) =>
+        (item: { filename: string; labels: { span: { line: number } }[] }) =>
           `${item.filename} ${item.labels[0]?.span.line}`,
       )
       .toSorted();
@@ -241,7 +241,7 @@ test('readsWidth finds each width feature and no other feature', () => {
       '(min-height: 600px)',
       '(orientation: portrait)',
       '(min-resolution: 2dppx)',
-    ].map((query) => [query, readsWidth(query)]),
+    ].map((query) => [query, LayoutPolicyMjs.readsWidth(query)]),
   ).toEqual([
     ['(min-width: 48rem)', true],
     ['(max-width: 600px)', true],
@@ -264,7 +264,7 @@ test('isExempt holds tests and testing helpers only', () => {
       'packages/journeys/testing/screen.ts',
       'features/notes/ui/card.tsx',
       'apps/app/app/notes.tsx',
-    ].map((file) => [file, isExempt(file)]),
+    ].map((file) => [file, LayoutPolicyMjs.isExempt(file)]),
   ).toEqual([
     ['features/notes/ui/card.test.tsx', true],
     ['apps/app/e2e/notes.pw.ts', true],

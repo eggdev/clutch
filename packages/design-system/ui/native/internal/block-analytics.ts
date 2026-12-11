@@ -3,10 +3,10 @@ import type {
   BlockStatus,
   BlockStatusLabels,
 } from '@repo/design-system/ui/block-analytics';
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
-import { EmptyState } from '@repo/design-system/ui/native/empty-state';
-import { Skeleton } from '@repo/design-system/ui/native/skeleton';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
+import { emptyState } from '@repo/design-system/ui/native/empty-state';
+import { skeleton } from '@repo/design-system/ui/native/skeleton';
 import { blockAnalytics } from '@repo/design-system/ui/native/styles/block-analytics';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert, RotateCcw } from 'lucide';
@@ -32,7 +32,7 @@ export type StatusBodyOptions<M, C> = {
  * error with a retry, the empty copy, or the content. The header stays, so a
  * picker can still change what loads.
  */
-export function StatusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
+export function statusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
   const s = blockAnalytics(h.reads.theme);
   if (o.status === 'loading') {
     return h.view
@@ -42,7 +42,9 @@ export function StatusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
       .prop('accessibilityState', { busy: true })
       .style(s.body.view)
       .children(
-        Array.from({ length: o.rows ?? 4 }, (_, i) => Skeleton(h, { height: 12 }).key(`row-${i}`)),
+        globalThis.Array.from({ length: o.rows ?? 4 }, (_, i) =>
+          skeleton(h, { height: 12 }).key(`row-${i}`),
+        ),
       );
   }
   if (o.status === 'error') {
@@ -50,13 +52,13 @@ export function StatusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
       .key('error')
       .style(s.error.view)
       .children(
-        Alert(h, {
+        NativeAlert.alert(h, {
           variant: 'destructive',
           icon: CircleAlert,
           title: o.errorMessage === '' ? o.labels.error : o.errorMessage,
         }),
         o.retry !== undefined &&
-          Button(h, {
+          button(h, {
             label: o.labels.retry,
             icon: RotateCcw,
             variant: 'secondary',
@@ -70,7 +72,7 @@ export function StatusBody<M, C>(h: ThemedH<M>, o: StatusBodyOptions<M, C>) {
       .key('empty')
       .style(s.body.view)
       .children(
-        EmptyState<M, never>(h, {
+        emptyState<M, never>(h, {
           title: o.empty.title,
           ...(o.empty.description === undefined ? {} : { description: o.empty.description }),
         }),

@@ -1,10 +1,10 @@
 import type { Gh } from '@/doctor/remote';
 import type { CheckRun, DryRunVerdict, MainCommit, MergedPull } from '@/metrics/compute';
-import { verdictReasons } from '@/metrics/compute';
+import * as Compute from '@/metrics/compute';
 import type { FactoryPull } from '@/metrics/factory';
-import { factoryReader, toPullCommit } from '@/metrics/factory-reader';
+import * as FactoryReader from '@/metrics/factory-reader';
 import type { ApiPullCommit } from '@/metrics/factory-reader';
-import { enabledMarker } from '@/metrics/pulls';
+import * as Pulls from '@/metrics/pulls';
 import type { PullShape } from '@/metrics/pulls';
 import { statusReader } from '@/metrics/status-reader';
 
@@ -28,7 +28,7 @@ type TimelineEvent = {
   body?: string;
   submitted_at?: string;
 };
-type ApiCommit = { sha: string; parents: Array<{ sha: string }>; commit: { message: string } };
+type ApiCommit = { sha: string; parents: { sha: string }[]; commit: { message: string } };
 
 /** The timeline events in which a person acts on a pull request. */
 const humanEvents = new Set([
@@ -61,12 +61,12 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
    * the array in a page object, such as `items`. Pages are fetched with
    * `page=`, not `--paginate`, so any `gh` version works.
    */
-  async function list<T>(route: string, key?: string): Promise<Array<T>> {
-    const items: Array<T> = [];
+  async function list<T>(route: string, key?: string): Promise<T[]> {
+    const items: T[] = [];
     for (let page = 1; page <= 100; page += 1) {
       const sep = route.includes('?') ? '&' : '?';
       const body = await get<unknown>(`${route}${sep}per_page=100&page=${page}`);
-      const found = (key ? (body as Record<string, Array<T>>)[key] : body) as Array<T>;
+      const found = (key ? (body as globalThis.Record<string, T[]>)[key] : body) as T[];
       items.push(...found);
       if (found.length < 100) {
         break;
@@ -84,7 +84,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
   };
 
   let running = 0;
-  const waiting: Array<() => void> = [];
+  const waiting: (() => void)[] = [];
   /** Runs `task` once fewer than `concurrency` tasks run. */
   async function limit<T>(task: () => Promise<T>) {
     if (running >= concurrency) {
@@ -103,7 +103,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
 
   const { checkRuns, ciRuns } = statusReader(repo, list, limit);
 
-  const factory = factoryReader(repo, get, list);
+  const factory = FactoryReader.factoryReader(repo, get, list);
 
   async function mergedPull(
     number: number,
@@ -116,7 +116,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         merged_at: string;
         merged_by: Account;
         user: Account;
-        labels: Array<{ name: string }>;
+        labels: { name: string }[];
         head: { sha: string; ref: string };
         merge_commit_sha: string | null;
       }>(`repos/${repo}/pulls/${number}`),
@@ -127,7 +127,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       ),
     ]);
     await login();
-    const commits = apiCommits.map(toPullCommit);
+    const commits = apiCommits.map(FactoryReader.toPullCommit);
     const [runs, started] = await Promise.all([
       checkRuns(pull.head.sha, 'latest'),
       factory.inProgressAt(pull.title, pull.head.ref, commits[0]?.authoredAt),
@@ -155,7 +155,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         (event) =>
           event.event === 'commented' && (!isPerson(event.user) || event.user?.login === ciLogin),
       )
-      .map((event) => enabledMarker.exec(event.body ?? '')?.[1])
+      .map((event) => Pulls.enabledMarker.exec(event.body ?? '')?.[1])
       .findLast(Boolean);
     return {
       number,
@@ -190,7 +190,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
     async branch() {
       const { default_branch: name } = await get<{ default_branch: string }>(`repos/${repo}`);
       const rules = await get<
-        Array<{ parameters?: { required_status_checks?: Array<{ context: string }> } }>
+        { parameters?: { required_status_checks?: { context: string }[] } }[]
       >(`repos/${repo}/rules/branches/${name}`);
       const required = new Set(
         rules.flatMap(
@@ -200,7 +200,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       const classic = await gh(['api', `repos/${repo}/branches/${name}/protection`]);
       if (classic.ok) {
         const body = JSON.parse(classic.out) as {
-          required_status_checks?: { contexts?: Array<string> };
+          required_status_checks?: { contexts?: string[] };
         };
         for (const context of body.required_status_checks?.contexts ?? []) {
           required.add(context);
@@ -218,7 +218,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
     async verifiedLag(branch: string, verified: string, now: Date) {
       const { sha: tip } = await get<{ sha: string }>(`repos/${repo}/commits/${branch}`);
       const compare = await get<{
-        commits: Array<ApiCommit & { commit: { committer: { date: string } } }>;
+        commits: (ApiCommit & { commit: { committer: { date: string } } })[];
       }>(`repos/${repo}/compare/${verified}...${tip}`);
       const bySha = new Map(compare.commits.map((commit) => [commit.sha, commit]));
       let oldest: (typeof compare.commits)[number] | undefined;
@@ -253,7 +253,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
       return items.map((item) => item.number);
     },
 
-    mergedPulls(numbers: Array<number>) {
+    mergedPulls(numbers: number[]) {
       return Promise.all(numbers.map((number) => limit(() => mergedPull(number))));
     },
 
@@ -264,10 +264,10 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
      * their check runs. The list starts with the last commit before the window,
      * whose message is left empty.
      */
-    async mainCommits(branch: string, since: string): Promise<Array<MainCommit>> {
+    async mainCommits(branch: string, since: string): Promise<MainCommit[]> {
       const all = await list<ApiCommit>(`repos/${repo}/commits?sha=${branch}&since=${since}`);
       const bySha = new Map(all.map((commit) => [commit.sha, commit]));
-      const chain: Array<{ sha: string; message: string }> = [];
+      const chain: { sha: string; message: string }[] = [];
       let next: ApiCommit | undefined = all[0];
       while (next) {
         chain.push({ sha: next.sha, message: next.commit.message });
@@ -301,7 +301,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
      * of its app token, in its `Graded on the owner's instruction` reply. Only a reply
      * that a bot posted counts. Without an owner, no reaction counts.
      */
-    async dryRunVerdicts(since: string, owner?: string | null): Promise<Array<DryRunVerdict>> {
+    async dryRunVerdicts(since: string, owner?: string | null): Promise<DryRunVerdict[]> {
       const comments = await list<{
         id: number;
         html_url: string;
@@ -309,7 +309,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
         created_at: string;
         issue_url: string;
         user?: Account;
-        reactions?: Record<string, number>;
+        reactions?: globalThis.Record<string, number>;
       }>(`repos/${repo}/issues/comments?since=${encodeURIComponent(since)}`);
       const verdicts = comments.filter(
         (comment) => comment.body?.startsWith(dryRunMarker) && comment.created_at >= since,
@@ -345,7 +345,7 @@ export function githubReader(gh: Gh, repo: string, concurrency = 8) {
               pull: Number(comment.issue_url.split('/').at(-1)),
               createdAt: comment.created_at,
               wouldMerge: !body.includes('would not auto-merge'),
-              reasons: verdictReasons(body),
+              reasons: Compute.verdictReasons(body),
               thumbsUp,
               thumbsDown,
             };

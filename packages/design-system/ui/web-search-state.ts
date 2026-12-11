@@ -134,7 +134,7 @@ export const webSearchState = {
   update: ($: Update, message: typeof WebSearchMessage.Type) => state.update($, message),
 };
 
-const STATUS_LABEL: Record<WebSearchStatus, string> = {
+const STATUS_LABEL: globalThis.Record<WebSearchStatus, string> = {
   pending: 'waiting',
   loading: 'reading',
   done: 'read',

@@ -1,4 +1,4 @@
-import { circlePath, path } from '@repo/design-system/ui/chart-chrome-axes';
+import * as ChartChromeAxes from '@repo/design-system/ui/chart-chrome-axes';
 import type {
   LegendIcon,
   MiniColumn,
@@ -6,7 +6,7 @@ import type {
   MiniState,
   MiniTooltip,
 } from '@repo/design-system/ui/chart-chrome-options';
-import { miniChartScene, miniTooltip } from '@repo/design-system/ui/chart-chrome-scene';
+import * as ChartChromeScene from '@repo/design-system/ui/chart-chrome-scene';
 import type {
   PieSpec,
   ShowcaseCell,
@@ -19,9 +19,9 @@ import type {
 export const legendIconSize = 32;
 
 /** A legend icon's outline, as Recharts draws a symbol type on a 32 point square. */
-export const legendIconPaths: Readonly<Record<LegendIcon, string>> = {
+export const legendIconPaths: Readonly<globalThis.Record<LegendIcon, string>> = {
   square: 'M0,4h32v24h-32z',
-  circle: circlePath(16, 16, 14),
+  circle: ChartChromeAxes.circlePath(16, 16, 14),
   diamond: 'M16,2 L30,16 L16,30 L2,16 Z',
   triangle: 'M16,2 L30,28 H2 Z',
   cross: 'M12,2h8v10h10v8h-10v10h-8v-10h-10v-8h10z',
@@ -56,7 +56,7 @@ function pieScene(spec: PieSpec, hovered: number): MiniScene {
     return { data, index, startAngle, endAngle: angle };
   });
   const paths = slices.map((slice) =>
-    path(
+    ChartChromeAxes.path(
       slice.data.key,
       `M${cx},${cy} L${point(cx, cy, radius, slice.startAngle)} A${radius},${radius} 0 ${slice.endAngle - slice.startAngle > Math.PI ? 1 : 0} 1 ${point(cx, cy, radius, slice.endAngle)} Z`,
       {
@@ -68,7 +68,7 @@ function pieScene(spec: PieSpec, hovered: number): MiniScene {
     ),
   );
   const side = radius * 0.7;
-  const columns: Array<MiniColumn> = slices.map((slice) => {
+  const columns: MiniColumn[] = slices.map((slice) => {
     const middle = (slice.startAngle + slice.endAngle) / 2;
     return {
       index: slice.index,
@@ -95,7 +95,7 @@ function pieScene(spec: PieSpec, hovered: number): MiniScene {
 export function cellScene(cell: ShowcaseCell, model: ShowcaseModel): MiniScene {
   return cell.chart.kind === 'pie'
     ? pieScene(cell.chart.spec, model.cell === cell.id ? model.index : -1)
-    : miniChartScene(cell.chart.spec, cellState(model, cell));
+    : ChartChromeScene.miniChartScene(cell.chart.spec, cellState(model, cell));
 }
 
 function pieTooltip(spec: PieSpec, index: number): MiniTooltip {
@@ -120,7 +120,7 @@ export function cellTooltip(
   const base: MiniTooltip =
     cell.chart.kind === 'pie'
       ? pieTooltip(cell.chart.spec, model.index)
-      : miniTooltip(cell.chart.spec, cellState(model, cell), model.index);
+      : ChartChromeScene.miniTooltip(cell.chart.spec, cellState(model, cell), model.index);
   const rows = base.rows.map((row) => {
     const [value, name] = tooltip.format?.(Number(row.value), row.name) ?? [row.value, row.name];
     return { ...row, name, value };

@@ -29,7 +29,9 @@ export const savingMeter = (
 ): string | undefined => usageMeters.find((m) => pending((i) => i.meter === m.id))?.id;
 
 /** The sample meters with the budgets the simulator holds. */
-export const metersWith = (budgets: Readonly<Record<string, number>>): ReadonlyArray<UsageMeter> =>
+export const metersWith = (
+  budgets: Readonly<globalThis.Record<string, number>>,
+): ReadonlyArray<UsageMeter> =>
   usageMeters.map((m) => ({ ...m, budget: budgets[m.id] ?? m.budget }));
 
 export const usageInitial = {

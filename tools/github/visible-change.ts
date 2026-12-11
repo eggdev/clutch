@@ -1,15 +1,10 @@
 import path from 'node:path';
 
-import { parseProposal } from '@tools/check-proposals';
+import * as CheckProposals from '@tools/check-proposals';
 import type { Proposal } from '@tools/check-proposals';
 import type { ChangedFile } from '@tools/github/bot-rule';
-import { proposalsConfig, proposalsDecision, readDirection } from '@tools/github/proposals-gate';
-import {
-  readScreens,
-  screensConfig,
-  screensDecision,
-  visibleFiles,
-} from '@tools/github/screens-gate';
+import * as ProposalsGate from '@tools/github/proposals-gate';
+import * as ScreensGate from '@tools/github/screens-gate';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -37,7 +32,7 @@ async function proposalRecord(
   if (!result.ok && !/HTTP 404/u.test(result.err)) {
     throw new Error(`gh api ${endpoint} failed: ${result.err || result.out}`);
   }
-  return result.ok ? parseProposal(file, result.out) : undefined;
+  return result.ok ? CheckProposals.parseProposal(file, result.out) : undefined;
 }
 
 /** The cited record on the base branch, and at the head: the same read unless the PR changes it. */
@@ -70,7 +65,7 @@ async function changedSince(run: Run, from: string, to: string) {
   if (!result.ok || !result.out.trim()) {
     return null;
   }
-  const compared = JSON.parse(result.out) as { status: string; files: Array<string> };
+  const compared = JSON.parse(result.out) as { status: string; files: string[] };
   return compared.status === 'ahead' && compared.files.length < 300 ? compared.files : null;
 }
 
@@ -84,13 +79,13 @@ export async function visibleChange(
   changed: ReadonlyArray<ChangedFile>,
 ) {
   const yaml = await clutchYaml();
-  const settings = screensConfig(yaml);
+  const settings = ScreensGate.screensConfig(yaml);
   const body = pr.body ?? '';
-  const visible = visibleFiles(
+  const visible = ScreensGate.visibleFiles(
     changed.flatMap((file) => (file.previous ? [file.filename, file.previous] : [file.filename])),
     settings,
   );
-  const { none, head: captured, images } = readScreens(body);
+  const { none, head: captured, images } = ScreensGate.readScreens(body);
   // Screens of an earlier head still count when no file a user can see changed since.
   const since =
     captured !== undefined && captured !== pr.headRefOid && images > 0 && visible.length > 0
@@ -100,14 +95,14 @@ export async function visibleChange(
     gate: settings.gate,
     visible: visible.length,
     ...(none === undefined ? {} : { none }),
-    ...screensDecision(
+    ...ScreensGate.screensDecision(
       settings.gate,
       { number: String(pr.number), head: pr.headRefOid, body, visible },
       { since, config: settings },
     ),
   };
-  const proposalsGate = proposalsConfig(yaml).gate;
-  const direction = readDirection(body);
+  const proposalsGate = ProposalsGate.proposalsConfig(yaml).gate;
+  const direction = ProposalsGate.readDirection(body);
   const cited = direction.proposal?.file;
   const changesRecord = changed.some((file) => file.filename === cited);
   const records =
@@ -122,7 +117,7 @@ export async function visibleChange(
     gate: proposalsGate,
     visible: visible.length,
     ...direction,
-    ...proposalsDecision(proposalsGate, {
+    ...ProposalsGate.proposalsDecision(proposalsGate, {
       number: String(pr.number),
       body,
       visible,

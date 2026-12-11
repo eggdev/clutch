@@ -1,30 +1,18 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { CASES, tokensOf } from '@repo/design-system/ui/block-prompt-studio-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockPromptStudioData from '@repo/design-system/ui/block-prompt-studio-data';
 import type { BlockPromptStudioOptions } from '@repo/design-system/ui/block-prompt-studio-options';
-import {
-  BlockPromptStudioMessage as Message,
-  blockPromptStudioSpec,
-  blockPromptStudioState,
-  blockPromptStudioView,
-} from '@repo/design-system/ui/block-prompt-studio-state';
-import { MODELS } from '@repo/design-system/ui/block-reply-data';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
+import * as BlockPromptStudioState from '@repo/design-system/ui/block-prompt-studio-state';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import {
-  diffSectionView,
-  greenTint,
-  promptRunIcon,
-  promptRunLabel,
-  promptShortcut,
-  versionRowView,
-} from '@repo/design-system/ui/web/internal/block-prompt-studio-parts';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import * as BlockPromptStudioParts from '@repo/design-system/ui/web/internal/block-prompt-studio-parts';
 import { blockPromptStudioWeb as web } from '@repo/design-system/ui/web/internal/block-prompt-studio.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, Scale, Sparkles, Undo2 } from 'lucide';
@@ -40,32 +28,34 @@ type KeyInfo = {
 };
 
 const amberTint = {
-  backgroundColor: withAlpha(hueColors.amber.fill, 0.16),
-  color: hueColors.amber.ink,
+  backgroundColor: BlockColors.withAlpha(BlockColors.hueColors.amber.fill, 0.16),
+  color: BlockColors.hueColors.amber.ink,
 };
 
 function editorKeydown(e: KeyInfo, menuOpen: boolean, pick: number, live: boolean) {
-  let msg: typeof Message.Type | undefined;
+  let msg: typeof BlockPromptStudioState.BlockPromptStudioMessage.Type | undefined;
   if (e.composing) {
     return msg;
   }
-  const run = promptShortcut(e);
+  const run = BlockPromptStudioParts.promptShortcut(e);
   if (run !== undefined) {
     return run;
   }
   if (menuOpen) {
     if (e.key === 'ArrowDown') {
-      msg = Message.Moved({ delta: 1 });
+      msg = BlockPromptStudioState.BlockPromptStudioMessage.Moved({ delta: 1 });
     } else if (e.key === 'ArrowUp') {
-      msg = Message.Moved({ delta: -1 });
+      msg = BlockPromptStudioState.BlockPromptStudioMessage.Moved({ delta: -1 });
     } else if (e.key === 'Enter' || e.key === 'Tab') {
-      msg = Message.Chose({ index: pick });
+      msg = BlockPromptStudioState.BlockPromptStudioMessage.Chose({ index: pick });
     } else if (e.key === 'Escape') {
-      msg = Message.Dismissed();
+      msg = BlockPromptStudioState.BlockPromptStudioMessage.Dismissed();
     }
     return msg;
   }
-  return e.key === 'Escape' && live ? Message.Stopped() : msg;
+  return e.key === 'Escape' && live
+    ? BlockPromptStudioState.BlockPromptStudioMessage.Stopped()
+    : msg;
 }
 
 function editorBox<M>(
@@ -85,7 +75,11 @@ function editorBox<M>(
     .split(/(\{\{\w+\}\})/gu)
     .map((part, i) =>
       /^\{\{\w+\}\}$/u.test(part)
-        ? h.span.key(`v-${i}`).class(css(web.varChip)).style(greenTint).children(part)
+        ? h.span
+            .key(`v-${i}`)
+            .class(css(web.varChip))
+            .style(BlockPromptStudioParts.greenTint)
+            .children(part)
         : h.span.key(`v-${i}`).children(part),
     );
   return h.div.class(css(web.editorWrap)).children(
@@ -118,34 +112,33 @@ function editorBox<M>(
         }) => opts.onInput(value, selectionStart ?? value.length),
       )
       .on('keydown', opts.onKeydown, { preventDefault: true }),
-    opts.menuOpen
-      ? h.div
-          .key('variables')
-          .attr('id', 'prompt-studio-variables')
-          .attr('role', 'listbox')
-          .attr('aria-label', 'Variables')
-          .class(css(web.varMenu))
-          .children(
-            opts.items.map((name, i) =>
-              h.button
-                .key(`variable-${name}`)
-                .attr('id', `prompt-studio-variable-${i}`)
-                .attr('type', 'button')
-                .attr('role', 'option')
-                .attr('tabindex', '-1')
-                .attr('aria-selected', i === opts.pick ? 'true' : 'false')
-                .class(css(web.varOption, i === opts.pick && web.varOptionSelected))
-                .style({ color: hueColors.green.ink })
-                .on('pointerdown', opts.onChoose(i), { preventDefault: true })
-                .children(`{{${name}}}`),
-            ),
-          )
-      : null,
+    opts.menuOpen &&
+      h.div
+        .key('variables')
+        .attr('id', 'prompt-studio-variables')
+        .attr('role', 'listbox')
+        .attr('aria-label', 'Variables')
+        .class(css(web.varMenu))
+        .children(
+          opts.items.map((name, i) =>
+            h.button
+              .key(`variable-${name}`)
+              .attr('id', `prompt-studio-variable-${i}`)
+              .attr('type', 'button')
+              .attr('role', 'option')
+              .attr('tabindex', '-1')
+              .attr('aria-selected', i === opts.pick ? 'true' : 'false')
+              .class(css(web.varOption, i === opts.pick && web.varOptionSelected))
+              .style({ color: BlockColors.hueColors.green.ink })
+              .on('pointerdown', opts.onChoose(i), { preventDefault: true })
+              .children(`{{${name}}}`),
+          ),
+        ),
   );
 }
 
-const Control = Html.component(blockPromptStudioSpec).make({
-  ...blockPromptStudioState,
+const Control = Html.component(BlockPromptStudioState.blockPromptStudioSpec).make({
+  ...BlockPromptStudioState.blockPromptStudioState,
   view: (h, model) => {
     const {
       live,
@@ -163,23 +156,27 @@ const Control = Html.component(blockPromptStudioSpec).make({
       count,
       statusText,
       chip,
-    } = blockPromptStudioView(model);
+    } = BlockPromptStudioState.blockPromptStudioView(model);
 
     let chipStyle: { readonly backgroundColor: string; readonly color: string } | undefined;
     if (isProd) {
-      chipStyle = greenTint;
+      chipStyle = BlockPromptStudioParts.greenTint;
     } else if (version.n === latest) {
       chipStyle = amberTint;
     }
 
-    const matchesCase = (c: (typeof CASES)[number]) =>
+    const matchesCase = (c: (typeof BlockPromptStudioData.CASES)[number]) =>
       fields.every((f) => (model.values[f] ?? '') === (c.values[f] ?? ''));
 
     const anywhere = (e: {
       readonly key: string;
       readonly ctrl: boolean;
       readonly meta: boolean;
-    }) => promptShortcut(e) ?? (e.key === 'Escape' && live ? Message.Stopped() : undefined);
+    }) =>
+      BlockPromptStudioParts.promptShortcut(e) ??
+      (e.key === 'Escape' && live
+        ? BlockPromptStudioState.BlockPromptStudioMessage.Stopped()
+        : undefined);
 
     const editor = editorBox(h, {
       tab,
@@ -187,9 +184,10 @@ const Control = Html.component(blockPromptStudioSpec).make({
       menuOpen,
       pick: model.pick,
       items,
-      onInput: (value, caret) => Message.Edited({ value, caret }),
+      onInput: (value, caret) =>
+        BlockPromptStudioState.BlockPromptStudioMessage.Edited({ value, caret }),
       onKeydown: (e) => editorKeydown(e, menuOpen, model.pick, live),
-      onChoose: (index) => Message.Chose({ index }),
+      onChoose: (index) => BlockPromptStudioState.BlockPromptStudioMessage.Chose({ index }),
     });
 
     const header = h.header.class(css(web.header)).children(
@@ -201,10 +199,10 @@ const Control = Html.component(blockPromptStudioSpec).make({
           .style(chipStyle ?? {})
           .children(chip),
       ),
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key: 'prompt-studio-model',
         align: 'end',
-        trigger: Button(h, { variant: 'outline', size: 'sm' })
+        trigger: button(h, { variant: 'outline', size: 'sm' })
           .attr('aria-label', `Model: ${mdl.name}`)
           .children(
             h.span
@@ -212,15 +210,16 @@ const Control = Html.component(blockPromptStudioSpec).make({
               .class(css(web.modelDot))
               .style({ backgroundColor: mdl.dot }),
             mdl.name,
-            Icon(h, { icon: ChevronDown, size: 14 }),
+            icon(h, { icon: ChevronDown, size: 14 }),
           ),
         nodes: [
-          menuRadioGroup(
+          MenuNodes.menuRadioGroup(
             {
               value: model.modelId,
-              onValueChange: (id: string) => Message.PickedModel({ id }),
+              onValueChange: (id: string) =>
+                BlockPromptStudioState.BlockPromptStudioMessage.PickedModel({ id }),
             },
-            ...MODELS.map((m) => menuRadioItem({ value: m.id }, m.name)),
+            ...BlockReplyData.MODELS.map((m) => MenuNodes.menuRadioItem({ value: m.id }, m.name)),
           ),
         ],
       }),
@@ -228,11 +227,11 @@ const Control = Html.component(blockPromptStudioSpec).make({
 
     const left = h.div.class(css(web.leftPane)).children(
       h.div.class(css(web.tabsRow)).children(
-        Tabs(h, {
+        tabs(h, {
           key: 'prompt-studio-tabs',
           variant: 'underline',
           value: tab,
-          onValueChange: (value) => Message.Tab({ value }),
+          onValueChange: (value) => BlockPromptStudioState.BlockPromptStudioMessage.Tab({ value }),
           tabs: [{ value: 'system' }, { value: 'user' }],
           view: (t) =>
             t
@@ -247,26 +246,29 @@ const Control = Html.component(blockPromptStudioSpec).make({
               ),
         }),
         h.div.class(css(web.tabsControls)).children(
-          h.span
-            .class(css(web.tokenCount))
-            .children(
-              RollingNumber(h, { key: 'tokens', text: String(tokensOf(version)) }),
-              ' tokens',
-            ),
-          Button(h, {
+          h.span.class(css(web.tokenCount)).children(
+            rollingNumber(h, {
+              key: 'tokens',
+              text: String(BlockPromptStudioData.tokensOf(version)),
+            }),
+            ' tokens',
+          ),
+          button(h, {
             variant: model.compare && !isProd ? 'secondary' : 'ghost',
             size: 'sm',
             disabled: isProd,
-            onPress: Message.Compared(),
+            onPress: BlockPromptStudioState.BlockPromptStudioMessage.Compared(),
           })
             .attr('type', 'button')
             .attr('aria-pressed', model.compare && !isProd ? 'true' : 'false')
-            .children(Icon(h, { icon: Scale, size: 16 }), 'Compare with production'),
+            .children(icon(h, { icon: Scale, size: 16 }), 'Compare with production'),
         ),
       ),
       editor,
       h.p.class(css(web.helperText)).children('Type two braces to insert a variable.'),
-      model.compare && !isProd ? diffSectionView(h, prod, version, tab, text) : null,
+      model.compare &&
+        !isProd &&
+        BlockPromptStudioParts.diffSectionView(h, prod, version, tab, text),
       h.div.class(css(web.casesHeader)).children(
         h.h3.class(css(web.sectionTitle)).children('Test cases'),
         h.div
@@ -274,13 +276,16 @@ const Control = Html.component(blockPromptStudioSpec).make({
           .attr('aria-label', 'Test cases')
           .class(css(web.casesGroup))
           .children(
-            CASES.map((c, i) =>
+            BlockPromptStudioData.CASES.map((c, i) =>
               h.button
                 .key(`case-${i}`)
                 .attr('type', 'button')
                 .attr('aria-pressed', matchesCase(c) ? 'true' : 'false')
                 .class(css(web.caseBtn, matchesCase(c) && web.caseBtnActive))
-                .on('click', Message.CasePicked({ index: i }))
+                .on(
+                  'click',
+                  BlockPromptStudioState.BlockPromptStudioMessage.CasePicked({ index: i }),
+                )
                 .children(c.label),
             ),
           ),
@@ -291,30 +296,38 @@ const Control = Html.component(blockPromptStudioSpec).make({
             .key(`field-${name}`)
             .class(css(web.fieldLabel))
             .children(
-              h.span.class(css(web.fieldName)).style({ color: hueColors.green.ink }).children(name),
-              Input(h, { size: 'sm', className: css(web.fieldInput) })
+              h.span
+                .class(css(web.fieldName))
+                .style({ color: BlockColors.hueColors.green.ink })
+                .children(name),
+              input(h, { size: 'sm', className: css(web.fieldInput) })
                 .attr('aria-label', name)
                 .attr('autocomplete', 'off')
                 .value(model.values[name] ?? '')
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.FieldTyped({ name, value }),
+                  BlockPromptStudioState.BlockPromptStudioMessage.FieldTyped({ name, value }),
                 )
                 .on('keydown', anywhere, { preventDefault: true }),
             ),
         ),
       ),
       h.div.class(css(web.runRow)).children(
-        Button(h, {
+        button(h, {
           variant: 'primary',
           size: 'sm',
-          onPress: live ? Message.Stopped() : Message.Ran(),
+          onPress: live
+            ? BlockPromptStudioState.BlockPromptStudioMessage.Stopped()
+            : BlockPromptStudioState.BlockPromptStudioMessage.Ran(),
         })
           .key('studio-run')
           .attr('type', 'button')
           .attr('title', live ? 'Stop (Escape)' : undefined)
           .children(
-            Icon(h, { icon: promptRunIcon(live, model.phase), size: live ? 12 : 14 }),
-            promptRunLabel(live, model.phase),
+            icon(h, {
+              icon: BlockPromptStudioParts.promptRunIcon(live, model.phase),
+              size: live ? 12 : 14,
+            }),
+            BlockPromptStudioParts.promptRunLabel(live, model.phase),
           ),
         h.p.class(css(web.shortcutHint)).children('Ctrl or Cmd with Enter runs from anywhere'),
       ),
@@ -327,19 +340,18 @@ const Control = Html.component(blockPromptStudioSpec).make({
             .children(
               h.span
                 .class(css(web.replyModel))
-                .children(Icon(h, { icon: Sparkles, size: 14 }), mdl.name),
+                .children(icon(h, { icon: Sparkles, size: 14 }), mdl.name),
               h.span.children(statusText),
             ),
-          model.phase === 'idle'
-            ? null
-            : h.p
-                .class(css(web.replyText))
-                .children(
-                  replyWords.slice(0, count).join(''),
-                  live && count < replyWords.length
-                    ? h.span.attr('aria-hidden', 'true').class(css(web.caret))
-                    : null,
-                ),
+          model.phase !== 'idle' &&
+            h.p
+              .class(css(web.replyText))
+              .children(
+                replyWords.slice(0, count).join(''),
+                live &&
+                  count < replyWords.length &&
+                  h.span.attr('aria-hidden', 'true').class(css(web.caret)),
+              ),
         ),
     );
 
@@ -350,30 +362,39 @@ const Control = Html.component(blockPromptStudioSpec).make({
         .class(css(web.versionsList))
         .children(
           model.versions.map((v) =>
-            versionRowView(h, v, model.sel, model.production, (n) => Message.Selected({ n })),
+            BlockPromptStudioParts.versionRowView(h, v, model.sel, model.production, (n) =>
+              BlockPromptStudioState.BlockPromptStudioMessage.Selected({ n }),
+            ),
           ),
         ),
       h.div.class(css(web.prodRow)).children(
-        Button(h, { variant: 'primary', size: 'sm', disabled: isProd, onPress: Message.Promoted() })
+        button(h, {
+          variant: 'primary',
+          size: 'sm',
+          disabled: isProd,
+          onPress: BlockPromptStudioState.BlockPromptStudioMessage.Promoted(),
+        })
           .key('studio-promote')
           .attr('type', 'button')
           .children(
-            Icon(h, { icon: Check, size: 14 }),
+            icon(h, { icon: Check, size: 14 }),
             isProd ? 'In production' : `Promote v${version.n}`,
           ),
-        model.previous === 0
-          ? null
-          : Button(h, { variant: 'outline', size: 'sm', onPress: Message.Undone() })
-              .key('studio-undo')
-              .attr('type', 'button')
-              .children(Icon(h, { icon: Undo2, size: 14 }), 'Undo'),
+        model.previous !== 0 &&
+          button(h, {
+            variant: 'outline',
+            size: 'sm',
+            onPress: BlockPromptStudioState.BlockPromptStudioMessage.Undone(),
+          })
+            .key('studio-undo')
+            .attr('type', 'button')
+            .children(icon(h, { icon: Undo2, size: 14 }), 'Undo'),
       ),
-      model.note === ''
-        ? null
-        : h.p
-            .attr('role', 'status')
-            .class(css(web.noteText))
-            .children(Icon(h, { icon: Check, size: 12 }), model.note),
+      model.note !== '' &&
+        h.p
+          .attr('role', 'status')
+          .class(css(web.noteText))
+          .children(icon(h, { icon: Check, size: 12 }), model.note),
     );
 
     return h.section
@@ -384,7 +405,7 @@ const Control = Html.component(blockPromptStudioSpec).make({
   },
 });
 
-export function BlockPromptStudio<M>(h: Html.H<M>, options: BlockPromptStudioOptions = {}) {
+export function blockPromptStudio<M>(h: Html.H<M>, options: BlockPromptStudioOptions = {}) {
   const props = options.className === undefined ? {} : { className: options.className };
   return Control(h, { key: options.key, props });
 }

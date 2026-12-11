@@ -7,7 +7,7 @@ export type IxTagInputOptions<M> = {
   readonly key?: string | undefined;
   readonly value?: ReadonlyArray<string> | undefined;
   readonly defaultValue?: ReadonlyArray<string> | undefined;
-  readonly onChange?: ((tags: Array<string>) => M | undefined) | undefined;
+  readonly onChange?: ((tags: string[]) => M | undefined) | undefined;
   readonly max?: number | undefined;
   readonly separators?: ReadonlyArray<string> | undefined;
   readonly allowDuplicates?: boolean | undefined;

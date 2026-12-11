@@ -5,19 +5,12 @@ import type {
   MiniText,
   Paint,
 } from '@repo/design-system/ui/chart-chrome-options';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { NativePalette } from '@repo/design-system/ui/native-tokens';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { chartsChrome } from '@repo/design-system/ui/native/styles/charts-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import {
-  legendIconPaths,
-  legendIconSize,
-} from '@repo/design-system/ui/shadcn-chart-showcase-scene';
+import * as ShadcnChartShowcaseScene from '@repo/design-system/ui/shadcn-chart-showcase-scene';
 
 type Children<M> = ReadonlyArray<Native.ViewElement<M, never, Native.ViewEvents, 'view'>>;
 
@@ -84,7 +77,7 @@ function turned<M>(h: ThemedH<M>, label: MiniText, scene: MiniScene) {
           height: turnedHeight,
           textAlign: align[label.anchor],
           color: nativePaint(h.reads.theme, label.paint),
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: 12,
           lineHeight: turnedHeight,
           transformOrigin: [pivot, turnedHeight / 2, 0],
@@ -97,7 +90,7 @@ function turned<M>(h: ThemedH<M>, label: MiniText, scene: MiniScene) {
 
 function plot<M>(h: ThemedH<M>, scene: MiniScene) {
   const t = h.reads.theme;
-  return chartSurface
+  return ChartSvg.chartSurface
     .key('plot')
     .style(fill)
     .prop('vbWidth', scene.width)
@@ -106,7 +99,7 @@ function plot<M>(h: ThemedH<M>, scene: MiniScene) {
     .prop('bbHeight', '100%')
     .children(
       scene.paths.map((shape) => {
-        const node = chartPath
+        const node = ChartSvg.chartPath
           .key(shape.key)
           .prop('d', shape.d)
           .prop('fill', nativePaint(t, shape.fill))
@@ -120,7 +113,7 @@ function plot<M>(h: ThemedH<M>, scene: MiniScene) {
       scene.texts
         .filter((label) => label.angle === 0)
         .map((label) =>
-          chartText(
+          ChartSvg.chartText(
             label.x,
             label.y,
             label.text,
@@ -145,7 +138,7 @@ function step(at: number, action: string, count: number) {
  * A mini chart: its SVG, one touch area per row and, when it can inspect rows, a screen reader that
  * steps through the rows with swipes. A touch shows a row, and a second touch clears it.
  */
-export function MiniChart<M>(h: ThemedH<M>, options: MiniChartOptions<M>) {
+export function miniChart<M>(h: ThemedH<M>, options: MiniChartOptions<M>) {
   const { scene, inspect, clear } = options;
   const at = options.hovered ?? -1;
   const count = scene.columns.length;
@@ -167,34 +160,37 @@ export function MiniChart<M>(h: ThemedH<M>, options: MiniChartOptions<M>) {
   return live.children(
     plot(h, scene),
     scene.texts.filter((label) => label.angle !== 0).map((label) => turned(h, label, scene)),
-    inspect === undefined || clear === undefined
-      ? null
-      : scene.columns.map((column) =>
-          h.view
-            .key(`column-${column.index}`)
-            .prop('testID', `column-${column.index}`)
-            .style({
-              position: 'absolute',
-              left: percent(column.x, scene.width),
-              top: percent(column.y, scene.height),
-              width: percent(column.width, scene.width),
-              height: percent(column.height, scene.height),
-            })
-            .on('press', () => (at === column.index ? clear() : inspect(column.index)))
-            .on('pointerEnter', () => inspect(column.index)),
-        ),
+    !(inspect === undefined || clear === undefined) &&
+      scene.columns.map((column) =>
+        h.view
+          .key(`column-${column.index}`)
+          .prop('testID', `column-${column.index}`)
+          .style({
+            position: 'absolute',
+            left: percent(column.x, scene.width),
+            top: percent(column.y, scene.height),
+            width: percent(column.width, scene.width),
+            height: percent(column.height, scene.height),
+          })
+          .on('press', () => (at === column.index ? clear() : inspect(column.index)))
+          .on('pointerEnter', () => inspect(column.index)),
+      ),
     ...(options.overlay ?? []),
   );
 }
 
 /** A legend icon: its outline on a 32 point square, in the color of its series. */
-export function LegendGlyph<M>(h: ThemedH<M>, icon: LegendIcon, color: string) {
+export function legendGlyph<M>(h: ThemedH<M>, icon: LegendIcon, color: string) {
   const s = chartsChrome(h.reads.theme);
-  return chartSurface
+  return ChartSvg.chartSurface
     .style(s.legendIcon.view)
-    .prop('vbWidth', legendIconSize)
-    .prop('vbHeight', legendIconSize)
+    .prop('vbWidth', ShadcnChartShowcaseScene.legendIconSize)
+    .prop('vbHeight', ShadcnChartShowcaseScene.legendIconSize)
     .prop('bbWidth', '100%')
     .prop('bbHeight', '100%')
-    .children(chartPath.prop('d', legendIconPaths[icon]).prop('fill', color));
+    .children(
+      ChartSvg.chartPath
+        .prop('d', ShadcnChartShowcaseScene.legendIconPaths[icon])
+        .prop('fill', color),
+    );
 }

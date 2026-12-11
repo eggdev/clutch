@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { Combobox as NativeCombobox } from '@repo/design-system/ui/native/combobox';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { combobox as nativeCombobox } from '@repo/design-system/ui/native/combobox';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -12,13 +12,13 @@ const options = [
 ];
 const Inner = Native.component({
   name: 'NativeComboInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeCombobox(h, { label: 'Framework', options }),
+  view: (h) => nativeCombobox(h, { label: 'Framework', options }),
 });
 const Root = Native.component({
   name: 'NativeComboTest',
@@ -27,7 +27,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 test('native combobox opens as a modal and selects an option', async () => {
@@ -57,7 +57,7 @@ test('native combobox opens as a modal and selects an option', async () => {
 
 const States = Native.component({
   name: 'NativeComboStates',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -65,8 +65,8 @@ const States = Native.component({
   update: {},
   view: (h) =>
     h.view.children(
-      NativeCombobox(h, { key: 'starter', label: 'Starter', error: 'Choose a starter.', options }),
-      NativeCombobox(h, {
+      nativeCombobox(h, { key: 'starter', label: 'Starter', error: 'Choose a starter.', options }),
+      nativeCombobox(h, {
         key: 'team',
         label: 'Team',
         defaultValue: 'next',
@@ -86,7 +86,7 @@ const StatesRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => States(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => States(h, {}) }),
 });
 
 test('native combobox draws its name, says what is wrong, and stays shut while disabled', async () => {

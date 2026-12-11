@@ -1,48 +1,42 @@
-import { reasonOf } from '@repo/design-system/ui/block-cancel-flow-data';
+import * as BlockCancelFlowData from '@repo/design-system/ui/block-cancel-flow-data';
 import { defaultCancelHoldMs } from '@repo/design-system/ui/block-cancel-flow-options';
 import type { BlockCancelFlowOptions } from '@repo/design-system/ui/block-cancel-flow-options';
-import { cancelSpec, cancelState } from '@repo/design-system/ui/block-cancel-flow-state';
+import * as BlockCancelFlowState from '@repo/design-system/ui/block-cancel-flow-state';
 import { blockCancelFlow as styles } from '@repo/design-system/ui/styles/block-cancel-flow';
-import { Card } from '@repo/design-system/ui/web/card';
-import { css } from '@repo/design-system/ui/web/internal/agent-kit';
-import {
-  confirmStep,
-  footer,
-  offerStep,
-  reasonStep,
-  stepHeader,
-} from '@repo/design-system/ui/web/internal/block-cancel-flow-parts';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
+import * as BlockCancelFlowParts from '@repo/design-system/ui/web/internal/block-cancel-flow-parts';
 import { Html } from 'effect/ui/html';
 
-const Control = Html.component(cancelSpec).make({
-  ...cancelState,
+const Control = Html.component(BlockCancelFlowState.cancelSpec).make({
+  ...BlockCancelFlowState.cancelState,
   view: (h, model) => {
-    const reason = reasonOf(model.reason);
+    const reason = BlockCancelFlowData.reasonOf(model.reason);
     let step;
     if (model.step === 0) {
-      step = reasonStep(h, model);
+      step = BlockCancelFlowParts.reasonStep(h, model);
     } else if (model.step === 1 && reason !== undefined) {
-      step = offerStep(h, reason, model);
+      step = BlockCancelFlowParts.offerStep(h, reason, model);
     } else {
-      step = confirmStep(h, model);
+      step = BlockCancelFlowParts.confirmStep(h, model);
     }
-    return Card(h, { className: h.props.className })
+    return WebCard.card(h, { className: h.props.className })
       .attr('aria-label', 'Cancel your plan')
       .children(
         h.div
-          .class(css(styles.header))
+          .class(AgentKit.css(styles.header))
           .children(
-            h.h2.class(css(styles.title)).children('Cancel your plan'),
+            h.h2.class(AgentKit.css(styles.title)).children('Cancel your plan'),
             h.p
-              .class(css(styles.subtitle))
+              .class(AgentKit.css(styles.subtitle))
               .children('Clinic plan, 6 seats, $89 a month, renews Dec 1, 2026'),
           ),
         h.div
-          .class(css(styles.body))
+          .class(AgentKit.css(styles.body))
           .children(
-            stepHeader(h, model),
+            BlockCancelFlowParts.stepHeader(h, model),
             step,
-            footer(h, model, h.props.holdMs ?? defaultCancelHoldMs),
+            BlockCancelFlowParts.footer(h, model, h.props.holdMs ?? defaultCancelHoldMs),
           ),
       );
   },
@@ -54,7 +48,7 @@ const Control = Html.component(cancelSpec).make({
  * Back, and a closing state that can be undone. The hold is one Effect sleep
  * that ends when the press does.
  */
-export function BlockCancelFlow<M>(h: Html.H<M>, options: BlockCancelFlowOptions = {}) {
+export function blockCancelFlow<M>(h: Html.H<M>, options: BlockCancelFlowOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

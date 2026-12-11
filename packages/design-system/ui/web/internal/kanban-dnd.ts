@@ -1,6 +1,6 @@
-import { kanbanMessage } from '@repo/design-system/ui/kanban-state';
+import * as KanbanState from '@repo/design-system/ui/kanban-state';
 import type { KanbanMessage } from '@repo/design-system/ui/kanban-state';
-import { Effect, Queue, Schema, Stream } from 'effect';
+import { Effect, Match, Option, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
 function isReducedMotion(): boolean {
@@ -76,23 +76,15 @@ function clearTransform(el: HTMLElement) {
 }
 
 function keyDirection(key: string): 'up' | 'down' | 'left' | 'right' | undefined {
-  switch (key) {
-    case 'ArrowUp': {
-      return 'up';
-    }
-    case 'ArrowDown': {
-      return 'down';
-    }
-    case 'ArrowLeft': {
-      return 'left';
-    }
-    case 'ArrowRight': {
-      return 'right';
-    }
-    default: {
-      return undefined;
-    }
-  }
+  return Match.value(key).pipe(
+    Match.withReturnType<'up' | 'down' | 'left' | 'right'>(),
+    Match.when('ArrowUp', () => 'up'),
+    Match.when('ArrowDown', () => 'down'),
+    Match.when('ArrowLeft', () => 'left'),
+    Match.when('ArrowRight', () => 'right'),
+    Match.option,
+    Option.getOrUndefined,
+  );
 }
 
 const cardsOf = (column: Element) => [
@@ -163,7 +155,7 @@ export const kanbanDnd = Mount.makeStream(
               return;
             }
             drag.active = true;
-            Queue.offerUnsafe(queue, kanbanMessage.DragStart({ itemId: drag.itemId }));
+            Queue.offerUnsafe(queue, KanbanState.kanbanMessage.DragStart({ itemId: drag.itemId }));
           }
           if (!isReducedMotion()) {
             drag.el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
@@ -173,7 +165,7 @@ export const kanbanDnd = Mount.makeStream(
           const overId = hit?.id ?? null;
           if (overId !== drag.lastOver) {
             drag.lastOver = overId;
-            Queue.offerUnsafe(queue, kanbanMessage.DragOver({ columnId: overId }));
+            Queue.offerUnsafe(queue, KanbanState.kanbanMessage.DragOver({ columnId: overId }));
           }
         };
 
@@ -195,7 +187,7 @@ export const kanbanDnd = Mount.makeStream(
             if (hit) {
               Queue.offerUnsafe(
                 queue,
-                kanbanMessage.MoveCard({
+                KanbanState.kanbanMessage.MoveCard({
                   itemId: finished.itemId,
                   toColumnId: hit.id,
                   toIndex: hit.index,
@@ -203,7 +195,7 @@ export const kanbanDnd = Mount.makeStream(
               );
             }
           }
-          Queue.offerUnsafe(queue, kanbanMessage.DragEnd());
+          Queue.offerUnsafe(queue, KanbanState.kanbanMessage.DragEnd());
         };
 
         // A keyboard move to another column draws a new card element, so focus
@@ -283,24 +275,24 @@ export const kanbanDnd = Mount.makeStream(
             event.preventDefault();
             if (heldId === itemId) {
               heldId = null;
-              Queue.offerUnsafe(queue, kanbanMessage.Drop());
+              Queue.offerUnsafe(queue, KanbanState.kanbanMessage.Drop());
             } else {
               heldId = itemId;
-              Queue.offerUnsafe(queue, kanbanMessage.Grab({ itemId }));
+              Queue.offerUnsafe(queue, KanbanState.kanbanMessage.Grab({ itemId }));
             }
             return;
           }
           if (event.key === 'Escape' && heldId !== null) {
             event.preventDefault();
             heldId = null;
-            Queue.offerUnsafe(queue, kanbanMessage.Cancel());
+            Queue.offerUnsafe(queue, KanbanState.kanbanMessage.Cancel());
             keepFocus = itemId;
             return;
           }
           const direction = keyDirection(event.key);
           if (direction && heldId === itemId) {
             event.preventDefault();
-            Queue.offerUnsafe(queue, kanbanMessage.StepCard({ itemId, direction }));
+            Queue.offerUnsafe(queue, KanbanState.kanbanMessage.StepCard({ itemId, direction }));
             keepFocus = itemId;
           }
         };

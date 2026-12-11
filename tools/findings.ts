@@ -79,7 +79,7 @@ export const findingChecks: ReadonlyArray<string> = [
 ];
 
 /** The findings in one file, or `undefined` for a file that a stopped check left half written. */
-function parseFindings(file: string): Array<Finding> | undefined {
+function parseFindings(file: string): Finding[] | undefined {
   try {
     return JSON.parse(readFileSync(file, 'utf-8'));
   } catch {
@@ -91,15 +91,15 @@ function parseFindings(file: string): Array<Finding> | undefined {
  * The findings of each check that wrote a file, by check name, in name order.
  * A file that does not parse is left out, so its check reads as missing.
  */
-export function readFindings(root: string, folder?: string): Record<string, Array<Finding>> {
+export function readFindings(root: string, folder?: string): Record<string, Finding[]> {
   const dir = findingsDir(root, folder);
-  let files: Array<string>;
+  let files: string[];
   try {
     files = readdirSync(dir).filter((file) => file.endsWith('.json'));
   } catch {
     return {};
   }
-  const byCheck: Record<string, Array<Finding>> = {};
+  const byCheck: Record<string, Finding[]> = {};
   for (const file of files.toSorted()) {
     const findings = parseFindings(path.join(dir, file));
     if (findings) {

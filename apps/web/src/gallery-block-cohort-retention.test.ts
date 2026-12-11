@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { cohortOptions } from '@repo/application/ui/gallery-cohort-retention';
-import { BlockCohortRetention } from '@repo/design-system/ui/web/block-cohort-retention';
+import { blockCohortRetention } from '@repo/design-system/ui/web/block-cohort-retention';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -78,7 +78,7 @@ const Young = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockCohortRetention(h, {
+    blockCohortRetention(h, {
       key: 'young',
       ...cohortOptions('all'),
       cohorts: [

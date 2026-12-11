@@ -1,24 +1,24 @@
-import { chartPalette } from '@repo/design-system/ui/advanced-line-annotation-options';
+import * as UiAdvancedLineAnnotationOptions from '@repo/design-system/ui/advanced-line-annotation-options';
 import type {
   AdvancedLineAnnotationOptions,
   AdvancedLineLoadingOptions,
   AnnotationPoint,
 } from '@repo/design-system/ui/advanced-line-annotation-options';
-import { computeWeekendRanges } from '@repo/design-system/ui/advanced-line-annotation-scene';
+import * as AdvancedLineAnnotationScene from '@repo/design-system/ui/advanced-line-annotation-scene';
 
 function isoDay(year: number, monthIndex: number, day: number): string {
   return new Date(Date.UTC(year, monthIndex, day)).toISOString().slice(0, 10);
 }
 
 function revenueRows(length: number, startDay = 1): ReadonlyArray<AnnotationPoint> {
-  return Array.from({ length }, (_, i) => ({
+  return globalThis.Array.from({ length }, (_, i) => ({
     date: isoDay(2025, 0, startDay + i),
     values: { revenue: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14) },
   }));
 }
 
 function revenueCostRows(length: number): ReadonlyArray<AnnotationPoint> {
-  return Array.from({ length }, (_, i) => ({
+  return globalThis.Array.from({ length }, (_, i) => ({
     date: isoDay(2025, 0, 1 + i),
     values: {
       revenue: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14),
@@ -36,12 +36,12 @@ export const dateRangePresets = [
   { id: 'all', label: '21D', days: 21 },
 ] as const;
 
-export const dateRangeCalendarSummary = computeWeekendRanges(
+export const dateRangeCalendarSummary = AdvancedLineAnnotationScene.computeWeekendRanges(
   new Date(Date.UTC(2025, 0, 6)),
   new Date(Date.UTC(2025, 0, 26)),
 ).map((r) => `calendar ${fmtRange(r.start)} to ${fmtRange(r.end)}`);
 
-export const dateRangeCenteredSummary = computeWeekendRanges(
+export const dateRangeCenteredSummary = AdvancedLineAnnotationScene.computeWeekendRanges(
   new Date(Date.UTC(2025, 0, 6)),
   new Date(Date.UTC(2025, 0, 26)),
   { align: 'centered', weekendDays: [5, 6] },
@@ -52,7 +52,13 @@ export function dateRangesDemoChart(days: number): AdvancedLineAnnotationOptions
     title: 'Revenue by date range',
     aspectRatio: '3 / 1',
     data: dateRangesAllData.slice(-days),
-    series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+    series: [
+      {
+        key: 'revenue',
+        label: 'Revenue',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+      },
+    ],
     showGrid: true,
     showYAxis: true,
     weekends: { align: 'calendar', weekendDays: [0, 6], fillType: 'gradient' },
@@ -69,16 +75,34 @@ export const deadlineDemos: readonly [
     title: 'Single deadline marker',
     aspectRatio: '3 / 1',
     data: deadlineData,
-    series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+    series: [
+      {
+        key: 'revenue',
+        label: 'Revenue',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+      },
+    ],
     showGrid: true,
     showYAxis: true,
-    deadlines: [{ date: isoDay(2025, 0, 18), label: 'Due', color: chartPalette.accent }],
+    deadlines: [
+      {
+        date: isoDay(2025, 0, 18),
+        label: 'Due',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.accent,
+      },
+    ],
   },
   {
     title: 'Deadline window range',
     aspectRatio: '3 / 1',
     data: deadlineData,
-    series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.secondary }],
+    series: [
+      {
+        key: 'revenue',
+        label: 'Revenue',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.secondary,
+      },
+    ],
     showGrid: true,
     showYAxis: true,
     deadlines: [
@@ -87,7 +111,7 @@ export const deadlineDemos: readonly [
         endDate: isoDay(2025, 0, 22),
         label: 'Window',
         labelPosition: 'bottom',
-        color: chartPalette.tertiary,
+        color: UiAdvancedLineAnnotationOptions.chartPalette.tertiary,
         fillType: 'gradient',
         dashed: true,
       },
@@ -114,7 +138,7 @@ export const lineMarkersDemos: readonly [
       {
         key: 'revenue',
         label: 'Revenue',
-        color: chartPalette.primary,
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
         showMarkers: true,
         markerRadius: 3.5,
         markerStrokeWidth: 1.5,
@@ -122,7 +146,7 @@ export const lineMarkersDemos: readonly [
       {
         key: 'cost',
         label: 'Cost',
-        color: chartPalette.secondary,
+        color: UiAdvancedLineAnnotationOptions.chartPalette.secondary,
         showMarkers: true,
         markerRadius: 4,
         markerStrokeWidth: 0,
@@ -139,7 +163,7 @@ export const lineMarkersDemos: readonly [
       {
         key: 'revenue',
         label: 'Revenue',
-        color: chartPalette.primary,
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
         kind: 'area',
         showMarkers: true,
         markerRadius: 3,
@@ -151,7 +175,7 @@ export const lineMarkersDemos: readonly [
   },
 ];
 
-const phaseData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 24 }, (_, i) => ({
+const phaseData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from({ length: 24 }, (_, i) => ({
   date: isoDay(2025, 0, 1 + i),
   values: { value: Math.round(900 + Math.sin(i * 0.6) * 220 + i * 14) },
 }));
@@ -161,7 +185,9 @@ export function phaseDemoChart(status: 'ready' | 'loading'): AdvancedLineAnnotat
     title: 'Chart phase transitions',
     aspectRatio: '2 / 1',
     data: phaseData,
-    series: [{ key: 'value', label: 'Value', color: chartPalette.primary }],
+    series: [
+      { key: 'value', label: 'Value', color: UiAdvancedLineAnnotationOptions.chartPalette.primary },
+    ],
     status,
     loadingStyle: 'pulse',
     loadingLabel: 'Loading phase…',
@@ -170,7 +196,7 @@ export function phaseDemoChart(status: 'ready' | 'loading'): AdvancedLineAnnotat
   };
 }
 
-const pnlData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 24 }, (_, i) => ({
+const pnlData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from({ length: 24 }, (_, i) => ({
   date: isoDay(2025, 0, 1 + i),
   values: { pnl: Math.round(Math.sin(i * 0.55) * 400 + 60) },
 }));
@@ -182,23 +208,28 @@ export function profitLossDemoChart(
     title: 'Profit and loss line',
     aspectRatio: '2 / 1',
     data: pnlData,
-    series: [{ key: 'pnl', label: 'P&L', color: chartPalette.profit }],
+    series: [
+      { key: 'pnl', label: 'P&L', color: UiAdvancedLineAnnotationOptions.chartPalette.profit },
+    ],
     showGrid: true,
     showYAxis: true,
     highlightYValues: [0],
     profitLoss: {
       seriesKey: 'pnl',
-      profitColor: chartPalette.profit,
-      lossColor: chartPalette.loss,
+      profitColor: UiAdvancedLineAnnotationOptions.chartPalette.profit,
+      lossColor: UiAdvancedLineAnnotationOptions.chartPalette.loss,
       highlightSide,
     },
   };
 }
 
-const projectionData: ReadonlyArray<AnnotationPoint> = Array.from({ length: 20 }, (_, i) => ({
-  date: isoDay(2025, 0, 1 + i),
-  values: { revenue: Math.round(900 + Math.sin(i * 0.6) * 140 + i * 24) },
-}));
+const projectionData: ReadonlyArray<AnnotationPoint> = globalThis.Array.from(
+  { length: 20 },
+  (_, i) => ({
+    date: isoDay(2025, 0, 1 + i),
+    values: { revenue: Math.round(900 + Math.sin(i * 0.6) * 140 + i * 24) },
+  }),
+);
 
 export const projectionDemos: readonly [
   AdvancedLineAnnotationOptions,
@@ -208,7 +239,13 @@ export const projectionDemos: readonly [
     title: 'Auto linear projection',
     aspectRatio: '2 / 1',
     data: projectionData,
-    series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+    series: [
+      {
+        key: 'revenue',
+        label: 'Revenue',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+      },
+    ],
     showGrid: true,
     showYAxis: true,
     projection: {
@@ -216,8 +253,8 @@ export const projectionDemos: readonly [
       mode: 'auto',
       horizonPoints: 8,
       curveKind: 'linear',
-      color: chartPalette.primary,
-      endMarkerColor: chartPalette.cyan,
+      color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+      endMarkerColor: UiAdvancedLineAnnotationOptions.chartPalette.cyan,
       dashed: true,
     },
   },
@@ -225,7 +262,13 @@ export const projectionDemos: readonly [
     title: 'Target bezier projection',
     aspectRatio: '2 / 1',
     data: projectionData,
-    series: [{ key: 'revenue', label: 'Revenue', color: chartPalette.primary }],
+    series: [
+      {
+        key: 'revenue',
+        label: 'Revenue',
+        color: UiAdvancedLineAnnotationOptions.chartPalette.primary,
+      },
+    ],
     showGrid: true,
     showYAxis: true,
     projection: {
@@ -234,8 +277,8 @@ export const projectionDemos: readonly [
       horizonPoints: 8,
       endValue: 1700,
       curveKind: 'bezier',
-      color: chartPalette.secondary,
-      endMarkerColor: chartPalette.accent,
+      color: UiAdvancedLineAnnotationOptions.chartPalette.secondary,
+      endMarkerColor: UiAdvancedLineAnnotationOptions.chartPalette.accent,
       dashed: true,
     },
   },

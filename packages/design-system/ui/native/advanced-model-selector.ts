@@ -1,23 +1,19 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { sampleModels } from '@repo/design-system/ui/advanced-model-selector-options';
+import * as UiAdvancedModelSelectorOptions from '@repo/design-system/ui/advanced-model-selector-options';
 import type { AdvancedModelSelectorOptions } from '@repo/design-system/ui/advanced-model-selector-options';
-import {
-  categoriesOf,
-  filterModels,
-  modelSelectorMessage,
-  modelSelectorSpec,
-  modelSelectorState,
-  settingKey,
-} from '@repo/design-system/ui/advanced-model-selector-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as AdvancedModelSelectorState from '@repo/design-system/ui/advanced-model-selector-state';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { advancedPickers } from '@repo/design-system/ui/native/styles/advanced-pickers';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronsUpDown, Search } from 'lucide';
 
-const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads }).make({
-  ...modelSelectorState,
+const Control = Native.component({
+  ...AdvancedModelSelectorState.modelSelectorSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...AdvancedModelSelectorState.modelSelectorState,
   view: (h, model) => {
     const { theme } = h.reads;
     const s = advancedPickers(theme);
@@ -27,7 +23,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
       return h.view;
     }
     const shown = models.find((m) => m.id === model.active) ?? current;
-    const matches = filterModels(models, model.query, model.category);
+    const matches = AdvancedModelSelectorState.filterModels(models, model.query, model.category);
     const pressed = { backgroundColor: theme.hover };
     const letter = (provider: string) =>
       h.view
@@ -36,7 +32,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
 
     const optionRow = (m: (typeof models)[number]) =>
       Pressable(h, {
-        onPress: modelSelectorMessage.Picked({ id: m.id }),
+        onPress: AdvancedModelSelectorState.modelSelectorMessage.Picked({ id: m.id }),
         props: { pressedStyle: pressed },
       })
         .key(m.id)
@@ -86,7 +82,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
           h.view
             .style(s.amsSegments.view)
             .children(
-              ...Array.from({ length: 10 }, (_, i) =>
+              ...globalThis.Array.from({ length: 10 }, (_, i) =>
                 h.view
                   .key(`s${i}`)
                   .style({ ...s.amsSegment.view, ...(i < r.value && s.amsSegmentOn.view) }),
@@ -95,7 +91,8 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
         );
 
     const setting = (st: (typeof shown.settings)[number]) => {
-      const value = model.settings[settingKey(shown.id, st.id)] ?? st.default;
+      const value =
+        model.settings[AdvancedModelSelectorState.settingKey(shown.id, st.id)] ?? st.default;
       return h.view
         .key(`${shown.id}-${st.id}`)
         .style(s.stack.view)
@@ -108,7 +105,11 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
             .children(
               ...st.values.map((v) =>
                 Pressable(h, {
-                  onPress: modelSelectorMessage.Set({ model: shown.id, setting: st.id, value: v }),
+                  onPress: AdvancedModelSelectorState.modelSelectorMessage.Set({
+                    model: shown.id,
+                    setting: st.id,
+                    value: v,
+                  }),
                   props: { pressedStyle: pressed },
                 })
                   .key(v)
@@ -139,7 +140,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
       .style(s.amsPanel.view)
       .children(
         h.view.style(s.amsSearch.view).children(
-          Icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
+          icon(h, { icon: Search, size: 14, color: theme.fgMuted }),
           h.input
             .key('search')
             .value(model.query)
@@ -149,17 +150,19 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
             .prop('autoCorrect', false)
             .style({ ...s.amsSearchInput.view, ...s.amsSearchInput.text })
             .on('input', ({ value }: { readonly value: string }) =>
-              modelSelectorMessage.Searched({ value }),
+              AdvancedModelSelectorState.modelSelectorMessage.Searched({ value }),
             ),
         ),
         h.view
           .prop('accessibilityLabel', 'Categories')
           .style(s.amsCategories.view)
           .children(
-            ...categoriesOf(models).map((category) => {
+            ...AdvancedModelSelectorState.categoriesOf(models).map((category) => {
               const on = category === model.category;
               return Pressable(h, {
-                onPress: modelSelectorMessage.CategoryPicked({ category }),
+                onPress: AdvancedModelSelectorState.modelSelectorMessage.CategoryPicked({
+                  category,
+                }),
                 props: { pressedStyle: pressed },
               })
                 .key(category)
@@ -197,9 +200,8 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
                 fact('Output', shown.output),
               ),
             ...shown.ratings.map(rating),
-            shown.settings.length === 0
-              ? null
-              : h.view.style(s.wrap.view).children(...shown.settings.map(setting)),
+            shown.settings.length !== 0 &&
+              h.view.style(s.wrap.view).children(...shown.settings.map(setting)),
           ),
       );
 
@@ -219,11 +221,11 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
             .prop('multiline', true)
             .style({ ...s.amsField.view, ...s.amsField.text })
             .on('input', ({ value }: { readonly value: string }) =>
-              modelSelectorMessage.Typed({ value }),
+              AdvancedModelSelectorState.modelSelectorMessage.Typed({ value }),
             ),
           h.view.style(s.amsRow.view).children(
             Pressable(h, {
-              onPress: modelSelectorMessage.Toggled(),
+              onPress: AdvancedModelSelectorState.modelSelectorMessage.Toggled(),
               props: { pressedStyle: pressed },
             })
               .key('chip')
@@ -235,10 +237,10 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
               .children(
                 letter(current.provider),
                 h.text.style(s.label.text).children(current.name),
-                Icon(h, { icon: ChevronsUpDown, size: 14, color: theme.fgMuted }),
+                icon(h, { icon: ChevronsUpDown, size: 14, color: theme.fgMuted }),
               ),
             Pressable(h, {
-              onPress: modelSelectorMessage.Submitted(),
+              onPress: AdvancedModelSelectorState.modelSelectorMessage.Submitted(),
               props: { disabled: sendOff, pressedStyle: { opacity: 0.85 } },
             })
               .key('send')
@@ -249,7 +251,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
               .style({ ...s.amsSend.view, ...(sendOff && s.dim.view) })
               .children(h.text.style({ ...s.strong.text, ...s.onAccent.text }).children(sendLabel)),
           ),
-          model.open ? panel : null,
+          model.open && panel,
         ),
       h.text
         .key('status')
@@ -265,7 +267,7 @@ const Control = Native.component({ ...modelSelectorSpec, reads: nativeThemeReads
  * category chips, a model list and the highlighted model's ratings and
  * settings; Send emits the prompt with the model and its settings.
  */
-export function AdvancedModelSelector<M>(
+export function advancedModelSelector<M>(
   h: ThemedH<M>,
   options: AdvancedModelSelectorOptions<M> = {},
 ) {
@@ -273,7 +275,7 @@ export function AdvancedModelSelector<M>(
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       uid: options.key ?? 'advanced-model-selector',
-      models: (options.models ?? sampleModels).map((m) => ({
+      models: (options.models ?? UiAdvancedModelSelectorOptions.sampleModels).map((m) => ({
         ...m,
         ratings: m.ratings.map((r) => ({ ...r })),
         settings: m.settings.map((st) => ({ ...st, values: [...st.values] })),

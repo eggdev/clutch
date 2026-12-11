@@ -1,14 +1,6 @@
 import type { IxSegmentedControlOptions } from '@repo/design-system/ui/ix-segmented-control-options';
-import {
-  currentIxSegmentedIndex,
-  initialIxSegmentedValue,
-  ixSegmentedControlEvents,
-  ixSegmentedControlMessage,
-  ixSegmentedControlSpec,
-  nextIxSegmentedIndex,
-  selectIxSegmentedValue,
-} from '@repo/design-system/ui/ix-segmented-control-state';
-import { ixSegmentedControl } from '@repo/design-system/ui/styles/ix-segmented-control';
+import * as IxSegmentedControlState from '@repo/design-system/ui/ix-segmented-control-state';
+import { ixSegmentedControl as ixSegmentedControlStyles } from '@repo/design-system/ui/styles/ix-segmented-control';
 import { ixNavStepsWeb } from '@repo/design-system/ui/web/internal/ix-nav-steps.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -40,29 +32,31 @@ const segmentFocus = Mount.make(
     }).pipe(Effect.scoped),
 );
 
-const IxSegmentedControlView = Html.component(ixSegmentedControlSpec).make({
+const IxSegmentedControlView = Html.component(IxSegmentedControlState.ixSegmentedControlSpec).make({
   init: ($) => ({
-    internal: initialIxSegmentedValue($.props),
+    internal: IxSegmentedControlState.initialIxSegmentedValue($.props),
     focusSeq: 0,
     focusIndex: 0,
   }),
   update: {
     Clicked: ($, { index }) => {
-      const result = selectIxSegmentedValue($.props, $.model, index);
+      const result = IxSegmentedControlState.selectIxSegmentedValue($.props, $.model, index);
       if (result === undefined) {
         return $.model;
       }
       const next = $.props.value === undefined ? $.evolve({ internal: result.value }) : $;
       return result.changed
-        ? next.emit(ixSegmentedControlEvents.ValueChanged({ value: result.value }))
+        ? next.emit(
+            IxSegmentedControlState.ixSegmentedControlEvents.ValueChanged({ value: result.value }),
+          )
         : next;
     },
     PressedKey: ($, { index, key }) => {
-      const target = nextIxSegmentedIndex($.props.options, index, key);
+      const target = IxSegmentedControlState.nextIxSegmentedIndex($.props.options, index, key);
       if (target === undefined) {
         return $.model;
       }
-      const result = selectIxSegmentedValue($.props, $.model, target);
+      const result = IxSegmentedControlState.selectIxSegmentedValue($.props, $.model, target);
       if (result === undefined) {
         return $.model;
       }
@@ -72,12 +66,14 @@ const IxSegmentedControlView = Html.component(ixSegmentedControlSpec).make({
         focusIndex: target,
       });
       return result.changed
-        ? focused.emit(ixSegmentedControlEvents.ValueChanged({ value: result.value }))
+        ? focused.emit(
+            IxSegmentedControlState.ixSegmentedControlEvents.ValueChanged({ value: result.value }),
+          )
         : focused;
     },
   },
   parts: (p, model) => {
-    const index = currentIxSegmentedIndex(p.props, model);
+    const index = IxSegmentedControlState.currentIxSegmentedIndex(p.props, model);
     return {
       index,
       track: p.part('div', (element) =>
@@ -86,12 +82,15 @@ const IxSegmentedControlView = Html.component(ixSegmentedControlSpec).make({
       button: p.part('button', (button, i: number) =>
         button
           .attr('data-ix-segment-radio', '')
-          .on('click', ixSegmentedControlMessage.Clicked({ index: i }))
+          .on('click', IxSegmentedControlState.ixSegmentedControlMessage.Clicked({ index: i }))
           .on(
             'keydown',
             (event) =>
               handledKeys.has(event.key)
-                ? ixSegmentedControlMessage.PressedKey({ index: i, key: event.key })
+                ? IxSegmentedControlState.ixSegmentedControlMessage.PressedKey({
+                    index: i,
+                    key: event.key,
+                  })
                 : undefined,
             { preventDefault: true },
           ),
@@ -100,7 +99,7 @@ const IxSegmentedControlView = Html.component(ixSegmentedControlSpec).make({
   },
 });
 
-export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlOptions<M>) {
+export function ixSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlOptions<M>) {
   const count = Math.max(1, options.options.length);
   const template = `repeat(${count}, minmax(0, 1fr))`;
 
@@ -125,7 +124,7 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
           'aria-label': options.label,
         })
         .class(
-          stylex.props(ixSegmentedControl.root, ixNavStepsWeb.segmentedRoot).className,
+          stylex.props(ixSegmentedControlStyles.root, ixNavStepsWeb.segmentedRoot).className,
           options.className,
         )
         .children(
@@ -133,7 +132,8 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
             .track(
               h.div
                 .class(
-                  stylex.props(ixSegmentedControl.track, ixNavStepsWeb.segmentedTrack).className,
+                  stylex.props(ixSegmentedControlStyles.track, ixNavStepsWeb.segmentedTrack)
+                    .className,
                 )
                 .style({ gridTemplateColumns: template }),
             )
@@ -141,7 +141,8 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
               h.div
                 .attrs({ 'aria-hidden': 'true' })
                 .class(
-                  stylex.props(ixSegmentedControl.thumb, ixNavStepsWeb.segmentedThumb).className,
+                  stylex.props(ixSegmentedControlStyles.thumb, ixNavStepsWeb.segmentedThumb)
+                    .className,
                 )
                 .style({
                   width: `${100 / count}%`,
@@ -163,11 +164,11 @@ export function IxSegmentedControl<M>(h: Html.H<M>, options: IxSegmentedControlO
                       })
                       .class(
                         stylex.props(
-                          ixSegmentedControl.segment,
+                          ixSegmentedControlStyles.segment,
                           ixNavStepsWeb.segmentedButton,
-                          selected && ixSegmentedControl.segmentActive,
+                          selected && ixSegmentedControlStyles.segmentActive,
                           selected && ixNavStepsWeb.segmentedButtonActive,
-                          disabled && ixSegmentedControl.segmentDisabled,
+                          disabled && ixSegmentedControlStyles.segmentDisabled,
                           disabled && ixNavStepsWeb.segmentedButtonDisabled,
                         ).className,
                       ),

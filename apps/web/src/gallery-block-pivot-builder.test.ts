@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { pivotOptions } from '@repo/application/ui/gallery-pivot-builder';
-import { BlockPivotBuilder } from '@repo/design-system/ui/web/block-pivot-builder';
+import { blockPivotBuilder } from '@repo/design-system/ui/web/block-pivot-builder';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -81,7 +81,7 @@ const Keeper = Html.component({
   update: { Laid: (_, { rows, columns }) => `rows ${rows}; columns ${columns}` },
   view: (h, model) =>
     h.div.children(
-      BlockPivotBuilder(h, {
+      blockPivotBuilder(h, {
         key: 'pivot-builder',
         ...pivotOptions(),
         onLayoutChange: (zones) =>
@@ -117,7 +117,7 @@ const Renamer = Html.component({
     const options = pivotOptions();
     return h.div.children(
       h.button.attr('type', 'button').on('click', Rename.Renamed()).children('Rename clinic'),
-      BlockPivotBuilder(h, {
+      blockPivotBuilder(h, {
         key: 'pivot-builder',
         ...options,
         dimensions: renamed

@@ -1,29 +1,17 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import {
-  ASSIGNABLE_ROLES,
-  SEATS,
-  TEAM,
-  emailFor,
-  hueAt,
-  initialsOf,
-} from '@repo/design-system/ui/block-team-members-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockTeamMembersData from '@repo/design-system/ui/block-team-members-data';
 import type { BlockTeamMembersOptions } from '@repo/design-system/ui/block-team-members-options';
-import {
-  BlockTeamMembersMessage as Message,
-  blockTeamMembersSpec,
-  blockTeamMembersState,
-  blockTeamMembersView,
-} from '@repo/design-system/ui/block-team-members-state';
+import * as BlockTeamMembersState from '@repo/design-system/ui/block-team-members-state';
 import type { ChipValidation } from '@repo/design-system/ui/block-team-members-state';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockTeamMembersWeb as web } from '@repo/design-system/ui/web/internal/block-team-members.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, Search, Trash2, UserPlus, X } from 'lucide';
@@ -31,33 +19,35 @@ import { ChevronDown, Search, Trash2, UserPlus, X } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const MEMBER_COLOR = hueColors.sky.fill;
-const PENDING_COLOR = hueColors.violet.ink;
+const MEMBER_COLOR = BlockColors.hueColors.sky.fill;
+const PENDING_COLOR = BlockColors.hueColors.violet.ink;
 
-const Control = Html.component(blockTeamMembersSpec).make({
-  ...blockTeamMembersState,
+const Control = Html.component(BlockTeamMembersState.blockTeamMembersSpec).make({
+  ...BlockTeamMembersState.blockTeamMembersState,
   view: (h, model) => {
     const { memberCount, used, free, chipInfo, validCount, hasBad, over, canSend, shown } =
-      blockTeamMembersView(model);
+      BlockTeamMembersState.blockTeamMembersView(model);
 
     const roleMenu = (
       key: string,
       value: string,
       label: string,
-      onChange: (role: string) => typeof Message.Type,
+      onChange: (role: string) => typeof BlockTeamMembersState.BlockTeamMembersMessage.Type,
     ) =>
-      DropdownMenu(h, {
+      dropdownMenu(h, {
         key,
         align: 'end',
         trigger: h.button
           .attr('type', 'button')
           .attr('aria-label', label)
           .class(css(web.roleTrigger, blockChromeWeb.interactive, blockChromeWeb.hoverFill))
-          .children(value, Icon(h, { icon: ChevronDown, size: 14 })),
+          .children(value, icon(h, { icon: ChevronDown, size: 14 })),
         nodes: [
-          menuRadioGroup(
+          MenuNodes.menuRadioGroup(
             { value, onValueChange: onChange },
-            ...ASSIGNABLE_ROLES.map((role) => menuRadioItem({ value: role }, role)),
+            ...BlockTeamMembersData.ASSIGNABLE_ROLES.map((role) =>
+              MenuNodes.menuRadioItem({ value: role }, role),
+            ),
           ),
         ],
       });
@@ -79,8 +69,8 @@ const Control = Html.component(blockTeamMembersSpec).make({
               .children(
                 h.span
                   .class(css(web.seatNum))
-                  .children(RollingNumber(h, { key: 'used', text: String(used) })),
-                ` of ${SEATS} used`,
+                  .children(rollingNumber(h, { key: 'used', text: String(used) })),
+                ` of ${BlockTeamMembersData.SEATS} used`,
               ),
           ),
         h.div
@@ -88,18 +78,21 @@ const Control = Html.component(blockTeamMembersSpec).make({
           .attr('role', 'img')
           .attr(
             'aria-label',
-            `${memberCount} members and ${model.invites.length} pending invites use ${used} of ${SEATS} seats`,
+            `${memberCount} members and ${model.invites.length} pending invites use ${used} of ${BlockTeamMembersData.SEATS} seats`,
           )
           .children(
             h.span
               .key('m')
               .class(css(web.barPart))
-              .style({ width: `${(memberCount / SEATS) * 100}%`, backgroundColor: MEMBER_COLOR }),
+              .style({
+                width: `${(memberCount / BlockTeamMembersData.SEATS) * 100}%`,
+                backgroundColor: MEMBER_COLOR,
+              }),
             h.span
               .key('p')
               .class(css(web.barPart))
               .style({
-                width: `${(model.invites.length / SEATS) * 100}%`,
+                width: `${(model.invites.length / BlockTeamMembersData.SEATS) * 100}%`,
                 backgroundColor: PENDING_COLOR,
               }),
           ),
@@ -130,7 +123,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.chipAvatar))
-            .style({ backgroundColor: hueAt(i) })
+            .style({ backgroundColor: BlockTeamMembersData.hueAt(i) })
             .children((c.text[0] ?? '?').toUpperCase()),
           h.span
             .class(css(blockChromeWeb.truncate))
@@ -143,8 +136,8 @@ const Control = Html.component(blockTeamMembersSpec).make({
             .attr('type', 'button')
             .attr('aria-label', `Remove ${c.text}`)
             .class(css(web.chipRemove, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
-            .on('click', Message.RemovedChip({ index: i }))
-            .children(Icon(h, { icon: X, size: 12 })),
+            .on('click', BlockTeamMembersState.BlockTeamMembersMessage.RemovedChip({ index: i }))
+            .children(icon(h, { icon: X, size: 12 })),
         );
 
     let inviteHint = h.p
@@ -173,7 +166,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
         h.h3.attr('id', 'team-invite-title').class(css(web.sectionTitle)).children('Invite people'),
         h.div.class(css(web.inviteRow)).children(
           h.div.class(css(web.flex1)).children(
-            Input(h, {})
+            input(h, {})
               .attr('type', 'email')
               .attr('aria-label', 'Email addresses')
               .attr('placeholder', 'name@harbourstreet.clinic')
@@ -181,23 +174,30 @@ const Control = Html.component(blockTeamMembersSpec).make({
               .attr('aria-invalid', hasBad || over ? 'true' : undefined)
               .attr('aria-describedby', 'team-invite-hint')
               .value(model.text)
-              .on('input', ({ value }) => Message.TypedInvite({ value }))
-              .on('keydown', ({ key }: { readonly key: string }) => Message.InviteKey({ key }), {
-                preventDefault: false,
-              })
-              .on('blur', Message.BlurredInvite()),
+              .on('input', ({ value }) =>
+                BlockTeamMembersState.BlockTeamMembersMessage.TypedInvite({ value }),
+              )
+              .on(
+                'keydown',
+                ({ key }: { readonly key: string }) =>
+                  BlockTeamMembersState.BlockTeamMembersMessage.InviteKey({ key }),
+                {
+                  preventDefault: false,
+                },
+              )
+              .on('blur', BlockTeamMembersState.BlockTeamMembersMessage.BlurredInvite()),
           ),
           roleMenu(
             'invite-role',
             model.inviteRole,
             `Role for new invites: ${model.inviteRole}. Change role`,
-            (role) => Message.SetInviteRole({ role }),
+            (role) => BlockTeamMembersState.BlockTeamMembersMessage.SetInviteRole({ role }),
           ),
-          Button(h, {
+          button(h, {
             className: css(blockChrome.semibold),
             disabled: !canSend,
-            onPress: Message.SentInvites(),
-          }).children(Icon(h, { icon: UserPlus, size: 16 }), 'Send invites'),
+            onPress: BlockTeamMembersState.BlockTeamMembersMessage.SentInvites(),
+          }).children(icon(h, { icon: UserPlus, size: 16 }), 'Send invites'),
         ),
         chipInfo.length === 0
           ? ''
@@ -209,11 +209,11 @@ const Control = Html.component(blockTeamMembersSpec).make({
       );
 
     const memberRow = (m: { readonly id: string; readonly role: string }) => {
-      const t = TEAM.find((x) => x.id === m.id);
+      const t = BlockTeamMembersData.TEAM.find((x) => x.id === m.id);
       if (!t) {
         return '';
       }
-      const index = TEAM.indexOf(t);
+      const index = BlockTeamMembersData.TEAM.indexOf(t);
       const owner = m.role === 'Owner';
       const removing = model.removing === m.id;
       return h.li
@@ -223,8 +223,8 @@ const Control = Html.component(blockTeamMembersSpec).make({
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.avatar))
-            .style({ backgroundColor: hueAt(index) })
-            .children(initialsOf(t.name)),
+            .style({ backgroundColor: BlockTeamMembersData.hueAt(index) })
+            .children(BlockTeamMembersData.initialsOf(t.name)),
           h.div
             .class(css(web.flex1))
             .children(
@@ -234,7 +234,9 @@ const Control = Html.component(blockTeamMembersSpec).make({
                   t.name,
                   owner ? h.span.class(css(web.mutedWeight)).children(' (you)') : '',
                 ),
-              h.p.class(css(web.rowSub, blockChromeWeb.truncate)).children(emailFor(t.name)),
+              h.p
+                .class(css(web.rowSub, blockChromeWeb.truncate))
+                .children(BlockTeamMembersData.emailFor(t.name)),
             ),
           removing
             ? h.div.class(css(web.removingRow)).children(
@@ -242,11 +244,11 @@ const Control = Html.component(blockTeamMembersSpec).make({
                   .class(css(web.hintText))
                   .attr('role', 'status')
                   .children('Removing in a moment'),
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   className: css(blockChrome.semibold),
-                  onPress: Message.UndoRemove(),
+                  onPress: BlockTeamMembersState.BlockTeamMembersMessage.UndoRemove(),
                   label: 'Undo',
                 }),
               )
@@ -254,16 +256,18 @@ const Control = Html.component(blockTeamMembersSpec).make({
                 h.span.class(css(web.seenText)).children(t.seen),
                 owner
                   ? h.span.class(css(web.ownerText)).children('Owner')
-                  : h.div
-                      .class(css(web.roleSlot))
-                      .children(
-                        roleMenu(
-                          `role-${m.id}`,
-                          m.role,
-                          `${t.name}: ${m.role}. Change role`,
-                          (role) => Message.SetRole({ id: m.id, role }),
-                        ),
+                  : h.div.class(css(web.roleSlot)).children(
+                      roleMenu(
+                        `role-${m.id}`,
+                        m.role,
+                        `${t.name}: ${m.role}. Change role`,
+                        (role) =>
+                          BlockTeamMembersState.BlockTeamMembersMessage.SetRole({
+                            id: m.id,
+                            role,
+                          }),
                       ),
+                    ),
                 h.button
                   .attr('type', 'button')
                   .attr('aria-label', `Remove ${t.name}`)
@@ -276,8 +280,8 @@ const Control = Html.component(blockTeamMembersSpec).make({
                       owner && web.iconBtnDisabled,
                     ),
                   )
-                  .on('click', Message.Removed({ id: m.id }))
-                  .children(Icon(h, { icon: Trash2, size: 16 })),
+                  .on('click', BlockTeamMembersState.BlockTeamMembersMessage.Removed({ id: m.id }))
+                  .children(icon(h, { icon: Trash2, size: 16 })),
               ),
         );
     };
@@ -292,13 +296,15 @@ const Control = Html.component(blockTeamMembersSpec).make({
             .class(css(web.sectionTitle))
             .children('Team ', h.span.class(css(web.mutedWeight)).children(String(memberCount))),
           h.div.class(css(web.searchWrap)).children(
-            Icon(h, { icon: Search, size: 16 }),
-            Input(h, { className: css(web.searchInput) })
+            icon(h, { icon: Search, size: 16 }),
+            input(h, { className: css(web.searchInput) })
               .attr('type', 'search')
               .attr('aria-label', 'Search members')
               .attr('placeholder', 'Search by name or email')
               .value(model.search)
-              .on('input', ({ value }) => Message.Searched({ value })),
+              .on('input', ({ value }) =>
+                BlockTeamMembersState.BlockTeamMembersMessage.Searched({ value }),
+              ),
           ),
         ),
         shown.length === 0
@@ -325,7 +331,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.pendingAvatar))
-            .style({ backgroundColor: hueAt(i + 3) })
+            .style({ backgroundColor: BlockTeamMembersData.hueAt(i + 3) })
             .children((inv.email[0] ?? '?').toUpperCase() + (inv.id === 'kwame' ? 'A' : '')),
           h.div
             .class(css(web.flex1))
@@ -333,10 +339,10 @@ const Control = Html.component(blockTeamMembersSpec).make({
               h.p.class(css(web.rowName, blockChromeWeb.truncate)).children(inv.email),
               h.p.class(css(web.rowSub)).children(`${inv.role}, sent ${inv.when}`),
             ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             className: css(blockChrome.semibold),
-            onPress: Message.Resent({ id: inv.id }),
+            onPress: BlockTeamMembersState.BlockTeamMembersMessage.Resent({ id: inv.id }),
           })
             .attr('aria-label', `Resend the invite to ${inv.email}`)
             .children('Resend'),
@@ -344,8 +350,8 @@ const Control = Html.component(blockTeamMembersSpec).make({
             .attr('type', 'button')
             .attr('aria-label', `Revoke the invite to ${inv.email}`)
             .class(css(web.iconBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
-            .on('click', Message.Revoked({ id: inv.id }))
-            .children(Icon(h, { icon: X, size: 16 })),
+            .on('click', BlockTeamMembersState.BlockTeamMembersMessage.Revoked({ id: inv.id }))
+            .children(icon(h, { icon: X, size: 16 })),
         );
 
     const pending =
@@ -373,7 +379,7 @@ const Control = Html.component(blockTeamMembersSpec).make({
 });
 
 /** Workspace team member management: invite chips, seat meter, role menu, search and undoable removal. */
-export function BlockTeamMembers<M>(h: Html.H<M>, options: BlockTeamMembersOptions = {}) {
+export function blockTeamMembers<M>(h: Html.H<M>, options: BlockTeamMembersOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

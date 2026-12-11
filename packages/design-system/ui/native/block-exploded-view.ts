@@ -1,39 +1,35 @@
 import { Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { explodedClamp, explodedSceneAt } from '@repo/design-system/ui/block-exploded-view-data';
+import * as BlockExplodedViewData from '@repo/design-system/ui/block-exploded-view-data';
 import type { BlockExplodedViewOptions } from '@repo/design-system/ui/block-exploded-view-options';
-import {
-  BlockExplodedViewMessage as Message,
-  blockExplodedViewEmit,
-  blockExplodedViewProps,
-  blockExplodedViewSpec,
-  blockExplodedViewState,
-  blockExplodedViewView,
-} from '@repo/design-system/ui/block-exploded-view-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import * as BlockExplodedViewState from '@repo/design-system/ui/block-exploded-view-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check } from 'lucide';
 
-const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeReads }).make({
-  ...blockExplodedViewState,
+const Control = Native.component({
+  ...BlockExplodedViewState.blockExplodedViewSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockExplodedViewState.blockExplodedViewState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const scene = explodedSceneAt(model.requestP);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const scene = BlockExplodedViewData.explodedSceneAt(model.requestP);
     const p = h.props;
     const { screen } = p;
-    const v = blockExplodedViewView(p, model);
+    const v = BlockExplodedViewState.blockExplodedViewView(p, model);
     const { labels: words, current } = v;
 
     const mutedSmall = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
       color: theme.fgMuted,
     };
 
@@ -76,14 +72,14 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
               flexDirection: 'row',
               alignSelf: 'flex-start',
               gap: sp,
-              borderRadius: nativeMetrics.radiusPill,
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
               backgroundColor: theme.press,
               padding: 2,
             })
             .children(
               h.view
                 .style({
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   backgroundColor: theme.surface,
                   paddingHorizontal: sp * 2,
                   paddingVertical: 2,
@@ -91,8 +87,8 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textCaption,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textCaption,
                       fontWeight: '500',
                       color: theme.fg,
                     })
@@ -105,7 +101,7 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
           h.text.style(mutedSmall).children(screen.totalLabel),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 24,
               fontWeight: '600',
               color: theme.fg,
@@ -173,8 +169,8 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                 h.view.style({ flexDirection: 'column' }).children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textCaption,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textCaption,
                       fontWeight: '500',
                       color: theme.fg,
                     })
@@ -183,8 +179,8 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                 ),
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
-                    fontSize: nativeMetrics.textCaption,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: NativeTokens.nativeMetrics.textCaption,
                     fontWeight: '500',
                     fontVariant: ['tabular-nums'],
                     color: theme.fg,
@@ -208,12 +204,12 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
           paddingVertical: sp * 2,
         })
         .children(
-          Icon(h, { icon: Check, size: 14, color: theme.surface }),
+          icon(h, { icon: Check, size: 14, color: theme.surface }),
           h.text
             .style({
               flex: 1,
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textCaption,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: NativeTokens.nativeMetrics.textCaption,
               color: theme.surface,
             })
             .children(screen.notice),
@@ -233,10 +229,12 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockExplodedViewState.BlockExplodedViewMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -253,8 +251,15 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
       .children(
         header,
         Pan(h, {
-          onMove: (g) => Message.Scrubbed({ p: explodedClamp(model.requestP + g.dy / 360, 0, 1) }),
-          onEnd: () => Message.Scrolled({ step: scene.step, focus: scene.focus }),
+          onMove: (g) =>
+            BlockExplodedViewState.BlockExplodedViewMessage.Scrubbed({
+              p: BlockExplodedViewData.explodedClamp(model.requestP + g.dy / 360, 0, 1),
+            }),
+          onEnd: () =>
+            BlockExplodedViewState.BlockExplodedViewMessage.Scrolled({
+              step: scene.step,
+              focus: scene.focus,
+            }),
         })
           .style({
             height: 448,
@@ -292,32 +297,31 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
                     })
                     .children(
                       faces[i],
-                      labelAlpha > 0.1
-                        ? h.view
-                            .style({
-                              position: 'absolute',
-                              right: -96,
-                              top: 24 + i * 64,
-                              borderRadius: nativeMetrics.radiusPill,
-                              borderWidth: 1,
-                              borderStyle: 'solid',
-                              borderColor: theme.line,
-                              backgroundColor: theme.surface,
-                              paddingHorizontal: sp * 2,
-                              paddingVertical: 2,
-                              opacity: labelAlpha,
-                            })
-                            .children(
-                              h.text
-                                .style({
-                                  fontFamily: nativeMetrics.fontFamily,
-                                  fontSize: nativeMetrics.textCaption,
-                                  fontWeight: '500',
-                                  color: theme.fg,
-                                })
-                                .children(layer.name),
-                            )
-                        : undefined,
+                      labelAlpha > 0.1 &&
+                        h.view
+                          .style({
+                            position: 'absolute',
+                            right: -96,
+                            top: 24 + i * 64,
+                            borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                            borderWidth: 1,
+                            borderStyle: 'solid',
+                            borderColor: theme.line,
+                            backgroundColor: theme.surface,
+                            paddingHorizontal: sp * 2,
+                            paddingVertical: 2,
+                            opacity: labelAlpha,
+                          })
+                          .children(
+                            h.text
+                              .style({
+                                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                                fontSize: NativeTokens.nativeMetrics.textCaption,
+                                fontWeight: '500',
+                                color: theme.fg,
+                              })
+                              .children(layer.name),
+                          ),
                     );
                 }),
               ),
@@ -334,18 +338,21 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
             h.text
               .style({
                 minHeight: 40,
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 color: theme.fgMuted,
               })
               .children(`${current.label}. ${current.text}`),
             h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp }).children(
               ...p.steps.map((s, i) =>
-                Button(h, {
+                button(h, {
                   variant: i === model.step ? 'secondary' : 'ghost',
                   size: 'sm',
                   label: s.label,
-                  onPress: Message.StepChosen({ step: i, focus: false }),
+                  onPress: BlockExplodedViewState.BlockExplodedViewMessage.StepChosen({
+                    step: i,
+                    focus: false,
+                  }),
                 })
                   .key(`step-${i}`)
                   .children(s.label),
@@ -360,10 +367,10 @@ const Control = Native.component({ ...blockExplodedViewSpec, reads: nativeThemeR
  * A screen taken apart layer by layer as the frame is dragged, with a caption
  * per step and a step bar that jumps through the story.
  */
-export function BlockExplodedView<M>(h: ThemedH<M>, options: BlockExplodedViewOptions<M>) {
+export function blockExplodedView<M>(h: ThemedH<M>, options: BlockExplodedViewOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockExplodedViewProps(options),
-    onEmit: blockExplodedViewEmit(options),
+    props: BlockExplodedViewState.blockExplodedViewProps(options),
+    onEmit: BlockExplodedViewState.blockExplodedViewEmit(options),
   });
 }

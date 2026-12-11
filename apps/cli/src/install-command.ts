@@ -2,18 +2,18 @@ import { parseArgs } from 'node:util';
 
 import * as prompts from '@clack/prompts';
 
-import { loadConfig, saveConfig } from '@/config';
+import * as Config from '@/config';
 import { describeEvent } from '@/describe-event';
 import { detectProject } from '@/detect-project';
-import { cliRoot } from '@/format';
-import { gitOrThrow } from '@/git';
-import { branch, installTemplate, manifestPath } from '@/install-template';
+import * as Format from '@/format';
+import * as Git from '@/git';
+import * as InstallTemplate from '@/install-template';
 import type { InstallAnswers } from '@/install-template';
 import { askDecisions } from '@/install/ask';
 import { nextStep } from '@/next-step';
 import type { Stage } from '@/next-step';
 import { notify } from '@/notify';
-import { chooseProvider, findProviders } from '@/providers';
+import * as Providers from '@/providers';
 import type { Provider } from '@/providers';
 import { runStage } from '@/run-stage';
 
@@ -30,9 +30,9 @@ function answered<T>(value: T | symbol): T {
 }
 
 async function pickProvider(flag: string | undefined) {
-  const config = await loadConfig(process.env);
-  const choice = chooseProvider({
-    installed: findProviders(process.env),
+  const config = await Config.loadConfig(process.env);
+  const choice = Providers.chooseProvider({
+    installed: Providers.findProviders(process.env),
     ...(config.agent === undefined ? {} : { saved: config.agent }),
     ...(flag === undefined ? {} : { flag }),
   });
@@ -48,11 +48,11 @@ async function pickProvider(flag: string | undefined) {
       options: choice.options.map((provider) => ({ value: provider.id, label: provider.label })),
     }),
   );
-  await saveConfig(process.env, { ...config, agent: id });
+  await Config.saveConfig(process.env, { ...config, agent: id });
   return choice.options.find((provider) => provider.id === id) as Provider;
 }
 
-const unattended: Record<'survey' | 'migrate', { title: string; done: string }> = {
+const unattended: globalThis.Record<'survey' | 'migrate', { title: string; done: string }> = {
   survey: {
     title: 'Surveying the project and drafting the kickoff docs',
     done: 'The survey is done. The interview is ready.',
@@ -101,12 +101,16 @@ async function installWithDecisions(
   project: Extract<Awaited<ReturnType<typeof detectProject>>, { kind: 'existing' }>,
   answers: InstallAnswers,
 ) {
-  let result = await installTemplate({ project, template: cliRoot, answers });
+  let result = await InstallTemplate.installTemplate({
+    project,
+    template: Format.cliRoot,
+    answers,
+  });
   if (result.status === 'decisions' && process.stdin.isTTY && process.stdout.isTTY) {
     const more = await askDecisions({
       root: project.root,
-      template: cliRoot,
-      commit: await gitOrThrow(cliRoot, 'rev-parse', 'HEAD'),
+      template: Format.cliRoot,
+      commit: await Git.gitOrThrow(Format.cliRoot, 'rev-parse', 'HEAD'),
       files: result.decisions.map((item) => item.path),
       mergeable: new Set(
         result.decisions.filter((item) => item.rule === 'seed').map((item) => item.path),
@@ -115,9 +119,9 @@ async function installWithDecisions(
     if (!more) {
       stop('Nothing changed.', 0);
     }
-    result = await installTemplate({
+    result = await InstallTemplate.installTemplate({
       project,
-      template: cliRoot,
+      template: Format.cliRoot,
       answers: {
         keep: [...answers.keep, ...more.keep],
         take: [...answers.take, ...more.take],
@@ -139,7 +143,7 @@ async function installWithDecisions(
 }
 
 /** Installs Clutch into the project at `cwd`, then runs or hands off the kickoff stages. */
-export async function installCommand(args: Array<string>, cwd: string): Promise<number> {
+export async function installCommand(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -179,11 +183,11 @@ export async function installCommand(args: Array<string>, cwd: string): Promise<
       manifest.files.filter((file) => file.action === action).length;
     prompts.log.success(
       [
-        `Installed on the new branch ${branch}, from ${project.defaultBranch}. The checkout is on that branch now.`,
+        `Installed on the new branch ${InstallTemplate.branch}, from ${project.defaultBranch}. The checkout is on that branch now.`,
         `Files: ${count('added')} added, ${count('replaced')} replaced, ${count('merged')} merged. Conflicts: ${manifest.conflicts.length}.`,
-        `The manifest is ${manifestPath}.`,
+        `The manifest is ${InstallTemplate.manifestPath}.`,
         ...('markers' in manifest
-          ? [`Resolve the conflict markers in: ${(manifest.markers as Array<string>).join(', ')}.`]
+          ? [`Resolve the conflict markers in: ${(manifest.markers as string[]).join(', ')}.`]
           : []),
       ].join('\n'),
     );
@@ -191,7 +195,7 @@ export async function installCommand(args: Array<string>, cwd: string): Promise<
   }
 
   if (step.step === 'done') {
-    prompts.outro(`Kickoff is done. Review the branch ${branch}.`);
+    prompts.outro(`Kickoff is done. Review the branch ${InstallTemplate.branch}.`);
     return 0;
   }
 
@@ -239,6 +243,6 @@ export async function installCommand(args: Array<string>, cwd: string): Promise<
     }
   }
 
-  prompts.outro(`Kickoff is done. Review the branch ${branch}.`);
+  prompts.outro(`Kickoff is done. Review the branch ${InstallTemplate.branch}.`);
   return 0;
 }

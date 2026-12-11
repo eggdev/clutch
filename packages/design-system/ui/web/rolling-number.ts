@@ -12,7 +12,7 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles>) => stylex.props(...s
  * that slides when the digit changes, keyed from the right so `$1,505.09`
  * becoming `$1,382.40` moves every column. Screen readers get the plain text.
  */
-export function RollingNumber<M>(h: Html.H<M>, options: RollingNumberOptions) {
+export function rollingNumber<M>(h: Html.H<M>, options: RollingNumberOptions) {
   const chars = [...options.text];
   return h.span
     .key(options.key)

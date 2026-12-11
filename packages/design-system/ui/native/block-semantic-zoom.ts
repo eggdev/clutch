@@ -1,41 +1,32 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { slotAt } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockSemanticZoomOptions } from '@repo/design-system/ui/block-semantic-zoom-options';
-import {
-  BlockSemanticZoomMessage as Message,
-  STEP,
-  blockSemanticZoomEmit,
-  blockSemanticZoomProps,
-  blockSemanticZoomSpec,
-  blockSemanticZoomState,
-  blockSemanticZoomView,
-} from '@repo/design-system/ui/block-semantic-zoom-state';
-import { ASPECT, WORLD_H, WORLD_W } from '@repo/design-system/ui/block-semantic-zoom-world';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  chartPath as path,
-  chartSurface as surface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as BlockSemanticZoomState from '@repo/design-system/ui/block-semantic-zoom-state';
+import * as BlockSemanticZoomWorld from '@repo/design-system/ui/block-semantic-zoom-world';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronRight, Minus, Play, Plus, Square } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
 const rectD = (x: number, y: number, w: number, h: number) => `M${x},${y}H${x + w}V${y + h}H${x}Z`;
 
-const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeReads }).make({
-  ...blockSemanticZoomState,
+const Control = Native.component({
+  ...BlockSemanticZoomState.blockSemanticZoomSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSemanticZoomState.blockSemanticZoomState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const v = blockSemanticZoomView(p);
+    const v = BlockSemanticZoomState.blockSemanticZoomView(p);
     const { labels: words } = v;
     const w = v.world;
     const slots = [
@@ -49,16 +40,16 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
       theme.data8Fill,
       theme.data9Fill,
     ];
-    const teamFill = (team: number) => slots[slotAt(team) - 1] ?? theme.data1Fill;
+    const teamFill = (team: number) => slots[BlockAnalytics.slotAt(team) - 1] ?? theme.data1Fill;
     const info = v.describe(model.selected);
     const crumbs = w.pathTo(model.focus);
     const bbW = 320;
-    const bbH = Math.round(bbW * ASPECT);
+    const bbH = Math.round(bbW * BlockSemanticZoomWorld.ASPECT);
 
     const teamPaths = w.teams.map((t) => {
       const hue = teamFill(t.team);
       const picked = t.id === model.selected;
-      return path
+      return ChartSvg.chartPath
         .key(t.id)
         .prop('d', rectD(t.x, t.y, t.w, t.h))
         .prop('fill', hue)
@@ -71,7 +62,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
     const projectPaths = w.projects.map((proj) => {
       const hue = teamFill(proj.team);
       const picked = proj.id === model.selected;
-      return path
+      return ChartSvg.chartPath
         .key(proj.id)
         .prop('d', rectD(proj.x, proj.y, proj.w, proj.h))
         .prop('fill', hue)
@@ -82,7 +73,9 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
     });
 
     const teamLabels = w.teams.map((t) =>
-      chartText(t.x + 14, t.y + 26, t.name, theme.fg, 'start', 19, '600').key(`lbl-${t.id}`),
+      ChartSvg.chartText(t.x + 14, t.y + 26, t.name, theme.fg, 'start', 19, '600').key(
+        `lbl-${t.id}`,
+      ),
     );
 
     const { children } = w.mapNode(model.focus);
@@ -98,14 +91,14 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
         .children(
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fgMuted,
             })
             .children(label),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: '600',
               color: theme.fg,
@@ -128,10 +121,12 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           h.view.style(chrome.header.view).children(lead),
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry
+              ? BlockSemanticZoomState.BlockSemanticZoomMessage.Retried()
+              : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -149,7 +144,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
         h.view.style({ ...chrome.header.view, flexWrap: 'wrap' }).children(
           lead,
           Pressable(h, {
-            onPress: Message.ToggleTour(),
+            onPress: BlockSemanticZoomState.BlockSemanticZoomMessage.ToggleTour(),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -157,7 +152,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
             .prop('accessibilityLabel', model.touring ? words.stopTour : words.tour)
             .style({ ...chrome.button.view, ...chrome.h8.view, ...chrome.outline.view })
             .children(
-              Icon(h, { icon: model.touring ? Square : Play, size: 14, color: theme.fg }),
+              icon(h, { icon: model.touring ? Square : Play, size: 14, color: theme.fg }),
               h.text
                 .style({
                   ...chrome.button.text,
@@ -182,13 +177,13 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
               return [
                 ...(i > 0
                   ? [
-                      Icon(h, { icon: ChevronRight, size: 14, color: theme.fgMuted }).key(
+                      icon(h, { icon: ChevronRight, size: 14, color: theme.fgMuted }).key(
                         `sep-${n.id}`,
                       ),
                     ]
                   : []),
                 Pressable(h, {
-                  onPress: Message.FlyInto({ id: n.id }),
+                  onPress: BlockSemanticZoomState.BlockSemanticZoomMessage.FlyInto({ id: n.id }),
                   props: { pressedStyle: { opacity: 0.85 } },
                 })
                   .key(`crumb-${n.id}`)
@@ -199,7 +194,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                   .children(
                     h.text
                       .style({
-                        fontFamily: nativeMetrics.fontFamily,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
                         fontSize: sp * 3.5,
                         fontWeight: '500',
                         color: last ? theme.fg : theme.fgMuted,
@@ -219,18 +214,21 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
               position: 'relative',
             })
             .children(
-              surface
+              ChartSvg.chartSurface
                 .style({ width: bbW, height: bbH })
                 .prop('minX', model.camX)
                 .prop('minY', model.camY)
                 .prop('vbWidth', model.camW)
-                .prop('vbHeight', model.camW * ASPECT)
+                .prop('vbHeight', model.camW * BlockSemanticZoomWorld.ASPECT)
                 .prop('bbWidth', bbW)
                 .prop('bbHeight', bbH)
                 .children(
-                  path
+                  ChartSvg.chartPath
                     .key('world-bg')
-                    .prop('d', rectD(0, 0, WORLD_W, WORLD_H))
+                    .prop(
+                      'd',
+                      rectD(0, 0, BlockSemanticZoomWorld.WORLD_W, BlockSemanticZoomWorld.WORLD_H),
+                    )
                     .prop('fill', theme.press)
                     .prop('fillOpacity', 0.5),
                   ...teamPaths,
@@ -244,7 +242,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                   gap: sp * 1,
                   padding: sp * 1,
                   marginBottom: sp * 2,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   borderWidth: 1,
                   borderStyle: 'solid',
                   borderColor: theme.line,
@@ -252,7 +250,9 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                 })
                 .children(
                   Pressable(h, {
-                    onPress: Message.ZoomBy({ factor: 1 / STEP }),
+                    onPress: BlockSemanticZoomState.BlockSemanticZoomMessage.ZoomBy({
+                      factor: 1 / BlockSemanticZoomState.STEP,
+                    }),
                     props: { pressedStyle: { opacity: 0.85 } },
                   })
                     .prop('accessible', true)
@@ -264,19 +264,21 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                       alignItems: 'center',
                       justifyContent: 'center',
                     })
-                    .children(Icon(h, { icon: Minus, size: 16, color: theme.fg })),
+                    .children(icon(h, { icon: Minus, size: 16, color: theme.fg })),
                   h.text
                     .style({
                       minWidth: sp * 10,
                       textAlign: 'center',
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3,
                       color: theme.fg,
                       fontVariant: ['tabular-nums'],
                     })
                     .children(model.zoom),
                   Pressable(h, {
-                    onPress: Message.ZoomBy({ factor: STEP }),
+                    onPress: BlockSemanticZoomState.BlockSemanticZoomMessage.ZoomBy({
+                      factor: BlockSemanticZoomState.STEP,
+                    }),
                     props: { pressedStyle: { opacity: 0.85 } },
                   })
                     .prop('accessible', true)
@@ -288,45 +290,44 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                       alignItems: 'center',
                       justifyContent: 'center',
                     })
-                    .children(Icon(h, { icon: Plus, size: 16, color: theme.fg })),
+                    .children(icon(h, { icon: Plus, size: 16, color: theme.fg })),
                 ),
             ),
-          children.length > 0
-            ? h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 1.5 }).children(
-                children.map((cid) => {
-                  const cn = w.mapNode(cid);
-                  return Pressable(h, {
-                    onPress: Message.FlyInto({ id: cid }),
-                    props: { pressedStyle: { opacity: 0.85 } },
+          children.length > 0 &&
+            h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 1.5 }).children(
+              children.map((cid) => {
+                const cn = w.mapNode(cid);
+                return Pressable(h, {
+                  onPress: BlockSemanticZoomState.BlockSemanticZoomMessage.FlyInto({ id: cid }),
+                  props: { pressedStyle: { opacity: 0.85 } },
+                })
+                  .key(`focus-${cid}`)
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', cn.name)
+                  .style({
+                    paddingHorizontal: sp * 2.5,
+                    paddingVertical: sp * 1,
+                    borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                    borderWidth: 1,
+                    borderStyle: 'solid',
+                    borderColor: theme.line,
+                    backgroundColor: cid === model.selected ? theme.press : 'transparent',
                   })
-                    .key(`focus-${cid}`)
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', cn.name)
-                    .style({
-                      paddingHorizontal: sp * 2.5,
-                      paddingVertical: sp * 1,
-                      borderRadius: nativeMetrics.radiusPill,
-                      borderWidth: 1,
-                      borderStyle: 'solid',
-                      borderColor: theme.line,
-                      backgroundColor: cid === model.selected ? theme.press : 'transparent',
-                    })
-                    .children(
-                      h.text
-                        .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: sp * 3,
-                          color: theme.fg,
-                        })
-                        .children(cn.name),
-                    );
-                }),
-              )
-            : null,
+                  .children(
+                    h.text
+                      .style({
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                        fontSize: sp * 3,
+                        color: theme.fg,
+                      })
+                      .children(cn.name),
+                  );
+              }),
+            ),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fgMuted,
             })
@@ -336,7 +337,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
               h.text
                 .prop('accessibilityRole', 'header')
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 4,
                   fontWeight: '600',
                   color: theme.fg,
@@ -344,7 +345,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
                 .children(info.name),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3,
                   color: theme.fgMuted,
                 })
@@ -357,7 +358,7 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
             h.view
               .style({
                 height: sp * 1.5,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 backgroundColor: theme.press,
                 overflow: 'hidden',
               })
@@ -378,10 +379,10 @@ const Control = Native.component({ ...blockSemanticZoomSpec, reads: nativeThemeR
  * A company's work as a map that shows more as you zoom: teams, then
  * projects, then tasks. Tap an item to zoom into it.
  */
-export function BlockSemanticZoom<M>(h: ThemedH<M>, options: BlockSemanticZoomOptions<M>) {
+export function blockSemanticZoom<M>(h: ThemedH<M>, options: BlockSemanticZoomOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockSemanticZoomProps(options),
-    onEmit: blockSemanticZoomEmit(options),
+    props: BlockSemanticZoomState.blockSemanticZoomProps(options),
+    onEmit: BlockSemanticZoomState.blockSemanticZoomEmit(options),
   });
 }

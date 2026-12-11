@@ -1,24 +1,19 @@
 import type { ShowFailure } from '@repo/application/ui/client';
-import {
-  startFailureDefinition,
-  startFailureLogic,
-  startFailureText,
-  StartFailureMessage,
-} from '@repo/application/ui/start-failure';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Screen } from '@repo/design-system/ui/web/screen';
+import * as UiStartFailure from '@repo/application/ui/start-failure';
+import { button } from '@repo/design-system/ui/web/button';
+import { screen } from '@repo/design-system/ui/web/screen';
 import { Effect, Layer } from 'effect';
 import { BrowserHost, Html } from 'effect/ui/html';
 
-const StartFailure = Html.component(startFailureDefinition).make({
-  ...startFailureLogic,
+const StartFailure = Html.component(UiStartFailure.startFailureDefinition).make({
+  ...UiStartFailure.startFailureLogic,
   view: (h) =>
-    Screen(h).children(
-      h.p.attr('role', 'alert').children(startFailureText(h.props.reason)),
-      Button(h, {
+    screen(h).children(
+      h.p.attr('role', 'alert').children(UiStartFailure.startFailureText(h.props.reason)),
+      button(h, {
         label: 'Try again',
         variant: 'primary',
-        onPress: StartFailureMessage.ClickedRetry(),
+        onPress: UiStartFailure.StartFailureMessage.ClickedRetry(),
       }),
     ),
 });

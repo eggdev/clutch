@@ -4,7 +4,7 @@ export type Label = { name: string; color: string; description: string };
 /** The prefixes that `clutch labels` owns. The workflow removes a stale label with one of them. */
 export const ownedPrefixes = ['kind/', 'area/', 'size/'] as const;
 
-const kinds: Record<string, string> = {
+const kinds: globalThis.Record<string, string> = {
   feat: 'A new feature. A minor release.',
   fix: 'A bug fix. A patch release.',
   docs: 'Documentation only.',
@@ -56,7 +56,7 @@ const drillLabel: Label = {
  * conflict stops it. A person adds `babysit:off` to keep it away from a PR.
  * See .agents/skills/babysit-pr/SKILL.md#bounds.
  */
-const babysitLabels: Array<Label> = [
+const babysitLabels: Label[] = [
   {
     name: 'babysit:stuck',
     color: 'fbca04',
@@ -85,10 +85,12 @@ export function kindLabel(title: string): Label | undefined {
 /** The workspace folders that `package.json` names, such as `apps/*`, as globs for one folder. */
 export function workspaceGlobs(manifest: unknown) {
   const workspaces = (manifest as { workspaces?: unknown } | null)?.workspaces;
-  const list = Array.isArray(workspaces)
+  const list = globalThis.Array.isArray(workspaces)
     ? workspaces
     : (workspaces as { packages?: unknown } | undefined)?.packages;
-  return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : [];
+  return globalThis.Array.isArray(list)
+    ? list.filter((item): item is string => typeof item === 'string')
+    : [];
 }
 
 /**
@@ -97,7 +99,7 @@ export function workspaceGlobs(manifest: unknown) {
  * Any other file is the area of its top folder without a leading dot, such
  * as `area/docs` or `area/github`. A file at the root is `area/root`.
  */
-export function areaOf(file: string, workspaces: Array<string>) {
+export function areaOf(file: string, workspaces: string[]) {
   const parts = file.split('/');
   for (const glob of workspaces) {
     const depth = glob.split('/').length;
@@ -130,7 +132,7 @@ const sizeExcluded = [
  * The changed lines of a change, from `git diff --numstat`: added plus
  * deleted, without the excluded files. A binary file counts no lines.
  */
-export function changedLines(numstat: string, exclude: Array<string>) {
+export function changedLines(numstat: string, exclude: string[]) {
   const globs = [...sizeExcluded, ...exclude].map((pattern) => new Bun.Glob(pattern));
   let lines = 0;
   for (const row of numstat.split('\n').filter(Boolean)) {
@@ -163,10 +165,10 @@ export function sizeLabel(lines: number): SizeLabel {
 }
 
 /** The labels of a change: its kind from the title, and an area for each part it touches. */
-export function changeLabels(title: string, files: Array<string>, workspaces: Array<string>) {
+export function changeLabels(title: string, files: string[], workspaces: string[]) {
   const areas = [...new Set(files.map((file) => areaOf(file, workspaces)))].toSorted();
   const kind = kindLabel(title);
-  const apply: Array<Label> = [
+  const apply: Label[] = [
     ...(kind ? [kind] : []),
     ...areas.map((area) => ({
       name: `area/${area}`,

@@ -34,7 +34,7 @@ export function niceAxis(values: ReadonlyArray<number>): ScatterAxis {
   const step = niceStep((max - min) / 4 || 1);
   const lo = Math.floor(min / step) * step;
   const hi = Math.max(lo + step, Math.ceil(max / step) * step);
-  const ticks: Array<number> = [];
+  const ticks: number[] = [];
   for (let t = lo; t <= hi + step / 2; t += step) {
     ticks.push(Math.round(t * 1000) / 1000);
   }

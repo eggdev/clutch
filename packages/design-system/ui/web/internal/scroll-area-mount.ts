@@ -1,4 +1,4 @@
-import { barPresence, nextScrollVisibility } from '@repo/design-system/ui/scroll-area-geometry';
+import * as ScrollAreaGeometry from '@repo/design-system/ui/scroll-area-geometry';
 import type { ScrollSignal, ScrollVisibility } from '@repo/design-system/ui/scroll-area-geometry';
 import { makeBar } from '@repo/design-system/ui/web/internal/scroll-area-bar';
 import type { Bar } from '@repo/design-system/ui/web/internal/scroll-area-bar';
@@ -84,10 +84,10 @@ export const scrollAreaMount = Mount.make(
       let current = first;
       let hovering = false;
       let scrolling: ScrollVisibility = 'hidden';
-      const bars: Array<Bar> = [];
+      const bars: Bar[] = [];
 
       const apply = (bar: Bar) => {
-        const { present, state } = barPresence({
+        const { present, state } = ScrollAreaGeometry.barPresence({
           type: current.type,
           forceMount: current.forceMount,
           hover: hovering,
@@ -150,7 +150,7 @@ export const scrollAreaMount = Mount.make(
       };
       signal.addEventListener('abort', () => cancelAnimationFrame(frame));
       const send = (event: ScrollSignal) => {
-        const next = nextScrollVisibility(scrolling, event);
+        const next = ScrollAreaGeometry.nextScrollVisibility(scrolling, event);
         if (next === undefined) {
           return;
         }

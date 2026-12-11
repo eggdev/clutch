@@ -1,9 +1,9 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { MeasureId, RowNode } from '@repo/design-system/ui/block-pivot-builder-data';
 import type { BlockPivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
-import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as BlockPivotBuilderState from '@repo/design-system/ui/block-pivot-builder-state';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockPivotBuilderWeb as web } from '@repo/design-system/ui/web/internal/block-pivot-builder.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -36,7 +36,7 @@ type TableViewData = {
 };
 
 export function renderPivotTableWeb(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockPivotBuilderState.BlockPivotBuilderMessage.Type>,
   data: TableViewData,
   hasAnyRowsOrCols: boolean,
 ) {
@@ -48,10 +48,10 @@ export function renderPivotTableWeb(
         h.p
           .class(css(web.emptyText))
           .children(data.values.length === 0 ? data.labels.hint : data.labels.nothing),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
-          onPress: Message.Restored(),
+          onPress: BlockPivotBuilderState.BlockPivotBuilderMessage.Restored(),
         }).children(data.labels.restore),
       );
   }
@@ -94,11 +94,11 @@ export function renderPivotTableWeb(
 
   const groupHeaders = (level: number) => {
     const seen = new Set<string>();
-    const prefixes: Array<{
+    const prefixes: {
       readonly prefix: string;
       readonly label: string;
       readonly span: number;
-    }> = [];
+    }[] = [];
     for (const col of data.leaves) {
       const prefix = col.slice(0, level + 1).join('/');
       if (seen.has(prefix)) {
@@ -139,7 +139,7 @@ export function renderPivotTableWeb(
     .children(data.labels.total);
 
   const h0Cells = [cornerCell, ...(data.hasColumns ? groupHeaders(0) : []), totalCell];
-  const subRows = Array.from({ length: Math.max(data.colDimsCount - 1, 0) }, (_, l) =>
+  const subRows = globalThis.Array.from({ length: Math.max(data.colDimsCount - 1, 0) }, (_, l) =>
     h.tr.key(`h${l + 1}`).children(groupHeaders(l + 1)),
   );
   const measuresRow = h.tr
@@ -186,15 +186,20 @@ export function renderPivotTableWeb(
               h.button
                 .attrs({
                   type: 'button',
-                  'aria-label': fill(isFolded ? data.labels.unfold : data.labels.fold, {
-                    name: node.label,
-                  }),
+                  'aria-label': BlockAnalytics.fill(
+                    isFolded ? data.labels.unfold : data.labels.fold,
+                    {
+                      name: node.label,
+                    },
+                  ),
                   'aria-expanded': isFolded ? 'false' : 'true',
                 })
                 .class(css(web.foldBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
-                .on('click', () => Message.Folded({ key: node.key }))
+                .on('click', () =>
+                  BlockPivotBuilderState.BlockPivotBuilderMessage.Folded({ key: node.key }),
+                )
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: ChevronDown,
                     size: 16,
                     className: css(web.foldChevron, isFolded && web.foldChevronCollapsed),
@@ -225,7 +230,7 @@ export function renderPivotTableWeb(
       h.caption.class(css(blockChromeWeb.srOnly)).children(data.caption),
       h.colgroup.children(
         h.col.class(css(web.colLead)),
-        ...Array.from({ length: colCount }, (_, i) => h.col.key(`c-${i}`)),
+        ...globalThis.Array.from({ length: colCount }, (_, i) => h.col.key(`c-${i}`)),
       ),
       head,
       h.tbody.children(...bodyRows, grandRow),

@@ -1,69 +1,63 @@
 import { app } from '@repo/design-system/fixtures/agent-apps';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import { LIMIT, MODELS, TOOLS, kb, same } from '@repo/design-system/ui/block-agent-builder-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentBuilderData from '@repo/design-system/ui/block-agent-builder-data';
 import type { FileRef, ToolDef } from '@repo/design-system/ui/block-agent-builder-data';
 import { defaultBuilderBeatMs } from '@repo/design-system/ui/block-agent-builder-options';
 import type { AgentBuilderOptions } from '@repo/design-system/ui/block-agent-builder-options';
-import {
-  BuilderMessage as Message,
-  builderSpec,
-  builderState,
-} from '@repo/design-system/ui/block-agent-builder-state';
+import * as BlockAgentBuilderState from '@repo/design-system/ui/block-agent-builder-state';
 import type { BuilderModel } from '@repo/design-system/ui/block-agent-builder-state';
-import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { agentKit as kit } from '@repo/design-system/ui/styles/agent-kit';
 import { blockAgentBuilder as styles } from '@repo/design-system/ui/styles/block-agent-builder';
 import { textField } from '@repo/design-system/ui/styles/text-field';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import {
-  AppTile,
-  PillTabs,
-  Spinner,
-  agentButton,
-  agentButtonClass,
-  css,
-  srOnly,
-} from '@repo/design-system/ui/web/internal/agent-kit';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as InternalAgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { agentKitWeb as kitWeb } from '@repo/design-system/ui/web/internal/agent-kit.stylex';
-import { chat, field } from '@repo/design-system/ui/web/internal/block-agent-builder-chat';
+import * as BlockAgentBuilderChat from '@repo/design-system/ui/web/internal/block-agent-builder-chat';
 import { blockAgentBuilderWeb as web } from '@repo/design-system/ui/web/internal/block-agent-builder.stylex';
 import { FocusOnMount } from '@repo/design-system/ui/web/internal/inline-edit-focus';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, CircleCheck, File, Pencil, Upload, X } from 'lucide';
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockAgentBuilderState.BuilderMessage.Type>;
 type Model = BuilderModel;
-type Escape = (e: { readonly key: string }) => typeof Message.Type | undefined;
+type Escape = (e: {
+  readonly key: string;
+}) => typeof BlockAgentBuilderState.BuilderMessage.Type | undefined;
 
 const header = (h: H, model: Model) => {
   const title = model.editing
-    ? field(h, styles.nameField)
+    ? BlockAgentBuilderChat.field(h, styles.nameField)
         .key('name-input')
         .attr('aria-label', 'Agent name')
         .attr('autocomplete', 'off')
         .value(model.nameDraft)
         .onMount(FocusOnMount({}))
-        .on('input', ({ value }: { readonly value: string }) => Message.Name({ value }))
-        .on('blur', Message.SaveName())
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockAgentBuilderState.BuilderMessage.Name({ value }),
+        )
+        .on('blur', BlockAgentBuilderState.BuilderMessage.SaveName())
         .on(
           'keydown',
           ({ key }: { readonly key: string }) => {
             if (key === 'Enter') {
-              return Message.SaveName();
+              return BlockAgentBuilderState.BuilderMessage.SaveName();
             }
-            return key === 'Escape' ? Message.CancelName() : undefined;
+            return key === 'Escape'
+              ? BlockAgentBuilderState.BuilderMessage.CancelName()
+              : undefined;
           },
           { preventDefault: true },
         )
     : h.span
         .key('name')
-        .class(css(styles.nameRow))
+        .class(InternalAgentKit.css(styles.nameRow))
         .children(
-          h.h2.class(css(kit.title, web.title)).children(model.config.name),
-          agentButton(h, {
+          h.h2.class(InternalAgentKit.css(kit.title, web.title)).children(model.config.name),
+          InternalAgentKit.agentButton(h, {
             variant: 'ghost',
             height: 6,
             square: true,
@@ -71,17 +65,19 @@ const header = (h: H, model: Model) => {
           })
             .key('rename')
             .attr('aria-label', 'Rename the agent')
-            .on('click', Message.EditName())
-            .children(Icon(h, { icon: Pencil, size: 14 })),
+            .on('click', BlockAgentBuilderState.BuilderMessage.EditName())
+            .children(icon(h, { icon: Pencil, size: 14 })),
         );
-  return h.div.class(css(styles.header)).children(
+  return h.div.class(InternalAgentKit.css(styles.header)).children(
     h.div
-      .class(css(styles.headerText))
+      .class(InternalAgentKit.css(styles.headerText))
       .children(
         title,
-        h.p.class(css(styles.teamLine)).children(`Front desk team, version ${model.version}`),
+        h.p
+          .class(InternalAgentKit.css(styles.teamLine))
+          .children(`Front desk team, version ${model.version}`),
       ),
-    PillTabs(h, {
+    InternalAgentKit.pillTabs(h, {
       key: 'builder-tabs',
       label: 'Configure or test',
       value: model.tab,
@@ -89,7 +85,7 @@ const header = (h: H, model: Model) => {
         { value: 'configure', label: 'Configure' },
         { value: 'test', label: 'Test' },
       ],
-      onChange: (v) => Message.Tab({ value: v }),
+      onChange: (v) => BlockAgentBuilderState.BuilderMessage.Tab({ value: v }),
       bar: styles.tabsBar,
       pill: [kit.pillTall, styles.tabsPill],
       raised: true,
@@ -101,20 +97,26 @@ const toolRow = (h: H, model: Model, t: ToolDef, i: number) => {
   const on = model.config.tools[i] === true;
   return h.li
     .key(`tool-${t.id}`)
-    .class(css(styles.row, styles.toolRow, i === TOOLS.length - 1 && styles.toolRowLast))
+    .class(
+      InternalAgentKit.css(
+        styles.row,
+        styles.toolRow,
+        i === BlockAgentBuilderData.TOOLS.length - 1 && styles.toolRowLast,
+      ),
+    )
     .children(
-      AppTile(h, app(t.app), 5, !on),
+      InternalAgentKit.appTile(h, app(t.app), 5, !on),
       h.div
-        .class(css(styles.rowCopy))
+        .class(InternalAgentKit.css(styles.rowCopy))
         .children(
-          h.p.class(css(styles.rowName)).children(t.name),
-          h.p.class(css(styles.hint)).children(t.desc),
+          h.p.class(InternalAgentKit.css(styles.rowName)).children(t.name),
+          h.p.class(InternalAgentKit.css(styles.hint)).children(t.desc),
         ),
-      Switch(h, {
+      switchControl(h, {
         key: `builder-tool-${t.id}`,
-        className: css(web.trackOff),
+        className: InternalAgentKit.css(web.trackOff),
         checked: on,
-        onCheckedChange: (v) => Message.Tool({ index: i, on: v }),
+        onCheckedChange: (v) => BlockAgentBuilderState.BuilderMessage.Tool({ index: i, on: v }),
         attrs: { 'aria-label': `${t.name}: ${t.desc}` },
       }),
     );
@@ -123,36 +125,53 @@ const toolRow = (h: H, model: Model, t: ToolDef, i: number) => {
 const fileRow = (h: H, f: FileRef, i: number) =>
   h.li
     .key(`file-${f.name}`)
-    .class(css(styles.row))
+    .class(InternalAgentKit.css(styles.row))
     .children(
-      Icon(h, { icon: File, size: 16, color: 'var(--fg-muted)', className: css(kitWeb.noShrink) }),
-      h.span.class(css(styles.fileName, web.clip)).children(f.name),
-      h.span.class(css(styles.fileSize, web.tabular)).children(kb(f.size)),
-      agentButton(h, { variant: 'ghost', height: 8, square: true, extra: [styles.removeFile] })
+      icon(h, {
+        icon: File,
+        size: 16,
+        color: 'var(--fg-muted)',
+        className: InternalAgentKit.css(kitWeb.noShrink),
+      }),
+      h.span.class(InternalAgentKit.css(styles.fileName, web.clip)).children(f.name),
+      h.span
+        .class(InternalAgentKit.css(styles.fileSize, web.tabular))
+        .children(BlockAgentBuilderData.kb(f.size)),
+      InternalAgentKit.agentButton(h, {
+        variant: 'ghost',
+        height: 8,
+        square: true,
+        extra: [styles.removeFile],
+      })
         .key(`remove-${f.name}`)
         .attr('aria-label', `Remove ${f.name}`)
-        .on('click', Message.RemoveFile({ index: i }))
-        .children(Icon(h, { icon: X, size: 16 })),
+        .on('click', BlockAgentBuilderState.BuilderMessage.RemoveFile({ index: i }))
+        .children(icon(h, { icon: X, size: 16 })),
     );
 
 const modelMenu = (h: H, model: Model) =>
-  DropdownMenu(h, {
+  dropdownMenu(h, {
     key: 'builder-model',
     align: 'end',
-    className: css(web.menu),
+    className: InternalAgentKit.css(web.menu),
     trigger: h.button
       .attr('type', 'button')
       .attr('aria-label', `Model: ${model.config.model}`)
-      .class(css(web.modelTrigger))
+      .class(InternalAgentKit.css(web.modelTrigger))
       .children(
         model.config.model,
-        Icon(h, { icon: ChevronDown, size: 16, color: 'var(--fg-muted)' }),
+        icon(h, { icon: ChevronDown, size: 16, color: 'var(--fg-muted)' }),
       ),
     nodes: [
-      menuLabel({}, 'Model'),
-      menuRadioGroup(
-        { value: model.config.model, onValueChange: (v: string) => Message.Model({ value: v }) },
-        ...MODELS.map((m) => menuRadioItem({ value: m.value, label: m.value }, m.value)),
+      MenuNodes.menuLabel({}, 'Model'),
+      MenuNodes.menuRadioGroup(
+        {
+          value: model.config.model,
+          onValueChange: (v: string) => BlockAgentBuilderState.BuilderMessage.Model({ value: v }),
+        },
+        ...BlockAgentBuilderData.MODELS.map((m) =>
+          MenuNodes.menuRadioItem({ value: m.value, label: m.value }, m.value),
+        ),
       ),
     ],
   });
@@ -160,7 +179,7 @@ const modelMenu = (h: H, model: Model) =>
 const addFile = (h: H) =>
   h.label
     .class(
-      agentButtonClass({
+      InternalAgentKit.agentButtonClass({
         variant: 'outline',
         height: 10,
         pad: 3.5,
@@ -169,13 +188,13 @@ const addFile = (h: H) =>
       }),
     )
     .children(
-      Icon(h, { icon: Upload, size: 16 }),
+      icon(h, { icon: Upload, size: 16 }),
       'Add file',
       h.input
         .attr('type', 'file')
         .attr('multiple', '')
         .attr('accept', '.pdf,.docx,.txt,.md,.csv')
-        .class(srOnly)
+        .class(InternalAgentKit.srOnly)
         .attr('aria-label', 'Add a knowledge file')
         .on(
           'change',
@@ -186,39 +205,43 @@ const addFile = (h: H) =>
           }) =>
             files.length === 0
               ? undefined
-              : Message.Files({ files: files.map((f) => ({ name: f.name, size: f.size })) }),
+              : BlockAgentBuilderState.BuilderMessage.Files({
+                  files: files.map((f) => ({ name: f.name, size: f.size })),
+                }),
         ),
     );
 
 const configure = (h: H, model: Model) => {
   const cfg = model.config;
   const toolsOn = cfg.tools.filter(Boolean).length;
-  const full = cfg.instructions.length >= LIMIT;
+  const full = cfg.instructions.length >= BlockAgentBuilderData.LIMIT;
   return h.div
     .key('configure')
-    .class(css(styles.body, web.scroll))
+    .class(InternalAgentKit.css(styles.body, web.scroll))
     .children(
       h.div
-        .class(css(styles.modelRow))
+        .class(InternalAgentKit.css(styles.modelRow))
         .children(
           h.div.children(
-            h.p.class(css(styles.label)).children('Model'),
+            h.p.class(InternalAgentKit.css(styles.label)).children('Model'),
             h.p
-              .class(css(styles.hint))
-              .children(MODELS.find((m) => m.value === cfg.model)?.hint ?? ''),
+              .class(InternalAgentKit.css(styles.hint))
+              .children(
+                BlockAgentBuilderData.MODELS.find((m) => m.value === cfg.model)?.hint ?? '',
+              ),
           ),
           modelMenu(h, model),
         ),
-      h.div.class(css(styles.sectionHead)).children(
+      h.div.class(InternalAgentKit.css(styles.sectionHead)).children(
         h.label
           .attr('for', 'builder-instructions')
-          .class(css(styles.label))
+          .class(InternalAgentKit.css(styles.label))
           .children('Instructions'),
         h.span
           .attr('aria-live', 'polite')
-          .class(css(styles.counter, web.tabular, full && styles.counterFull))
+          .class(InternalAgentKit.css(styles.counter, web.tabular, full && styles.counterFull))
           .children(
-            `${cfg.instructions.length.toLocaleString('en-US')} of ${LIMIT.toLocaleString('en-US')}`,
+            `${cfg.instructions.length.toLocaleString('en-US')} of ${BlockAgentBuilderData.LIMIT.toLocaleString('en-US')}`,
           ),
       ),
       h.textarea
@@ -232,44 +255,46 @@ const configure = (h: H, model: Model) => {
           ).className ?? '',
         )
         .attr('id', 'builder-instructions')
-        .attr('maxlength', String(LIMIT))
+        .attr('maxlength', String(BlockAgentBuilderData.LIMIT))
         .attr('placeholder', 'Tell the agent what to do, and what never to do')
         .value(cfg.instructions)
-        .on('input', ({ value }: { readonly value: string }) => Message.Instructions({ value })),
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockAgentBuilderState.BuilderMessage.Instructions({ value }),
+        ),
       h.div
-        .class(css(styles.sectionHead))
+        .class(InternalAgentKit.css(styles.sectionHead))
         .children(
-          h.h3.class(css(styles.label)).children('Tools'),
+          h.h3.class(InternalAgentKit.css(styles.label)).children('Tools'),
           h.span
-            .class(css(styles.counter, web.tabular))
-            .children(`${toolsOn} of ${TOOLS.length} on`),
+            .class(InternalAgentKit.css(styles.counter, web.tabular))
+            .children(`${toolsOn} of ${BlockAgentBuilderData.TOOLS.length} on`),
         ),
       h.ul
         .attr('aria-label', 'Tools')
-        .class(css(styles.list))
-        .children(TOOLS.map((t, i) => toolRow(h, model, t, i))),
+        .class(InternalAgentKit.css(styles.list))
+        .children(BlockAgentBuilderData.TOOLS.map((t, i) => toolRow(h, model, t, i))),
       h.div
-        .class(css(styles.knowRow))
-        .children(h.h3.class(css(styles.label)).children('Knowledge'), addFile(h)),
+        .class(InternalAgentKit.css(styles.knowRow))
+        .children(h.h3.class(InternalAgentKit.css(styles.label)).children('Knowledge'), addFile(h)),
       cfg.files.length === 0
         ? h.p
-            .class(css(styles.hint, styles.noFiles))
+            .class(InternalAgentKit.css(styles.hint, styles.noFiles))
             .children('No files yet. The agent answers from its instructions and tools alone.')
         : h.ul
             .attr('aria-label', 'Knowledge files')
-            .class(css(styles.list))
+            .class(InternalAgentKit.css(styles.list))
             .children(cfg.files.map((f, i) => fileRow(h, f, i))),
     );
 };
 
 const footer = (h: H, model: Model, escape: Escape) => {
-  const dirty = !same(model.config, model.published);
+  const dirty = !BlockAgentBuilderData.same(model.config, model.published);
   const publishing = model.publishing >= 0;
   const dot = (tone: 'pink' | 'amber', pulse: boolean) =>
     h.span
       .attr('aria-hidden', 'true')
-      .class(css(kit.dot, kit.dot2, pulse && kitWeb.pulse))
-      .style({ backgroundColor: toneColors[tone].solid });
+      .class(InternalAgentKit.css(kit.dot, kit.dot2, pulse && kitWeb.pulse))
+      .style({ backgroundColor: AgentKit.toneColors[tone].solid });
   const state = () => {
     if (publishing) {
       return [dot('pink', true), 'Publishing'];
@@ -277,23 +302,28 @@ const footer = (h: H, model: Model, escape: Escape) => {
     return dirty
       ? [dot('amber', false), 'Unpublished changes']
       : [
-          Icon(h, { icon: CircleCheck, size: 16, color: toneColors.green.solid }),
+          icon(h, { icon: CircleCheck, size: 16, color: AgentKit.toneColors.green.solid }),
           `Version ${model.version} is live`,
         ];
   };
-  return h.div.class(css(styles.footer)).children(
-    h.p.attr('role', 'status').class(css(styles.status)).children(state()),
+  return h.div.class(InternalAgentKit.css(styles.footer)).children(
+    h.p.attr('role', 'status').class(InternalAgentKit.css(styles.status)).children(state()),
     publishing
-      ? agentButton(h, { variant: 'outline', height: 10, pad: 4, ink: true })
+      ? InternalAgentKit.agentButton(h, { variant: 'outline', height: 10, pad: 4, ink: true })
           .key('publish')
           .attr('title', 'Cancel (Escape)')
-          .on('click', Message.CancelPublish())
+          .on('click', BlockAgentBuilderState.BuilderMessage.CancelPublish())
           .on('keydown', escape, { preventDefault: false })
-          .children(Spinner(h, 16, 'fg'), 'Publishing')
-      : agentButton(h, { variant: 'primary', height: 10, pad: 4, disabled: !dirty })
+          .children(InternalAgentKit.spinner(h, 16, 'fg'), 'Publishing')
+      : InternalAgentKit.agentButton(h, {
+          variant: 'primary',
+          height: 10,
+          pad: 4,
+          disabled: !dirty,
+        })
           .key('publish')
           .attr('disabled', dirty ? undefined : '')
-          .on('click', Message.Publish())
+          .on('click', BlockAgentBuilderState.BuilderMessage.Publish())
           .children('Publish'),
   );
 };
@@ -301,27 +331,29 @@ const footer = (h: H, model: Model, escape: Escape) => {
 /** What Escape does: stop the answer, cancel the publish or leave the name field. */
 const escapeMessage = (model: Model) => {
   if (model.live !== null) {
-    return Message.Stop();
+    return BlockAgentBuilderState.BuilderMessage.Stop();
   }
   if (model.publishing >= 0) {
-    return Message.CancelPublish();
+    return BlockAgentBuilderState.BuilderMessage.CancelPublish();
   }
-  return model.editing ? Message.CancelName() : undefined;
+  return model.editing ? BlockAgentBuilderState.BuilderMessage.CancelName() : undefined;
 };
 
-const Control = Html.component(builderSpec).make({
-  ...builderState,
+const Control = Html.component(BlockAgentBuilderState.builderSpec).make({
+  ...BlockAgentBuilderState.builderState,
   view: (h, model) => {
     const escape: Escape = ({ key }) => (key === 'Escape' ? escapeMessage(model) : undefined);
     return h.section
       .attr('aria-label', 'Agent builder')
-      .class(css(kit.surface, styles.surface), h.props.className)
+      .class(InternalAgentKit.css(kit.surface, styles.surface), h.props.className)
       .on('keydown', escape, { preventDefault: false })
       .children(
         header(h, model),
-        model.tab === 'configure' ? configure(h, model) : chat(h, model, escape),
+        model.tab === 'configure'
+          ? configure(h, model)
+          : BlockAgentBuilderChat.chat(h, model, escape),
         footer(h, model, escape),
-        h.p.attr('role', 'status').class(srOnly).children(model.note),
+        h.p.attr('role', 'status').class(InternalAgentKit.srOnly).children(model.note),
       );
   },
 });
@@ -332,7 +364,7 @@ const Control = Html.component(builderSpec).make({
  * is no model: a reply is picked by the question and by what is switched on, and
  * it is written on Effect sleeps until Stop or Escape ends it.
  */
-export function AgentBuilder<M>(h: Html.H<M>, options: AgentBuilderOptions = {}) {
+export function agentBuilder<M>(h: Html.H<M>, options: AgentBuilderOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

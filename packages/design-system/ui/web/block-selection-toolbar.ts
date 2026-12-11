@@ -1,18 +1,13 @@
-import { URGENT_CHIP, requestCountText } from '@repo/design-system/ui/block-selection-toolbar-data';
+import * as BlockSelectionToolbarData from '@repo/design-system/ui/block-selection-toolbar-data';
 import type { WaitingRequest } from '@repo/design-system/ui/block-selection-toolbar-data';
 import type { BlockSelectionToolbarOptions } from '@repo/design-system/ui/block-selection-toolbar-options';
-import {
-  BlockSelectionToolbarMessage as Message,
-  blockSelectionToolbarSpec,
-  blockSelectionToolbarState,
-  blockSelectionToolbarView,
-} from '@repo/design-system/ui/block-selection-toolbar-state';
+import * as BlockSelectionToolbarState from '@repo/design-system/ui/block-selection-toolbar-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockSelectionToolbarWeb as web } from '@repo/design-system/ui/web/internal/block-selection-toolbar.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
@@ -27,14 +22,17 @@ const EscapeClears = Mount.makeStream(
   'BlockSelectionToolbarEscape',
   { args: {} },
   (node: unknown) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockSelectionToolbarState.BlockSelectionToolbarMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
         }
         const onKey = (event: KeyboardEvent) => {
           if (event.key === 'Escape' && node.querySelector('[role=toolbar]')) {
-            Queue.offerUnsafe(queue, Message.Cleared());
+            Queue.offerUnsafe(
+              queue,
+              BlockSelectionToolbarState.BlockSelectionToolbarMessage.Cleared(),
+            );
           }
         };
         document.addEventListener('keydown', onKey);
@@ -45,10 +43,11 @@ const EscapeClears = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(blockSelectionToolbarSpec).make({
-  ...blockSelectionToolbarState,
+const Control = Html.component(BlockSelectionToolbarState.blockSelectionToolbarSpec).make({
+  ...BlockSelectionToolbarState.blockSelectionToolbarState,
   view: (h, model) => {
-    const { rows, count, all, notice, noticeText } = blockSelectionToolbarView(model);
+    const { rows, count, all, notice, noticeText } =
+      BlockSelectionToolbarState.blockSelectionToolbarView(model);
 
     const row = (r: WaitingRequest) => {
       const on = model.selected.includes(r.id);
@@ -58,11 +57,15 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
           .attr('for', id)
           .class(css(web.rowLabel, on && web.rowLabelSelected))
           .children(
-            Checkbox(h, {
+            WebCheckbox.checkbox(h, {
               key: id,
               id,
               checked: on,
-              onCheckedChange: (next) => Message.Toggled({ id: r.id, on: next }),
+              onCheckedChange: (next) =>
+                BlockSelectionToolbarState.BlockSelectionToolbarMessage.Toggled({
+                  id: r.id,
+                  on: next,
+                }),
             }),
             h.span
               .class(css(web.rowText))
@@ -73,7 +76,10 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
             r.urgent
               ? h.span
                   .class(css(web.chip))
-                  .style({ backgroundColor: URGENT_CHIP.bg, color: URGENT_CHIP.fg })
+                  .style({
+                    backgroundColor: BlockSelectionToolbarData.URGENT_CHIP.bg,
+                    color: BlockSelectionToolbarData.URGENT_CHIP.fg,
+                  })
                   .children('Urgent')
               : '',
             h.span
@@ -83,7 +89,11 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
       );
     };
 
-    const action = (label: string, icon: typeof Check, msg: typeof Message.Type) =>
+    const action = (
+      label: string,
+      icon: typeof Check,
+      msg: typeof BlockSelectionToolbarState.BlockSelectionToolbarMessage.Type,
+    ) =>
       h.button
         .attr('type', 'button')
         .class(
@@ -97,7 +107,7 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
           ),
         )
         .on('click', msg)
-        .children(Icon(h, { icon, size: 16 }), label);
+        .children(uiIcon(h, { icon, size: 16 }), label);
 
     const bar =
       count === 0
@@ -114,12 +124,24 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
                   h.span
                     .class(css(web.barCount, blockChromeWeb.tabular))
                     .children(
-                      RollingNumber(h, { key: 'selected-count', text: String(count) }),
+                      rollingNumber(h, { key: 'selected-count', text: String(count) }),
                       ` ${count === 1 ? 'request' : 'requests'} selected`,
                     ),
-                  action('Offer slot', Check, Message.Offered()),
-                  action('Archive', Archive, Message.Archived()),
-                  action('Delete', Trash2, Message.Deleted()),
+                  action(
+                    'Offer slot',
+                    Check,
+                    BlockSelectionToolbarState.BlockSelectionToolbarMessage.Offered(),
+                  ),
+                  action(
+                    'Archive',
+                    Archive,
+                    BlockSelectionToolbarState.BlockSelectionToolbarMessage.Archived(),
+                  ),
+                  action(
+                    'Delete',
+                    Trash2,
+                    BlockSelectionToolbarState.BlockSelectionToolbarMessage.Deleted(),
+                  ),
                   h.span.attr('aria-hidden', 'true').class(css(web.barDivider)),
                   h.button
                     .attr('type', 'button')
@@ -134,8 +156,8 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
                         web.clearButton,
                       ),
                     )
-                    .on('click', Message.Cleared())
-                    .children(Icon(h, { icon: X, size: 16 })),
+                    .on('click', BlockSelectionToolbarState.BlockSelectionToolbarMessage.Cleared())
+                    .children(uiIcon(h, { icon: X, size: 16 })),
                 ),
             );
 
@@ -148,7 +170,7 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
     let liveMessage = '';
     if (notice === null) {
       if (count > 0) {
-        liveMessage = `${requestCountText(count)} selected.`;
+        liveMessage = `${BlockSelectionToolbarData.requestCountText(count)} selected.`;
       }
     } else {
       liveMessage = `${noticeText}${notice.kind === 'offered' ? '' : '.'}`;
@@ -164,7 +186,9 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
             h.h2.class(css(blockChrome.title)).children('Waiting list'),
             h.p
               .class(css(blockChrome.subtitle))
-              .children(`${requestCountText(rows.length)} for an earlier slot`),
+              .children(
+                `${BlockSelectionToolbarData.requestCountText(rows.length)} for an earlier slot`,
+              ),
           ),
           notice === null
             ? ''
@@ -187,18 +211,22 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
                             blockChromeWeb.hoverFill,
                           ),
                         )
-                        .on('click', Message.Undone())
+                        .on(
+                          'click',
+                          BlockSelectionToolbarState.BlockSelectionToolbarMessage.Undone(),
+                        )
                         .children('Undo'),
                 ),
         ),
         h.div.class(css(web.selectAllBar)).children(
-          Checkbox(h, {
+          WebCheckbox.checkbox(h, {
             key: 'waiting-all',
             id: 'waiting-all',
             checked: allState,
             disabled: rows.length === 0,
             attrs: { 'aria-label': 'Select all requests' },
-            onCheckedChange: () => Message.ToggledAll({ on: !all }),
+            onCheckedChange: () =>
+              BlockSelectionToolbarState.BlockSelectionToolbarMessage.ToggledAll({ on: !all }),
           }),
           h.label
             .attr('for', 'waiting-all')
@@ -214,6 +242,6 @@ const Control = Html.component(blockSelectionToolbarSpec).make({
   },
 });
 
-export function BlockSelectionToolbar<M>(h: Html.H<M>, options: BlockSelectionToolbarOptions = {}) {
+export function blockSelectionToolbar<M>(h: Html.H<M>, options: BlockSelectionToolbarOptions = {}) {
   return Control(h, { key: options.key, props: { className: options.className } });
 }

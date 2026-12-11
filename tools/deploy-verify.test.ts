@@ -3,14 +3,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { deploy, verify } from '@tools/deploy';
-import { fake } from '@tools/github/fake-run';
+import * as Deploy from '@tools/deploy';
+import * as FakeRun from '@tools/github/fake-run';
 import type { Result } from '@tools/github/stack';
 
 let root = '';
 const configured = 'deploy:\n  command: [bun, ship]\n  url: https://x.test\n';
 
-const answers = (yaml: string): Array<[string, Partial<Result>]> => [
+const answers = (yaml: string): [string, Partial<Result>][] => [
   ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
   ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
   [`git -C ${root} show`, { out: yaml }],
@@ -19,7 +19,7 @@ const answers = (yaml: string): Array<[string, Partial<Result>]> => [
   ['gh issue create', { out: 'https://github.com/acme/shop/issues/9\n' }],
 ];
 
-const statuses = (gh: ReturnType<typeof fake>) =>
+const statuses = (gh: ReturnType<typeof FakeRun.fake>) =>
   gh.calls
     .filter((c) => c.startsWith('gh api --method POST repos/acme/shop/statuses/'))
     .map((c) => {
@@ -59,8 +59,8 @@ test('revision check reads JSON { revision } from /health and polls during rollo
   });
   try {
     const yaml = `${configured}  revision: http://127.0.0.1:${server.port}/health\n  waitSeconds: 2\n`;
-    const gh = fake(answers(yaml));
-    expect(await deploy(root, gh.run, 'abc1234', () => {}, { pollMs: 10 })).toBe(0);
+    const gh = FakeRun.fake(answers(yaml));
+    expect(await Deploy.deploy(root, gh.run, 'abc1234', () => {}, { pollMs: 10 })).toBe(0);
     expect(calls).toBe(3);
     expect(statuses(gh)).toEqual(['abc1234 success']);
   } finally {
@@ -70,16 +70,19 @@ test('revision check reads JSON { revision } from /health and polls during rollo
 
 test('deploy.verify runs with DEPLOY_URL and DEPLOY_SHA, retries once, and gates journeys', async () => {
   const yaml = `${configured}  verify: [bun, scripts/smoke.ts]\n`;
-  const envs: Array<Record<string, string> | undefined> = [];
-  const base = fake([...answers(yaml), ['bun scripts/smoke.ts', [{ ok: false }, { ok: true }]]]);
-  const run: Parameters<typeof deploy>[1] = (command, options) => {
+  const envs: (Record<string, string> | undefined)[] = [];
+  const base = FakeRun.fake([
+    ...answers(yaml),
+    ['bun scripts/smoke.ts', [{ ok: false }, { ok: true }]],
+  ]);
+  const run: Parameters<typeof Deploy.deploy>[1] = (command, options) => {
     if (command[0] === 'bun' && command[1] === 'scripts/smoke.ts') {
       envs.push(options?.env);
     }
     return base.run(command, options);
   };
-  const lines: Array<string> = [];
-  expect(await deploy(root, run, 'abc1234', (l) => lines.push(l))).toBe(0);
+  const lines: string[] = [];
+  expect(await Deploy.deploy(root, run, 'abc1234', (l) => lines.push(l))).toBe(0);
   expect(lines).toContain('Production verify flake: it failed once and passed on the rerun.');
   expect(envs).toEqual([
     { DEPLOY_URL: 'https://x.test', DEPLOY_SHA: 'abc1234' },
@@ -87,19 +90,19 @@ test('deploy.verify runs with DEPLOY_URL and DEPLOY_SHA, retries once, and gates
   ]);
   expect(statuses(base)).toEqual(['abc1234 success']);
 
-  const broken = fake([
+  const broken = FakeRun.fake([
     ['bun scripts/smoke.ts', { ok: false, err: 'worker down' }],
     ...answers(yaml),
   ]);
-  expect(await deploy(root, broken.run, 'abc1234', () => {})).toBe(1);
+  expect(await Deploy.deploy(root, broken.run, 'abc1234', () => {})).toBe(1);
   expect(statuses(broken)).toEqual(['abc1234 failure']);
   expect(broken.calls.some((c) => c.startsWith('bun tools/journeys/run.ts'))).toBe(false);
 });
 
 test('standalone verify requires deploy.revision and proves production without deploy.command', async () => {
-  const noRevLines: Array<string> = [];
-  const noRev = fake(answers(`${configured}  verify: [bun, scripts/smoke.ts]\n`));
-  expect(await verify(root, noRev.run, 'abc1234', (l) => noRevLines.push(l))).toBe(1);
+  const noRevLines: string[] = [];
+  const noRev = FakeRun.fake(answers(`${configured}  verify: [bun, scripts/smoke.ts]\n`));
+  expect(await Deploy.verify(root, noRev.run, 'abc1234', (l) => noRevLines.push(l))).toBe(1);
   expect(noRevLines.at(-1)).toContain('verify needs `deploy.revision`');
   expect(statuses(noRev)).toEqual([]);
 
@@ -109,8 +112,8 @@ test('standalone verify requires deploy.revision and proves production without d
   });
   try {
     const yaml = `${configured}  revision: http://127.0.0.1:${server.port}/health\n  verify: [bun, scripts/smoke.ts]\n`;
-    const gh = fake(answers(yaml));
-    expect(await verify(root, gh.run, 'abc1234', () => {})).toBe(0);
+    const gh = FakeRun.fake(answers(yaml));
+    expect(await Deploy.verify(root, gh.run, 'abc1234', () => {})).toBe(0);
     expect(gh.calls).not.toContain('bun ship');
     expect(gh.calls).toContain('bun scripts/smoke.ts');
     expect(

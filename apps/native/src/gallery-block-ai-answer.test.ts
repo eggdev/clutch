@@ -1,24 +1,24 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { BlockAiAnswer } from '@repo/design-system/ui/native/block-ai-answer';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { blockAiAnswer } from '@repo/design-system/ui/native/block-ai-answer';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
-const copies: Array<string> = [];
+const copies: string[] = [];
 
 const Inner = Native.component({
   name: 'NativeAnswerInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockAiAnswer(h, {
+    blockAiAnswer(h, {
       key: 'answer',
       wordMs: 0,
       writeText: (value: string) => {
@@ -34,7 +34,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const exact = (label: string) =>

@@ -1,4 +1,4 @@
-import { DrawerMessage } from '@repo/design-system/ui/drawer-state';
+import * as DrawerState from '@repo/design-system/ui/drawer-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -100,7 +100,7 @@ export const drawerInteraction = Mount.makeStream(
     },
   },
   (root: unknown, args) =>
-    Stream.callback<typeof DrawerMessage.Type>((queue) =>
+    Stream.callback<typeof DrawerState.DrawerMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(root instanceof HTMLElement)) {
           return;
@@ -120,7 +120,11 @@ export const drawerInteraction = Mount.makeStream(
           const extent = vertical ? panel.offsetHeight : panel.offsetWidth;
           Queue.offerUnsafe(
             queue,
-            DrawerMessage.Measure({ width: win.innerWidth, height: win.innerHeight, extent }),
+            DrawerState.DrawerMessage.Measure({
+              width: win.innerWidth,
+              height: win.innerHeight,
+              extent,
+            }),
           );
         };
         const observer = new ResizeObserver(measure);
@@ -238,7 +242,7 @@ export const drawerInteraction = Mount.makeStream(
             if (e.cancelable) {
               e.preventDefault();
             }
-            Queue.offerUnsafe(queue, DrawerMessage.Move({ delta: d }));
+            Queue.offerUnsafe(queue, DrawerState.DrawerMessage.Move({ delta: d }));
           },
           { ...opts, passive: false },
         );
@@ -252,7 +256,7 @@ export const drawerInteraction = Mount.makeStream(
               const d = delta(e, press);
               Queue.offerUnsafe(
                 queue,
-                DrawerMessage.Release({
+                DrawerState.DrawerMessage.Release({
                   delta: d,
                   velocity: Math.abs(d) / Math.max(1, e.timeStamp - press.at),
                 }),
@@ -270,7 +274,7 @@ export const drawerInteraction = Mount.makeStream(
             if (e.pointerId === press?.id) {
               press = undefined;
               resetBackground();
-              Queue.offerUnsafe(queue, DrawerMessage.Cancel());
+              Queue.offerUnsafe(queue, DrawerState.DrawerMessage.Cancel());
             }
           },
           opts,
@@ -286,7 +290,7 @@ export const drawerInteraction = Mount.makeStream(
               e.target instanceof Element &&
               e.target.closest('[data-vaul-handle]:not([data-vaul-prevent-cycle])')
             ) {
-              Queue.offerUnsafe(queue, DrawerMessage.Cycle());
+              Queue.offerUnsafe(queue, DrawerState.DrawerMessage.Cycle());
             }
           },
           { ...opts, capture: true },

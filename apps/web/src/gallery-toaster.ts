@@ -1,7 +1,7 @@
-import { simulatedUpload, toastToneCopy } from '@repo/application/ui/gallery-toast-tones';
-import { dismissToast, toast } from '@repo/design-system/ui/toast-store';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Toaster } from '@repo/design-system/ui/web/toaster';
+import * as GalleryToastTones from '@repo/application/ui/gallery-toast-tones';
+import * as ToastStore from '@repo/design-system/ui/toast-store';
+import { button } from '@repo/design-system/ui/web/button';
+import { toaster } from '@repo/design-system/ui/web/toaster';
 import type { ToasterHost, ToasterParts } from '@repo/design-system/ui/web/toaster';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
@@ -43,86 +43,71 @@ const Message = UiSchema.TaggedEnum({ Raise: { kind: Schema.Literals(kinds) } })
 const LONG = 30_000;
 
 /** Each button raises one toast, as the original demo does. */
-const raise = (kind: Kind) => {
-  switch (kind) {
-    case 'show': {
-      return toast({
-        title: 'Scheduled: Catch up',
-        description: 'Friday, February 10, 2023 at 5:57 PM',
-      });
-    }
-    case 'destructive': {
-      return toast({
-        variant: 'destructive',
-        title: 'Uh oh! Something went wrong.',
-        description: 'There was a problem with your request.',
-      });
-    }
-    case 'action': {
-      return toast({
-        title: 'Undo available',
-        description: 'Your changes were saved.',
-        action: { altText: 'Undo the change', label: 'Undo' },
-      });
-    }
-    case 'title': {
-      return toast({ title: 'Title only' });
-    }
-    case 'rich': {
-      return toast<ToasterHost, ToasterParts>({
-        title: (h) =>
-          h.span
-            .class(stylex.props(styles.inline).className)
-            .children(h.el('strong').children('Build'), ' finished'),
-        description: (h) =>
-          h.p
-            .class(stylex.props(styles.mono).className)
-            .children(
-              'Deployed ',
-              h.el('code').attr('class', stylex.props(styles.code).className).children('v2.4.1'),
-              ' to production',
-            ),
-      });
-    }
-    case 'view': {
-      return toast<ToasterHost, ToasterParts>({
-        title: 'File shared',
-        description: 'Anyone with the link can view it.',
-        action: (_h, t) =>
-          t
-            .action({
-              altText: 'Open the file',
-              className: stylex.props(styles.primary).className,
-            })
-            .children('Open'),
-      });
-    }
-    case 'background': {
-      return toast({
-        title: 'Background toast',
-        description: 'Announced politely.',
-        type: 'background',
-        duration: LONG,
-      });
-    }
-    case 'success': {
-      return toast.success(toastToneCopy.saved);
-    }
-    case 'error': {
-      return toast.error(toastToneCopy.failed);
-    }
-    case 'promise': {
-      return toast.promise(simulatedUpload(), {
-        loading: toastToneCopy.uploading,
-        success: toastToneCopy.uploaded,
-        error: toastToneCopy.refused,
-      });
-    }
-    case 'dismiss': {
-      return dismissToast();
-    }
-  }
+const raiseByKind: globalThis.Record<Kind, () => unknown> = {
+  show: () =>
+    ToastStore.toast({
+      title: 'Scheduled: Catch up',
+      description: 'Friday, February 10, 2023 at 5:57 PM',
+    }),
+  destructive: () =>
+    ToastStore.toast({
+      variant: 'destructive',
+      title: 'Uh oh! Something went wrong.',
+      description: 'There was a problem with your request.',
+    }),
+  action: () =>
+    ToastStore.toast({
+      title: 'Undo available',
+      description: 'Your changes were saved.',
+      action: { altText: 'Undo the change', label: 'Undo' },
+    }),
+  title: () => ToastStore.toast({ title: 'Title only' }),
+  rich: () =>
+    ToastStore.toast<ToasterHost, ToasterParts>({
+      title: (h) =>
+        h.span
+          .class(stylex.props(styles.inline).className)
+          .children(h.el('strong').children('Build'), ' finished'),
+      description: (h) =>
+        h.p
+          .class(stylex.props(styles.mono).className)
+          .children(
+            'Deployed ',
+            h.el('code').attr('class', stylex.props(styles.code).className).children('v2.4.1'),
+            ' to production',
+          ),
+    }),
+  view: () =>
+    ToastStore.toast<ToasterHost, ToasterParts>({
+      title: 'File shared',
+      description: 'Anyone with the link can view it.',
+      action: (_h, t) =>
+        t
+          .action({
+            altText: 'Open the file',
+            className: stylex.props(styles.primary).className,
+          })
+          .children('Open'),
+    }),
+  background: () =>
+    ToastStore.toast({
+      title: 'Background toast',
+      description: 'Announced politely.',
+      type: 'background',
+      duration: LONG,
+    }),
+  success: () => ToastStore.toast.success(GalleryToastTones.toastToneCopy.saved),
+  error: () => ToastStore.toast.error(GalleryToastTones.toastToneCopy.failed),
+  promise: () =>
+    ToastStore.toast.promise(GalleryToastTones.simulatedUpload(), {
+      loading: GalleryToastTones.toastToneCopy.uploading,
+      success: GalleryToastTones.toastToneCopy.uploaded,
+      error: GalleryToastTones.toastToneCopy.refused,
+    }),
+  dismiss: () => ToastStore.dismissToast(),
 };
+
+const raise = (kind: Kind) => raiseByKind[kind]();
 
 const run = Command.make('ToastDemoRaise', { args: { kind: Schema.Literals(kinds) } }, ({ kind }) =>
   Effect.sync(() => raise(kind)).pipe(Effect.as(Component.noop)),
@@ -143,10 +128,10 @@ const labels: ReadonlyArray<readonly [Kind, string]> = [
 
 const Demo = Html.component({
   name: 'ToastDemo',
-  model: Schema.Struct({}),
+  model: Schema.Null,
   message: Message,
 }).make({
-  init: () => ({}),
+  init: () => null,
   update: { Raise: ($, { kind }) => $.run(run.make({ kind })) },
   view: (h) =>
     h.div
@@ -156,11 +141,11 @@ const Demo = Html.component({
           .class(stylex.props(styles.row).className)
           .children(
             labels.map(([kind, label]) =>
-              Button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }),
+              button(h, { variant: 'outline', label, onPress: Message.Raise({ kind }) }),
             ),
           ),
         h.p.class(stylex.props(styles.note).className).children('Toasts appear in the corner.'),
-        Toaster(h, { visibleToasts: 3 }),
+        toaster(h, { visibleToasts: 3 }),
       ),
 });
 

@@ -8,7 +8,7 @@ const config = path.join(root, 'apps/web/vite.config.ts');
 const cli = path.join(root, 'node_modules/vite/bin/vite.js');
 
 /** Own one real Vite process and observe diagnostics without polling or fixed waits. */
-function vite(folder: string, args: Array<string>) {
+function vite(folder: string, args: string[]) {
   const child = spawn('node', [cli, ...args, '--config', config], {
     cwd: folder,
     env: { ...process.env, FORCE_COLOR: '0' },
@@ -74,7 +74,7 @@ test('the real web checker reports and clears dev errors through solution refere
   await mkdir(path.join(root, '.data'), { recursive: true });
   const folder = await mkdtemp(path.join(root, '.data', 'vite-checker-'));
   const source = path.join(folder, 'app/main.ts');
-  const transcript: Array<string> = [];
+  const transcript: string[] = [];
   const invalid = "export const total: number = 'wrong';\n";
   const valid = 'export const total: number = 1;\n';
   try {

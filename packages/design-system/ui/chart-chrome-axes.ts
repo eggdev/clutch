@@ -52,7 +52,9 @@ type Vertical = 'start' | 'end' | 'middle';
 type Spot = readonly [x: number, y: number, anchor: MiniText['anchor'], vertical: Vertical];
 
 /** Where each position puts a label in its axis's box, as Recharts places a `Label`. */
-const spots: Readonly<Record<AxisLabel['position'], (box: Box, offset: number) => Spot>> = {
+const spots: Readonly<
+  globalThis.Record<AxisLabel['position'], (box: Box, offset: number) => Spot>
+> = {
   center: (box) => [box.x + box.width / 2, box.y + box.height / 2, 'middle', 'middle'],
   insideBottom: (box, offset) => [
     box.x + box.width / 2,
@@ -77,7 +79,7 @@ const spots: Readonly<Record<AxisLabel['position'], (box: Box, offset: number) =
   left: (box, offset) => [box.x - offset, box.y + box.height / 2, 'middle', 'middle'],
   top: (box, offset) => [box.x + box.width / 2, box.y - offset, 'middle', 'end'],
 };
-const shifts: Readonly<Record<Vertical, number>> = {
+const shifts: Readonly<globalThis.Record<Vertical, number>> = {
   start: textSize / 2,
   end: -textSize / 2,
   middle: 0,
@@ -116,8 +118,8 @@ export function axisShapes(
   plot: Plot,
   side: Side,
 ) {
-  const paths: Array<MiniPath> = [];
-  const texts: Array<MiniText> = [];
+  const paths: MiniPath[] = [];
+  const texts: MiniText[] = [];
   if (axis.hide) {
     return { paths, texts };
   }

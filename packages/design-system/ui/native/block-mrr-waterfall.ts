@@ -1,38 +1,34 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { WATERFALL_MAX_ROWS } from '@repo/design-system/ui/block-mrr-waterfall-data';
+import * as BlockMrrWaterfallData from '@repo/design-system/ui/block-mrr-waterfall-data';
 import type {
   BlockMrrWaterfallOptions,
   WaterfallKind,
 } from '@repo/design-system/ui/block-mrr-waterfall-options';
-import {
-  BlockMrrWaterfallMessage as Message,
-  blockMrrWaterfallEmit,
-  blockMrrWaterfallProps,
-  blockMrrWaterfallSpec,
-  blockMrrWaterfallState,
-  blockMrrWaterfallView,
-} from '@repo/design-system/ui/block-mrr-waterfall-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockMrrWaterfallState from '@repo/design-system/ui/block-mrr-waterfall-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowDown, ArrowUp } from 'lucide';
 
 const KINDS: ReadonlySet<string> = new Set(['new', 'upgrades', 'returned', 'downgrades', 'left']);
 const isKind = (id: string): id is WaterfallKind => KINDS.has(id);
 
-const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeReads }).make({
-  ...blockMrrWaterfallState,
+const Control = Native.component({
+  ...BlockMrrWaterfallState.blockMrrWaterfallSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMrrWaterfallState.blockMrrWaterfallState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { props } = h;
-    const v = blockMrrWaterfallView(props, model);
+    const v = BlockMrrWaterfallState.blockMrrWaterfallView(props, model);
     const { labels, f, many } = v;
     const tone = { total: theme.fgMuted, gain: theme.successFg, loss: theme.warningFg };
     const {
@@ -54,14 +50,14 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
     } = v;
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -74,7 +70,10 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
       id: string,
       label: string,
       value: string,
-      extra?: Native.NoTextInput<typeof Message.Type, never>,
+      extra?: Native.NoTextInput<
+        typeof BlockMrrWaterfallState.BlockMrrWaterfallMessage.Type,
+        never
+      >,
       last = false,
     ) =>
       h.view
@@ -89,13 +88,13 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
           h.text.style(mutedText).children(label),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: 24,
               lineHeight: 32,
               fontWeight: '600',
               color: theme.fg,
             })
-            .children(RollingNumber(h, { key: `bridge-${id}`, text: value })),
+            .children(rollingNumber(h, { key: `bridge-${id}`, text: value })),
           extra,
         );
 
@@ -119,16 +118,17 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
           ),
         h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
           props.periods.length > 1 &&
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'mrr-waterfall-period',
               label: labels.period,
               options: props.periods,
               value: v.range,
-              onChange: (id) => Message.PickedPeriod({ id }),
+              onChange: (id) =>
+                BlockMrrWaterfallState.BlockMrrWaterfallMessage.PickedPeriod({ id }),
             }),
           props.status === 'ready' &&
             p.start > 0 &&
-            BlockRangePicker(h, {
+            blockRangePicker(h, {
               key: 'mrr-waterfall-unit',
               label: labels.unit,
               options: [
@@ -136,7 +136,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                 { value: 'percent', label: labels.percent },
               ],
               value: model.unit,
-              onChange: (id) => Message.PickedUnit({ id }),
+              onChange: (id) => BlockMrrWaterfallState.BlockMrrWaterfallMessage.PickedUnit({ id }),
             }),
         ),
       );
@@ -148,10 +148,12 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
         .style(chrome.card.view)
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: props.status,
             errorMessage: props.errorMessage,
-            retry: props.canRetry ? Message.Retried() : undefined,
+            retry: props.canRetry
+              ? BlockMrrWaterfallState.BlockMrrWaterfallMessage.Retried()
+              : undefined,
             empty: props.empty,
             isEmpty: v.isEmpty,
             labels,
@@ -176,7 +178,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
               h.view
                 .style({ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 })
                 .children(
-                  Icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12, color: deltaColor }),
+                  icon(h, { icon: deltaUp ? ArrowUp : ArrowDown, size: 12, color: deltaColor }),
                   h.text
                     .style({
                       ...smallMuted,
@@ -254,7 +256,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
               const stepKind = s.id;
               const accts = isKind(stepKind) ? p.accounts[stepKind] : [];
               return Pressable(h, {
-                onPress: Message.Selected({ kind: s.id }),
+                onPress: BlockMrrWaterfallState.BlockMrrWaterfallMessage.Selected({ kind: s.id }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .key(s.id)
@@ -292,7 +294,7 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
             })
             .children(
               h.text.style({ ...bodyText, fontWeight: '600' }).children(kind.title),
-              ...list.slice(0, WATERFALL_MAX_ROWS).map((acct) =>
+              ...list.slice(0, BlockMrrWaterfallData.WATERFALL_MAX_ROWS).map((acct) =>
                 h.view
                   .key(`${kind.kind}-${acct.name}`)
                   .style({
@@ -321,14 +323,17 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
                       ),
                   ),
               ),
-              list.length > WATERFALL_MAX_ROWS
-                ? h.text
-                    .key('more')
-                    .style({ ...smallMuted, paddingTop: 6 })
-                    .children(
-                      many(list.length - WATERFALL_MAX_ROWS, labels.moreOne, labels.moreMany),
-                    )
-                : undefined,
+              list.length > BlockMrrWaterfallData.WATERFALL_MAX_ROWS &&
+                h.text
+                  .key('more')
+                  .style({ ...smallMuted, paddingTop: 6 })
+                  .children(
+                    many(
+                      list.length - BlockMrrWaterfallData.WATERFALL_MAX_ROWS,
+                      labels.moreOne,
+                      labels.moreMany,
+                    ),
+                  ),
             ),
         ),
       );
@@ -339,10 +344,10 @@ const Control = Native.component({ ...blockMrrWaterfallSpec, reads: nativeThemeR
  * Revenue bridge: recurring revenue from the start of a period to its end, one
  * bar for each kind of move.
  */
-export function BlockMrrWaterfall<M>(h: ThemedH<M>, options: BlockMrrWaterfallOptions<M>) {
+export function blockMrrWaterfall<M>(h: ThemedH<M>, options: BlockMrrWaterfallOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMrrWaterfallProps(options),
-    onEmit: blockMrrWaterfallEmit(options),
+    props: BlockMrrWaterfallState.blockMrrWaterfallProps(options),
+    onEmit: BlockMrrWaterfallState.blockMrrWaterfallEmit(options),
   });
 }

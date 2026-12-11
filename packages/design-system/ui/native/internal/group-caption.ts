@@ -19,10 +19,9 @@ export function groupCaption<M>(h: ThemedH<M>, key: string, caption: GroupCaptio
             .key(key)
             .style(s.item.view)
             .children(
-              label === undefined
-                ? null
-                : h.text.prop('accessibilityRole', 'header').style(s.label.text).children(label),
-              description === undefined ? null : h.text.style(s.note.text).children(description),
+              label !== undefined &&
+                h.text.prop('accessibilityRole', 'header').style(s.label.text).children(label),
+              description !== undefined && h.text.style(s.note.text).children(description),
               group,
             ),
   };

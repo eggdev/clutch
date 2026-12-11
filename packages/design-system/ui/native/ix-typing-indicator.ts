@@ -1,73 +1,76 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  describeTyping,
-  emptyTypingRoster,
-  ixTypingIndicatorSpec,
-  ixTypingIndicatorSubscriptions,
-  ixTypingRosterMessage,
-  ixTypingRosterSpec,
-  ixTypingRosterSubscriptions,
-  typingClear,
-  typingPing,
-  typingRelease,
-  typingReset,
-  typingSend,
-  typingSweep,
-} from '@repo/design-system/ui/ix-typing-indicator-options';
+import * as UiIxTypingIndicatorOptions from '@repo/design-system/ui/ix-typing-indicator-options';
 import type {
   IxTypingIndicatorOptions,
   IxTypingPresenceOptions,
 } from '@repo/design-system/ui/ix-typing-indicator-options';
 import { button } from '@repo/design-system/ui/native/styles/button';
-import { ixTypingIndicator } from '@repo/design-system/ui/native/styles/ix-typing-indicator';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { ixTypingIndicator as ixTypingIndicatorStyles } from '@repo/design-system/ui/native/styles/ix-typing-indicator';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-const IxTypingPresenceControl = Native.component(ixTypingRosterSpec).make({
+const IxTypingPresenceControl = Native.component(
+  UiIxTypingIndicatorOptions.ixTypingRosterSpec,
+).make({
   init: () => ({
-    ...emptyTypingRoster,
+    ...UiIxTypingIndicatorOptions.emptyTypingRoster,
     seen: [],
     shown: [],
     typists: [],
   }),
   update: {
-    Ping: ($, { name }) => $.evolve(typingPing($.model, name, $.model.clockMs, $.props)),
-    Send: ($, { name }) => $.evolve(typingSend($.model, name)),
-    Clear: ($, { name }) => $.evolve(typingClear($.model, name, $.model.clockMs, $.props)),
-    Reset: ($) => $.evolve(typingReset($.model)),
+    Ping: ($, { name }) =>
+      $.evolve(UiIxTypingIndicatorOptions.typingPing($.model, name, $.model.clockMs, $.props)),
+    Send: ($, { name }) => $.evolve(UiIxTypingIndicatorOptions.typingSend($.model, name)),
+    Clear: ($, { name }) =>
+      $.evolve(UiIxTypingIndicatorOptions.typingClear($.model, name, $.model.clockMs, $.props)),
+    Reset: ($) => $.evolve(UiIxTypingIndicatorOptions.typingReset($.model)),
     Swept: ($, { seq, elapsed }) =>
       $.model.sweepSeq === seq
-        ? $.evolve(typingSweep($.model, $.model.clockMs + elapsed, $.props))
+        ? $.evolve(
+            UiIxTypingIndicatorOptions.typingSweep($.model, $.model.clockMs + elapsed, $.props),
+          )
         : $.model,
     Released: ($, { seq, elapsed }) =>
       $.model.releaseSeq === seq && $.model.releasing
-        ? $.evolve(typingRelease($.model, $.model.clockMs + elapsed, $.props))
+        ? $.evolve(
+            UiIxTypingIndicatorOptions.typingRelease($.model, $.model.clockMs + elapsed, $.props),
+          )
         : $.model,
   },
-  subscriptions: ({ model }) => ixTypingRosterSubscriptions(model),
+  subscriptions: ({ model }) => UiIxTypingIndicatorOptions.ixTypingRosterSubscriptions(model),
   parts: (p, model) => ({
     typists: model.typists,
     beat: model.beat,
     sending: model.sending,
     ping: p.part('view', (view, name: string) =>
-      Pressable({ view }, { onPress: ixTypingRosterMessage.Ping({ name }) }),
+      Pressable(
+        { view },
+        { onPress: UiIxTypingIndicatorOptions.ixTypingRosterMessage.Ping({ name }) },
+      ),
     ),
     send: p.part('view', (view, name: string) =>
-      Pressable({ view }, { onPress: ixTypingRosterMessage.Send({ name }) }),
+      Pressable(
+        { view },
+        { onPress: UiIxTypingIndicatorOptions.ixTypingRosterMessage.Send({ name }) },
+      ),
     ),
     clear: p.part('view', (view, name: string) =>
-      Pressable({ view }, { onPress: ixTypingRosterMessage.Clear({ name }) }),
+      Pressable(
+        { view },
+        { onPress: UiIxTypingIndicatorOptions.ixTypingRosterMessage.Clear({ name }) },
+      ),
     ),
     reset: p.part('view', (view) =>
-      Pressable({ view }, { onPress: ixTypingRosterMessage.Reset() }),
+      Pressable({ view }, { onPress: UiIxTypingIndicatorOptions.ixTypingRosterMessage.Reset() }),
     ),
   }),
 });
 
 /** Manages a timed roster of active typists and exposes action buttons to its view. */
-export function IxTypingPresence<M, R = never>(
+export function ixTypingPresence<M, R = never>(
   h: ThemedH<M>,
   options: IxTypingPresenceOptions<Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -106,11 +109,11 @@ export function IxTypingPresence<M, R = never>(
 }
 
 const IxTypingIndicatorControl = Native.component({
-  ...ixTypingIndicatorSpec,
-  reads: nativeThemeReads,
+  ...UiIxTypingIndicatorOptions.ixTypingIndicatorSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
-    announced: describeTyping($.props.typists, $.props.max),
+    announced: UiIxTypingIndicatorOptions.describeTyping($.props.typists, $.props.max),
     wave: 0,
   }),
   update: {
@@ -118,11 +121,12 @@ const IxTypingIndicatorControl = Native.component({
       $.model.announced === text ? $.model : $.evolve({ announced: text }),
     Pulsed: ($, { step }) => $.evolve({ wave: step }),
   },
-  subscriptions: ({ model, props }) => ixTypingIndicatorSubscriptions(model, props, true),
+  subscriptions: ({ model, props }) =>
+    UiIxTypingIndicatorOptions.ixTypingIndicatorSubscriptions(model, props, true),
   view: (h, model) => {
     const { props } = h;
-    const s = ixTypingIndicator(h.reads.theme);
-    const label = describeTyping(props.typists, props.max);
+    const s = ixTypingIndicatorStyles(h.reads.theme);
+    const label = UiIxTypingIndicatorOptions.describeTyping(props.typists, props.max);
     const active = props.typists.length > 0;
     const width = Math.round(props.size * 2);
     const dot = Math.round(props.size * 0.23);
@@ -163,15 +167,13 @@ const IxTypingIndicatorControl = Native.component({
               });
             }),
           ),
-        props.showLabel && visibleLabel !== ''
-          ? h.text.style(s.label.text).children(visibleLabel)
-          : null,
+        props.showLabel && visibleLabel !== '' && h.text.style(s.label.text).children(visibleLabel),
       );
   },
 });
 
 /** A chat typing bubble with three animated dots and an accessible status announcement. */
-export function IxTypingIndicator<M>(h: ThemedH<M>, options: IxTypingIndicatorOptions) {
+export function ixTypingIndicator<M>(h: ThemedH<M>, options: IxTypingIndicatorOptions) {
   return IxTypingIndicatorControl(h, {
     key: options.key,
     props: {

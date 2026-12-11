@@ -39,24 +39,21 @@ export type SelectParts<M, Box, Text, Button, R = never> = {
   readonly trigger: (
     options?: SelectPartStyle & {
       readonly size?: 'default' | 'sm';
-      readonly attrs?: Readonly<Record<string, string | undefined>>;
+      readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
     },
-    ...children: Array<View.Input<M, R>>
+    ...children: View.Input<M, R>[]
   ) => Button;
   readonly value: () => Text;
-  readonly content: (
-    options?: SelectPartStyle,
-    ...children: Array<View.Input<M, R>>
-  ) => Box | undefined;
-  readonly group: (id: string, ...children: Array<View.Input<M, R>>) => Box;
+  readonly content: (options?: SelectPartStyle, ...children: View.Input<M, R>[]) => Box | undefined;
+  readonly group: (id: string, ...children: View.Input<M, R>[]) => Box;
   readonly label: (
     group: string,
     options?: SelectPartStyle,
-    ...children: Array<View.Input<M, R>>
+    ...children: View.Input<M, R>[]
   ) => Box;
   readonly item: (
     options: SelectPartStyle & { readonly value: string },
-    ...children: Array<View.Input<M, R>>
+    ...children: View.Input<M, R>[]
   ) => Box;
   readonly separator: (options?: SelectPartStyle) => Box;
 };
@@ -84,14 +81,14 @@ export type NativeSelectOptions<M, R = never> = {
   readonly value?: string;
   readonly onChange?: (value: string) => M | undefined;
   readonly disabled?: boolean;
-  readonly attrs?: Readonly<Record<string, string | undefined>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string | undefined>>;
   readonly children: ReadonlyArray<SelectOption | View.Content<M, R>>;
 };
 export type MultiSelectOptions<M> = {
   readonly key?: string;
   readonly options: ReadonlyArray<SelectOption>;
   readonly value?: ReadonlyArray<string>;
-  readonly onChange?: (value: Array<string>) => M | undefined;
+  readonly onChange?: (value: string[]) => M | undefined;
   readonly placeholder?: string;
   readonly className?: string;
   readonly disabled?: boolean;

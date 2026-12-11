@@ -1,9 +1,5 @@
-import { beatSubscription, plural, tokenize } from '@repo/design-system/ui/agent-kit';
-import {
-  START,
-  rewriteOf,
-  styleOfInstruction,
-} from '@repo/design-system/ui/block-ai-inline-edit-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiInlineEditData from '@repo/design-system/ui/block-ai-inline-edit-data';
 import type { Paras } from '@repo/design-system/ui/block-ai-inline-edit-data';
 import { defaultInlineEditWordMs } from '@repo/design-system/ui/block-ai-inline-edit-options';
 import { Schema } from 'effect';
@@ -83,19 +79,19 @@ const count = (m: M) => flat(m.paras).length;
 const span = (m: M) =>
   m.head < 0
     ? []
-    : Array.from(
+    : globalThis.Array.from(
         { length: Math.abs(m.head - m.anchor) + 1 },
         (_, i) => Math.min(m.head, m.anchor) + i,
       );
 
 export const countTokens = (review: ReviewT) =>
-  review.texts.reduce((sum, t) => sum + tokenize(t).length, 0);
+  review.texts.reduce((sum, t) => sum + AgentKit.tokenize(t).length, 0);
 
 /** Words of each rewrite that `tick` words into the stream have reached. */
 export const progress = (review: ReviewT, tick: number) => {
   let left = tick;
   return review.texts.map((t) => {
-    const n = tokenize(t).length;
+    const n = AgentKit.tokenize(t).length;
     const used = Math.max(0, Math.min(n, left));
     left -= n;
     return used;
@@ -126,7 +122,7 @@ const settle = (m: M, review: ReviewT): Partial<M> => {
     past: [...m.past, m.paras],
     future: [],
     edited: true,
-    summary: `${plural(accepted.length, 'sentence')} rewritten`,
+    summary: `${AgentKit.plural(accepted.length, 'sentence')} rewritten`,
     ...focus(m, 'doc'),
   };
 };
@@ -150,7 +146,7 @@ const start = (m: M, style: number): Partial<M> => {
     return {};
   }
   const sentences = flat(m.paras);
-  const texts = indices.map((i) => rewriteOf(sentences[i] ?? '', style));
+  const texts = indices.map((i) => BlockAiInlineEditData.rewriteOf(sentences[i] ?? '', style));
   return {
     panel: 'review',
     run: m.run + 1,
@@ -185,7 +181,7 @@ const stop = ($: Update) => {
   }
   // Keep the changes that finished writing; drop the one in progress.
   const done = progress(review, review.tick).map(
-    (used, k) => used === tokenize(review.texts[k] ?? '').length,
+    (used, k) => used === AgentKit.tokenize(review.texts[k] ?? '').length,
   );
   const keep = (_: unknown, k: number) => done[k] === true;
   const indices = review.indices.filter(keep);
@@ -228,7 +224,7 @@ const history = ($: Update, redo: boolean) => {
 
 const state = {
   init: definition.init(() => ({
-    paras: START,
+    paras: BlockAiInlineEditData.START,
     past: [],
     future: [],
     anchor: -1,
@@ -274,7 +270,7 @@ const state = {
     Chose: ($, { style }) => $.evolve(start($.model, style)),
     Submitted: ($) =>
       $.model.panel === 'prompt'
-        ? $.evolve(start($.model, styleOfInstruction($.model.instruction)))
+        ? $.evolve(start($.model, BlockAiInlineEditData.styleOfInstruction($.model.instruction)))
         : $.model,
     Tick: ($) => tick($),
     Stopped: ($) => stop($),
@@ -326,7 +322,7 @@ const state = {
   }),
   /** One word at a time while a rewrite streams: Stop or Escape ends the beats at once. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-inline-edit-word',
       model.review?.streaming === true,
       [model.review?.tick ?? 0, model.run],

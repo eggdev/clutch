@@ -18,7 +18,7 @@ export const EVENTS: ReadonlyArray<{ readonly value: string; readonly label: str
   { value: 'visit.checked_in', label: 'visit.checked_in' },
 ];
 
-export const TEMPLATES: Readonly<Record<string, string>> = {
+export const TEMPLATES: Readonly<globalThis.Record<string, string>> = {
   'booking.created': `{
   "id": "evt_test_7Hq2mKd91",
   "type": "booking.created",
@@ -142,7 +142,7 @@ export const byteLength = (text: string): number => encoder.encode(text).length;
 /** Seconds since the epoch of the nth send, on the block's fixed clock. */
 export const stampOf = (sends: number): number => Math.floor(SAMPLE_NOW / 1000) + 37 * (sends + 1);
 
-export const STATUS_TEXT: Readonly<Record<number, string>> = {
+export const STATUS_TEXT: Readonly<globalThis.Record<number, string>> = {
   200: 'OK',
   400: 'Bad Request',
   422: 'Unprocessable Content',

@@ -10,7 +10,7 @@ export type WorkflowStateRow = {
   readonly state: string;
   readonly version: number;
   readonly terminal: boolean;
-  readonly data: Readonly<Record<string, unknown>>;
+  readonly data: Readonly<globalThis.Record<string, unknown>>;
   readonly updatedAt: Date;
 };
 

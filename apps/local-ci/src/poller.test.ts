@@ -23,8 +23,8 @@ writeFileSync(
   }),
 );
 let sha = oldSha;
-const jobs: Array<JobRequest> = [];
-const posts: Array<{ route: string; body: unknown }> = [];
+const jobs: JobRequest[] = [];
+const posts: { route: string; body: unknown }[] = [];
 let finish: (() => void) | undefined;
 let fetched = 0;
 const started = Promise.withResolvers<null>();
@@ -156,7 +156,7 @@ test('a skipped draft sharing main head reruns when ready, but missing jobs are 
   const dir = mkdtempSync(path.join(os.tmpdir(), 'local-ci-draft-'));
   let draft = true;
   const same = 'e'.repeat(40);
-  const runs: Array<{ draft: boolean; job: string }> = [];
+  const runs: { draft: boolean; job: string }[] = [];
   const local = createPoller(dir, {
     readSecrets: () => ({}),
     fetchMirror: () => Promise.resolve(),

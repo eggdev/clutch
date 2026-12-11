@@ -54,7 +54,7 @@ const rootOf = (source: string) =>
  */
 export function commentsOf(block: string) {
   const found = new Map<string, string>();
-  let comment: Array<string> = [];
+  let comment: string[] = [];
   let open = false;
   let declared = false;
   for (const line of block.split('\n')) {
@@ -95,7 +95,7 @@ function privateOf(source: string) {
 
 /** The variables marked `@deprecated`, with the roles each names to use instead. */
 function deprecatedOf(source: string) {
-  const deprecated: Record<string, Array<string>> = {};
+  const deprecated: Record<string, string[]> = {};
   const lines = source.split('\n');
   for (const [index, line] of lines.entries()) {
     const name = /^\s*--([\w-]+):/u.exec(line)?.[1];
@@ -125,7 +125,7 @@ export function themeRoles(
     const next = read === undefined ? undefined : root.get(read);
     return next === undefined || depth > 8 ? raw : resolve(next, depth + 1);
   };
-  const families: Record<string, Array<string>> = {};
+  const families: Record<string, string[]> = {};
   const values: Record<string, string> = {};
   for (const [name, raw] of declarations) {
     const namespace = namespaces.find((item) => name.startsWith(`${item}-`));

@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Toaster } from '@repo/design-system/ui/native/toaster';
-import { toast as sonner } from '@repo/design-system/ui/sonner-store';
-import { toast as raise } from '@repo/design-system/ui/toast-store';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import { toaster } from '@repo/design-system/ui/native/toaster';
+import * as SonnerStore from '@repo/design-system/ui/sonner-store';
+import * as ToastStore from '@repo/design-system/ui/toast-store';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -13,13 +13,13 @@ import { galleryToast } from '@/src/gallery-toast';
 
 const Gallery = Native.component({
   name: 'NativeToastGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({ init: () => null, update: {}, view: (h) => galleryToast(h).toast() });
 const SonnerGallery = Native.component({
   name: 'NativeSonnerGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({ init: () => null, update: {}, view: (h) => galleryToast(h).sonner() });
@@ -30,7 +30,7 @@ const ToastRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Gallery(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Gallery(h, {}) }),
 });
 const SonnerRoot = Native.component({
   name: 'NativeSonnerRoot',
@@ -39,7 +39,7 @@ const SonnerRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => SonnerGallery(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => SonnerGallery(h, {}) }),
 });
 
 const run = (body: Effect.Effect<void, unknown, unknown>) =>
@@ -63,7 +63,9 @@ const button = (label: string) => Locator.text(label);
 
 const OPEN = 0;
 const EXIT = 420;
-const shift = (node: { readonly props?: Readonly<Record<string, unknown>> | undefined }) => {
+const shift = (node: {
+  readonly props?: Readonly<globalThis.Record<string, unknown>> | undefined;
+}) => {
   const animation = node.props?.['animation'] as {
     transform: { value: ReadonlyArray<{ translateX?: number }> };
   };
@@ -124,7 +126,7 @@ test('native toast action runs its handler and closes the toast', async () => {
       const play = yield* Play.make(ToastRoot, {});
       yield* TestHost.settle;
       let pressed = 0;
-      raise({
+      ToastStore.toast({
         title: 'Saved',
         action: {
           altText: 'Undo it',
@@ -291,7 +293,7 @@ test('native sonner action runs its handler and closes the toast', async () => {
       const play = yield* Play.make(SonnerRoot, {});
       yield* TestHost.settle;
       let pressed = 0;
-      sonner('File saved', {
+      SonnerStore.toast('File saved', {
         duration: 30_000,
         action: {
           label: 'Undo',
@@ -357,8 +359,8 @@ const DefaultToaster = Native.component({
   name: 'NativeDefaultToaster',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
-}).make({ init: () => null, update: {}, view: (h) => h.view.children(Toaster(h)) });
+  reads: Theme.nativeThemeReads,
+}).make({ init: () => null, update: {}, view: (h) => h.view.children(toaster(h)) });
 const DefaultRoot = Native.component({
   name: 'NativeDefaultToasterRoot',
   model: Schema.Null,
@@ -366,16 +368,16 @@ const DefaultRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => DefaultToaster(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => DefaultToaster(h, {}) }),
 });
 
 test('native default Toaster keeps one toast: a second replaces the first', () =>
   run(
     Effect.gen(function* () {
       const play = yield* Play.make(DefaultRoot, {});
-      raise({ title: 'First toast' });
+      ToastStore.toast({ title: 'First toast' });
       yield* TestHost.settle;
-      raise({ title: 'Second toast' });
+      ToastStore.toast({ title: 'Second toast' });
       yield* TestHost.settle;
       expect(Locator.all(play.root.container, frame)).toHaveLength(1);
       expect(Locator.all(play.root.container, Locator.text('Second toast'))).toHaveLength(1);

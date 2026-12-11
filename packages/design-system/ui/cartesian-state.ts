@@ -3,7 +3,7 @@ import type {
   CartesianChartOptions,
   ChartSeries,
 } from '@repo/design-system/ui/cartesian-chart-options';
-import { chartFrames } from '@repo/design-system/ui/chart-motion';
+import * as ChartMotion from '@repo/design-system/ui/chart-motion';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -150,7 +150,7 @@ export const cartesianInit = definition.init(({ props }) => ({
 export const cartesianSubscriptions = definition.subscriptions(({ model, props }) => [
   !props.reducedMotion &&
     model.elapsed < drawMs(props) &&
-    chartFrames((elapsed) => CartesianMessage.Frame({ elapsed })),
+    ChartMotion.chartFrames((elapsed) => CartesianMessage.Frame({ elapsed })),
 ]);
 
 /**

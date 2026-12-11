@@ -1,3 +1,4 @@
+import type { Update } from '@repo/application/ui/update';
 import { marketInstruments } from '@repo/design-system/fixtures/market-terminal';
 import { rng } from '@repo/design-system/fixtures/random';
 import type {
@@ -6,7 +7,7 @@ import type {
   MarketOrderRequest,
 } from '@repo/design-system/ui/block-market-terminal-options';
 import { Effect, Schema, Stream } from 'effect';
-import { Subscription, UiSchema } from 'effect/ui';
+import { Component, Subscription, UiSchema } from 'effect/ui';
 
 const requestFields = {
   symbol: Schema.String,
@@ -133,6 +134,25 @@ const answered = (model: Model, id: number): Model => {
   };
 };
 
+const marketDef = Component.define({
+  name: 'GalleryMarketTerminal',
+  props: Schema.Struct({}),
+  model: Model,
+  message: MarketIntent,
+});
+const marketUpdate = marketDef.update({
+  Ticked: ($) => ticked($.model),
+  LiveChanged: ($, { live }) => $.evolve({ live }),
+  // A new order clears the last answer, so the block's own "sent" line shows until this one fills.
+  OrderPlaced: ($, { _tag, ...request }) =>
+    $.evolve({
+      notice: '',
+      waiting: [...$.model.waiting, { id: $.model.nextId, request }],
+      nextId: $.model.nextId + 1,
+    }),
+  Answered: ($, { id }) => answered($.model, id),
+});
+
 /**
  * The server of the market terminal page: a price feed that ticks each second
  * while Live is on, and an exchange that answers each order after 600 ms.
@@ -141,19 +161,7 @@ export const marketSimulator = (name: string) => ({
   spec: { name, props: Schema.Struct({}), model: Model, message: MarketIntent } as const,
   state: {
     init: (): Model => initial,
-    update: ($: { readonly model: Model }, m: typeof MarketIntent.Type): Model =>
-      MarketIntent.match(m, {
-        Ticked: () => ticked($.model),
-        LiveChanged: ({ live }) => ({ ...$.model, live }),
-        // A new order clears the last answer, so the block's own "sent" line shows until this one fills.
-        OrderPlaced: ({ _tag, ...request }) => ({
-          ...$.model,
-          notice: '',
-          waiting: [...$.model.waiting, { id: $.model.nextId, request }],
-          nextId: $.model.nextId + 1,
-        }),
-        Answered: ({ id }) => answered($.model, id),
-      }),
+    update: ($: Update<typeof marketDef>, m: typeof MarketIntent.Type) => marketUpdate($, m),
     subscriptions: ({ model }: { readonly model: Model }) => [
       model.live &&
         Subscription.make(`${name}-feed`, 'live', () =>

@@ -1,16 +1,13 @@
 import type { ToggleGroupOptions } from '@repo/design-system/ui/choice-options';
-import { toggleProps } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { choice } from '@repo/design-system/ui/styles/choice-group';
-import {
-  ChoiceControl,
-  choiceNavigation,
-} from '@repo/design-system/ui/web/internal/choice-control';
+import * as InternalChoiceControl from '@repo/design-system/ui/web/internal/choice-control';
 import type { ChoiceRoot, ChoiceLabel } from '@repo/design-system/ui/web/internal/choice-control';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function ToggleGroup<M, R = never>(
+export function toggleGroup<M, R = never>(
   h: Html.H<M>,
   options: ToggleGroupOptions<
     M,
@@ -19,11 +16,11 @@ export function ToggleGroup<M, R = never>(
     Exclude<View.Content<M, R>, View.Text>
   >,
 ) {
-  const props = toggleProps(options);
+  const props = ChoiceState.toggleProps(options);
   const single = props.mode === 'single';
   const toolbar = options.variant === 'toolbar';
   const pill = options.variant === 'pill';
-  return ChoiceControl(h, {
+  return InternalChoiceControl.ChoiceControl(h, {
     key: options.key,
     props,
     onEmit: {
@@ -50,7 +47,7 @@ export function ToggleGroup<M, R = never>(
               tabindex: '0',
               ...options.attrs,
             })
-            .onMount(choiceNavigation({ mode: props.mode })),
+            .onMount(InternalChoiceControl.choiceNavigation({ mode: props.mode })),
         item: (value, opt = {}) => {
           const checked = p.values.includes(value);
           const disabled = options.disabled === true || opt.disabled === true;

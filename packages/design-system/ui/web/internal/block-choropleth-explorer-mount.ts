@@ -1,4 +1,4 @@
-import { BlockChoroplethExplorerMessage as Message } from '@repo/design-system/ui/block-choropleth-explorer-state';
+import * as BlockChoroplethExplorerState from '@repo/design-system/ui/block-choropleth-explorer-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -18,45 +18,55 @@ export const regionMapTrack = Mount.makeStream(
   'BlockChoroplethMapTrack',
   { args: { on: Schema.String } },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
-      Effect.gen(function* () {
-        if (!(node instanceof HTMLElement)) {
-          return;
-        }
-        const abort = new AbortController();
-        const listen = { signal: abort.signal };
-        let last = -1;
-
-        const onMove = (event: PointerEvent) => {
-          if (event.pointerType === 'touch') {
+    Stream.callback<typeof BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Type>(
+      (queue) =>
+        Effect.gen(function* () {
+          if (!(node instanceof HTMLElement)) {
             return;
           }
-          const index = hitOf(event.target, node);
-          if (index !== last) {
-            last = index;
-            Queue.offerUnsafe(queue, Message.Hovered({ index }));
-          }
-        };
-        const onLeave = () => {
-          if (last !== -1) {
-            last = -1;
-            Queue.offerUnsafe(queue, Message.Hovered({ index: -1 }));
-          }
-        };
-        const onClick = (event: MouseEvent) => {
-          const index = hitOf(event.target, node);
-          if (index >= 0) {
-            Queue.offerUnsafe(queue, Message.Opened({ index }));
-          }
-        };
+          const abort = new AbortController();
+          const listen = { signal: abort.signal };
+          let last = -1;
 
-        node.addEventListener('pointermove', onMove, listen);
-        node.addEventListener('pointerleave', onLeave, listen);
-        node.addEventListener('click', onClick, listen);
+          const onMove = (event: PointerEvent) => {
+            if (event.pointerType === 'touch') {
+              return;
+            }
+            const index = hitOf(event.target, node);
+            if (index !== last) {
+              last = index;
+              Queue.offerUnsafe(
+                queue,
+                BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Hovered({ index }),
+              );
+            }
+          };
+          const onLeave = () => {
+            if (last !== -1) {
+              last = -1;
+              Queue.offerUnsafe(
+                queue,
+                BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Hovered({ index: -1 }),
+              );
+            }
+          };
+          const onClick = (event: MouseEvent) => {
+            const index = hitOf(event.target, node);
+            if (index >= 0) {
+              Queue.offerUnsafe(
+                queue,
+                BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Opened({ index }),
+              );
+            }
+          };
 
-        yield* Effect.addFinalizer(() => Effect.sync(() => abort.abort()));
-        yield* Stream.runDrain(changes);
-      }),
+          node.addEventListener('pointermove', onMove, listen);
+          node.addEventListener('pointerleave', onLeave, listen);
+          node.addEventListener('click', onClick, listen);
+
+          yield* Effect.addFinalizer(() => Effect.sync(() => abort.abort()));
+          yield* Stream.runDrain(changes);
+        }),
     ),
 );
 
@@ -64,38 +74,45 @@ export const regionListTrack = Mount.makeStream(
   'BlockChoroplethListTrack',
   { args: { on: Schema.String } },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
-      Effect.gen(function* () {
-        if (!(node instanceof HTMLElement)) {
-          return;
-        }
-        const abort = new AbortController();
-        const listen = { signal: abort.signal };
-        let last = -1;
-
-        const onMove = (event: PointerEvent) => {
-          if (event.pointerType === 'touch') {
+    Stream.callback<typeof BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Type>(
+      (queue) =>
+        Effect.gen(function* () {
+          if (!(node instanceof HTMLElement)) {
             return;
           }
-          const index = hitOf(event.target, node);
-          if (index !== last) {
-            last = index;
-            Queue.offerUnsafe(queue, Message.Hovered({ index }));
-          }
-        };
-        const onLeave = () => {
-          if (last !== -1) {
-            last = -1;
-            Queue.offerUnsafe(queue, Message.Hovered({ index: -1 }));
-          }
-        };
+          const abort = new AbortController();
+          const listen = { signal: abort.signal };
+          let last = -1;
 
-        node.addEventListener('pointermove', onMove, listen);
-        node.addEventListener('pointerleave', onLeave, listen);
+          const onMove = (event: PointerEvent) => {
+            if (event.pointerType === 'touch') {
+              return;
+            }
+            const index = hitOf(event.target, node);
+            if (index !== last) {
+              last = index;
+              Queue.offerUnsafe(
+                queue,
+                BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Hovered({ index }),
+              );
+            }
+          };
+          const onLeave = () => {
+            if (last !== -1) {
+              last = -1;
+              Queue.offerUnsafe(
+                queue,
+                BlockChoroplethExplorerState.BlockChoroplethExplorerMessage.Hovered({ index: -1 }),
+              );
+            }
+          };
 
-        yield* Effect.addFinalizer(() => Effect.sync(() => abort.abort()));
-        yield* Stream.runDrain(changes);
-      }),
+          node.addEventListener('pointermove', onMove, listen);
+          node.addEventListener('pointerleave', onLeave, listen);
+
+          yield* Effect.addFinalizer(() => Effect.sync(() => abort.abort()));
+          yield* Stream.runDrain(changes);
+        }),
     ),
 );
 

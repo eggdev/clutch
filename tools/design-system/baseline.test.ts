@@ -3,14 +3,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import {
-  compareBaseline,
-  lintFindings,
-  readBaseline,
-  ruleTotals,
-  tally,
-  writeBaseline,
-} from '@tools/design-system/baseline';
+import * as Baseline from '@tools/design-system/baseline';
 import type { Located } from '@tools/design-system/baseline';
 
 const repo = path.resolve(import.meta.dir, '../..');
@@ -34,7 +27,11 @@ test('compareBaseline fails a finding beyond its count, lowers a stale count and
     finding('a.ts', 'r/one', 'x'),
     finding('c.ts', 'r/one', 'new'),
   ];
-  const { added, stale, next } = compareBaseline(baseline, findings, (_, rule) => rule === 'r/one');
+  const { added, stale, next } = Baseline.compareBaseline(
+    baseline,
+    findings,
+    (_, rule) => rule === 'r/one',
+  );
   expect(added.map(({ file, text }) => `${file} ${text}`)).toEqual(['a.ts x', 'c.ts new']);
   expect(stale).toEqual([
     { file: 'a.ts', rule: 'r/one', text: 'y', from: 1, to: 0 },
@@ -47,23 +44,23 @@ test('the baseline file round-trips sorted, and ruleTotals ranks rules by count'
   const root = await mkdtemp(path.join(tmpdir(), 'design-baseline-'));
   try {
     await mkdir(path.join(root, '.clutch'));
-    const counts = tally([
+    const counts = Baseline.tally([
       finding('b.ts', 'r/two', 'q'),
       finding('a.ts', 'r/one', 'x'),
       finding('a.ts', 'r/one', 'x'),
       finding('a.ts', 'r/two', 'p'),
     ]);
-    writeBaseline(root, counts);
-    expect(readBaseline(root)).toEqual({
+    Baseline.writeBaseline(root, counts);
+    expect(Baseline.readBaseline(root)).toEqual({
       'a.ts': { 'r/one': { x: 2 }, 'r/two': { p: 1 } },
       'b.ts': { 'r/two': { q: 1 } },
     });
-    expect(Object.keys(readBaseline(root))).toEqual(['a.ts', 'b.ts']);
-    expect(ruleTotals(counts)).toEqual([
+    expect(Object.keys(Baseline.readBaseline(root))).toEqual(['a.ts', 'b.ts']);
+    expect(Baseline.ruleTotals(counts)).toEqual([
       ['r/one', 2],
       ['r/two', 2],
     ]);
-    expect(readBaseline(path.join(root, 'missing'))).toEqual({});
+    expect(Baseline.readBaseline(path.join(root, 'missing'))).toEqual({});
   } finally {
     await rm(root, { recursive: true, force: true });
   }
@@ -92,7 +89,7 @@ test('lintFindings names each design finding by the source text of its span, pas
       path.join(root, 'features/notes/web/screen.ts'),
       "const note = 'café — naïve';\nexport const view = (h) => [note, h.div.class('p-2  transition-all dark:bg-fg')];\n",
     );
-    const found = lintFindings(root, [
+    const found = Baseline.lintFindings(root, [
       'features/notes/web/screen.ts',
       'features/notes/web/gone.ts',
     ]);

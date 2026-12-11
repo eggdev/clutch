@@ -1,14 +1,6 @@
 import type { IxOtpInputOptions } from '@repo/design-system/ui/ix-otp-input-options';
-import {
-  ixOtpBindings,
-  ixOtpEffectiveChars,
-  ixOtpHasStatus,
-  ixOtpMessage,
-  ixOtpSpec,
-  ixOtpState,
-  ixOtpStatusMessage,
-} from '@repo/design-system/ui/ix-otp-input-state';
-import { ixOtpInput } from '@repo/design-system/ui/styles/ix-otp-input';
+import * as IxOtpInputState from '@repo/design-system/ui/ix-otp-input-state';
+import { ixOtpInput as ixOtpInputStyles } from '@repo/design-system/ui/styles/ix-otp-input';
 import { ixInputsBWeb } from '@repo/design-system/ui/web/internal/ix-inputs-b.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema, Stream } from 'effect';
@@ -70,8 +62,8 @@ const otpFocus = Mount.make(
 
 const handledKeys = new Set(['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
-const Control = Html.component(ixOtpSpec).make({
-  ...ixOtpState,
+const Control = Html.component(IxOtpInputState.ixOtpSpec).make({
+  ...IxOtpInputState.ixOtpState,
   view: (h, model) => {
     const {
       length,
@@ -87,23 +79,26 @@ const Control = Html.component(ixOtpSpec).make({
       fill,
       className,
     } = h.props;
-    const chars = ixOtpEffectiveChars(h.props, model);
+    const chars = IxOtpInputState.ixOtpEffectiveChars(h.props, model);
     const error = status === 'error';
     const success = status === 'success';
-    const hasStatus = ixOtpHasStatus(h.props);
-    const statusText = ixOtpStatusMessage(h.props);
+    const hasStatus = IxOtpInputState.ixOtpHasStatus(h.props);
+    const statusText = IxOtpInputState.ixOtpStatusMessage(h.props);
     const statusId = h.id('ix-otp-status');
 
     return h.div
-      .class(stylex.props(ixOtpInput.root, fill && ixOtpInput.rootFill).className, className)
+      .class(
+        stylex.props(ixOtpInputStyles.root, fill && ixOtpInputStyles.rootFill).className,
+        className,
+      )
       .children(
         h.div
           .key('group')
           .attrs({ role: 'group', 'aria-label': label })
           .class(
             stylex.props(
-              ixOtpInput.group,
-              fill && ixOtpInput.groupFill,
+              ixOtpInputStyles.group,
+              fill && ixOtpInputStyles.groupFill,
               error && ixInputsBWeb.otpGroupShake,
             ).className,
           )
@@ -120,7 +115,7 @@ const Control = Html.component(ixOtpSpec).make({
             }),
           )
           .children(
-            Array.from({ length }, (_, index) => {
+            globalThis.Array.from({ length }, (_, index) => {
               const char = chars[index] ?? '';
               const active = model.focused === index;
               const hasGap = groupEvery > 0 && index > 0 && index % groupEvery === 0;
@@ -130,14 +125,14 @@ const Control = Html.component(ixOtpSpec).make({
                 .key(`cell-${index}`)
                 .class(
                   stylex.props(
-                    ixOtpInput.cell,
-                    fill && ixOtpInput.cellFill,
-                    hasGap && ixOtpInput.cellGap,
-                    char.length > 0 && ixOtpInput.cellFilled,
-                    active && ixOtpInput.cellActive,
-                    error && ixOtpInput.cellError,
-                    success && ixOtpInput.cellSuccess,
-                    disabled && ixOtpInput.cellDisabled,
+                    ixOtpInputStyles.cell,
+                    fill && ixOtpInputStyles.cellFill,
+                    hasGap && ixOtpInputStyles.cellGap,
+                    char.length > 0 && ixOtpInputStyles.cellFilled,
+                    active && ixOtpInputStyles.cellActive,
+                    error && ixOtpInputStyles.cellError,
+                    success && ixOtpInputStyles.cellSuccess,
+                    disabled && ixOtpInputStyles.cellDisabled,
                     ixInputsBWeb.otpCell,
                   ).className,
                 )
@@ -159,55 +154,62 @@ const Control = Html.component(ixOtpSpec).make({
                       'aria-describedby': hasStatus ? statusId : undefined,
                     })
                     .class(stylex.props(ixInputsBWeb.otpCellInput).className)
-                    .on('input', ({ value }) => ixOtpMessage.InputCell({ index, raw: value }))
+                    .on('input', ({ value }) =>
+                      IxOtpInputState.ixOtpMessage.InputCell({ index, raw: value }),
+                    )
                     .on(
                       'keydown',
                       ({ key }) =>
-                        handledKeys.has(key) ? ixOtpMessage.KeyCell({ index, key }) : undefined,
+                        handledKeys.has(key)
+                          ? IxOtpInputState.ixOtpMessage.KeyCell({ index, key })
+                          : undefined,
                       { preventDefault: true },
                     )
-                    .on('paste', ({ text }) => ixOtpMessage.PastedCell({ index, text }), {
-                      preventDefault: true,
-                    })
-                    .on('focus', ixOtpMessage.Focused({ index }))
-                    .on('blur', ixOtpMessage.Blurred()),
+                    .on(
+                      'paste',
+                      ({ text }) => IxOtpInputState.ixOtpMessage.PastedCell({ index, text }),
+                      {
+                        preventDefault: true,
+                      },
+                    )
+                    .on('focus', IxOtpInputState.ixOtpMessage.Focused({ index }))
+                    .on('blur', IxOtpInputState.ixOtpMessage.Blurred()),
                   h.span
                     .key('overlay')
                     .attr('aria-hidden', 'true')
                     .class(stylex.props(ixInputsBWeb.otpOverlay).className)
                     .children(
-                      char
-                        ? h.span
-                            .class(stylex.props(ixOtpInput.glyph, ixInputsBWeb.tabular).className)
-                            .children(char)
-                        : null,
-                      showCaret
-                        ? h.span.class(
-                            stylex.props(ixOtpInput.caret, ixInputsBWeb.otpCaret).className,
+                      char &&
+                        h.span
+                          .class(
+                            stylex.props(ixOtpInputStyles.glyph, ixInputsBWeb.tabular).className,
                           )
-                        : null,
+                          .children(char),
+                      showCaret &&
+                        h.span.class(
+                          stylex.props(ixOtpInputStyles.caret, ixInputsBWeb.otpCaret).className,
+                        ),
                     ),
                 );
             }),
           ),
-        hasStatus
-          ? h.p
-              .key('status')
-              .id(statusId)
-              .attrs({ role: 'status', 'aria-live': 'polite' })
-              .class(
-                stylex.props(
-                  ixOtpInput.status,
-                  error && ixOtpInput.statusError,
-                  success && ixOtpInput.statusSuccess,
-                ).className,
-              )
-              .children(statusText)
-          : null,
+        hasStatus &&
+          h.p
+            .key('status')
+            .id(statusId)
+            .attrs({ role: 'status', 'aria-live': 'polite' })
+            .class(
+              stylex.props(
+                ixOtpInputStyles.status,
+                error && ixOtpInputStyles.statusError,
+                success && ixOtpInputStyles.statusSuccess,
+              ).className,
+            )
+            .children(statusText),
       );
   },
 });
 
-export function IxOtpInput<M>(h: Html.H<M>, options: IxOtpInputOptions<M> = {}) {
-  return Control(h, ixOtpBindings(options));
+export function ixOtpInput<M>(h: Html.H<M>, options: IxOtpInputOptions<M> = {}) {
+  return Control(h, IxOtpInputState.ixOtpBindings(options));
 }

@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import type { MiniScene, MiniTooltip } from '@repo/design-system/ui/chart-chrome-options';
-import { LegendGlyph, MiniChart } from '@repo/design-system/ui/native/internal/mini-chart';
+import * as MiniChart from '@repo/design-system/ui/native/internal/mini-chart';
 import { chartsChrome } from '@repo/design-system/ui/native/styles/charts-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { showcaseCells } from '@repo/design-system/ui/shadcn-chart-showcase-cells';
 import type {
@@ -10,19 +10,10 @@ import type {
   ShowcaseCell,
   ShowcaseModel,
 } from '@repo/design-system/ui/shadcn-chart-showcase-options';
-import {
-  ShadcnShowcaseMessage,
-  shadcnShowcaseBehavior,
-  shadcnShowcaseSpec,
-} from '@repo/design-system/ui/shadcn-chart-showcase-options';
-import {
-  cellScene,
-  cellTooltip,
-  legendRows,
-  tooltipAnchor,
-} from '@repo/design-system/ui/shadcn-chart-showcase-scene';
+import * as UiShadcnChartShowcaseOptions from '@repo/design-system/ui/shadcn-chart-showcase-options';
+import * as ShadcnChartShowcaseScene from '@repo/design-system/ui/shadcn-chart-showcase-scene';
 
-type Msg = typeof ShadcnShowcaseMessage.Type;
+type Msg = typeof UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Type;
 type H = ThemedH<Msg>;
 type Tip = MiniTooltip & { readonly compact: boolean; readonly separator: string };
 
@@ -37,7 +28,7 @@ function spoken(tip: Tip) {
 /** The tooltip over the inspected row: it opens toward the middle of the chart, so it stays inside. */
 function tooltip(h: H, scene: MiniScene, index: number, tip: Tip) {
   const s = chartsChrome(h.reads.theme);
-  const anchor = tooltipAnchor(scene, index);
+  const anchor = ShadcnChartShowcaseScene.tooltipAnchor(scene, index);
   const side = anchor.right
     ? { right: `${100 - anchor.left}%` as const }
     : { left: `${anchor.left}%` as const };
@@ -49,12 +40,11 @@ function tooltip(h: H, scene: MiniScene, index: number, tip: Tip) {
     .prop('importantForAccessibility', 'no-hide-descendants')
     .children(
       h.view.style({ ...s.panel.view, ...(tip.compact ? s.panelCompact.view : {}) }).children(
-        tip.label === ''
-          ? null
-          : h.text
-              .key('label')
-              .style({ ...s.tipLabel.text, ...(tip.compact ? s.tipLabelCompact.text : {}) })
-              .children(tip.label),
+        tip.label !== '' &&
+          h.text
+            .key('label')
+            .style({ ...s.tipLabel.text, ...(tip.compact ? s.tipLabelCompact.text : {}) })
+            .children(tip.label),
         h.view
           .key('rows')
           .style(s.tipRows.view)
@@ -84,7 +74,7 @@ function tooltip(h: H, scene: MiniScene, index: number, tip: Tip) {
 /** The legend of a cell. An interactive one is a row of buttons: pressing one hides its series, and pressing it again shows it. */
 function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
   const s = chartsChrome(h.reads.theme);
-  const rows = legendRows(cell, model);
+  const rows = ShadcnChartShowcaseScene.legendRows(cell, model);
   const config = cell.legend;
   if (config === undefined || rows.length === 0) {
     return null;
@@ -103,7 +93,7 @@ function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
           .key(row.key)
           .style({ ...s.legendItem.view, ...(row.off ? { opacity: dim } : {}) })
           .children(
-            LegendGlyph(h, row.icon, row.color),
+            MiniChart.legendGlyph(h, row.icon, row.color),
             h.text
               .style({ ...s.legendLabel.text, ...(row.off ? s.legendOffText.text : {}) })
               .children(row.name),
@@ -114,7 +104,9 @@ function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
               .prop('accessibilityRole', 'button')
               .prop('accessibilityLabel', row.name)
               .prop('accessibilityState', { checked: !row.off })
-              .on('press', () => ShadcnShowcaseMessage.Toggled({ key: row.key }))
+              .on('press', () =>
+                UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Toggled({ key: row.key }),
+              )
           : item.prop('accessible', true).prop('accessibilityLabel', row.name);
       }),
     );
@@ -122,14 +114,15 @@ function legend(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
 
 function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
   const s = chartsChrome(h.reads.theme);
-  const scene = cellScene(cell, model);
-  const tip = cellTooltip(cell, model);
+  const scene = ShadcnChartShowcaseScene.cellScene(cell, model);
+  const tip = ShadcnChartShowcaseScene.cellTooltip(cell, model);
   const inspected = model.cell === cell.id ? model.index : -1;
-  const chart = MiniChart(h, {
+  const chart = MiniChart.miniChart(h, {
     scene,
     hovered: inspected,
-    inspect: (index) => ShadcnShowcaseMessage.Inspected({ cell: cell.id, index }),
-    clear: () => ShadcnShowcaseMessage.Cleared(),
+    inspect: (index) =>
+      UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Inspected({ cell: cell.id, index }),
+    clear: () => UiShadcnChartShowcaseOptions.ShadcnShowcaseMessage.Cleared(),
     announce: tip ? spoken(tip) : '',
     overlay: tip ? [tooltip(h, scene, inspected, tip)] : [],
   });
@@ -145,15 +138,18 @@ function card(h: H, cell: ShowcaseCell, model: ShowcaseModel) {
         .key('body')
         .style(side ? s.body.view : s.bodyColumn.view)
         .children(
-          top ? key : null,
+          top && key,
           side ? h.view.style(s.chart.view).children(chart) : chart,
-          top ? null : key,
+          !top && key,
         ),
     );
 }
 
-const Showcase = Native.component({ ...shadcnShowcaseSpec, reads: nativeThemeReads }).make({
-  ...shadcnShowcaseBehavior,
+const Showcase = Native.component({
+  ...UiShadcnChartShowcaseOptions.shadcnShowcaseSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...UiShadcnChartShowcaseOptions.shadcnShowcaseBehavior,
   view: (h, model) =>
     h.view
       .style(chartsChrome(h.reads.theme).grid.view)
@@ -164,6 +160,6 @@ const Showcase = Native.component({ ...shadcnShowcaseSpec, reads: nativeThemeRea
  * The four shadcn chart pages as cards of mini charts: axis labels, the default legend, the default
  * tooltip, and a title with a description for assistive technology. A touch inspects a row.
  */
-export function ShadcnChartShowcase<M>(h: ThemedH<M>, options: ShadcnChartShowcaseOptions) {
+export function shadcnChartShowcase<M>(h: ThemedH<M>, options: ShadcnChartShowcaseOptions) {
   return Showcase(h, { key: options.name, props: { name: options.name } });
 }

@@ -2,45 +2,38 @@ import type {
   IxLogoMarqueeItemOption,
   IxLogoMarqueeOptions,
 } from '@repo/design-system/ui/ix-logo-marquee-options';
-import {
-  ixLogoMarqueeEvents,
-  ixLogoMarqueeMessage,
-  ixLogoMarqueeSpec,
-} from '@repo/design-system/ui/ix-logo-marquee-state';
-import { ixLogoMarquee } from '@repo/design-system/ui/styles/ix-logo-marquee';
-import {
-  marqueeLoop,
-  prefersReducedMotion,
-} from '@repo/design-system/ui/web/internal/ix-logo-marquee-loop';
+import * as IxLogoMarqueeState from '@repo/design-system/ui/ix-logo-marquee-state';
+import { ixLogoMarquee as ixLogoMarqueeStyles } from '@repo/design-system/ui/styles/ix-logo-marquee';
+import * as IxLogoMarqueeLoop from '@repo/design-system/ui/web/internal/ix-logo-marquee-loop';
 import { ixMediaWeb } from '@repo/design-system/ui/web/internal/ix-media.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 
-const IxLogoMarqueeControl = Html.component(ixLogoMarqueeSpec).make({
+const IxLogoMarqueeControl = Html.component(IxLogoMarqueeState.ixLogoMarqueeSpec).make({
   init: () => ({ copies: 4, held: false }),
   update: {
     MeasuredCopies: ($, { copies }) => ($.model.copies === copies ? $.model : $.evolve({ copies })),
     HeldChanged: ($, { held }) => ($.model.held === held ? $.model : $.evolve({ held })),
-    Selected: ($, { id }) => $.emit(ixLogoMarqueeEvents.Selected({ id })),
+    Selected: ($, { id }) => $.emit(IxLogoMarqueeState.ixLogoMarqueeEvents.Selected({ id })),
   },
   parts: (p, model) => ({
     copies: model.copies,
     held: model.held,
-    root: p.part('section', (section) => section.onMount(marqueeLoop(p.props))),
+    root: p.part('section', (section) => section.onMount(IxLogoMarqueeLoop.marqueeLoop(p.props))),
     select: p.part('button', (button, id: string) =>
-      button.on('click', ixLogoMarqueeMessage.Selected({ id })),
+      button.on('click', IxLogoMarqueeState.ixLogoMarqueeMessage.Selected({ id })),
     ),
   }),
 });
 
 /** A looping row of logos that eases to a stop on hover or focus. */
-export function IxLogoMarquee<M, R = never>(
+export function ixLogoMarquee<M, R = never>(
   h: Html.H<M>,
   options: IxLogoMarqueeOptions<M, View.Content<M, R>>,
 ) {
-  const reduced = prefersReducedMotion();
+  const reduced = IxLogoMarqueeLoop.prefersReducedMotion();
   const label = options.label ?? 'Logos';
   const gap = options.gap ?? 40;
   const paused = options.paused ?? false;
@@ -49,9 +42,9 @@ export function IxLogoMarquee<M, R = never>(
   const byId = new Map(items.map((item) => [item.id, item]));
   const draw = (item: IxLogoMarqueeItemOption) =>
     mark === undefined ? null : (mark(item) ?? null);
-  const faceClass = stylex.props(ixLogoMarquee.face, ixMediaWeb.marqueeFaceWeb).className;
+  const faceClass = stylex.props(ixLogoMarqueeStyles.face, ixMediaWeb.marqueeFaceWeb).className;
   const hitClass = stylex.props(
-    ixLogoMarquee.face,
+    ixLogoMarqueeStyles.face,
     ixMediaWeb.marqueeFaceWeb,
     ixMediaWeb.marqueeHit,
   ).className;
@@ -98,31 +91,33 @@ export function IxLogoMarquee<M, R = never>(
               'data-direction': direction,
             })
             .class(
-              stylex.props(ixLogoMarquee.root, ixMediaWeb.marqueeSection).className,
+              stylex.props(ixLogoMarqueeStyles.root, ixMediaWeb.marqueeSection).className,
               options.className,
             ),
         )
         .children(
           h.div
             .attr('tabindex', reduced ? '0' : undefined)
-            .class(stylex.props(ixLogoMarquee.viewport, ixMediaWeb.marqueeViewport).className)
+            .class(stylex.props(ixLogoMarqueeStyles.viewport, ixMediaWeb.marqueeViewport).className)
             .style({ overflowX: reduced ? 'auto' : 'hidden' })
             .children(
               h.div
-                .class(stylex.props(ixLogoMarquee.track, ixMediaWeb.marqueeTrack).className)
+                .class(stylex.props(ixLogoMarqueeStyles.track, ixMediaWeb.marqueeTrack).className)
                 .style({ gap: `${gap}px` })
                 .children(
-                  Array.from({ length: groups }, (_, copy) =>
+                  globalThis.Array.from({ length: groups }, (_, copy) =>
                     h.ul
                       .key(String(copy))
                       .attr('aria-hidden', copy === live ? undefined : 'true')
-                      .class(stylex.props(ixLogoMarquee.group, ixMediaWeb.marqueeList).className)
+                      .class(
+                        stylex.props(ixLogoMarqueeStyles.group, ixMediaWeb.marqueeList).className,
+                      )
                       .style({ gap: `${gap}px` })
                       .children(
                         items.map((item) =>
                           h.li
                             .key(item.id)
-                            .class(stylex.props(ixLogoMarquee.item).className)
+                            .class(stylex.props(ixLogoMarqueeStyles.item).className)
                             .children(
                               copy === live
                                 ? renderLiveItem(item)

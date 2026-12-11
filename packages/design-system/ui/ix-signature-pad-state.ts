@@ -4,7 +4,7 @@ import type {
   SignaturePadStroke,
   SignaturePadWidthPreset,
 } from '@repo/design-system/ui/ix-signature-pad-options';
-import { isCorner, outlinePath, round2 } from '@repo/design-system/ui/ix-signature-pad-paths';
+import * as IxSignaturePadPaths from '@repo/design-system/ui/ix-signature-pad-paths';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -32,7 +32,7 @@ export const SignaturePadStrokeSchema = Schema.Struct({
 
 export const SignaturePadStrokesSchema = Schema.Array(SignaturePadStrokeSchema);
 
-export const roundCoord = round2;
+export const roundCoord = IxSignaturePadPaths.round2;
 
 export function getSignaturePadStrokePath(stroke: SignaturePadStroke): string {
   const { points } = stroke;
@@ -45,12 +45,12 @@ export function getSignaturePadStrokePath(stroke: SignaturePadStroke): string {
     const prev = points[i - 1];
     const cur = points[i];
     const next = points[i + 1];
-    if (prev && cur && next && isCorner(prev, cur, next)) {
-      d += outlinePath(points, start, i);
+    if (prev && cur && next && IxSignaturePadPaths.isCorner(prev, cur, next)) {
+      d += IxSignaturePadPaths.outlinePath(points, start, i);
       start = i;
     }
   }
-  return d + outlinePath(points, start, points.length - 1);
+  return d + IxSignaturePadPaths.outlinePath(points, start, points.length - 1);
 }
 
 export function getSignaturePadBounds(strokes: ReadonlyArray<SignaturePadStroke>) {

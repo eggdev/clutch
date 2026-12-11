@@ -1,16 +1,12 @@
 import { expect, test } from 'bun:test';
 
 import { advancedRadarScene } from '@repo/design-system/ui/advanced-radar-chart-scene';
-import { choroplethColors } from '@repo/design-system/ui/choropleth-chart-options';
+import * as ChoroplethChartOptions from '@repo/design-system/ui/choropleth-chart-options';
 import { choroplethScene } from '@repo/design-system/ui/choropleth-chart-scene';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { ringChartScene } from '@repo/design-system/ui/ring-chart-scene';
 import { sankeyChartScene } from '@repo/design-system/ui/sankey-chart-scene';
-import {
-  readableOn,
-  specialtyPalette,
-  stepIndex,
-} from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import { sunburstScene } from '@repo/design-system/ui/sunburst-chart-scene';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
@@ -243,18 +239,20 @@ test('the specialty scenes hold their geometry, hits and keyboard steps', () => 
   expect(zoomed.width).toBeLessThan(map.width);
   const europe = map.regions.find((region) => region.id === 'eu');
   expect(europe?.points.length).toBeGreaterThan(3);
-  expect(map.regions.find((region) => region.id === 'na')?.color).toBe(choroplethColors.at(-1));
+  expect(map.regions.find((region) => region.id === 'na')?.color).toBe(
+    ChoroplethChartOptions.choroplethColors.at(-1),
+  );
 
-  expect(stepIndex(null, 'ArrowLeft', 3)).toBe(2);
-  expect(stepIndex(2, 'ArrowRight', 3)).toBe(0);
-  expect(stepIndex(1, 'Escape', 3)).toBeNull();
-  expect(stepIndex(1, 'constructor', 3)).toBe(false);
+  expect(SpecialtyChartShared.stepIndex(null, 'ArrowLeft', 3)).toBe(2);
+  expect(SpecialtyChartShared.stepIndex(2, 'ArrowRight', 3)).toBe(0);
+  expect(SpecialtyChartShared.stepIndex(1, 'Escape', 3)).toBeNull();
+  expect(SpecialtyChartShared.stepIndex(1, 'constructor', 3)).toBe(false);
 });
 
 // A role read takes the dark palette value, as the page shows it.
 const role = (color: string) =>
   Reflect.get(
-    nativeTokens.dark,
+    NativeTokens.nativeTokens.dark,
     color
       .replace(/^var\(--(.+)\)$/u, '$1')
       .replaceAll(/-([a-z\d])/gu, (_, c: string) => c.toUpperCase()),
@@ -262,7 +260,10 @@ const role = (color: string) =>
 
 test('the specialty colors meet WCAG AA against the dark page', () => {
   const page = '#08090a';
-  for (const color of [...specialtyPalette, ...choroplethColors].map((c) => String(role(c)))) {
+  for (const color of [
+    ...SpecialtyChartShared.specialtyPalette,
+    ...ChoroplethChartOptions.choroplethColors,
+  ].map((c) => String(role(c)))) {
     // Graphics need 3:1 against the page.
     expect(wcagContrast(color, page)).toBeGreaterThanOrEqual(3);
   }
@@ -271,8 +272,8 @@ test('the specialty colors meet WCAG AA against the dark page', () => {
     // Text on an arc needs 4.5:1 against the arc.
     expect(wcagContrast(arc.textColor, arc.color)).toBeGreaterThanOrEqual(4.5);
   }
-  expect(readableOn('#5e6ad2')).toBe('#ffffff');
-  expect(readableOn('#f2994a')).toBe('#08090a');
+  expect(SpecialtyChartShared.readableOn('#5e6ad2')).toBe('#ffffff');
+  expect(SpecialtyChartShared.readableOn('#f2994a')).toBe('#08090a');
   // Labels, ticks and tooltip text read in the muted foreground over the page.
   expect(wcagContrast('#9b9eab', page)).toBeGreaterThanOrEqual(4.5);
 });

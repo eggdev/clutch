@@ -6,9 +6,9 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import type { AgentReviewConfig } from '@/config';
-import { loadConfig, paths } from '@/config';
-import { reviewDiff } from '@/review';
-import { prepareScreens } from '@/review-screens';
+import * as Config from '@/config';
+import * as Review from '@/review';
+import * as ReviewScreens from '@/review-screens';
 
 /**
  * The agent review of one diff, outside the local CI service, with the host's
@@ -26,10 +26,10 @@ import { prepareScreens } from '@/review-screens';
 
 /** `agent_review` of `repo` in local CI's config. Empty when the host has no config. */
 export function hostReviewConfig(repo: string | undefined): AgentReviewConfig {
-  if (!repo || !existsSync(path.join(paths.config, 'config.yaml'))) {
+  if (!repo || !existsSync(path.join(Config.paths.config, 'config.yaml'))) {
     return {};
   }
-  return loadConfig().repos[repo]?.agent_review ?? {};
+  return Config.loadConfig().repos[repo]?.agent_review ?? {};
 }
 
 /** The full commit id that `name` resolves to in `gitDir`, or null. */
@@ -41,7 +41,7 @@ function commitOf(gitDir: string, name: string) {
   return resolved.exitCode === 0 ? resolved.stdout.toString().trim() : null;
 }
 
-export async function main(args: Array<string>) {
+export async function main(args: string[]) {
   const { values } = parseArgs({
     args,
     options: {
@@ -74,9 +74,9 @@ export async function main(args: Array<string>) {
     return 1;
   }
   const work = await mkdtemp(path.join(os.tmpdir(), 'local-ci-review-'));
-  const logFile = path.join(paths.state, 'logs', 'reviews', `${head}.log`);
+  const logFile = path.join(Config.paths.state, 'logs', 'reviews', `${head}.log`);
   try {
-    const review = await reviewDiff({
+    const review = await Review.reviewDiff({
       gitDir,
       base,
       head,
@@ -86,7 +86,7 @@ export async function main(args: Array<string>) {
       signal: new AbortController().signal,
       logFile,
       screens: (files) =>
-        prepareScreens({
+        ReviewScreens.prepareScreens({
           mirror: gitDir,
           base,
           head,

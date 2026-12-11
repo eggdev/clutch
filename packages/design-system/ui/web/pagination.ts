@@ -5,45 +5,39 @@ import type {
   PaginationOptions,
   PaginationRootOptions,
 } from '@repo/design-system/ui/pagination-options';
-import {
-  currentPage,
-  paginationBindings,
-  paginationLabels,
-  paginationMessage,
-  paginationRange,
-  paginationSpec,
-  paginationState,
-} from '@repo/design-system/ui/pagination-state';
-import { pagination } from '@repo/design-system/ui/styles/pagination';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as PaginationState from '@repo/design-system/ui/pagination-state';
+import { pagination as paginationStyles } from '@repo/design-system/ui/styles/pagination';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide';
 
-const Control = Html.component(paginationSpec).make({
-  ...paginationState,
+const Control = Html.component(PaginationState.paginationSpec).make({
+  ...PaginationState.paginationState,
   parts: (p, model) => ({
-    page: currentPage(p.props, model),
-    go: p.part('button', (b, page: number) => b.on('click', paginationMessage.Selected({ page }))),
+    page: PaginationState.currentPage(p.props, model),
+    go: p.part('button', (b, page: number) =>
+      b.on('click', PaginationState.paginationMessage.Selected({ page })),
+    ),
   }),
 });
 
-export function PaginationContent<M>(h: Html.H<M>, options: PaginationClassOptions = {}) {
-  return h.ul.class(stylex.props(pagination.content).className, options.className);
+export function paginationContent<M>(h: Html.H<M>, options: PaginationClassOptions = {}) {
+  return h.ul.class(stylex.props(paginationStyles.content).className, options.className);
 }
-export function PaginationItem<M>(h: Html.H<M>, options: PaginationClassOptions = {}) {
-  return h.li.class(stylex.props(pagination.item).className, options.className);
+export function paginationItem<M>(h: Html.H<M>, options: PaginationClassOptions = {}) {
+  return h.li.class(stylex.props(paginationStyles.item).className, options.className);
 }
-export function PaginationLink<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
+export function paginationLink<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
   const disabled = options.disabled === true;
   const sizeStyle = {
-    sm: pagination.sizeSm,
-    default: pagination.sizeDefault,
-    lg: pagination.sizeLg,
-    icon: pagination.sizeIcon,
-    'icon-sm': pagination.sizeIconSmall,
+    sm: paginationStyles.sizeSm,
+    default: paginationStyles.sizeDefault,
+    lg: paginationStyles.sizeLg,
+    icon: paginationStyles.sizeIcon,
+    'icon-sm': paginationStyles.sizeIconSmall,
   }[options.size ?? 'icon'];
   let link = h.a
     .attrs({
@@ -56,10 +50,10 @@ export function PaginationLink<M>(h: Html.H<M>, options: PaginationLinkOptions<M
     })
     .class(
       stylex.props(
-        pagination.link,
+        paginationStyles.link,
         sizeStyle,
-        options.isActive && pagination.active,
-        disabled && pagination.disabled,
+        options.isActive && paginationStyles.active,
+        disabled && paginationStyles.disabled,
       ).className,
       options.className,
     );
@@ -68,45 +62,45 @@ export function PaginationLink<M>(h: Html.H<M>, options: PaginationLinkOptions<M
   }
   return link;
 }
-export function PaginationPrevious<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
-  return PaginationLink(h, { ...options, size: options.size ?? 'default' })
-    .class(stylex.props(pagination.previous).className)
+export function paginationPrevious<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
+  return paginationLink(h, { ...options, size: options.size ?? 'default' })
+    .class(stylex.props(paginationStyles.previous).className)
     .attrs({ 'aria-label': options.label ?? 'Go to previous page' })
     .children(
-      Icon(h, { icon: ChevronLeft, size: 16 }),
+      icon(h, { icon: ChevronLeft, size: 16 }),
       h.span.children(options.text ?? 'Previous'),
     );
 }
-export function PaginationNext<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
-  return PaginationLink(h, { ...options, size: options.size ?? 'default' })
-    .class(stylex.props(pagination.next).className)
+export function paginationNext<M>(h: Html.H<M>, options: PaginationLinkOptions<M> = {}) {
+  return paginationLink(h, { ...options, size: options.size ?? 'default' })
+    .class(stylex.props(paginationStyles.next).className)
     .attrs({ 'aria-label': options.label ?? 'Go to next page' })
-    .children(h.span.children(options.text ?? 'Next'), Icon(h, { icon: ChevronRight, size: 16 }));
+    .children(h.span.children(options.text ?? 'Next'), icon(h, { icon: ChevronRight, size: 16 }));
 }
-export function PaginationEllipsis<M>(h: Html.H<M>, options: PaginationEllipsisOptions = {}) {
+export function paginationEllipsis<M>(h: Html.H<M>, options: PaginationEllipsisOptions = {}) {
   return h.span
-    .class(stylex.props(pagination.ellipsis).className, options.className)
+    .class(stylex.props(paginationStyles.ellipsis).className, options.className)
     .children(
-      Icon(h, { icon: Ellipsis, size: 16 }),
+      icon(h, { icon: Ellipsis, size: 16 }),
       h.span.class(stylex.props(a11y.hidden).className).children(options.label ?? 'More pages'),
     );
 }
 
 /** A whole pagination: Previous, the page range with its gaps, and Next, as buttons. */
 function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
-  const labels = paginationLabels(options.labels);
+  const labels = PaginationState.paginationLabels(options.labels);
   const format = new Intl.NumberFormat(options.locale);
   const last = Math.max(1, Math.trunc(options.count));
   return Control(h, {
-    ...paginationBindings(options),
+    ...PaginationState.paginationBindings(options),
     view: (p) => {
       const step = (to: number, label: string, name: string, side: 'previous' | 'next') => {
         const disabled = to < 1 || to > last;
-        const chevron = Icon(h, {
+        const chevron = icon(h, {
           icon: side === 'previous' ? ChevronLeft : ChevronRight,
           size: 16,
         });
-        return PaginationItem(h).children(
+        return paginationItem(h).children(
           p
             .go(h.button, Math.min(Math.max(to, 1), last))
             .attrs({
@@ -117,10 +111,10 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
             .disabled(disabled)
             .class(
               stylex.props(
-                pagination.link,
-                pagination.sizeDefault,
-                pagination[side],
-                disabled && pagination.disabled,
+                paginationStyles.link,
+                paginationStyles.sizeDefault,
+                paginationStyles[side],
+                disabled && paginationStyles.disabled,
               ).className,
             )
             .children(...(side === 'previous' ? [chevron, label] : [label, chevron])),
@@ -128,34 +122,35 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
       };
       return h.nav
         .attrs({ role: 'navigation', 'aria-label': labels.nav })
-        .class(stylex.props(pagination.root).className, options.className)
+        .class(stylex.props(paginationStyles.root).className, options.className)
         .children(
-          PaginationContent(h).children(
+          paginationContent(h).children(
             step(p.page - 1, labels.previous, labels.previousPage, 'previous'),
-            paginationRange(last, p.page, options.siblings, options.boundaries).map((item) =>
-              typeof item === 'number'
-                ? PaginationItem(h)
-                    .key(String(item))
-                    .children(
-                      p
-                        .go(h.button, item)
-                        .attrs({
-                          type: 'button',
-                          'aria-current': item === p.page ? 'page' : undefined,
-                          'aria-label': labels.page(format.format(item)),
-                        })
-                        .class(
-                          stylex.props(
-                            pagination.link,
-                            pagination.sizePage,
-                            item === p.page && pagination.active,
-                          ).className,
-                        )
-                        .children(format.format(item)),
-                    )
-                : PaginationItem(h)
-                    .key(item)
-                    .children(PaginationEllipsis(h, { label: labels.more })),
+            PaginationState.paginationRange(last, p.page, options.siblings, options.boundaries).map(
+              (item) =>
+                typeof item === 'number'
+                  ? paginationItem(h)
+                      .key(String(item))
+                      .children(
+                        p
+                          .go(h.button, item)
+                          .attrs({
+                            type: 'button',
+                            'aria-current': item === p.page ? 'page' : undefined,
+                            'aria-label': labels.page(format.format(item)),
+                          })
+                          .class(
+                            stylex.props(
+                              paginationStyles.link,
+                              paginationStyles.sizePage,
+                              item === p.page && paginationStyles.active,
+                            ).className,
+                          )
+                          .children(format.format(item)),
+                      )
+                  : paginationItem(h)
+                      .key(item)
+                      .children(paginationEllipsis(h, { label: labels.more })),
             ),
             step(p.page + 1, labels.next, labels.nextPage, 'next'),
           ),
@@ -169,16 +164,16 @@ function wholePagination<M>(h: Html.H<M>, options: PaginationOptions<M>) {
  * or follows the current page. Without it, `Pagination` is the navigation
  * landmark that the parts below go in, for links of the caller's own.
  */
-export function Pagination<M>(
+export function pagination<M>(
   h: Html.H<M>,
   options?: PaginationClassOptions,
 ): ReturnType<Html.H<M>['nav']['attr']>;
-export function Pagination<M>(h: Html.H<M>, options: PaginationOptions<M>): View.Child<M>;
-export function Pagination<M>(h: Html.H<M>, options: PaginationRootOptions<M> = {}) {
+export function pagination<M>(h: Html.H<M>, options: PaginationOptions<M>): View.Child<M>;
+export function pagination<M>(h: Html.H<M>, options: PaginationRootOptions<M> = {}) {
   if ('count' in options) {
     return wholePagination(h, options);
   }
   return h.nav
     .attrs({ role: 'navigation', 'aria-label': 'pagination' })
-    .class(stylex.props(pagination.root).className, options.className);
+    .class(stylex.props(paginationStyles.root).className, options.className);
 }

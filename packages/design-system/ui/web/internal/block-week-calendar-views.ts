@@ -1,29 +1,6 @@
-import {
-  FIRST_HOUR,
-  GRID_END,
-  GRID_START,
-  HOUR_PX,
-  HOURS,
-  NOW,
-  NOW_COLOR,
-  TODAY,
-  allDayLayout,
-  calendarColors,
-  dayNumber,
-  hourLabel,
-  lanesFor,
-  monthDay,
-  pct,
-  rangeLabel,
-  timeRange,
-  weekdayLong,
-  weekdayShort,
-} from '@repo/design-system/ui/block-week-calendar-data';
+import * as BlockWeekCalendarData from '@repo/design-system/ui/block-week-calendar-data';
 import type { Visit } from '@repo/design-system/ui/block-week-calendar-data';
-import {
-  BlockWeekCalendarMessage as Message,
-  blockWeekCalendarView,
-} from '@repo/design-system/ui/block-week-calendar-state';
+import * as BlockWeekCalendarState from '@repo/design-system/ui/block-week-calendar-state';
 import type { BlockWeekCalendarModel } from '@repo/design-system/ui/block-week-calendar-state';
 import { blockWeekCalendar as s } from '@repo/design-system/ui/styles/block-week-calendar';
 import { blockWeekCalendarBody as b } from '@repo/design-system/ui/styles/block-week-calendar-body';
@@ -33,40 +10,46 @@ import { blockWeekCalendarWeb as web } from '@repo/design-system/ui/web/internal
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockWeekCalendarState.BlockWeekCalendarMessage.Type>;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
 export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
-  const { view, days, first, last, shownVisits, shownAllDay } = blockWeekCalendarView(model);
+  const { view, days, first, last, shownVisits, shownAllDay } =
+    BlockWeekCalendarState.blockWeekCalendarView(model);
   const { draft } = model;
   const cols = `repeat(${days.length}, minmax(0, 1fr))`;
   const hintId = h.id('week-calendar', 'hint');
 
   const headerCell = (day: number) => {
-    const today = day === TODAY;
+    const today = day === BlockWeekCalendarData.TODAY;
     const selected = day === model.anchor;
     return h.button
       .key(`head-${day}`)
       .attr('type', 'button')
-      .attr('aria-label', `${weekdayLong(day)}, ${monthDay(day)}`)
+      .attr(
+        'aria-label',
+        `${BlockWeekCalendarData.weekdayLong(day)}, ${BlockWeekCalendarData.monthDay(day)}`,
+      )
       .attr('aria-pressed', selected ? 'true' : 'false')
       .class(css(s.dayCell, blockChromeWeb.buttonReset, blockChromeWeb.interactive))
-      .on('click', Message.Picked({ day }))
+      .on('click', BlockWeekCalendarState.BlockWeekCalendarMessage.Picked({ day }))
       .children(
-        h.span.class(css(s.weekday, today && s.weekdayToday)).children(weekdayShort(day)),
+        h.span
+          .class(css(s.weekday, today && s.weekdayToday))
+          .children(BlockWeekCalendarData.weekdayShort(day)),
         h.span
           .class(css(s.dayNumWrap, today && s.dayNumToday, selected && !today && s.dayNumSelected))
           .children(
             h.span
               .class(css(s.dayNum, today && s.dayNumOnAccent, blockChromeWeb.tabular))
-              .children(String(dayNumber(day))),
+              .children(String(BlockWeekCalendarData.dayNumber(day))),
           ),
       );
   };
 
-  const allDayBars = allDayLayout(shownAllDay, first, last);
+  const allDayBars = BlockWeekCalendarData.allDayLayout(shownAllDay, first, last);
   const allDay = h.div.class(css(b.allDayRow)).children(
     h.span.class(css(b.allDayLabel)).children('All day'),
     h.ul
@@ -75,7 +58,7 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
       .style({ gridTemplateColumns: cols })
       .children(
         allDayBars.map(({ a, from, to, row }) => {
-          const colors = calendarColors(a.cal);
+          const colors = BlockWeekCalendarData.calendarColors(a.cal);
           return h.li
             .key(a.id)
             .class(css(b.allDayPill, blockChromeWeb.truncate))
@@ -89,21 +72,23 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
               a.title,
               h.span
                 .class(css(blockChromeWeb.srOnly))
-                .children(`, ${monthDay(a.from)} to ${monthDay(a.to)}`),
+                .children(
+                  `, ${BlockWeekCalendarData.monthDay(a.from)} to ${BlockWeekCalendarData.monthDay(a.to)}`,
+                ),
             );
         }),
       ),
   );
 
   const visitBox = (v: Visit, layout: { readonly lane: number; readonly lanes: number }) => {
-    const colors = calendarColors(v.cal);
+    const colors = BlockWeekCalendarData.calendarColors(v.cal);
     const width = 100 / layout.lanes;
     return h.div
       .key(v.id)
       .class(css(web.visitSlot))
       .style({
-        top: `${pct(v.start)}%`,
-        height: `${((v.end - v.start) / (GRID_END - GRID_START)) * 100}%`,
+        top: `${BlockWeekCalendarData.pct(v.start)}%`,
+        height: `${((v.end - v.start) / (BlockWeekCalendarData.GRID_END - BlockWeekCalendarData.GRID_START)) * 100}%`,
         left: `${layout.lane * width}%`,
         width: `${width}%`,
       })
@@ -116,7 +101,7 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
             'data-day': String(v.day),
             'data-start': String(v.start),
             'data-end': String(v.end),
-            'aria-label': `${v.title}, ${colors.name}, ${weekdayLong(v.day)}, ${monthDay(v.day)}, ${timeRange(v.start, v.end)}`,
+            'aria-label': `${v.title}, ${colors.name}, ${BlockWeekCalendarData.weekdayLong(v.day)}, ${BlockWeekCalendarData.monthDay(v.day)}, ${BlockWeekCalendarData.timeRange(v.start, v.end)}`,
             'aria-describedby': hintId,
           })
           .class(css(b.visitCard, web.visitInteractive))
@@ -126,7 +111,7 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
             v.end - v.start >= 45
               ? h.span
                   .class(css(b.visitTime, blockChromeWeb.truncate, blockChromeWeb.tabular))
-                  .children(timeRange(v.start, v.end))
+                  .children(BlockWeekCalendarData.timeRange(v.start, v.end))
               : '',
             h.span.attr('aria-hidden', 'true').attr('data-resize', '').class(css(web.resizeHandle)),
           ),
@@ -135,18 +120,18 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
 
   const dayColumn = (day: number) => {
     const visits = shownVisits.filter((v) => v.day === day);
-    const lanes = lanesFor(visits);
+    const lanes = BlockWeekCalendarData.lanesFor(visits);
     return h.div
       .key(`col-${day}`)
       .attrs({
         role: 'group',
-        'aria-label': `Events on ${weekdayLong(day)}, ${monthDay(day)}`,
+        'aria-label': `Events on ${BlockWeekCalendarData.weekdayLong(day)}, ${BlockWeekCalendarData.monthDay(day)}`,
         'data-day-col': '',
         'data-day': String(day),
       })
       .class(css(web.dayCol))
       .children(
-        day === TODAY
+        day === BlockWeekCalendarData.TODAY
           ? h.span.key('today').attr('aria-hidden', 'true').class(css(web.todayWash))
           : '',
         visits.map((v) => visitBox(v, lanes.get(v.id) ?? { lane: 0, lanes: 1 })),
@@ -156,23 +141,32 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
               .attr('aria-hidden', 'true')
               .class(css(web.draftOverlay))
               .style({
-                top: `${pct(draft.start)}%`,
-                height: `${((draft.end - draft.start) / (GRID_END - GRID_START)) * 100}%`,
-                borderColor: calendarColors(draft.cal).solid,
+                top: `${BlockWeekCalendarData.pct(draft.start)}%`,
+                height: `${((draft.end - draft.start) / (BlockWeekCalendarData.GRID_END - BlockWeekCalendarData.GRID_START)) * 100}%`,
+                borderColor: BlockWeekCalendarData.calendarColors(draft.cal).solid,
               })
               .children(
                 h.span
                   .class(css(b.visitTime, blockChromeWeb.tabular))
-                  .children(timeRange(draft.start, draft.end)),
+                  .children(BlockWeekCalendarData.timeRange(draft.start, draft.end)),
               )
           : '',
-        day === TODAY && NOW >= GRID_START && NOW <= GRID_END
+        day === BlockWeekCalendarData.TODAY &&
+          BlockWeekCalendarData.NOW >= BlockWeekCalendarData.GRID_START &&
+          BlockWeekCalendarData.NOW <= BlockWeekCalendarData.GRID_END
           ? h.span
               .key('now')
               .attr('aria-hidden', 'true')
               .class(css(b.nowLine, web.pointerNone))
-              .style({ top: `${pct(NOW)}%`, backgroundColor: NOW_COLOR })
-              .children(h.span.class(css(b.nowDot)).style({ backgroundColor: NOW_COLOR }))
+              .style({
+                top: `${BlockWeekCalendarData.pct(BlockWeekCalendarData.NOW)}%`,
+                backgroundColor: BlockWeekCalendarData.NOW_COLOR,
+              })
+              .children(
+                h.span
+                  .class(css(b.nowDot))
+                  .style({ backgroundColor: BlockWeekCalendarData.NOW_COLOR }),
+              )
           : '',
       );
   };
@@ -181,7 +175,7 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
     .key('grid')
     .attrs({
       tabindex: '0',
-      'aria-label': `Calendar grid, ${rangeLabel(view, days)}. Left and right pick a day, T goes to today, N drafts an event.`,
+      'aria-label': `Calendar grid, ${BlockWeekCalendarData.rangeLabel(view, days)}. Left and right pick a day, T goes to today, N drafts an event.`,
     })
     .class(css(web.gridScroll))
     .onMount(GridGestures({ view }))
@@ -212,12 +206,16 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
             .attr('aria-hidden', 'true')
             .class(css(web.timeGutter))
             .children(
-              HOURS.map((hour) =>
+              BlockWeekCalendarData.HOURS.map((hour) =>
                 h.span
                   .key(`label-${hour}`)
                   .class(css(web.timeLabel))
-                  .style({ top: `${pct(hour * 60)}%` })
-                  .children(hour === FIRST_HOUR ? '' : hourLabel(hour)),
+                  .style({ top: `${BlockWeekCalendarData.pct(hour * 60)}%` })
+                  .children(
+                    hour === BlockWeekCalendarData.FIRST_HOUR
+                      ? ''
+                      : BlockWeekCalendarData.hourLabel(hour),
+                  ),
               ),
             ),
           h.div
@@ -229,15 +227,15 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
             .class(css(web.gridBody))
             .style({
               gridTemplateColumns: cols,
-              height: `${((GRID_END - GRID_START) / 60) * HOUR_PX}px`,
+              height: `${((BlockWeekCalendarData.GRID_END - BlockWeekCalendarData.GRID_START) / 60) * BlockWeekCalendarData.HOUR_PX}px`,
             })
             .children(
-              HOURS.map((hour) =>
+              BlockWeekCalendarData.HOURS.map((hour) =>
                 h.span
                   .key(`line-${hour}`)
                   .attr('aria-hidden', 'true')
                   .class(css(web.hourLine))
-                  .style({ top: `${pct(hour * 60)}%` }),
+                  .style({ top: `${BlockWeekCalendarData.pct(hour * 60)}%` }),
               ),
               days.map(dayColumn),
             ),
@@ -247,7 +245,7 @@ export function renderCalendarGrid(h: H, model: BlockWeekCalendarModel) {
 }
 
 export function renderCalendarAgenda(h: H, model: BlockWeekCalendarModel) {
-  const { days, shownVisits } = blockWeekCalendarView(model);
+  const { days, shownVisits } = BlockWeekCalendarState.blockWeekCalendarView(model);
   return h.div
     .key('agenda')
     .attrs({ 'aria-label': 'Agenda', role: 'list' })
@@ -262,12 +260,16 @@ export function renderCalendarAgenda(h: H, model: BlockWeekCalendarModel) {
           .attr('role', 'listitem')
           .class(css(b.agendaDay, web.agendaDayGrid))
           .children(
-            h.h3.class(css(b.agendaHeading)).children(`${weekdayLong(day)}, ${monthDay(day)}`),
+            h.h3
+              .class(css(b.agendaHeading))
+              .children(
+                `${BlockWeekCalendarData.weekdayLong(day)}, ${BlockWeekCalendarData.monthDay(day)}`,
+              ),
             visits.length === 0
               ? h.p.class(css(b.agendaEmpty)).children('Nothing booked')
               : h.ul.class(css(b.agendaList, web.listReset)).children(
                   visits.map((v) => {
-                    const colors = calendarColors(v.cal);
+                    const colors = BlockWeekCalendarData.calendarColors(v.cal);
                     return h.li
                       .key(v.id)
                       .class(css(b.agendaItem, web.agendaItemGrid))
@@ -278,7 +280,7 @@ export function renderCalendarAgenda(h: H, model: BlockWeekCalendarModel) {
                           .style({ backgroundColor: colors.solid }),
                         h.span
                           .class(css(b.agendaTime, blockChromeWeb.tabular))
-                          .children(timeRange(v.start, v.end)),
+                          .children(BlockWeekCalendarData.timeRange(v.start, v.end)),
                         h.span.class(css(b.agendaTitle)).children(v.title),
                       );
                   }),

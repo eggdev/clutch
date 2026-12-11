@@ -1,35 +1,31 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { thinkingTrace } from '@repo/design-system/ui/native/styles/thinking-trace';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { thinkingTrace as thinkingTraceStyles } from '@repo/design-system/ui/native/styles/thinking-trace';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   ThinkingTraceItemOptions,
   ThinkingTraceOptions,
   TraceRow,
 } from '@repo/design-system/ui/thinking-trace-options';
-import {
-  diffText,
-  ThinkingTraceMessage,
-  thinkingTraceProps,
-  thinkingTraceSpec,
-  thinkingTraceState,
-  traceView,
-} from '@repo/design-system/ui/thinking-trace-state';
+import * as ThinkingTraceState from '@repo/design-system/ui/thinking-trace-state';
 import { Check, ChevronDown, ChevronUp, Globe, Search, Sparkles } from 'lucide';
 
 type NativeInput<M, R> = string | Native.NoTextInput<M, R>;
 
-const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads }).make({
-  ...thinkingTraceState,
+const Control = Native.component({
+  ...ThinkingTraceState.thinkingTraceSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...ThinkingTraceState.thinkingTraceState,
   view: (h, model) => {
-    const s = thinkingTrace(h.reads.theme);
+    const s = thinkingTraceStyles(h.reads.theme);
     const { fg, fgMuted } = h.reads.theme;
-    const view = traceView(model, h.props);
+    const view = ThinkingTraceState.traceView(model, h.props);
     const { variant, className } = h.props;
     const glyph = (icon: typeof Check, size = 14, color = fgMuted) =>
-      Icon(h, { icon, size, color });
+      uiIcon(h, { icon, size, color });
     const body = (row: TraceRow, icon: ReturnType<typeof glyph> | null) => [
       icon,
       h.text.key('primary').style(s.primary.text).prop('numberOfLines', 2).children(row.primary),
@@ -46,8 +42,8 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
             .key('diff')
             .style(s.diff.view)
             .children(
-              h.text.style(s.added.text).children(diffText('+', row.add)),
-              h.text.style(s.removed.text).children(diffText('-', row.del)),
+              h.text.style(s.added.text).children(ThinkingTraceState.diffText('+', row.add)),
+              h.text.style(s.removed.text).children(ThinkingTraceState.diffText('-', row.del)),
             ),
     ];
     const rowView = (row: TraceRow) => {
@@ -60,7 +56,7 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
       if (variant === 'Coding') {
         const selected = view.selectedTool === row.primary;
         return Pressable(h, {
-          onPress: ThinkingTraceMessage.ToolPicked({ primary: row.primary }),
+          onPress: ThinkingTraceState.ThinkingTraceMessage.ToolPicked({ primary: row.primary }),
           props: { pressedStyle: { backgroundColor: h.reads.theme.press } },
         })
           .key(row.primary)
@@ -80,7 +76,7 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
     };
     const root = h.view.style(s.root.view);
     return (className ? root.prop('className', className) : root).children(
-      Pressable(h, { onPress: ThinkingTraceMessage.Toggled(), props: {} })
+      Pressable(h, { onPress: ThinkingTraceState.ThinkingTraceMessage.Toggled(), props: {} })
         .style(s.trigger.view)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
@@ -94,28 +90,26 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
             .children(view.label),
           glyph(view.expanded ? ChevronUp : ChevronDown),
         ),
-      view.expanded
-        ? h.view
-            .key('panel')
-            .style(s.panel.view)
-            .children(
-              h.view
-                .style(s.list.view)
-                .children(
-                  view.data.query === undefined
-                    ? null
-                    : h.view
-                        .key('query')
-                        .style(s.line.view)
-                        .children(
-                          glyph(Search),
-                          h.text.style(s.primary.text).children(view.data.query),
-                        ),
-                  view.rows.map(rowView),
-                  view.more ? h.text.key('more').style(s.more.text).children('+7 more') : null,
-                ),
-            )
-        : null,
+      view.expanded &&
+        h.view
+          .key('panel')
+          .style(s.panel.view)
+          .children(
+            h.view
+              .style(s.list.view)
+              .children(
+                view.data.query !== undefined &&
+                  h.view
+                    .key('query')
+                    .style(s.line.view)
+                    .children(
+                      glyph(Search),
+                      h.text.style(s.primary.text).children(view.data.query),
+                    ),
+                view.rows.map(rowView),
+                view.more && h.text.key('more').style(s.more.text).children('+7 more'),
+              ),
+          ),
     );
   },
 });
@@ -127,32 +121,32 @@ const Control = Native.component({ ...thinkingTraceSpec, reads: nativeThemeReads
  * ThinkingTrace(h, { key: 'search', variant: 'Search' });
  * ```
  */
-export function ThinkingTrace<M>(h: ThemedH<M>, options: ThinkingTraceOptions = {}) {
+export function thinkingTrace<M>(h: ThemedH<M>, options: ThinkingTraceOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: thinkingTraceProps(options),
+    props: ThinkingTraceState.thinkingTraceProps(options),
   });
 }
 
 function trailingView<M, R>(h: ThemedH<M>, trailing: NativeInput<M, R>) {
   if (typeof trailing === 'string') {
-    return h.text.style(thinkingTrace(h.reads.theme).secondary.text).children(trailing);
+    return h.text.style(thinkingTraceStyles(h.reads.theme).secondary.text).children(trailing);
   }
   return h.view.children(trailing);
 }
 
 /** One finished trace row: a check, a title and trailing text. */
-export function ThinkingTraceItem<M, R = never>(
+export function thinkingTraceItem<M, R = never>(
   h: ThemedH<M>,
   options: ThinkingTraceItemOptions<NativeInput<M, R>>,
 ) {
-  const s = thinkingTrace(h.reads.theme);
+  const s = thinkingTraceStyles(h.reads.theme);
   const root = h.view.style(s.itemRoot.view);
   const withClass = options.className ? root.prop('className', options.className) : root;
   const { children: trailing } = options;
   return withClass.children(
-    Icon(h, { icon: Check, size: 14, color: h.reads.theme.fgMuted }),
+    uiIcon(h, { icon: Check, size: 14, color: h.reads.theme.fgMuted }),
     h.text.style(s.itemTitle.text).prop('numberOfLines', 1).children(options.title),
-    trailing === undefined || trailing === null ? null : trailingView(h, trailing),
+    !(trailing === undefined || trailing === null) && trailingView(h, trailing),
   );
 }

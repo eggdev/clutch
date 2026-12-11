@@ -13,13 +13,13 @@ export type FileInputOptions<M, F extends PickedFile = PickedFile> = {
   /** Several files join the list; otherwise a new choice replaces it. */
   readonly multiple?: boolean | undefined;
   /** The whole list after every change. */
-  readonly onFileChange?: ((files: Array<F>) => M | undefined) | undefined;
+  readonly onFileChange?: ((files: F[]) => M | undefined) | undefined;
   readonly disabled?: boolean | undefined;
   /** In bytes. Larger files are left out. */
   readonly maxSize?: number | undefined;
   readonly className?: string | undefined;
   /** Other attributes for the root element, such as `aria-label`. */
-  readonly attrs?: Readonly<Record<string, string>> | undefined;
+  readonly attrs?: Readonly<globalThis.Record<string, string>> | undefined;
   /**
    * Native only: opens the device's file picker and resolves with the chosen
    * files. Left out, native asks the `DeviceFilePicker` the application provides.

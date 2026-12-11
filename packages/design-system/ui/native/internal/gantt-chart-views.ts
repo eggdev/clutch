@@ -1,17 +1,13 @@
-import {
-  HEAD_HEIGHT,
-  ROW_HEIGHT,
-  ganttMessage as message,
-} from '@repo/design-system/ui/gantt-chart-state';
+import * as GanttChartState from '@repo/design-system/ui/gantt-chart-state';
 import type { GanttRow, GanttScene } from '@repo/design-system/ui/gantt-chart-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { fills, press, textStyle } from '@repo/design-system/ui/native/internal/scheduling-parts';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as SchedulingParts from '@repo/design-system/ui/native/internal/scheduling-parts';
 import { scheduling } from '@repo/design-system/ui/native/styles/scheduling';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronRight } from 'lucide';
 
-type H = ThemedH<typeof message.Type>;
+type H = ThemedH<typeof GanttChartState.ganttMessage.Type>;
 /** Points of indent for each level of the tree. */
 const INDENT = 16;
 
@@ -22,31 +18,36 @@ function treeRow(h: H, row: GanttRow, labels: GanttScene['labels']) {
     .style({
       ...st.treeRow.view,
       ...(row.selected && st.treeRowSelected.view),
-      height: ROW_HEIGHT,
+      height: GanttChartState.ROW_HEIGHT,
       paddingLeft: row.depth * INDENT,
     })
     .children(
       row.group
-        ? press(
+        ? SchedulingParts.press(
             h,
-            message.Toggled({ id: row.id }),
+            GanttChartState.ganttMessage.Toggled({ id: row.id }),
             fillLabel(row.collapsed ? labels.expand : labels.collapse, { title: row.title }),
           )
             .prop('accessibilityState', { expanded: !row.collapsed })
             .style(st.toggle.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: row.collapsed ? ChevronRight : ChevronDown,
                 size: 16,
                 color: h.reads.theme.fgMuted,
               }),
             )
         : h.view.prop('accessibilityElementsHidden', true).style(st.toggle.view),
-      press(h, message.Selected({ id: row.id }), row.title, row.selected)
+      SchedulingParts.press(
+        h,
+        GanttChartState.ganttMessage.Selected({ id: row.id }),
+        row.title,
+        row.selected,
+      )
         .style(st.treeTitle.view)
         .children(
           h.text
-            .style(textStyle(st.treeTitle, row.group && st.treeTitleGroup))
+            .style(SchedulingParts.textStyle(st.treeTitle, row.group && st.treeTitleGroup))
             .prop('numberOfLines', 1)
             .children(row.title),
         ),
@@ -60,11 +61,13 @@ function lane(h: H, row: GanttRow) {
     left: `${bar?.left ?? 0}%` as const,
     width: `${bar?.width ?? 0}%` as const,
     top: inset,
-    height: ROW_HEIGHT - inset * 2,
+    height: GanttChartState.ROW_HEIGHT - inset * 2,
   });
-  const filled = h.view
-    .prop('accessibilityElementsHidden', true)
-    .style({ ...st.barFill.view, ...fills(st)[row.color], width: `${row.progress}%` });
+  const filled = h.view.prop('accessibilityElementsHidden', true).style({
+    ...st.barFill.view,
+    ...SchedulingParts.fills(st)[row.color],
+    width: `${row.progress}%`,
+  });
   const content = () => {
     if (bar === null) {
       return null;
@@ -77,7 +80,12 @@ function lane(h: H, row: GanttRow) {
           .prop('accessibilityLabel', row.label)
           .style({ ...st.bar.view, ...st.barGroup.view, ...geometry(14) })
           .children(filled)
-      : press(h, message.Selected({ id: row.id }), row.label, row.selected)
+      : SchedulingParts.press(
+          h,
+          GanttChartState.ganttMessage.Selected({ id: row.id }),
+          row.label,
+          row.selected,
+        )
           .key('bar')
           .style({
             ...st.bar.view,
@@ -88,7 +96,7 @@ function lane(h: H, row: GanttRow) {
   };
   return h.view
     .key(row.id)
-    .style({ ...st.lane.view, height: ROW_HEIGHT })
+    .style({ ...st.lane.view, height: GanttChartState.ROW_HEIGHT })
     .children(content());
 }
 
@@ -98,7 +106,7 @@ const spans = (
 ) => {
   const st = scheduling(h.reads.theme);
   return h.view
-    .style({ ...st.rowLine.view, height: HEAD_HEIGHT })
+    .style({ ...st.rowLine.view, height: GanttChartState.HEAD_HEIGHT })
     .prop('accessibilityElementsHidden', true)
     .children(
       items.map((item) =>
@@ -109,7 +117,12 @@ const spans = (
             ...(item.weekend === true && st.spanWeekend.view),
             width: `${item.width}%`,
           })
-          .children(h.text.style(textStyle(st.span)).prop('numberOfLines', 1).children(item.label)),
+          .children(
+            h.text
+              .style(SchedulingParts.textStyle(st.span))
+              .prop('numberOfLines', 1)
+              .children(item.label),
+          ),
       ),
     );
 };
@@ -126,8 +139,10 @@ export function ganttBody(h: H, scene: GanttScene) {
         .prop('accessibilityLabel', scene.labels.resources)
         .children(
           h.view
-            .style({ ...st.treeHead.view, height: HEAD_HEIGHT * 2 })
-            .children(h.text.style(textStyle(st.treeHead)).children(scene.labels.resources)),
+            .style({ ...st.treeHead.view, height: GanttChartState.HEAD_HEIGHT * 2 })
+            .children(
+              h.text.style(SchedulingParts.textStyle(st.treeHead)).children(scene.labels.resources),
+            ),
           scene.rows.map((row) => treeRow(h, row, scene.labels)),
         ),
       h.scroll
@@ -138,11 +153,10 @@ export function ganttBody(h: H, scene: GanttScene) {
             spans(h, scene.groups),
             spans(h, scene.cells),
             scene.rows.map((row) => lane(h, row)),
-            scene.today === null
-              ? null
-              : h.view
-                  .prop('accessibilityElementsHidden', true)
-                  .style({ ...st.today.view, left: `${scene.today}%` }),
+            scene.today !== null &&
+              h.view
+                .prop('accessibilityElementsHidden', true)
+                .style({ ...st.today.view, left: `${scene.today}%` }),
           ),
         ),
     );

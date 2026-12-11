@@ -1,7 +1,7 @@
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ThinkingIndicator } from '@repo/design-system/ui/native/thinking-indicator';
-import { ThinkingReasoning } from '@repo/design-system/ui/native/thinking-reasoning';
-import { ThinkingState } from '@repo/design-system/ui/native/thinking-state';
+import { thinkingIndicator } from '@repo/design-system/ui/native/thinking-indicator';
+import { thinkingReasoning } from '@repo/design-system/ui/native/thinking-reasoning';
+import { thinkingState } from '@repo/design-system/ui/native/thinking-state';
 
 export function galleryThinkingBasic<M>(h: ThemedH<M>) {
   const wrap = () =>
@@ -15,14 +15,14 @@ export function galleryThinkingBasic<M>(h: ThemedH<M>) {
   return {
     'thinking-indicator': () =>
       wrap().children(
-        ThinkingIndicator(h, { key: 'default' }),
-        ThinkingIndicator(h, {
+        thinkingIndicator(h, { key: 'default' }),
+        thinkingIndicator(h, {
           key: 'custom',
           words: ['Searching', 'Reading the docs', 'Writing'],
           intervalMs: 2500,
         }),
       ),
-    'thinking-state': () => wrap().children(ThinkingState(h)),
-    'thinking-reasoning': () => wrap().children(ThinkingReasoning(h, { key: 'reasoning' })),
+    'thinking-state': () => wrap().children(thinkingState(h)),
+    'thinking-reasoning': () => wrap().children(thinkingReasoning(h, { key: 'reasoning' })),
   };
 }

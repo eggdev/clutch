@@ -102,8 +102,8 @@ export function parseInline(line: string): ReadonlyArray<Inline> {
 
 /** Turns an answer into paragraphs and bullet items. A blank line ends a paragraph. */
 export function parseBlocks(text: string): ReadonlyArray<Block> {
-  const blocks: Array<Block> = [];
-  let paragraph: Array<string> = [];
+  const blocks: Block[] = [];
+  let paragraph: string[] = [];
   const flush = () => {
     if (paragraph.length > 0) {
       blocks.push({ kind: 'paragraph', inlines: parseInline(paragraph.join(' ')) });

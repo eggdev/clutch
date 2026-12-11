@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { formatFinding, writeFindings } from '@tools/findings';
+import * as Findings from '@tools/findings';
 import type { Finding } from '@tools/findings';
 import ts from 'typescript';
 import { parse } from 'yaml';
@@ -51,7 +51,7 @@ function readRules(file: string, text: string): RulesFile {
   const fail = (problem: string): never => {
     throw new Error(`${file}: ${problem}`);
   };
-  const list = (key: string): Array<unknown> => {
+  const list = (key: string): unknown[] => {
     const value = data?.[key] ?? [];
     return Array.isArray(value) ? value : fail(`\`${key}\` is a list.`);
   };
@@ -104,15 +104,15 @@ function readRules(file: string, text: string): RulesFile {
  */
 export async function loadRules(root: string): Promise<CopyRules> {
   const all: {
-    paths: Array<string>;
-    skip: Array<string>;
-    rules: Array<CopyRule>;
+    paths: string[];
+    skip: string[];
+    rules: CopyRule[];
   } = {
     paths: [],
     skip: [],
     rules: [],
   };
-  const nextActions: Array<string> = [];
+  const nextActions: string[] = [];
   let reason: string | undefined;
   let useInstead: string | undefined;
   let errorCopy = false;
@@ -172,7 +172,7 @@ export function isErrorKey(name: string) {
 }
 
 /** The strings a value can resolve to: through parentheses, `as`, `? :`, `??`, `||` and `&&`. */
-function resultStrings(node: ts.Expression): Array<ts.Expression> {
+function resultStrings(node: ts.Expression): ts.Expression[] {
   if (
     ts.isParenthesizedExpression(node) ||
     ts.isAsExpression(node) ||
@@ -201,7 +201,7 @@ function resultStrings(node: ts.Expression): Array<ts.Expression> {
  * `error: '…'`, a variable such as `const loadError = '…'`, a default such as
  * `({ errorMessage = '…' })`, or a JSX attribute such as `errorMessage="…"`.
  */
-function errorValues(node: ts.Node): Array<ts.Expression> {
+function errorValues(node: ts.Node): ts.Expression[] {
   if (
     (ts.isPropertyAssignment(node) ||
       ts.isVariableDeclaration(node) ||
@@ -232,7 +232,7 @@ function errorValues(node: ts.Node): Array<ts.Expression> {
  */
 export function copyStrings(file: string, content: string) {
   const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true);
-  const found: Array<{ text: string; line: number; error?: true }> = [];
+  const found: { text: string; line: number; error?: true }[] = [];
   const errors = new Set<ts.Node>();
   const visit = (node: ts.Node) => {
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
@@ -281,14 +281,14 @@ export function findCopy(
   content: string,
   rules: ReadonlyArray<CopyRule>,
   errorCopy?: ErrorCopyRule,
-): Array<Finding> {
+): Finding[] {
   const matchers = rules.map((rule) => ({
     rule,
     pattern: new RegExp(String.raw`(?<![\w'])${escape(said(rule.phrase))}(?![\w'])`, 'u'),
   }));
   return copyStrings(file, content).flatMap(({ text, line, error }) => {
     const copy = said(text);
-    const phrases: Array<Finding> = matchers
+    const phrases: Finding[] = matchers
       .filter(({ rule, pattern }) =>
         rule.whole ? copy.replace(/[.!…]+$/u, '') === said(rule.phrase) : pattern.test(copy),
       )
@@ -313,7 +313,7 @@ export function findCopy(
 }
 
 /** The findings of the product UI source in `root`, by file and line. */
-export async function checkCopy(root: string): Promise<Array<Finding>> {
+export async function checkCopy(root: string): Promise<Finding[]> {
   const rules = await loadRules(root);
   const skips = rules.skip.map((glob) => new Bun.Glob(glob));
   const files = new Set<string>();
@@ -324,7 +324,7 @@ export async function checkCopy(root: string): Promise<Array<Finding>> {
       }
     }
   }
-  const findings: Array<Finding> = [];
+  const findings: Finding[] = [];
   for (const file of files) {
     findings.push(
       ...findCopy(
@@ -340,14 +340,14 @@ export async function checkCopy(root: string): Promise<Array<Finding>> {
 
 if (import.meta.main) {
   const findings = await checkCopy(process.cwd());
-  writeFindings(process.cwd(), check, findings);
+  Findings.writeFindings(process.cwd(), check, findings);
   if (findings.length > 0) {
     console.error(
       [
         `Copy check failed (${findings.length}).`,
         `Product copy says what happened and what to do. Rules: ${managedRules} and ${projectRules}. See docs/contributing/setup/checks.md.`,
         '',
-        ...findings.map(formatFinding),
+        ...findings.map(Findings.formatFinding),
       ].join('\n'),
     );
     process.exitCode = 1;

@@ -1,9 +1,9 @@
-import { barChartNames, tooltipChartNames } from '@repo/application/ui/gallery-bar-charts';
+import * as GalleryBarCharts from '@repo/application/ui/gallery-bar-charts';
 import { portedGalleryNames } from '@repo/application/ui/gallery-port-names';
-import { areaChartNames, lineChartNames } from '@repo/application/ui/gallery-trace-charts';
-import { pieChartNames } from '@repo/design-system/ui/pie-chart';
-import { radarChartNames } from '@repo/design-system/ui/radar-chart';
-import { radialChartNames } from '@repo/design-system/ui/radial-chart';
+import * as GalleryTraceCharts from '@repo/application/ui/gallery-trace-charts';
+import * as PieChart from '@repo/design-system/ui/pie-chart';
+import * as RadarChart from '@repo/design-system/ui/radar-chart';
+import * as RadialChart from '@repo/design-system/ui/radial-chart';
 import { CircleAlert, FileText, Search, TriangleAlert } from 'lucide';
 
 export const galleryIcons = {
@@ -26,13 +26,13 @@ export const galleryNames = [
   'button-group',
   'button-link',
   'card',
-  ...areaChartNames,
-  ...barChartNames,
-  ...lineChartNames,
-  ...pieChartNames,
-  ...radialChartNames,
-  ...radarChartNames,
-  ...tooltipChartNames,
+  ...GalleryTraceCharts.areaChartNames,
+  ...GalleryBarCharts.barChartNames,
+  ...GalleryTraceCharts.lineChartNames,
+  ...PieChart.pieChartNames,
+  ...RadialChart.radialChartNames,
+  ...RadarChart.radarChartNames,
+  ...GalleryBarCharts.tooltipChartNames,
   'checkbox',
   'checkbox-group',
   'collapsible',

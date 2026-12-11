@@ -1,6 +1,6 @@
 import type { Tree } from '@nx/devkit';
 import { names, readJson } from '@nx/devkit';
-import { isClientApp, isServerApp } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { Manifest } from '@tools/apps';
 
 /**
@@ -18,10 +18,10 @@ const header =
 
 /** The side of an app, by the app rules of tools/apps.ts: a server app, a client app, or neither. */
 export function sideOf(manifest: Manifest): Side | null {
-  if (isServerApp(manifest)) {
+  if (Apps.isServerApp(manifest)) {
     return 'server';
   }
-  return isClientApp(manifest) ? 'client' : null;
+  return Apps.isClientApp(manifest) ? 'client' : null;
 }
 
 /** The text of the list file of one side, for the packages that name it, sorted by name. */
@@ -48,7 +48,7 @@ export function listOf(side: Side, packages: ReadonlyArray<string>): string {
  * engine has a `runtime/server.server.ts` of its own, but it holds no contract,
  * so it is not a package of the list.
  */
-function packagesWith(tree: Tree, file: string): Array<string> {
+function packagesWith(tree: Tree, file: string): string[] {
   return tree
     .children('packages')
     .filter((name) => name !== 'sync' && tree.exists(`packages/${name}/${file}`))
@@ -60,8 +60,8 @@ function packagesWith(tree: Tree, file: string): Array<string> {
  * `lib/` when it has one, and in `src/` otherwise. An app with no side, such as
  * the command-line app, gets no list. Returns the lists that changed.
  */
-export function writeLists(tree: Tree): Array<string> {
-  const changed: Array<string> = [];
+export function writeLists(tree: Tree): string[] {
+  const changed: string[] = [];
   for (const app of tree.children('apps')) {
     const manifest = `apps/${app}/package.json`;
     if (!tree.exists(manifest)) {

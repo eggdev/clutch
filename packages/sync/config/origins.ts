@@ -1,4 +1,4 @@
-import { isTailnetOrigin, tailnetHost } from '@repo/sync/types/tailnet';
+import * as Tailnet from '@repo/sync/types/tailnet';
 import { Config, Option } from 'effect';
 
 /**
@@ -23,7 +23,7 @@ export const devTailnetHost = Config.all({
   host: Config.String('DEV_TAILNET_HOST').pipe(Config.withDefault('')),
 }).pipe(
   Config.map(({ environment, host }) =>
-    environment === 'development' ? tailnetHost(host) : undefined,
+    environment === 'development' ? Tailnet.tailnetHost(host) : undefined,
   ),
 );
 
@@ -39,7 +39,7 @@ export function originAllowed(
   allowed: Option.Option<ReadonlyArray<string>>,
   tailnet?: string,
 ): boolean {
-  if (origin === undefined || isTailnetOrigin(origin, tailnet)) {
+  if (origin === undefined || Tailnet.isTailnetOrigin(origin, tailnet)) {
     return true;
   }
   if (Option.isSome(allowed)) {

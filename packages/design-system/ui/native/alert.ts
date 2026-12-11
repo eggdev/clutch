@@ -1,5 +1,5 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { alert } from '@repo/design-system/ui/native/styles/alert';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { alert as alertStyles } from '@repo/design-system/ui/native/styles/alert';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   AlertOptions,
@@ -9,7 +9,7 @@ import type {
 import { View } from 'effect/ui';
 
 function titleElement<M>(h: ThemedH<M>, compact: boolean) {
-  const styles = alert(h.reads.theme);
+  const styles = alertStyles(h.reads.theme);
   return h.text.prop('accessibilityRole', 'header').style({
     ...styles.title.view,
     ...styles.title.text,
@@ -18,17 +18,17 @@ function titleElement<M>(h: ThemedH<M>, compact: boolean) {
   });
 }
 
-export function AlertTitle<M>(h: ThemedH<M>, options: AlertTitleOptions = {}) {
+export function alertTitle<M>(h: ThemedH<M>, options: AlertTitleOptions = {}) {
   return titleElement(h, options.size === 'sm');
 }
 
-export function AlertDescription<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
-  return h.text.style(alert(h.reads.theme).description.text);
+export function alertDescription<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+  return h.text.style(alertStyles(h.reads.theme).description.text);
 }
 
-export function Alert<M>(h: ThemedH<M>, options: AlertOptions = {}) {
+export function alert<M>(h: ThemedH<M>, options: AlertOptions = {}) {
   const destructive = options.variant === 'destructive' || options.tone === 'danger';
-  const styles = alert(h.reads.theme);
+  const styles = alertStyles(h.reads.theme);
   const color = destructive ? h.reads.theme.errorFg : h.reads.theme.fg;
   const compact = options.size === 'sm';
   return h.view
@@ -42,9 +42,9 @@ export function Alert<M>(h: ThemedH<M>, options: AlertOptions = {}) {
     })
     .children(
       options.icon &&
-        Icon(h, { icon: options.icon, size: 16, color, strokeWidth: options.iconStrokeWidth }),
+        icon(h, { icon: options.icon, size: 16, color, strokeWidth: options.iconStrokeWidth }),
       options.title !== undefined && titleElement(h, compact).children(options.title),
-      options.description !== undefined && AlertDescription(h).children(options.description),
+      options.description !== undefined && alertDescription(h).children(options.description),
     )
     .forward((root) => {
       const element = View.build(root, []);

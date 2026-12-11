@@ -1,13 +1,13 @@
 import { joinedEdges } from '@repo/design-system/ui/button-group-parts';
-import { buttonGroup } from '@repo/design-system/ui/native/styles/button-group';
+import { buttonGroup as buttonGroupStyles } from '@repo/design-system/ui/native/styles/button-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ButtonGroupOptions, SurfacePartOptions } from '@repo/design-system/ui/options';
 import { View } from 'effect/ui';
 
-export function ButtonGroup<M>(h: ThemedH<M>, options: ButtonGroupOptions = {}) {
+export function buttonGroup<M>(h: ThemedH<M>, options: ButtonGroupOptions = {}) {
   const vertical = options.orientation === 'vertical';
   const attached = options.attached ?? true;
-  const styles = buttonGroup(h.reads.theme);
+  const styles = buttonGroupStyles(h.reads.theme);
   const root = h.view.prop('role', 'group').style({
     ...styles.frame.view,
     ...(vertical ? styles.vertical : styles.horizontal).view,
@@ -39,6 +39,6 @@ export function ButtonGroup<M>(h: ThemedH<M>, options: ButtonGroupOptions = {}) 
     };
   });
 }
-export function ButtonGroupItem<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
+export function buttonGroupItem<M>(h: ThemedH<M>, _options: SurfacePartOptions = {}) {
   return h.view.style({ display: 'contents' });
 }

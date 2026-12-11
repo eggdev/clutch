@@ -27,7 +27,7 @@ const lookProp =
 type Aliases = Map<string, ts.TypeNode>;
 
 /** The values of a union of literal types, following aliases in the same file, or null. */
-function literalUnion(node: ts.TypeNode, aliases: Aliases, depth = 0): Array<string> | null {
+function literalUnion(node: ts.TypeNode, aliases: Aliases, depth = 0): string[] | null {
   if (ts.isLiteralTypeNode(node)) {
     if (node.literal.kind === ts.SyntaxKind.NullKeyword) {
       return [];
@@ -164,8 +164,8 @@ export function propReader(
     }
     return { type: node, aliases };
   };
-  return (file: string, component: string): Array<Prop> => {
-    const found: Array<Prop> = [];
+  return (file: string, component: string): Prop[] => {
+    const found: Prop[] = [];
     const add = (prop: string, type: ts.TypeNode | undefined, aliases: Aliases) => {
       if (type && isBoolean(type)) {
         if (!stateOption.test(prop)) {

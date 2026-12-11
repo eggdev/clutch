@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { JourneyData } from '@repo/journeys/types/steps';
-import { isCore } from '@tools/journeys/core-proof';
-import { fieldOf, headerOf } from '@tools/journeys/journeys';
+import * as CoreProof from '@tools/journeys/core-proof';
+import * as Journeys from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 
 /**
@@ -17,8 +17,8 @@ const guide = 'See docs/contributing/architecture/request-context.md#public-mode
 
 /** Whether the `Actor and platform:` field of a journey's header names a visitor. */
 function isVisitor(root: string, journey: Journey) {
-  const header = headerOf(readFileSync(path.join(root, journey.file), 'utf-8'));
-  return /^an? visitor\b/iu.test(fieldOf(header, 'Actor and platform') ?? '');
+  const header = Journeys.headerOf(readFileSync(path.join(root, journey.file), 'utf-8'));
+  return /^an? visitor\b/iu.test(Journeys.fieldOf(header, 'Actor and platform') ?? '');
 }
 
 /** A path of the deployment: it starts with one `/`, so the browser resolves it against the URL under proof. */
@@ -64,7 +64,7 @@ async function stepsOf(root: string, journey: Journey) {
  * that the journey opens comes from the URL under proof, and an unreachable
  * deployment fails the journey.
  */
-async function offDeployment(root: string, journey: Journey): Promise<Array<string>> {
+async function offDeployment(root: string, journey: Journey): Promise<string[]> {
   const steps = await stepsOf(root, journey);
   if (typeof steps === 'string') {
     const why = steps === 'none' ? '' : ` Its import failed: ${steps}`;
@@ -72,7 +72,7 @@ async function offDeployment(root: string, journey: Journey): Promise<Array<stri
       `${journey.file}: it must export one journey(...) call, so the proof can read its steps.${why}`,
     ];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const [first] = steps;
   if (first?.do !== 'open' || !isDeploymentPath(first.path)) {
     problems.push(
@@ -129,9 +129,9 @@ export async function productionJourneys(
   found: ReadonlyArray<Journey>,
   env: Readonly<Record<string, string | undefined>>,
   url: string,
-): Promise<Array<Journey> | string> {
+): Promise<Journey[] | string> {
   if (env['APP_ACCESS'] !== 'public') {
-    const core = found.filter((journey) => isCore(root, journey));
+    const core = found.filter((journey) => CoreProof.isCore(root, journey));
     return core.length > 0
       ? core
       : 'No core journey exists, so production has no proof. Add a journey with a `Core:` line.';
@@ -141,7 +141,7 @@ export async function productionJourneys(
     return `APP_ACCESS=public, and no journey header has an \`Actor and platform: a visitor\` field, so production has no proof. Add a visitor journey. ${guide}`;
   }
   const problems = await compileMode(async () => {
-    const all: Array<string> = [];
+    const all: string[] = [];
     for (const journey of visitors) {
       all.push(...(await offDeployment(root, journey)));
     }

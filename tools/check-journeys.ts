@@ -1,19 +1,9 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-import { coreJourneys } from '@repo/journeys/types/catalog';
-import { appNames, isNativeApp, isWebApp, manifestOf } from '@tools/apps';
-import {
-  coreWithout,
-  requiredOutcomes,
-  coreFailureStates,
-  fieldOf,
-  headerOf,
-  hasContractSteps,
-  isDataJourney,
-  journeys,
-  verificationFile,
-} from '@tools/journeys/journeys';
+import * as Catalog from '@repo/journeys/types/catalog';
+import * as Apps from '@tools/apps';
+import * as Journeys from '@tools/journeys/journeys';
 import type { Journey } from '@tools/journeys/journeys';
 import ts from 'typescript';
 
@@ -35,7 +25,7 @@ import ts from 'typescript';
 const requiredFields = ['Contract', 'Entry', 'Isolation and cleanup'];
 const platforms = { web: '.journey.ts', native: '.journey.ts' } as const;
 
-type Flow = { platform?: string; commands?: Array<Array<string>> };
+type Flow = { platform?: string; commands?: string[][] };
 
 function readJson(file: string) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : undefined;
@@ -45,17 +35,17 @@ function readJson(file: string) {
  * Each platform that ships a feature: an app that depends on it ships it on
  * native when the app is a native app, and on web when the app is a web app.
  */
-function shippedOn(root: string, feature: string): Array<keyof typeof platforms> {
+function shippedOn(root: string, feature: string): (keyof typeof platforms)[] {
   const found = new Set<keyof typeof platforms>();
-  for (const app of appNames(root)) {
-    const manifest = manifestOf(root, app);
+  for (const app of Apps.appNames(root)) {
+    const manifest = Apps.manifestOf(root, app);
     if (!manifest.dependencies?.[`@features/${feature}`]) {
       continue;
     }
-    if (isNativeApp(manifest)) {
+    if (Apps.isNativeApp(manifest)) {
       found.add('native');
     }
-    if (isWebApp(manifest)) {
+    if (Apps.isWebApp(manifest)) {
       found.add('web');
     }
   }
@@ -72,7 +62,7 @@ export function missingJourneys(
   root: string,
   all: ReadonlyArray<Journey>,
   only?: keyof typeof platforms,
-): Array<string> {
+): string[] {
   const features = existsSync(path.join(root, 'features'))
     ? readdirSync(path.join(root, 'features'), { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
@@ -94,7 +84,8 @@ export function missingJourneys(
 
 function coreDeclaration(file: ts.SourceFile) {
   const bindings = new Map<string, string>();
-  const declarations: Array<ts.VariableDeclaration> = [];
+  const namespaces = new Set<string>();
+  const declarations: ts.VariableDeclaration[] = [];
   for (const statement of file.statements) {
     if (ts.isImportDeclaration(statement)) {
       const module = statement.moduleSpecifier;
@@ -103,16 +94,23 @@ function coreDeclaration(file: ts.SourceFile) {
         !ts.isStringLiteral(module) ||
         !['@repo/journeys/testing/journey', '@repo/journeys/testing/steps'].includes(module.text) ||
         statement.importClause?.name ||
-        !imports ||
-        !ts.isNamedImports(imports)
+        !imports
       ) {
-        return 'Core journeys import only named journey and step builders.';
+        return 'Core journeys import only named or namespace journey and step builders.';
       }
-      for (const item of imports.elements) {
-        if (statement.importClause?.isTypeOnly || item.isTypeOnly) {
-          continue;
+      if (ts.isNamespaceImport(imports)) {
+        if (!statement.importClause?.isTypeOnly) {
+          namespaces.add(imports.name.text);
         }
-        bindings.set(item.name.text, (item.propertyName ?? item.name).text);
+      } else if (ts.isNamedImports(imports)) {
+        for (const item of imports.elements) {
+          if (statement.importClause?.isTypeOnly || item.isTypeOnly) {
+            continue;
+          }
+          bindings.set(item.name.text, (item.propertyName ?? item.name).text);
+        }
+      } else {
+        return 'Core journeys import only named or namespace journey and step builders.';
       }
     } else if (ts.isVariableStatement(statement)) {
       declarations.push(...statement.declarationList.declarations);
@@ -120,7 +118,7 @@ function coreDeclaration(file: ts.SourceFile) {
       return 'Core journeys contain only imports and one literal journey declaration.';
     }
   }
-  return { declarations, bindings };
+  return { declarations, bindings, namespaces };
 }
 
 function coreEntry(
@@ -150,8 +148,8 @@ function coreEntry(
 function coreSeen(
   steps: ts.ArrayLiteralExpression,
   called: (node: ts.Node) => string | undefined,
-): Array<string> | string {
-  const seen: Array<string> = [];
+): string[] | string {
+  const seen: string[] = [];
   let acted = false;
   for (const step of steps.elements.slice(1)) {
     if (!ts.isCallExpression(step)) {
@@ -178,13 +176,13 @@ function coreSeen(
 }
 
 /** Core proof uses literal steps so the source check and runtime see the same sequence. */
-function sharedCoreProblems(journey: Journey, source: string, root: string): Array<string> {
-  const name = fieldOf(headerOf(source), 'Core');
+function sharedCoreProblems(journey: Journey, source: string, root: string): string[] {
+  const name = Journeys.fieldOf(Journeys.headerOf(source), 'Core');
   if (!name) {
     return [];
   }
   const fail = (why: string) => [`${journey.file}: ${why}`];
-  if (!(coreJourneys as ReadonlyArray<string>).includes(name)) {
+  if (!(Catalog.coreJourneys as ReadonlyArray<string>).includes(name)) {
     return fail(`Core: ${name} names no core journey.`);
   }
   const file = ts.createSourceFile(journey.file, source, ts.ScriptTarget.Latest, true);
@@ -192,13 +190,25 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
   if (typeof declaration === 'string') {
     return fail(declaration);
   }
-  const { declarations, bindings } = declaration;
+  const { declarations, bindings, namespaces } = declaration;
   const declared = declarations.length === 1 ? declarations[0] : undefined;
   const call = declared && ts.isIdentifier(declared.name) ? declared.initializer : undefined;
-  const called = (node: ts.Node): string | undefined =>
-    ts.isCallExpression(node) && ts.isIdentifier(node.expression)
-      ? bindings.get(node.expression.text)
-      : undefined;
+  const called = (node: ts.Node): string | undefined => {
+    if (!ts.isCallExpression(node)) {
+      return undefined;
+    }
+    if (ts.isIdentifier(node.expression)) {
+      return bindings.get(node.expression.text);
+    }
+    if (
+      ts.isPropertyAccessExpression(node.expression) &&
+      ts.isIdentifier(node.expression.expression) &&
+      namespaces.has(node.expression.expression.text)
+    ) {
+      return node.expression.name.text;
+    }
+    return undefined;
+  };
   const steps =
     call &&
     ts.isCallExpression(call) &&
@@ -242,35 +252,40 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): Arr
   if (typeof seen === 'string') {
     return fail(seen);
   }
-  const without = coreWithout(root, name);
+  const without = Journeys.coreWithout(root, name);
   if (
     without.some(
-      (state) => !coreFailureStates[name as (typeof coreJourneys)[number]].includes(state),
+      (state) =>
+        !Journeys.coreFailureStates[name as (typeof Catalog.coreJourneys)[number]].includes(state),
     )
   ) {
     return fail('Only catalog failure states may be omitted from a core journey.');
   }
-  const missing = requiredOutcomes(name as (typeof coreJourneys)[number], without).filter(
-    (outcome) => !seen.includes(outcome),
-  );
+  const missing = Journeys.requiredOutcomes(
+    name as (typeof Catalog.coreJourneys)[number],
+    without,
+  ).filter((outcome) => !seen.includes(outcome));
   return seen[0] === 'signed-up' && missing.length === 0
     ? []
     : fail(`Assert signed-up first and every required outcome; missing: ${missing.join(', ')}.`);
 }
 
-function headerProblems(root: string, journey: Journey): Array<string> {
+function headerProblems(root: string, journey: Journey): string[] {
   const source = readFileSync(path.join(root, journey.file), 'utf-8');
-  const header = headerOf(source);
-  const problems: Array<string> = [];
+  const header = Journeys.headerOf(source);
+  const problems: string[] = [];
   if (!header[0]?.startsWith(`${journey.id}: `)) {
     problems.push(
       `${journey.file}: the header starts with \`${journey.id}: <user goal>\`. Write the goal on the first header line.`,
     );
   }
-  for (const name of requiredFields.filter((field) => fieldOf(header, field) === undefined)) {
+  for (const name of requiredFields.filter(
+    (field) => Journeys.fieldOf(header, field) === undefined,
+  )) {
     problems.push(`${journey.file}: the header has no \`${name}:\` line. Add it.`);
   }
   const syntax = ts.createSourceFile(journey.file, source, ts.ScriptTarget.Latest, true);
+  const journeyNamespaces = new Set<string>();
   const builders = new Set(
     syntax.statements.flatMap((statement) => {
       if (
@@ -282,6 +297,10 @@ function headerProblems(root: string, journey: Journey): Array<string> {
         return [];
       }
       const bindings = statement.importClause?.namedBindings;
+      if (bindings && ts.isNamespaceImport(bindings)) {
+        journeyNamespaces.add(bindings.name.text);
+        return [];
+      }
       return bindings && ts.isNamedImports(bindings)
         ? bindings.elements
             .filter(
@@ -299,11 +318,17 @@ function headerProblems(root: string, journey: Journey): Array<string> {
     .flatMap((statement) => statement.declarationList.declarations)
     .filter((declaration) => {
       const value = declaration.initializer;
+      if (!value || !ts.isCallExpression(value)) {
+        return false;
+      }
+      if (ts.isIdentifier(value.expression)) {
+        return builders.has(value.expression.text);
+      }
       return (
-        value &&
-        ts.isCallExpression(value) &&
-        ts.isIdentifier(value.expression) &&
-        builders.has(value.expression.text)
+        ts.isPropertyAccessExpression(value.expression) &&
+        ts.isIdentifier(value.expression.expression) &&
+        journeyNamespaces.has(value.expression.expression.text) &&
+        value.expression.name.text === 'journey'
       );
     });
   if (declared.length !== 1) {
@@ -311,8 +336,8 @@ function headerProblems(root: string, journey: Journey): Array<string> {
       `${journey.file}: import journey from @repo/journeys/testing/journey and declare one exported journey() call.`,
     );
   }
-  const contract = fieldOf(header, 'Contract');
-  if (contract === 'none (UI only)' && hasContractSteps(syntax)) {
+  const contract = Journeys.fieldOf(header, 'Contract');
+  if (contract === 'none (UI only)' && Journeys.hasContractSteps(syntax)) {
     problems.push(
       `${journey.file}: Contract: none (UI only) cannot use tool, holds or serverHolds steps. Name their records, commands or loads in contract.json.`,
     );
@@ -335,9 +360,10 @@ function headerProblems(root: string, journey: Journey): Array<string> {
   return [...problems, ...sharedCoreProblems(journey, source, root)];
 }
 
-function registrationProblems(root: string, all: ReadonlyArray<Journey>): Array<string> {
-  const flows: Record<string, Flow> = readJson(path.join(root, verificationFile))?.flows ?? {};
-  const problems: Array<string> = [];
+function registrationProblems(root: string, all: ReadonlyArray<Journey>): string[] {
+  const flows: Record<string, Flow> =
+    readJson(path.join(root, Journeys.verificationFile))?.flows ?? {};
+  const problems: string[] = [];
   const ids = new Set(all.map((journey) => journey.id));
   for (const [name, flow] of Object.entries(flows)) {
     for (const argv of flow.commands ?? []) {
@@ -350,7 +376,7 @@ function registrationProblems(root: string, all: ReadonlyArray<Journey>): Array<
         !ids.has(id === '--native' ? (argv[at + 3] ?? '') : id)
       ) {
         problems.push(
-          `${verificationFile}: the flow \`${name}\` runs the journey \`${id}\`, which does not exist. Remove the flow, or restore the journey file.`,
+          `${Journeys.verificationFile}: the flow \`${name}\` runs the journey \`${id}\`, which does not exist. Remove the flow, or restore the journey file.`,
         );
       }
     }
@@ -358,8 +384,8 @@ function registrationProblems(root: string, all: ReadonlyArray<Journey>): Array<
   return problems;
 }
 
-export function checkJourneys(root: string): Array<string> {
-  const all = journeys(root);
+export function checkJourneys(root: string): string[] {
+  const all = Journeys.journeys(root);
   // A data journey has two entries with one file, so an ID is unique per platform.
   const seen = new Map<string, string>();
   const duplicates = all.flatMap((journey) => {
@@ -375,7 +401,7 @@ export function checkJourneys(root: string): Array<string> {
     ...missingJourneys(root, all),
     // Each data journey is checked once, as its web entry.
     ...all
-      .filter((journey) => !(isDataJourney(journey) && journey.platform === 'native'))
+      .filter((journey) => !(Journeys.isDataJourney(journey) && journey.platform === 'native'))
       .flatMap((journey) => headerProblems(root, journey)),
     ...registrationProblems(root, all),
   ].toSorted();

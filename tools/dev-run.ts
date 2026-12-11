@@ -11,8 +11,8 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-import { acquireLock, isAlive, unlinkIfPresent } from '@tools/dev-lock';
-import { portlessStateDir } from '@tools/dev-proxy';
+import * as DevLock from '@tools/dev-lock';
+import * as DevProxy from '@tools/dev-proxy';
 import { reconcileServe } from '@tools/dev-serve';
 import type { Route } from '@tools/dev-serve';
 
@@ -22,7 +22,7 @@ export const runRecordPath = (root: string) => path.join(root, '.data/dev-run.js
 type OwnedProcess = { readonly started: string; readonly command: string };
 
 type RunRecord = {
-  readonly routes?: { file: string; entries: Array<Route> };
+  readonly routes?: { file: string; entries: Route[] };
   readonly pid: number;
   readonly children: ReadonlyArray<number>;
   readonly identities?: Record<string, string>;
@@ -58,9 +58,9 @@ export function saveRunRecord(root: string, record: RunRecord) {
 }
 
 /** Retained records live in the common Git directory, outside disposable worktrees. */
-export function sweepRuns(root: string): Array<string> {
+export function sweepRuns(root: string): string[] {
   const directory = registry(root);
-  const removed: Array<string> = [];
+  const removed: string[] = [];
   for (const name of existsSync(directory) ? readdirSync(directory) : []) {
     if (!name.endsWith('.json')) {
       continue;
@@ -77,7 +77,7 @@ export function sweepRuns(root: string): Array<string> {
       // Use portless's directory lock; contention keeps the receipt for a later sweep.
       mkdirSync(lock);
       try {
-        const routes = JSON.parse(readFileSync(routesFile, 'utf-8')) as Array<Route>;
+        const routes = JSON.parse(readFileSync(routesFile, 'utf-8')) as Route[];
         const kept = routes.filter(
           (route) =>
             !entries.some(
@@ -158,12 +158,12 @@ function matches(pid: number, saved: OwnedProcess) {
 }
 
 function ownedRoutes(
-  pids: Array<number>,
+  pids: number[],
   previous: RunRecord['routes'],
-  stateDir = portlessStateDir(),
+  stateDir = DevProxy.portlessStateDir(),
 ) {
   const file = path.join(stateDir, 'routes.json');
-  const routes: Array<Route> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
+  const routes: Route[] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : [];
   return {
     file,
     entries: [
@@ -201,15 +201,15 @@ export function writeRunRecord(
 }
 
 function removeRunRecord(root: string) {
-  unlinkIfPresent(runRecordPath(root));
-  unlinkIfPresent(retainedPath(root));
+  DevLock.unlinkIfPresent(runRecordPath(root));
+  DevLock.unlinkIfPresent(retainedPath(root));
 }
 
 /** Reconcile a finished run with the lock already held, including startup failures. */
 export function finishOwnedRun(root: string, children: ReadonlyArray<Bun.Subprocess>) {
   const record = readRunRecord(root);
   const finished = new Set(children.map((child) => child.pid));
-  const remaining = record.children.filter((pid) => !finished.has(pid) && isAlive(pid));
+  const remaining = record.children.filter((pid) => !finished.has(pid) && DevLock.isAlive(pid));
   const survivors = Object.fromEntries(
     Object.entries(record.descendants ?? {}).filter(([pid, saved]) => matches(Number(pid), saved)),
   );
@@ -234,7 +234,7 @@ export function finishOwnedRun(root: string, children: ReadonlyArray<Bun.Subproc
 }
 
 export async function finishRun(root: string, children: ReadonlyArray<Bun.Subprocess>) {
-  const release = await acquireLock(path.join(root, '.data/dev.lock'));
+  const release = await DevLock.acquireLock(path.join(root, '.data/dev.lock'));
   try {
     finishOwnedRun(root, children);
   } finally {
@@ -274,7 +274,7 @@ export async function stopOwnedChild(child: Bun.Subprocess, timeoutMs = 10_000) 
 }
 
 /** Sends SIGKILL to any remaining owned servers and waits briefly for them to exit. */
-async function killSurvivors(servers: () => Array<number>, timeoutMs: number) {
+async function killSurvivors(servers: () => number[], timeoutMs: number) {
   const survivors = servers();
   if (survivors.length === 0) {
     return;

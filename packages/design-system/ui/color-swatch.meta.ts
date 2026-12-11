@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const colorSwatchMeta = {
-  component: 'ColorSwatch',
+  component: 'colorSwatch',
   whenNotToUse: [],
   aliases: ['color chip', 'palette swatch'],
-  example: "ColorSwatch(h, { color: 'var(--accent)', label: 'Accent', size: 'sm' })",
+  example: "colorSwatch(h, { color: 'var(--accent)', label: 'Accent', size: 'sm' })",
 } satisfies ComponentMeta;

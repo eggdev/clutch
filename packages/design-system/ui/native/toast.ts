@@ -1,8 +1,8 @@
 import { Animation, Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { toast as toastStyles } from '@repo/design-system/ui/native/styles/toast';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type {
   ToastOptions,
@@ -11,19 +11,13 @@ import type {
   ToastProviderOptions,
   ToastViewportOptions,
 } from '@repo/design-system/ui/toast-options';
-import {
-  ToastMessage,
-  toastOpen,
-  toastProvider,
-  toastSpec,
-  toastState,
-} from '@repo/design-system/ui/toast-state';
-import { swipeDelta, swipeInDirection } from '@repo/design-system/ui/toast-swipe';
+import * as ToastState from '@repo/design-system/ui/toast-state';
+import * as ToastSwipe from '@repo/design-system/ui/toast-swipe';
 import { X } from 'lucide';
 
 /** Radix's `ToastProvider`: the options the viewport and the toasts share. */
-export function ToastProvider(options: ToastProviderOptions = {}) {
-  return toastProvider(options);
+export function toastProvider(options: ToastProviderOptions = {}) {
+  return ToastState.toastProvider(options);
 }
 
 type Box<M> = Native.ViewElement<M, never, Native.ViewEvents, 'view'>;
@@ -42,7 +36,7 @@ const MOTION = 150;
  * that holds the toasts, newest nearest the edge. It lets touches through to
  * what is behind it, except on a toast. There is no hotkey on a phone.
  */
-export function ToastViewport<
+export function toastViewport<
   M,
   const C extends ReadonlyArray<Native.NoTextInput<M, unknown>> = [],
 >(h: ThemedH<M>, options: ToastViewportOptions<C>) {
@@ -66,10 +60,10 @@ export function ToastViewport<
     .children(...options.children);
 }
 
-const Control = Native.component({ ...toastSpec, reads: nativeThemeReads }).make({
-  ...toastState,
+const Control = Native.component({ ...ToastState.toastSpec, reads: Theme.nativeThemeReads }).make({
+  ...ToastState.toastState,
   parts: (p, model) => {
-    const open = toastOpen(p.props, model);
+    const open = ToastState.toastOpen(p.props, model);
     const horizontal = p.props.swipeDirection === 'left' || p.props.swipeDirection === 'right';
     return {
       open,
@@ -78,8 +72,8 @@ const Control = Native.component({ ...toastSpec, reads: nativeThemeReads }).make
         const held = Pressable(
           { view: b },
           {
-            onPressIn: ToastMessage.Paused(),
-            onPressOut: ToastMessage.Resumed(),
+            onPressIn: ToastState.ToastMessage.Paused(),
+            onPressOut: ToastState.ToastMessage.Resumed(),
           },
         );
         const swiped = Pan(
@@ -87,21 +81,25 @@ const Control = Native.component({ ...toastSpec, reads: nativeThemeReads }).make
           {
             element: held,
             props: { axis: horizontal ? 'x' : 'y', threshold: 5, capture: false },
-            onStart: () => ToastMessage.SwipeStart(),
+            onStart: () => ToastState.ToastMessage.SwipeStart(),
             onMove: ({ dx, dy }) => {
-              const { x, y } = swipeDelta(p.props.swipeDirection, dx, dy);
-              return ToastMessage.SwipeMove({ x, y });
+              const { x, y } = ToastSwipe.swipeDelta(p.props.swipeDirection, dx, dy);
+              return ToastState.ToastMessage.SwipeMove({ x, y });
             },
             onEnd: ({ dx, dy }) => {
-              const delta = swipeDelta(p.props.swipeDirection, dx, dy);
-              return swipeInDirection(delta, p.props.swipeDirection, p.props.swipeThreshold)
-                ? ToastMessage.SwipeEnd(delta)
-                : ToastMessage.SwipeCancel();
+              const delta = ToastSwipe.swipeDelta(p.props.swipeDirection, dx, dy);
+              return ToastSwipe.swipeInDirection(
+                delta,
+                p.props.swipeDirection,
+                p.props.swipeThreshold,
+              )
+                ? ToastState.ToastMessage.SwipeEnd(delta)
+                : ToastState.ToastMessage.SwipeCancel();
             },
-            onCancel: () => ToastMessage.SwipeCancel(),
+            onCancel: () => ToastState.ToastMessage.SwipeCancel(),
           },
         );
-        return open ? swiped : swiped.on('animationEnd', ToastMessage.ExitEnded());
+        return open ? swiped : swiped.on('animationEnd', ToastState.ToastMessage.ExitEnded());
       }),
       closer: p.part('view', (b, onClick?: () => void) =>
         Pressable(
@@ -109,7 +107,7 @@ const Control = Native.component({ ...toastSpec, reads: nativeThemeReads }).make
           {
             onPress: () => {
               onClick?.();
-              return ToastMessage.Closed();
+              return ToastState.ToastMessage.Closed();
             },
           },
         ),
@@ -138,7 +136,7 @@ function placement(
  * far enough closes it, and a toast that finished leaving reports `onExited`.
  * A foreground toast is an alert that a screen reader reads at once.
  */
-export function Toast<M>(
+export function toast<M>(
   h: ThemedH<M>,
   provider: ToastProviderConfig,
   options: ToastOptions<M, Content<M>, Parts<M>>,
@@ -187,7 +185,7 @@ export function Toast<M>(
             .prop('hitSlop', { top: 8, bottom: 8, left: 8, right: 8 })
             .style(styles.close.view)
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: X,
                 size: 16,
                 color: destructive ? styles.closeDestructive.text.color : styles.close.text.color,

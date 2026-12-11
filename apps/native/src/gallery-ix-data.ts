@@ -2,10 +2,10 @@ import * as Native from '@effect/ui-native/Native';
 import type { IxFilterDefinition } from '@repo/design-system/ui/ix-filter-grid-options';
 import type { IxSortableColumn } from '@repo/design-system/ui/ix-sortable-table-options';
 import type { IxTreeNode } from '@repo/design-system/ui/ix-tree-view-options';
-import { IxFilterGrid } from '@repo/design-system/ui/native/ix-filter-grid';
-import { IxSortableTable } from '@repo/design-system/ui/native/ix-sortable-table';
-import { IxTreeView } from '@repo/design-system/ui/native/ix-tree-view';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { ixFilterGrid } from '@repo/design-system/ui/native/ix-filter-grid';
+import { ixSortableTable } from '@repo/design-system/ui/native/ix-sortable-table';
+import { ixTreeView } from '@repo/design-system/ui/native/ix-tree-view';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -153,7 +153,7 @@ const fileNodes: ReadonlyArray<IxTreeNode> = [
 function filterGridDemo<M>(h: ThemedH<M>) {
   const { fg, fgMuted } = h.reads.theme;
   return h.view.style({ width: 480, maxWidth: '100%' }).children(
-    IxFilterGrid(h, {
+    ixFilterGrid(h, {
       key: 'projects',
       label: 'Filter projects',
       items: projects,
@@ -177,7 +177,7 @@ function filterGridDemo<M>(h: ThemedH<M>) {
 function sortableTableDemo<M>(h: ThemedH<M>) {
   const columns = propertyColumns(h);
   return h.view.style({ width: 640, maxWidth: '100%', gap: 24 }).children(
-    IxSortableTable(h, {
+    ixSortableTable(h, {
       key: 'portfolio',
       label: 'Portfolio',
       rows: properties,
@@ -185,7 +185,7 @@ function sortableTableDemo<M>(h: ThemedH<M>) {
       getRowId: (row) => row.id,
       markable: true,
     }),
-    IxSortableTable(h, {
+    ixSortableTable(h, {
       key: 'largest',
       label: 'Largest first',
       rows: properties.slice(0, 5),
@@ -201,7 +201,7 @@ const TreeDemoMessage = UiSchema.TaggedEnum({ Selected: { id: Schema.String } })
 
 const TreeDemo = Native.component({
   name: 'GalleryIxTreeView',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ selected: Schema.String }),
   message: TreeDemoMessage,
 }).make({
@@ -211,7 +211,7 @@ const TreeDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: 320, maxWidth: '100%', gap: 16 }).children(
-      IxTreeView(h, {
+      ixTreeView(h, {
         key: 'tree',
         label: 'Project files',
         nodes: fileNodes,

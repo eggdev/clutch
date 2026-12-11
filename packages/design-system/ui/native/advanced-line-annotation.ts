@@ -1,35 +1,17 @@
 import * as Native from '@effect/ui-native/Native';
-import { AdvancedLineAnnotationPropsSchema } from '@repo/design-system/ui/advanced-line-annotation-options';
+import * as UiAdvancedLineAnnotationOptions from '@repo/design-system/ui/advanced-line-annotation-options';
 import type {
   AdvancedLineAnnotationOptions,
   AdvancedLineLoadingOptions,
   AdvancedLinePatternSwatchesOptions,
   AnnotationAspect,
 } from '@repo/design-system/ui/advanced-line-annotation-options';
-import {
-  annotationIndexAt,
-  annotationSummary,
-  buildAnnotationHover,
-  buildAnnotationScene,
-  buildLoadingWavePath,
-  patternSwatchPath,
-} from '@repo/design-system/ui/advanced-line-annotation-scene';
-import {
-  renderBackdropShapes,
-  renderDataShapes,
-  strokePath,
-} from '@repo/design-system/ui/native/internal/advanced-line-annotation-layers';
-import {
-  chartDefs,
-  chartPath,
-  chartSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as AdvancedLineAnnotationScene from '@repo/design-system/ui/advanced-line-annotation-scene';
+import * as AdvancedLineAnnotationLayers from '@repo/design-system/ui/native/internal/advanced-line-annotation-layers';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { advancedLineAnnotation } from '@repo/design-system/ui/native/styles/advanced-line-annotation';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -53,7 +35,7 @@ const Message = UiSchema.TaggedEnum({
   Located: { x: Schema.Number, y: Schema.Number },
 });
 
-export function AdvancedLineAnnotationLoading<M>(
+export function advancedLineAnnotationLoading<M>(
   h: ThemedH<M>,
   options: AdvancedLineLoadingOptions,
 ) {
@@ -68,7 +50,7 @@ export function AdvancedLineAnnotationLoading<M>(
     .prop('accessibilityLabel', options.label ?? options.title)
     .prop('accessibilityState', { busy: true })
     .children(
-      chartSurface
+      ChartSvg.chartSurface
         .key('loading-surface')
         .style(fill)
         .prop('minX', -20)
@@ -77,19 +59,25 @@ export function AdvancedLineAnnotationLoading<M>(
         .prop('vbHeight', height)
         .prop('bbWidth', '100%')
         .prop('bbHeight', '100%')
-        .children(strokePath('wave', buildLoadingWavePath(w - 40, height - 40), t.lineStrong, 2.5)),
-      options.label
-        ? h.view
-            .style(s.loadingBadge.view)
-            .children(h.text.style(s.loadingBadge.text).children(options.label))
-        : null,
+        .children(
+          AdvancedLineAnnotationLayers.strokePath(
+            'wave',
+            AdvancedLineAnnotationScene.buildLoadingWavePath(w - 40, height - 40),
+            t.lineStrong,
+            2.5,
+          ),
+        ),
+      Boolean(options.label) &&
+        h.view
+          .style(s.loadingBadge.view)
+          .children(h.text.style(s.loadingBadge.text).children(options.label)),
     );
 }
 
 const Chart = Native.component({
   name: 'AdvancedLineAnnotationChart',
-  reads: nativeThemeReads,
-  props: AdvancedLineAnnotationPropsSchema,
+  reads: Theme.nativeThemeReads,
+  props: UiAdvancedLineAnnotationOptions.AdvancedLineAnnotationPropsSchema,
   model: Schema.Struct({ width: Schema.Number, height: Schema.Number, hovered: Schema.Number }),
   message: Message,
 }).make({
@@ -102,11 +90,15 @@ const Chart = Native.component({
     Resized: ($, { width, height }) =>
       $.evolve({ width: Math.max(1, width), height: Math.max(1, height) }),
     Hovered: ($, { index }) => $.evolve({ hovered: index }),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = buildAnnotationScene($.props, $.model.width, $.model.height);
+      const scene = AdvancedLineAnnotationScene.buildAnnotationScene(
+        $.props,
+        $.model.width,
+        $.model.height,
+      );
       return $.evolve({
-        hovered: annotationIndexAt(
+        hovered: AdvancedLineAnnotationScene.annotationIndexAt(
           scene,
           x * scene.width - scene.margin.left,
           y * scene.height - scene.margin.top,
@@ -119,25 +111,32 @@ const Chart = Native.component({
     const s = advancedLineAnnotation(t);
     const ratio = aspectValue(h.props.aspectRatio);
     if (h.props.status === 'loading') {
-      return AdvancedLineAnnotationLoading(h, {
+      return advancedLineAnnotationLoading(h, {
         title: h.props.title,
         loadingStyle: h.props.loadingStyle,
         label: h.props.loadingLabel,
         aspectRatio: h.props.aspectRatio,
       });
     }
-    const scene = buildAnnotationScene(h.props, model.width, model.height);
-    const hover = model.hovered >= 0 ? buildAnnotationHover(h.props, scene, model.hovered) : null;
+    const scene = AdvancedLineAnnotationScene.buildAnnotationScene(
+      h.props,
+      model.width,
+      model.height,
+    );
+    const hover =
+      model.hovered >= 0
+        ? AdvancedLineAnnotationScene.buildAnnotationHover(h.props, scene, model.hovered)
+        : null;
     const range = `${scene.labels[0] ?? ''} to ${scene.labels.at(-1) ?? ''}`;
     const flipLeft = hover !== null && hover.x > scene.innerWidth * 0.6;
-    const backdrop = renderBackdropShapes(scene, h.props, t);
-    const dataShapes = renderDataShapes(scene, hover, t);
+    const backdrop = AdvancedLineAnnotationLayers.renderBackdropShapes(scene, h.props, t);
+    const dataShapes = AdvancedLineAnnotationLayers.renderDataShapes(scene, hover, t);
 
     return h.view
       .style({ ...s.plot.view, aspectRatio: ratio })
       .on('layout', ({ layout }) => Message.Resized({ width: layout.width, height: layout.height }))
       .children(
-        chartSurface
+        ChartSvg.chartSurface
           .key('surface')
           .style(fill)
           .prop('minX', -scene.margin.left)
@@ -147,7 +146,8 @@ const Chart = Native.component({
           .prop('bbWidth', '100%')
           .prop('bbHeight', '100%')
           .children(
-            dataShapes.defs.length > 0 ? chartDefs.key('defs').children(...dataShapes.defs) : null,
+            dataShapes.defs.length > 0 &&
+              ChartSvg.chartDefs.key('defs').children(...dataShapes.defs),
             ...backdrop,
             ...dataShapes.shapes,
           ),
@@ -196,49 +196,51 @@ const Chart = Native.component({
                 ),
             ),
         ),
-        hover && h.props.tooltipMode !== 'none'
-          ? h.view
-              .key('tooltip')
-              .style({
-                ...s.tooltipBox.view,
-                left: flipLeft
-                  ? Math.max(8, scene.margin.left + hover.x - 156)
-                  : Math.min(Math.max(8, scene.width - 156), scene.margin.left + hover.x + 8),
-              })
-              .children(
-                h.text.style(s.tooltipHeader.text).children(hover.dateLabel),
-                ...hover.items.map((item) =>
-                  h.view
-                    .key(item.key)
-                    .style(s.tooltipRow.view)
-                    .children(
-                      h.view
-                        .style(s.tooltipName.view)
-                        .children(
-                          h.view.style({ ...s.tooltipDot.view, backgroundColor: item.color }),
-                          h.text.style(s.tooltipName.text).children(item.label),
-                        ),
-                      h.text
-                        .style(s.tooltipValue.text)
-                        .children(`${h.props.tooltipValuePrefix ?? ''}${item.formatted}`),
-                    ),
-                ),
-                ...hover.milestones.map((ms) =>
-                  h.text
-                    .key(ms.title)
-                    .style(s.tooltipNote.text)
-                    .children(ms.description ? `${ms.title}: ${ms.description}` : ms.title),
-                ),
-              )
-          : null,
+        hover &&
+          h.props.tooltipMode !== 'none' &&
+          h.view
+            .key('tooltip')
+            .style({
+              ...s.tooltipBox.view,
+              left: flipLeft
+                ? Math.max(8, scene.margin.left + hover.x - 156)
+                : Math.min(Math.max(8, scene.width - 156), scene.margin.left + hover.x + 8),
+            })
+            .children(
+              h.text.style(s.tooltipHeader.text).children(hover.dateLabel),
+              ...hover.items.map((item) =>
+                h.view
+                  .key(item.key)
+                  .style(s.tooltipRow.view)
+                  .children(
+                    h.view
+                      .style(s.tooltipName.view)
+                      .children(
+                        h.view.style({ ...s.tooltipDot.view, backgroundColor: item.color }),
+                        h.text.style(s.tooltipName.text).children(item.label),
+                      ),
+                    h.text
+                      .style(s.tooltipValue.text)
+                      .children(`${h.props.tooltipValuePrefix ?? ''}${item.formatted}`),
+                  ),
+              ),
+              ...hover.milestones.map((ms) =>
+                h.text
+                  .key(ms.title)
+                  .style(s.tooltipNote.text)
+                  .children(ms.description ? `${ms.title}: ${ms.description}` : ms.title),
+              ),
+            ),
         h.view
           .key('touch')
-          .ref(chartTouchSurface)
+          .ref(ChartTouch.chartTouchSurface)
           .style(fill)
           .prop('accessible', true)
           .prop('accessibilityRole', 'adjustable')
           .prop('accessibilityLabel', h.props.title)
-          .prop('accessibilityValue', { text: hover ? annotationSummary(hover) : range })
+          .prop('accessibilityValue', {
+            text: hover ? AdvancedLineAnnotationScene.annotationSummary(hover) : range,
+          })
           .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
           .on('press', ({ x, y }) => Message.Touched({ x, y }))
           .on('accessibilityAction', ({ actionName }) =>
@@ -251,7 +253,7 @@ const Chart = Native.component({
           )
           .on('pointerMove', ({ offsetX, offsetY }) =>
             Message.Hovered({
-              index: annotationIndexAt(
+              index: AdvancedLineAnnotationScene.annotationIndexAt(
                 scene,
                 offsetX - scene.margin.left,
                 offsetY - scene.margin.top,
@@ -263,14 +265,14 @@ const Chart = Native.component({
   },
 });
 
-export function AdvancedLineAnnotationChart<M>(
+export function advancedLineAnnotationChart<M>(
   h: ThemedH<M>,
   options: AdvancedLineAnnotationOptions,
 ) {
   return Chart(h, { key: options.title, props: options });
 }
 
-export function AdvancedLinePatternSwatches<M>(
+export function advancedLinePatternSwatches<M>(
   h: ThemedH<M>,
   options: AdvancedLinePatternSwatchesOptions,
 ) {
@@ -282,7 +284,7 @@ export function AdvancedLinePatternSwatches<M>(
         .style(s.swatchCard.view)
         .children(
           h.view.style(s.swatchBox.view).children(
-            chartSurface
+            ChartSvg.chartSurface
               .key(`sw-${item.id}`)
               .style(fill)
               .prop('minX', 0)
@@ -292,9 +294,9 @@ export function AdvancedLinePatternSwatches<M>(
               .prop('bbWidth', '100%')
               .prop('bbHeight', '100%')
               .children(
-                chartPath
+                ChartSvg.chartPath
                   .key(`p-${item.id}`)
-                  .prop('d', patternSwatchPath(item.kind, 128, 80))
+                  .prop('d', AdvancedLineAnnotationScene.patternSwatchPath(item.kind, 128, 80))
                   .prop('fill', item.kind === 'circles' ? item.color : 'none')
                   .prop('stroke', item.kind === 'circles' ? 'none' : item.color)
                   .prop('strokeWidth', 1),

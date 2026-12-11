@@ -1,5 +1,5 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
-import { stoolPalette, stoolParts } from '@repo/design-system/ui/block-product-detail-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockProductDetailData from '@repo/design-system/ui/block-product-detail-data';
 import type { StoolPart } from '@repo/design-system/ui/block-product-detail-data';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockProductDetailWeb as web } from '@repo/design-system/ui/web/internal/block-product-detail.stylex';
@@ -11,7 +11,10 @@ const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
 
 const STAR_PATH = 'M8 1.5l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.2-3 4.3-.5Z';
 
-function paintStool(palette: ReturnType<typeof stoolPalette>, val: string): string {
+function paintStool(
+  palette: ReturnType<typeof BlockProductDetailData.stoolPalette>,
+  val: string,
+): string {
   if (val === 'C') {
     return palette.base;
   }
@@ -23,7 +26,7 @@ function paintStool(palette: ReturnType<typeof stoolPalette>, val: string): stri
 
 function renderStoolPart<M>(
   h: Html.H<M>,
-  palette: ReturnType<typeof stoolPalette>,
+  palette: ReturnType<typeof BlockProductDetailData.stoolPalette>,
   part: StoolPart,
   key: string,
 ) {
@@ -66,9 +69,9 @@ export function stoolArtWeb<M>(
   h: Html.H<M>,
   options: { readonly view: number; readonly tone: string; readonly slice?: boolean },
 ) {
-  const palette = stoolPalette(options.tone);
+  const palette = BlockProductDetailData.stoolPalette(options.tone);
   const key = `stool-${options.view}`;
-  const parts = stoolParts(options.view === 1 ? 6 : 9);
+  const parts = BlockProductDetailData.stoolParts(options.view === 1 ? 6 : 9);
   let transform: string | undefined;
   if (options.view === 2) {
     transform = 'translate(-50 -62) scale(2)';
@@ -159,8 +162,8 @@ export function starsWeb<M>(
           .children(
             h.path
               .attr('d', STAR_PATH)
-              .attr('fill', filled ? hueColors.orange.fill : 'none')
-              .attr('stroke', hueColors.orange.fill)
+              .attr('fill', filled ? BlockColors.hueColors.orange.fill : 'none')
+              .attr('stroke', BlockColors.hueColors.orange.fill)
               .attr('stroke-width', '1.2'),
           );
       }),

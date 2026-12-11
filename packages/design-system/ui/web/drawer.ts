@@ -1,13 +1,7 @@
 import type { DrawerOptions, OverlayParts } from '@repo/design-system/ui/disclosure-options';
-import {
-  drawerBehavior,
-  drawerBindings,
-  DrawerMessage,
-  drawerPresentation,
-  drawerSpec,
-} from '@repo/design-system/ui/drawer-state';
+import * as DrawerState from '@repo/design-system/ui/drawer-state';
 import type { SurfacePartOptions } from '@repo/design-system/ui/options';
-import { drawer } from '@repo/design-system/ui/styles/drawer';
+import { drawer as drawerStyles } from '@repo/design-system/ui/styles/drawer';
 import { overlay } from '@repo/design-system/ui/styles/overlay';
 import { drawerInteraction } from '@repo/design-system/ui/web/internal/drawer-interaction';
 import * as stylex from '@stylexjs/stylex';
@@ -23,10 +17,10 @@ type Parts<M, R> = OverlayParts<El<M, 'div'>, El<M, 'button'>, El<M, 'h2'>, El<M
     options: DrawerOptions<M, Parts<M, R>, View.Content<M, R>>,
   ) => View.Content<M, R>;
 };
-const Control = Html.component(drawerSpec).make({
-  ...drawerBehavior,
+const Control = Html.component(DrawerState.drawerSpec).make({
+  ...DrawerState.drawerBehavior,
   parts: (p, model) => {
-    const scene = drawerPresentation(p.props, model);
+    const scene = DrawerState.drawerPresentation(p.props, model);
     const host = p.part('div', (b, args: Parameters<typeof drawerInteraction>[0]) =>
       b.onMount(drawerInteraction(args)),
     );
@@ -38,8 +32,8 @@ const Control = Html.component(drawerSpec).make({
         forceRenderBackdrop: true,
       },
       onEmit: {
-        RequestedOpen: () => DrawerMessage.Open({ open: true }),
-        RequestedClose: () => DrawerMessage.Open({ open: false }),
+        RequestedOpen: () => DrawerState.DrawerMessage.Open({ open: true }),
+        RequestedClose: () => DrawerState.DrawerMessage.Open({ open: false }),
         Settled: constUndefined,
       },
       parts: (kit) => ({ kit, host, scene }),
@@ -54,7 +48,7 @@ function renderDrawer<M, R = never>(
   const uid = h.id('drawer', options.key ?? '');
   const side = options.direction ?? 'bottom';
   return Control(h, {
-    ...drawerBindings(options, uid),
+    ...DrawerState.drawerBindings(options, uid),
     view: ({ kit, host, scene }) =>
       options.view({
         open: kit.open,
@@ -69,13 +63,13 @@ function renderDrawer<M, R = never>(
         nested: (o) => renderDrawer(h, o, uid),
         handle: (o = {}) =>
           h.div
-            .class(stylex.props(drawer.handle).className, o.className)
+            .class(stylex.props(drawerStyles.handle).className, o.className)
             .attrs({
               'aria-hidden': 'true',
               'data-vaul-handle': '',
               'data-vaul-prevent-cycle': o.preventCycle ? '' : undefined,
             })
-            .children(h.span.class(stylex.props(drawer.hitArea).className)),
+            .children(h.span.class(stylex.props(drawerStyles.hitArea).className)),
         content: (o = {}) => {
           const portal = kit.portal(
             host(h.div, {
@@ -96,7 +90,7 @@ function renderDrawer<M, R = never>(
           const box = kit
             .popup(
               h.div.class(
-                stylex.props(overlay.panel, drawer.panel, drawer[side]).className,
+                stylex.props(overlay.panel, drawerStyles.panel, drawerStyles[side]).className,
                 o.className,
               ),
             )
@@ -115,13 +109,15 @@ function renderDrawer<M, R = never>(
               ...(options.snapPoints?.length &&
                 (scene.vertical ? { height: '97%' } : { width: '97%' })),
             })
-            .children(h.div.class(stylex.props(drawer.grip).className).attr('aria-hidden', 'true'));
+            .children(
+              h.div.class(stylex.props(drawerStyles.grip).className).attr('aria-hidden', 'true'),
+            );
           return box.forward((node) =>
             portal.children(
               options.modal !== false &&
                 kit.backdrop(
                   h.div
-                    .class(stylex.props(overlay.backdrop, drawer.backdrop).className)
+                    .class(stylex.props(overlay.backdrop, drawerStyles.backdrop).className)
                     .attr('data-vaul-overlay', '')
                     .style({ opacity: String(scene.opacity) }),
                 ),
@@ -132,15 +128,15 @@ function renderDrawer<M, R = never>(
       }),
   });
 }
-export function Drawer<M, R = never>(
+export function drawer<M, R = never>(
   h: Html.H<M>,
   options: DrawerOptions<M, Parts<M, R>, View.Content<M, R>>,
 ) {
   return renderDrawer(h, options);
 }
-export function DrawerHeader<M>(h: Html.H<M>, o: SurfacePartOptions = {}) {
-  return h.div.class(stylex.props(drawer.header).className, o.className);
+export function drawerHeader<M>(h: Html.H<M>, o: SurfacePartOptions = {}) {
+  return h.div.class(stylex.props(drawerStyles.header).className, o.className);
 }
-export function DrawerFooter<M>(h: Html.H<M>, o: SurfacePartOptions = {}) {
-  return h.div.class(stylex.props(drawer.footer).className, o.className);
+export function drawerFooter<M>(h: Html.H<M>, o: SurfacePartOptions = {}) {
+  return h.div.class(stylex.props(drawerStyles.footer).className, o.className);
 }

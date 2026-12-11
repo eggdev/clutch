@@ -1,12 +1,7 @@
 import type { IxBlurUpImageOptions } from '@repo/design-system/ui/ix-blur-up-image-options';
-import {
-  blurUpRadiusVariant,
-  ixBlurUpImageEvents,
-  ixBlurUpImageMessage,
-  ixBlurUpImageSpec,
-} from '@repo/design-system/ui/ix-blur-up-image-state';
-import { ixBlurUpImage } from '@repo/design-system/ui/styles/ix-blur-up-image';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as IxBlurUpImageState from '@repo/design-system/ui/ix-blur-up-image-state';
+import { ixBlurUpImage as ixBlurUpImageStyles } from '@repo/design-system/ui/styles/ix-blur-up-image';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixMediaWeb } from '@repo/design-system/ui/web/internal/ix-media.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -27,7 +22,7 @@ const watchImage = Mount.makeStream(
   'IxBlurUpWatchImage',
   { args: { src: Schema.String, srcSet: Schema.String } },
   (node: unknown, args) =>
-    Stream.callback<typeof ixBlurUpImageMessage.Type>((queue) =>
+    Stream.callback<typeof IxBlurUpImageState.ixBlurUpImageMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           if (!(node instanceof HTMLElement)) {
@@ -37,7 +32,10 @@ const watchImage = Mount.makeStream(
           if (img === null) {
             Queue.offerUnsafe(
               queue,
-              ixBlurUpImageMessage.Settled({ status: 'loading', instant: false }),
+              IxBlurUpImageState.ixBlurUpImageMessage.Settled({
+                status: 'loading',
+                instant: false,
+              }),
             );
             return null;
           }
@@ -48,7 +46,10 @@ const watchImage = Mount.makeStream(
             if (src === '') {
               Queue.offerUnsafe(
                 queue,
-                ixBlurUpImageMessage.Settled({ status: 'loading', instant: false }),
+                IxBlurUpImageState.ixBlurUpImageMessage.Settled({
+                  status: 'loading',
+                  instant: false,
+                }),
               );
               return;
             }
@@ -58,7 +59,10 @@ const watchImage = Mount.makeStream(
               if (alive) {
                 Queue.offerUnsafe(
                   queue,
-                  ixBlurUpImageMessage.Settled({ status: 'ready', instant: cached }),
+                  IxBlurUpImageState.ixBlurUpImageMessage.Settled({
+                    status: 'ready',
+                    instant: cached,
+                  }),
                 );
               }
             };
@@ -66,7 +70,10 @@ const watchImage = Mount.makeStream(
               if (alive) {
                 Queue.offerUnsafe(
                   queue,
-                  ixBlurUpImageMessage.Settled({ status: 'error', instant: cached }),
+                  IxBlurUpImageState.ixBlurUpImageMessage.Settled({
+                    status: 'error',
+                    instant: cached,
+                  }),
                 );
               }
             };
@@ -83,7 +90,10 @@ const watchImage = Mount.makeStream(
             }
             Queue.offerUnsafe(
               queue,
-              ixBlurUpImageMessage.Settled({ status: 'loading', instant: false }),
+              IxBlurUpImageState.ixBlurUpImageMessage.Settled({
+                status: 'loading',
+                instant: false,
+              }),
             );
             const onLoad = () => {
               if (!alive) {
@@ -119,7 +129,7 @@ const watchImage = Mount.makeStream(
     ),
 );
 
-const IxBlurUpImageControl = Html.component(ixBlurUpImageSpec).make({
+const IxBlurUpImageControl = Html.component(IxBlurUpImageState.ixBlurUpImageSpec).make({
   init: () => ({ status: 'loading' as const, instant: false }),
   update: {
     Settled: ($, { status, instant }) => {
@@ -128,10 +138,10 @@ const IxBlurUpImageControl = Html.component(ixBlurUpImageSpec).make({
       }
       const next = $.evolve({ status, instant });
       if (status === 'ready') {
-        return next.emit(ixBlurUpImageEvents.Ready());
+        return next.emit(IxBlurUpImageState.ixBlurUpImageEvents.Ready());
       }
       if (status === 'error') {
-        return next.emit(ixBlurUpImageEvents.Failed());
+        return next.emit(IxBlurUpImageState.ixBlurUpImageEvents.Failed());
       }
       return next;
     },
@@ -144,8 +154,14 @@ const IxBlurUpImageControl = Html.component(ixBlurUpImageSpec).make({
     ),
     img: p.part('img', (img) =>
       img
-        .on('load', ixBlurUpImageMessage.Settled({ status: 'ready', instant: false }))
-        .on('error', ixBlurUpImageMessage.Settled({ status: 'error', instant: false })),
+        .on(
+          'load',
+          IxBlurUpImageState.ixBlurUpImageMessage.Settled({ status: 'ready', instant: false }),
+        )
+        .on(
+          'error',
+          IxBlurUpImageState.ixBlurUpImageMessage.Settled({ status: 'error', instant: false }),
+        ),
     ),
   }),
 });
@@ -154,7 +170,7 @@ const IxBlurUpImageControl = Html.component(ixBlurUpImageSpec).make({
  * An image that reserves its dimensions to prevent layout shift and blurs up
  * from a placeholder or background color once loaded.
  */
-export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>) {
+export function ixBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>) {
   const {
     src,
     alt,
@@ -170,7 +186,7 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
     fetchPriority,
     className,
   } = options;
-  const radiusStyle = ixBlurUpImage[blurUpRadiusVariant(radius)];
+  const radiusStyle = ixBlurUpImageStyles[IxBlurUpImageState.blurUpRadiusVariant(radius)];
 
   return IxBlurUpImageControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -192,20 +208,19 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
               aspectRatio: `${width} / ${height}`,
               ...(color === undefined ? {} : { backgroundColor: color }),
             })
-            .class(stylex.props(ixBlurUpImage.root, radiusStyle).className, className),
+            .class(stylex.props(ixBlurUpImageStyles.root, radiusStyle).className, className),
         )
         .children(
-          placeholder
-            ? h.img
-                .attrs({
-                  src: placeholder,
-                  alt: '',
-                  'aria-hidden': 'true',
-                  draggable: 'false',
-                })
-                .class(stylex.props(ixBlurUpImage.layer, ixMediaWeb.cover).className)
-                .style({ filter: `blur(${blur}px)`, transform: 'scale(1.08)' })
-            : null,
+          placeholder &&
+            h.img
+              .attrs({
+                src: placeholder,
+                alt: '',
+                'aria-hidden': 'true',
+                draggable: 'false',
+              })
+              .class(stylex.props(ixBlurUpImageStyles.layer, ixMediaWeb.cover).className)
+              .style({ filter: `blur(${blur}px)`, transform: 'scale(1.08)' }),
           parts.img(
             h.img
               .attrs({
@@ -222,7 +237,7 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
               })
               .class(
                 stylex.props(
-                  ixBlurUpImage.layer,
+                  ixBlurUpImageStyles.layer,
                   ixMediaWeb.cover,
                   ixMediaWeb.blurUpImage,
                   shown ? ixMediaWeb.blurUpReady : ixMediaWeb.blurUpLoading,
@@ -230,12 +245,11 @@ export function IxBlurUpImage<M>(h: Html.H<M>, options: IxBlurUpImageOptions<M>)
                 ).className,
               ),
           ),
-          parts.status === 'error'
-            ? h.div
-                .attr('aria-hidden', 'true')
-                .class(stylex.props(ixBlurUpImage.errorOverlay, ixMediaWeb.errorFade).className)
-                .children(Icon(h, { icon: ImageOff, size: 22 }))
-            : null,
+          parts.status === 'error' &&
+            h.div
+              .attr('aria-hidden', 'true')
+              .class(stylex.props(ixBlurUpImageStyles.errorOverlay, ixMediaWeb.errorFade).className)
+              .children(icon(h, { icon: ImageOff, size: 22 })),
         );
     },
   });

@@ -1,23 +1,18 @@
-import {
-  disclosureEvent,
-  disclosureMessage,
-  disclosureSpec,
-  toggleDisclosure,
-} from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import { disclosure } from '@repo/design-system/ui/styles/disclosure';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-export const DisclosureControl = Html.component(disclosureSpec).make({
+export const DisclosureControl = Html.component(DisclosureState.disclosureSpec).make({
   init: ($) => ({ value: $.props.defaultValue ?? [] }),
   update: {
     Toggle: ($, { item }) => {
-      const value = toggleDisclosure($.props, $.model, item);
+      const value = DisclosureState.toggleDisclosure($.props, $.model, item);
       if (!value) {
         return $.model;
       }
       return ($.props.value === undefined ? $.evolve({ value }) : $).emit(
-        disclosureEvent.Change({ value }),
+        DisclosureState.disclosureEvent.Change({ value }),
       );
     },
   },
@@ -26,7 +21,7 @@ export const DisclosureControl = Html.component(disclosureSpec).make({
     triggerId: (item: string) => p.id('trigger', item),
     panelId: (item: string) => p.id('panel', item),
     press: p.part('button', (button, item: string) =>
-      button.on('click', disclosureMessage.Toggle({ item })),
+      button.on('click', DisclosureState.disclosureMessage.Toggle({ item })),
     ),
   }),
 });

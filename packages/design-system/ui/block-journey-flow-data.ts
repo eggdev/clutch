@@ -1,4 +1,4 @@
-import { fill, slotAt } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { DataSlot } from '@repo/design-system/ui/block-colors';
 import type {
   BlockJourneyFlowLabels,
@@ -69,8 +69,8 @@ function layoutOf(input: JourneyInput) {
   const { steps } = input;
   const last = steps.length - 1;
   const channelIds = input.channels.map((c) => c.id);
-  const channels: Readonly<Record<string, PlacedChannel>> = Object.fromEntries(
-    input.channels.map((c, i) => [c.id, { ...c, steps: c.counts, slot: slotAt(i) }]),
+  const channels: Readonly<globalThis.Record<string, PlacedChannel>> = Object.fromEntries(
+    input.channels.map((c, i) => [c.id, { ...c, steps: c.counts, slot: BlockAnalytics.slotAt(i) }]),
   );
   const totals = steps.map((_, k) => sum(input.channels.map((c) => c.counts[k] ?? 0)));
   const scale = SPAN / Math.max(1, totals[0] ?? 1);
@@ -80,7 +80,7 @@ function layoutOf(input: JourneyInput) {
   const stepIds = steps.map((s) => s.id);
   const dropIds = steps.slice(1).map((s) => s.drop?.id ?? `drop-${s.id}`);
 
-  const sourceTop: Record<string, number> = {};
+  const sourceTop: globalThis.Record<string, number> = {};
   let top = 19;
   for (const c of input.channels) {
     sourceTop[c.id] = top;
@@ -105,7 +105,7 @@ function layoutOf(input: JourneyInput) {
     height: ((totals[k] ?? 0) - (totals[k + 1] ?? 0)) * scale,
   }));
 
-  const links: Array<JourneyLink> = [];
+  const links: JourneyLink[] = [];
   let offset = 0;
   for (const [i, c] of input.channels.entries()) {
     const first = c.counts[0] ?? 0;
@@ -113,7 +113,7 @@ function layoutOf(input: JourneyInput) {
       hit: `c:${c.id}`,
       from: `c:${c.id}`,
       to: `n:${stepIds[0] ?? ''}`,
-      slot: slotAt(i),
+      slot: BlockAnalytics.slotAt(i),
       x0: NODE_W,
       x1: colX(0),
       a: sourceTop[c.id] ?? 0,
@@ -206,7 +206,7 @@ export function journeyOf(
   const dropSentence = (k: number) => {
     const cur = totals[k] ?? 0;
     const next = totals[k + 1] ?? 0;
-    return fill(labels.dropSentence, {
+    return BlockAnalytics.fill(labels.dropSentence, {
       lead: steps[k + 1]?.drop?.lead ?? '',
       lost: fmt(cur - next),
       share: dropPercent(next, cur),
@@ -229,7 +229,7 @@ export function journeyOf(
     const id = hit.slice(2);
     const ch = hit.startsWith('c:') ? channels[id] : undefined;
     if (ch !== undefined) {
-      return fill(labels.channelOption, {
+      return BlockAnalytics.fill(labels.channelOption, {
         name: ch.name,
         first: fmt(ch.steps[0] ?? 0),
         firstVerb,
@@ -240,11 +240,14 @@ export function journeyOf(
     }
     const step = stepIds.indexOf(id);
     if (step === 0) {
-      return fill(labels.firstStep, { name: steps[0]?.name ?? '', count: fmt(totals[0] ?? 0) });
+      return BlockAnalytics.fill(labels.firstStep, {
+        name: steps[0]?.name ?? '',
+        count: fmt(totals[0] ?? 0),
+      });
     }
     if (step > 0) {
       const count = totals[step] ?? 0;
-      return fill(labels.stepOption, {
+      return BlockAnalytics.fill(labels.stepOption, {
         name: steps[step]?.name ?? '',
         count: fmt(count),
         share: percent(count, totals[0] ?? 0),
@@ -255,12 +258,12 @@ export function journeyOf(
   };
   const journeyCaption = (trace: string): string => {
     if (trace === '') {
-      return fill(labels.biggestDrop, { place: biggestDrop(totals) });
+      return BlockAnalytics.fill(labels.biggestDrop, { place: biggestDrop(totals) });
     }
     const id = trace.slice(2);
     const ch = trace.startsWith('c:') ? channels[id] : undefined;
     if (ch !== undefined) {
-      return fill(labels.channelSummary, {
+      return BlockAnalytics.fill(labels.channelSummary, {
         name: ch.name,
         first: fmt(ch.steps[0] ?? 0),
         firstVerb,
@@ -279,7 +282,7 @@ export function journeyOf(
       if (s > 0) {
         const cur = totals[s] ?? 0;
         const prev = totals[s - 1] ?? 1;
-        return fill(labels.wentOn, {
+        return BlockAnalytics.fill(labels.wentOn, {
           count: fmt(cur),
           prev: fmt(prev),
           verb: steps[s - 1]?.verb ?? '',

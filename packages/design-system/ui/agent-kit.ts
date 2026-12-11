@@ -1,6 +1,6 @@
-import { dataColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { DataSlot } from '@repo/design-system/ui/block-colors';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import { Effect, Stream } from 'effect';
 import { Subscription } from 'effect/ui';
@@ -31,7 +31,7 @@ export type ToneColors = {
 };
 
 /** The categorical slot of theme.css that each tone reads, and its strength. `lilac` is violet's ink. */
-export const toneSlot: Readonly<Record<Tone, readonly [DataSlot, 'fill' | 'ink']>> = {
+export const toneSlot: Readonly<globalThis.Record<Tone, readonly [DataSlot, 'fill' | 'ink']>> = {
   blue: [1, 'fill'],
   green: [9, 'fill'],
   orange: [6, 'fill'],
@@ -42,11 +42,11 @@ export const toneSlot: Readonly<Record<Tone, readonly [DataSlot, 'fill' | 'ink']
 };
 
 const tone = ([slot, strength]: readonly [DataSlot, 'fill' | 'ink']): ToneColors => {
-  const solid = dataColors(slot)[strength];
-  return { solid, dim: withAlpha(solid, 0.3) };
+  const solid = BlockColors.dataColors(slot)[strength];
+  return { solid, dim: BlockColors.withAlpha(solid, 0.3) };
 };
 
-export const toneColors: Readonly<Record<Tone, ToneColors>> = {
+export const toneColors: Readonly<globalThis.Record<Tone, ToneColors>> = {
   blue: tone(toneSlot.blue),
   green: tone(toneSlot.green),
   orange: tone(toneSlot.orange),
@@ -86,6 +86,6 @@ export const beatSubscription = <M>(
   Subscription.make(name, key, () => Stream.fromEffect(Effect.sleep(ms)).pipe(Stream.as(beat)));
 
 /** The ink of an app tile's icon: the `on-data` role. */
-export const tileInk = nativeTokens.dark.onData;
+export const tileInk = NativeTokens.nativeTokens.dark.onData;
 /** The hairline ring inside an app tile, on web: private to the tile in theme.css. */
 export const tileRing = 'var(--data-tile-ring)';

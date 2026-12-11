@@ -1,38 +1,40 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { URGENT_CHIP, requestCountText } from '@repo/design-system/ui/block-selection-toolbar-data';
+import * as BlockSelectionToolbarData from '@repo/design-system/ui/block-selection-toolbar-data';
 import type { WaitingRequest } from '@repo/design-system/ui/block-selection-toolbar-data';
 import type { BlockSelectionToolbarOptions } from '@repo/design-system/ui/block-selection-toolbar-options';
-import {
-  BlockSelectionToolbarMessage as Message,
-  blockSelectionToolbarSpec,
-  blockSelectionToolbarState,
-  blockSelectionToolbarView,
-} from '@repo/design-system/ui/block-selection-toolbar-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Checkbox } from '@repo/design-system/ui/native/checkbox';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as BlockSelectionToolbarState from '@repo/design-system/ui/block-selection-toolbar-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as NativeCheckbox from '@repo/design-system/ui/native/checkbox';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Archive, Check, Trash2, X } from 'lucide';
 
-const sp = nativeMetrics.spacing;
+const sp = NativeTokens.nativeMetrics.spacing;
 
-const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeThemeReads }).make({
-  ...blockSelectionToolbarState,
+const Control = Native.component({
+  ...BlockSelectionToolbarState.blockSelectionToolbarSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockSelectionToolbarState.blockSelectionToolbarState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { rows, count, all, notice, noticeText } = blockSelectionToolbarView(model);
+    const { rows, count, all, notice, noticeText } =
+      BlockSelectionToolbarState.blockSelectionToolbarView(model);
 
     const row = (r: WaitingRequest) => {
       const on = model.selected.includes(r.id);
       const id = `waiting-${r.id}`;
       return Pressable(h, {
-        onPress: Message.Toggled({ id: r.id, on: !on }),
+        onPress: BlockSelectionToolbarState.BlockSelectionToolbarMessage.Toggled({
+          id: r.id,
+          on: !on,
+        }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .key(r.id)
@@ -53,17 +55,21 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
           backgroundColor: on ? theme.press : 'transparent',
         })
         .children(
-          Checkbox(h, {
+          NativeCheckbox.checkbox(h, {
             key: id,
             id,
             checked: on,
-            onCheckedChange: (next) => Message.Toggled({ id: r.id, on: next }),
+            onCheckedChange: (next) =>
+              BlockSelectionToolbarState.BlockSelectionToolbarMessage.Toggled({
+                id: r.id,
+                on: next,
+              }),
           }),
           h.view.style({ flex: 1, minWidth: 0 }).children(
             h.text
               .prop('numberOfLines', 1)
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 fontWeight: '500',
                 color: theme.fg,
@@ -72,34 +78,33 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
             h.text
               .prop('numberOfLines', 1)
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3,
                 color: theme.fgMuted,
               })
               .children(r.detail),
           ),
-          r.urgent
-            ? h.view
-                .style({
-                  borderRadius: nativeMetrics.radiusPill,
-                  paddingHorizontal: sp * 2,
-                  paddingVertical: sp * 0.5,
-                  backgroundColor: nativeColor(URGENT_CHIP.bg),
-                })
-                .children(
-                  h.text
-                    .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: sp * 3,
-                      fontWeight: '500',
-                      color: nativeColor(URGENT_CHIP.fg),
-                    })
-                    .children('Urgent'),
-                )
-            : null,
+          r.urgent &&
+            h.view
+              .style({
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                paddingHorizontal: sp * 2,
+                paddingVertical: sp * 0.5,
+                backgroundColor: nativeColor(BlockSelectionToolbarData.URGENT_CHIP.bg),
+              })
+              .children(
+                h.text
+                  .style({
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: sp * 3,
+                    fontWeight: '500',
+                    color: nativeColor(BlockSelectionToolbarData.URGENT_CHIP.fg),
+                  })
+                  .children('Urgent'),
+              ),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3,
               color: theme.fgMuted,
               fontVariant: ['tabular-nums'],
@@ -108,7 +113,11 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
         );
     };
 
-    const action = (label: string, icon: typeof Check, msg: typeof Message.Type) =>
+    const action = (
+      label: string,
+      icon: typeof Check,
+      msg: typeof BlockSelectionToolbarState.BlockSelectionToolbarMessage.Type,
+    ) =>
       Pressable(h, {
         onPress: msg,
         props: { pressedStyle: { opacity: 0.8 } },
@@ -122,13 +131,13 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
           gap: sp * 1.5,
           height: sp * 8,
           paddingHorizontal: sp * 2.5,
-          borderRadius: nativeMetrics.radiusPill,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
         })
         .children(
-          Icon(h, { icon, size: 16, color: theme.fg }),
+          uiIcon(h, { icon, size: 16, color: theme.fg }),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               fontWeight: '600',
               color: theme.fg,
@@ -163,41 +172,41 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
                   .children('Waiting list'),
                 h.text
                   .style(chrome.subtitle.text)
-                  .children(`${requestCountText(rows.length)} for an earlier slot`),
-              ),
-            notice === null
-              ? null
-              : h.view
-                  .key('notice')
-                  .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
                   .children(
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: sp * 3.5,
-                        color: theme.fgMuted,
-                      })
-                      .children(noticeText),
-                    notice.kind === 'offered'
-                      ? null
-                      : Pressable(h, {
-                          onPress: Message.Undone(),
-                          props: { pressedStyle: { opacity: 0.85 } },
-                        })
-                          .prop('accessible', true)
-                          .prop('accessibilityRole', 'button')
-                          .prop('accessibilityLabel', 'Undo')
-                          .style({
-                            ...chrome.button.view,
-                            ...chrome.h8.view,
-                            ...chrome.outline.view,
-                          })
-                          .children(
-                            h.text
-                              .style({ ...chrome.button.text, ...chrome.outline.text })
-                              .children('Undo'),
-                          ),
+                    `${BlockSelectionToolbarData.requestCountText(rows.length)} for an earlier slot`,
                   ),
+              ),
+            notice !== null &&
+              h.view
+                .key('notice')
+                .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
+                .children(
+                  h.text
+                    .style({
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      color: theme.fgMuted,
+                    })
+                    .children(noticeText),
+                  notice.kind !== 'offered' &&
+                    Pressable(h, {
+                      onPress: BlockSelectionToolbarState.BlockSelectionToolbarMessage.Undone(),
+                      props: { pressedStyle: { opacity: 0.85 } },
+                    })
+                      .prop('accessible', true)
+                      .prop('accessibilityRole', 'button')
+                      .prop('accessibilityLabel', 'Undo')
+                      .style({
+                        ...chrome.button.view,
+                        ...chrome.h8.view,
+                        ...chrome.outline.view,
+                      })
+                      .children(
+                        h.text
+                          .style({ ...chrome.button.text, ...chrome.outline.text })
+                          .children('Undo'),
+                      ),
+                ),
           ),
         h.view
           .style({
@@ -211,16 +220,19 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
             borderBottomColor: theme.line,
           })
           .children(
-            Checkbox(h, {
+            NativeCheckbox.checkbox(h, {
               key: 'waiting-all',
               id: 'waiting-all',
               checked: allState,
               disabled: rows.length === 0,
               attrs: { 'aria-label': 'Select all requests' },
-              onCheckedChange: () => Message.ToggledAll({ on: !all }),
+              onCheckedChange: () =>
+                BlockSelectionToolbarState.BlockSelectionToolbarMessage.ToggledAll({ on: !all }),
             }),
             Pressable(h, {
-              onPress: Message.ToggledAll({ on: !all }),
+              onPress: BlockSelectionToolbarState.BlockSelectionToolbarMessage.ToggledAll({
+                on: !all,
+              }),
               props: { disabled: rows.length === 0 },
             })
               .prop('accessible', true)
@@ -230,7 +242,7 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     color: theme.fgMuted,
                   })
@@ -243,7 +255,7 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: sp * 3.5,
                     color: theme.fgMuted,
                   })
@@ -253,65 +265,76 @@ const Control = Native.component({ ...blockSelectionToolbarSpec, reads: nativeTh
               .prop('accessibilityLabel', 'Requests')
               .style({ padding: sp * 2, gap: sp * 0.5 })
               .children(rows.map(row)),
-        count === 0
-          ? null
-          : h.view
-              .key('bar')
-              .prop('accessible', true)
-              .prop('accessibilityLabel', 'Selected requests')
-              .style({
-                flexDirection: 'row',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: sp * 1,
-                margin: sp * 3,
-                padding: sp * 1.5,
-                paddingLeft: sp * 4,
-                borderRadius: nativeMetrics.radiusPill,
-                borderWidth: 1,
-                borderStyle: 'solid',
-                borderColor: theme.line,
-                backgroundColor: theme.surfaceRaised,
-              })
-              .children(
-                h.view
-                  .style({ flexDirection: 'row', alignItems: 'center', marginRight: sp * 2 })
-                  .children(
-                    RollingNumber(h, { key: 'selected-count', text: String(count) }),
-                    h.text
-                      .style({
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: sp * 3.5,
-                        fontWeight: '500',
-                        color: theme.fg,
-                      })
-                      .children(` ${count === 1 ? 'request' : 'requests'} selected`),
-                  ),
-                action('Offer slot', Check, Message.Offered()),
-                action('Archive', Archive, Message.Archived()),
-                action('Delete', Trash2, Message.Deleted()),
-                Pressable(h, {
-                  onPress: Message.Cleared(),
-                  props: { pressedStyle: { opacity: 0.8 } },
-                })
-                  .prop('accessible', true)
-                  .prop('accessibilityRole', 'button')
-                  .prop('accessibilityLabel', 'Clear selection')
-                  .style({
-                    width: sp * 8,
-                    height: sp * 8,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: nativeMetrics.radiusPill,
-                  })
-                  .children(Icon(h, { icon: X, size: 16, color: theme.fgMuted })),
+        count !== 0 &&
+          h.view
+            .key('bar')
+            .prop('accessible', true)
+            .prop('accessibilityLabel', 'Selected requests')
+            .style({
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: sp * 1,
+              margin: sp * 3,
+              padding: sp * 1.5,
+              paddingLeft: sp * 4,
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
+              borderWidth: 1,
+              borderStyle: 'solid',
+              borderColor: theme.line,
+              backgroundColor: theme.surfaceRaised,
+            })
+            .children(
+              h.view
+                .style({ flexDirection: 'row', alignItems: 'center', marginRight: sp * 2 })
+                .children(
+                  rollingNumber(h, { key: 'selected-count', text: String(count) }),
+                  h.text
+                    .style({
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: sp * 3.5,
+                      fontWeight: '500',
+                      color: theme.fg,
+                    })
+                    .children(` ${count === 1 ? 'request' : 'requests'} selected`),
+                ),
+              action(
+                'Offer slot',
+                Check,
+                BlockSelectionToolbarState.BlockSelectionToolbarMessage.Offered(),
               ),
+              action(
+                'Archive',
+                Archive,
+                BlockSelectionToolbarState.BlockSelectionToolbarMessage.Archived(),
+              ),
+              action(
+                'Delete',
+                Trash2,
+                BlockSelectionToolbarState.BlockSelectionToolbarMessage.Deleted(),
+              ),
+              Pressable(h, {
+                onPress: BlockSelectionToolbarState.BlockSelectionToolbarMessage.Cleared(),
+                props: { pressedStyle: { opacity: 0.8 } },
+              })
+                .prop('accessible', true)
+                .prop('accessibilityRole', 'button')
+                .prop('accessibilityLabel', 'Clear selection')
+                .style({
+                  width: sp * 8,
+                  height: sp * 8,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                })
+                .children(uiIcon(h, { icon: X, size: 16, color: theme.fgMuted })),
+            ),
       );
   },
 });
 
-export function BlockSelectionToolbar<M>(
+export function blockSelectionToolbar<M>(
   h: ThemedH<M>,
   options: BlockSelectionToolbarOptions = {},
 ) {

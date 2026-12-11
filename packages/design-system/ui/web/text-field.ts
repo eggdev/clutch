@@ -1,11 +1,11 @@
 import type { TextFieldOptions } from '@repo/design-system/ui/options';
-import { Input as StyledInput } from '@repo/design-system/ui/web/input';
+import { input as styledInput } from '@repo/design-system/ui/web/input';
 import type { Html } from 'effect/ui/html';
 import { Input } from 'effect/ui/kit';
 
-export function TextField<M>(h: Html.H<M>, options: TextFieldOptions<M>) {
+export function textField<M>(h: Html.H<M>, options: TextFieldOptions<M>) {
   return Input(h, {
-    element: StyledInput(h, { disabled: options.disabled }),
+    element: styledInput(h, { disabled: options.disabled }),
     props: { value: options.value, disabled: options.disabled },
     onUpdate: ({ value }) => options.onUpdate(value),
   })

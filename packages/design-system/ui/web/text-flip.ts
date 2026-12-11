@@ -1,16 +1,6 @@
 import { textEffects } from '@repo/design-system/ui/styles/text-effects';
 import type { TextFlipOptions } from '@repo/design-system/ui/text-flip-options';
-import {
-  FLIP_DEFAULT_INTERVAL_MS,
-  FlipMessage,
-  FlipModel,
-  flipAdvance,
-  flipInitial,
-  flipProps,
-  flipSentence,
-  flipSubscriptions,
-  flipWord,
-} from '@repo/design-system/ui/text-flip-state';
+import * as TextFlipState from '@repo/design-system/ui/text-flip-state';
 import { textEffectsWeb } from '@repo/design-system/ui/web/internal/text-effects.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -27,22 +17,23 @@ const phaseStyle = (phase: 'resting' | 'leaving' | 'staged') => {
 
 const Control = Html.component({
   name: 'TextFlip',
-  props: flipProps,
-  model: FlipModel,
-  message: FlipMessage,
+  props: TextFlipState.flipProps,
+  model: TextFlipState.FlipModel,
+  message: TextFlipState.FlipMessage,
 }).make({
-  init: () => flipInitial(),
+  init: () => TextFlipState.flipInitial(),
   update: {
-    Elapsed: ($, message) => $.evolve(flipAdvance($.model, $.props.words.length, message)),
+    Elapsed: ($, message) =>
+      $.evolve(TextFlipState.flipAdvance($.model, $.props.words.length, message)),
   },
-  subscriptions: ({ model, props }) => flipSubscriptions(model, props),
+  subscriptions: ({ model, props }) => TextFlipState.flipSubscriptions(model, props),
   view: (h, model) => {
     const { prefix, words, className, wordClassName } = h.props;
     return h.div.class(stylex.props(textEffects.flip).className, className).children(
       h.span
         .key('sentence')
         .class(stylex.props(textEffectsWeb.srOnly).className)
-        .children(flipSentence(prefix, words)),
+        .children(TextFlipState.flipSentence(prefix, words)),
       h.span.key('prefix').attr('aria-hidden', 'true').children(prefix),
       h.span
         .key('word')
@@ -53,19 +44,19 @@ const Control = Html.component({
             .className,
           wordClassName,
         )
-        .children(flipWord(words, model.index)),
+        .children(TextFlipState.flipWord(words, model.index)),
     );
   },
 });
 
 /** A fixed phrase followed by a word that flips through a list. */
-export const TextFlip = <M>(h: Html.H<M>, options: TextFlipOptions) =>
+export const textFlip = <M>(h: Html.H<M>, options: TextFlipOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
       prefix: options.prefix,
       words: options.words,
-      interval: options.interval ?? FLIP_DEFAULT_INTERVAL_MS,
+      interval: options.interval ?? TextFlipState.FLIP_DEFAULT_INTERVAL_MS,
       reducedMotion: options.reducedMotion ?? prefersReducedMotion(),
       ...(options.className === undefined ? {} : { className: options.className }),
       ...(options.wordClassName === undefined ? {} : { wordClassName: options.wordClassName }),

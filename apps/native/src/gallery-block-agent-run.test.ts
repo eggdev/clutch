@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { AgentRun } from '@repo/design-system/ui/native/block-agent-run';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { agentRun } from '@repo/design-system/ui/native/block-agent-run';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -9,13 +9,13 @@ import { expect, test } from 'vitest';
 
 const Inner = Native.component({
   name: 'NativeRunInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
   init: () => null,
   update: {},
-  view: (h) => AgentRun(h, { key: 'run', beatMs: 0 }),
+  view: (h) => agentRun(h, { key: 'run', beatMs: 0 }),
 });
 const Root = Native.component({
   name: 'NativeRunTest',
@@ -24,7 +24,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const labelled = (label: string) =>

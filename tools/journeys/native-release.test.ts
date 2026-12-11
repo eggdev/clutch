@@ -6,9 +6,9 @@ import { nativeRelease } from '@tools/journeys/native-release';
 const root = path.join(import.meta.dir, '../..');
 
 test('the release build embeds the API at the device port, and the health check reads the API here', async () => {
-  const builds: Array<ReadonlyArray<string>> = [];
-  const checked: Array<string> = [];
-  const runs: Array<string | undefined> = [];
+  const builds: ReadonlyArray<string>[] = [];
+  const checked: string[] = [];
+  const runs: (string | undefined)[] = [];
   const code = await nativeRelease(root, {
     port: 11_355,
     up: (url) => {

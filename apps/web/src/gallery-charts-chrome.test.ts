@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { chartColors } from '@repo/design-system/ui/chart-chrome-options';
-import { cursorPanelAt, legendShare } from '@repo/design-system/ui/chart-chrome-scene';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
+import * as ChartChromeOptions from '@repo/design-system/ui/chart-chrome-options';
+import * as ChartChromeScene from '@repo/design-system/ui/chart-chrome-scene';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { chartsChrome } from '@repo/design-system/ui/styles/charts-chrome';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Layer, Schema } from 'effect';
@@ -77,7 +77,7 @@ const paths = (root: Root, fill: string, opacity?: string) =>
 const svgTexts = (root: Root) =>
   nodes(root, (node) => node.tag === 'text').map((node) => Locator.textOf(node));
 
-const [primary, secondary] = chartColors;
+const [primary, secondary] = ChartChromeOptions.chartColors;
 const faded = klass(chartsChrome.legendFaded);
 const hovered = klass(chartsChrome.legendHovered);
 
@@ -129,10 +129,13 @@ test('web charts-cursor-tooltip shows a cell on hover and on focus and fades out
 
 test('the cursor panel sits 16 points beside the cursor, flips near the far edge and stays inside', () => {
   const box = { width: 640, height: 256 };
-  expect(cursorPanelAt(box, { x: 100, y: 128 })).toEqual({ left: 116, top: 100 });
-  expect(cursorPanelAt(box, { x: 600, y: 128 })).toEqual({ left: 600 - 16 - 148, top: 100 });
-  expect(cursorPanelAt(box, { x: 100, y: 0 }).top).toBe(16);
-  expect(cursorPanelAt(box, { x: 100, y: 256 }).top).toBe(256 - 56 - 16);
+  expect(ChartChromeScene.cursorPanelAt(box, { x: 100, y: 128 })).toEqual({ left: 116, top: 100 });
+  expect(ChartChromeScene.cursorPanelAt(box, { x: 600, y: 128 })).toEqual({
+    left: 600 - 16 - 148,
+    top: 100,
+  });
+  expect(ChartChromeScene.cursorPanelAt(box, { x: 100, y: 0 }).top).toBe(16);
+  expect(ChartChromeScene.cursorPanelAt(box, { x: 100, y: 256 }).top).toBe(256 - 56 - 16);
 });
 
 test('web charts-legend-hover dims the other line while a legend row is hovered or focused', async () => {
@@ -215,8 +218,12 @@ test('web charts-legend-progress measures each figure against its maximum', asyn
 });
 
 test('legend share is the figure over its maximum, kept between 0 and 100', () => {
-  expect(legendShare({ label: 'a', value: 420, maxValue: 600, color: primary })).toBe(70);
-  expect(legendShare({ label: 'a', value: 700, maxValue: 600, color: primary })).toBe(100);
+  expect(
+    ChartChromeScene.legendShare({ label: 'a', value: 420, maxValue: 600, color: primary }),
+  ).toBe(70);
+  expect(
+    ChartChromeScene.legendShare({ label: 'a', value: 700, maxValue: 600, color: primary }),
+  ).toBe(100);
 });
 
 test('web charts-shadcn-axis-label places string, rotated, offset and corner labels on every axis', async () => {
@@ -389,11 +396,11 @@ const contrast = (a: string, b: string) => {
 };
 
 test('the dark palette keeps WCAG AA: 4.5:1 for text and 3:1 for each series and line', () => {
-  const { dark } = nativeTokens;
+  const { dark } = NativeTokens.nativeTokens;
   for (const surface of [dark.surface, dark.bg]) {
     expect(contrast(dark.fg, surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(dark.fgMuted, surface)).toBeGreaterThanOrEqual(4.5);
-    for (const color of chartColors) {
+    for (const color of ChartChromeOptions.chartColors) {
       expect(contrast(color, surface)).toBeGreaterThanOrEqual(3);
     }
   }

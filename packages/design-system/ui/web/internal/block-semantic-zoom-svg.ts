@@ -1,18 +1,20 @@
-import { slotAt } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { WorkStatus } from '@repo/design-system/ui/block-semantic-zoom-options';
-import { TEAM_FONT } from '@repo/design-system/ui/block-semantic-zoom-state';
+import * as BlockSemanticZoomState from '@repo/design-system/ui/block-semantic-zoom-state';
 import type { BlockSemanticZoomMessage as Message } from '@repo/design-system/ui/block-semantic-zoom-state';
-import { mapPercent } from '@repo/design-system/ui/block-semantic-zoom-world';
+import * as BlockSemanticZoomWorld from '@repo/design-system/ui/block-semantic-zoom-world';
 import type { MapNode, SemanticWorld } from '@repo/design-system/ui/block-semantic-zoom-world';
 import type { Html } from 'effect/ui/html';
 
-export const svgAttrs = (attrs: Record<string, string | number>): Record<string, string> =>
+export const svgAttrs = (
+  attrs: globalThis.Record<string, string | number>,
+): globalThis.Record<string, string> =>
   Object.fromEntries(Object.entries(attrs).map(([k, v]) => [k, String(v)]));
 
 /** A team's categorical slot as its fill. */
-const teamFill = (team: number) => `var(--data-${slotAt(team)}-fill)`;
+const teamFill = (team: number) => `var(--data-${BlockAnalytics.slotAt(team)}-fill)`;
 /** A task's status role. */
-const STATUS_FILL: Readonly<Record<WorkStatus, string>> = {
+const STATUS_FILL: Readonly<globalThis.Record<WorkStatus, string>> = {
   open: 'var(--data-1-fill)',
   done: 'var(--success-fg)',
   blocked: 'var(--warning-fg)',
@@ -49,7 +51,7 @@ export function renderSemanticZoomSvgNodes(
             svgAttrs({
               x: t.x + 14,
               y: t.y + 26,
-              'font-size': TEAM_FONT,
+              'font-size': BlockSemanticZoomState.TEAM_FONT,
               'font-weight': 600,
               fill: 'var(--fg)',
               'data-lod': 'team',
@@ -69,7 +71,7 @@ export function renderSemanticZoomSvgNodes(
               'pointer-events': 'none',
             }),
           )
-          .children(`${mapPercent(t)}% done`),
+          .children(`${BlockSemanticZoomWorld.mapPercent(t)}% done`),
       );
   });
 

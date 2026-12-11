@@ -1,20 +1,15 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { IntegrationTool } from '@repo/design-system/ui/block-integrations-data';
 import type { BlockIntegrationsOptions } from '@repo/design-system/ui/block-integrations-options';
-import {
-  BlockIntegrationsMessage as Message,
-  blockIntegrationsSpec,
-  blockIntegrationsState,
-  blockIntegrationsView,
-} from '@repo/design-system/ui/block-integrations-state';
+import * as BlockIntegrationsState from '@repo/design-system/ui/block-integrations-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockIntegrationsWeb as web } from '@repo/design-system/ui/web/internal/block-integrations.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, LoaderCircle, Search, Settings, X } from 'lucide';
@@ -22,10 +17,10 @@ import { CircleCheck, LoaderCircle, Search, Settings, X } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockIntegrationsSpec).make({
-  ...blockIntegrationsState,
+const Control = Html.component(BlockIntegrationsState.blockIntegrationsSpec).make({
+  ...BlockIntegrationsState.blockIntegrationsState,
   view: (h, model) => {
-    const { q, counts, shown } = blockIntegrationsView(model);
+    const { q, counts, shown } = BlockIntegrationsState.blockIntegrationsView(model);
 
     const filters = h.div
       .attr('role', 'radiogroup')
@@ -44,9 +39,11 @@ const Control = Html.component(blockIntegrationsSpec).make({
                 .attr('value', value)
                 .class(css(blockChromeWeb.srOnly))
                 .checked(active)
-                .on('change', () => Message.Filtered({ value })),
+                .on('change', () =>
+                  BlockIntegrationsState.BlockIntegrationsMessage.Filtered({ value }),
+                ),
               label,
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: `integrations-count-${value}`,
                 text: String(count),
                 className: css(web.filterCount),
@@ -60,7 +57,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
       if (s === undefined) {
         return '';
       }
-      const tone = hueColors[t.hue];
+      const tone = BlockColors.hueColors[t.hue];
       const panel = `integrations-panel-${t.id}`;
       return h.li
         .key(t.id)
@@ -72,11 +69,11 @@ const Control = Html.component(blockIntegrationsSpec).make({
                 .attr('aria-hidden', 'true')
                 .class(css(web.tile))
                 .style({
-                  borderColor: withAlpha(tone.fill, 0.2),
-                  backgroundColor: withAlpha(tone.fill, 0.1),
+                  borderColor: BlockColors.withAlpha(tone.fill, 0.2),
+                  backgroundColor: BlockColors.withAlpha(tone.fill, 0.1),
                   color: tone.ink,
                 })
-                .children(Icon(h, { icon: t.icon, size: 16 })),
+                .children(icon(h, { icon: t.icon, size: 16 })),
               h.div
                 .class(css(web.rowText))
                 .children(
@@ -93,23 +90,25 @@ const Control = Html.component(blockIntegrationsSpec).make({
               ? h.div.class(css(web.rowActions)).children(
                   h.span
                     .class(css(web.connectedPill))
-                    .children(Icon(h, { icon: CircleCheck, size: 12 }), 'Connected'),
-                  Button(h, {
+                    .children(icon(h, { icon: CircleCheck, size: 12 }), 'Connected'),
+                  button(h, {
                     variant: 'outline',
-                    onPress: Message.Configure({ id: t.id }),
+                    onPress: BlockIntegrationsState.BlockIntegrationsMessage.Configure({
+                      id: t.id,
+                    }),
                   })
                     .attr('aria-label', `Configure ${t.name}, connected`)
                     .attr('aria-expanded', s.open ? 'true' : 'false')
                     .attr('aria-controls', panel)
-                    .children(Icon(h, { icon: Settings, size: 14 }), 'Configure'),
+                    .children(icon(h, { icon: Settings, size: 14 }), 'Configure'),
                 )
-              : Button(h, {
+              : button(h, {
                   disabled: s.pending,
-                  onPress: Message.Connect({ id: t.id }),
+                  onPress: BlockIntegrationsState.BlockIntegrationsMessage.Connect({ id: t.id }),
                 })
                   .attr('aria-label', s.pending ? `Connecting ${t.name}` : `Connect ${t.name}`)
                   .children(
-                    s.pending ? Icon(h, { icon: LoaderCircle, size: 14 }) : '',
+                    s.pending ? icon(h, { icon: LoaderCircle, size: 14 }) : '',
                     s.pending ? 'Connecting' : 'Connect',
                   ),
           ),
@@ -122,17 +121,23 @@ const Control = Html.component(blockIntegrationsSpec).make({
                     .attr('for', `integrations-setting-${t.id}`)
                     .class(css(web.settingLabel))
                     .children(
-                      Switch(h, {
+                      switchControl(h, {
                         key: `integrations-setting-${t.id}`,
                         id: `integrations-setting-${t.id}`,
                         checked: s.setting,
-                        onCheckedChange: (on) => Message.Switched({ id: t.id, on }),
+                        onCheckedChange: (on) =>
+                          BlockIntegrationsState.BlockIntegrationsMessage.Switched({
+                            id: t.id,
+                            on,
+                          }),
                       }),
                       t.setting,
                     ),
-                  Button(h, {
+                  button(h, {
                     variant: 'ghost',
-                    onPress: Message.Disconnect({ id: t.id }),
+                    onPress: BlockIntegrationsState.BlockIntegrationsMessage.Disconnect({
+                      id: t.id,
+                    }),
                     label: 'Disconnect',
                   }).attr('aria-label', `Disconnect ${t.name}`),
                 )
@@ -141,18 +146,20 @@ const Control = Html.component(blockIntegrationsSpec).make({
     };
 
     const search = h.div.class(css(web.searchWrap)).children(
-      h.span.class(css(web.searchIcon)).children(Icon(h, { icon: Search, size: 14 })),
-      Input(h, { className: css(web.searchInput) })
+      h.span.class(css(web.searchIcon)).children(icon(h, { icon: Search, size: 14 })),
+      input(h, { className: css(web.searchInput) })
         .attr('type', 'text')
         .attr('aria-label', 'Search tools')
         .attr('placeholder', 'Search tools')
         .attr('autocomplete', 'off')
         .value(model.query)
-        .on('input', ({ value }) => Message.Searched({ value }))
+        .on('input', ({ value }) =>
+          BlockIntegrationsState.BlockIntegrationsMessage.Searched({ value }),
+        )
         .on('keydown', ({ key }) => {
-          let msg: typeof Message.Type | undefined;
+          let msg: typeof BlockIntegrationsState.BlockIntegrationsMessage.Type | undefined;
           if (key === 'Escape' && model.query !== '') {
-            msg = Message.Cleared();
+            msg = BlockIntegrationsState.BlockIntegrationsMessage.Cleared();
           }
           return msg;
         }),
@@ -162,8 +169,8 @@ const Control = Html.component(blockIntegrationsSpec).make({
             .attr('type', 'button')
             .attr('aria-label', 'Clear search')
             .class(css(web.clearBtn, blockChromeWeb.hoverFill))
-            .on('click', Message.Cleared())
-            .children(Icon(h, { icon: X, size: 14 })),
+            .on('click', BlockIntegrationsState.BlockIntegrationsMessage.Cleared())
+            .children(icon(h, { icon: X, size: 14 })),
     );
 
     return h.section
@@ -206,7 +213,7 @@ const Control = Html.component(blockIntegrationsSpec).make({
  * Integrations catalog: search tools, filter by category or connection status,
  * connect asynchronously, toggle per-tool settings and disconnect.
  */
-export function BlockIntegrations<M>(h: Html.H<M>, options: BlockIntegrationsOptions = {}) {
+export function blockIntegrations<M>(h: Html.H<M>, options: BlockIntegrationsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

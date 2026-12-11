@@ -1,28 +1,17 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { BlockBudgetVarianceOptions } from '@repo/design-system/ui/block-budget-variance-options';
+import * as BlockBudgetVarianceState from '@repo/design-system/ui/block-budget-variance-state';
+import { blockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import * as BlockBudgetVarianceParts from '@repo/design-system/ui/native/internal/block-budget-variance-parts';
 import {
-  BlockBudgetVarianceMessage as Message,
-  blockBudgetVarianceEmit,
-  blockBudgetVarianceProps,
-  blockBudgetVarianceSpec,
-  blockBudgetVarianceState,
-  blockBudgetVarianceView,
-} from '@repo/design-system/ui/block-budget-variance-state';
-import { BlockRangePicker } from '@repo/design-system/ui/native/block-range-picker';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  Bar,
-  FigureBlock,
-  SubLine,
-} from '@repo/design-system/ui/native/internal/block-budget-variance-parts';
-import {
-  blockBudgetVariance,
+  blockBudgetVariance as blockBudgetVarianceStyles,
   blockBudgetVarianceNative,
 } from '@repo/design-system/ui/native/styles/block-budget-variance';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronUp } from 'lucide';
 
@@ -37,15 +26,19 @@ const axisPlace = (at: number, align: 'start' | 'center' | 'end') => {
   return { left: `${at - 12.5}%`, width: '25%', alignItems: 'center' } as const;
 };
 
-const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThemeReads }).make({
-  ...blockBudgetVarianceState,
+const Control = Native.component({
+  ...BlockBudgetVarianceState.blockBudgetVarianceSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockBudgetVarianceState.blockBudgetVarianceState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockBudgetVariance(theme);
+    const own = blockBudgetVarianceStyles(theme);
     const over = blockBudgetVarianceNative(theme);
     const chrome = blockChrome(theme);
     const p = h.props;
-    const { period, labels, total, totalText, teams, axis } = blockBudgetVarianceView(p, model);
+    const { period, labels, total, totalText, teams, axis } =
+      BlockBudgetVarianceState.blockBudgetVarianceView(p, model);
 
     const totalCard = h.view
       .key('total')
@@ -60,11 +53,11 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
               .style(own.lead.view)
               .children(
                 h.text.style(own.totalName.text).children(p.totalLabel),
-                SubLine(h, totalText, labels.of),
+                BlockBudgetVarianceParts.subLine(h, totalText, labels.of),
               ),
-            FigureBlock(h, total, totalText),
+            BlockBudgetVarianceParts.figureBlock(h, total, totalText),
           ),
-        Bar(h, { figures: total, slot: null, size: 'total' }),
+        BlockBudgetVarianceParts.bar(h, { figures: total, slot: null, size: 'total' }),
       );
 
     const teamRow = ({ team, slot, figures, text, open, lines }: (typeof teams)[number]) =>
@@ -73,7 +66,7 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
         .style(own.team.view)
         .children(
           Pressable(h, {
-            onPress: Message.Toggled({ id: team.id }),
+            onPress: BlockBudgetVarianceState.BlockBudgetVarianceMessage.Toggled({ id: team.id }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -87,12 +80,12 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
                   .style(own.lead.view)
                   .children(
                     h.text.style(own.name.text).children(team.name),
-                    SubLine(h, text, labels.of),
+                    BlockBudgetVarianceParts.subLine(h, text, labels.of),
                   ),
                 h.view.style(own.trail.view).children(
-                  FigureBlock(h, figures, text),
+                  BlockBudgetVarianceParts.figureBlock(h, figures, text),
                   h.view.style(own.chevron.view).children(
-                    Icon(h, {
+                    icon(h, {
                       icon: open ? ChevronUp : ChevronDown,
                       size: 16,
                       color: theme.fgMuted,
@@ -100,37 +93,36 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
                   ),
                 ),
               ),
-              Bar(h, { figures, slot, size: 'thick' }),
+              BlockBudgetVarianceParts.bar(h, { figures, slot, size: 'thick' }),
             ),
-          open
-            ? h.view
-                .key('body')
-                .prop('accessibilityLabel', `${team.name} ${labels.lines}`)
-                .style(own.lines.view)
-                .children(
-                  lines.map(({ line, figures: lf, text: lt }) =>
-                    h.view
-                      .key(line.name)
-                      .prop('accessible', true)
-                      .prop('accessibilityLabel', lt.summary)
-                      .style(own.line.view)
-                      .children(
-                        h.view
-                          .style(own.top.view)
-                          .children(
-                            h.view
-                              .style(own.lead.view)
-                              .children(
-                                h.text.style(own.name.text).children(line.name),
-                                SubLine(h, lt, labels.of),
-                              ),
-                            FigureBlock(h, lf, lt),
-                          ),
-                        Bar(h, { figures: lf, slot, size: 'thin' }),
-                      ),
-                  ),
-                )
-            : null,
+          open &&
+            h.view
+              .key('body')
+              .prop('accessibilityLabel', `${team.name} ${labels.lines}`)
+              .style(own.lines.view)
+              .children(
+                lines.map(({ line, figures: lf, text: lt }) =>
+                  h.view
+                    .key(line.name)
+                    .prop('accessible', true)
+                    .prop('accessibilityLabel', lt.summary)
+                    .style(own.line.view)
+                    .children(
+                      h.view
+                        .style(own.top.view)
+                        .children(
+                          h.view
+                            .style(own.lead.view)
+                            .children(
+                              h.text.style(own.name.text).children(line.name),
+                              BlockBudgetVarianceParts.subLine(h, lt, labels.of),
+                            ),
+                          BlockBudgetVarianceParts.figureBlock(h, lf, lt),
+                        ),
+                      BlockBudgetVarianceParts.bar(h, { figures: lf, slot, size: 'thin' }),
+                    ),
+                ),
+              ),
         );
 
     return h.view
@@ -148,19 +140,24 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
             ),
           p.periods.length > 1 &&
             h.view.style({ ...own.controls.view, ...over.controls.view }).children(
-              BlockRangePicker(h, {
+              blockRangePicker(h, {
                 key: 'budget-variance-period',
                 label: labels.period,
                 options: p.periods,
                 value: period,
-                onChange: (value) => Message.PickedPeriod({ period: value }),
+                onChange: (value) =>
+                  BlockBudgetVarianceState.BlockBudgetVarianceMessage.PickedPeriod({
+                    period: value,
+                  }),
               }),
             ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: p.status,
           errorMessage: p.errorMessage,
-          retry: p.canRetry ? Message.Retried() : undefined,
+          retry: p.canRetry
+            ? BlockBudgetVarianceState.BlockBudgetVarianceMessage.Retried()
+            : undefined,
           empty: p.empty,
           isEmpty: teams.length === 0,
           labels,
@@ -194,10 +191,10 @@ const Control = Native.component({ ...blockBudgetVarianceSpec, reads: nativeThem
  * tick is 100%, anything past it takes the warning fill) for the period the
  * caller passes. A team opens to show its lines; one team is open at a time.
  */
-export function BlockBudgetVariance<M>(h: ThemedH<M>, options: BlockBudgetVarianceOptions<M>) {
+export function blockBudgetVariance<M>(h: ThemedH<M>, options: BlockBudgetVarianceOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockBudgetVarianceProps(options),
-    onEmit: blockBudgetVarianceEmit(options),
+    props: BlockBudgetVarianceState.blockBudgetVarianceProps(options),
+    onEmit: BlockBudgetVarianceState.blockBudgetVarianceEmit(options),
   });
 }

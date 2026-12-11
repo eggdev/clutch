@@ -24,14 +24,14 @@ export type WheelPickerOptions<M> = {
   readonly label?: string | undefined;
   /** The chosen option's value per column id, after every change. */
   readonly onValueChange?:
-    | ((values: Readonly<Record<string, string>>) => M | undefined)
+    | ((values: Readonly<globalThis.Record<string, string>>) => M | undefined)
     | undefined;
   readonly className?: string | undefined;
 };
 
 /** Options `"00"` to `"59"` style numbers, zero padded to `pad` digits. */
 export const numberOptions = (from: number, to: number, pad = 2): ReadonlyArray<WheelOption> =>
-  Array.from({ length: to - from + 1 }, (_, i) => {
+  globalThis.Array.from({ length: to - from + 1 }, (_, i) => {
     const text = String(from + i).padStart(pad, '0');
     return { value: text, label: text };
   });

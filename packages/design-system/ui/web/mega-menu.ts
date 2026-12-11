@@ -1,21 +1,7 @@
 import type { MegaMenuOptions } from '@repo/design-system/ui/mega-menu-options';
-import {
-  megaMenuMessage,
-  megaMenuProps,
-  megaMenuSpec,
-  megaMenuState,
-} from '@repo/design-system/ui/mega-menu-state';
+import * as MegaMenuState from '@repo/design-system/ui/mega-menu-state';
 import { closeMegaMenuOutside } from '@repo/design-system/ui/web/internal/mega-menu-dismiss';
-import {
-  columnOffsetY,
-  contentOffsetX,
-  megaMenuChevron,
-  megaMenuColumn,
-  megaMenuIndicator,
-  megaMenuLayer,
-  megaMenuPanel,
-  panelHidden,
-} from '@repo/design-system/ui/web/internal/mega-menu-motion';
+import * as MegaMenuMotion from '@repo/design-system/ui/web/internal/mega-menu-motion';
 import { megaMenuStyle } from '@repo/design-system/ui/web/internal/mega-menu.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -23,29 +9,39 @@ import { Html } from 'effect/ui/html';
 const cls = (...styles: ReadonlyArray<stylex.StaticStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const Control = Html.component(megaMenuSpec).make({
-  ...megaMenuState,
+const Control = Html.component(MegaMenuState.megaMenuSpec).make({
+  ...MegaMenuState.megaMenuState,
   parts: (p, model) => ({
     ...model,
     items: p.props.items,
     root: p.part('div', (b) =>
       b
-        .on('pointerleave', megaMenuMessage.Close())
-        .on('keydown', ({ key }) => (key === 'Escape' ? megaMenuMessage.Close() : undefined))
+        .on('pointerleave', MegaMenuState.megaMenuMessage.Close())
+        .on('keydown', ({ key }) =>
+          key === 'Escape' ? MegaMenuState.megaMenuMessage.Close() : undefined,
+        )
         .onMount(closeMegaMenuOutside({})),
     ),
     trigger: p.part('button', (b, id: string) =>
-      b.on('pointerenter', megaMenuMessage.Open({ id })).on('click', megaMenuMessage.Open({ id })),
+      b
+        .on('pointerenter', MegaMenuState.megaMenuMessage.Open({ id }))
+        .on('click', MegaMenuState.megaMenuMessage.Open({ id })),
     ),
-    entry: p.part('button', (b) => b.on('click', megaMenuMessage.Close())),
-    indicator: p.part('div', (b, active: string) => b.onMount(megaMenuIndicator({ active }))),
-    chevron: p.part('span', (b, open: boolean) => b.onMount(megaMenuChevron({ open }))),
-    panel: p.part('div', (b, closing: boolean) => b.onMount(megaMenuPanel({ closing }))),
+    entry: p.part('button', (b) => b.on('click', MegaMenuState.megaMenuMessage.Close())),
+    indicator: p.part('div', (b, active: string) =>
+      b.onMount(MegaMenuMotion.megaMenuIndicator({ active })),
+    ),
+    chevron: p.part('span', (b, open: boolean) =>
+      b.onMount(MegaMenuMotion.megaMenuChevron({ open })),
+    ),
+    panel: p.part('div', (b, closing: boolean) =>
+      b.onMount(MegaMenuMotion.megaMenuPanel({ closing })),
+    ),
     layer: p.part('div', (b, id: string, present: boolean, direction: number, entered: number) =>
-      b.onMount(megaMenuLayer({ id, present, direction, entered })),
+      b.onMount(MegaMenuMotion.megaMenuLayer({ id, present, direction, entered })),
     ),
     column: p.part('div', (b, index: number, rise: number) =>
-      b.onMount(megaMenuColumn({ index, rise })),
+      b.onMount(MegaMenuMotion.megaMenuColumn({ index, rise })),
     ),
   }),
 });
@@ -53,7 +49,7 @@ const Control = Html.component(megaMenuSpec).make({
 const view = <M>(h: Html.H<M>, options: MegaMenuOptions) =>
   Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: megaMenuProps(options.items),
+    props: MegaMenuState.megaMenuProps(options.items),
     view: (parts) => {
       const { items, active, layers, shown, direction } = parts;
       const open = active !== null;
@@ -102,7 +98,7 @@ const view = <M>(h: Html.H<M>, options: MegaMenuOptions) =>
         }
         const present = shown === id;
         // The first paint of the layer is where it enters from.
-        const hidden = `opacity:0;transform:translateX(${entered * contentOffsetX}px)`;
+        const hidden = `opacity:0;transform:translateX(${entered * MegaMenuMotion.contentOffsetX}px)`;
         return parts
           .layer(
             h.div
@@ -116,7 +112,7 @@ const view = <M>(h: Html.H<M>, options: MegaMenuOptions) =>
           )
           .children(
             ...item.columns.map((column, index) => {
-              const rise = entered === 0 ? columnOffsetY : 0;
+              const rise = entered === 0 ? MegaMenuMotion.columnOffsetY : 0;
               return parts
                 .column(
                   h.div
@@ -150,7 +146,10 @@ const view = <M>(h: Html.H<M>, options: MegaMenuOptions) =>
                   .attr('role', 'group')
                   .attr('aria-label', items.find((item) => item.id === shown)?.label)
                   .attr('id', `mega-menu-${shown}`)
-                  .attr('style', `opacity:0;transform:translateY(${panelHidden.y}px)`)
+                  .attr(
+                    'style',
+                    `opacity:0;transform:translateY(${MegaMenuMotion.panelHidden.y}px)`,
+                  )
                   .class(cls(megaMenuStyle.panel)),
                 !open,
               )
@@ -189,6 +188,6 @@ const view = <M>(h: Html.H<M>, options: MegaMenuOptions) =>
  * the pill under the trigger slides to the next one, and the content slides in
  * from the side the new trigger is on. Escape or leaving the menu closes it.
  */
-export function MegaMenu<M>(h: Html.H<M>, options: MegaMenuOptions) {
+export function megaMenu<M>(h: Html.H<M>, options: MegaMenuOptions) {
   return view(h, options);
 }

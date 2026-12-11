@@ -1,18 +1,17 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxContextMenuOptions } from '@repo/design-system/ui/ix-context-menu-options';
-import {
-  ixContextMenuMessage,
-  ixContextMenuSpec,
-  ixContextMenuState,
-} from '@repo/design-system/ui/ix-context-menu-state';
-import { ixContextMenu } from '@repo/design-system/ui/native/styles/ix-context-menu';
+import * as IxContextMenuState from '@repo/design-system/ui/ix-context-menu-state';
+import { ixContextMenu as ixContextMenuStyles } from '@repo/design-system/ui/native/styles/ix-context-menu';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { constUndefined } from 'effect/Function';
 
-const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads }).make({
-  ...ixContextMenuState,
+const Control = Native.component({
+  ...IxContextMenuState.ixContextMenuSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...IxContextMenuState.ixContextMenuState,
   parts: (p, model) => ({
     open: model.open,
     active: model.active,
@@ -22,7 +21,7 @@ const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads
         : Pressable(
             { view },
             {
-              onLongPress: ixContextMenuMessage.OpenRequested({
+              onLongPress: IxContextMenuState.ixContextMenuMessage.OpenRequested({
                 x: 0,
                 y: 0,
                 viewportWidth: 390,
@@ -37,18 +36,27 @@ const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads
         .prop('accessibilityHint', 'Long press for options'),
     ),
     item: p.part('view', (view, index: number, disabled: boolean) =>
-      (disabled ? view : Pressable({ view }, { onPress: ixContextMenuMessage.Selected({ index }) }))
+      (disabled
+        ? view
+        : Pressable(
+            { view },
+            { onPress: IxContextMenuState.ixContextMenuMessage.Selected({ index }) },
+          )
+      )
         .prop('accessible', true)
         .prop('accessibilityRole', 'menuitem'),
     ),
     backdrop: p.part('view', (view) =>
       Pressable(
         { view },
-        { onPress: ixContextMenuMessage.CloseRequested({ restore: false }) },
+        { onPress: IxContextMenuState.ixContextMenuMessage.CloseRequested({ restore: false }) },
       ).prop('accessible', false),
     ),
     portal: p.part((builder) =>
-      builder.on('requestClose', ixContextMenuMessage.CloseRequested({ restore: true })),
+      builder.on(
+        'requestClose',
+        IxContextMenuState.ixContextMenuMessage.CloseRequested({ restore: true }),
+      ),
     ),
   }),
 });
@@ -57,11 +65,11 @@ const Control = Native.component({ ...ixContextMenuSpec, reads: nativeThemeReads
  * A context menu on native. Long-pressing the trigger area opens a modal list
  * of actions; tapping an item runs its handler and closes the menu.
  */
-export function IxContextMenu<M, R = never>(
+export function ixContextMenu<M, R = never>(
   h: ThemedH<M>,
   options: IxContextMenuOptions<M, Native.NoTextInput<M, R>>,
 ) {
-  const styles = ixContextMenu(h.reads.theme);
+  const styles = ixContextMenuStyles(h.reads.theme);
   const label = options.label ?? 'Context menu';
   const disabled = options.disabled === true;
   return Control(h, {
@@ -101,67 +109,65 @@ export function IxContextMenu<M, R = never>(
             disabled,
           )
           .children(options.children),
-        parts.open
-          ? parts
-              .portal(
-                Modal(h, {
-                  onRequestClose: constUndefined,
-                  transparent: true,
-                  animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
-                  statusBarTranslucent: true,
-                }),
-              )
-              .children(
-                h.view.style({ flex: 1 }).children(
-                  parts.backdrop(h.view.style(styles.backdrop.view)),
-                  h.view
-                    .prop('pointerEvents', 'box-none')
-                    .style(styles.modal.view)
-                    .children(
-                      h.view
-                        .prop('accessibilityViewIsModal', true)
-                        .prop('accessibilityLabel', label)
-                        .style(styles.menu.view)
-                        .children(
-                          ...options.items.map((item, index) => {
-                            if (item.type === 'separator') {
-                              return h.view
+        parts.open &&
+          parts
+            .portal(
+              Modal(h, {
+                onRequestClose: constUndefined,
+                transparent: true,
+                animationType: h.reads.theme.reducedMotion ? 'none' : 'fade',
+                statusBarTranslucent: true,
+              }),
+            )
+            .children(
+              h.view.style({ flex: 1 }).children(
+                parts.backdrop(h.view.style(styles.backdrop.view)),
+                h.view
+                  .prop('pointerEvents', 'box-none')
+                  .style(styles.modal.view)
+                  .children(
+                    h.view
+                      .prop('accessibilityViewIsModal', true)
+                      .prop('accessibilityLabel', label)
+                      .style(styles.menu.view)
+                      .children(
+                        ...options.items.map((item, index) => {
+                          if (item.type === 'separator') {
+                            return h.view
+                              .key(item.id)
+                              .style(styles.separatorWrap.view)
+                              .children(h.view.style(styles.separator.view));
+                          }
+                          const isActive = parts.active === index && !item.disabled;
+                          return parts
+                            .item(
+                              h.view
                                 .key(item.id)
-                                .style(styles.separatorWrap.view)
-                                .children(h.view.style(styles.separator.view));
-                            }
-                            const isActive = parts.active === index && !item.disabled;
-                            return parts
-                              .item(
-                                h.view
-                                  .key(item.id)
-                                  .prop('accessibilityLabel', item.label)
-                                  .prop('accessibilityState', { disabled: item.disabled === true })
-                                  .style({
-                                    ...styles.item.view,
-                                    ...(isActive && styles.itemActive.view),
-                                    ...(item.disabled && styles.itemDisabled.view),
-                                  }),
-                                index,
-                                item.disabled === true,
-                              )
-                              .children(
-                                h.text
-                                  .style({
-                                    ...styles.itemLabel.text,
-                                    ...(item.disabled && styles.itemLabelDisabled.text),
-                                  })
-                                  .children(item.label),
-                                item.shortcut
-                                  ? h.text.style(styles.shortcut.text).children(item.shortcut)
-                                  : null,
-                              );
-                          }),
-                        ),
-                    ),
-                ),
-              )
-          : null,
+                                .prop('accessibilityLabel', item.label)
+                                .prop('accessibilityState', { disabled: item.disabled === true })
+                                .style({
+                                  ...styles.item.view,
+                                  ...(isActive && styles.itemActive.view),
+                                  ...(item.disabled && styles.itemDisabled.view),
+                                }),
+                              index,
+                              item.disabled === true,
+                            )
+                            .children(
+                              h.text
+                                .style({
+                                  ...styles.itemLabel.text,
+                                  ...(item.disabled && styles.itemLabelDisabled.text),
+                                })
+                                .children(item.label),
+                              Boolean(item.shortcut) &&
+                                h.text.style(styles.shortcut.text).children(item.shortcut),
+                            );
+                        }),
+                      ),
+                  ),
+              ),
+            ),
       ),
   });
 }

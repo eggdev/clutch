@@ -1,5 +1,5 @@
 import type * as Native from '@effect/ui-native/Native';
-import { timeline } from '@repo/design-system/ui/native/styles/timeline';
+import { timeline as timelineStyles } from '@repo/design-system/ui/native/styles/timeline';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { TimelineItem, TimelineOptions } from '@repo/design-system/ui/timeline-options';
 
@@ -10,11 +10,11 @@ const variantStyle = {
   destructive: 'markerDestructive',
 } as const;
 
-export function Timeline<M, R = never>(
+export function timeline<M, R = never>(
   h: ThemedH<M>,
   options: TimelineOptions<M, Native.NoTextInput<M, R>>,
 ) {
-  const s = timeline(h.reads.theme);
+  const s = timelineStyles(h.reads.theme);
   return h.view
     .style(s.root.view)
     .prop('accessibilityRole', 'list')
@@ -40,13 +40,10 @@ export function Timeline<M, R = never>(
                 })
                 .prop('accessibilityElementsHidden', true)
                 .children(
-                  withIcon
-                    ? h.view.style({}).prop('accessibilityElementsHidden', true).children(item.icon)
-                    : null,
+                  withIcon &&
+                    h.view.style({}).prop('accessibilityElementsHidden', true).children(item.icon),
                 ),
-              last
-                ? null
-                : h.view.style(s.connector.view).prop('accessibilityElementsHidden', true),
+              !last && h.view.style(s.connector.view).prop('accessibilityElementsHidden', true),
             ),
             h.view
               .style({ ...s.content.view, ...(last ? s.lastContent.view : {}) })
@@ -55,11 +52,10 @@ export function Timeline<M, R = never>(
                   .style(s.heading.view)
                   .children(
                     h.text.style(s.title.text).children(item.title),
-                    item.date === undefined ? null : h.text.style(s.date.text).children(item.date),
+                    item.date !== undefined && h.text.style(s.date.text).children(item.date),
                   ),
-                item.description === undefined
-                  ? null
-                  : h.text.style(s.description.text).children(item.description),
+                item.description !== undefined &&
+                  h.text.style(s.description.text).children(item.description),
               ),
           );
       }),

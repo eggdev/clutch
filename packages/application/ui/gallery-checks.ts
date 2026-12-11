@@ -101,7 +101,7 @@ export function demoGroups<Content>(
     key,
     label,
     value: model[key],
-    onValueChange: (value: Array<string>) => Message.ChangedGroup({ group: key, value }),
+    onValueChange: (value: string[]) => Message.ChangedGroup({ group: key, value }),
   });
   return [
     {

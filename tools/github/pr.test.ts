@@ -3,14 +3,14 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { runPr, usage } from '@tools/github/pr';
+import * as Pr from '@tools/github/pr';
 import type { Camera } from '@tools/github/screens-capture';
 import type { Result, Run } from '@tools/github/stack';
-import { allowConsole } from '@tools/testing/console-guard';
+import * as ConsoleGuard from '@tools/testing/console-guard';
 
 /** A fake runner. It answers each command from `answers` by prefix and records the calls. */
-function fake(answers: Array<[string, Partial<Result>]>) {
-  const calls: Array<string> = [];
+function fake(answers: [string, Partial<Result>][]) {
+  const calls: string[] = [];
   const run: Run = (command) => {
     const line = command.join(' ');
     calls.push(line);
@@ -21,7 +21,7 @@ function fake(answers: Array<[string, Partial<Result>]>) {
 }
 
 /** A fake writer that records each file instead of writing it. */
-const written: Array<string> = [];
+const written: string[] = [];
 const noWrite = (file: string) => {
   written.push(file);
   return Promise.resolve();
@@ -51,7 +51,7 @@ test('open on the default branch base creates a ready PR and links no stack', as
     return gh.run(command, options);
   };
   expect(
-    await runPr(['open', '--title', 'feat: add it', '--body-file', 'body.md'], run, noWrite),
+    await Pr.runPr(['open', '--title', 'feat: add it', '--body-file', 'body.md'], run, noWrite),
   ).toBe(0);
   expect(gh.calls).toContain('git push --set-upstream origin HEAD');
   expect(gh.calls).toContain(
@@ -66,29 +66,29 @@ test('doctor reports a gh that does not match mise.toml, and a missing sign-in',
     ['gh --version', { out: 'gh version 2.45.0 (2026-03-17)' }],
     ['gh auth status', { ok: false }],
   ]);
-  allowConsole(
+  ConsoleGuard.allowConsole(
     'error',
     'gh is 2.45.0, but mise.toml pins 2.103.3. Run: mise install, then use mise exec -- bun run pr.',
   );
-  allowConsole('error', 'gh is not signed in. Run: gh auth login');
-  expect(await runPr(['doctor'], old.run, noWrite)).toBe(1);
+  ConsoleGuard.allowConsole('error', 'gh is not signed in. Run: gh auth login');
+  expect(await Pr.runPr(['doctor'], old.run, noWrite)).toBe(1);
 
   const ready = fake([['gh --version', { out: 'gh version 2.103.3 (2026-10-26)' }]]);
-  expect(await runPr(['doctor'], ready.run, noWrite)).toBe(0);
+  expect(await Pr.runPr(['doctor'], ready.run, noWrite)).toBe(0);
   expect(ready.calls.some((call) => call.startsWith('gh extension'))).toBe(false);
 });
 
 test('--help prints the usage, runs no command and exits 0', async () => {
   const gh = fake([]);
-  expect(await runPr(['--help'], gh.run, noWrite)).toBe(0);
+  expect(await Pr.runPr(['--help'], gh.run, noWrite)).toBe(0);
   expect(gh.calls).toEqual([]);
-  expect(usage).toContain('bun run pr merge <number>');
+  expect(Pr.usage).toContain('bun run pr merge <number>');
 });
 
 test('a wrong command or missing flag gives the usage', async () => {
   const gh = fake([]);
-  await expect(runPr(['close', '1'], gh.run, noWrite)).rejects.toThrow('Usage: bun run pr');
-  await expect(runPr(['open', '--title', 'fix: x'], gh.run, noWrite)).rejects.toThrow(
+  await expect(Pr.runPr(['close', '1'], gh.run, noWrite)).rejects.toThrow('Usage: bun run pr');
+  await expect(Pr.runPr(['open', '--title', 'fix: x'], gh.run, noWrite)).rejects.toThrow(
     'open needs --title and --body-file',
   );
 });
@@ -100,7 +100,7 @@ test('a rejected push names --force, and --force pushes with a lease', async () 
     ['git push', { ok: false }],
   ]);
   await expect(
-    runPr(['open', '--title', 'fix: x', '--body-file', 'b.md'], rejected.run, noWrite),
+    Pr.runPr(['open', '--title', 'fix: x', '--body-file', 'b.md'], rejected.run, noWrite),
   ).rejects.toThrow('run open again with --force');
 
   const forced = fake([
@@ -112,7 +112,7 @@ test('a rejected push names --force, and --force pushes with a lease', async () 
     ],
   ]);
   expect(
-    await runPr(
+    await Pr.runPr(
       ['open', '--title', 'fix: x', '--body-file', 'b.md', '--force'],
       forced.run,
       noWrite,
@@ -124,7 +124,7 @@ test('a rejected push names --force, and --force pushes with a lease', async () 
 test('open refuses a PR title that is not a conventional commit', async () => {
   const gh = fake([trunk]);
   await expect(
-    runPr(['open', '--title', 'Add it', '--body-file', 'b.md'], gh.run, noWrite),
+    Pr.runPr(['open', '--title', 'Add it', '--body-file', 'b.md'], gh.run, noWrite),
   ).rejects.toThrow('The PR title must be a conventional commit.');
   expect(gh.calls).toEqual([]);
 });
@@ -140,7 +140,7 @@ test('open adds a changeset from the title when the branch has none, and keeps a
       { out: '[{"number":40,"baseRefName":"main","url":"u","isDraft":false}]' },
     ],
   ]);
-  await runPr(
+  await Pr.runPr(
     ['open', '--title', 'feat(release): add changesets', '--body-file', 'b.md'],
     bare.run,
     noWrite,
@@ -161,7 +161,7 @@ test('open adds a changeset from the title when the branch has none, and keeps a
       { out: '[{"number":40,"baseRefName":"main","url":"u","isDraft":false}]' },
     ],
   ]);
-  await runPr(['open', '--title', 'fix: x', '--body-file', 'b.md'], ready.run, noWrite);
+  await Pr.runPr(['open', '--title', 'fix: x', '--body-file', 'b.md'], ready.run, noWrite);
   expect(written).toEqual([]);
 });
 
@@ -176,7 +176,7 @@ test('an added .changeset/README.md is not a changeset', async () => {
       { out: '[{"number":39,"baseRefName":"main","url":"u","isDraft":false}]' },
     ],
   ]);
-  await runPr(['open', '--title', 'feat: add it', '--body-file', 'b.md'], gh.run, noWrite);
+  await Pr.runPr(['open', '--title', 'feat: add it', '--body-file', 'b.md'], gh.run, noWrite);
   expect(written).toEqual(['.changeset/cl-032b.md']);
 });
 
@@ -200,9 +200,9 @@ test('open opens the PR as the user, with no workflow', async () => {
     }
     return gh.run(command, options);
   };
-  expect(await runPr(['open', '--title', 'fix: x', '--body-file', 'body.md'], run, noWrite)).toBe(
-    0,
-  );
+  expect(
+    await Pr.runPr(['open', '--title', 'fix: x', '--body-file', 'body.md'], run, noWrite),
+  ).toBe(0);
   expect(gh.calls).toContain(
     'gh pr create --base main --head cl-024 --title fix: x --body-file body.md',
   );
@@ -213,7 +213,7 @@ test('open opens the PR as the user, with no workflow', async () => {
     ['gh pr create', { ok: false, err: 'a pull request already exists' }],
   ]);
   await expect(
-    runPr(['open', '--title', 'fix: x', '--body-file', 'body.md'], refused.run, noWrite),
+    Pr.runPr(['open', '--title', 'fix: x', '--body-file', 'body.md'], refused.run, noWrite),
   ).rejects.toThrow('a pull request already exists');
 });
 
@@ -233,7 +233,7 @@ test('merge refuses while GitHub wants a review, and names who must review', asy
       },
     ],
   ]);
-  await expect(runPr(['merge', '14'], pending.run, noWrite, clock)).rejects.toThrow(
+  await expect(Pr.runPr(['merge', '14'], pending.run, noWrite, clock)).rejects.toThrow(
     '#14 needs an approving review from @eggdev, the core team before it merges.',
   );
   expect(pending.calls.some((call) => call.startsWith('gh pr merge'))).toBe(false);
@@ -252,7 +252,7 @@ test('merge refuses while GitHub wants a review, and names who must review', asy
       },
     ],
   ]);
-  await expect(runPr(['merge', '15'], changes.run, noWrite, clock)).rejects.toThrow(
+  await expect(Pr.runPr(['merge', '15'], changes.run, noWrite, clock)).rejects.toThrow(
     '#15 has changes requested by @eggdev.',
   );
   // A ruleset's code owner review: no reviewDecision, but blocked with the owner requested.
@@ -272,7 +272,7 @@ test('merge refuses while GitHub wants a review, and names who must review', asy
       },
     ],
   ]);
-  await expect(runPr(['merge', '16'], ruleset.run, noWrite, clock)).rejects.toThrow(
+  await expect(Pr.runPr(['merge', '16'], ruleset.run, noWrite, clock)).rejects.toThrow(
     '#16 needs an approving review from @eggdev before it merges.',
   );
 });
@@ -294,7 +294,7 @@ test('open captures the screens of a visible change, and puts them on the eviden
         0x42, 0x60, 0x82,
       ]),
     );
-    const ran: Array<string> = [];
+    const ran: string[] = [];
     const camera: Camera = (_root, selected) => {
       ran.push(...selected.map((journey) => journey.id));
       return Promise.resolve([
@@ -318,7 +318,7 @@ test('open captures the screens of a visible change, and puts them on the eviden
       ],
     ]);
     const open = ['open', '--title', 'feat(notes): show it', '--body-file', body];
-    expect(await runPr(open, gh.run, noWrite, clock, undefined, camera)).toBe(0);
+    expect(await Pr.runPr(open, gh.run, noWrite, clock, undefined, camera)).toBe(0);
     expect(ran).toContain('notes-crud');
     const evidence = gh.calls.findIndex((call) =>
       call.includes('git/refs -f ref=refs/clutch/screens/cl-040'),
@@ -338,9 +338,9 @@ test('pr shots takes one PR number', async () => {
     ['git branch --show-current', { out: 'cl-040\n' }],
     ['gh pr view 41', { ok: false, err: 'no pull requests found' }],
   ]);
-  await expect(runPr(['shots'], gh.run, noWrite)).rejects.toThrow('Usage: bun run pr');
-  await expect(runPr(['shots', '41'], gh.run, noWrite)).rejects.toThrow(
+  await expect(Pr.runPr(['shots'], gh.run, noWrite)).rejects.toThrow('Usage: bun run pr');
+  await expect(Pr.runPr(['shots', '41'], gh.run, noWrite)).rejects.toThrow(
     'gh cannot read PR 41: no pull requests found',
   );
-  expect(usage).toContain('bun run pr shots <number>');
+  expect(Pr.usage).toContain('bun run pr shots <number>');
 });

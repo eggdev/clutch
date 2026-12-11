@@ -120,7 +120,7 @@ const TOKEN_ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567';
  */
 export const sampleToken = (seed: number, length: number): string => {
   const next = rng(seed * 7919 + 13);
-  return Array.from(
+  return globalThis.Array.from(
     { length },
     () => TOKEN_ALPHABET[Math.floor(next() * TOKEN_ALPHABET.length)] ?? 'a',
   ).join('');
@@ -138,7 +138,9 @@ export type PillTone = 'success' | 'warning' | 'info';
  * text, so a pill on a dark card tints with the token and writes in the token
  * mixed toward white.
  */
-export const PILL: Readonly<Record<PillTone, { readonly bg: string; readonly ink: string }>> = {
+export const PILL: Readonly<
+  globalThis.Record<PillTone, { readonly bg: string; readonly ink: string }>
+> = {
   success: { bg: 'oklch(0.45 0.1 150 / 0.25)', ink: 'oklch(0.791 0.038 150)' },
   warning: { bg: 'oklch(0.576 0.1 75 / 0.2)', ink: 'oklch(0.754 0.058 75)' },
   info: { bg: 'oklch(74.6% 0.16 232.661 / 0.15)', ink: 'oklch(82.8% 0.111 230.318)' },

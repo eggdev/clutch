@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import { artifactKey } from '@tools/native/build-identity';
 import type { BuildConfiguration } from '@tools/native/build-identity';
-import { DeviceHostError } from '@tools/native/device-host';
+import * as DeviceHost from '@tools/native/device-host';
 
 // The build machine is a Mac with Xcode, over ssh. It keeps each iOS simulator build by native
 // fingerprint. See docs/contributing/setup/native.md#the-build-machine.
@@ -49,7 +49,7 @@ export function buildMachineOf(
   const file = settingFile(env);
   const { ssh, root } = parsed(read(file));
   if (!safe(ssh) || !safe(root) || !path.isAbsolute(root)) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `This machine names no build machine, so it cannot make a native build. Write \`${file}\` with the ssh name of the Mac that has Xcode and the folder for its builds: \`{ "ssh": "<host>", "root": "<absolute folder>" }\`. See docs/contributing/setup/native.md#the-build-machine.`,
     );
   }
@@ -79,7 +79,7 @@ export function devicePortOf(
     devicePort < 1024 ||
     devicePort > 65_535
   ) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `\`devicePort\` in \`${settingFile(env)}\` must be a whole number from 1024 to 65535.`,
     );
   }
@@ -100,7 +100,7 @@ export function projectOf(root: string): string {
   };
   const project = typeof name === 'string' ? name.replace(/^@[^/]+\//u, '') : '';
   if (!/^[a-z0-9][a-z0-9._-]*$/u.test(project)) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       'The `name` in package.json is not a plain lowercase name, so it cannot name the project folder on the build machine.',
     );
   }
@@ -183,7 +183,7 @@ function cachedApp(
   if (app && release?.configuration === 'Release') {
     const file = path.join(folder, 'build.json');
     if (!existsSync(file)) {
-      throw new DeviceHostError('Release artifact has no embedded-source identity.');
+      throw new DeviceHost.DeviceHostError('Release artifact has no embedded-source identity.');
     }
     const identity = JSON.parse(readFileSync(file, 'utf-8'));
     if (
@@ -192,7 +192,7 @@ function cachedApp(
       identity.fingerprint !== release.fingerprint ||
       identity.apiOrigin !== release.apiOrigin
     ) {
-      throw new DeviceHostError(
+      throw new DeviceHost.DeviceHostError(
         'Release artifact identity does not match the requested source and configuration.',
       );
     }
@@ -221,7 +221,7 @@ async function makeBuild(request: ResolvedBuild, runner: Runner, ssh: string, fo
   const head = await runner.capture(['git', 'rev-parse', 'HEAD'], { cwd: root });
   const revision = request.revision ?? head.stdout.trim();
   if (!/^[0-9a-f]{40}$/u.test(revision)) {
-    throw new DeviceHostError(`Cannot read the head commit: ${head.stderr.trim()}`);
+    throw new DeviceHost.DeviceHostError(`Cannot read the head commit: ${head.stderr.trim()}`);
   }
   const script = readFileSync(path.join(root, 'tools/native/ios-simulator-build.sh'), 'utf-8');
   const sent = await runner.capture(
@@ -229,7 +229,7 @@ async function makeBuild(request: ResolvedBuild, runner: Runner, ssh: string, fo
     { cwd: root, stdin: script },
   );
   if (sent.code !== 0) {
-    throw new DeviceHostError(`ssh ${ssh} failed: ${sent.stderr.trim()}`);
+    throw new DeviceHost.DeviceHostError(`ssh ${ssh} failed: ${sent.stderr.trim()}`);
   }
   log(
     `Building ${revision.slice(0, 8)} on the build machine. A first build takes about 5 minutes. Its output follows.`,
@@ -244,14 +244,14 @@ async function makeBuild(request: ResolvedBuild, runner: Runner, ssh: string, fo
   );
   // The script exits 76 before the prebuild when the head commit has another fingerprint.
   if (build.code !== 0 && build.code !== 76) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       build.code === 75
         ? 'Another build of this project runs on the build machine. Wait for it, then run the command again.'
         : `The build on the build machine failed (exit ${build.code}). Read its output above.`,
     );
   }
   if (build.code === 76 || build.lastLine !== fingerprint) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `The head commit has the native fingerprint ${build.lastLine.slice(0, 8)}, and this checkout has ${fingerprint.slice(0, 8)}. The build is of the commit, so a native change that no commit holds is not in it. Commit each native change, then run the command again.`,
     );
   }
@@ -275,13 +275,13 @@ async function copyBuild(request: ResolvedBuild, runner: Runner, ssh: string, fo
   );
   if (copied.code !== 0) {
     rmSync(partial, { recursive: true, force: true });
-    throw new DeviceHostError(`Could not copy the build here: ${copied.stderr.trim()}`);
+    throw new DeviceHost.DeviceHostError(`Could not copy the build here: ${copied.stderr.trim()}`);
   }
   rmSync(target, { recursive: true, force: true });
   renameSync(partial, target);
   const app = cachedApp(root, request.artifact, request);
   if (app === null) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `The build of fingerprint ${fingerprint.slice(0, 8)} on the build machine holds no app.`,
     );
   }
@@ -292,12 +292,14 @@ async function copyBuild(request: ResolvedBuild, runner: Runner, ssh: string, fo
 export async function findOrMakeBuild(request: BuildRequest): Promise<string> {
   const { root, app, fingerprint } = request;
   if (request.platform === 'android') {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       'The build machine makes no Android build yet. See docs/contributing/setup/native.md#android.',
     );
   }
   if (!/^[0-9a-f]{40}$/u.test(fingerprint) || !/^[a-z0-9][a-z0-9-]*$/u.test(app)) {
-    throw new DeviceHostError('A build needs a 40-character fingerprint and a plain app name.');
+    throw new DeviceHost.DeviceHostError(
+      'A build needs a 40-character fingerprint and a plain app name.',
+    );
   }
   let revision: string | undefined;
   if (request.configuration === 'Release') {
@@ -307,7 +309,7 @@ export async function findOrMakeBuild(request: BuildRequest): Promise<string> {
       { cwd: root },
     );
     if (clean.code !== 0 || clean.stdout.trim()) {
-      throw new DeviceHostError(
+      throw new DeviceHost.DeviceHostError(
         'Commit application and tooling changes before building Release; its embedded JavaScript must match the source revision.',
       );
     }
@@ -328,7 +330,7 @@ export async function findOrMakeBuild(request: BuildRequest): Promise<string> {
   });
   // ssh exits 255 for its own failure, and with the status of `test` otherwise.
   if (found.code === 255) {
-    throw new DeviceHostError(`ssh ${ssh} failed: ${found.stderr.trim()}`);
+    throw new DeviceHost.DeviceHostError(`ssh ${ssh} failed: ${found.stderr.trim()}`);
   }
   if (found.code !== 0) {
     await makeBuild(resolved, runner, ssh, folder);

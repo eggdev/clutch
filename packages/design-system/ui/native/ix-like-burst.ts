@@ -1,30 +1,17 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxLikeBurstOptions } from '@repo/design-system/ui/ix-like-burst-options';
-import {
-  LIKE_HEART_PATH,
-  LIKE_SPARKS,
-  commitLikeBurst,
-  defaultFormatLikeCount,
-  deriveIxLikeBurst,
-  getLikeBurstCallbacks,
-  ixLikeBurstEvents,
-  ixLikeBurstInit,
-  ixLikeBurstMessage,
-  ixLikeBurstSpec,
-  registerLikeBurstCallbacks,
-  settleLikeBurst,
-} from '@repo/design-system/ui/ix-like-burst-state';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { ixLikeBurst } from '@repo/design-system/ui/native/styles/ix-like-burst';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxLikeBurstState from '@repo/design-system/ui/ix-like-burst-state';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import { ixLikeBurst as ixLikeBurstStyles } from '@repo/design-system/ui/native/styles/ix-like-burst';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const IxLikeBurstControl = Native.component({
-  ...ixLikeBurstSpec,
-  reads: nativeThemeReads,
+  ...IxLikeBurstState.ixLikeBurstSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ($) => ixLikeBurstInit($.props),
+  init: ($) => IxLikeBurstState.ixLikeBurstInit($.props),
   update: {
     Pressed: ($) => {
       if ($.props.disabled) {
@@ -40,8 +27,8 @@ const IxLikeBurstControl = Native.component({
         burst: next ? $.model.burst + 1 : $.model.burst,
         timerSeq: token,
       })
-        .emit(ixLikeBurstEvents.Toggled({ liked: next }))
-        .run(settleLikeBurst.make({ ms: $.props.settle, token }));
+        .emit(IxLikeBurstState.ixLikeBurstEvents.Toggled({ liked: next }))
+        .run(IxLikeBurstState.settleLikeBurst.make({ ms: $.props.settle, token }));
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     Settled: ($, { token }) => {
@@ -60,7 +47,7 @@ const IxLikeBurstControl = Native.component({
         });
       }
       const target = { liked: m.liked, count: m.count };
-      if (!getLikeBurstCallbacks($.props.callbackKey)?.onCommit) {
+      if (!IxLikeBurstState.getLikeBurstCallbacks($.props.callbackKey)?.onCommit) {
         return $.evolve({
           seq,
           commit: null,
@@ -76,7 +63,7 @@ const IxLikeBurstControl = Native.component({
         pending: true,
         commit: { seq, ...target },
       }).run(
-        commitLikeBurst.make({
+        IxLikeBurstState.commitLikeBurst.make({
           callbackKey: $.props.callbackKey,
           seq,
           liked: target.liked,
@@ -111,7 +98,7 @@ const IxLikeBurstControl = Native.component({
     },
   },
   parts: (p, model) => {
-    const derived = deriveIxLikeBurst(p.props, model);
+    const derived = IxLikeBurstState.deriveIxLikeBurst(p.props, model);
     return {
       ...derived,
       button: p.part('view', (view) =>
@@ -120,7 +107,7 @@ const IxLikeBurstControl = Native.component({
           : Pressable(
               { view },
               {
-                onPress: ixLikeBurstMessage.Pressed(),
+                onPress: IxLikeBurstState.ixLikeBurstMessage.Pressed(),
                 props: { pressedStyle: { opacity: 0.92 } },
               },
             ),
@@ -129,14 +116,14 @@ const IxLikeBurstControl = Native.component({
   },
 });
 
-export function IxLikeBurst<M>(h: ThemedH<M>, options: IxLikeBurstOptions<M>) {
-  registerLikeBurstCallbacks(options.key, {
+export function ixLikeBurst<M>(h: ThemedH<M>, options: IxLikeBurstOptions<M>) {
+  IxLikeBurstState.registerLikeBurstCallbacks(options.key, {
     onCommit: options.onCommit,
     onError: options.onError,
-    format: options.format ?? defaultFormatLikeCount,
+    format: options.format ?? IxLikeBurstState.defaultFormatLikeCount,
   });
 
-  const styles = ixLikeBurst(h.reads.theme);
+  const styles = ixLikeBurstStyles(h.reads.theme);
   const label = options.label ?? 'Like';
   const activeLabel = options.activeLabel ?? 'Liked';
 
@@ -174,43 +161,43 @@ export function IxLikeBurst<M>(h: ThemedH<M>, options: IxLikeBurstOptions<M>) {
           })
           .children(
             h.view.style(styles.heartBox.view).children(
-              chartSurface
+              ChartSvg.chartSurface
                 .prop('vbWidth', 24)
                 .prop('vbHeight', 24)
                 .prop('bbWidth', 18)
                 .prop('bbHeight', 18)
                 .style({ width: 18, height: 18 })
                 .children(
-                  chartPath
-                    .prop('d', LIKE_HEART_PATH)
+                  ChartSvg.chartPath
+                    .prop('d', IxLikeBurstState.LIKE_HEART_PATH)
                     .prop('fill', parts.liked ? heartColor : 'none')
                     .prop('stroke', heartColor)
                     .prop('strokeWidth', 1.7),
                 ),
-              parts.liked && parts.burst > 0
-                ? h.view
-                    .key(`burst-${parts.burst}`)
-                    .prop('pointerEvents', 'none')
-                    .style({
-                      position: 'absolute',
-                      top: 9,
-                      left: 9,
-                      width: 0,
-                      height: 0,
-                    })
-                    .children(
-                      LIKE_SPARKS.slice(0, 4).map((spark, index) =>
-                        h.view.key(`spark-${index}`).style({
-                          ...styles.sparkDot.view,
-                          width: spark.size,
-                          height: spark.size,
-                          left: Math.round(spark.x * 0.45),
-                          top: Math.round(spark.y * 0.45),
-                          opacity: 0.65,
-                        }),
-                      ),
-                    )
-                : null,
+              parts.liked &&
+                parts.burst > 0 &&
+                h.view
+                  .key(`burst-${parts.burst}`)
+                  .prop('pointerEvents', 'none')
+                  .style({
+                    position: 'absolute',
+                    top: 9,
+                    left: 9,
+                    width: 0,
+                    height: 0,
+                  })
+                  .children(
+                    IxLikeBurstState.LIKE_SPARKS.slice(0, 4).map((spark, index) =>
+                      h.view.key(`spark-${index}`).style({
+                        ...styles.sparkDot.view,
+                        width: spark.size,
+                        height: spark.size,
+                        left: Math.round(spark.x * 0.45),
+                        top: Math.round(spark.y * 0.45),
+                        opacity: 0.65,
+                      }),
+                    ),
+                  ),
             ),
             h.text.style(styles.label.text).children(parts.activeText),
             h.text

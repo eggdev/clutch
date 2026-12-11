@@ -1,5 +1,5 @@
-import { cachedPathLength } from '@repo/design-system/ui/svg-trace-length';
-import { HELLO_PATHS } from '@repo/design-system/ui/svg-trace-paths';
+import * as SvgTraceLength from '@repo/design-system/ui/svg-trace-length';
+import * as SvgTracePaths from '@repo/design-system/ui/svg-trace-paths';
 
 /** A CSS cubic-bezier easing: the two control points. */
 export type Bezier = readonly [number, number, number, number];
@@ -59,9 +59,9 @@ export const signatureStrokes = (
 
 /** The greeting: the swash and h take `duration`, then "ello" starts at 80% of it and takes 2.1 times as long. */
 export const helloStrokes = (duration: number): ReadonlyArray<TraceStroke> => [
-  { d: HELLO_PATHS[0] ?? '', delay: 0, duration, ease: HELLO_SWASH_EASE },
+  { d: SvgTracePaths.HELLO_PATHS[0] ?? '', delay: 0, duration, ease: HELLO_SWASH_EASE },
   {
-    d: HELLO_PATHS[1] ?? '',
+    d: SvgTracePaths.HELLO_PATHS[1] ?? '',
     delay: duration * 0.8,
     duration: duration * 2.1,
     ease: HELLO_WRITE_EASE,
@@ -83,7 +83,7 @@ export const strokeProgress = (stroke: TraceStroke, elapsedMs: number) =>
 
 /** What native sets on a path to draw `stroke` at `elapsedMs`: a dash as long as the path, slid into view. */
 export function nativeStroke(stroke: TraceStroke, elapsedMs: number) {
-  const length = cachedPathLength(stroke.d);
+  const length = SvgTraceLength.cachedPathLength(stroke.d);
   const progress = strokeProgress(stroke, elapsedMs);
   return {
     d: stroke.d,

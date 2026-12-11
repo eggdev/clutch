@@ -14,7 +14,7 @@ const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undef
  * or a cross per tier. Each mark is spoken as "Included" or "Not included",
  * and a wide grid scrolls sideways on a phone.
  */
-export const ComparisonTable = <M>(h: Html.H<M>, options: ComparisonTableOptions) => {
+export const comparisonTable = <M>(h: Html.H<M>, options: ComparisonTableOptions) => {
   const labels = { ...comparisonTableLabels, ...options.labels };
   return h.div.class(cls(web.scroll), options.className).children(
     h.table

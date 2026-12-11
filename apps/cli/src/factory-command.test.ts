@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 const fixtures = path.join(import.meta.dir, 'factory/fixtures');
 
-async function clutch(cwd: string, ...args: Array<string>) {
+async function clutch(cwd: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'factory', ...args], {
     cwd,
     stdout: 'pipe',
@@ -25,7 +25,7 @@ const config = (extra = '') =>
   `schemaVersion: 1\nproject: shop\ntemplate:\n  repo: eggdev/clutch\ncapabilities: {}\n${extra}`;
 
 test('a project with no tree passes with a notice', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config() });
+  await using repo = await GitRepo.gitRepo({ 'clutch.yaml': config() });
   expect(await clutch(repo.root, '--check')).toEqual({
     code: 0,
     stdout: 'No factory tree at factory/. Nothing to check.\n',
@@ -34,7 +34,7 @@ test('a project with no tree passes with a notice', async () => {
 });
 
 test('a factory.root that names a missing folder fails', async () => {
-  await using repo = await gitRepo({ 'clutch.yaml': config('factory:\n  root: gone\n') });
+  await using repo = await GitRepo.gitRepo({ 'clutch.yaml': config('factory:\n  root: gone\n') });
   const result = await clutch(repo.root, '--check');
   expect(result.code).toBe(1);
   expect(result.stdout).toBe('');
@@ -42,7 +42,7 @@ test('a factory.root that names a missing folder fails', async () => {
 });
 
 test('factory.root in clutch.yaml moves the tree, and a problem names the file and the key', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'clutch.yaml': config('factory:\n  root: .\n'),
     'agents/implement/agent.md':
       '---\nrole: implement\ndescription: An agent.\nharness: claude\nmodel: opus\nrunner: gpu\nteam: core\n---\n\nWork.\n',
@@ -73,7 +73,7 @@ test('--root checks one tree, and --json prints the problems', async () => {
 });
 
 test('--write-schemas writes a JSON Schema file for each kind', async () => {
-  await using dir = await gitRepo({}, { git: false });
+  await using dir = await GitRepo.gitRepo({}, { git: false });
   expect(await clutch(dir.root, '--write-schemas', 'out')).toMatchObject({ code: 0 });
   const written = await readdir(path.join(dir.root, 'out'));
   expect(written.toSorted()).toEqual([
@@ -87,7 +87,7 @@ test('--write-schemas writes a JSON Schema file for each kind', async () => {
 });
 
 test('the check fails when the intake section of the tracker disagrees with clutch.yaml', async () => {
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'clutch.yaml': config('factory:\n  intake:\n    github: [factory]\n'),
     '.clutch/README.md':
       '# Tracker\n\n## Ready for the factory\n\n- GitHub: `agent`.\n- Linear: none.\n- Tracker: `status: todo`.\n',

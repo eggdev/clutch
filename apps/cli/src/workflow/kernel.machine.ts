@@ -108,7 +108,7 @@ function stringOrder(a: string, b: string, c: string): boolean {
 }
 
 /** Inserts a new ID into a strictly sorted list. */
-function insertSorted(sorted: ReadonlyArray<string>, id: string): Array<string> {
+function insertSorted(sorted: ReadonlyArray<string>, id: string): string[] {
   //@ verify
   //@ requires forall(i: int, forall(j: int, 0 <= i && i < j && j < sorted.length ==> sorted[i] < sorted[j]))
   //@ requires !sorted.includes(id)
@@ -166,7 +166,7 @@ export function eligibleStepIds(
   specs: ReadonlyArray<StepSpec>,
   state: WorkflowState,
   mode: ExecutionMode,
-): Array<string> {
+): string[] {
   //@ verify
   //@ requires forall(i: int, forall(j: int, 0 <= i && i < j && j < specs.length ==> specs[i].id !== specs[j].id))
   //@ ensures state.status !== 'running' ==> \result.length === 0
@@ -176,7 +176,7 @@ export function eligibleStepIds(
   if (state.status !== 'running') {
     return [];
   }
-  let sorted: Array<string> = [];
+  let sorted: string[] = [];
   let i = 0;
   while (i < specs.length) {
     //@ invariant 0 <= i && i <= specs.length
@@ -204,11 +204,11 @@ function setStepStatus(
   stepId: string,
   status: StepStatus,
   revision: number,
-): Array<StepRecord> {
+): StepRecord[] {
   //@ verify
   //@ ensures \result.length === steps.length
   //@ ensures forall(i: int, 0 <= i && i < steps.length && steps[i].id !== stepId ==> \result[i] === steps[i])
-  const next: Array<StepRecord> = [];
+  const next: StepRecord[] = [];
   let i = 0;
   while (i < steps.length) {
     //@ invariant 0 <= i && i <= steps.length
@@ -229,14 +229,11 @@ function setStepStatus(
 }
 
 /** Resets every step to `pending` at `revision`, clearing stale passes after rework. */
-function resetStepsForRevision(
-  steps: ReadonlyArray<StepRecord>,
-  revision: number,
-): Array<StepRecord> {
+function resetStepsForRevision(steps: ReadonlyArray<StepRecord>, revision: number): StepRecord[] {
   //@ verify
   //@ ensures \result.length === steps.length
   //@ ensures forall(i: int, 0 <= i && i < \result.length ==> \result[i].status === 'pending' && \result[i].revision === revision)
-  const next: Array<StepRecord> = [];
+  const next: StepRecord[] = [];
   let i = 0;
   while (i < steps.length) {
     //@ invariant 0 <= i && i <= steps.length
@@ -265,7 +262,7 @@ export function initialWorkflowState(
   //@ ensures \result.maxRounds === maxRounds
   //@ ensures \result.round <= \result.maxRounds
   //@ ensures \result.steps.length === specs.length
-  const steps: Array<StepRecord> = [];
+  const steps: StepRecord[] = [];
   let i = 0;
   while (i < specs.length) {
     //@ invariant 0 <= i && i <= specs.length

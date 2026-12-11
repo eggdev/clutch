@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Card, CardContent } from '@repo/design-system/ui/native/card';
-import { Carousel } from '@repo/design-system/ui/native/carousel';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import * as NativeCard from '@repo/design-system/ui/native/card';
+import { carousel } from '@repo/design-system/ui/native/carousel';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -16,8 +16,8 @@ const frame = { width: '100%', maxWidth: 320, alignSelf: 'center' } as const;
 
 const slideCard = <M>(h: ThemedH<M>, text: string, content: object) =>
   h.view.style({ padding: 4 }).children(
-    Card(h).children(
-      CardContent(h)
+    NativeCard.card(h).children(
+      NativeCard.cardContent(h)
         .style({ ...content, alignItems: 'center', justifyContent: 'center', padding: 24 })
         .children(
           h.text
@@ -29,7 +29,7 @@ const slideCard = <M>(h: ThemedH<M>, text: string, content: object) =>
 
 const Demo = Native.component({
   name: 'CarouselGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ current: Schema.Number }),
   message: Message,
 }).make({
@@ -42,7 +42,7 @@ const Demo = Native.component({
     h.view.style({ gap: 48 }).children(
       // A controlled carousel: the demo holds the selected slide, dims the others and moves it.
       h.view.style({ ...frame, gap: 12 }).children(
-        Carousel(h, {
+        carousel(h, {
           key: 'carousel-api',
           count: letters.length,
           index: model.current,
@@ -65,13 +65,13 @@ const Demo = Native.component({
           .style({ color: h.reads.theme.fgMuted, fontSize: 14, lineHeight: 20 })
           .children(`Slide ${model.current + 1} of ${letters.length}`),
         h.view.style({ flexDirection: 'row', gap: 8 }).children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Go to last',
             onPress: Message.GoTo({ index: letters.length - 1 }),
           }),
-          Button(h, {
+          button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Go to first',
@@ -80,7 +80,7 @@ const Demo = Native.component({
         ),
       ),
       h.view.style(frame).children(
-        Carousel(h, {
+        carousel(h, {
           key: 'carousel-no-drag',
           count: 3,
           draggable: false,
@@ -99,7 +99,7 @@ const Demo = Native.component({
         }),
       ),
       h.view.style(frame).children(
-        Carousel(h, {
+        carousel(h, {
           key: 'carousel-basic',
           count: 5,
           view: (c) => [
@@ -117,7 +117,7 @@ const Demo = Native.component({
         }),
       ),
       h.view.style(frame).children(
-        Carousel(h, {
+        carousel(h, {
           key: 'carousel-vertical',
           orientation: 'vertical',
           count: 3,

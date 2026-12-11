@@ -1,22 +1,7 @@
 import type { SlideToUnlockOptions } from '@repo/design-system/ui/slide-to-unlock-options';
-import {
-  cancelSlide,
-  deriveSlideToUnlock,
-  dragSlide,
-  grabSlide,
-  keySlide,
-  measureSlide,
-  panSlide,
-  releaseSlide,
-  settleSlide,
-  slideTakesKey,
-  slideToUnlockEvents,
-  slideToUnlockInit,
-  slideToUnlockMessage,
-  slideToUnlockSpec,
-} from '@repo/design-system/ui/slide-to-unlock-state';
-import { slideToUnlock } from '@repo/design-system/ui/styles/micro-craft';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as SlideToUnlockState from '@repo/design-system/ui/slide-to-unlock-state';
+import { slideToUnlock as slideToUnlockStyles } from '@repo/design-system/ui/styles/micro-craft';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { microCraftWeb } from '@repo/design-system/ui/web/internal/micro-craft.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -33,7 +18,7 @@ const watchDrag = Mount.makeStream(
   'SlideToUnlockDrag',
   { args: { enabled: Schema.Boolean } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof slideToUnlockMessage.Type>((queue) =>
+    Stream.callback<typeof SlideToUnlockState.slideToUnlockMessage.Type>((queue) =>
       Effect.gen(function* () {
         const track = node instanceof HTMLElement ? node.closest('[data-slot="track"]') : null;
         if (!(node instanceof HTMLElement) || !(track instanceof HTMLElement)) {
@@ -63,10 +48,12 @@ const watchDrag = Mount.makeStream(
             node.focus({ preventScroll: true });
             node.setPointerCapture(event.pointerId);
             drag = { id: event.pointerId, grab: event.clientX - node.getBoundingClientRect().left };
-            Queue.offerUnsafe(queue, slideToUnlockMessage.Grabbed());
+            Queue.offerUnsafe(queue, SlideToUnlockState.slideToUnlockMessage.Grabbed());
             Queue.offerUnsafe(
               queue,
-              slideToUnlockMessage.Dragged({ fraction: fraction(event, drag.grab) }),
+              SlideToUnlockState.slideToUnlockMessage.Dragged({
+                fraction: fraction(event, drag.grab),
+              }),
             );
           },
           listen,
@@ -77,7 +64,9 @@ const watchDrag = Mount.makeStream(
             if (drag !== undefined && event.pointerId === drag.id) {
               Queue.offerUnsafe(
                 queue,
-                slideToUnlockMessage.Dragged({ fraction: fraction(event, drag.grab) }),
+                SlideToUnlockState.slideToUnlockMessage.Dragged({
+                  fraction: fraction(event, drag.grab),
+                }),
               );
             }
           },
@@ -91,8 +80,8 @@ const watchDrag = Mount.makeStream(
           Queue.offerUnsafe(
             queue,
             event.type === 'pointerup'
-              ? slideToUnlockMessage.Released()
-              : slideToUnlockMessage.Cancelled(),
+              ? SlideToUnlockState.slideToUnlockMessage.Released()
+              : SlideToUnlockState.slideToUnlockMessage.Cancelled(),
           );
         };
         node.addEventListener('pointerup', end, listen);
@@ -110,31 +99,52 @@ const watchDrag = Mount.makeStream(
     ),
 );
 
-const SlideToUnlockControl = Html.component(slideToUnlockSpec).make({
-  init: ($) => slideToUnlockInit($.props),
+const SlideToUnlockControl = Html.component(SlideToUnlockState.slideToUnlockSpec).make({
+  init: ($) => SlideToUnlockState.slideToUnlockInit($.props),
   update: {
-    Grabbed: ($) => $.evolve(grabSlide(settleSlide($.props, $.model), $.props.disabled)),
-    Dragged: ($, { fraction }) => $.evolve(dragSlide(settleSlide($.props, $.model), fraction)),
-    Panned: ($, { dx }) => $.evolve(panSlide(settleSlide($.props, $.model), dx)),
-    Measured: ($, { travel }) => $.evolve(measureSlide($.model, travel)),
+    Grabbed: ($) =>
+      $.evolve(
+        SlideToUnlockState.grabSlide(
+          SlideToUnlockState.settleSlide($.props, $.model),
+          $.props.disabled,
+        ),
+      ),
+    Dragged: ($, { fraction }) =>
+      $.evolve(
+        SlideToUnlockState.dragSlide(SlideToUnlockState.settleSlide($.props, $.model), fraction),
+      ),
+    Panned: ($, { dx }) =>
+      $.evolve(SlideToUnlockState.panSlide(SlideToUnlockState.settleSlide($.props, $.model), dx)),
+    Measured: ($, { travel }) => $.evolve(SlideToUnlockState.measureSlide($.model, travel)),
     Released: ($) => {
-      const step = releaseSlide(settleSlide($.props, $.model));
+      const step = SlideToUnlockState.releaseSlide(
+        SlideToUnlockState.settleSlide($.props, $.model),
+      );
       const next = $.evolve(step.model);
-      return step.event === 'Unlocked' ? next.emit(slideToUnlockEvents.Unlocked()) : next;
+      return step.event === 'Unlocked'
+        ? next.emit(SlideToUnlockState.slideToUnlockEvents.Unlocked())
+        : next;
     },
-    Cancelled: ($) => $.evolve(cancelSlide(settleSlide($.props, $.model))),
+    Cancelled: ($) =>
+      $.evolve(SlideToUnlockState.cancelSlide(SlideToUnlockState.settleSlide($.props, $.model))),
     Key: ($, { key }) => {
-      const step = keySlide(settleSlide($.props, $.model), key, $.props.disabled);
+      const step = SlideToUnlockState.keySlide(
+        SlideToUnlockState.settleSlide($.props, $.model),
+        key,
+        $.props.disabled,
+      );
       const next = $.evolve(step.model);
       if (step.event === 'Unlocked') {
-        return next.emit(slideToUnlockEvents.Unlocked());
+        return next.emit(SlideToUnlockState.slideToUnlockEvents.Unlocked());
       }
-      return step.event === 'Reset' ? next.emit(slideToUnlockEvents.Reset()) : next;
+      return step.event === 'Reset'
+        ? next.emit(SlideToUnlockState.slideToUnlockEvents.Reset())
+        : next;
     },
   },
   parts: (p, model) => {
-    const derived = deriveSlideToUnlock(p.props, model);
-    const settled = settleSlide(p.props, model);
+    const derived = SlideToUnlockState.deriveSlideToUnlock(p.props, model);
+    const settled = SlideToUnlockState.settleSlide(p.props, model);
     return {
       ...derived,
       handle: p.part('div', (div) =>
@@ -143,8 +153,8 @@ const SlideToUnlockControl = Html.component(slideToUnlockSpec).make({
           .on(
             'keydown',
             ({ key }) =>
-              !derived.disabled && slideTakesKey(settled, key)
-                ? slideToUnlockMessage.Key({ key })
+              !derived.disabled && SlideToUnlockState.slideTakesKey(settled, key)
+                ? SlideToUnlockState.slideToUnlockMessage.Key({ key })
                 : undefined,
             { preventDefault: true },
           ),
@@ -153,7 +163,7 @@ const SlideToUnlockControl = Html.component(slideToUnlockSpec).make({
   },
 });
 
-export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>) {
+export function slideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>) {
   const label = options.label ?? 'Slide to unlock';
   const unlockedLabel = options.unlockedLabel ?? 'Unlocked';
   return SlideToUnlockControl(h, {
@@ -172,19 +182,19 @@ export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>)
       h.div
         .attr('data-slot', 'slide-to-unlock')
         .attr('data-state', parts.unlocked ? 'unlocked' : 'locked')
-        .class(stylex.props(slideToUnlock.root).className, options.className)
+        .class(stylex.props(slideToUnlockStyles.root).className, options.className)
         .children(
           h.div
             .key('track')
             .attr('data-slot', 'track')
-            .class(stylex.props(slideToUnlock.track).className)
+            .class(stylex.props(slideToUnlockStyles.track).className)
             .children(
               h.span
                 .key('label')
                 .attr('aria-hidden', 'true')
                 .class(
                   stylex.props(
-                    slideToUnlock.label,
+                    slideToUnlockStyles.label,
                     microCraftWeb.slideText,
                     microCraftWeb.slideShimmer,
                   ).className,
@@ -194,7 +204,7 @@ export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>)
               h.span
                 .key('done')
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(slideToUnlock.done, microCraftWeb.slideText).className)
+                .class(stylex.props(slideToUnlockStyles.done, microCraftWeb.slideText).className)
                 .style({ opacity: String(parts.doneOpacity) })
                 .children(unlockedLabel),
               h.div
@@ -228,14 +238,14 @@ export function SlideToUnlock<M>(h: Html.H<M>, options: SlideToUnlockOptions<M>)
                         })
                         .class(
                           stylex.props(
-                            slideToUnlock.handle,
+                            slideToUnlockStyles.handle,
                             microCraftWeb.slideHandle,
                             parts.dragging && microCraftWeb.slideGrabbing,
                             parts.disabled && microCraftWeb.slideDisabled,
                           ).className,
                         )
                         .children(
-                          Icon(h, {
+                          icon(h, {
                             icon: parts.unlocked ? Check : ChevronsRight,
                             size: 20,
                             className: stylex.props(microCraftWeb.pointerNone).className,

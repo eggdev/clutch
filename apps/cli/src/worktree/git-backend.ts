@@ -1,7 +1,7 @@
 import { stat } from 'node:fs/promises';
 import nodePath from 'node:path';
 
-import { git, gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import type { WorktreeBackend, WorktreeRecord } from '@/worktree/backend';
 
 /**
@@ -10,7 +10,7 @@ import type { WorktreeBackend, WorktreeRecord } from '@/worktree/backend';
  * reads as the last use.
  */
 async function isDirty(path: string) {
-  const status = await git(path, '--no-optional-locks', 'status', '--porcelain');
+  const status = await Git.git(path, '--no-optional-locks', 'status', '--porcelain');
   return status.ok && status.out.length > 0;
 }
 
@@ -40,8 +40,8 @@ export function parsePorcelain(text: string) {
 
 /** The worktree backend on plain `git worktree`, for the repository at `root`. */
 export function gitBackend(root: string): WorktreeBackend {
-  const list = async (): Promise<Array<WorktreeRecord>> => {
-    const entries = parsePorcelain(await gitOrThrow(root, 'worktree', 'list', '--porcelain'));
+  const list = async (): Promise<WorktreeRecord[]> => {
+    const entries = parsePorcelain(await Git.gitOrThrow(root, 'worktree', 'list', '--porcelain'));
     return Promise.all(
       entries.map(async ({ path, head, branch }) => ({
         path,
@@ -53,17 +53,17 @@ export function gitBackend(root: string): WorktreeBackend {
   };
   return {
     async create({ branch, base, path }) {
-      await gitOrThrow(root, 'worktree', 'add', '--quiet', '-b', branch, path, base);
-      const head = await gitOrThrow(path, 'rev-parse', 'HEAD');
+      await Git.gitOrThrow(root, 'worktree', 'add', '--quiet', '-b', branch, path, base);
+      const head = await Git.gitOrThrow(path, 'rev-parse', 'HEAD');
       return { path, branch, head, dirty: false };
     },
     list,
     async remove({ path, force }) {
-      await gitOrThrow(root, 'worktree', 'remove', ...(force ? ['--force'] : []), path);
+      await Git.gitOrThrow(root, 'worktree', 'remove', ...(force ? ['--force'] : []), path);
     },
     async state({ path, branch, base }) {
       // Commits that neither the base nor any remote branch holds.
-      const ahead = await gitOrThrow(
+      const ahead = await Git.gitOrThrow(
         path,
         'rev-list',
         '--count',
@@ -72,12 +72,14 @@ export function gitBackend(root: string): WorktreeBackend {
         base,
         '--remotes',
       );
-      const ancestor = branch ? await git(root, 'merge-base', '--is-ancestor', branch, base) : null;
+      const ancestor = branch
+        ? await Git.git(root, 'merge-base', '--is-ancestor', branch, base)
+        : null;
       const merged = ancestor?.ok ?? false;
       // A merge that conflicts, or a git too old for --write-tree, counts as not landed.
-      const merge = await git(path, 'merge-tree', '--write-tree', base, 'HEAD');
-      const baseTree = await gitOrThrow(path, 'rev-parse', `${base}^{tree}`);
-      const gitDir = await gitOrThrow(path, 'rev-parse', '--absolute-git-dir');
+      const merge = await Git.git(path, 'merge-tree', '--write-tree', base, 'HEAD');
+      const baseTree = await Git.gitOrThrow(path, 'rev-parse', `${base}^{tree}`);
+      const gitDir = await Git.gitOrThrow(path, 'rev-parse', '--absolute-git-dir');
       const times = await Promise.all(
         ['HEAD', 'index', 'logs/HEAD'].map((file) =>
           stat(nodePath.join(gitDir, file)).then(
@@ -95,7 +97,7 @@ export function gitBackend(root: string): WorktreeBackend {
     },
     async deleteBranch(branch) {
       // The caller checked that the base holds the branch or all its changes, which -D does not re-check.
-      await gitOrThrow(root, 'branch', '-D', branch);
+      await Git.gitOrThrow(root, 'branch', '-D', branch);
     },
   };
 }

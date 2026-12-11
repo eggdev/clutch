@@ -1,32 +1,14 @@
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  BUSY_BORDER,
-  DAYS,
-  INVITEES,
-  MINUTES,
-  busyCount,
-  dayLabel,
-  openSlots,
-  range,
-  slotLabel,
-} from '@repo/design-system/ui/block-availability-picker-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAvailabilityPickerData from '@repo/design-system/ui/block-availability-picker-data';
 import type { BlockAvailabilityPickerOptions } from '@repo/design-system/ui/block-availability-picker-options';
-import {
-  BlockAvailabilityPickerMessage as Message,
-  blockAvailabilityPickerSpec,
-  blockAvailabilityPickerState,
-  blockAvailabilityPickerView,
-} from '@repo/design-system/ui/block-availability-picker-state';
-import { radioProps } from '@repo/design-system/ui/choice-state';
+import * as BlockAvailabilityPickerState from '@repo/design-system/ui/block-availability-picker-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { blockAvailabilityPicker as s } from '@repo/design-system/ui/styles/block-availability-picker';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockAvailabilityPickerWeb as web } from '@repo/design-system/ui/web/internal/block-availability-picker.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  ChoiceControl,
-  choiceNavigation,
-} from '@repo/design-system/ui/web/internal/choice-control';
+import * as InternalChoiceControl from '@repo/design-system/ui/web/internal/choice-control';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { CircleCheck, Clock, Globe } from 'lucide';
@@ -34,28 +16,29 @@ import { CircleCheck, Clock, Globe } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const Control = Html.component(blockAvailabilityPickerSpec).make({
-  ...blockAvailabilityPickerState,
+const Control = Html.component(BlockAvailabilityPickerState.blockAvailabilityPickerSpec).make({
+  ...BlockAvailabilityPickerState.blockAvailabilityPickerState,
   view: (h, model) => {
-    const { day, busy, people, chosen } = blockAvailabilityPickerView(model);
-    const green = toneColors.green.solid;
+    const { day, busy, people, chosen } =
+      BlockAvailabilityPickerState.blockAvailabilityPickerView(model);
+    const green = AgentKit.toneColors.green.solid;
 
     const avatars = h.span
       .attr('role', 'img')
-      .attr('aria-label', INVITEES.map((p) => p.name).join(', '))
+      .attr('aria-label', BlockAvailabilityPickerData.INVITEES.map((p) => p.name).join(', '))
       .class(css(s.avatars))
       .children(
-        INVITEES.map((person, i) =>
+        BlockAvailabilityPickerData.INVITEES.map((person, i) =>
           h.span
             .key(`avatar-${person.id}`)
             .attr('aria-hidden', 'true')
             .attr('title', person.name)
             .class(css(s.avatar, i > 0 && s.avatarOverlap, web.avatarRing))
-            .style({ borderColor: toneColors[person.tone].solid })
+            .style({ borderColor: AgentKit.toneColors[person.tone].solid })
             .children(
               h.span
                 .class(css(s.avatarWash))
-                .style({ backgroundColor: toneColors[person.tone].solid }),
+                .style({ backgroundColor: AgentKit.toneColors[person.tone].solid }),
               h.span
                 .class(css(s.avatarText, web.tight))
                 .style({ position: 'relative' })
@@ -65,12 +48,12 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
       );
 
     const dayRadio = (
-      p: Parameters<Parameters<typeof ChoiceControl>[1]['view']>[0],
-      d: (typeof DAYS)[number],
+      p: Parameters<Parameters<typeof InternalChoiceControl.ChoiceControl>[1]['view']>[0],
+      d: (typeof BlockAvailabilityPickerData.DAYS)[number],
       i: number,
     ) => {
       const on = i === model.day;
-      const open = openSlots(d);
+      const open = BlockAvailabilityPickerData.openSlots(d);
       return p
         .button(h.button, String(i), false)
         .key(`day-${i}`)
@@ -78,7 +61,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
           type: 'button',
           role: 'radio',
           'aria-checked': on ? 'true' : 'false',
-          'aria-label': dayLabel(d),
+          'aria-label': BlockAvailabilityPickerData.dayLabel(d),
           'data-choice-item': '',
           'data-state': on ? 'checked' : 'unchecked',
           tabindex: on ? '0' : '-1',
@@ -95,13 +78,14 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
     };
 
     const slotRadio = (
-      p: Parameters<Parameters<typeof ChoiceControl>[1]['view']>[0],
+      p: Parameters<Parameters<typeof InternalChoiceControl.ChoiceControl>[1]['view']>[0],
       bits: string,
       i: number,
     ) => {
       const on = i === model.slot;
-      const free = INVITEES.length - busyCount(bits);
-      const everyone = free === INVITEES.length;
+      const free =
+        BlockAvailabilityPickerData.INVITEES.length - BlockAvailabilityPickerData.busyCount(bits);
+      const everyone = free === BlockAvailabilityPickerData.INVITEES.length;
       return p
         .button(h.button, String(i), false)
         .key(`slot-${model.day}-${i}`)
@@ -109,7 +93,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
           type: 'button',
           role: 'radio',
           'aria-checked': on ? 'true' : 'false',
-          'aria-label': slotLabel(bits, i),
+          'aria-label': BlockAvailabilityPickerData.slotLabel(bits, i),
           'data-choice-item': '',
           'data-state': on ? 'checked' : 'unchecked',
           tabindex: on ? '0' : '-1',
@@ -117,16 +101,22 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
         .class(css(s.slot, web.radio, blockChromeWeb.interactive))
         .children(
           on ? h.span.attr('aria-hidden', 'true').class(css(s.slotRing)) : '',
-          h.span.class(css(s.slotTime, web.tabular, web.nowrap)).children(range(i)),
+          h.span
+            .class(css(s.slotTime, web.tabular, web.nowrap))
+            .children(BlockAvailabilityPickerData.range(i)),
           h.span
             .class(css(s.slotFree, web.truncate))
             .style(everyone ? { color: green } : {})
-            .children(everyone ? 'Everyone free' : `${free} of ${INVITEES.length} free`),
+            .children(
+              everyone
+                ? 'Everyone free'
+                : `${free} of ${BlockAvailabilityPickerData.INVITEES.length} free`,
+            ),
           h.span
             .attr('aria-hidden', 'true')
             .class(css(s.bars))
             .children(
-              INVITEES.map((person, k) => {
+              BlockAvailabilityPickerData.INVITEES.map((person, k) => {
                 const isFree = bits[k] === 'f';
                 return h.span
                   .key(`bar-${k}`)
@@ -134,8 +124,8 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
                   .class(css(s.bar, !isFree && s.barBusy))
                   .style(
                     isFree
-                      ? { backgroundColor: toneColors[person.tone].solid }
-                      : { borderColor: BUSY_BORDER },
+                      ? { backgroundColor: AgentKit.toneColors[person.tone].solid }
+                      : { borderColor: BlockAvailabilityPickerData.BUSY_BORDER },
                   );
               }),
             ),
@@ -147,14 +137,16 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
       label: string,
       layout: stylex.StyleXStyles,
       value: number,
-      pick: (index: number) => typeof Message.Type,
+      pick: (
+        index: number,
+      ) => typeof BlockAvailabilityPickerState.BlockAvailabilityPickerMessage.Type,
       items: (
-        p: Parameters<Parameters<typeof ChoiceControl>[1]['view']>[0],
+        p: Parameters<Parameters<typeof InternalChoiceControl.ChoiceControl>[1]['view']>[0],
       ) => ReadonlyArray<ReturnType<typeof slotRadio>>,
     ) =>
-      ChoiceControl(h, {
+      InternalChoiceControl.ChoiceControl(h, {
         key,
-        props: radioProps({ value: String(value) }),
+        props: ChoiceState.radioProps({ value: String(value) }),
         onEmit: {
           Changed: ({ values }) => {
             const [next] = values;
@@ -170,7 +162,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
               tabindex: '0',
             })
             .class(css(layout, web.group))
-            .onMount(choiceNavigation({ mode: 'radio' }))
+            .onMount(InternalChoiceControl.choiceNavigation({ mode: 'radio' }))
             .children(items(p)),
       });
 
@@ -190,10 +182,13 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
                   .children(
                     h.span
                       .class(css(s.fact))
-                      .children(Icon(h, { icon: Clock, size: 16 }), `${MINUTES} minutes`),
+                      .children(
+                        icon(h, { icon: Clock, size: 16 }),
+                        `${BlockAvailabilityPickerData.MINUTES} minutes`,
+                      ),
                     h.span
                       .class(css(s.fact))
-                      .children(Icon(h, { icon: Globe, size: 16 }), 'London time'),
+                      .children(icon(h, { icon: Globe, size: 16 }), 'London time'),
                   ),
               ),
             avatars,
@@ -203,8 +198,9 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
           'Day',
           s.days,
           model.day,
-          (index) => Message.PickedDay({ day: index }),
-          (p) => DAYS.map((d, i) => dayRadio(p, d, i)),
+          (index) =>
+            BlockAvailabilityPickerState.BlockAvailabilityPickerMessage.PickedDay({ day: index }),
+          (p) => BlockAvailabilityPickerData.DAYS.map((d, i) => dayRadio(p, d, i)),
         ),
         h.div.class(css(s.dateRow)).children(
           h.h3.class(css(s.dateTitle)).children(`${day.long}, ${day.date}`),
@@ -221,7 +217,9 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
               h.span
                 .class(css(s.legendItem))
                 .children(
-                  h.span.class(css(s.legendBusy)).style({ borderColor: BUSY_BORDER }),
+                  h.span
+                    .class(css(s.legendBusy))
+                    .style({ borderColor: BlockAvailabilityPickerData.BUSY_BORDER }),
                   'Busy',
                 ),
             ),
@@ -231,7 +229,8 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
           `Times on ${day.long}`,
           s.times,
           model.slot,
-          (index) => Message.PickedSlot({ slot: index }),
+          (index) =>
+            BlockAvailabilityPickerState.BlockAvailabilityPickerMessage.PickedSlot({ slot: index }),
           (p) => day.slots.map((bits, i) => slotRadio(p, bits, i)),
         ),
         h.footer.class(css(s.footer)).children(
@@ -240,7 +239,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
             .class(css(s.status))
             .children(
               model.confirmed
-                ? Icon(h, {
+                ? icon(h, {
                     icon: CircleCheck,
                     size: 16,
                     color: green,
@@ -277,7 +276,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
                 model.confirmed && blockChromeWeb.disabled,
               ),
             )
-            .on('click', Message.Confirmed())
+            .on('click', BlockAvailabilityPickerState.BlockAvailabilityPickerMessage.Confirmed())
             .children(model.confirmed ? 'Confirmed' : 'Confirm time'),
         ),
       );
@@ -288,7 +287,7 @@ const Control = Html.component(blockAvailabilityPickerSpec).make({
  * Meeting time picker: pick a day and a time slot that suits everyone invited,
  * then confirm it. Each slot shows who is free as one bar per invitee.
  */
-export function BlockAvailabilityPicker<M>(
+export function blockAvailabilityPicker<M>(
   h: Html.H<M>,
   options: BlockAvailabilityPickerOptions = {},
 ) {

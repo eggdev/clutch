@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { ThinkingTrace } from '@repo/design-system/ui/native/thinking-trace';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as ThinkingTrace from '@repo/design-system/ui/native/thinking-trace';
 import type { ThinkingTraceVariant } from '@repo/design-system/ui/thinking-trace-options';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -16,18 +16,18 @@ const Samples = (demo: Demo) =>
     name: `ThinkingTraceGallery-${demo}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => galleryThinkingTrace(h)[demo]() });
 const Pinned = (variant: ThinkingTraceVariant, stage: number) =>
   Native.component({
     name: `ThinkingTracePinned-${variant}-${String(stage)}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({
     init: () => null,
     update: {},
-    view: (h) => ThinkingTrace(h, { variant, stage, autoplay: false }),
+    view: (h) => ThinkingTrace.thinkingTrace(h, { variant, stage, autoplay: false }),
   });
 const Root = (name: string, inner: ReturnType<typeof Samples> | ReturnType<typeof Pinned>) =>
   Native.component({
@@ -37,7 +37,7 @@ const Root = (name: string, inner: ReturnType<typeof Samples> | ReturnType<typeo
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => inner(h, {}) }),
   });
 
 const run = <A, E>(body: Effect.Effect<A, E, never>) => Effect.runPromise(body);

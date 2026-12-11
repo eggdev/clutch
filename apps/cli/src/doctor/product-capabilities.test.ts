@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { detect } from '@/doctor/detect';
-import { loadRegistry } from '@/doctor/registry';
-import { cliRoot } from '@/format';
-import { gitRepo } from '@/testing/git-repo';
+import * as Detect from '@/doctor/detect';
+import * as Registry from '@/doctor/registry';
+import * as Format from '@/format';
+import * as GitRepo from '@/testing/git-repo';
 
 /**
  * The product and UX capabilities, as a project that takes Clutch's tools
@@ -46,16 +46,16 @@ const tools = {
 const gates = (mode: string) =>
   `schemaVersion: 1\nproject: shop\ntemplate: { repo: eggdev/clutch }\ncapabilities: {}\nscreens: { gate: ${mode} }\nverification: { gate: ${mode} }\nproposals: { gate: ${mode} }\n`;
 
-const manifest = (checks: Array<string>) =>
+const manifest = (checks: string[]) =>
   JSON.stringify({ nx: { targets: { checks: { dependsOn: checks } } } });
 
 /** The detected status of each product capability in a repository with `files`. */
-async function statuses(files: Record<string, string>) {
-  const registry = await loadRegistry(cliRoot);
+async function statuses(files: globalThis.Record<string, string>) {
+  const registry = await Registry.loadRegistry(Format.cliRoot);
   const entries = (registry.capabilities ?? []).filter((entry) => ids.includes(entry.id));
   expect(entries.map((entry) => entry.id).toSorted()).toEqual(ids.toSorted());
-  await using repo = await gitRepo(files);
-  const found = await detect(repo.root, entries);
+  await using repo = await GitRepo.gitRepo(files);
+  const found = await Detect.detect(repo.root, entries);
   return Object.fromEntries(found.map((item): [string, string] => [item.id, item.status]));
 }
 
@@ -90,7 +90,7 @@ test('a project set up as Clutch is has each one present, and observe is not enf
 });
 
 test('doctor --check fails a project that neither adopts nor waives them', async () => {
-  await using repo = await gitRepo({ 'package.json': '{}', 'clutch.yaml': gates('off') });
+  await using repo = await GitRepo.gitRepo({ 'package.json': '{}', 'clutch.yaml': gates('off') });
   const proc = Bun.spawn(
     [
       process.execPath,

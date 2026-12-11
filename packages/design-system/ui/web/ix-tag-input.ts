@@ -1,19 +1,7 @@
 import type { IxTagInputOptions } from '@repo/design-system/ui/ix-tag-input-options';
-import {
-  IX_TAG_FLASH_MS,
-  IX_TAG_REJECT_MS,
-  armedIxTagIndex,
-  claimsIxTagKey,
-  currentIxTags,
-  ixTagBindings,
-  ixTagMessage,
-  ixTagRejectionMessage,
-  ixTagSpec,
-  ixTagSplitter,
-  ixTagState,
-} from '@repo/design-system/ui/ix-tag-input-state';
-import { ixTagInput } from '@repo/design-system/ui/styles/ix-tag-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as IxTagInputState from '@repo/design-system/ui/ix-tag-input-state';
+import { ixTagInput as ixTagInputStyles } from '@repo/design-system/ui/styles/ix-tag-input';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixInputsBWeb } from '@repo/design-system/ui/web/internal/ix-inputs-b.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -57,7 +45,7 @@ const rejectTimer = Mount.makeStream(
   'IxTagRejectTimer',
   { args: { seq: Schema.Number, visible: Schema.Boolean } },
   (_node: unknown, args, changes) =>
-    Stream.callback<typeof ixTagMessage.Type>((queue) =>
+    Stream.callback<typeof IxTagInputState.ixTagMessage.Type>((queue) =>
       Effect.gen(function* () {
         let timer: ReturnType<typeof setTimeout> | undefined;
         const arm = (seq: number, visible: boolean) => {
@@ -67,8 +55,8 @@ const rejectTimer = Mount.makeStream(
           }
           if (visible) {
             timer = setTimeout(() => {
-              Queue.offerUnsafe(queue, ixTagMessage.RejectExpired({ seq }));
-            }, IX_TAG_REJECT_MS);
+              Queue.offerUnsafe(queue, IxTagInputState.ixTagMessage.RejectExpired({ seq }));
+            }, IxTagInputState.IX_TAG_REJECT_MS);
           }
         };
         arm(args.seq, args.visible);
@@ -90,7 +78,7 @@ const flashTimer = Mount.makeStream(
   'IxTagFlashTimer',
   { args: { seq: Schema.Number, active: Schema.Boolean } },
   (_node: unknown, args, changes) =>
-    Stream.callback<typeof ixTagMessage.Type>((queue) =>
+    Stream.callback<typeof IxTagInputState.ixTagMessage.Type>((queue) =>
       Effect.gen(function* () {
         let timer: ReturnType<typeof setTimeout> | undefined;
         const arm = (seq: number, active: boolean) => {
@@ -100,8 +88,8 @@ const flashTimer = Mount.makeStream(
           }
           if (active) {
             timer = setTimeout(() => {
-              Queue.offerUnsafe(queue, ixTagMessage.FlashExpired({ seq }));
-            }, IX_TAG_FLASH_MS);
+              Queue.offerUnsafe(queue, IxTagInputState.ixTagMessage.FlashExpired({ seq }));
+            }, IxTagInputState.IX_TAG_FLASH_MS);
           }
         };
         arm(args.seq, args.active);
@@ -119,30 +107,29 @@ const flashTimer = Mount.makeStream(
     ),
 );
 
-const Control = Html.component(ixTagSpec).make({
-  ...ixTagState,
+const Control = Html.component(IxTagInputState.ixTagSpec).make({
+  ...IxTagInputState.ixTagState,
   view: (h, model) => {
     const { uid, label, placeholder, hint, className, separators, max } = h.props;
-    const tags = currentIxTags(h.props, model);
-    const armedIndex = armedIxTagIndex(model, tags);
+    const tags = IxTagInputState.currentIxTags(h.props, model);
+    const armedIndex = IxTagInputState.armedIxTagIndex(model, tags);
     const inputId = `${uid}-input`;
     const hintId = `${uid}-hint`;
-    const pastePattern = ixTagSplitter(separators);
-    const rejectionText = ixTagRejectionMessage(model.rejection, max);
+    const pastePattern = IxTagInputState.ixTagSplitter(separators);
+    const rejectionText = IxTagInputState.ixTagRejectionMessage(model.rejection, max);
     const showRejection = model.rejection?.visible === true && rejectionText.length > 0;
     const seen = new Map<string, number>();
 
-    return h.div.class(stylex.props(ixTagInput.root).className, className).children(
-      label === undefined
-        ? null
-        : h.label
-            .key('label')
-            .attr('for', inputId)
-            .class(stylex.props(ixTagInput.label).className)
-            .children(label),
+    return h.div.class(stylex.props(ixTagInputStyles.root).className, className).children(
+      label !== undefined &&
+        h.label
+          .key('label')
+          .attr('for', inputId)
+          .class(stylex.props(ixTagInputStyles.label).className)
+          .children(label),
       h.ul
         .key('list')
-        .class(stylex.props(ixTagInput.list, ixInputsBWeb.tagList).className)
+        .class(stylex.props(ixTagInputStyles.list, ixInputsBWeb.tagList).className)
         .onMount(focusContainer({ focusSeq: model.focusSeq }))
         .children(
           tags.map((tag, index) => {
@@ -155,15 +142,18 @@ const Control = Html.component(ixTagSpec).make({
               .attr('role', 'listitem')
               .attr('data-armed', armedIndex === index ? 'true' : undefined)
               .class(
-                stylex.props(ixTagInput.chip, lit && ixTagInput.chipLit, ixInputsBWeb.tagChip)
-                  .className,
+                stylex.props(
+                  ixTagInputStyles.chip,
+                  lit && ixTagInputStyles.chipLit,
+                  ixInputsBWeb.tagChip,
+                ).className,
               )
               .children(
                 h.span
                   .class(
                     stylex.props(
-                      ixTagInput.chipText,
-                      lit && ixTagInput.chipTextLit,
+                      ixTagInputStyles.chipText,
+                      lit && ixTagInputStyles.chipTextLit,
                       ixInputsBWeb.truncate,
                     ).className,
                   )
@@ -176,19 +166,19 @@ const Control = Html.component(ixTagSpec).make({
                   })
                   .class(
                     stylex.props(
-                      ixTagInput.remove,
-                      lit && ixTagInput.removeLit,
+                      ixTagInputStyles.remove,
+                      lit && ixTagInputStyles.removeLit,
                       ixInputsBWeb.tagRemove,
                       lit && ixInputsBWeb.tagRemoveLit,
                     ).className,
                   )
-                  .on('click', ixTagMessage.Removed({ index, refocus: true }))
-                  .children(Icon(h, { icon: X, size: 12, strokeWidth: 1.75 })),
+                  .on('click', IxTagInputState.ixTagMessage.Removed({ index, refocus: true }))
+                  .children(icon(h, { icon: X, size: 12, strokeWidth: 1.75 })),
               );
           }),
           h.li
             .key('field')
-            .class(stylex.props(ixTagInput.entryWrap).className)
+            .class(stylex.props(ixTagInputStyles.entryWrap).className)
             .children(
               h.input
                 .key('input')
@@ -205,15 +195,15 @@ const Control = Html.component(ixTagSpec).make({
                   spellcheck: 'false',
                   enterkeyhint: 'done',
                 })
-                .class(stylex.props(ixTagInput.input, ixInputsBWeb.tagInput).className)
-                .on('input', ({ value }) => ixTagMessage.Typed({ value }))
-                .on('focus', ixTagMessage.Focused())
-                .on('blur', ixTagMessage.Blurred())
+                .class(stylex.props(ixTagInputStyles.input, ixInputsBWeb.tagInput).className)
+                .on('input', ({ value }) => IxTagInputState.ixTagMessage.Typed({ value }))
+                .on('focus', IxTagInputState.ixTagMessage.Focused())
+                .on('blur', IxTagInputState.ixTagMessage.Blurred())
                 .on(
                   'keydown',
                   (event) =>
                     !event.composing &&
-                    claimsIxTagKey(
+                    IxTagInputState.claimsIxTagKey(
                       {
                         key: event.key,
                         start: event.selectionStart,
@@ -224,7 +214,7 @@ const Control = Html.component(ixTagSpec).make({
                       armedIndex,
                       separators,
                     )
-                      ? ixTagMessage.Key({
+                      ? IxTagInputState.ixTagMessage.Key({
                           key: event.key,
                           repeat: event.repeat,
                           start: event.selectionStart,
@@ -236,33 +226,34 @@ const Control = Html.component(ixTagSpec).make({
                 .on(
                   'paste',
                   ({ text }) =>
-                    pastePattern.test(text) ? ixTagMessage.Pasted({ text }) : undefined,
+                    pastePattern.test(text)
+                      ? IxTagInputState.ixTagMessage.Pasted({ text })
+                      : undefined,
                   { preventDefault: true },
                 ),
             ),
         ),
       h.div
         .key('foot')
-        .class(stylex.props(ixTagInput.foot).className)
+        .class(stylex.props(ixTagInputStyles.foot).className)
         .onMount(rejectTimer({ seq: model.rejectSeq, visible: showRejection }))
         .children(
           showRejection
             ? h.p
                 .key('message')
                 .id(hintId)
-                .class(stylex.props(ixTagInput.message, ixInputsBWeb.truncate).className)
+                .class(stylex.props(ixTagInputStyles.message, ixInputsBWeb.truncate).className)
                 .children(rejectionText)
             : h.p
                 .key('hint')
                 .id(hintId)
-                .class(stylex.props(ixTagInput.hint, ixInputsBWeb.truncate).className)
+                .class(stylex.props(ixTagInputStyles.hint, ixInputsBWeb.truncate).className)
                 .children(hint),
-          max === undefined
-            ? null
-            : h.p
-                .key('count')
-                .class(stylex.props(ixTagInput.count, ixInputsBWeb.tabular).className)
-                .children(`${tags.length} / ${max}`),
+          max !== undefined &&
+            h.p
+              .key('count')
+              .class(stylex.props(ixTagInputStyles.count, ixInputsBWeb.tabular).className)
+              .children(`${tags.length} / ${max}`),
         ),
       h.span
         .key('status')
@@ -274,7 +265,7 @@ const Control = Html.component(ixTagSpec).make({
   },
 });
 
-export function IxTagInput<M>(h: Html.H<M>, options: IxTagInputOptions<M> = {}) {
+export function ixTagInput<M>(h: Html.H<M>, options: IxTagInputOptions<M> = {}) {
   const uid = h.id('ix-tag-input', options.key ?? 'default');
-  return Control(h, ixTagBindings(uid, options));
+  return Control(h, IxTagInputState.ixTagBindings(uid, options));
 }

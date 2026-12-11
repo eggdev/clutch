@@ -1,9 +1,9 @@
-import { must } from '@tools/github/github';
-import { fileTightenIssue } from '@tools/github/revert';
-import { failedChecks, verdictSince } from '@tools/sprig/checks';
+import * as Github from '@tools/github/github';
+import * as Revert from '@tools/github/revert';
+import * as Checks from '@tools/sprig/checks';
 import type { Context, Judged } from '@tools/sprig/context';
-import { reason, short } from '@tools/sprig/context';
-import { isRevert, pullOf } from '@tools/sprig/history';
+import * as SprigContext from '@tools/sprig/context';
+import * as History from '@tools/sprig/history';
 import { revertOnMain } from '@tools/sprig/revert';
 import type { Bisect, State } from '@tools/sprig/state';
 
@@ -27,14 +27,14 @@ export type RedView = {
   /** The verified commit: the last commit known green. */
   good: string;
   /** The first-parent commits after `good`, oldest first. */
-  commits: Array<Judged>;
+  commits: Judged[];
   /** The first red commit that no Sprig revert answers yet. */
   red: Judged;
 };
 
 const rerunKey = (sha: string, job: string) => `${sha} ${job}`;
 
-async function requestTest(context: Context, sha: string, jobs: Array<string>) {
+async function requestTest(context: Context, sha: string, jobs: string[]) {
   const result = await context.localCi(sha, jobs);
   if (!result.ok) {
     throw new Error(
@@ -45,10 +45,10 @@ async function requestTest(context: Context, sha: string, jobs: Array<string>) {
 
 /** The question for the owner when the promoter stops at `red`. */
 function question(view: RedView, why: string) {
-  const red = short(view.red.sha);
+  const red = SprigContext.short(view.red.sha);
   return `## Goal
 
-Sprig stopped at ${red}: ${why}. The default branch stays red, and Sprig promotes, releases and deploys nothing until it is green. Production stays at the verified commit ${short(view.good)}.
+Sprig stopped at ${red}: ${why}. The default branch stays red, and Sprig promotes, releases and deploys nothing until it is green. Production stays at the verified commit ${SprigContext.short(view.good)}.
 
 ## Options
 
@@ -66,7 +66,7 @@ A, because it restores a green default branch in one CI run. Read docs/contribut
 
 /** Asks the owner once about the red at `view.red`, and stops the promoter until the branch is green. */
 export async function halt(context: Context, state: State, view: RedView, why: string) {
-  const title = `Sprig stopped: ${context.trunk} is red at ${short(view.red.sha)}`;
+  const title = `Sprig stopped: ${context.trunk} is red at ${SprigContext.short(view.red.sha)}`;
   await context.ask(title, question(view, why));
   state.halt = { red: view.red.sha, reason: why, asked: title };
   delete state.bisect;
@@ -77,7 +77,7 @@ export async function halt(context: Context, state: State, view: RedView, why: s
  * Narrows `bisect` with the statuses that `commits` carry. Returns the
  * culprit, or null while it waits for local CI.
  */
-async function narrow(context: Context, bisect: Bisect, window: Array<Judged>) {
+async function narrow(context: Context, bisect: Bisect, window: Judged[]) {
   for (;;) {
     const goodAt = window.findIndex((commit) => commit.sha === bisect.good);
     const badAt = window.findIndex((commit) => commit.sha === bisect.bad);
@@ -91,7 +91,7 @@ async function narrow(context: Context, bisect: Bisect, window: Array<Judged>) {
     if (!probe) {
       return null;
     }
-    const verdict = verdictSince(
+    const verdict = Checks.verdictSince(
       probe.checks,
       bisect.jobs,
       bisect.probe ? (bisect.since ?? '') : '',
@@ -108,11 +108,13 @@ async function narrow(context: Context, bisect: Bisect, window: Array<Judged>) {
           .toSorted()
           .at(-1) ?? '';
       context.log(
-        `Bisect: testing ${bisect.jobs.join(', ')} at ${short(probe.sha)}, the middle of ${inside.length} candidates after ${short(bisect.good)}.`,
+        `Bisect: testing ${bisect.jobs.join(', ')} at ${SprigContext.short(probe.sha)}, the middle of ${inside.length} candidates after ${SprigContext.short(bisect.good)}.`,
       );
       return null;
     }
-    context.log(`Bisect: ${bisect.jobs.join(', ')} is ${verdict} at ${short(probe.sha)}.`);
+    context.log(
+      `Bisect: ${bisect.jobs.join(', ')} is ${verdict} at ${SprigContext.short(probe.sha)}.`,
+    );
     if (verdict === 'red') {
       bisect.bad = probe.sha;
     } else {
@@ -126,13 +128,13 @@ async function narrow(context: Context, bisect: Bisect, window: Array<Judged>) {
 /** What to name the reverted change, and how its owner hears of it. */
 async function tellOwner(context: Context, culprit: Judged, revert: { sha: string; why: string }) {
   const url = `https://github.com/${context.repo}/commit/${revert.sha}`;
-  const pr = pullOf(culprit);
+  const pr = History.pullOf(culprit);
   const branch = culprit.trailers['Sprig-Land'];
   const issue = culprit.trailers['Issue'];
-  let change = short(culprit.sha);
+  let change = SprigContext.short(culprit.sha);
   if (pr) {
     change = `#${pr}`;
-    await must(context.run, [
+    await Github.must(context.run, [
       'gh',
       'pr',
       'comment',
@@ -150,14 +152,16 @@ async function tellOwner(context: Context, culprit: Judged, revert: { sha: strin
     );
   }
   try {
-    const filed = await fileTightenIssue(context.run, {
+    const filed = await Revert.fileTightenIssue(context.run, {
       sha: culprit.sha,
       title: `Tighten risk? ${change} was reverted after it landed`,
-      lead: `Sprig reverted ${change} (${short(culprit.sha)}) in ${url}: ${revert.why}.`,
+      lead: `Sprig reverted ${change} (${SprigContext.short(culprit.sha)}) in ${url}: ${revert.why}.`,
     });
     context.log(`Filed ${filed} to tighten its path.`);
   } catch (error) {
-    context.log(`Could not file the risk-tighten issue of ${change}: ${reason(error)}`);
+    context.log(
+      `Could not file the risk-tighten issue of ${change}: ${SprigContext.reason(error)}`,
+    );
   }
 }
 
@@ -166,11 +170,11 @@ async function revertCulprit(
   context: Context,
   state: State,
   view: RedView,
-  change: { culprit: Judged; jobs: Array<string> },
+  change: { culprit: Judged; jobs: string[] },
 ) {
   const { culprit, jobs } = change;
-  const what = `${short(culprit.sha)} (${culprit.subject})`;
-  if (isRevert(culprit)) {
+  const what = `${SprigContext.short(culprit.sha)} (${culprit.subject})`;
+  if (History.isRevert(culprit)) {
     await halt(context, state, view, `the culprit ${what} is itself a revert`);
     return;
   }
@@ -181,14 +185,14 @@ async function revertCulprit(
     return;
   }
   delete state.bisect;
-  context.log(`Reverted ${what} as ${short(outcome.sha)}: ${why}.`);
+  context.log(`Reverted ${what} as ${SprigContext.short(outcome.sha)}: ${why}.`);
   await tellOwner(context, culprit, { sha: outcome.sha, why });
 }
 
 /** Takes the next step on the red commit `view.red`. */
 export async function handleRed(context: Context, state: State, view: RedView) {
   const { red } = view;
-  const failed = failedChecks(red.checks);
+  const failed = Checks.failedChecks(red.checks);
   if (failed.length === 0) {
     // A trusted commit is red through its parent, and the parent is handled first.
     return;
@@ -200,7 +204,9 @@ export async function handleRed(context: Context, state: State, view: RedView) {
     for (const check of fresh) {
       state.reruns[rerunKey(red.sha, check.name)] = check.at;
     }
-    context.log(`Rerunning ${jobs.join(', ')} at ${short(red.sha)}: one red run can be a flake.`);
+    context.log(
+      `Rerunning ${jobs.join(', ')} at ${SprigContext.short(red.sha)}: one red run can be a flake.`,
+    );
     return;
   }
   const jobs = failed
@@ -217,7 +223,7 @@ export async function handleRed(context: Context, state: State, view: RedView) {
       context,
       state,
       view,
-      `${jobs.join(', ')} failed twice, and no change after ${short(view.good)} explains it`,
+      `${jobs.join(', ')} failed twice, and no change after ${SprigContext.short(view.good)} explains it`,
     );
     return;
   }

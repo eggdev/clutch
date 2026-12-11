@@ -1,24 +1,16 @@
-import { fill as fillIn } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 import type { UptimeData } from '@repo/design-system/ui/block-uptime-status-dataset';
-import {
-  averagedParts,
-  clockAdd,
-  midPoint,
-  responsePaths,
-} from '@repo/design-system/ui/block-uptime-status-format';
+import * as BlockUptimeStatusFormat from '@repo/design-system/ui/block-uptime-status-format';
 import type { PlacedIncident } from '@repo/design-system/ui/block-uptime-status-format';
 import type { UptimeService } from '@repo/design-system/ui/block-uptime-status-options';
-import { BlockUptimeStatusMessage as Message } from '@repo/design-system/ui/block-uptime-status-state';
+import * as BlockUptimeStatusState from '@repo/design-system/ui/block-uptime-status-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  uptimeChartTrack,
-  uptimeFocusOn,
-} from '@repo/design-system/ui/web/internal/block-uptime-status-mount';
+import * as BlockUptimeStatusMount from '@repo/design-system/ui/web/internal/block-uptime-status-mount';
 import { blockUptimeStatusWeb as web } from '@repo/design-system/ui/web/internal/block-uptime-status.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ArrowLeft, CircleCheck, CircleX, TriangleAlert } from 'lucide';
@@ -49,10 +41,10 @@ export function statusMark<M>(
   return h.span
     .attr('aria-hidden', 'true')
     .class(css(web.statusMark, STATUS_INK[status], extra))
-    .children(Icon(h, { icon: STATUS_ICONS[status], size }));
+    .children(icon(h, { icon: STATUS_ICONS[status], size }));
 }
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockUptimeStatusState.BlockUptimeStatusMessage.Type>;
 
 export function renderResponsePane(
   h: H,
@@ -71,7 +63,13 @@ export function renderResponsePane(
 ) {
   const { service, series, domainLow, domainHigh, ticks, avgMs, chartAt, chartValue, chartWord } =
     args;
-  const { stroke, fill, xOf, yOf } = responsePaths(series, domainLow, domainHigh, 100, 100);
+  const { stroke, fill, xOf, yOf } = BlockUptimeStatusFormat.responsePaths(
+    series,
+    domainLow,
+    domainHigh,
+    100,
+    100,
+  );
 
   return h.div
     .key('response')
@@ -81,8 +79,8 @@ export function renderResponsePane(
       h.p
         .class(css(web.avgLine))
         .children(
-          ...averagedParts(d.labels.averaged, service.name).map((part) =>
-            part === '{ms}' ? RollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
+          ...BlockUptimeStatusFormat.averagedParts(d.labels.averaged, service.name).map((part) =>
+            part === '{ms}' ? rollingNumber(h, { key: 'avg', text: d.count(avgMs) }) : part,
           ),
         ),
       h.div.class(css(web.chartRow)).children(
@@ -105,15 +103,18 @@ export function renderResponsePane(
               role: 'application',
               tabindex: '0',
               'aria-roledescription': d.labels.chartRole,
-              'aria-label': fillIn(d.labels.chartHelp, { service: service.name }),
+              'aria-label': BlockAnalytics.fill(d.labels.chartHelp, { service: service.name }),
             })
             .class(css(web.plot))
-            .onMount(uptimeChartTrack({ points: series.length }))
-            .on('focus', Message.ChartFocused())
-            .on('blur', Message.ChartBlurred())
+            .onMount(BlockUptimeStatusMount.uptimeChartTrack({ points: series.length }))
+            .on('focus', BlockUptimeStatusState.BlockUptimeStatusMessage.ChartFocused())
+            .on('blur', BlockUptimeStatusState.BlockUptimeStatusMessage.ChartBlurred())
             .on(
               'keydown',
-              ({ key }) => (CHART_KEYS.has(key) ? Message.ChartKey({ key }) : undefined),
+              ({ key }) =>
+                CHART_KEYS.has(key)
+                  ? BlockUptimeStatusState.BlockUptimeStatusMessage.ChartKey({ key })
+                  : undefined,
               { preventDefault: true },
             )
             .children(
@@ -147,42 +148,42 @@ export function renderResponsePane(
                     'vector-effect': 'non-scaling-stroke',
                   }),
                 ),
-              chartAt >= 0 && chartValue !== undefined
-                ? h.div
-                    .key('cursor')
-                    .attr('aria-hidden', 'true')
-                    .class(css(web.cursor))
-                    .style({ left: `${xOf(chartAt)}%` })
-                : undefined,
-              chartAt >= 0 && chartValue !== undefined
-                ? h.span
-                    .key('dot')
-                    .attr('aria-hidden', 'true')
-                    .class(css(web.dot))
-                    .style({
-                      left: `${xOf(chartAt)}%`,
-                      top: `${yOf(chartValue)}%`,
-                      backgroundColor: 'var(--data-1-ink)',
-                    })
-                : undefined,
-              chartAt >= 0 && chartValue !== undefined
-                ? h.div
-                    .key('tip')
-                    .attr('role', 'presentation')
-                    .class(css(web.tip))
-                    .style({
-                      width: '144px',
-                      left: `${xOf(chartAt)}%`,
-                      top: `${yOf(chartValue)}%`,
-                      transform: tipTransform(xOf(chartAt)),
-                    })
-                    .children(
-                      h.p.class(css(web.tipSmall)).children(d.pointTime(chartAt).long),
-                      h.p
-                        .class(css(web.tipMain, blockChromeWeb.tabular))
-                        .children(`${d.count(chartValue)} ms`),
-                    )
-                : undefined,
+              chartAt >= 0 &&
+                chartValue !== undefined &&
+                h.div
+                  .key('cursor')
+                  .attr('aria-hidden', 'true')
+                  .class(css(web.cursor))
+                  .style({ left: `${xOf(chartAt)}%` }),
+              chartAt >= 0 &&
+                chartValue !== undefined &&
+                h.span
+                  .key('dot')
+                  .attr('aria-hidden', 'true')
+                  .class(css(web.dot))
+                  .style({
+                    left: `${xOf(chartAt)}%`,
+                    top: `${yOf(chartValue)}%`,
+                    backgroundColor: 'var(--data-1-ink)',
+                  }),
+              chartAt >= 0 &&
+                chartValue !== undefined &&
+                h.div
+                  .key('tip')
+                  .attr('role', 'presentation')
+                  .class(css(web.tip))
+                  .style({
+                    width: '144px',
+                    left: `${xOf(chartAt)}%`,
+                    top: `${yOf(chartValue)}%`,
+                    transform: tipTransform(xOf(chartAt)),
+                  })
+                  .children(
+                    h.p.class(css(web.tipSmall)).children(d.pointTime(chartAt).long),
+                    h.p
+                      .class(css(web.tipMain, blockChromeWeb.tabular))
+                      .children(`${d.count(chartValue)} ms`),
+                  ),
             ),
           h.div
             .attr('aria-hidden', 'true')
@@ -192,8 +193,8 @@ export function renderResponsePane(
               h.span
                 .key('t1')
                 .class(css(web.timeMid))
-                .style({ left: `${xOf(midPoint(series.length))}%` })
-                .children(d.pointTime(midPoint(series.length)).clock),
+                .style({ left: `${xOf(BlockUptimeStatusFormat.midPoint(series.length))}%` })
+                .children(d.pointTime(BlockUptimeStatusFormat.midPoint(series.length)).clock),
               h.span
                 .key('t2')
                 .class(css(web.timeEnd))
@@ -227,8 +228,8 @@ export function renderIncidentsPane(
       .key(`inc-${inc.id}`)
       .attr('type', 'button')
       .class(css(web.incRow))
-      .onMount(uptimeFocusOn({ seq: lastOpen === inc.id ? returned : 0 }))
-      .on('click', Message.OpenedIncident({ id: inc.id }))
+      .onMount(BlockUptimeStatusMount.uptimeFocusOn({ seq: lastOpen === inc.id ? returned : 0 }))
+      .on('click', BlockUptimeStatusState.BlockUptimeStatusMessage.OpenedIncident({ id: inc.id }))
       .children(
         h.span
           .class(css(web.incLead))
@@ -269,7 +270,7 @@ export function renderIncidentsPane(
               listed.length === 0
                 ? h.p
                     .class(css(web.detailEffect))
-                    .children(fillIn(d.labels.noIncidents, { days: String(d.days) }))
+                    .children(BlockAnalytics.fill(d.labels.noIncidents, { days: String(d.days) }))
                 : h.div.class(css(web.incList)).children(listed.map(listRow)),
             )
         : h.div.key('detail').children(
@@ -284,9 +285,9 @@ export function renderIncidentsPane(
                   blockChromeWeb.hoverFill,
                 ),
               )
-              .onMount(uptimeFocusOn({ seq: 1 }))
-              .on('click', Message.ClosedIncident())
-              .children(Icon(h, { icon: ArrowLeft, size: 16 }), d.labels.allIncidents),
+              .onMount(BlockUptimeStatusMount.uptimeFocusOn({ seq: 1 }))
+              .on('click', BlockUptimeStatusState.BlockUptimeStatusMessage.ClosedIncident())
+              .children(icon(h, { icon: ArrowLeft, size: 16 }), d.labels.allIncidents),
             h.h3
               .class(css(web.detailTitle))
               .children(statusMark(h, opened.status, 16), opened.title),
@@ -301,31 +302,35 @@ export function renderIncidentsPane(
                   d.labels.resolved,
                   opened.ongoing === true
                     ? d.labels.ongoing
-                    : d.clockOf(clockAdd(opened.started, opened.minutes)),
+                    : d.clockOf(BlockUptimeStatusFormat.clockAdd(opened.started, opened.minutes)),
                 ),
                 detailRow(d.labels.length, d.minutes(opened.minutes)),
                 detailRow(d.labels.statusWord, d.statusLabel[opened.status]),
               ),
-            opened.service === selected
-              ? undefined
-              : h.button
-                  .attr('type', 'button')
-                  .class(
-                    css(
-                      blockChrome.button,
-                      blockChrome.h8,
-                      blockChrome.ghost,
-                      web.showChartBtn,
-                      blockChromeWeb.interactive,
-                      blockChromeWeb.hoverFill,
-                    ),
-                  )
-                  .on('click', Message.ShownInChart({ index: opened.service }))
-                  .children(
-                    fillIn(d.labels.showInChart, {
-                      service: d.serviceByIndex(opened.service).name,
-                    }),
+            opened.service !== selected &&
+              h.button
+                .attr('type', 'button')
+                .class(
+                  css(
+                    blockChrome.button,
+                    blockChrome.h8,
+                    blockChrome.ghost,
+                    web.showChartBtn,
+                    blockChromeWeb.interactive,
+                    blockChromeWeb.hoverFill,
                   ),
+                )
+                .on(
+                  'click',
+                  BlockUptimeStatusState.BlockUptimeStatusMessage.ShownInChart({
+                    index: opened.service,
+                  }),
+                )
+                .children(
+                  BlockAnalytics.fill(d.labels.showInChart, {
+                    service: d.serviceByIndex(opened.service).name,
+                  }),
+                ),
           ),
     );
 }

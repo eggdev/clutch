@@ -1,6 +1,6 @@
 import type * as Native from '@effect/ui-native/Native';
 import type { CalendarSettings } from '@repo/design-system/ui/calendar-state';
-import { calendarMessage } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import type {
   CalendarView,
   CaptionPart,
@@ -8,7 +8,7 @@ import type {
   MonthView,
 } from '@repo/design-system/ui/calendar-view-model';
 import { calendarView } from '@repo/design-system/ui/calendar-view-model';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import type {
   NativeCalendarChild,
   NativeCalendarComponents,
@@ -16,10 +16,7 @@ import type {
   NativeDayPickerContext,
   ResolvedNativeComponents,
 } from '@repo/design-system/ui/native/internal/calendar-parts';
-import {
-  nativeRdpComponents,
-  renderPressable,
-} from '@repo/design-system/ui/native/internal/calendar-parts';
+import * as CalendarParts from '@repo/design-system/ui/native/internal/calendar-parts';
 import { optionSheet } from '@repo/design-system/ui/native/option-sheet';
 import { calendar } from '@repo/design-system/ui/native/styles/calendar';
 
@@ -32,8 +29,8 @@ export type CalendarNativeParts = {
   readonly components?: NativeCalendarComponents | undefined;
   readonly footer?: string | ((h: NativeCalendarH) => NativeCalendarChild) | undefined;
   readonly style?: Native.TextStyle | undefined;
-  readonly styles?: Readonly<Record<string, Native.TextStyle>> | undefined;
-  readonly modifiersStyles?: Readonly<Record<string, Native.TextStyle>> | undefined;
+  readonly styles?: Readonly<globalThis.Record<string, Native.TextStyle>> | undefined;
+  readonly modifiersStyles?: Readonly<globalThis.Record<string, Native.TextStyle>> | undefined;
 };
 type Model = Parameters<typeof calendarView>[1] & { readonly sheet: string | null };
 type Styles = ReturnType<typeof calendar>;
@@ -41,7 +38,8 @@ type Styles = ReturnType<typeof calendar>;
 function resolve(custom: NativeCalendarComponents | undefined): ResolvedNativeComponents {
   const pick = <K extends keyof NativeCalendarComponents>(
     name: K,
-  ): NonNullable<NativeCalendarComponents[K]> => custom?.[name] ?? nativeRdpComponents[name];
+  ): NonNullable<NativeCalendarComponents[K]> =>
+    custom?.[name] ?? CalendarParts.nativeRdpComponents[name];
   return {
     CaptionLabel: pick('CaptionLabel'),
     Chevron: pick('Chevron'),
@@ -62,9 +60,9 @@ type DayLook = {
 function dayLook(s: Styles, parts: CalendarNativeParts, modifiers: DayView['modifiers']): DayLook {
   const on = (name: string) => modifiers[name] === true;
   const dim = on('outside') || on('disabled');
-  const button: Record<string, unknown> = { ...s.dayButton.view };
-  const text: Record<string, unknown> = { ...s.dayButton.text };
-  const cell: Record<string, unknown> = { ...parts.styles?.['day'] };
+  const button: globalThis.Record<string, unknown> = { ...s.dayButton.view };
+  const text: globalThis.Record<string, unknown> = { ...s.dayButton.text };
+  const cell: globalThis.Record<string, unknown> = { ...parts.styles?.['day'] };
   for (const [name, value] of Object.entries(modifiers)) {
     if (value === true) {
       Object.assign(cell, parts.modifiersStyles?.[name]);
@@ -117,7 +115,7 @@ function dayContent(
         accessibilityLabel: day.label,
         accessibilityState: { selected: modifiers['selected'] === true, disabled },
       },
-      onPress: calendarMessage.ClickedDay({
+      onPress: CalendarState.calendarMessage.ClickedDay({
         key: day.day.key,
         disabled,
         modifiers: { ...modifiers },
@@ -183,18 +181,18 @@ function dropdown(
   const name = `${part.name}-${time}`;
   const shown = part.options.find((option) => option.value === part.value)?.label ?? '';
   return h.view.key(part.name).children(
-    renderPressable(h, {
+    CalendarParts.renderPressable(h, {
       style: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: nativeMetrics.spacing,
+        paddingHorizontal: NativeTokens.nativeMetrics.spacing,
       },
       props: {
         accessible: true,
         accessibilityRole: 'button',
         accessibilityLabel: `${part.label}: ${shown}`,
       },
-      onPress: calendarMessage.OpenedSheet({ name }),
+      onPress: CalendarState.calendarMessage.OpenedSheet({ name }),
       disabled: view.config.disableNavigation,
       children: [
         h.text.style({ ...s.dropdownCaption.text, color: h.reads.theme.fg }).children(`${shown} ⌄`),
@@ -202,7 +200,7 @@ function dropdown(
     }),
     model.sheet === name &&
       optionSheet(h, {
-        onClose: calendarMessage.ClosedSheet(),
+        onClose: CalendarState.calendarMessage.ClosedSheet(),
         role: 'button',
         items: part.options.map((option) => ({
           value: String(option.value),
@@ -212,8 +210,8 @@ function dropdown(
         })),
         onSelect: (value) =>
           part.name === 'month'
-            ? calendarMessage.ChangedMonth({ time, value: Number(value) })
-            : calendarMessage.ChangedYear({ time, value: Number(value) }),
+            ? CalendarState.calendarMessage.ChangedMonth({ time, value: Number(value) })
+            : CalendarState.calendarMessage.ChangedYear({ time, value: Number(value) }),
       }),
   );
 }
@@ -231,7 +229,7 @@ export function renderNativeCalendar(
   const components = resolve(parts.components);
   const dp: NativeDayPickerContext = {
     components,
-    defaults: nativeRdpComponents,
+    defaults: CalendarParts.nativeRdpComponents,
     labels: view.labels,
     dateLib: view.lib,
   };
@@ -240,7 +238,7 @@ export function renderNativeCalendar(
   const navButton = (which: 'previous' | 'next') => {
     const target = which === 'previous' ? view.previousMonth : view.nextMonth;
     const orientation = (which === 'previous') === rtl ? 'right' : 'left';
-    return renderPressable(h, {
+    return CalendarParts.renderPressable(h, {
       key: which,
       style: { ...s.navButton.view, ...style('nav') },
       props: {
@@ -250,7 +248,9 @@ export function renderNativeCalendar(
         accessibilityState: { disabled: target === undefined },
       },
       onPress:
-        which === 'previous' ? calendarMessage.ClickedPrevious() : calendarMessage.ClickedNext(),
+        which === 'previous'
+          ? CalendarState.calendarMessage.ClickedPrevious()
+          : CalendarState.calendarMessage.ClickedNext(),
       disabled: target === undefined,
       children: [components.Chevron(h, { orientation, disabled: target === undefined }, dp)],
     }).prop('hitSlop', { top: 6, bottom: 6, left: 6, right: 6 });
@@ -287,50 +287,47 @@ export function renderNativeCalendar(
             ...style('month_caption'),
           })
           .children(start, caption(m), end),
-        settings.hideWeekdays === true
-          ? null
-          : h.view.style({ ...s.weekdays.view, ...style('weekdays') }).children(
-              settings.showWeekNumber === true
-                ? h.text
-                    .style({ ...s.weekday.view, ...s.weekday.text, textAlign: 'center' })
-                    .prop('accessibilityLabel', view.weekNumberHeader.label)
-                    .children(view.weekNumberHeader.text)
-                : null,
-              ...view.weekdays.map((w) =>
-                components.Weekday(
-                  h,
-                  {
-                    key: w.key,
-                    style: {
-                      ...s.weekday.view,
-                      ...s.weekday.text,
-                      textAlign: 'center',
-                      ...style('weekday'),
-                    },
-                    props: { accessibilityLabel: w.label },
-                    children: [w.text],
+        settings.hideWeekdays !== true &&
+          h.view.style({ ...s.weekdays.view, ...style('weekdays') }).children(
+            settings.showWeekNumber === true &&
+              h.text
+                .style({ ...s.weekday.view, ...s.weekday.text, textAlign: 'center' })
+                .prop('accessibilityLabel', view.weekNumberHeader.label)
+                .children(view.weekNumberHeader.text),
+            ...view.weekdays.map((w) =>
+              components.Weekday(
+                h,
+                {
+                  key: w.key,
+                  style: {
+                    ...s.weekday.view,
+                    ...s.weekday.text,
+                    textAlign: 'center',
+                    ...style('weekday'),
                   },
-                  dp,
-                ),
+                  props: { accessibilityLabel: w.label },
+                  children: [w.text],
+                },
+                dp,
               ),
             ),
+          ),
         ...m.weeks.map((week, index) =>
           h.view
             .key(`week-${index}`)
             .style({ ...s.week.view, flexDirection: rtl ? 'row-reverse' : 'row', ...style('week') })
             .children(
-              settings.showWeekNumber === true
-                ? h.text
-                    .style({
-                      ...s.day.view,
-                      ...s.day.text,
-                      fontWeight: '700',
-                      color: h.reads.theme.fg,
-                      lineHeight: s.day.view.height,
-                    })
-                    .prop('accessibilityLabel', week.numberLabel)
-                    .children(week.numberText)
-                : null,
+              settings.showWeekNumber === true &&
+                h.text
+                  .style({
+                    ...s.day.view,
+                    ...s.day.text,
+                    fontWeight: '700',
+                    color: h.reads.theme.fg,
+                    lineHeight: s.day.view.height,
+                  })
+                  .prop('accessibilityLabel', week.numberLabel)
+                  .children(week.numberText),
               ...week.days.map((d, column) => dayCell(h, view, s, parts, dp, d, column)),
             ),
         ),
@@ -344,21 +341,20 @@ export function renderNativeCalendar(
       h.view
         .style({ ...s.months.view, flexDirection: rtl ? 'row-reverse' : 'row', ...style('months') })
         .children(...view.months.map(month)),
-      footer === undefined
-        ? null
-        : components.Footer(
-            h,
-            {
-              style: {
-                ...s.captionLabel.text,
-                fontWeight: '400',
-                color: h.reads.theme.fg,
-                ...style('footer'),
-              },
-              props: { accessibilityLiveRegion: 'polite' },
-              children: [footer],
+      footer !== undefined &&
+        components.Footer(
+          h,
+          {
+            style: {
+              ...s.captionLabel.text,
+              fontWeight: '400',
+              color: h.reads.theme.fg,
+              ...style('footer'),
             },
-            dp,
-          ),
+            props: { accessibilityLiveRegion: 'polite' },
+            children: [footer],
+          },
+          dp,
+        ),
     );
 }

@@ -49,7 +49,7 @@ export async function appendEntry(file: string, entry: FrictionEntry) {
 }
 
 /** Every entry in the file, oldest first. A line that is not an entry fails with its line number. */
-export async function readEntries(file: string): Promise<Array<FrictionEntry>> {
+export async function readEntries(file: string): Promise<FrictionEntry[]> {
   const text = await readFile(file, 'utf-8').catch(() => '');
   return text
     .split('\n')

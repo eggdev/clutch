@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { activityFigures, activityOpenHours } from '@repo/design-system/fixtures/activity-terrain';
-import { figureStats } from '@repo/design-system/ui/block-activity-terrain-data';
-import { terrainScene, TERRAIN_VIEW } from '@repo/design-system/ui/block-terrain-scene';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as ActivityTerrain from '@repo/design-system/fixtures/activity-terrain';
+import * as BlockActivityTerrainData from '@repo/design-system/ui/block-activity-terrain-data';
+import * as BlockTerrainScene from '@repo/design-system/ui/block-terrain-scene';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -13,7 +13,7 @@ import { galleryBlockActivityTerrain } from '@/src/gallery-block-activity-terrai
 
 const Inner = Native.component({
   name: 'NativeActivityTerrainInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -28,7 +28,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 const labelled = (label: string) =>
@@ -52,7 +52,7 @@ const paths = (play: { readonly root: { all: (l: Locator.Locator) => ReadonlyArr
         (n) => isPolygon(n.props?.['d']) && String(n.props?.['fill']).startsWith('#'),
       ),
     ),
-  ) as ReadonlyArray<{ readonly props?: Record<string, unknown> }>;
+  ) as ReadonlyArray<{ readonly props?: globalThis.Record<string, unknown> }>;
 
 const outlines = (play: Parameters<typeof paths>[0]) =>
   play.root.all(
@@ -64,12 +64,12 @@ const outlines = (play: Parameters<typeof paths>[0]) =>
   );
 
 const BOX = { width: 320, height: 360 };
-const counts = activityFigures[0]?.counts ?? [];
-const front = terrainScene({
+const counts = ActivityTerrain.activityFigures[0]?.counts ?? [];
+const front = BlockTerrainScene.terrainScene({
   counts,
-  max: figureStats(counts).max,
-  open: activityOpenHours,
-  view: TERRAIN_VIEW,
+  max: BlockActivityTerrainData.figureStats(counts).max,
+  open: ActivityTerrain.activityOpenHours,
+  view: BlockTerrainScene.TERRAIN_VIEW,
   flat: 0,
   cell: '',
   dim: false,

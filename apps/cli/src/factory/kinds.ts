@@ -7,7 +7,7 @@ import { runnerKind } from '@/factory/runner';
 import { scorerKind } from '@/factory/scorer';
 
 /** Each kind of file that the check reads, in the order the docs list them. */
-export const kinds: Array<Kind> = [
+export const kinds: Kind[] = [
   agentKind,
   automationKind,
   runnerKind,

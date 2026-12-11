@@ -1,11 +1,11 @@
 import { Pressable } from '@effect/ui-native/kit';
 import { optionSheet } from '@repo/design-system/ui/native/option-sheet';
-import { menu } from '@repo/design-system/ui/native/styles/menu';
+import { menu as menuStyles } from '@repo/design-system/ui/native/styles/menu';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { MenuOptions } from '@repo/design-system/ui/options';
 
-export function Menu<M>(h: ThemedH<M>, options: MenuOptions<M>) {
-  const styles = menu(h.reads.theme);
+export function menu<M>(h: ThemedH<M>, options: MenuOptions<M>) {
+  const styles = menuStyles(h.reads.theme);
   return h.view.style(styles.root.view).children(
     Pressable(h, {
       onPress: options.onOpenChange(!options.open),
@@ -23,13 +23,12 @@ export function Menu<M>(h: ThemedH<M>, options: MenuOptions<M>) {
           })
           .children(options.label),
       ),
-    options.open
-      ? optionSheet(h, {
-          onClose: options.onOpenChange(false),
-          role: 'menuitem',
-          items: options.items,
-          onSelect: options.onSelect,
-        })
-      : false,
+    options.open &&
+      optionSheet(h, {
+        onClose: options.onOpenChange(false),
+        role: 'menuitem',
+        items: options.items,
+        onSelect: options.onSelect,
+      }),
   );
 }

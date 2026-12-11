@@ -1,15 +1,15 @@
-import { BlockMetricExplorerMessage as Message } from '@repo/design-system/ui/block-metric-explorer-state';
+import * as BlockMetricExplorerState from '@repo/design-system/ui/block-metric-explorer-state';
 import type { blockMetricExplorerView } from '@repo/design-system/ui/block-metric-explorer-state';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockMetricExplorerWeb as web } from '@repo/design-system/ui/web/internal/block-metric-explorer.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type>;
 
 /** The pinned week, the week shown and the difference between them. */
 export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetricExplorerView>) {
@@ -38,7 +38,7 @@ export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetric
                 .key('value')
                 .class(css(web.statValue))
                 .children(
-                  RollingNumber(h, {
+                  rollingNumber(h, {
                     key: 'metric-explorer-pinned',
                     text: v.format(pinValue),
                   }),
@@ -52,7 +52,7 @@ export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetric
                 .key('clear')
                 .attr('type', 'button')
                 .class(css(web.clearBtn, blockChromeWeb.interactive, blockChromeWeb.hoverInk))
-                .on('click', Message.Unpinned())
+                .on('click', BlockMetricExplorerState.BlockMetricExplorerMessage.Unpinned())
                 .children(words.clearPin),
         ),
       h.div
@@ -69,7 +69,7 @@ export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetric
                 : '',
             ),
           h.p.class(css(web.statValue)).children(
-            RollingNumber(h, {
+            rollingNumber(h, {
               key: 'metric-explorer-shown',
               text: v.format(shownValue),
             }),
@@ -87,7 +87,7 @@ export function renderMetricExplorerAside(h: H, v: ReturnType<typeof blockMetric
                 .key('value')
                 .class(css(web.statValue, diffTone))
                 .children(
-                  RollingNumber(h, { key: 'metric-explorer-diff', text: v.diffText(diff) }),
+                  rollingNumber(h, { key: 'metric-explorer-diff', text: v.diffText(diff) }),
                   metric.kind === 'count' && pinValue !== null
                     ? h.span.key('pct').class(css(web.pctInline)).children(v.signedPct(pct))
                     : '',

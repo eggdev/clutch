@@ -46,7 +46,7 @@ function rootDevDependency(name: string) {
   return Option.getOrThrow(Option.fromUndefinedOr(manifest.devDependencies[name]));
 }
 
-function sh(cmd: Array<string>, cwd: string, env: Record<string, string>) {
+function sh(cmd: string[], cwd: string, env: Record<string, string>) {
   const proc = Bun.spawnSync(cmd, { cwd, env: { ...process.env, ...env } });
   return { code: proc.exitCode, out: `${proc.stdout}${proc.stderr}` };
 }
@@ -98,7 +98,7 @@ test('the pr commands run in a project made by clutch init', async () => {
       FAKE_GH: path.join(parent, 'gh.json'),
       FAKE_GH_LOG: path.join(parent, 'gh.log'),
     };
-    const git = (cwd: string, ...args: Array<string>) => sh(['git', ...args], cwd, env);
+    const git = (cwd: string, ...args: string[]) => sh(['git', ...args], cwd, env);
     git(upstream, 'init', '--quiet', '--initial-branch=main');
     git(upstream, 'add', '--all');
     git(upstream, 'commit', '--quiet', '--message', 'First');
@@ -153,7 +153,7 @@ test('the pr commands run in a project made by clutch init', async () => {
     for (const id of ['CL-001', 'CL-002', 'CL-003']) {
       await writeFile(path.join(dir, `.clutch/issues/${id}.md`), issue(id, 'todo'));
     }
-    const clutch = (...args: Array<string>) => sh(['bun', 'tools/clutch.ts', ...args], dir, env);
+    const clutch = (...args: string[]) => sh(['bun', 'tools/clutch.ts', ...args], dir, env);
     expect(clutch('issues', '--write')).toMatchObject({ code: 0 });
     git(dir, 'add', '--all');
     git(dir, 'commit', '--quiet', '--message', 'chore: adopt clutch');
@@ -194,7 +194,7 @@ test('the pr commands run in a project made by clutch init', async () => {
         'pr list --state open --head clutch/cl-002-thing': { out: JSON.stringify([listed]) },
       }),
     );
-    const pr = (...args: Array<string>) => sh(['bun', 'tools/github/pr.ts', ...args], dir, env);
+    const pr = (...args: string[]) => sh(['bun', 'tools/github/pr.ts', ...args], dir, env);
 
     const synced = pr('sync', '7');
     expect(synced).toMatchObject({ code: 0 });

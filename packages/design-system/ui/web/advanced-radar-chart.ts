@@ -1,14 +1,14 @@
 import type { AdvancedRadarChartOptions } from '@repo/design-system/ui/advanced-radar-chart-options';
 import { advancedRadarScene } from '@repo/design-system/ui/advanced-radar-chart-scene';
-import { stepIndex } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import { chartsSpecialty as s } from '@repo/design-system/ui/styles/charts-specialty';
 import { specialtyWeb as web } from '@repo/design-system/ui/web/internal/charts-specialty.stylex';
-import { specialtyTip } from '@repo/design-system/ui/web/internal/specialty-tip';
+import * as SpecialtyTip from '@repo/design-system/ui/web/internal/specialty-tip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Public web adapter for the shared radar geometry: grid, labeled axes and one inspectable polygon per series. */
-export function AdvancedRadarChart<M>(h: Html.H<M>, props: AdvancedRadarChartOptions<M>) {
+export function advancedRadarChart<M>(h: Html.H<M>, props: AdvancedRadarChartOptions<M>) {
   const scene = advancedRadarScene(props);
   const hovered =
     props.hoveredIndex !== undefined && props.hoveredIndex !== null && props.hoveredIndex >= 0
@@ -28,7 +28,7 @@ export function AdvancedRadarChart<M>(h: Html.H<M>, props: AdvancedRadarChartOpt
           'aria-label': scene.ariaLabel,
         })
         .on('keydown', (event) => {
-          const next = stepIndex(hovered, event.key, scene.series.length);
+          const next = SpecialtyChartShared.stepIndex(hovered, event.key, scene.series.length);
           return next === false ? undefined : props.onHoverChange?.(next);
         })
         .on('pointerleave', hover(null))
@@ -111,6 +111,6 @@ export function AdvancedRadarChart<M>(h: Html.H<M>, props: AdvancedRadarChartOpt
             );
           }),
         ),
-      tip && specialtyTip(h, tip, scene),
+      tip && SpecialtyTip.specialtyTip(h, tip, scene),
     );
 }

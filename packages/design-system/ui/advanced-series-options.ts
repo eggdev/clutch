@@ -17,7 +17,7 @@ export type AdvancedSeriesChartOptions = {
   /** What the chart shows, for assistive technology. */
   readonly title: string;
   /** One row per day. Each row has a date under `xKey` and a number under each series key. */
-  readonly data: ReadonlyArray<Readonly<Record<string, unknown>>>;
+  readonly data: ReadonlyArray<Readonly<globalThis.Record<string, unknown>>>;
   /** The key of each row's date. Default: `date`. */
   readonly xKey?: string;
   readonly series: ReadonlyArray<AdvancedSeries>;

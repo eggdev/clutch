@@ -29,7 +29,7 @@ export const ixBlurUpImageSpec = {
 
 export type IxBlurUpRadiusVariant = 'radiusSm' | 'radiusMd' | 'radiusLg' | 'radiusXl';
 
-const radiusVariants: Record<IxBlurUpRadius, IxBlurUpRadiusVariant> = {
+const radiusVariants: globalThis.Record<IxBlurUpRadius, IxBlurUpRadiusVariant> = {
   5: 'radiusSm',
   6: 'radiusSm',
   9: 'radiusMd',

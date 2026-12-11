@@ -1,14 +1,5 @@
-import {
-  adjustLayoutByDelta,
-  defaultLayout,
-  fuzzyEqual,
-  keyDelta,
-  panelKey,
-  sameIds,
-  sameLayout,
-  validateLayout,
-} from '@repo/design-system/ui/resizable-layout';
-import { loadLayout, saveLayout } from '@repo/design-system/ui/resizable-storage';
+import * as ResizableLayout from '@repo/design-system/ui/resizable-layout';
+import * as ResizableStorage from '@repo/design-system/ui/resizable-storage';
 import { Effect, Schema, Stream } from 'effect';
 import { Command, Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -109,7 +100,7 @@ const save = Command.make(
   'DesignSystemResizableSave',
   { args: { autoSaveId: Schema.String, key: Schema.String, saved: savedSchema } },
   (args) =>
-    Effect.sync(() => saveLayout(args.autoSaveId, args.key, args.saved)).pipe(
+    Effect.sync(() => ResizableStorage.saveLayout(args.autoSaveId, args.key, args.saved)).pipe(
       Effect.as(Component.noop),
     ),
 );
@@ -123,7 +114,7 @@ function withSave(step: ReturnType<Update['evolve']>, props: Props, ctx: Context
   return step.run(
     save.make({
       autoSaveId,
-      key: panelKey(ctx.panels),
+      key: ResizableLayout.panelKey(ctx.panels),
       saved: { layout: painted, expandToSizes: ctx.before },
     }),
   );
@@ -132,7 +123,7 @@ function withSave(step: ReturnType<Update['evolve']>, props: Props, ctx: Context
 /** The size, collapse and expand callbacks for what changed since the last report. */
 function panelEvents(layout: Layout, ctx: Context) {
   const notified = { ...ctx.notified };
-  const events: Array<typeof ResizableEvent.Type> = [];
+  const events: (typeof ResizableEvent.Type)[] = [];
   for (const [index, size] of layout.entries()) {
     const panel = ctx.panels[index];
     const last = panel && notified[panel.id];
@@ -143,10 +134,16 @@ function panelEvents(layout: Layout, ctx: Context) {
     events.push(ResizableEvent.Resized({ id: panel.id, size, prev: last }));
     const closed = panel.collapsedSize ?? 0;
     if (panel.collapsible) {
-      if ((last === undefined || fuzzyEqual(last, closed)) && !fuzzyEqual(size, closed)) {
+      if (
+        (last === undefined || ResizableLayout.fuzzyEqual(last, closed)) &&
+        !ResizableLayout.fuzzyEqual(size, closed)
+      ) {
         events.push(ResizableEvent.Expanded({ id: panel.id }));
       }
-      if ((last === undefined || !fuzzyEqual(last, closed)) && fuzzyEqual(size, closed)) {
+      if (
+        (last === undefined || !ResizableLayout.fuzzyEqual(last, closed)) &&
+        ResizableLayout.fuzzyEqual(size, closed)
+      ) {
         events.push(ResizableEvent.Collapsed({ id: panel.id }));
       }
     }
@@ -171,7 +168,7 @@ const contextOf = (model: Model): Context => ({
 });
 
 function adjust($: Update, delta: number, pivots: readonly [number, number], initial?: Layout) {
-  return adjustLayoutByDelta({
+  return ResizableLayout.adjustLayoutByDelta({
     delta,
     initialLayout: initial ?? $.model.eager,
     panelConstraints: $.model.panels,
@@ -211,17 +208,25 @@ function run($: Update) {
   let goal = size;
   if (command.action === 'resize') {
     goal = command.size ?? size;
-  } else if (command.action === 'collapse' && panel.collapsible && !fuzzyEqual(size, closed)) {
+  } else if (
+    command.action === 'collapse' &&
+    panel.collapsible &&
+    !ResizableLayout.fuzzyEqual(size, closed)
+  ) {
     // The size an expand restores.
     ctx = { ...ctx, before: { ...ctx.before, [panel.id]: size } };
     goal = closed;
-  } else if (command.action === 'expand' && panel.collapsible && fuzzyEqual(size, closed)) {
+  } else if (
+    command.action === 'expand' &&
+    panel.collapsible &&
+    ResizableLayout.fuzzyEqual(size, closed)
+  ) {
     const min = command.size ?? panel.minSize ?? 0;
     const prev = ctx.before[panel.id];
     goal = prev !== undefined && prev >= min ? prev : min;
   }
   const next = adjust($, isLast ? size - goal : goal - size, pivots);
-  return sameLayout($.model.eager, next)
+  return ResizableLayout.sameLayout($.model.eager, next)
     ? $.evolve({ ...fields, ...ctx })
     : commit($, next, ctx, fields);
 }
@@ -230,7 +235,11 @@ type PanelLimits = (typeof resizableSpec.props.Type)['panels'][number];
 
 /** Where a panel's size goes when its limits changed: still closed, or held to the new limits. */
 function syncedGoal(prev: PanelLimits, panel: PanelLimits, size: number) {
-  if (prev.collapsible && panel.collapsible && fuzzyEqual(size, prev.collapsedSize ?? 0)) {
+  if (
+    prev.collapsible &&
+    panel.collapsible &&
+    ResizableLayout.fuzzyEqual(size, prev.collapsedSize ?? 0)
+  ) {
     return panel.collapsedSize ?? 0;
   }
   if (size < (panel.minSize ?? 0)) {
@@ -245,13 +254,15 @@ function synced($: Update, stored: typeof savedSchema.Type | null) {
   const notified = Object.fromEntries(
     Object.entries($.model.notified).filter(([id]) => panels.some((panel) => panel.id === id)),
   );
-  if (!sameIds(panels, $.model.panels)) {
+  if (!ResizableLayout.sameIds(panels, $.model.panels)) {
     const before = stored?.expandToSizes ?? $.model.before;
     const unsafe =
-      stored && stored.layout.length === panels.length ? stored.layout : defaultLayout(panels);
-    const next = validateLayout(unsafe, panels);
+      stored && stored.layout.length === panels.length
+        ? stored.layout
+        : ResizableLayout.defaultLayout(panels);
+    const next = ResizableLayout.validateLayout(unsafe, panels);
     const ctx = { panels, before, notified };
-    return sameLayout($.model.eager, next) ? $.evolve(ctx) : commit($, next, ctx);
+    return ResizableLayout.sameLayout($.model.eager, next) ? $.evolve(ctx) : commit($, next, ctx);
   }
   let next: Layout = $.model.eager;
   for (const [index, panel] of panels.entries()) {
@@ -262,7 +273,7 @@ function synced($: Update, stored: typeof savedSchema.Type | null) {
     }
     const goal = syncedGoal(prev, panel, size);
     const isLast = index === panels.length - 1;
-    next = adjustLayoutByDelta({
+    next = ResizableLayout.adjustLayoutByDelta({
       delta: isLast ? size - goal : goal - size,
       initialLayout: next,
       panelConstraints: panels,
@@ -272,7 +283,7 @@ function synced($: Update, stored: typeof savedSchema.Type | null) {
     });
   }
   const ctx = { panels, before: $.model.before, notified };
-  return sameLayout($.model.eager, next) ? $.evolve(ctx) : commit($, next, ctx);
+  return ResizableLayout.sameLayout($.model.eager, next) ? $.evolve(ctx) : commit($, next, ctx);
 }
 
 /** Enter on a handle collapses or expands the panel before it: painted and saved, not decided. */
@@ -284,8 +295,8 @@ function toggle($: Update, index: number) {
     return $.model;
   }
   const closed = panel.collapsedSize ?? 0;
-  const next = adjustLayoutByDelta({
-    delta: fuzzyEqual(size, closed) ? (panel.minSize ?? 0) - closed : closed - size,
+  const next = ResizableLayout.adjustLayoutByDelta({
+    delta: ResizableLayout.fuzzyEqual(size, closed) ? (panel.minSize ?? 0) - closed : closed - size,
     initialLayout: painted,
     panelConstraints: panels,
     pivotIndices: [index, index + 1],
@@ -306,8 +317,8 @@ function pressed($: Update, m: Extract<typeof ResizableMessage.Type, { _tag: 'Ke
     return toggle($, index);
   }
   const horizontal = $.props.direction === 'horizontal';
-  const delta = keyDelta(m.key, m.shift, horizontal, $.props.keyboardResizeBy);
-  const next = adjustLayoutByDelta({
+  const delta = ResizableLayout.keyDelta(m.key, m.shift, horizontal, $.props.keyboardResizeBy);
+  const next = ResizableLayout.adjustLayoutByDelta({
     delta: horizontal && $.model.rtl ? -delta : delta,
     initialLayout: $.model.drag?.initial ?? $.model.eager,
     panelConstraints: $.model.panels,
@@ -315,7 +326,9 @@ function pressed($: Update, m: Extract<typeof ResizableMessage.Type, { _tag: 'Ke
     prevLayout: $.model.eager,
     trigger: 'keyboard',
   });
-  return sameLayout($.model.eager, next) ? $.model : commit($, next, contextOf($.model));
+  return ResizableLayout.sameLayout($.model.eager, next)
+    ? $.model
+    : commit($, next, contextOf($.model));
 }
 
 export const resizableState = {
@@ -333,12 +346,12 @@ export const resizableState = {
   subscriptions: ({ model, props }: { readonly model: Model; readonly props: Props }) => [
     Subscription.make(
       'resizable-sync',
-      [props.autoSaveId, panelKey(props.panels), JSON.stringify(props.panels)],
+      [props.autoSaveId, ResizableLayout.panelKey(props.panels), JSON.stringify(props.panels)],
       ([autoSaveId, stored]) =>
         Stream.fromEffect(
           Effect.sync(() =>
             ResizableMessage.Synced({
-              saved: autoSaveId === null ? null : loadLayout(autoSaveId, stored),
+              saved: autoSaveId === null ? null : ResizableStorage.loadLayout(autoSaveId, stored),
             }),
           ),
         ),
@@ -349,47 +362,37 @@ export const resizableState = {
         Stream.make(ResizableMessage.Run()),
       ),
   ],
-  update: ($: Update, m: typeof ResizableMessage.Type) => {
-    switch (m._tag) {
-      case 'Synced': {
-        return synced($, m.saved);
-      }
-      case 'Key': {
-        return pressed($, m);
-      }
-      case 'Run': {
-        return run($);
-      }
-      case 'Direction': {
-        return m.rtl === $.model.rtl ? $.model : $.evolve({ rtl: m.rtl });
-      }
-      case 'Measured': {
-        return m.extent === $.model.extent ? $.model : $.evolve({ extent: m.extent });
-      }
-      case 'DragStart': {
-        const handle = $.props.handles.find((candidate) => candidate.id === m.handle);
+  update: ($: Update, m: typeof ResizableMessage.Type) =>
+    ResizableMessage.match(m, {
+      Synced: ({ saved }) => synced($, saved),
+      Key: (msg) => pressed($, msg),
+      Run: () => run($),
+      Direction: ({ rtl }) => (rtl === $.model.rtl ? $.model : $.evolve({ rtl })),
+      Measured: ({ extent }) => (extent === $.model.extent ? $.model : $.evolve({ extent })),
+      DragStart: ({ handle: handleId }) => {
+        const handle = $.props.handles.find((candidate) => candidate.id === handleId);
         if (handle === undefined || handle.disabled) {
           return $.model;
         }
-        return $.evolve({ drag: { handle: m.handle, initial: $.model.eager } }).emit(
-          ResizableEvent.Dragging({ id: m.handle, dragging: true }),
+        return $.evolve({ drag: { handle: handleId, initial: $.model.eager } }).emit(
+          ResizableEvent.Dragging({ id: handleId, dragging: true }),
         );
-      }
-      case 'Drag': {
-        const index = $.props.handles.findIndex((handle) => handle.id === m.handle);
-        if ($.model.drag?.handle !== m.handle || index === -1) {
+      },
+      Drag: ({ handle: handleId, delta }) => {
+        const index = $.props.handles.findIndex((handle) => handle.id === handleId);
+        if ($.model.drag?.handle !== handleId || index === -1) {
           return $.model;
         }
-        const next = adjust($, m.delta, [index, index + 1], $.model.drag.initial);
-        return sameLayout($.model.eager, next) ? $.model : commit($, next, contextOf($.model));
-      }
-      case 'DragEnd': {
-        return $.model.drag?.handle === m.handle
+        const next = adjust($, delta, [index, index + 1], $.model.drag.initial);
+        return ResizableLayout.sameLayout($.model.eager, next)
+          ? $.model
+          : commit($, next, contextOf($.model));
+      },
+      DragEnd: ({ handle: handleId }) =>
+        $.model.drag?.handle === handleId
           ? $.evolve({ drag: null }).emit(
-              ResizableEvent.Dragging({ id: m.handle, dragging: false }),
+              ResizableEvent.Dragging({ id: handleId, dragging: false }),
             )
-          : $.model;
-      }
-    }
-  },
+          : $.model,
+    }),
 };

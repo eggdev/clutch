@@ -1,4 +1,4 @@
-import { fillRecords } from '@repo/sync/repo/events';
+import * as Events from '@repo/sync/repo/events';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { migratePackage } from '@repo/sync/service/migrations';
 import { Effect } from 'effect';
@@ -9,6 +9,6 @@ import { Effect } from 'effect';
  */
 export function migrateSync(db: SqlDatabase) {
   return migratePackage(db, 'sync', new URL('../repo/migrations', import.meta.url)).pipe(
-    Effect.andThen(fillRecords(db)),
+    Effect.andThen(Events.fillRecords(db)),
   );
 }

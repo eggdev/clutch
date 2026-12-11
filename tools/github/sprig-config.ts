@@ -1,4 +1,4 @@
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -18,13 +18,13 @@ export type SprigConfig = {
   /** The branch on origin that the promoter moves to the newest verified commit. */
   verified: string;
   /** The command that `pr land` runs on the merged tree before the push. */
-  check: Array<string>;
+  check: string[];
   /**
    * The status checks that verify a commit of the default branch, beside its
    * required checks: the checks that run only after the merge, such as
    * journeys. The promoter judges each commit on both.
    */
-  mainChecks: Array<string>;
+  mainChecks: string[];
 };
 
 /** The check before a landing when clutch.yaml names none: the repository's canonical check. */
@@ -57,8 +57,8 @@ export function parseSprig(text: string | undefined): SprigConfig {
   return {
     land: land as LandTier,
     verified: typeof verified === 'string' && verified ? verified : 'verified',
-    check: check === undefined ? defaultCheck : (check as Array<string>),
-    mainChecks: mainChecks === undefined ? [] : (mainChecks as Array<string>),
+    check: check === undefined ? defaultCheck : (check as string[]),
+    mainChecks: mainChecks === undefined ? [] : (mainChecks as string[]),
   };
 }
 
@@ -67,7 +67,7 @@ export function parseSprig(text: string | undefined): SprigConfig {
  * fetch, so a branch cannot change the settings that judge it.
  */
 export async function trunkSprig(run: Run, trunk: string) {
-  await must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
+  await Github.must(run, ['git', 'fetch', '--quiet', 'origin', trunk]);
   const shown = await run(['git', 'show', `origin/${trunk}:clutch.yaml`]);
   return parseSprig(shown.ok ? shown.out : undefined);
 }

@@ -1,4 +1,4 @@
-import { SUPPLY_PALETTES } from '@repo/design-system/ui/block-delivery-tracker-data';
+import * as BlockDeliveryTrackerData from '@repo/design-system/ui/block-delivery-tracker-data';
 import type { SupplyKind, SupplyPalette } from '@repo/design-system/ui/block-delivery-tracker-data';
 import { Effect, Schema } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -49,7 +49,7 @@ type Part =
       },
     ];
 
-const SUPPLY_PARTS: Readonly<Record<SupplyKind, ReadonlyArray<Part>>> = {
+const SUPPLY_PARTS: Readonly<globalThis.Record<SupplyKind, ReadonlyArray<Part>>> = {
   gloves: [
     ['rect', { x: '22', y: '44', width: '56', height: '44', rx: '4', fill: 'L' }],
     ['rect', { x: '22', y: '44', width: '56', height: '10', rx: '4', fill: 'C' }],
@@ -77,8 +77,8 @@ function paintSupply(palette: SupplyPalette, fill: 'C' | 'L' | 'white'): string 
   return '#ffffff';
 }
 
-export function SupplyArt<M>(h: Html.H<M>, kind: SupplyKind) {
-  const palette = SUPPLY_PALETTES[kind];
+export function supplyArt<M>(h: Html.H<M>, kind: SupplyKind) {
+  const palette = BlockDeliveryTrackerData.SUPPLY_PALETTES[kind];
   const parts = SUPPLY_PARTS[kind];
   return h.svg
     .attrs({

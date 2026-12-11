@@ -1,15 +1,15 @@
 import * as Native from '@effect/ui-native/Native';
-import { galleryNames, hasGallerySample } from '@repo/application/ui/gallery';
+import * as UiGallery from '@repo/application/ui/gallery';
 import { AppRoute } from '@repo/application/ui/routes';
-import { AspectRatio } from '@repo/design-system/ui/native/aspect-ratio';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Heading } from '@repo/design-system/ui/native/heading';
-import { Screen } from '@repo/design-system/ui/native/screen';
-import { Separator } from '@repo/design-system/ui/native/separator';
-import { SidebarGroupLabel } from '@repo/design-system/ui/native/sidebar';
-import { Text } from '@repo/design-system/ui/native/text';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { Effect, Schema } from 'effect';
+import { aspectRatio } from '@repo/design-system/ui/native/aspect-ratio';
+import { button } from '@repo/design-system/ui/native/button';
+import { heading } from '@repo/design-system/ui/native/heading';
+import { screen } from '@repo/design-system/ui/native/screen';
+import { separator } from '@repo/design-system/ui/native/separator';
+import * as NativeSidebar from '@repo/design-system/ui/native/sidebar';
+import { text } from '@repo/design-system/ui/native/text';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import { Effect, Match, Schema } from 'effect';
 import { Command, Component, Router, UiSchema } from 'effect/ui';
 
 import { gallerySamples } from '@/src/gallery-samples';
@@ -40,7 +40,7 @@ export const Gallery = Native.component({
   name: 'ComponentGallery',
   props: Schema.Struct({ name: Schema.optional(Schema.String) }),
   model: Schema.Struct({ count: Schema.Number, pressed: Schema.Boolean }),
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   message: Message,
 })
   .make({
@@ -55,67 +55,65 @@ export const Gallery = Native.component({
         Message.Changed({ value }),
       );
       const frame = (ratio: number, label: string) =>
-        AspectRatio(h, { ratio })
+        aspectRatio(h, { ratio })
           .style({
             backgroundColor: h.reads.theme.press,
             alignItems: 'center',
             justifyContent: 'center',
           })
-          .children(Text(h).children(label));
-      const sample = () => {
-        switch (h.props.name) {
-          case 'aspect-ratio': {
-            return h.view.style({ gap: 24 }).children(frame(16 / 9, '16:9'), frame(1, '1:1'));
-          }
-          case 'button-link': {
-            return h.view.children(
-              Button(h, {
+          .children(text(h).children(label));
+      const sample = () =>
+        Match.value(h.props.name).pipe(
+          Match.when('aspect-ratio', () =>
+            h.view.style({ gap: 24 }).children(frame(16 / 9, '16:9'), frame(1, '1:1')),
+          ),
+          Match.when('button-link', () =>
+            h.view.children(
+              button(h, {
                 label: 'link sm',
                 small: true,
                 variant: 'link',
                 onPress: Message.Pressed(),
               }),
-              count > 0 && Text(h).children(String(count)),
-            );
-          }
-          case 'sidebar-group-label': {
-            return SidebarGroupLabel(h).children('Workspace');
-          }
-          case 'separator': {
-            return h.view
+              count > 0 && text(h).children(String(count)),
+            ),
+          ),
+          Match.when('sidebar-group-label', () =>
+            NativeSidebar.sidebarGroupLabel(h).children('Workspace'),
+          ),
+          Match.when('separator', () =>
+            h.view
               .style({ gap: 16 })
               .children(
-                Text(h).children('Effect UI'),
-                Separator(h),
+                text(h).children('Effect UI'),
+                separator(h),
                 h.view
                   .style({ flexDirection: 'row', height: 20, alignItems: 'center', gap: 16 })
                   .children(
-                    Text(h).children('Blog'),
-                    Separator(h, { orientation: 'vertical' }).key('v1'),
-                    Text(h).children('Docs'),
-                    Separator(h, { orientation: 'vertical' }).key('v2'),
-                    Text(h).children('Source'),
+                    text(h).children('Blog'),
+                    separator(h, { orientation: 'vertical' }).key('v1'),
+                    text(h).children('Docs'),
+                    separator(h, { orientation: 'vertical' }).key('v2'),
+                    text(h).children('Source'),
                   ),
-                Separator(h, { decorative: false }),
-              );
-          }
-          case undefined: {
-            return h.view.children(
-              Heading(h).children('Design system gallery'),
-              ...galleryNames.map((name) =>
-                Button(h, { label: name, onPress: Message.Open({ name }) }).key(name),
+                separator(h, { decorative: false }),
               ),
-            );
-          }
-          default: {
-            const { name } = h.props;
-            return hasGallerySample(samples, name)
+          ),
+          Match.when(undefined, () =>
+            h.view.children(
+              heading(h).children('Design system gallery'),
+              ...UiGallery.galleryNames.map((name) =>
+                button(h, { label: name, onPress: Message.Open({ name }) }).key(name),
+              ),
+            ),
+          ),
+          Match.orElse((name) =>
+            UiGallery.hasGallerySample(samples, name)
               ? samples[name]()
-              : Text(h).children('Demo not found');
-          }
-        }
-      };
-      return Screen(h).children(h.scroll.children(sample()));
+              : text(h).children('Demo not found'),
+          ),
+        );
+      return screen(h).children(h.scroll.children(sample()));
     },
   })
   .pipe(Component.provide(OpenGallery.layer));

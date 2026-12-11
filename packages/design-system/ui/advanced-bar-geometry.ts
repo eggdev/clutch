@@ -1,5 +1,5 @@
 import type { AdvancedBarProps } from '@repo/design-system/ui/advanced-bar-options';
-import { niceDomain } from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
 
 const depthMaxPx = 7;
 const depthPerspectiveRatio = 0.45;
@@ -42,11 +42,11 @@ export function computeValueDomain(props: AdvancedBarProps): readonly [number, n
   if (max === 0 && min === 0) {
     return [0, 100];
   }
-  return niceDomain([min < 0 ? min * 1.1 : 0, max > 0 ? max * 1.1 : 0], 5);
+  return Scales.niceDomain([min < 0 ? min * 1.1 : 0, max > 0 ? max * 1.1 : 0], 5);
 }
 
 function squarePositions(lengthPx: number, size: number, gap: number, fit: boolean) {
-  const empty: Array<number> = [];
+  const empty: number[] = [];
   if (lengthPx <= 0 || size <= 0) {
     return { count: 0, positions: empty, height: 0 };
   }
@@ -57,7 +57,7 @@ function squarePositions(lengthPx: number, size: number, gap: number, fit: boole
     return {
       count,
       height: lengthPx,
-      positions: Array.from({ length: count }, (_, i) => lengthPx - size - i * step),
+      positions: globalThis.Array.from({ length: count }, (_, i) => lengthPx - size - i * step),
     };
   }
   const step = size + gap;
@@ -66,7 +66,7 @@ function squarePositions(lengthPx: number, size: number, gap: number, fit: boole
   return {
     count,
     height,
-    positions: Array.from({ length: count }, (_, i) => height - size - i * step),
+    positions: globalThis.Array.from({ length: count }, (_, i) => height - size - i * step),
   };
 }
 
@@ -194,12 +194,12 @@ function computeSquaresForBox(
   box: RectBox,
   i: number,
   sIdx: number,
-  tracks: Array<{
+  tracks: {
     readonly key: string;
     readonly x: number;
     readonly y: number;
     readonly size: number;
-  }>,
+  }[],
 ) {
   if (!props.squares || !basis.isVertical) {
     return;
@@ -239,13 +239,13 @@ export function buildBars(props: AdvancedBarProps, basis: PlotBasis) {
   const maxDepth = props.depth
     ? Math.min(subSize * 0.22, Math.max(0, basis.step - basis.bandSize - 1), depthMaxPx)
     : 0;
-  const bars: Array<BarRect> = [];
-  const squareTracks: Array<{
+  const bars: BarRect[] = [];
+  const squareTracks: {
     readonly key: string;
     readonly x: number;
     readonly y: number;
     readonly size: number;
-  }> = [];
+  }[] = [];
 
   for (let i = 0; i < props.rows.length; i++) {
     const start = basis.bandStart(i);

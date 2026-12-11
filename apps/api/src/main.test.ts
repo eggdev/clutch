@@ -1,21 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { generalSpaceId } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 
-import {
-  apiFolder,
-  callTool,
-  listening,
-  probeCommand,
-  refusal,
-  removeFolders,
-  start,
-  visitThenRead,
-  whileRunning,
-} from '@/test/spawn';
+import * as Spawn from '@/test/spawn';
 
-afterEach(removeFolders);
+afterEach(Spawn.removeFolders);
 
 function cookieFromResponse(response: Response): string {
   return response.headers
@@ -32,7 +22,7 @@ test('without APP_ENV or with misspelled env vars the API starts in production o
     { APP_ACESS: 'public' },
     { APP_ACCESS: 'sign-in' },
   ]) {
-    expect(await visitThenRead(env)).toEqual({
+    expect(await Spawn.visitThenRead(env)).toEqual({
       health: 200,
       access: 'sign-in',
       socket: 4401,
@@ -43,8 +33,8 @@ test('without APP_ENV or with misspelled env vars the API starts in production o
 }, 60_000);
 
 test('production BetterAuth supports sign-up, authenticated sync and tools, sign-out socket close, and sign-in', async () => {
-  const started = start({ APP_ENV: 'production' }, probeCommand);
-  await whileRunning(started, async (port) => {
+  const started = Spawn.start({ APP_ENV: 'production' }, Spawn.probeCommand);
+  await Spawn.whileRunning(started, async (port) => {
     const origin = `http://127.0.0.1:${port}`;
     const signUp = await fetch(`${origin}/api/auth/sign-up/email`, {
       method: 'POST',
@@ -59,10 +49,10 @@ test('production BetterAuth supports sign-up, authenticated sync and tools, sign
     const cookie = cookieFromResponse(signUp);
     expect(cookie).toContain('better-auth.session_token=');
 
-    const toolCall = await callTool(
+    const toolCall = await Spawn.callTool(
       port,
       'probe_add_item',
-      { id: 'auth-item', spaceId: generalSpaceId, title: 'Signed-in item' },
+      { id: 'auth-item', spaceId: Access.generalSpaceId, title: 'Signed-in item' },
       { cookie },
     );
     expect(toolCall.status).toBe(200);
@@ -85,10 +75,10 @@ test('production BetterAuth supports sign-up, authenticated sync and tools, sign
     expect(signOut.status).toBe(200);
     expect(await closeCode).toBe(4401);
 
-    const afterSignOut = await callTool(
+    const afterSignOut = await Spawn.callTool(
       port,
       'probe_add_item',
-      { id: 'revoked-item', spaceId: generalSpaceId, title: 'Should fail' },
+      { id: 'revoked-item', spaceId: Access.generalSpaceId, title: 'Should fail' },
       { cookie },
     );
     expect(afterSignOut.status).toBe(401);
@@ -103,10 +93,10 @@ test('production BetterAuth supports sign-up, authenticated sync and tools, sign
     });
     expect(signIn.status).toBe(200);
     const freshCookie = cookieFromResponse(signIn);
-    const afterSignIn = await callTool(
+    const afterSignIn = await Spawn.callTool(
       port,
       'probe_items_of_space_get',
-      { id: generalSpaceId, record: 'auth-item' },
+      { id: Access.generalSpaceId, record: 'auth-item' },
       { cookie: freshCookie },
     );
     expect(afterSignIn.status).toBe(200);
@@ -114,13 +104,13 @@ test('production BetterAuth supports sign-up, authenticated sync and tools, sign
 }, 30_000);
 
 test('an unknown APP_ENV refuses to start', async () => {
-  const { code, output } = await refusal({ APP_ENV: 'prod' });
+  const { code, output } = await Spawn.refusal({ APP_ENV: 'prod' });
   expect(code).not.toBe(0);
   expect(output).toContain('APP_ENV');
 }, 20_000);
 
 test('an unknown APP_ACCESS refuses to start', async () => {
-  const { code, output } = await refusal({
+  const { code, output } = await Spawn.refusal({
     APP_ENV: 'development',
     APP_ACCESS: 'open',
   });
@@ -130,7 +120,7 @@ test('an unknown APP_ACCESS refuses to start', async () => {
 
 test('public mode serves a visitor, and refuses each tenant-scoped load, command and tool call', async () => {
   // Control: the development actor's tool call writes the item.
-  expect(await visitThenRead({ APP_ENV: 'development' })).toEqual({
+  expect(await Spawn.visitThenRead({ APP_ENV: 'development' })).toEqual({
     health: 200,
     access: 'sign-in',
     socket: 'open',
@@ -138,7 +128,7 @@ test('public mode serves a visitor, and refuses each tenant-scoped load, command
     added: true,
   });
   // Production public mode: visitor gets 401 and writes nothing.
-  expect(await visitThenRead({ APP_ENV: 'production', APP_ACCESS: 'public' })).toEqual({
+  expect(await Spawn.visitThenRead({ APP_ENV: 'production', APP_ACCESS: 'public' })).toEqual({
     health: 200,
     access: 'public',
     socket: 4401,
@@ -149,11 +139,11 @@ test('public mode serves a visitor, and refuses each tenant-scoped load, command
 
 test('the dev target starts development on SQLite, which answers GET /health', async () => {
   // tools/dev.ts runs the `dev` target's command, split on whitespace, with no shell.
-  const manifest = await Bun.file(path.join(apiFolder, 'package.json')).json();
+  const manifest = await Bun.file(path.join(Spawn.apiFolder, 'package.json')).json();
   const command: string = manifest.nx.targets.dev.options.command;
-  const { child, port } = start({}, command.split(/\s+/u));
+  const { child, port } = Spawn.start({}, command.split(/\s+/u));
   try {
-    await listening(child, port);
+    await Spawn.listening(child, port);
     const response = await fetch(`http://127.0.0.1:${port}/health`);
     expect(response.status).toBe(200);
   } finally {

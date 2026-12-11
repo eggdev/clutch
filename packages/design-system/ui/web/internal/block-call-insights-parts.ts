@@ -1,40 +1,29 @@
-import {
-  BARS,
-  CALL_SECONDS,
-  CARD_WASH,
-  MOMENTS,
-  PEOPLE,
-  riskAt,
-  TOPICS,
-  TOPIC_NAMES,
-  WAVE_ON,
-  barsFor,
-  chip,
-  clock,
-  initialsFor,
-  personAt,
-} from '@repo/design-system/ui/block-call-insights-data';
+import * as BlockCallInsightsData from '@repo/design-system/ui/block-call-insights-data';
 import type { Chip, Person } from '@repo/design-system/ui/block-call-insights-data';
-import { CallMessage as Message, callView } from '@repo/design-system/ui/block-call-insights-state';
+import * as BlockCallInsightsState from '@repo/design-system/ui/block-call-insights-state';
 import type { CallModel } from '@repo/design-system/ui/block-call-insights-state';
 import { blockCallInsights as styles } from '@repo/design-system/ui/styles/block-call-insights';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { agentButton, css } from '@repo/design-system/ui/web/internal/agent-kit';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { FocusMover } from '@repo/design-system/ui/web/internal/block-agent-gallery-focus';
 import { blockCallInsightsWeb as web } from '@repo/design-system/ui/web/internal/block-call-insights.stylex';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import type { Html } from 'effect/ui/html';
 import { Pause, Play } from 'lucide';
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockCallInsightsState.CallMessage.Type>;
 
 const wash = (c: Chip) => ({ backgroundColor: c.wash, color: c.ink });
-const x = (at: number) => (at / CALL_SECONDS) * 100;
+const x = (at: number) => (at / BlockCallInsightsData.CALL_SECONDS) * 100;
 
 /** A round initials badge: decorative, since the person is named in text beside it. */
 const avatar = (h: H, c: Chip, text: string) =>
-  h.span.attr('aria-hidden', 'true').class(css(styles.avatar6)).style(wash(c)).children(text);
+  h.span
+    .attr('aria-hidden', 'true')
+    .class(AgentKit.css(styles.avatar6))
+    .style(wash(c))
+    .children(text);
 
 const person = (h: H, p: Person, i: number) =>
   h.li
@@ -43,65 +32,65 @@ const person = (h: H, p: Person, i: number) =>
     .children(
       h.span
         .attr('aria-hidden', 'true')
-        .class(css(styles.avatar7, i > 0 && styles.overlap))
+        .class(AgentKit.css(styles.avatar7, i > 0 && styles.overlap))
         .style({
-          ...wash(chip(p.hue)),
+          ...wash(BlockCallInsightsData.chip(p.hue)),
           boxShadow: '0 0 0 calc(var(--spacing) * 0.5) var(--surface)',
         })
-        .children(initialsFor(p.name)),
-      h.span.class(css(blockChromeWeb.srOnly)).children(`${p.name}, ${p.org}`),
+        .children(BlockCallInsightsData.initialsFor(p.name)),
+      h.span.class(AgentKit.css(blockChromeWeb.srOnly)).children(`${p.name}, ${p.org}`),
     );
 
 export const header = (h: H, model: CallModel) => {
-  const risk = riskAt(callView(model).risk);
-  return h.div.class(css(styles.header)).children(
+  const risk = BlockCallInsightsData.riskAt(BlockCallInsightsState.callView(model).risk);
+  return h.div.class(AgentKit.css(styles.header)).children(
     h.div
-      .class(css(styles.headerText))
+      .class(AgentKit.css(styles.headerText))
       .children(
-        h.h2.class(css(styles.title)).children('Discovery call with Lakeside Physio'),
-        h.p.class(css(styles.subtitle)).children('Recorded by Callnote, Oct 28, 34 min'),
+        h.h2.class(AgentKit.css(styles.title)).children('Discovery call with Lakeside Physio'),
+        h.p.class(AgentKit.css(styles.subtitle)).children('Recorded by Callnote, Oct 28, 34 min'),
       ),
-    h.div.class(css(styles.headerSide)).children(
+    h.div.class(AgentKit.css(styles.headerSide)).children(
       h.span
         .attr('role', 'status')
-        .class(css(styles.status, web.status))
+        .class(AgentKit.css(styles.status, web.status))
         .style(wash(risk.pill))
         .children(risk.label),
       h.ul
         .attr('aria-label', 'On the call')
-        .class(css(styles.people, web.list))
-        .children(PEOPLE.map((p, i) => person(h, p, i))),
+        .class(AgentKit.css(styles.people, web.list))
+        .children(BlockCallInsightsData.PEOPLE.map((p, i) => person(h, p, i))),
     ),
   );
 };
 
 export const talk = (h: H) =>
   h.div.children(
-    h.p.class(css(styles.caption)).children('Talk time'),
+    h.p.class(AgentKit.css(styles.caption)).children('Talk time'),
     h.div
       .attr('role', 'img')
       .attr(
         'aria-label',
-        `Talk time: ${PEOPLE.map((p) => `${p.name} ${p.share} percent`).join(', ')}`,
+        `Talk time: ${BlockCallInsightsData.PEOPLE.map((p) => `${p.name} ${p.share} percent`).join(', ')}`,
       )
-      .class(css(styles.talkBar))
+      .class(AgentKit.css(styles.talkBar))
       .children(
-        PEOPLE.map((p) =>
+        BlockCallInsightsData.PEOPLE.map((p) =>
           h.div.key(p.name).style({ width: `${p.share}%`, backgroundColor: p.dot }),
         ),
       ),
-    h.ul.class(css(styles.legend, web.list)).children(
-      PEOPLE.map((p) =>
+    h.ul.class(AgentKit.css(styles.legend, web.list)).children(
+      BlockCallInsightsData.PEOPLE.map((p) =>
         h.li
           .key(p.name)
-          .class(css(styles.legendItem))
+          .class(AgentKit.css(styles.legendItem))
           .children(
             h.span
               .attr('aria-hidden', 'true')
-              .class(css(styles.dot))
+              .class(AgentKit.css(styles.dot))
               .style({ backgroundColor: p.dot }),
             p.name,
-            h.span.class(css(styles.share)).children(`${p.share}%`),
+            h.span.class(AgentKit.css(styles.share)).children(`${p.share}%`),
           ),
       ),
     ),
@@ -109,21 +98,30 @@ export const talk = (h: H) =>
 
 const key = ({ key: k }: { readonly key: string }, model: CallModel) => {
   if (k === 'ArrowRight' || k === 'ArrowDown') {
-    return Message.Step({ delta: 1 });
+    return BlockCallInsightsState.CallMessage.Step({ delta: 1 });
   }
   if (k === 'ArrowLeft' || k === 'ArrowUp') {
-    return Message.Step({ delta: -1 });
+    return BlockCallInsightsState.CallMessage.Step({ delta: -1 });
   }
   if (k === 'Home') {
-    return Message.Pick({ index: 0 });
+    return BlockCallInsightsState.CallMessage.Pick({ index: 0 });
   }
   if (k === 'End') {
-    return Message.Pick({ index: MOMENTS.length - 1 });
+    return BlockCallInsightsState.CallMessage.Pick({
+      index: BlockCallInsightsData.MOMENTS.length - 1,
+    });
   }
-  return k === 'Escape' && callView(model).going ? Message.Stopped() : undefined;
+  return k === 'Escape' && BlockCallInsightsState.callView(model).going
+    ? BlockCallInsightsState.CallMessage.Stopped()
+    : undefined;
 };
 
-const dot = (h: H, model: CallModel, m: (typeof MOMENTS)[number], i: number) => {
+const dot = (
+  h: H,
+  model: CallModel,
+  m: (typeof BlockCallInsightsData.MOMENTS)[number],
+  i: number,
+) => {
   const selected = i === model.moment;
   return h.button
     .key(`moment-${i}`)
@@ -131,106 +129,134 @@ const dot = (h: H, model: CallModel, m: (typeof MOMENTS)[number], i: number) => 
       type: 'button',
       role: 'radio',
       'aria-checked': selected ? 'true' : 'false',
-      'aria-label': `${m.topic} at ${clock(m.at)}, ${personAt(m.speaker).name}`,
+      'aria-label': `${m.topic} at ${BlockCallInsightsData.clock(m.at)}, ${BlockCallInsightsData.personAt(m.speaker).name}`,
       tabindex: selected ? '0' : '-1',
       'data-focus': selected ? 'moment' : undefined,
     })
-    .class(css(styles.hit, web.hit))
+    .class(AgentKit.css(styles.hit, web.hit))
     .style({ left: `${x(m.at)}%` })
-    .on('click', Message.Pick({ index: i }))
+    .on('click', BlockCallInsightsState.CallMessage.Pick({ index: i }))
     .children(
       h.span
         .attr('aria-hidden', 'true')
-        .class(css(styles.mark, selected && styles.markOn, web.mark))
-        .style({ backgroundColor: TOPICS[m.topic].dot }),
+        .class(AgentKit.css(styles.mark, selected && styles.markOn, web.mark))
+        .style({ backgroundColor: BlockCallInsightsData.TOPICS[m.topic].dot }),
     );
 };
 
 export const moments = (h: H) =>
-  h.div.class(css(styles.momentsRow)).children(
-    h.p.class(css(styles.caption)).children('Flagged moments'),
+  h.div.class(AgentKit.css(styles.momentsRow)).children(
+    h.p.class(AgentKit.css(styles.caption)).children('Flagged moments'),
     h.ul
       .attr('aria-hidden', 'true')
-      .class(css(styles.topics, web.list))
+      .class(AgentKit.css(styles.topics, web.list))
       .children(
-        TOPIC_NAMES.map((t) =>
+        BlockCallInsightsData.TOPIC_NAMES.map((t) =>
           h.li
             .key(t)
-            .class(css(styles.legendItem))
-            .children(h.span.class(css(styles.dot)).style({ backgroundColor: TOPICS[t].dot }), t),
+            .class(AgentKit.css(styles.legendItem))
+            .children(
+              h.span
+                .class(AgentKit.css(styles.dot))
+                .style({ backgroundColor: BlockCallInsightsData.TOPICS[t].dot }),
+              t,
+            ),
         ),
       ),
   );
 
 export const timeline = (h: H, model: CallModel) =>
-  h.div.class(css(styles.timeline)).children(
+  h.div.class(AgentKit.css(styles.timeline)).children(
     h.div
       .attr('role', 'radiogroup')
       .attr('aria-label', 'Flagged moments')
-      .class(css(styles.track))
+      .class(AgentKit.css(styles.track))
       .onMount(FocusMover({ seq: model.focusSeq, target: 'moment' }))
       .on('keydown', (e: { readonly key: string }) => key(e, model), { preventDefault: true })
       .children(
         h.div
           .attr('aria-hidden', 'true')
-          .class(css(styles.progress, web.progress))
-          .style({ width: `${x(callView(model).moment.at)}%` }),
-        MOMENTS.map((m, i) => dot(h, model, m, i)),
+          .class(AgentKit.css(styles.progress, web.progress))
+          .style({ width: `${x(BlockCallInsightsState.callView(model).moment.at)}%` }),
+        BlockCallInsightsData.MOMENTS.map((m, i) => dot(h, model, m, i)),
       ),
     h.div
       .attr('aria-hidden', 'true')
-      .class(css(styles.axis, blockChromeWeb.tabular))
-      .children(h.span.children('0:00'), h.span.children(clock(CALL_SECONDS))),
+      .class(AgentKit.css(styles.axis, blockChromeWeb.tabular))
+      .children(
+        h.span.children('0:00'),
+        h.span.children(BlockCallInsightsData.clock(BlockCallInsightsData.CALL_SECONDS)),
+      ),
   );
 
 const wave = (h: H, model: CallModel, progress: number) =>
   h.div
     .attr('aria-hidden', 'true')
-    .class(css(styles.wave))
+    .class(AgentKit.css(styles.wave))
     .children(
-      barsFor(model.moment).map((height, i) =>
+      BlockCallInsightsData.barsFor(model.moment).map((height, i) =>
         h.span
           .key(`bar-${i}`)
-          .class(css(styles.bar, web.bar))
+          .class(AgentKit.css(styles.bar, web.bar))
           .style({
             height: `${height}px`,
-            ...(i / BARS < progress ? { backgroundColor: WAVE_ON } : {}),
+            ...(i / BlockCallInsightsData.BARS < progress
+              ? { backgroundColor: BlockCallInsightsData.WAVE_ON }
+              : {}),
           }),
       ),
     );
 
 export const quoteCard = (h: H, model: CallModel) => {
-  const { moment, length, seconds, progress } = callView(model);
-  const speaker = personAt(moment.speaker);
-  const topic = TOPICS[moment.topic];
+  const { moment, length, seconds, progress } = BlockCallInsightsState.callView(model);
+  const speaker = BlockCallInsightsData.personAt(moment.speaker);
+  const topic = BlockCallInsightsData.TOPICS[moment.topic];
   return h.div
     .attr('aria-live', 'off')
-    .class(css(styles.card))
-    .style({ backgroundColor: CARD_WASH })
+    .class(AgentKit.css(styles.card))
+    .style({ backgroundColor: BlockCallInsightsData.CARD_WASH })
     .children(
       h.div
-        .class(css(styles.cardHead))
+        .class(AgentKit.css(styles.cardHead))
         .children(
-          avatar(h, chip(speaker.hue), initialsFor(speaker.name)),
-          h.span.class(css(styles.speaker)).children(speaker.name),
-          h.span.class(css(styles.tag)).style(wash(topic.pill)).children(moment.topic),
-          h.span.class(css(styles.stamp, blockChromeWeb.tabular)).children(clock(moment.at)),
+          avatar(
+            h,
+            BlockCallInsightsData.chip(speaker.hue),
+            BlockCallInsightsData.initialsFor(speaker.name),
+          ),
+          h.span.class(AgentKit.css(styles.speaker)).children(speaker.name),
+          h.span.class(AgentKit.css(styles.tag)).style(wash(topic.pill)).children(moment.topic),
+          h.span
+            .class(AgentKit.css(styles.stamp, blockChromeWeb.tabular))
+            .children(BlockCallInsightsData.clock(moment.at)),
         ),
-      h.blockquote.class(css(styles.quote)).children(moment.quote),
-      h.div.class(css(styles.player)).children(
-        agentButton(h, { variant: 'primary', height: 9, square: true, extra: [styles.play] })
+      h.blockquote.class(AgentKit.css(styles.quote)).children(moment.quote),
+      h.div.class(AgentKit.css(styles.player)).children(
+        AgentKit.agentButton(h, {
+          variant: 'primary',
+          height: 9,
+          square: true,
+          extra: [styles.play],
+        })
           .key('play')
           .attr('aria-label', model.playing ? 'Pause the quote' : 'Play the quote')
-          .on('click', model.playing ? Message.Pause() : Message.Play())
-          .children(Icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
+          .on(
+            'click',
+            model.playing
+              ? BlockCallInsightsState.CallMessage.Pause()
+              : BlockCallInsightsState.CallMessage.Play(),
+          )
+          .children(icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
         wave(h, model, progress),
         h.span
-          .class(css(styles.clock, web.clock, blockChromeWeb.tabular))
-          .children(`${clock(seconds)} / ${clock(length)}`),
-        h.span.class(css(styles.copy)).children(
-          CopyButton(h, {
+          .class(AgentKit.css(styles.clock, web.clock, blockChromeWeb.tabular))
+          .children(
+            `${BlockCallInsightsData.clock(seconds)} / ${BlockCallInsightsData.clock(length)}`,
+          ),
+        h.span.class(AgentKit.css(styles.copy)).children(
+          copyButton(h, {
             key: 'copy-quote',
-            value: `“${moment.quote}” ${speaker.name}, ${clock(moment.at)}`,
+            value: `“${moment.quote}” ${speaker.name}, ${BlockCallInsightsData.clock(moment.at)}`,
             label: 'Copy quote',
             variant: 'plain',
           }),

@@ -1,12 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { checkboxContent, checkboxSelection } from '@repo/design-system/ui/checkbox-group';
+import * as CheckboxGroup from '@repo/design-system/ui/checkbox-group';
 import type { CheckboxGroupOptions } from '@repo/design-system/ui/choice-options';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { groupCaption } from '@repo/design-system/ui/native/internal/group-caption';
 import { checks } from '@repo/design-system/ui/native/styles/checkbox';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGroupOptions<M, R>) {
+export function checkboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGroupOptions<M, R>) {
   const styles = checks(h.reads.theme);
   const horizontal = options.orientation === 'horizontal';
   const caption = groupCaption(h, options.key, options);
@@ -20,10 +20,10 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
       options.options.map((option, i) => {
         const checked = options.value.includes(option.value);
         const disabled = option.disabled === true;
-        const description = checkboxContent(option.description);
+        const description = CheckboxGroup.checkboxContent(option.description);
         return Pressable(h, {
           props: { disabled },
-          onPress: () => checkboxSelection(options, option),
+          onPress: () => CheckboxGroup.checkboxSelection(options, option),
         })
           .key(option.value)
           .prop('accessible', true)
@@ -42,27 +42,25 @@ export function CheckboxGroup<M, R = never>(h: ThemedH<M>, options: CheckboxGrou
           })
           .children(
             h.view.style({ ...styles.square.view, ...(checked && styles.squareOn.view) }).children(
-              checked
-                ? Icon(h, {
-                    size: 10,
-                    strokeWidth: 4,
-                    color: h.reads.theme.bg,
-                    icon: [['path', { d: 'M5 13 L10 18 L19 7' }]],
-                  })
-                : null,
+              checked &&
+                icon(h, {
+                  size: 10,
+                  strokeWidth: 4,
+                  color: h.reads.theme.bg,
+                  icon: [['path', { d: 'M5 13 L10 18 L19 7' }]],
+                }),
             ),
             h.view.style(styles.copy.view).children(
               h.text
                 .style({ ...styles.label.text, ...(disabled && styles.disabled.text) })
-                .children(checkboxContent(option.label)),
-              description.length
-                ? h.text
-                    .style({
-                      ...styles.description.text,
-                      ...(disabled && styles.disabledText.text),
-                    })
-                    .children(description)
-                : null,
+                .children(CheckboxGroup.checkboxContent(option.label)),
+              Boolean(description.length) &&
+                h.text
+                  .style({
+                    ...styles.description.text,
+                    ...(disabled && styles.disabledText.text),
+                  })
+                  .children(description),
             ),
           );
       }),

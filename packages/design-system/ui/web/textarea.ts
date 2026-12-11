@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** The bare text area; `mono` draws code in the mono face, with no spell check or capitals. */
-export function Textarea<M>(h: Html.H<M>, options: TextareaOptions = {}) {
+export function textarea<M>(h: Html.H<M>, options: TextareaOptions = {}) {
   const mono = options.mono === true;
   return h.textarea
     .class(

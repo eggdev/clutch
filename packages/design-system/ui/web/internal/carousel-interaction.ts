@@ -1,4 +1,4 @@
-import { carouselMessage } from '@repo/design-system/ui/carousel-state';
+import * as CarouselState from '@repo/design-system/ui/carousel-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -12,7 +12,7 @@ export const carouselInteraction = Mount.makeStream(
   'DesignSystemCarouselInteraction',
   { args: { vertical: Schema.Boolean, draggable: Schema.Boolean } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof carouselMessage.Type>((queue) =>
+    Stream.callback<typeof CarouselState.carouselMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -31,11 +31,11 @@ export const carouselInteraction = Mount.makeStream(
           if (content === null) {
             return;
           }
-          Queue.offerUnsafe(queue, carouselMessage.View({ size: size(content) }));
+          Queue.offerUnsafe(queue, CarouselState.carouselMessage.View({ size: size(content) }));
           if (content.firstElementChild !== null) {
             Queue.offerUnsafe(
               queue,
-              carouselMessage.Slide({ size: size(content.firstElementChild) }),
+              CarouselState.carouselMessage.Slide({ size: size(content.firstElementChild) }),
             );
           }
         };
@@ -63,7 +63,9 @@ export const carouselInteraction = Mount.makeStream(
               event.preventDefault();
               Queue.offerUnsafe(
                 queue,
-                event.key === previous ? carouselMessage.Previous() : carouselMessage.Next(),
+                event.key === previous
+                  ? CarouselState.carouselMessage.Previous()
+                  : CarouselState.carouselMessage.Next(),
               );
             }
           },
@@ -114,7 +116,7 @@ export const carouselInteraction = Mount.makeStream(
             if (e.cancelable) {
               e.preventDefault();
             }
-            Queue.offerUnsafe(queue, carouselMessage.Drag({ delta: along }));
+            Queue.offerUnsafe(queue, CarouselState.carouselMessage.Drag({ delta: along }));
           },
           { ...opts, passive: false },
         );
@@ -128,7 +130,7 @@ export const carouselInteraction = Mount.makeStream(
               const along = delta(e, press);
               Queue.offerUnsafe(
                 queue,
-                carouselMessage.Release({
+                CarouselState.carouselMessage.Release({
                   delta: along,
                   velocity: Math.abs(along) / Math.max(1, e.timeStamp - press.at),
                 }),
@@ -144,7 +146,7 @@ export const carouselInteraction = Mount.makeStream(
           (e) => {
             if (e.pointerId === press?.id) {
               press = undefined;
-              Queue.offerUnsafe(queue, carouselMessage.Cancel());
+              Queue.offerUnsafe(queue, CarouselState.carouselMessage.Cancel());
             }
           },
           opts,

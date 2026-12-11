@@ -1,4 +1,4 @@
-import { AiAgentInput } from '@repo/design-system/ui/web/ai-agent-input';
+import * as AiAgentInput from '@repo/design-system/ui/web/ai-agent-input';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -34,10 +34,10 @@ export function galleryAiAgentInput<M>(h: Html.H<M>) {
     'ai-agent-input': () =>
       h.div
         .class(stylex.props(layout.demoWrap).className)
-        .children(AiAgentInput(h, { key: 'gallery-ai-agent-input' })),
+        .children(AiAgentInput.aiAgentInput(h, { key: 'gallery-ai-agent-input' })),
     'ai-agent-input-failing': () =>
       h.div.class(stylex.props(layout.failingWrap).className).children(
-        AiAgentInput(h, {
+        AiAgentInput.aiAgentInput(h, {
           key: 'gallery-ai-agent-input-failing',
           onEnhance: failingEnhance,
         }),

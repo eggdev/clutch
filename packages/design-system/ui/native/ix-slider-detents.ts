@@ -1,11 +1,11 @@
 import type { SliderDetentsOptions } from '@repo/design-system/ui/choice-options';
-import { Slider } from '@repo/design-system/ui/native/slider';
+import { slider } from '@repo/design-system/ui/native/slider';
 import { range } from '@repo/design-system/ui/native/styles/range';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { detentDetails } from '@repo/design-system/ui/range-state';
+import * as RangeState from '@repo/design-system/ui/range-state';
 
-export function SliderDetents<M>(h: ThemedH<M>, o: SliderDetentsOptions<M>) {
-  const details = detentDetails(o);
+export function sliderDetents<M>(h: ThemedH<M>, o: SliderDetentsOptions<M>) {
+  const details = RangeState.detentDetails(o);
   const styles = range(h.reads.theme);
   return h.view.style(styles.detents.view).children(
     h.view
@@ -14,9 +14,9 @@ export function SliderDetents<M>(h: ThemedH<M>, o: SliderDetentsOptions<M>) {
         h.text.style(styles.caption.text).children(o.label ?? 'Value'),
         h.text
           .style(styles.counter.text)
-          .children(details.formatted, details.suffix ? ` · ${details.suffix}` : null),
+          .children(details.formatted, details.suffix && ` · ${details.suffix}`),
       ),
-    Slider(
+    slider(
       h,
       {
         key: o.key ?? h.id('detent'),

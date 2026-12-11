@@ -1,22 +1,11 @@
-import {
-  funnelDemoDatasets,
-  funnelDemoKeys,
-  funnelGradientStages,
-} from '@repo/design-system/ui/funnel-chart-options';
-import { heatmapDemoDatasets } from '@repo/design-system/ui/heatmap-chart-options';
-import {
-  scatterDemoDatasets,
-  scatterDemoKeys,
-  scatterDemoLegend,
-  scatterDemoSeries,
-  scatterJitterData,
-  scatterJitterSeries,
-} from '@repo/design-system/ui/scatter-chart-options';
+import * as FunnelChartOptions from '@repo/design-system/ui/funnel-chart-options';
+import * as HeatmapChartOptions from '@repo/design-system/ui/heatmap-chart-options';
+import * as ScatterChartOptions from '@repo/design-system/ui/scatter-chart-options';
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import { FunnelChart } from '@repo/design-system/ui/web/funnel-chart';
-import { HeatmapChart } from '@repo/design-system/ui/web/heatmap-chart';
-import { ScatterChart } from '@repo/design-system/ui/web/scatter-chart';
+import { button } from '@repo/design-system/ui/web/button';
+import { funnelChart } from '@repo/design-system/ui/web/funnel-chart';
+import { heatmapChart } from '@repo/design-system/ui/web/heatmap-chart';
+import { scatterChart } from '@repo/design-system/ui/web/scatter-chart';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -46,8 +35,12 @@ const styles = stylex.create({
 
 const ToggleMsg = UiSchema.TaggedEnum({ Toggled: {} });
 const KeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.String } });
-const ScatterKeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.Literals(scatterDemoKeys) } });
-const FunnelKeyMsg = UiSchema.TaggedEnum({ Selected: { key: Schema.Literals(funnelDemoKeys) } });
+const ScatterKeyMsg = UiSchema.TaggedEnum({
+  Selected: { key: Schema.Literals(ScatterChartOptions.scatterDemoKeys) },
+});
+const FunnelKeyMsg = UiSchema.TaggedEnum({
+  Selected: { key: Schema.Literals(FunnelChartOptions.funnelDemoKeys) },
+});
 
 const ChartsHeatmapDemo = Html.component({
   name: 'GalleryChartsHeatmap',
@@ -59,16 +52,18 @@ const ChartsHeatmapDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: 'outline',
           label: 'Next data',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap',
-        data: heatmapDemoDatasets[model.seed] ?? heatmapDemoDatasets[0],
+        data:
+          HeatmapChartOptions.heatmapDemoDatasets[model.seed] ??
+          HeatmapChartOptions.heatmapDemoDatasets[0],
         showLegend: true,
       }),
     ),
@@ -84,16 +79,16 @@ const ChartsHeatmapHoverDemo = Html.component({
   view: (h, model) =>
     h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
-        Button(h, {
+        button(h, {
           size: 'sm',
           variant: model.quarters ? 'primary' : 'outline',
           label: 'Toggle quarters',
           onPress: ToggleMsg.Toggled(),
         }),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap hover',
-        data: heatmapDemoDatasets[0],
+        data: HeatmapChartOptions.heatmapDemoDatasets[0],
         showLegend: true,
         activeScale: 1.6,
         inactiveScale: 0.8,
@@ -121,7 +116,7 @@ const ChartsHeatmapLoadingDemo = Html.component({
             ['loading', 'Loading'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.status === id ? 'primary' : 'outline',
             label,
@@ -129,9 +124,9 @@ const ChartsHeatmapLoadingDemo = Html.component({
           }).key(id),
         ),
       ),
-      HeatmapChart(h, {
+      heatmapChart(h, {
         title: 'Activity heatmap loading',
-        data: heatmapDemoDatasets[0],
+        data: HeatmapChartOptions.heatmapDemoDatasets[0],
         loadingLabel: 'Loading',
         status: model.status === 'ready' ? 'ready' : 'loading',
       }),
@@ -140,7 +135,7 @@ const ChartsHeatmapLoadingDemo = Html.component({
 
 const ChartsScatterDemo = Html.component({
   name: 'GalleryChartsScatter',
-  model: Schema.Struct({ key: Schema.Literals(scatterDemoKeys) }),
+  model: Schema.Struct({ key: Schema.Literals(ScatterChartOptions.scatterDemoKeys) }),
   message: ScatterKeyMsg,
 }).make({
   init: () => ({ key: 'base' as const }),
@@ -155,7 +150,7 @@ const ChartsScatterDemo = Html.component({
             ['rescale', 'Rescale'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -163,12 +158,12 @@ const ChartsScatterDemo = Html.component({
           }).key(id),
         ),
       ),
-      ScatterChart(h, {
+      scatterChart(h, {
         title: 'Scatter plot',
         aspectRatio: 3,
-        data: scatterDemoDatasets[model.key],
-        series: scatterDemoSeries,
-        legend: scatterDemoLegend,
+        data: ScatterChartOptions.scatterDemoDatasets[model.key],
+        series: ScatterChartOptions.scatterDemoSeries,
+        legend: ScatterChartOptions.scatterDemoLegend,
         showGrid: true,
       }),
     ),
@@ -183,11 +178,11 @@ const ChartsScatterJitterDemo = Html.component({
   update: {},
   view: (h) =>
     h.div.class(stylex.props(styles.root).className).children(
-      ScatterChart(h, {
+      scatterChart(h, {
         title: 'Jitter scatter plot',
         aspectRatio: 3,
-        data: scatterJitterData,
-        series: scatterJitterSeries,
+        data: ScatterChartOptions.scatterJitterData,
+        series: ScatterChartOptions.scatterJitterSeries,
         jitter: { x: 0.6, y: 4, seed: 3 },
         xLabelFormat: 'month',
         showGrid: true,
@@ -197,13 +192,13 @@ const ChartsScatterJitterDemo = Html.component({
 
 const ChartsFunnelDemo = Html.component({
   name: 'GalleryChartsFunnel',
-  model: Schema.Struct({ key: Schema.Literals(funnelDemoKeys) }),
+  model: Schema.Struct({ key: Schema.Literals(FunnelChartOptions.funnelDemoKeys) }),
   message: FunnelKeyMsg,
 }).make({
   init: () => ({ key: 'base' as const }),
   update: { Selected: ($, { key }) => $.evolve({ key }) },
   view: (h, model) => {
-    const data = funnelDemoDatasets[model.key];
+    const data = FunnelChartOptions.funnelDemoDatasets[model.key];
     return h.div.class(stylex.props(styles.root).className).children(
       h.div.class(stylex.props(styles.controls).className).children(
         (
@@ -212,7 +207,7 @@ const ChartsFunnelDemo = Html.component({
             ['shuffle', 'Shuffle'],
           ] as const
         ).map(([id, label]) =>
-          Button(h, {
+          button(h, {
             size: 'sm',
             variant: model.key === id ? 'primary' : 'outline',
             label,
@@ -222,14 +217,14 @@ const ChartsFunnelDemo = Html.component({
       ),
       h.div.class(stylex.props(styles.funnelRow).className).children(
         h.div.class(stylex.props(styles.funnelMainCol).className).children(
-          FunnelChart(h, {
+          funnelChart(h, {
             title: 'Conversion funnel',
             data,
             edges: 'curved',
           }),
-          FunnelChart(h, {
+          funnelChart(h, {
             title: 'Pipeline funnel',
-            data: funnelGradientStages,
+            data: FunnelChartOptions.funnelGradientStages,
             edges: 'straight',
             grid: true,
             striped: true,
@@ -238,7 +233,7 @@ const ChartsFunnelDemo = Html.component({
           }),
         ),
         h.div.class(stylex.props(styles.funnelSideCol).className).children(
-          FunnelChart(h, {
+          funnelChart(h, {
             title: 'Vertical funnel',
             data,
             orientation: 'vertical',

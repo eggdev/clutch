@@ -1,12 +1,12 @@
 import path from 'node:path';
 
-import { issueComments, trustedReview } from '@tools/github/agent-review';
-import { changedFiles, ownerApproved } from '@tools/github/auto-merge';
-import { marker } from '@tools/github/auto-merge-rules';
-import { contractBreaks } from '@tools/github/contract-breaks';
-import { must } from '@tools/github/github';
-import { majorChange } from '@tools/github/major-change';
-import { reviewGateOf } from '@tools/github/review-gate';
+import * as AgentReview from '@tools/github/agent-review';
+import * as AutoMerge from '@tools/github/auto-merge';
+import * as AutoMergeRules from '@tools/github/auto-merge-rules';
+import * as ContractBreaks from '@tools/github/contract-breaks';
+import * as Github from '@tools/github/github';
+import * as MajorChange from '@tools/github/major-change';
+import * as ReviewGate from '@tools/github/review-gate';
 import type { ReviewGateMode } from '@tools/github/review-gate';
 import type { Run } from '@tools/github/stack';
 import { visibleChange } from '@tools/github/visible-change';
@@ -128,7 +128,7 @@ async function requiredChecks(run: Run, branch: string) {
     '--jq',
     '[.[] | .parameters.required_status_checks[]?.context]',
   ]);
-  return result.ok ? (JSON.parse(result.out || '[]') as Array<string>) : [];
+  return result.ok ? (JSON.parse(result.out || '[]') as string[]) : [];
 }
 
 /** The verdict of a dry-run comment. */
@@ -152,15 +152,18 @@ async function readReview(
   number: string,
   head: string,
   gate: ReviewGateMode,
-): Promise<{ posted: Awaited<ReturnType<typeof issueComments>>; agentReview: AgentReviewStatus }> {
-  const posted = await issueComments(run, number);
+): Promise<{
+  posted: Awaited<ReturnType<typeof AgentReview.issueComments>>;
+  agentReview: AgentReviewStatus;
+}> {
+  const posted = await AgentReview.issueComments(run, number);
   if (gate === 'off') {
     return {
       posted,
       agentReview: { gate, posted: false, blocking: 0, owner: 0 },
     };
   }
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -169,7 +172,7 @@ async function readReview(
     '--jq',
     '.nameWithOwner',
   ]);
-  const trusted = await trustedReview(run, { repo, head, comments: posted });
+  const trusted = await AgentReview.trustedReview(run, { repo, head, comments: posted });
   const levelCount = (level: string) =>
     trusted.review?.findings.filter((finding) => finding.level === level).length ?? 0;
   return {
@@ -185,7 +188,7 @@ async function readReview(
 
 /** Everything a person or an agent asks before a merge, in one read. */
 export async function prStatus(run: Run, number: string) {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'pr',
     'view',
@@ -204,17 +207,19 @@ export async function prStatus(run: Run, number: string) {
     reviewDecision?: string;
     mergeable: string;
     mergeStateStatus: string;
-    statusCheckRollup: Array<Rollup> | null;
+    statusCheckRollup: Rollup[] | null;
     body?: string;
   };
   const checks = (pr.statusCheckRollup ?? []).map(checkOf);
   const names = await requiredChecks(run, pr.baseRefName);
-  const reviewGate = await reviewGateOf(run, pr.baseRefName);
+  const reviewGate = await ReviewGate.reviewGateOf(run, pr.baseRefName);
   // A required check that has not started yet is pending.
   const { required, gate } = gateChecks(checks, names, reviewGate);
   const all = [...checks, ...required.filter((check) => !checks.includes(check))];
   const { posted, agentReview } = await readReview(run, number, pr.headRefOid, reviewGate);
-  const dryRun = posted.findLast((note) => note.body.includes(marker(pr.headRefOid)));
+  const dryRun = posted.findLast((note) =>
+    note.body.includes(AutoMergeRules.marker(pr.headRefOid)),
+  );
   const count = (state: State) => gate.filter((check) => check.state === state).length;
   // The trusted review is required while agent_review.gate is enforce.
   const reviewed = reviewGate === 'off' || agentReview.posted;
@@ -225,14 +230,20 @@ export async function prStatus(run: Run, number: string) {
     pr.reviewDecision || (pr.mergeStateStatus === 'BLOCKED' ? 'BLOCKED by a rule' : '');
   const approved = review === '' || review === 'APPROVED';
   // What the merge judge holds for the owner, as auto-merge reads it. The owner's approval of the head lifts it.
-  const changed = await changedFiles(run, '{owner}/{repo}', number);
-  const breaks = await contractBreaks(run, '{owner}/{repo}', changed, pr.headRefOid);
-  const major = await majorChange(run, '{owner}/{repo}', number, changed);
+  const changed = await AutoMerge.changedFiles(run, '{owner}/{repo}', number);
+  const breaks = await ContractBreaks.contractBreaks(run, '{owner}/{repo}', changed, pr.headRefOid);
+  const major = await MajorChange.majorChange(run, '{owner}/{repo}', number, changed);
   const holds = [...breaks, ...major];
   const { screens, proposals } = await visibleChange(run, pr, changed);
   const lifted =
     holds.length === 0 ||
-    (await ownerApproved(run, '{owner}/{repo}', number, pr.headRefOid, await ownerLogin()));
+    (await AutoMerge.ownerApproved(
+      run,
+      '{owner}/{repo}',
+      number,
+      pr.headRefOid,
+      await ownerLogin(),
+    ));
   const readyBeforeOwner =
     pr.state === 'OPEN' &&
     pr.mergeable === 'MERGEABLE' &&

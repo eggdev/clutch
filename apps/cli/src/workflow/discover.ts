@@ -14,9 +14,9 @@ export type DiscoveredWorkflow = {
 const machineSuffix = '.machine.ts';
 
 /** Lists all `*.machine.ts` files under `<factoryRoot>/workflows/`, sorted alphabetically. */
-export async function listWorkflowFiles(factoryRoot: string): Promise<Array<DiscoveredWorkflow>> {
+export async function listWorkflowFiles(factoryRoot: string): Promise<DiscoveredWorkflow[]> {
   const dir = path.join(factoryRoot, 'workflows');
-  let entries: Array<string>;
+  let entries: string[];
   try {
     entries = await readdir(dir);
   } catch (error) {
@@ -41,11 +41,11 @@ export async function loadWorkflowModule(
   expectedName?: string,
 ): Promise<{
   readonly config?: WorkflowDefinition;
-  readonly problems: Array<{ readonly key: string; readonly reason: string }>;
+  readonly problems: { readonly key: string; readonly reason: string }[];
 }> {
-  let loaded: Record<string, unknown>;
+  let loaded: globalThis.Record<string, unknown>;
   try {
-    loaded = (await import(pathToFileURL(file).href)) as Record<string, unknown>;
+    loaded = (await import(pathToFileURL(file).href)) as globalThis.Record<string, unknown>;
   } catch (error) {
     return {
       problems: [

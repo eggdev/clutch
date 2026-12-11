@@ -1,12 +1,4 @@
-import {
-  INITIAL_KB_SOURCES,
-  KB_BEAT_MS,
-  KB_EMBEDS,
-  KB_STEP,
-  KB_TONES,
-  KbPassageSchema,
-  KbSourceSchema,
-} from '@repo/design-system/ui/block-knowledge-base-data';
+import * as BlockKnowledgeBaseData from '@repo/design-system/ui/block-knowledge-base-data';
 import type { KbSource } from '@repo/design-system/ui/block-knowledge-base-data';
 import { Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
@@ -35,7 +27,7 @@ export const BlockKnowledgeBaseMessage = UiSchema.TaggedEnum({
 });
 
 const RemovedSchema = Schema.Struct({
-  source: KbSourceSchema,
+  source: BlockKnowledgeBaseData.KbSourceSchema,
   at: Schema.Number,
 });
 
@@ -44,8 +36,8 @@ export const blockKnowledgeBaseSpec = {
   props: Schema.Struct({ className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
     tab: Schema.String,
-    sources: Schema.Array(KbSourceSchema),
-    uploaded: Schema.Array(KbPassageSchema),
+    sources: Schema.Array(BlockKnowledgeBaseData.KbSourceSchema),
+    uploaded: Schema.Array(BlockKnowledgeBaseData.KbPassageSchema),
     removed: Schema.NullOr(RemovedSchema),
     run: Schema.Number,
     menu: Schema.NullOr(Schema.Literals(['settings', 'add'])),
@@ -73,7 +65,7 @@ export type BlockKnowledgeBaseModel = (typeof blockKnowledgeBaseSpec)['model']['
 const blockKnowledgeBaseStateRaw = {
   init: definition.init(() => ({
     tab: 'sources',
-    sources: INITIAL_KB_SOURCES,
+    sources: BlockKnowledgeBaseData.INITIAL_KB_SOURCES,
     uploaded: [],
     removed: null,
     run: 0,
@@ -81,7 +73,7 @@ const blockKnowledgeBaseStateRaw = {
     adding: false,
     url: '',
     urlError: '',
-    embed: KB_EMBEDS[0],
+    embed: BlockKnowledgeBaseData.KB_EMBEDS[0],
     query: '',
     asked: '',
     busy: '',
@@ -95,12 +87,12 @@ const blockKnowledgeBaseStateRaw = {
   update: definition.update({
     Beat: ($) => {
       const m = $.model;
-      const finished: Array<string> = [];
+      const finished: string[] = [];
       const sources = m.sources.map((s): KbSource => {
         if (s.state !== 'indexing') {
           return s;
         }
-        const progress = Math.min(100, s.progress + (s.rate ?? KB_STEP));
+        const progress = Math.min(100, s.progress + (s.rate ?? BlockKnowledgeBaseData.KB_STEP));
         if (progress < 100) {
           return { ...s, progress };
         }
@@ -216,7 +208,8 @@ const blockKnowledgeBaseStateRaw = {
         return $.evolve({ urlError: 'That page is already a source. Enter a different address.' });
       }
       const id = $.model.nextId;
-      const tone = KB_TONES[id % KB_TONES.length] ?? 'blue';
+      const tone =
+        BlockKnowledgeBaseData.KB_TONES[id % BlockKnowledgeBaseData.KB_TONES.length] ?? 'blue';
       const created: KbSource = {
         id,
         name: clean,
@@ -251,7 +244,8 @@ const blockKnowledgeBaseStateRaw = {
         return $.evolve({ menu: null, note: 'That folder is already connected.' });
       }
       const id = $.model.nextId;
-      const tone = KB_TONES[id % KB_TONES.length] ?? 'blue';
+      const tone =
+        BlockKnowledgeBaseData.KB_TONES[id % BlockKnowledgeBaseData.KB_TONES.length] ?? 'blue';
       const created: KbSource = {
         id,
         name,
@@ -311,7 +305,9 @@ const blockKnowledgeBaseStateRaw = {
     return [
       (indexing || model.busy !== '') &&
         Subscription.make('block-knowledge-base-clock', model.run, () =>
-          Stream.tick(`${KB_BEAT_MS} millis`).pipe(Stream.as(BlockKnowledgeBaseMessage.Beat())),
+          Stream.tick(`${BlockKnowledgeBaseData.KB_BEAT_MS} millis`).pipe(
+            Stream.as(BlockKnowledgeBaseMessage.Beat()),
+          ),
         ),
     ];
   }),

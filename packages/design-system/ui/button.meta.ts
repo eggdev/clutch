@@ -6,17 +6,17 @@ import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
  * design-system conversion, 2026-12-08).
  */
 export const buttonMeta = {
-  component: 'Button',
+  component: 'button',
   whenNotToUse: [
     {
       when: 'A press that only changes the route, such as opening another screen',
       why: 'a link keeps the address, opens in a new tab and reads as navigation to a screen reader, and a button does none of that',
-      instead: 'a link (Button with an h.a element and an href) or SidebarItem',
+      instead: 'a link (button with an h.a element and an href) or sidebarItem',
     },
   ],
   limits: { maxPerView: { prop: 'variant', value: 'primary', max: 1 } },
   aliases: ['CTA', 'action button'],
   replaces: ['button'],
   example:
-    "Button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: NotesMessage.SubmittedNote() })",
+    "button(h, { label: 'Add', variant: 'primary', size: 'sm', onPress: NotesMessage.SubmittedNote() })",
 } satisfies ComponentMeta;

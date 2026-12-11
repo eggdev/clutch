@@ -119,7 +119,7 @@ A new check also starts as an [observed check](#observed-checks).
 | `check-workflow-lint`        | actionlint errors, shellcheck findings in `run:` scripts, and zizmor findings of medium severity or higher                                                                                                                                                                                                                                                                                                                                    |
 | `check-flaky-tests`          | A quarantined test that is expired or ends more than 30 days after `since`. One that moves a `since` of the base branch, is missing from its file, is tied to a done issue, or is in `removed`. A removed test that is still in its file, or that has no reason, a missing issue or a future date                                                                                                                                             |
 | `check-user-docs`            | A user page whose frontmatter breaks the table in [user docs](../../users/README.md)                                                                                                                                                                                                                                                                                                                                                          |
-| `check-scope`                | A PR over `pr_size.max` added lines, a new screen with no stated `hand_test`, or a new feature after kickoff with no `goal:` from project intent. A new target in a blocking list that the base did not observe. See [observed checks](#observed-checks)                                                                                                                                                                                      |
+| `check-scope`                | A new screen with no stated `hand_test`, or a new feature after kickoff with no `goal:` from project intent. A new target in a blocking list that the base did not observe. See [observed checks](#observed-checks)                                                                                                                                                                                                                           |
 | `check-migrations`           | A change, rename or deletion of a migration that reached `main`. See [migrations](./migrations.md)                                                                                                                                                                                                                                                                                                                                            |
 | `check-guardrail-coverage`   | A file that a check, a lint plugin or a hook reads, with no pattern in `tools/guardrail-files.json`. See [guardrail files](../harness-engineering.md#guardrail-files)                                                                                                                                                                                                                                                                         |
 | `check-transaction-safe`     | A service that marks itself transaction-safe when `primitives.yaml` does not list it. See [server](../architecture/server.md#services-in-a-server-change)                                                                                                                                                                                                                                                                                     |
@@ -483,24 +483,8 @@ merge judge holds a major change and a contract break for the owner too. See
 `clutch labels` prints the labels of a PR. It gives `kind/<type>` from the
 title, and `area/<part>` for each workspace package or top folder the PR
 touches. It gives `size/S` to `size/XL` by the changed lines. Above `pr_size.warn` in
-`clutch.yaml` it warns. No job applies these labels on each PR. When added lines exceed `pr_size.max`, `check-scope` fails the PR, so it splits. See
+`clutch.yaml` it warns. No job applies these labels on each PR, and no line-count cap fails a PR. See
 [labels](../agent-review.md#labels).
-
-An owner-approved `pr_size.exceptions` entry can set a different maximum for one
-repository and PR number. Each entry requires `repository`, `pr`, `max` and a
-nonblank `reason`. CI supplies the repository and `SCOPE_PR`; other PRs retain
-the `pr_size.max` budget for added lines. The exception changes only the line budget, not other scope checks.
-
-A `pr_size.path_limits` entry sets the maximum of a PR whose every changed file
-matches one of its `paths` globs. Each entry requires `max`, `paths` and a
-nonblank `reason`. A file that the count skips, such as the tracker, a lockfile
-or a `pr_size.exclude` glob, matches any entry. One file outside the globs gives
-the PR the `pr_size.max` budget again, and an exception for the PR wins over
-both. This repository allows 4,000 added lines for a bundle of design-system
-conversion blocks. Such a PR changes only files under `packages/design-system/`
-and `docs/design/`, and the gallery files of `apps/web/src`, `apps/native/src`
-and `packages/application/ui`. Its changeset, its issue and the friction log
-count as part of the bundle.
 
 <!-- kickoff: The globs of the project's payment and billing code, as the paths of the billing rule in .clutch/risk.yaml. Leave the list empty when the product bills nothing. -->
 

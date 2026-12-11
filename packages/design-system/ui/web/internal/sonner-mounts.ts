@@ -1,14 +1,10 @@
-import {
-  sonnerSwipeAmount,
-  sonnerSwipeDismisses,
-  sonnerSwipeWay,
-} from '@repo/design-system/ui/sonner-geometry';
-import { SonnerMessage } from '@repo/design-system/ui/sonner-state';
+import * as SonnerGeometry from '@repo/design-system/ui/sonner-geometry';
+import * as SonnerState from '@repo/design-system/ui/sonner-state';
 import type { Cause } from 'effect';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
-type Message = typeof SonnerMessage.Type;
+type Message = typeof SonnerState.SonnerMessage.Type;
 
 const sender = (queue: Queue.Queue<Message, Cause.Done>) => (next: Message) =>
   Queue.offerUnsafe(queue, next);
@@ -59,13 +55,13 @@ export const sonnerToastMount = Mount.makeStream(
           li.style.height = 'auto';
           const { height } = li.getBoundingClientRect();
           li.style.height = kept;
-          send(SonnerMessage.Measured({ id: current.id, height, initial }));
+          send(SonnerState.SonnerMessage.Measured({ id: current.id, height, initial }));
         };
         // Reading the layout first gives the enter transition a state to start from.
         li.getBoundingClientRect();
-        send(SonnerMessage.Mounted({ id: current.id }));
+        send(SonnerState.SonnerMessage.Mounted({ id: current.id }));
         send(
-          SonnerMessage.Measured({
+          SonnerState.SonnerMessage.Measured({
             id: current.id,
             height: li.getBoundingClientRect().height,
             initial: true,
@@ -77,7 +73,7 @@ export const sonnerToastMount = Mount.makeStream(
             return;
           }
           startedAt = event.timeStamp;
-          send(SonnerMessage.Interacting({ interacting: true }));
+          send(SonnerState.SonnerMessage.Interacting({ interacting: true }));
           // The toast keeps the pointer, outside it too, while it is dragged.
           if (event.target instanceof Element) {
             event.target.setPointerCapture(event.pointerId);
@@ -85,7 +81,7 @@ export const sonnerToastMount = Mount.makeStream(
               return;
             }
           }
-          send(SonnerMessage.SwipeStart({ id: current.id }));
+          send(SonnerState.SonnerMessage.SwipeStart({ id: current.id }));
           origin = { x: event.clientX, y: event.clientY };
         };
         const onMove = (event: PointerEvent) => {
@@ -102,10 +98,10 @@ export const sonnerToastMount = Mount.makeStream(
             axis = axisOf(dx, dy);
           }
           amount = {
-            x: locked === 'x' ? sonnerSwipeAmount('x', dx, current.directions) : 0,
-            y: locked === 'y' ? sonnerSwipeAmount('y', dy, current.directions) : 0,
+            x: locked === 'x' ? SonnerGeometry.sonnerSwipeAmount('x', dx, current.directions) : 0,
+            y: locked === 'y' ? SonnerGeometry.sonnerSwipeAmount('y', dy, current.directions) : 0,
           };
-          send(SonnerMessage.SwipeMove({ id: current.id, ...amount }));
+          send(SonnerState.SonnerMessage.SwipeMove({ id: current.id, ...amount }));
         };
         const finish = () => {
           origin = undefined;
@@ -113,30 +109,30 @@ export const sonnerToastMount = Mount.makeStream(
           amount = { x: 0, y: 0 };
         };
         const onUp = (event: PointerEvent) => {
-          send(SonnerMessage.Interacting({ interacting: false }));
+          send(SonnerState.SonnerMessage.Interacting({ interacting: false }));
           if (current.swipeOut || !current.dismissible || origin === undefined) {
             return;
           }
           const swiped = axis ?? 'y';
           const distance = swiped === 'x' ? amount.x : amount.y;
           const elapsed = event.timeStamp - startedAt;
-          if (sonnerSwipeDismisses(swiped, distance, elapsed, current.directions)) {
+          if (SonnerGeometry.sonnerSwipeDismisses(swiped, distance, elapsed, current.directions)) {
             send(
-              SonnerMessage.SwipedAway({
+              SonnerState.SonnerMessage.SwipedAway({
                 id: current.id,
-                direction: sonnerSwipeWay(swiped, distance),
+                direction: SonnerGeometry.sonnerSwipeWay(swiped, distance),
               }),
             );
           } else {
-            send(SonnerMessage.SwipeCancel({ id: current.id }));
+            send(SonnerState.SonnerMessage.SwipeCancel({ id: current.id }));
           }
           finish();
         };
         const onCancel = () => {
           if (origin !== undefined) {
-            send(SonnerMessage.SwipeCancel({ id: current.id }));
+            send(SonnerState.SonnerMessage.SwipeCancel({ id: current.id }));
           }
-          send(SonnerMessage.Interacting({ interacting: false }));
+          send(SonnerState.SonnerMessage.Interacting({ interacting: false }));
           finish();
         };
         li.addEventListener('pointerdown', onDown);
@@ -193,7 +189,7 @@ export const sonnerRootMount = Mount.makeStream(
             hotkey.every((key) => Reflect.get(event, key) === true || event.code === key);
           const stack = list();
           if (pressed) {
-            send(SonnerMessage.Expanded({ expanded: true }));
+            send(SonnerState.SonnerMessage.Expanded({ expanded: true }));
             stack?.focus();
           }
           if (
@@ -201,10 +197,11 @@ export const sonnerRootMount = Mount.makeStream(
             stack !== undefined &&
             (document.activeElement === stack || stack.contains(document.activeElement))
           ) {
-            send(SonnerMessage.Expanded({ expanded: false }));
+            send(SonnerState.SonnerMessage.Expanded({ expanded: false }));
           }
         };
-        const onVisibility = () => send(SonnerMessage.Hidden({ hidden: document.hidden }));
+        const onVisibility = () =>
+          send(SonnerState.SonnerMessage.Hidden({ hidden: document.hidden }));
         document.addEventListener('keydown', onKey);
         document.addEventListener('visibilitychange', onVisibility);
         onVisibility();
@@ -266,11 +263,11 @@ export const sonnerListMount = Mount.makeStream(
             restore();
           }
         };
-        const expand = () => send(SonnerMessage.Expanded({ expanded: true }));
+        const expand = () => send(SonnerState.SonnerMessage.Expanded({ expanded: true }));
         const onLeave = () => {
           // Not while a toast is pressed, as when it is swiped.
           if (!interacting) {
-            send(SonnerMessage.Expanded({ expanded: false }));
+            send(SonnerState.SonnerMessage.Expanded({ expanded: false }));
           }
         };
         ol.addEventListener('focusin', onFocusIn);

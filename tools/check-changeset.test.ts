@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { checkChangeset } from '@tools/check-changeset';
-import { changesetText } from '@tools/release/changeset';
+import * as Changeset from '@tools/release/changeset';
 
-function git(root: string, ...args: Array<string>) {
+function git(root: string, ...args: string[]) {
   return Bun.spawnSync(['git', '-C', root, ...args])
     .stdout.toString()
     .trim();
@@ -33,7 +33,10 @@ test('a change without a changeset fails, and one with a changeset passes', asyn
     await writeFile(path.join(root, 'tool.ts'), 'export {};\n');
     expect(await checkChangeset(root, base)).toHaveLength(1);
     await mkdir(path.join(root, '.changeset'));
-    await writeFile(path.join(root, '.changeset/x.md'), changesetText('shop', 'patch', 'fix: x'));
+    await writeFile(
+      path.join(root, '.changeset/x.md'),
+      Changeset.changesetText('shop', 'patch', 'fix: x'),
+    );
     expect(await checkChangeset(root, base)).toEqual([]);
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -58,7 +61,10 @@ test('a tracker-only change, no change and no base need no changeset', async () 
 async function pending() {
   const { root } = await repo();
   await mkdir(path.join(root, '.changeset'));
-  await writeFile(path.join(root, '.changeset/x.md'), changesetText('shop', 'patch', 'fix: x'));
+  await writeFile(
+    path.join(root, '.changeset/x.md'),
+    Changeset.changesetText('shop', 'patch', 'fix: x'),
+  );
   await writeFile(path.join(root, 'CHANGELOG.md'), '# Changelog\n');
   git(root, 'add', '--all');
   git(root, 'commit', '--quiet', '--no-verify', '-m', 'feat: x');

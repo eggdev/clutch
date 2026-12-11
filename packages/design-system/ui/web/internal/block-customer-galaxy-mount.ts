@@ -1,14 +1,10 @@
 import { galaxyLayoutOf } from '@repo/design-system/ui/block-customer-galaxy-layout';
 import type { AccountStatus } from '@repo/design-system/ui/block-customer-galaxy-options';
-import {
-  galaxyClusterAt,
-  galaxyPick,
-  galaxyScene,
-} from '@repo/design-system/ui/block-customer-galaxy-scene';
+import * as BlockCustomerGalaxyScene from '@repo/design-system/ui/block-customer-galaxy-scene';
 import type { GalaxyCamera, GalaxyDot } from '@repo/design-system/ui/block-customer-galaxy-scene';
-import { BlockCustomerGalaxyMessage as Message } from '@repo/design-system/ui/block-customer-galaxy-state';
+import * as BlockCustomerGalaxyState from '@repo/design-system/ui/block-customer-galaxy-state';
 import type { GalaxyWorld } from '@repo/design-system/ui/block-customer-galaxy-world';
-import { cssColor } from '@repo/design-system/ui/web/internal/block-terrain-paint';
+import * as BlockTerrainPaint from '@repo/design-system/ui/web/internal/block-terrain-paint';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -27,7 +23,7 @@ export const setGalaxyWorld = (id: string, world: GalaxyWorld) => {
 const EMPTY: GalaxyWorld = { accounts: [], groupings: [], all: '' };
 
 /** The status roles a dot is painted in, resolved on the canvas. */
-const STATUS_VAR: Readonly<Record<AccountStatus, string>> = {
+const STATUS_VAR: Readonly<globalThis.Record<AccountStatus, string>> = {
   healthy: 'var(--success-fg)',
   steady: 'var(--data-1-fill)',
   risk: 'var(--warning-fg)',
@@ -41,7 +37,7 @@ const paint = (
   labels: ReadonlyArray<{ readonly text: string; readonly x: number; readonly y: number }>,
   ink: string,
   family: string,
-  colors: Readonly<Record<AccountStatus, string>>,
+  colors: Readonly<globalThis.Record<AccountStatus, string>>,
 ) => {
   for (const d of dots) {
     g.globalAlpha = d.alpha;
@@ -87,8 +83,9 @@ export const customerGalaxyCanvas = Mount.makeStream(
     },
   },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) => {
-      const send = (message: typeof Message.Type) => Queue.offerUnsafe(queue, message);
+    Stream.callback<typeof BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Type>((queue) => {
+      const send = (message: typeof BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Type) =>
+        Queue.offerUnsafe(queue, message);
       return Effect.gen(function* () {
         const g = node instanceof HTMLCanvasElement ? node.getContext('2d') : null;
         if (!(node instanceof HTMLCanvasElement) || g === null) {
@@ -102,7 +99,7 @@ export const customerGalaxyCanvas = Mount.makeStream(
         const listen = { signal: abort.signal };
 
         const draw = () => {
-          const scene = galaxyScene(world(), cur, size.width, size.height);
+          const scene = BlockCustomerGalaxyScene.galaxyScene(world(), cur, size.width, size.height);
           ({ dots } = scene);
           g.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
           g.clearRect(0, 0, size.width, size.height);
@@ -111,13 +108,13 @@ export const customerGalaxyCanvas = Mount.makeStream(
             scene.dots,
             scene.ring,
             scene.labels,
-            cssColor(node, 'var(--fg)'),
+            BlockTerrainPaint.cssColor(node, 'var(--fg)'),
             getComputedStyle(node).fontFamily,
             {
-              healthy: cssColor(node, STATUS_VAR.healthy),
-              steady: cssColor(node, STATUS_VAR.steady),
-              risk: cssColor(node, STATUS_VAR.risk),
-              leaving: cssColor(node, STATUS_VAR.leaving),
+              healthy: BlockTerrainPaint.cssColor(node, STATUS_VAR.healthy),
+              steady: BlockTerrainPaint.cssColor(node, STATUS_VAR.steady),
+              risk: BlockTerrainPaint.cssColor(node, STATUS_VAR.risk),
+              leaving: BlockTerrainPaint.cssColor(node, STATUS_VAR.leaving),
             },
           );
         };
@@ -159,7 +156,15 @@ export const customerGalaxyCanvas = Mount.makeStream(
           (event) => {
             const p = local(event);
             node.style.cursor =
-              press === null && galaxyPick(world(), dots, cur.cluster, cur.group, p.x, p.y) >= 0
+              press === null &&
+              BlockCustomerGalaxyScene.galaxyPick(
+                world(),
+                dots,
+                cur.cluster,
+                cur.group,
+                p.x,
+                p.y,
+              ) >= 0
                 ? 'pointer'
                 : '';
             if (press === null) {
@@ -170,7 +175,10 @@ export const customerGalaxyCanvas = Mount.makeStream(
             }
             if (press.moved) {
               send(
-                Message.Turned({ dyaw: (p.x - last.x) * 0.008, dpitch: -(p.y - last.y) * 0.008 }),
+                BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Turned({
+                  dyaw: (p.x - last.x) * 0.008,
+                  dpitch: -(p.y - last.y) * 0.008,
+                }),
               );
             }
             last = p;
@@ -184,22 +192,38 @@ export const customerGalaxyCanvas = Mount.makeStream(
             return;
           }
           const p = local(event);
-          const id = galaxyPick(world(), dots, cur.cluster, cur.group, p.x, p.y);
+          const id = BlockCustomerGalaxyScene.galaxyPick(
+            world(),
+            dots,
+            cur.cluster,
+            cur.group,
+            p.x,
+            p.y,
+          );
           if (id >= 0) {
             const layout = galaxyLayoutOf(world(), cur.group);
             const key = layout.clusters[layout.of[id] ?? 0]?.key ?? '';
             send(
               cur.cluster === key || layout.clusters.length === 1
-                ? Message.Pick({ account: id === cur.account ? -1 : id })
-                : Message.Fly({ cluster: key }),
+                ? BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Pick({
+                    account: id === cur.account ? -1 : id,
+                  })
+                : BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Fly({ cluster: key }),
             );
             return;
           }
-          const key = galaxyClusterAt(world(), cur, size.width, size.height, p.x, p.y);
+          const key = BlockCustomerGalaxyScene.galaxyClusterAt(
+            world(),
+            cur,
+            size.width,
+            size.height,
+            p.x,
+            p.y,
+          );
           if (key !== '' && key !== cur.cluster) {
-            send(Message.Fly({ cluster: key }));
+            send(BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Fly({ cluster: key }));
           } else if (key === '' && (cur.cluster !== '' || cur.account >= 0)) {
-            send(Message.Back());
+            send(BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Back());
           }
         };
         node.addEventListener('pointerup', (event) => release(event, false), listen);
@@ -211,7 +235,11 @@ export const customerGalaxyCanvas = Mount.makeStream(
               return;
             }
             event.preventDefault();
-            send(Message.Zoom({ dir: event.deltaY < 0 ? 'in' : 'out' }));
+            send(
+              BlockCustomerGalaxyState.BlockCustomerGalaxyMessage.Zoom({
+                dir: event.deltaY < 0 ? 'in' : 'out',
+              }),
+            );
           },
           { signal: abort.signal, passive: false },
         );

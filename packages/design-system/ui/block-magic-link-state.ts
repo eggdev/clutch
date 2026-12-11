@@ -1,10 +1,10 @@
-import { withLabels } from '@repo/design-system/ui/block-labels';
+import * as BlockLabels from '@repo/design-system/ui/block-labels';
 import { blockMagicLinkLabels } from '@repo/design-system/ui/block-magic-link-options';
 import type {
   BlockMagicLinkLabels,
   BlockMagicLinkOptions,
 } from '@repo/design-system/ui/block-magic-link-options';
-import { ClipboardWriter, DeviceClipboard } from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { Effect, Schema, Stream } from 'effect';
 import { Command, Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -24,8 +24,8 @@ const KNOWN_DOMAINS = [
 const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/u;
 
 function editDistance(a: string, b: string): number {
-  const d: Array<Array<number>> = Array.from({ length: a.length + 1 }, (_, i) =>
-    Array.from({ length: b.length + 1 }, (_v, j) => {
+  const d: number[][] = globalThis.Array.from({ length: a.length + 1 }, (_, i) =>
+    globalThis.Array.from({ length: b.length + 1 }, (_v, j) => {
       if (i === 0) {
         return j;
       }
@@ -133,7 +133,7 @@ export const blockMagicLinkSpec = {
     done: Schema.Boolean,
     hasOpenMail: Schema.Boolean,
     labels: Schema.Record(Schema.String, Schema.String),
-    writeText: Schema.optional(ClipboardWriter),
+    writeText: Schema.optional(CopyState.ClipboardWriter),
   }),
   model: Schema.Struct({
     email: Schema.String,
@@ -163,13 +163,13 @@ const definition = Component.define(blockMagicLinkSpec);
 
 /** The labels a view reads, typed again from the props' record. */
 export const magicLinkLabels = (props: Props): BlockMagicLinkLabels =>
-  withLabels(blockMagicLinkLabels, props.labels);
+  BlockLabels.withLabels(blockMagicLinkLabels, props.labels);
 
 const copySubject = Command.make(
   'BlockMagicLinkCopy',
-  { args: { value: Schema.String, writeText: Schema.optional(ClipboardWriter) } },
+  { args: { value: Schema.String, writeText: Schema.optional(CopyState.ClipboardWriter) } },
   ({ value, writeText }) =>
-    DeviceClipboard.pipe(
+    CopyState.DeviceClipboard.pipe(
       Effect.flatMap((platform) => Effect.tryPromise(() => (writeText ?? platform)(value))),
       Effect.match({
         onFailure: () => Message.Copied({ ok: false }),
@@ -277,7 +277,7 @@ export const blockMagicLinkProps = <M>(
     pending: options.pending ?? '',
     done: options.done === true,
     hasOpenMail: defaults.hasOpenMail ?? options.onOpenMail !== undefined,
-    labels: withLabels(blockMagicLinkLabels, { ...defaults.labels, ...options.labels }),
+    labels: BlockLabels.withLabels(blockMagicLinkLabels, { ...defaults.labels, ...options.labels }),
     ...(writeText === undefined ? {} : { writeText }),
   };
 };

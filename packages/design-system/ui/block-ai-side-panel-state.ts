@@ -1,12 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import {
-  LEAD,
-  PARAGRAPHS,
-  REWRITES,
-  SUGGESTIONS,
-  plan,
-  replyWords,
-} from '@repo/design-system/ui/block-ai-side-panel-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiSidePanelData from '@repo/design-system/ui/block-ai-side-panel-data';
 import { defaultPanelWordMs } from '@repo/design-system/ui/block-ai-side-panel-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
@@ -76,12 +69,13 @@ type Update = Component.Update<PanelModel, typeof Message.Type, never, typeof pa
 const lastOf = (m: PanelModel) => m.turns.at(-1);
 
 /** Starts a reply to `text`, about the selected passage if one is set. */
-const isSuggestion = (text: string): boolean => SUGGESTIONS.some((s) => s === text);
+const isSuggestion = (text: string): boolean =>
+  BlockAiSidePanelData.SUGGESTIONS.some((s) => s === text);
 
 function startTurn($: Update, text: string) {
   const m = $.model;
   const quote = m.context;
-  const { reply, edit } = plan(text, quote, m.paras);
+  const { reply, edit } = BlockAiSidePanelData.plan(text, quote, m.paras);
   const instant = $.props.reducedMotion === true;
   return $.evolve({
     turns: [
@@ -93,7 +87,7 @@ function startTurn($: Update, text: string) {
         reply,
         edit,
         before: edit >= 0 ? (m.paras[edit] ?? '') : '',
-        after: edit >= 0 ? (REWRITES[edit] ?? '') : '',
+        after: edit >= 0 ? (BlockAiSidePanelData.REWRITES[edit] ?? '') : '',
         state: 'pending' as const,
         shown: -1,
       },
@@ -102,7 +96,7 @@ function startTurn($: Update, text: string) {
     draft: '',
     asked: isSuggestion(text) ? text : '',
     live: !instant,
-    tick: instant ? LEAD + replyWords(reply).length : 0,
+    tick: instant ? BlockAiSidePanelData.LEAD + BlockAiSidePanelData.replyWords(reply).length : 0,
     run: m.run + 1,
     context: '',
   });
@@ -115,7 +109,7 @@ const noTurns: ReadonlyArray<PanelTurn> = [];
 
 const state = {
   init: definition.init(() => ({
-    paras: PARAGRAPHS,
+    paras: BlockAiSidePanelData.PARAGRAPHS,
     turns: noTurns,
     nextId: 1,
     open: true,
@@ -152,7 +146,10 @@ const state = {
       }
       return $.evolve({
         live: false,
-        turns: setTurn(m, last.id, { shown: Math.max(0, m.tick - LEAD), edit: -1 }),
+        turns: setTurn(m, last.id, {
+          shown: Math.max(0, m.tick - BlockAiSidePanelData.LEAD),
+          edit: -1,
+        }),
       });
     },
     Beat: ($) => {
@@ -161,7 +158,7 @@ const state = {
       if (!m.live || last === undefined) {
         return m;
       }
-      const total = LEAD + replyWords(last.reply).length;
+      const total = BlockAiSidePanelData.LEAD + BlockAiSidePanelData.replyWords(last.reply).length;
       return m.tick + 1 >= total
         ? $.evolve({ live: false, tick: total })
         : $.evolve({ tick: m.tick + 1 });
@@ -202,7 +199,7 @@ const state = {
   }),
   /** The reply's clock: one beat at a time while it streams, restarted at each beat. */
   subscriptions: definition.subscriptions(({ model, props }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-ai-side-panel-beat',
       model.live,
       [model.tick, model.run],
@@ -232,12 +229,12 @@ export function panelKey(
 /** What a view draws from the model. */
 export function panelView(model: PanelModel) {
   const last = lastOf(model);
-  const thinking = model.live && model.tick <= LEAD;
+  const thinking = model.live && model.tick <= BlockAiSidePanelData.LEAD;
   /** How many words of a turn's reply are on screen. */
   const shownWords = (t: PanelTurn) => {
-    const all = replyWords(t.reply).length;
+    const all = BlockAiSidePanelData.replyWords(t.reply).length;
     if (t === last && model.live) {
-      return Math.max(0, Math.min(all, model.tick - LEAD));
+      return Math.max(0, Math.min(all, model.tick - BlockAiSidePanelData.LEAD));
     }
     return t.shown < 0 ? all : Math.min(all, t.shown);
   };

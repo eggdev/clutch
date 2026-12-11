@@ -1,4 +1,4 @@
-import { AgentRun } from '@repo/design-system/ui/web/block-agent-run';
+import { agentRun } from '@repo/design-system/ui/web/block-agent-run';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -16,6 +16,6 @@ const stage = stylex.create({
 export function galleryBlockAgentRun<M>(h: Html.H<M>) {
   return {
     'block-agent-run': () =>
-      h.div.class(stylex.props(stage.sheet).className).children(AgentRun(h, { key: 'agent-run' })),
+      h.div.class(stylex.props(stage.sheet).className).children(agentRun(h, { key: 'agent-run' })),
   };
 }

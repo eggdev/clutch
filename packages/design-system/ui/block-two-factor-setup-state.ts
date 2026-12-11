@@ -1,10 +1,7 @@
-import { blockStatus, withLabels } from '@repo/design-system/ui/block-labels';
-import {
-  blockTwoFactorSetupLabels,
-  twoFactorCodesText,
-} from '@repo/design-system/ui/block-two-factor-setup-options';
+import * as BlockLabels from '@repo/design-system/ui/block-labels';
+import * as UiBlockTwoFactorSetupOptions from '@repo/design-system/ui/block-two-factor-setup-options';
 import type { BlockTwoFactorSetupOptions } from '@repo/design-system/ui/block-two-factor-setup-options';
-import { ClipboardWriter, DeviceClipboard } from '@repo/design-system/ui/copy-state';
+import * as CopyState from '@repo/design-system/ui/copy-state';
 import { Effect, Schema, Stream } from 'effect';
 import { Command, Component, Subscription, UiSchema } from 'effect/ui';
 
@@ -44,7 +41,7 @@ export const blockTwoFactorSetupSpec = {
     backupCodes: Schema.Array(Schema.String),
     codesText: Schema.String,
     codesFileName: Schema.String,
-    status: blockStatus,
+    status: BlockLabels.blockStatus,
     errorMessage: Schema.String,
     codeStatus: Schema.Literals(['idle', 'error', 'success']),
     codeError: Schema.String,
@@ -54,7 +51,7 @@ export const blockTwoFactorSetupSpec = {
     enableError: Schema.String,
     locale: Schema.optional(Schema.String),
     labels: Schema.Record(Schema.String, Schema.String),
-    writeText: Schema.optional(ClipboardWriter),
+    writeText: Schema.optional(CopyState.ClipboardWriter),
   }),
   model: Schema.Struct({
     /** 0 scan, 1 confirm, 2 the code was sent (the codes once accepted). */
@@ -89,11 +86,11 @@ const copyText = Command.make(
     args: {
       value: Schema.String,
       what: Schema.Literals(['key', 'codes']),
-      writeText: Schema.optional(ClipboardWriter),
+      writeText: Schema.optional(CopyState.ClipboardWriter),
     },
   },
   ({ value, what, writeText }) =>
-    DeviceClipboard.pipe(
+    CopyState.DeviceClipboard.pipe(
       Effect.flatMap((platform) => Effect.tryPromise(() => (writeText ?? platform)(value))),
       Effect.match({
         onFailure: () => Message.Copied({ what, ok: false }),
@@ -197,7 +194,10 @@ export const blockTwoFactorSetupProps = <M>(
   qrPath: options.qr.path,
   qrSize: options.qr.size,
   backupCodes: options.backupCodes,
-  codesText: twoFactorCodesText(options.codesHeading, options.backupCodes),
+  codesText: UiBlockTwoFactorSetupOptions.twoFactorCodesText(
+    options.codesHeading,
+    options.backupCodes,
+  ),
   codesFileName: options.codesFileName,
   status: options.status ?? 'ready',
   errorMessage: options.errorMessage ?? '',
@@ -208,7 +208,10 @@ export const blockTwoFactorSetupProps = <M>(
   enablePending: options.enablePending === true,
   enableError: options.enableError ?? '',
   ...(options.locale === undefined ? {} : { locale: options.locale }),
-  labels: withLabels(blockTwoFactorSetupLabels, options.labels),
+  labels: BlockLabels.withLabels(
+    UiBlockTwoFactorSetupOptions.blockTwoFactorSetupLabels,
+    options.labels,
+  ),
   ...(writeText === undefined ? {} : { writeText }),
 });
 
@@ -221,7 +224,10 @@ export const blockTwoFactorSetupEmit = <M>(options: BlockTwoFactorSetupOptions<M
 
 /** What both views read: the words, the step on screen, the code field's status and the copy buttons' words. */
 export function twoFactorView(props: Props, model: Model) {
-  const l = withLabels(blockTwoFactorSetupLabels, props.labels);
+  const l = BlockLabels.withLabels(
+    UiBlockTwoFactorSetupOptions.blockTwoFactorSetupLabels,
+    props.labels,
+  );
   const answer = twoFactorAnswer(props, model);
   const check = model.incomplete
     ? { status: 'error' as const, message: l.codeIncomplete }

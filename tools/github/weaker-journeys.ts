@@ -1,6 +1,6 @@
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-import { isStarter } from '@tools/kickoff-strip';
+import * as KickoffStrip from '@tools/kickoff-strip';
 import ts from 'typescript';
 import { parse } from 'yaml';
 
@@ -94,7 +94,7 @@ const wrapped = (node: ts.Node) => (ts.isCallExpression(node) && node.arguments[
  * top-level string constant written as its value, so a changed label is a
  * changed step. `webOnly(step, why)` is the step, left out of the native run.
  */
-function dataSteps(body: string): Array<DataStep> {
+function dataSteps(body: string): DataStep[] {
   const source = ts.createSourceFile('journey.ts', body, ts.ScriptTarget.Latest, true);
   const constants = new Map<string, string>();
   for (const statement of source.statements) {
@@ -126,7 +126,7 @@ function dataSteps(body: string): Array<DataStep> {
           .join('')
           .replaceAll(/,(?=[)\]}])/gu, '');
   };
-  const steps: Array<DataStep> = [];
+  const steps: DataStep[] = [];
   const walk = (node: ts.Node) => {
     const list = ts.isCallExpression(node) ? node.arguments[1] : undefined;
     if (callee(node) === 'journey' && list && ts.isArrayLiteralExpression(list)) {
@@ -148,7 +148,7 @@ function dataSteps(body: string): Array<DataStep> {
 }
 
 /** How many compared steps of `steps` have each key. */
-function counts(steps: Array<DataStep>) {
+function counts(steps: DataStep[]) {
   const found = new Map<string, number>();
   for (const step of steps.filter((item) => item.compared)) {
     found.set(step.key, (found.get(step.key) ?? 0) + 1);
@@ -167,7 +167,7 @@ function weakerSteps(file: string, base: string, head: string) {
   const after = dataSteps(head);
   const [all, native] = [counts(after), counts(after.filter((step) => step.native))];
   const nativeBefore = counts(before.filter((step) => step.native));
-  const reasons: Array<string> = [];
+  const reasons: string[] = [];
   for (const [key, count] of counts(before)) {
     const text = before.find((step) => step.key === key)?.text ?? key;
     if ((all.get(key) ?? 0) < count) {
@@ -188,7 +188,7 @@ export function weakerJourney(file: string, base: string, head: string) {
   }
   const before = shapeOf(file, base);
   const after = shapeOf(file, head);
-  const reasons: Array<string> = [];
+  const reasons: string[] = [];
   for (const [name, expected] of before.outcomes) {
     if (!after.outcomes.has(name)) {
       reasons.push(`${file}: it no longer proves the outcome \`${name}\`.`);
@@ -203,7 +203,7 @@ export function weakerJourney(file: string, base: string, head: string) {
 }
 
 /** Every number in `value`, by its path. */
-function numbers(value: unknown, at = 'budgets'): Array<[string, number]> {
+function numbers(value: unknown, at = 'budgets'): [string, number][] {
   if (typeof value === 'number') {
     return [[at, value]];
   }
@@ -227,9 +227,8 @@ export function weakerBudgets(base: string, head: string) {
 }
 
 const stepsOf = (text: string) => {
-  const jobs = (
-    parse(text) as { jobs?: Record<string, { steps?: Array<{ run?: string }> }> } | null
-  )?.jobs;
+  const jobs = (parse(text) as { jobs?: Record<string, { steps?: { run?: string }[] }> } | null)
+    ?.jobs;
   return JSON.stringify((jobs?.['journeys']?.steps ?? []).flatMap((step) => step.run ?? []));
 };
 
@@ -261,18 +260,18 @@ const kitChange = (before: string, after: string) =>
 
 /** Whether `base` is still the template's starter. */
 const starterBase = (run: Run, base: string) =>
-  isStarter(async (args) => {
+  KickoffStrip.isStarter(async (args) => {
     const result = await run(['git', ...args]);
     return result.ok ? result.out : null;
   }, base);
 
 /** Why the PR at `sha` weakens a journey or a budget. None means it does not. */
 export async function weakerJourneys(run: Run, defaultBranch: string, sha: string) {
-  const base = await must(run, ['git', 'merge-base', `origin/${defaultBranch}`, sha]);
-  const listed = await must(run, ['git', 'diff', '--name-status', '-M', base, sha]);
-  const show = (ref: string, file: string) => must(run, ['git', 'show', `${ref}:${file}`]);
+  const base = await Github.must(run, ['git', 'merge-base', `origin/${defaultBranch}`, sha]);
+  const listed = await Github.must(run, ['git', 'diff', '--name-status', '-M', base, sha]);
+  const show = (ref: string, file: string) => Github.must(run, ['git', 'show', `${ref}:${file}`]);
   const starter = await starterBase(run, base);
-  const reasons: Array<string> = [];
+  const reasons: string[] = [];
   for (const line of listed.split('\n').filter(Boolean)) {
     const [status = '', before = '', after = before] = line.split('\t');
     reasons.push(...kitChange(before, after));

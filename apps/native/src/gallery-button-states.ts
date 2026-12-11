@@ -1,22 +1,22 @@
-import { Button } from '@repo/design-system/ui/native/button';
+import { button } from '@repo/design-system/ui/native/button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The states a Button takes after a press: a loading label, then the result of the write. */
 export function buttonStates<M>(h: ThemedH<M>, press: M) {
   return [
-    Button(h, {
+    button(h, {
       variant: 'outline',
       label: 'Save draft',
       loading: true,
       loadingLabel: 'Saving draft…',
     }).key('saving'),
-    Button(h, {
+    button(h, {
       variant: 'outline',
       label: 'Save draft',
       status: 'success',
       successLabel: 'Draft saved',
     }).key('saved'),
-    Button(h, {
+    button(h, {
       variant: 'outline',
       label: 'Save draft',
       status: 'error',
@@ -38,19 +38,19 @@ export function galleryButton<M>(h: ThemedH<M>, press: M) {
               .key(variant)
               .children(
                 ...(['sm', 'default', 'lg'] as const).map((size) =>
-                  Button(h, { variant, size, label: `${variant} ${size}`, onPress: press }).key(
+                  button(h, { variant, size, label: `${variant} ${size}`, onPress: press }).key(
                     size,
                   ),
                 ),
-                Button(h, { variant, size: 'icon', onPress: press, label: '+' }),
+                button(h, { variant, size: 'icon', onPress: press, label: '+' }),
               ),
         ),
         h.view
           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 12 })
           .children(
-            Button(h, { loading: true, label: 'Saving' }),
-            Button(h, { disabled: true, label: 'Disabled' }),
-            Button(h, { label: 'Custom width', onPress: press }),
+            button(h, { loading: true, label: 'Saving' }),
+            button(h, { disabled: true, label: 'Disabled' }),
+            button(h, { label: 'Custom width', onPress: press }),
             ...buttonStates(h, press),
           ),
       ),

@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { GithubStars } from '@repo/design-system/ui/native/github-stars';
-import { HoloSticker } from '@repo/design-system/ui/native/holo-sticker';
-import { ScrollFadeList } from '@repo/design-system/ui/native/scroll-fade-list';
-import { SlideToUnlock } from '@repo/design-system/ui/native/slide-to-unlock';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import { githubStars } from '@repo/design-system/ui/native/github-stars';
+import { holoSticker } from '@repo/design-system/ui/native/holo-sticker';
+import { scrollFadeList } from '@repo/design-system/ui/native/scroll-fade-list';
+import { slideToUnlock } from '@repo/design-system/ui/native/slide-to-unlock';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ScrollFadeItem } from '@repo/design-system/ui/scroll-fade-list-options';
 import { Schema } from 'effect';
@@ -40,7 +40,7 @@ const Gate = UiSchema.TaggedEnum({ Opened: {}, Relocked: {} });
 // The control is controlled here, so a button outside it can lock it again.
 const SlideDemo = Native.component({
   name: 'GalleryMicroCraftSlide',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ locked: Schema.Boolean }),
   message: Gate,
 }).make({
@@ -51,20 +51,19 @@ const SlideDemo = Native.component({
   },
   view: (h, model) =>
     card(h).children(
-      SlideToUnlock(h, {
+      slideToUnlock(h, {
         key: 'gallery-slide-to-unlock',
         locked: model.locked,
         onUnlock: () => Gate.Opened(),
         onReset: () => Gate.Relocked(),
       }),
-      model.locked
-        ? null
-        : Button(h, {
-            variant: 'ghost',
-            size: 'sm',
-            label: 'Lock again',
-            onPress: Gate.Relocked(),
-          }),
+      !model.locked &&
+        button(h, {
+          variant: 'ghost',
+          size: 'sm',
+          label: 'Lock again',
+          onPress: Gate.Relocked(),
+        }),
     ),
 });
 
@@ -73,18 +72,18 @@ export function galleryMicroCraft<M>(h: ThemedH<M>) {
     // A sample count: the gallery never calls the GitHub API.
     'github-stars': () =>
       card(h).children(
-        GithubStars(h, { key: 'gallery-github-stars', repo: 'acme/design-system', count: 82_400 }),
+        githubStars(h, { key: 'gallery-github-stars', repo: 'acme/design-system', count: 82_400 }),
       ),
     'holo-sticker': () =>
       card(h).children(
-        HoloSticker(h, {
+        holoSticker(h, {
           key: 'gallery-holo-sticker',
           label: 'Company mark as a holographic foil sticker',
         }),
       ),
     'scroll-fade-list': () =>
       card(h).children(
-        ScrollFadeList(h, {
+        scrollFadeList(h, {
           key: 'gallery-scroll-fade-list',
           items: countries,
           label: 'Countries',

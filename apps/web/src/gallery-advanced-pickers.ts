@@ -1,7 +1,7 @@
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { AdvancedModelSelector } from '@repo/design-system/ui/web/advanced-model-selector';
-import { GooeyDropdown } from '@repo/design-system/ui/web/gooey-dropdown';
-import { WheelPicker } from '@repo/design-system/ui/web/wheel-picker';
+import { advancedModelSelector } from '@repo/design-system/ui/web/advanced-model-selector';
+import { gooeyDropdown } from '@repo/design-system/ui/web/gooey-dropdown';
+import { wheelPicker } from '@repo/design-system/ui/web/wheel-picker';
 import { numberOptions } from '@repo/design-system/ui/wheel-picker-options';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -27,7 +27,7 @@ export function galleryAdvancedPickers<M>(h: Html.H<M>) {
   return {
     'advanced-model-selector': () =>
       h.div.class(stylex.props(layout.frame).className).children(
-        AdvancedModelSelector(h, {
+        advancedModelSelector(h, {
           key: 'gallery-advanced-model-selector',
           defaultPrompt: 'Compare two onboarding directions',
         }),
@@ -35,10 +35,10 @@ export function galleryAdvancedPickers<M>(h: Html.H<M>) {
     'gooey-dropdown': () =>
       h.div
         .class(stylex.props(layout.narrow).className)
-        .children(GooeyDropdown(h, { key: 'gallery-gooey-dropdown', label: 'Pass' })),
+        .children(gooeyDropdown(h, { key: 'gallery-gooey-dropdown', label: 'Pass' })),
     'wheel-picker': () =>
       h.div.class(stylex.props(layout.narrow).className).children(
-        WheelPicker(h, {
+        wheelPicker(h, {
           key: 'gallery-wheel-picker',
           label: 'Alarm time',
           columns: [

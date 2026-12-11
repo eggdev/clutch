@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import { lint } from '@tools/testing/lint-imports';
+import * as LintImports from '@tools/testing/lint-imports';
 
 const cast = 'type Row = { readonly id: string };\nexport const row = JSON.parse("{}") as Row;\n';
 const asConst = 'export const kinds = ["a", "b"] as const;\n';
 
 test('product code and repository mappings cannot assert a type, including renamed hosts', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/sync/runtime/pool.ts': cast,
         'packages/notes/ui/use-notes.ts': cast,
@@ -33,7 +33,7 @@ test('product code and repository mappings cannot assert a type, including renam
 
 test('testing helpers, tests and tooling retain their explicit assertion policy', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'packages/notes/testing/notes.ts': cast,
         'packages/notes/commands/notes-commands.test.ts': cast,
@@ -46,7 +46,7 @@ test('testing helpers, tests and tooling retain their explicit assertion policy'
 
 test('application code rejects any, non-null assertions and compiler suppression comments', async () => {
   expect(
-    await lint(
+    await LintImports.lint(
       {
         'features/notes/model/any.ts': 'export const identity = (value: any) => value;\n',
         'features/notes/model/non-null.ts': 'export const value = [1].at(0)!;\n',

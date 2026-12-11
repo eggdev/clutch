@@ -144,7 +144,7 @@ const MARKET_SPECS: ReadonlyArray<MarketSpec> = [
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const END_DATE = new Date(2025, 9, 31);
-const DATES: ReadonlyArray<Date> = Array.from(
+const DATES: ReadonlyArray<Date> = globalThis.Array.from(
   { length: MARKET_DAYS },
   (_, i) =>
     new Date(
@@ -173,7 +173,7 @@ function trendAt(anchors: ReadonlyArray<readonly [number, number]>, i: number): 
 function buildBook(spec: MarketSpec): MarketBook {
   const rand = rng(spec.seed * 7919);
   const prev = round2(spec.price / (1 + spec.pct / 100));
-  const closes: Array<number> = [];
+  const closes: number[] = [];
   let wobble = 0;
   for (let i = 0; i < MARKET_DAYS; i++) {
     const base = trendAt(spec.anchors, i);
@@ -186,7 +186,7 @@ function buildBook(spec: MarketSpec): MarketBook {
     }
     closes.push(round2(closeVal));
   }
-  const candles: Array<MarketCandle> = closes.map((close, i) => {
+  const candles: MarketCandle[] = closes.map((close, i) => {
     const before = i === 0 ? close * 0.998 : (closes[i - 1] ?? close);
     const last = i === MARKET_DAYS - 1;
     const open = last
@@ -210,7 +210,7 @@ function buildBook(spec: MarketSpec): MarketBook {
 
 function startHistory(b: MarketBook): ReadonlyArray<number> {
   const rand = rng(b.spec.seed * 31);
-  const out: Array<number> = [];
+  const out: number[] = [];
   let v = b.prev;
   for (let i = 0; i < 30; i++) {
     v += (rand() - 0.5) * 0.012 * b.spec.price + (b.spec.price - v) * 0.06;

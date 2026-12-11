@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
-import { Gauge } from '@repo/design-system/ui/web/gauge-chart';
+import { gauge } from '@repo/design-system/ui/web/gauge-chart';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlPlay } from 'effect/ui/html/testing';
@@ -15,13 +15,13 @@ const Root = (options: GaugeOptions) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => Gauge(h, options),
+    view: (h) => gauge(h, options),
   });
 
 function run(
   options: GaugeOptions,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, unknown>,
 ) {
   return Effect.runPromise(

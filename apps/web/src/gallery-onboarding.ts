@@ -1,30 +1,15 @@
-import {
-  onboardingDemoSteps,
-  onboardingGalleryInitial,
-  onboardingGalleryMessage,
-  onboardingGallerySpec,
-  onboardingIndicatorRoutes,
-  onboardingLabelsInitial,
-  onboardingMainSteps,
-  onboardingNavigationFurthest,
-  onboardingProgressStyles,
-  onboardingSkipped,
-  onboardingTypeLines,
-} from '@repo/application/ui/gallery-onboarding';
+import * as GalleryOnboarding from '@repo/application/ui/gallery-onboarding';
 import { color, font, space } from '@repo/design-system/ui/tokens.stylex';
-import { Button } from '@repo/design-system/ui/web/button';
-import {
-  renderOnboardingIndicator,
-  renderOnboardingMarkers,
-} from '@repo/design-system/ui/web/internal/onboarding-markers';
+import { button as uiButton } from '@repo/design-system/ui/web/button';
+import * as OnboardingMarkers from '@repo/design-system/ui/web/internal/onboarding-markers';
 import { renderOnboardingNavigation } from '@repo/design-system/ui/web/internal/onboarding-navigation';
-import { renderOnboardingLabels } from '@repo/design-system/ui/web/internal/onboarding-shapes';
-import { OnboardingStepper } from '@repo/design-system/ui/web/onboarding-stepper';
+import * as OnboardingShapes from '@repo/design-system/ui/web/internal/onboarding-shapes';
+import { onboardingStepper } from '@repo/design-system/ui/web/onboarding-stepper';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const message = onboardingGalleryMessage;
-const gallerySpec = onboardingGallerySpec;
+const message = GalleryOnboarding.onboardingGalleryMessage;
+const gallerySpec = GalleryOnboarding.onboardingGallerySpec;
 type Model = typeof gallerySpec.model.Type;
 type Host = Html.H<typeof message.Type>;
 const names = [
@@ -44,10 +29,10 @@ const names = [
   'ix-onboarding-stepper-vertical',
 ] as const;
 type Route = (typeof names)[number];
-type IndicatorRoute = keyof typeof onboardingIndicatorRoutes;
+type IndicatorRoute = keyof typeof GalleryOnboarding.onboardingIndicatorRoutes;
 
 function isIndicatorRoute(route: Route): route is IndicatorRoute {
-  return Object.hasOwn(onboardingIndicatorRoutes, route);
+  return Object.hasOwn(GalleryOnboarding.onboardingIndicatorRoutes, route);
 }
 
 const styles = stylex.create({
@@ -89,33 +74,31 @@ const styles = stylex.create({
     color: color.fgMuted,
   },
 });
-const cx = (...list: Array<(typeof styles)[keyof typeof styles]>) =>
-  stylex.props(...list).className;
+const cx = (...list: (typeof styles)[keyof typeof styles][]) => stylex.props(...list).className;
 
-const lastStep = onboardingDemoSteps.length - 1;
+const lastStep = GalleryOnboarding.onboardingDemoSteps.length - 1;
 
 function backNext(h: Host, model: Model, last: boolean) {
   return h.div.class(cx(styles.controls)).children(
-    Button(h, {
+    uiButton(h, {
       label: 'Back',
       variant: 'outline',
       small: true,
       onPress: message.Went({ index: Math.max(0, model.index - 1) }),
     }),
-    Button(h, {
+    uiButton(h, {
       label: 'Next',
       variant: 'outline',
       small: true,
       onPress: message.Went({ index: Math.min(lastStep, model.index + 1) }),
     }),
-    last
-      ? Button(h, {
-          label: 'Last',
-          variant: 'outline',
-          small: true,
-          onPress: message.Went({ index: lastStep }),
-        })
-      : null,
+    last &&
+      uiButton(h, {
+        label: 'Last',
+        variant: 'outline',
+        small: true,
+        onPress: message.Went({ index: lastStep }),
+      }),
   );
 }
 
@@ -123,8 +106,8 @@ function labels(h: Host, model: Model) {
   return h.div.class(cx(styles.card)).children(
     ...(['none', 'current', 'all'] as const).map((labelMode) =>
       h.div.key(labelMode).children(
-        renderOnboardingLabels(h, {
-          steps: onboardingDemoSteps,
+        OnboardingShapes.renderOnboardingLabels(h, {
+          steps: GalleryOnboarding.onboardingDemoSteps,
           index: model.index,
           labelMode,
         }),
@@ -135,10 +118,10 @@ function labels(h: Host, model: Model) {
 }
 
 function navigation(h: Host, model: Model) {
-  const furthest = onboardingNavigationFurthest;
+  const furthest = GalleryOnboarding.onboardingNavigationFurthest;
   return h.div.class(cx(styles.card)).children(
     renderOnboardingNavigation(h, {
-      steps: onboardingDemoSteps,
+      steps: GalleryOnboarding.onboardingDemoSteps,
       index: model.index,
       furthest,
       label: 'Onboarding progress',
@@ -156,22 +139,24 @@ function navigation(h: Host, model: Model) {
           { preventDefault: true },
         ),
     }),
-    h.p.class(cx(styles.current)).children(`Current: ${onboardingDemoSteps[model.index]?.label}`),
+    h.p
+      .class(cx(styles.current))
+      .children(`Current: ${GalleryOnboarding.onboardingDemoSteps[model.index]?.label}`),
   );
 }
 
 function progress(h: Host, model: Model) {
   const { style } = model;
   return h.div.class(cx(styles.card)).children(
-    renderOnboardingMarkers(
+    OnboardingMarkers.renderOnboardingMarkers(
       h,
       { index: model.index },
-      { steps: onboardingDemoSteps, style, labelMode: 'all' },
+      { steps: GalleryOnboarding.onboardingDemoSteps, style, labelMode: 'all' },
     ),
     backNext(h, model, false),
     h.div.class(cx(styles.choices)).children(
-      onboardingProgressStyles.map((item) =>
-        Button(h, {
+      GalleryOnboarding.onboardingProgressStyles.map((item) =>
+        uiButton(h, {
           label: item,
           variant: style === item ? 'primary' : 'outline',
           small: true,
@@ -183,10 +168,10 @@ function progress(h: Host, model: Model) {
 }
 
 function indicator(h: Host, model: Model, route: IndicatorRoute) {
-  const config = onboardingIndicatorRoutes[route];
+  const config = GalleryOnboarding.onboardingIndicatorRoutes[route];
   return h.div.class(cx(styles.card)).children(
-    ...renderOnboardingIndicator(h, {
-      steps: onboardingDemoSteps,
+    ...OnboardingMarkers.renderOnboardingIndicator(h, {
+      steps: GalleryOnboarding.onboardingDemoSteps,
       index: model.index,
       style: config.style,
       labelMode: config.labelMode,
@@ -198,7 +183,9 @@ function indicator(h: Host, model: Model, route: IndicatorRoute) {
 function indicatorRoute<M>(h: Html.H<M>, route: Route) {
   const Demo = Html.component(gallerySpec).make({
     init: () =>
-      route === 'ix-onboarding-stepper-labels' ? onboardingLabelsInitial : onboardingGalleryInitial,
+      route === 'ix-onboarding-stepper-labels'
+        ? GalleryOnboarding.onboardingLabelsInitial
+        : GalleryOnboarding.onboardingGalleryInitial,
     update: {
       Went: ($, { index }) => $.evolve({ index, furthest: Math.max($.model.furthest, index) }),
       PickedStyle: ($, { style }) => $.evolve({ style }),
@@ -216,7 +203,11 @@ function indicatorRoute<M>(h: Html.H<M>, route: Route) {
       if (route === 'ix-onboarding-stepper-types') {
         return host.div
           .class(cx(styles.typeDetails))
-          .children(...onboardingTypeLines().map((line) => host.p.key(line).children(line)));
+          .children(
+            ...GalleryOnboarding.onboardingTypeLines().map((line) =>
+              host.p.key(line).children(line),
+            ),
+          );
       }
       return isIndicatorRoute(route) ? indicator(host, model, route) : host.div;
     },
@@ -226,12 +217,12 @@ function indicatorRoute<M>(h: Html.H<M>, route: Route) {
 
 function main<M>(h: Html.H<M>) {
   return h.div.class(cx(styles.main)).children(
-    OnboardingStepper<M, never>(h, {
+    onboardingStepper<M, never>(h, {
       key: 'main',
       progressStyle: 'segments',
       labelMode: 'all',
-      onSkip: onboardingSkipped,
-      steps: onboardingMainSteps.map((step) => ({
+      onSkip: GalleryOnboarding.onboardingSkipped,
+      steps: GalleryOnboarding.onboardingMainSteps.map((step) => ({
         ...step,
         content:
           'content' in step ? h.p.class(cx(styles.content)).children(step.content) : undefined,

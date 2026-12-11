@@ -1,8 +1,8 @@
-import { backwardMoves, refuseBackward } from '@/doctor/one-way';
+import * as OneWay from '@/doctor/one-way';
 import type { Ratchet } from '@/ratchet/config';
 
 /** The violations of a rule in one tree, by path. A path with none is left out. */
-export type Counts = Record<string, number>;
+export type Counts = globalThis.Record<string, number>;
 
 /** How many times `pattern` matches `text`. */
 export function countText(text: string, pattern: string) {
@@ -33,10 +33,10 @@ type Finding = { path: string; from: number; to: number; against: 'base' | 'base
 export function compareCounts(
   ratchet: Pick<Ratchet, 'counts'>,
   now: Counts,
-  base?: { counts: Counts; touched: Array<string> },
+  base?: { counts: Counts; touched: string[] },
 ) {
-  const raised: Array<Finding> = [];
-  const dropped: Array<Finding> = [];
+  const raised: Finding[] = [];
+  const dropped: Finding[] = [];
   const paths = new Set([...Object.keys(ratchet.counts), ...Object.keys(now)]);
   for (const path of [...paths].toSorted()) {
     const to = now[path] ?? 0;
@@ -81,8 +81,8 @@ export function nextCounts(ratchet: Pick<Ratchet, 'counts'>, now: Counts) {
   for (const path of Object.keys(next)) {
     before[path] ??= 0;
   }
-  refuseBackward(
-    backwardMoves(before, next, (from, to) => to > from),
+  OneWay.refuseBackward(
+    OneWay.backwardMoves(before, next, (from, to) => to > from),
     false,
     (list) => `A ratchet only goes down. These would go up: ${list}. Fix the new violations first.`,
   );

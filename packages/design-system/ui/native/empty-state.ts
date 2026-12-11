@@ -1,6 +1,6 @@
 import type * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { emptyState } from '@repo/design-system/ui/native/styles/empty-state';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { emptyState as emptyStateStyles } from '@repo/design-system/ui/native/styles/empty-state';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { EmptyOptions } from '@repo/design-system/ui/options';
 import { CircleAlert } from 'lucide';
@@ -9,16 +9,16 @@ import { CircleAlert } from 'lucide';
  * The state of a list, a section or a screen with nothing to show. `tone:
  * 'error'` is a load that failed: the error colors, read at once.
  */
-export function EmptyState<M, R = never>(
+export function emptyState<M, R = never>(
   h: ThemedH<M>,
   options: EmptyOptions<Native.NoTextInput<M, R>>,
 ) {
-  const styles = emptyState(h.reads.theme);
+  const styles = emptyStateStyles(h.reads.theme);
   const error = options.tone === 'error';
   // An error carries three signals, so it draws the alert icon when the caller gives none.
   const icon =
     options.icon ??
-    (error ? Icon(h, { icon: CircleAlert, size: 24, color: h.reads.theme.errorFg }) : undefined);
+    (error ? uiIcon(h, { icon: CircleAlert, size: 24, color: h.reads.theme.errorFg }) : undefined);
   return h.view
     .prop('accessibilityLiveRegion', error ? 'assertive' : 'polite')
     .style({ ...styles.root.view, ...(error && styles.errorRoot.view) })

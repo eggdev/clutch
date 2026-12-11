@@ -2,10 +2,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { ciLogin } from '@tools/github/auto-merge-checks';
-import { must } from '@tools/github/github';
+import * as AutoMergeChecks from '@tools/github/auto-merge-checks';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
-import { changesetDir, changesetText, packageName } from '@tools/release/changeset';
+import * as Changeset from '@tools/release/changeset';
 
 /**
  * Reverts a merged pull request on a `revert/<number>` branch and opens the
@@ -34,8 +34,8 @@ const enabledMarker = '<!-- automerge-enabled:';
  * runs in the owner's session, so this proof is only as strong as that login.
  */
 export async function autoMerged(run: Run, repo: string, pr: string) {
-  const login = await ciLogin(run);
-  const out = await must(run, [
+  const login = await AutoMergeChecks.ciLogin(run);
+  const out = await Github.must(run, [
     'gh',
     'api',
     '--paginate',
@@ -67,7 +67,7 @@ const tightenLabel = 'risk-tighten';
 type RiskFile = { path: string; tier: string; pattern?: string };
 
 /** The body of the issue that proposes to tighten the path of a reverted change. */
-function tightenBody(lead: string, files: Array<RiskFile>) {
+function tightenBody(lead: string, files: RiskFile[]) {
   return [
     `${lead} Its files and their risk tiers:`,
     '',
@@ -96,7 +96,7 @@ export type Reverted = {
  */
 export async function fileTightenIssue(run: Run, { sha, title, lead }: Reverted) {
   const risk = JSON.parse(
-    await must(run, [
+    await Github.must(run, [
       'bun',
       'tools/clutch.ts',
       'risk',
@@ -106,9 +106,9 @@ export async function fileTightenIssue(run: Run, { sha, title, lead }: Reverted)
       sha,
       '--json',
     ]),
-  ) as { files?: Array<RiskFile> };
-  await must(run, ['gh', 'label', 'create', tightenLabel, '--force', '--color', 'd93f0b']);
-  return must(run, [
+  ) as { files?: RiskFile[] };
+  await Github.must(run, ['gh', 'label', 'create', tightenLabel, '--force', '--color', 'd93f0b']);
+  return Github.must(run, [
     'gh',
     'issue',
     'create',
@@ -127,7 +127,7 @@ export type Target = { pr: string; sha: string; title: string; base: string; dri
 /** The merge commit, title, base and `drill` label of merged PR `pr`. */
 export async function targetOf(run: Run, repo: string, pr: string): Promise<Target> {
   const view = JSON.parse(
-    await must(run, [
+    await Github.must(run, [
       'gh',
       'pr',
       'view',
@@ -142,7 +142,7 @@ export async function targetOf(run: Run, repo: string, pr: string): Promise<Targ
     mergeCommit: { oid: string } | null;
     title: string;
     baseRefName: string;
-    labels: Array<{ name: string }>;
+    labels: { name: string }[];
   };
   if (view.state !== 'MERGED' || !view.mergeCommit) {
     throw new Error(
@@ -171,14 +171,14 @@ async function revertIn(
   const { repo, target, dir, write, log } = context;
   const { pr, sha, title, base, drill } = target;
   const branch = `revert/${pr}`;
-  const git = (...args: Array<string>) => ['git', '-C', dir, ...args];
+  const git = (...args: string[]) => ['git', '-C', dir, ...args];
   // A merge commit names its first parent, the base, as the side to keep.
-  const commit = await must(run, git('rev-list', '--parents', '-n', '1', sha));
+  const commit = await Github.must(run, git('rev-list', '--parents', '-n', '1', sha));
   const mainline = commit.split(' ').length > 2 ? ['-m', '1'] : [];
   const reverted = await run(git('revert', '--no-commit', ...mainline, sha));
   if (!reverted.ok) {
     await run(git('revert', '--abort'));
-    await must(run, [
+    await Github.must(run, [
       'gh',
       'pr',
       'comment',
@@ -192,20 +192,23 @@ async function revertIn(
     return { code: 1 };
   }
   const subject = revertTitle(title);
-  const changeset = path.join(changesetDir, `revert-${pr}.md`);
-  await write(path.join(dir, changeset), changesetText(await packageName(root), 'patch', subject));
+  const changeset = path.join(Changeset.changesetDir, `revert-${pr}.md`);
+  await write(
+    path.join(dir, changeset),
+    Changeset.changesetText(await Changeset.packageName(root), 'patch', subject),
+  );
   // The commit and push hooks run in the worktree, so it needs its own install.
-  await must(run, ['bun', 'install', '--frozen-lockfile', '--silent', '--cwd', dir]);
-  await must(run, git('add', '--all'));
-  await must(
+  await Github.must(run, ['bun', 'install', '--frozen-lockfile', '--silent', '--cwd', dir]);
+  await Github.must(run, git('add', '--all'));
+  await Github.must(
     run,
     git('commit', '--message', `${subject}\n\nThis reverts #${pr}, merge commit ${sha}.`),
   );
-  await must(run, git('push', 'origin', `HEAD:refs/heads/${branch}`), { inherit: true });
+  await Github.must(run, git('push', 'origin', `HEAD:refs/heads/${branch}`), { inherit: true });
   const drillNote = drill
     ? ' This is a rehearsal: the original PR carries `drill`, so this revert does not count toward the revert metric, and no risk-tighten issue is filed.'
     : '';
-  const url = await must(run, [
+  const url = await Github.must(run, [
     'gh',
     'pr',
     'create',
@@ -221,7 +224,7 @@ async function revertIn(
     '--body',
     `Reverts #${pr} (merge commit ${sha}).${drillNote}\n\nWhen auto-merge merged the original PR and this revert is low or medium risk, auto-merge takes it once its checks pass. Otherwise, a person merges it.`,
   ]);
-  await must(run, [
+  await Github.must(run, [
     'gh',
     'pr',
     'comment',
@@ -255,7 +258,7 @@ async function cleanUp(
   run: Run,
   made: { dir: string; worktree: boolean; branch: boolean; path: string; name: string },
 ) {
-  const left: Array<string> = [];
+  const left: string[] = [];
   if (made.worktree) {
     const removed = await run(['git', 'worktree', 'remove', '--force', made.path]);
     if (!removed.ok) {
@@ -296,7 +299,7 @@ export async function runRevert(
     log(`${branch} already exists. Its revert PR is open or done.`);
     return { code: 0 };
   }
-  await must(run, ['git', 'fetch', '--quiet', 'origin', base]);
+  await Github.must(run, ['git', 'fetch', '--quiet', 'origin', base]);
   const local = await run(['git', 'show-ref', '--verify', '--quiet', `refs/heads/${branch}`]);
   if (local.ok) {
     throw new Error(

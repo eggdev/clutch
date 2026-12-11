@@ -1,5 +1,5 @@
-import { MAX_PCT, MIN_PCT, clamp } from '@repo/design-system/ui/block-spend-alert-data';
-import { BlockSpendAlertMessage as Message } from '@repo/design-system/ui/block-spend-alert-state';
+import * as BlockSpendAlertData from '@repo/design-system/ui/block-spend-alert-data';
+import * as BlockSpendAlertState from '@repo/design-system/ui/block-spend-alert-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -11,7 +11,7 @@ export const alertDrag = Mount.makeStream(
   'BlockSpendAlertDrag',
   { args: { scale: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockSpendAlertState.BlockSpendAlertMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -24,10 +24,14 @@ export const alertDrag = Mount.makeStream(
         const pctAt = (event: PointerEvent) => {
           const box = root.getBoundingClientRect();
           if (box.width <= 0) {
-            return MIN_PCT;
+            return BlockSpendAlertData.MIN_PCT;
           }
-          const fraction = clamp((event.clientX - box.left) / box.width, 0, 1);
-          return clamp(Math.round(fraction * scale * 100), MIN_PCT, MAX_PCT);
+          const fraction = BlockSpendAlertData.clamp((event.clientX - box.left) / box.width, 0, 1);
+          return BlockSpendAlertData.clamp(
+            Math.round(fraction * scale * 100),
+            BlockSpendAlertData.MIN_PCT,
+            BlockSpendAlertData.MAX_PCT,
+          );
         };
 
         const down = (event: PointerEvent) => {
@@ -38,12 +42,18 @@ export const alertDrag = Mount.makeStream(
           root.setPointerCapture(event.pointerId);
           event.preventDefault();
           root.querySelector<HTMLElement>('[role=slider]')?.focus({ preventScroll: true });
-          Queue.offerUnsafe(queue, Message.MovedAlert({ pct: pctAt(event) }));
+          Queue.offerUnsafe(
+            queue,
+            BlockSpendAlertState.BlockSpendAlertMessage.MovedAlert({ pct: pctAt(event) }),
+          );
         };
 
         const move = (event: PointerEvent) => {
           if (dragging) {
-            Queue.offerUnsafe(queue, Message.MovedAlert({ pct: pctAt(event) }));
+            Queue.offerUnsafe(
+              queue,
+              BlockSpendAlertState.BlockSpendAlertMessage.MovedAlert({ pct: pctAt(event) }),
+            );
           }
         };
 

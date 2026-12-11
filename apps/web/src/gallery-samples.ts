@@ -1,34 +1,19 @@
 import type { GalleryName } from '@repo/application/ui/gallery';
-import { badgeVariants, galleryPalette, galleryIcons } from '@repo/application/ui/gallery';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-  BreadcrumbEllipsis,
-} from '@repo/design-system/ui/web/breadcrumb';
-import { Button } from '@repo/design-system/ui/web/button';
-import { ButtonGroup, ButtonGroupItem } from '@repo/design-system/ui/web/button-group';
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from '@repo/design-system/ui/web/card';
-import { ColorSwatch, ColorPalette } from '@repo/design-system/ui/web/color-swatch';
-import { Empty } from '@repo/design-system/ui/web/empty';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import { SectionHeader } from '@repo/design-system/ui/web/section-header';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
-import { Textarea } from '@repo/design-system/ui/web/textarea';
-import { Toggle } from '@repo/design-system/ui/web/toggle';
+import * as Gallery from '@repo/application/ui/gallery';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { badge } from '@repo/design-system/ui/web/badge';
+import * as Breadcrumb from '@repo/design-system/ui/web/breadcrumb';
+import { button } from '@repo/design-system/ui/web/button';
+import * as ButtonGroup from '@repo/design-system/ui/web/button-group';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import * as ColorSwatch from '@repo/design-system/ui/web/color-swatch';
+import { empty } from '@repo/design-system/ui/web/empty';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import { sectionHeader } from '@repo/design-system/ui/web/section-header';
+import { spinner } from '@repo/design-system/ui/web/spinner';
+import { textarea } from '@repo/design-system/ui/web/textarea';
+import { toggle } from '@repo/design-system/ui/web/toggle';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
@@ -133,61 +118,69 @@ export function gallerySamples<M>(
         .class(stylex.props(layout.column).className)
         .style({ width: '480px', maxWidth: '100%' })
         .children(
-          Alert(h, {
-            icon: galleryIcons.alert,
+          WebAlert.alert(h, {
+            icon: Gallery.galleryIcons.alert,
             title: 'Heads up',
             description: 'You can add components to your app using the CLI.',
           }),
-          Alert(h, {
+          WebAlert.alert(h, {
             variant: 'destructive',
-            icon: galleryIcons.error,
+            icon: Gallery.galleryIcons.error,
             title: 'Error',
             description: 'Your session has expired. Please log in again.',
           }),
         ),
     'button-group': () =>
       h.div.class(stylex.props(layout.groups).className).children(
-        ButtonGroup(h).children(
+        ButtonGroup.buttonGroup(h).children(
           ...['Years', 'Months', 'Days'].map((label) =>
-            Button(h, { variant: 'outline', label, onPress: press }).key(label),
+            button(h, { variant: 'outline', label, onPress: press }).key(label),
           ),
         ),
-        ButtonGroup(h, { orientation: 'vertical' })
+        ButtonGroup.buttonGroup(h, { orientation: 'vertical' })
           .style({ width: '160px' })
           .children(
             ...['Top', 'Middle', 'Bottom'].map((label) =>
-              Button(h, { variant: 'outline', label, onPress: press }).key(label),
+              button(h, { variant: 'outline', label, onPress: press }).key(label),
             ),
           ),
-        ButtonGroup(h, { attached: false }).children(
-          ButtonGroupItem(h).children(
-            Button(h, { variant: 'secondary', label: 'Cancel', onPress: press }),
+        ButtonGroup.buttonGroup(h, { attached: false }).children(
+          ButtonGroup.buttonGroupItem(h).children(
+            button(h, { variant: 'secondary', label: 'Cancel', onPress: press }),
           ),
-          ButtonGroupItem(h).children(Button(h, { label: 'Save', onPress: press })),
+          ButtonGroup.buttonGroupItem(h).children(button(h, { label: 'Save', onPress: press })),
         ),
       ),
     breadcrumb: () =>
       h.div
         .class(stylex.props(layout.columnLg).className)
         .children(
-          Breadcrumb(h, { label: 'Component breadcrumb example' }).children(
-            BreadcrumbList(h).children(
-              BreadcrumbItem(h).children(BreadcrumbLink(h, { href: '#home' }).children('Home')),
-              BreadcrumbSeparator(h),
-              BreadcrumbItem(h).children(
-                BreadcrumbLink(h, { href: '#components' }).children('Components'),
+          Breadcrumb.breadcrumb(h, { label: 'Component breadcrumb example' }).children(
+            Breadcrumb.breadcrumbList(h).children(
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '#home' }).children('Home'),
               ),
-              BreadcrumbSeparator(h),
-              BreadcrumbItem(h).children(BreadcrumbPage(h).children('Breadcrumb')),
+              Breadcrumb.breadcrumbSeparator(h),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '#components' }).children('Components'),
+              ),
+              Breadcrumb.breadcrumbSeparator(h),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbPage(h).children('Breadcrumb'),
+              ),
             ),
           ),
-          Breadcrumb(h, { label: 'Documentation breadcrumb example' }).children(
-            BreadcrumbList(h).children(
-              BreadcrumbItem(h).children(BreadcrumbLink(h, { href: '#docs' }).children('Docs')),
-              BreadcrumbSeparator(h, { children: '/' }),
-              BreadcrumbItem(h).children(BreadcrumbEllipsis(h)),
-              BreadcrumbSeparator(h, { children: '/' }),
-              BreadcrumbItem(h).children(BreadcrumbPage(h).children('Install')),
+          Breadcrumb.breadcrumb(h, { label: 'Documentation breadcrumb example' }).children(
+            Breadcrumb.breadcrumbList(h).children(
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbLink(h, { href: '#docs' }).children('Docs'),
+              ),
+              Breadcrumb.breadcrumbSeparator(h, { children: '/' }),
+              Breadcrumb.breadcrumbItem(h).children(Breadcrumb.breadcrumbEllipsis(h)),
+              Breadcrumb.breadcrumbSeparator(h, { children: '/' }),
+              Breadcrumb.breadcrumbItem(h).children(
+                Breadcrumb.breadcrumbPage(h).children('Install'),
+              ),
             ),
           ),
         ),
@@ -196,14 +189,14 @@ export function gallerySamples<M>(
         .class(stylex.props(layout.column).className)
         .style({ maxWidth: '320px' })
         .children(
-          Input(h).attr('type', 'email').attr('aria-label', 'Email').attr('placeholder', 'Email'),
-          Input(h, { disabled: true })
+          input(h).attr('type', 'email').attr('aria-label', 'Email').attr('placeholder', 'Email'),
+          input(h, { disabled: true })
             .attr('aria-label', 'Disabled')
             .attr('placeholder', 'Disabled'),
-          Input(h, { size: 'sm' })
+          input(h, { size: 'sm' })
             .attr('aria-label', 'Small input')
             .attr('placeholder', 'Small input'),
-          Input(h)
+          input(h)
             .attr('aria-label', 'Invalid value')
             .attr('aria-invalid', 'true')
             .value('Invalid value'),
@@ -213,14 +206,14 @@ export function gallerySamples<M>(
         .class(stylex.props(layout.column).className)
         .style({ maxWidth: '420px' })
         .children(
-          Textarea(h)
+          textarea(h)
             .attr('aria-label', 'Message')
             .attr('placeholder', 'Type your message here.')
             .attr('rows', '3'),
-          Textarea(h, { disabled: true })
+          textarea(h, { disabled: true })
             .attr('aria-label', 'Disabled notes')
             .attr('placeholder', 'Disabled notes'),
-          Textarea(h)
+          textarea(h)
             .attr('aria-label', 'Notes')
             .style({ minHeight: '7rem' })
             .value('Ship the port before Friday.'),
@@ -234,11 +227,11 @@ export function gallerySamples<M>(
               .key(variant)
               .children(
                 ...(['sm', 'default', 'lg'] as const).map((size) =>
-                  Button(h, { variant, size, label: `${variant} ${size}`, onPress: press }).key(
+                  button(h, { variant, size, label: `${variant} ${size}`, onPress: press }).key(
                     size,
                   ),
                 ),
-                Button(h, { variant, size: 'icon', onPress: press, label: '+' }).attr(
+                button(h, { variant, size: 'icon', onPress: press, label: '+' }).attr(
                   'aria-label',
                   'Add',
                 ),
@@ -247,12 +240,12 @@ export function gallerySamples<M>(
         h.div
           .class(stylex.props(layout.toggleRow).className)
           .children(
-            Button(h, { loading: true, label: 'Saving' }),
-            Button(h, { disabled: true, label: 'Disabled' }),
-            Button(h, { variant: 'outline', element: h.a.attr('href', '#docs') }).children(
+            button(h, { loading: true, label: 'Saving' }),
+            button(h, { disabled: true, label: 'Disabled' }),
+            button(h, { variant: 'outline', element: h.a.attr('href', '#docs') }).children(
               'Docs link',
             ),
-            Button(h, { label: 'Custom width', onPress: press }).style({ width: '160px' }),
+            button(h, { label: 'Custom width', onPress: press }).style({ width: '160px' }),
           ),
         h.div.class(stylex.props(layout.toggleRow).className).children(buttonStates(h, press)),
       ),
@@ -263,48 +256,57 @@ export function gallerySamples<M>(
           h.div
             .class(stylex.props(layout.badgeList).className)
             .children(
-              badgeVariants.map((variant) => Badge(h, { variant }).key(variant).children(variant)),
+              Gallery.badgeVariants.map((variant) =>
+                badge(h, { variant }).key(variant).children(variant),
+              ),
             ),
           h.div
             .class(stylex.props(layout.row).className)
             .children(
               ...(['sm', 'default', 'lg'] as const).map((size, i) =>
-                Badge(h, { size, variant: 'primary' })
+                badge(h, { size, variant: 'primary' })
                   .key(size)
                   .children(['Small', 'Default', 'Large'][i]),
               ),
             ),
         ),
     card: () =>
-      Card(h).children(
-        CardHeader(h).children(
-          CardTitle(h).children('Project activity'),
-          CardDescription(h).children('Updates from your workspace.'),
+      WebCard.card(h).children(
+        WebCard.cardHeader(h).children(
+          WebCard.cardTitle(h).children('Project activity'),
+          WebCard.cardDescription(h).children('Updates from your workspace.'),
         ),
-        CardContent(h).children(h.span.children('No recent updates.')),
-        CardFooter(h).children(Button(h, { label: 'Refresh', small: true, onPress: press })),
+        WebCard.cardContent(h).children(h.span.children('No recent updates.')),
+        WebCard.cardFooter(h).children(
+          button(h, { label: 'Refresh', small: true, onPress: press }),
+        ),
       ),
     'color-swatch': () =>
-      h.div
-        .class(stylex.props(layout.columnLg).className)
-        .children(
-          ColorPalette(h, { colors: galleryPalette, showHex: true }),
-          h.div
-            .class(stylex.props(layout.swatches).className)
-            .children(
-              ColorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
-              ColorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
-              ColorSwatch(h, { color: '#5e6ad2', size: 'lg', label: 'Large', showHex: true }),
-              ColorSwatch(h, { color: 'oklch(0.7 0.15 150)', size: 'lg', showHex: true }),
-            ),
+      h.div.class(stylex.props(layout.columnLg).className).children(
+        ColorSwatch.colorPalette(h, { colors: Gallery.galleryPalette, showHex: true }),
+        h.div.class(stylex.props(layout.swatches).className).children(
+          ColorSwatch.colorSwatch(h, { color: '#5e6ad2', size: 'sm' }),
+          ColorSwatch.colorSwatch(h, { color: '#5e6ad2', size: 'md', label: 'Medium' }),
+          ColorSwatch.colorSwatch(h, {
+            color: '#5e6ad2',
+            size: 'lg',
+            label: 'Large',
+            showHex: true,
+          }),
+          ColorSwatch.colorSwatch(h, {
+            color: 'oklch(0.7 0.15 150)',
+            size: 'lg',
+            showHex: true,
+          }),
         ),
+      ),
     empty: () =>
       h.div.class(stylex.props(layout.empty).className).children(
-        Empty(h, {
+        empty(h, {
           title: 'No results',
-          icon: Icon(h, { icon: galleryIcons.empty, size: 24 }),
+          icon: icon(h, { icon: Gallery.galleryIcons.empty, size: 24 }),
           description: 'Try adjusting your search or filters.',
-          action: Button(h, {
+          action: button(h, {
             label: 'Clear filters',
             variant: 'outline',
             small: true,
@@ -316,53 +318,53 @@ export function gallerySamples<M>(
       h.div.class(stylex.props(layout.empty).className).children(...emptyStates(h, press)),
     'section-header': () =>
       h.div.class(stylex.props(layout.section).className).children(
-        SectionHeader(h, {
+        sectionHeader(h, {
           title: 'Properties',
           size: 'lg',
           description: 'Manage the properties in your portfolio.',
-          action: Button(h, { label: 'Add property', small: true, onPress: press }),
+          action: button(h, { label: 'Add property', small: true, onPress: press }),
         }),
-        SectionHeader(h, {
+        sectionHeader(h, {
           title: 'Residents',
           size: 'md',
           description: 'Leases and move-in dates.',
         }),
-        SectionHeader(h, { title: 'Recent activity', size: 'sm' }),
+        sectionHeader(h, { title: 'Recent activity', size: 'sm' }),
       ),
     spinner: () =>
       h.div
         .class(stylex.props(layout.spinner).className)
         .children(
-          (['sm', 'md', 'lg', 'xl'] as const).map((size) => Spinner(h, { size }).key(size)),
+          (['sm', 'md', 'lg', 'xl'] as const).map((size) => spinner(h, { size }).key(size)),
         ),
     toggle: () =>
       h.div.class(stylex.props(layout.toggle).className).children(
         h.div.class(stylex.props(layout.toggleRow).className).children(
-          Toggle(h, {
+          toggle(h, {
             key: 'bold',
             attrs: { 'aria-label': 'Toggle bold' },
             children: ['Bold'],
           }),
-          Toggle(h, {
+          toggle(h, {
             key: 'italic',
             variant: 'outline',
             attrs: { 'aria-label': 'Toggle italic' },
             children: ['Italic'],
           }),
-          Toggle(h, {
+          toggle(h, {
             key: 'small',
             size: 'sm',
             defaultPressed: true,
             attrs: { 'aria-label': 'Toggle small' },
             children: ['Small'],
           }),
-          Toggle(h, {
+          toggle(h, {
             key: 'large',
             size: 'lg',
             attrs: { 'aria-label': 'Toggle large' },
             children: ['Large'],
           }),
-          Toggle(h, {
+          toggle(h, {
             key: 'disabled',
             disabled: true,
             attrs: { 'aria-label': 'Toggle disabled' },
@@ -370,7 +372,7 @@ export function gallerySamples<M>(
           }),
         ),
         h.div.class(stylex.props(layout.toggleRow).className).children(
-          Toggle(h, {
+          toggle(h, {
             key: 'controlled',
             variant: 'outline',
             pressed,
@@ -381,7 +383,7 @@ export function gallerySamples<M>(
           }),
         ),
       ),
-  } satisfies Record<
+  } satisfies globalThis.Record<
     Exclude<GalleryName, 'aspect-ratio' | 'button-link' | 'sidebar-group-label' | 'separator'>,
     () => View.Content<M, never>
   >;

@@ -1,5 +1,5 @@
 import type { IxTabsOptions } from '@repo/design-system/ui/ix-tabs-options';
-import { ixTabsMessage, ixTabsSpec, ixTabsState } from '@repo/design-system/ui/ix-tabs-state';
+import * as IxTabsState from '@repo/design-system/ui/ix-tabs-state';
 import { ixTabs as styles } from '@repo/design-system/ui/styles/ix-tabs';
 import { ixNavOverlaysWeb as web } from '@repo/design-system/ui/web/internal/ix-nav-overlays.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -64,8 +64,8 @@ function tabStateStyle(disabled: boolean, selected: boolean) {
   return selected ? styles.tabSelected : styles.tabIdle;
 }
 
-const Control = Html.component(ixTabsSpec).make({
-  ...ixTabsState,
+const Control = Html.component(IxTabsState.ixTabsSpec).make({
+  ...IxTabsState.ixTabsState,
   parts: (p, model) => {
     const value = p.props.value ?? model.internal;
     return {
@@ -83,7 +83,7 @@ const Control = Html.component(ixTabsSpec).make({
       ),
       tab: p.part('button', (button, index: number) =>
         button
-          .on('click', ixTabsMessage.Selected({ index }))
+          .on('click', IxTabsState.ixTabsMessage.Selected({ index }))
           .on(
             'keydown',
             ({ key }) =>
@@ -93,7 +93,7 @@ const Control = Html.component(ixTabsSpec).make({
               key === 'End' ||
               key === 'Enter' ||
               key === ' '
-                ? ixTabsMessage.PressedKey({ index, key })
+                ? IxTabsState.ixTabsMessage.PressedKey({ index, key })
                 : undefined,
             { preventDefault: true },
           ),
@@ -107,7 +107,7 @@ const Control = Html.component(ixTabsSpec).make({
  * keyboard activation (ArrowLeft/ArrowRight/Home/End/Enter/Space), disabled
  * tab skipping, and accessible tabpanel association.
  */
-export function IxTabs<M, R = never>(h: Html.H<M>, options: IxTabsOptions<M, View.Content<M, R>>) {
+export function ixTabs<M, R = never>(h: Html.H<M>, options: IxTabsOptions<M, View.Content<M, R>>) {
   const uid = h.id('ix-tabs', options.key);
   const label = options.label ?? 'Tabs';
   const activation = options.activation ?? 'automatic';
@@ -174,18 +174,17 @@ export function IxTabs<M, R = never>(h: Html.H<M>, options: IxTabsOptions<M, Vie
                 .children(item.label);
             }),
           ),
-        options.renderPanel === undefined
-          ? null
-          : h.div
-              .key(`panel-${parts.value}`)
-              .attrs({
-                id: `${uid}-panel-${parts.value}`,
-                role: 'tabpanel',
-                'aria-labelledby': `${uid}-tab-${parts.value}`,
-                tabindex: '0',
-              })
-              .class(stylex.props(styles.panel, web.tabPanel).className, options.panelClassName)
-              .children(options.renderPanel(parts.value)),
+        options.renderPanel !== undefined &&
+          h.div
+            .key(`panel-${parts.value}`)
+            .attrs({
+              id: `${uid}-panel-${parts.value}`,
+              role: 'tabpanel',
+              'aria-labelledby': `${uid}-tab-${parts.value}`,
+              tabindex: '0',
+            })
+            .class(stylex.props(styles.panel, web.tabPanel).className, options.panelClassName)
+            .children(options.renderPanel(parts.value)),
       ),
   });
 }

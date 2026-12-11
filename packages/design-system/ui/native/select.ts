@@ -1,7 +1,7 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Label } from '@repo/design-system/ui/native/label';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { label } from '@repo/design-system/ui/native/label';
 import { field } from '@repo/design-system/ui/native/styles/field';
 import { selectInput } from '@repo/design-system/ui/native/styles/select-input';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
@@ -10,16 +10,7 @@ import type {
   SelectOptions,
   SelectParts,
 } from '@repo/design-system/ui/select-options';
-import {
-  legacyBindings,
-  legacyEmpty,
-  selectBindings,
-  selectCheck,
-  selectChevron,
-  SelectMessage,
-  selectSpec,
-  selectState,
-} from '@repo/design-system/ui/select-state';
+import * as SelectState from '@repo/design-system/ui/select-state';
 import { constUndefined } from 'effect/Function';
 import { View } from 'effect/ui';
 
@@ -33,9 +24,10 @@ type Parts<M, R> = SelectParts<
   R
 >;
 type Options<M, R> = CompoundSelectOptions<M, Parts<M, R>, View.Input<M, R>>;
-function elements<M, R>(h: ThemedH<M>, ...inputs: Array<View.Input<M, R>>) {
-  const result: Array<Exclude<View.Node<M, R>, View.Text>> = [];
-  const list = (input: View.Input<M, R>): input is View.Children<M, R> => Array.isArray(input);
+function elements<M, R>(h: ThemedH<M>, ...inputs: View.Input<M, R>[]) {
+  const result: Exclude<View.Node<M, R>, View.Text>[] = [];
+  const list = (input: View.Input<M, R>): input is View.Children<M, R> =>
+    globalThis.Array.isArray(input);
   for (const input of inputs) {
     if (list(input)) {
       result.push(...elements(h, ...input));
@@ -57,23 +49,27 @@ function elements<M, R>(h: ThemedH<M>, ...inputs: Array<View.Input<M, R>>) {
   }
   return result;
 }
-const Control = Native.component(selectSpec).make({
-  ...selectState,
+const Control = Native.component(SelectState.selectSpec).make({
+  ...SelectState.selectState,
   parts: (p, m) => ({
     open: p.props.open ?? m.open,
     value: p.props.value ?? m.value,
-    press: p.part('view', (element, disabled: boolean, message: typeof SelectMessage.Type) =>
-      Pressable({ view: element }, { props: { disabled }, onPress: message }),
+    press: p.part(
+      'view',
+      (element, disabled: boolean, message: typeof SelectState.SelectMessage.Type) =>
+        Pressable({ view: element }, { props: { disabled }, onPress: message }),
     ),
-    portal: p.part((view) => view.on('requestClose', SelectMessage.SetOpen({ open: false }))),
+    portal: p.part((view) =>
+      view.on('requestClose', SelectState.SelectMessage.SetOpen({ open: false })),
+    ),
   }),
 });
 function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
   const s = selectInput(h.reads.theme);
   const items = new Map(options.items.map((item) => [item.value, item]));
-  const close = SelectMessage.SetOpen({ open: false });
+  const close = SelectState.SelectMessage.SetOpen({ open: false });
   return Control(h, {
-    ...selectBindings(options),
+    ...SelectState.selectBindings(options),
     view: (p) => {
       const current = p.value === null ? undefined : items.get(p.value);
       return h.view.children(
@@ -84,7 +80,11 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
             selected: p.value,
             trigger: (o = {}, ...children) =>
               p
-                .press(h.view, !!options.disabled, SelectMessage.SetOpen({ open: !p.open }))
+                .press(
+                  h.view,
+                  !!options.disabled,
+                  SelectState.SelectMessage.SetOpen({ open: !p.open }),
+                )
                 .prop('nativeID', options.id)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'combobox')
@@ -102,8 +102,8 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                 })
                 .children(
                   elements(h, ...children),
-                  Icon(h, {
-                    icon: selectChevron,
+                  icon(h, {
+                    icon: SelectState.selectChevron,
                     size: 16,
                     color: options.disabled ? h.reads.theme.disabledFg : h.reads.theme.fgMuted,
                   }),
@@ -161,7 +161,11 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
               const item = items.get(o.value);
               const selected = p.value === o.value;
               return p
-                .press(h.view, !!item?.disabled, SelectMessage.PickAndClose({ value: o.value }))
+                .press(
+                  h.view,
+                  !!item?.disabled,
+                  SelectState.SelectMessage.PickAndClose({ value: o.value }),
+                )
                 .key(o.value)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'button')
@@ -172,17 +176,15 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
                 .prop('accessibilityState', { selected, disabled: !!item?.disabled })
                 .style({ ...s.item.view, ...(item?.disabled && s.dim.view) })
                 .children(
-                  selected
-                    ? h.view
-                        .style(s.itemMark.view)
-                        .children(Icon(h, { icon: selectCheck, size: 16 }))
-                    : null,
+                  selected &&
+                    h.view
+                      .style(s.itemMark.view)
+                      .children(icon(h, { icon: SelectState.selectCheck, size: 16 })),
                   h.text
                     .style({ ...s.item.text, ...(item?.disabled && s.dim.text) })
                     .children(...(children.length ? children : [item?.label ?? o.value])),
-                  item?.hint === undefined
-                    ? null
-                    : h.text.style({ ...s.hint.view, ...s.hint.text }).children(item.hint),
+                  item?.hint !== undefined &&
+                    h.text.style({ ...s.hint.view, ...s.hint.text }).children(item.hint),
                 );
             },
             separator: () => h.view.style(s.line.view),
@@ -192,7 +194,7 @@ function compound<M, R>(h: ThemedH<M>, options: Options<M, R>) {
     },
   });
 }
-export function Select<M, R = never>(
+export function select<M, R = never>(
   h: ThemedH<M>,
   options: SelectOptions<M, Parts<M, R>, View.Input<M, R>>,
 ) {
@@ -203,12 +205,12 @@ export function Select<M, R = never>(
   const f = field(h.reads.theme);
   const id = h.id('select', options.label);
   return compound<M, never>(h, {
-    ...legacyBindings(options, id),
+    ...SelectState.legacyBindings(options, id),
     view: (p) =>
       h.view
         .style(f.item.view)
         .children(
-          Label(h, { htmlFor: id, disabled: options.disabled })
+          label(h, { htmlFor: id, disabled: options.disabled })
             .prop('accessibilityElementsHidden', true)
             .prop('importantForAccessibility', 'no')
             .children(options.label),
@@ -216,7 +218,11 @@ export function Select<M, R = never>(
           p.content(
             {},
             ...(options.options.length === 0
-              ? [h.text.style({ ...s.empty.view, ...s.empty.text }).children(legacyEmpty(options))]
+              ? [
+                  h.text
+                    .style({ ...s.empty.view, ...s.empty.text })
+                    .children(SelectState.legacyEmpty(options)),
+                ]
               : options.options.map((item) => p.item({ value: item.value }))),
           ),
         ),

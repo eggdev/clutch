@@ -1,28 +1,24 @@
 import type { CommandNode, CommandParts } from '@repo/design-system/ui/command-options';
 import type { CommandConfig, CommandStore } from '@repo/design-system/ui/command-state';
-import {
-  commandMessage,
-  commandPass,
-  commandSpec,
-  commandState,
-} from '@repo/design-system/ui/command-state';
+import * as CommandState from '@repo/design-system/ui/command-state';
 import type { Tree } from '@repo/design-system/ui/command-tree';
-import { isCommandNode } from '@repo/design-system/ui/command-tree';
+import * as CommandTree from '@repo/design-system/ui/command-tree';
 import { command as styles } from '@repo/design-system/ui/styles/command';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { commandReveal } from '@repo/design-system/ui/web/internal/command-reveal';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Component, View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Search } from 'lucide';
 
 type RootArgs = {
-  readonly key: (payload: Html.KeyPayload) => typeof commandMessage.Type | undefined;
+  readonly key: (payload: Html.KeyPayload) => typeof CommandState.commandMessage.Type | undefined;
   readonly value: string;
   readonly search: string;
 };
-export const Control = Html.component(commandSpec).make({
-  ...commandState,
+export const Control = Html.component(CommandState.commandSpec).make({
+  ...CommandState.commandState,
   parts: (p, model) => ({
     search: model.search,
     value: p.props.value ?? model.value,
@@ -34,14 +30,16 @@ export const Control = Html.component(commandSpec).make({
         .onMount(commandReveal({ value: args.value, search: args.search })),
     ),
     input: p.part('input', (b, compute: (search: string) => ReadonlyArray<string>) =>
-      b.on('input', ({ value }) => commandMessage.Searched({ search: value, dom: compute(value) })),
+      b.on('input', ({ value }) =>
+        CommandState.commandMessage.Searched({ search: value, dom: compute(value) }),
+      ),
     ),
     item: p.part('div', (b, value: string, disabled: boolean) =>
       disabled
         ? b
         : b
-            .on('pointermove', commandMessage.Highlighted({ value }))
-            .on('click', commandMessage.Chosen({ value })),
+            .on('pointermove', CommandState.commandMessage.Highlighted({ value }))
+            .on('click', CommandState.commandMessage.Chosen({ value })),
     ),
   }),
 });
@@ -74,7 +72,7 @@ export function commandPart<M>(
   dialog: boolean,
 ) {
   return (known: Tree | undefined) => {
-    const pass = commandPass<M, WebChild<M>>(storeOf(parts), config, known);
+    const pass = CommandState.commandPass<M, WebChild<M>>(storeOf(parts), config, known);
     const { layout } = pass;
     const selected = layout?.selectedValue ?? '';
     const renderGroup = (
@@ -98,72 +96,68 @@ export function commandPart<M>(
         )
         .attrs({ role: 'presentation', 'data-value': node.value, hidden: shown ? undefined : '' })
         .children(
-          titled
-            ? h.div
-                .class(stylex.props(styles.heading).className)
-                .attrs({ 'aria-hidden': 'true', id: headingId })
-                .children(node.heading)
-            : null,
+          titled &&
+            h.div
+              .class(stylex.props(styles.heading).className)
+              .attrs({ 'aria-hidden': 'true', id: headingId })
+              .children(node.heading),
           h.div
             .attrs({ role: 'group', 'aria-labelledby': titled ? headingId : undefined })
             .children(...inner),
         );
     };
-    const renderNode = (node: WebNode<M>): View.Content<M> | null => {
-      switch (node.kind) {
-        case 'item': {
-          const active = node.value === selected;
+    const renderNode = (node: WebNode<M>): View.Content<M> | null =>
+      Match.value(node).pipe(
+        Match.discriminator('kind')('item', (item) => {
+          const active = item.value === selected;
           return parts
             .item(
               h.div
-                .key(node.id)
+                .key(item.id)
                 .class(
                   stylex.props(
                     styles.item,
                     dialog && styles.itemDialog,
                     active && styles.selected,
-                    node.disabled && styles.disabled,
+                    item.disabled && styles.disabled,
                   ).className,
-                  node.className,
+                  item.className,
                 )
                 .attrs({
-                  id: layout?.itemId(node),
+                  id: layout?.itemId(item),
                   role: 'option',
-                  'aria-disabled': node.disabled ? 'true' : 'false',
+                  'aria-disabled': item.disabled ? 'true' : 'false',
                   'aria-selected': active ? 'true' : 'false',
-                  'data-disabled': String(node.disabled),
+                  'data-disabled': String(item.disabled),
                   'data-selected': String(active),
-                  'data-value': node.value,
+                  'data-value': item.value,
                 }),
-              node.value,
-              node.disabled,
+              item.value,
+              item.disabled,
             )
-            .children(...node.children);
-        }
-        case 'separator': {
-          return h.div
-            .key(node.id)
-            .class(stylex.props(styles.separator).className, node.className)
-            .attr('aria-hidden', 'true');
-        }
-        case 'empty': {
-          return h.div
-            .key(node.id)
-            .class(stylex.props(styles.empty).className, node.className)
+            .children(...item.children);
+        }),
+        Match.discriminator('kind')('separator', (separator) =>
+          h.div
+            .key(separator.id)
+            .class(stylex.props(styles.separator).className, separator.className)
+            .attr('aria-hidden', 'true'),
+        ),
+        Match.discriminator('kind')('empty', (empty) =>
+          h.div
+            .key(empty.id)
+            .class(stylex.props(styles.empty).className, empty.className)
             .attr('role', 'presentation')
-            .children(...node.children);
-        }
-        default: {
-          return null;
-        }
-      }
-    };
-    const renderNodes = (nodes: ReadonlyArray<WebNode<M>>): Array<View.Content<M>> => {
+            .children(...empty.children),
+        ),
+        Match.orElse(() => null),
+      );
+    const renderNodes = (nodes: ReadonlyArray<WebNode<M>>): View.Content<M>[] => {
       if (layout === undefined) {
         return [];
       }
       let afterShown = false;
-      const out: Array<View.Content<M>> = [];
+      const out: View.Content<M>[] = [];
       for (const node of layout.rendered(nodes)) {
         if (node.kind === 'group') {
           out.push(renderGroup(node, dialog && afterShown, renderNodes(node.nodes)));
@@ -184,7 +178,7 @@ export function commandPart<M>(
       iconSize,
       input: (options = {}) =>
         h.div.class(stylex.props(styles.inputRow).className).children(
-          Icon(h, {
+          icon(h, {
             icon: Search,
             size: iconSize,
             className: stylex.props(styles.glyph).className,
@@ -214,7 +208,9 @@ export function commandPart<M>(
           ),
         ),
       list: (options = {}, ...children) => {
-        const own = children.filter((child): child is WebNode<M> => isCommandNode(child));
+        const own = children.filter((child): child is WebNode<M> =>
+          CommandTree.isCommandNode(child),
+        );
         pass.listed(own);
         return h.div
           .class(stylex.props(styles.list).className, options.className)
@@ -226,7 +222,7 @@ export function commandPart<M>(
             'aria-activedescendant': layout?.selectedId,
           })
           .children(
-            ...children.filter((child): child is WebChild<M> => !isCommandNode(child)),
+            ...children.filter((child): child is WebChild<M> => !CommandTree.isCommandNode(child)),
             ...renderNodes(own),
           );
       },

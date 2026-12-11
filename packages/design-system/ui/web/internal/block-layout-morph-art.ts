@@ -1,67 +1,55 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { morphPriceLine } from '@repo/design-system/ui/block-layout-morph-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockLayoutMorphData from '@repo/design-system/ui/block-layout-morph-data';
 import type { MorphRoom } from '@repo/design-system/ui/block-layout-morph-data';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLayoutMorphWeb as web } from '@repo/design-system/ui/web/internal/block-layout-morph.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
 export function morphPicture<M>(h: Html.H<M>, room: MorphRoom) {
-  const { fill } = hueColors[room.hue];
-  const bg = withAlpha(fill, 0.22);
-  const mid = withAlpha(fill, 0.55);
+  const { fill } = BlockColors.hueColors[room.hue];
+  const bg = BlockColors.withAlpha(fill, 0.22);
+  const mid = BlockColors.withAlpha(fill, 0.55);
 
-  const shapesForArt = () => {
-    switch (room.art) {
-      case 'bed': {
-        return [
-          h.rect.key('a').attrs({ x: '14', y: '48', width: '56', height: '10', rx: '3', fill }),
-          h.rect.key('b').attrs({ x: '14', y: '42', width: '16', height: '8', rx: '3', fill: mid }),
-          h.path.key('c').attrs({
-            d: 'M20 58v12M64 58v12',
-            stroke: fill,
-            'stroke-width': '2.5',
-            'stroke-linecap': 'round',
-          }),
-        ];
-      }
-      case 'studio': {
-        return [
-          h.rect.key('a').attrs({ x: '10', y: '66', width: '32', height: '7', rx: '3', fill }),
-          h.rect.key('b').attrs({ x: '48', y: '66', width: '32', height: '7', rx: '3', fill: mid }),
-          h.circle.key('c').attrs({ cx: '98', cy: '62', r: '10', fill }),
-          h.rect.key('d').attrs({ x: '10', y: '14', width: '4', height: '46', rx: '1', fill: mid }),
-        ];
-      }
-      case 'pair': {
-        return [
-          h.rect.key('a').attrs({ x: '16', y: '40', width: '18', height: '22', rx: '4', fill }),
-          h.rect.key('b').attrs({ x: '52', y: '40', width: '18', height: '22', rx: '4', fill }),
-          h.rect.key('c').attrs({ x: '36', y: '56', width: '14', height: '4', rx: '1', fill: mid }),
-          h.path.key('d').attrs({ d: 'M38 60v10M48 60v10', stroke: fill, 'stroke-width': '1.5' }),
-        ];
-      }
-      default: {
-        return [
-          h.rect.key('a').attrs({ x: '10', y: '50', width: '62', height: '9', rx: '3', fill }),
-          h.path.key('b').attrs({
-            d: 'M16 59v11M66 59v11',
-            stroke: fill,
-            'stroke-width': '2.5',
-            'stroke-linecap': 'round',
-          }),
-          h.rect
-            .key('c')
-            .attrs({ x: '88', y: '56', width: '12', height: '14', rx: '2', fill: mid }),
-          h.circle.key('d').attrs({ cx: '94', cy: '48', r: '9', fill }),
-        ];
-      }
-    }
-  };
-  const shapes = shapesForArt();
+  const shapes = Match.value(room.art).pipe(
+    Match.when('bed', () => [
+      h.rect.key('a').attrs({ x: '14', y: '48', width: '56', height: '10', rx: '3', fill }),
+      h.rect.key('b').attrs({ x: '14', y: '42', width: '16', height: '8', rx: '3', fill: mid }),
+      h.path.key('c').attrs({
+        d: 'M20 58v12M64 58v12',
+        stroke: fill,
+        'stroke-width': '2.5',
+        'stroke-linecap': 'round',
+      }),
+    ]),
+    Match.when('studio', () => [
+      h.rect.key('a').attrs({ x: '10', y: '66', width: '32', height: '7', rx: '3', fill }),
+      h.rect.key('b').attrs({ x: '48', y: '66', width: '32', height: '7', rx: '3', fill: mid }),
+      h.circle.key('c').attrs({ cx: '98', cy: '62', r: '10', fill }),
+      h.rect.key('d').attrs({ x: '10', y: '14', width: '4', height: '46', rx: '1', fill: mid }),
+    ]),
+    Match.when('pair', () => [
+      h.rect.key('a').attrs({ x: '16', y: '40', width: '18', height: '22', rx: '4', fill }),
+      h.rect.key('b').attrs({ x: '52', y: '40', width: '18', height: '22', rx: '4', fill }),
+      h.rect.key('c').attrs({ x: '36', y: '56', width: '14', height: '4', rx: '1', fill: mid }),
+      h.path.key('d').attrs({ d: 'M38 60v10M48 60v10', stroke: fill, 'stroke-width': '1.5' }),
+    ]),
+    Match.orElse(() => [
+      h.rect.key('a').attrs({ x: '10', y: '50', width: '62', height: '9', rx: '3', fill }),
+      h.path.key('b').attrs({
+        d: 'M16 59v11M66 59v11',
+        stroke: fill,
+        'stroke-width': '2.5',
+        'stroke-linecap': 'round',
+      }),
+      h.rect.key('c').attrs({ x: '88', y: '56', width: '12', height: '14', rx: '2', fill: mid }),
+      h.circle.key('d').attrs({ cx: '94', cy: '48', r: '9', fill }),
+    ]),
+  );
 
   return h.svg
     .attrs({
@@ -95,8 +83,8 @@ export function morphPicture<M>(h: Html.H<M>, room: MorphRoom) {
 }
 
 export function morphCardFace<M>(h: Html.H<M>, room: MorphRoom, list: boolean) {
-  const hue = hueColors[room.hue];
-  const tileBg = withAlpha(hue.fill, 0.15);
+  const hue = BlockColors.hueColors[room.hue];
+  const tileBg = BlockColors.withAlpha(hue.fill, 0.15);
 
   if (list) {
     return h.span
@@ -115,7 +103,9 @@ export function morphCardFace<M>(h: Html.H<M>, room: MorphRoom, list: boolean) {
             h.span.class(css(web.roomName, blockChromeWeb.truncate)).children(room.name),
             h.span.class(css(web.roomSub, blockChromeWeb.truncate)).children(room.building),
           ),
-        h.span.class(css(web.listPrice, blockChromeWeb.tabular)).children(morphPriceLine(room)),
+        h.span
+          .class(css(web.listPrice, blockChromeWeb.tabular))
+          .children(BlockLayoutMorphData.morphPriceLine(room)),
       );
   }
 
@@ -137,7 +127,7 @@ export function morphCardFace<M>(h: Html.H<M>, room: MorphRoom, list: boolean) {
             .children(
               room.art === 'price'
                 ? `an hour, ${room.building}`
-                : `${morphPriceLine(room)}, ${room.building}`,
+                : `${BlockLayoutMorphData.morphPriceLine(room)}, ${room.building}`,
             ),
         ),
     );

@@ -1,6 +1,6 @@
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import { blue } from '@repo/design-system/ui/block-ai-search-bar-data';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiSearchBarData from '@repo/design-system/ui/block-ai-search-bar-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 export type Source = {
   readonly name: string;
@@ -11,51 +11,51 @@ export type Source = {
   readonly ink: string;
 };
 
-const tint = (fill: string, ink: string) => ({ wash: withAlpha(fill, 0.2), ink });
+const tint = (fill: string, ink: string) => ({ wash: BlockColors.withAlpha(fill, 0.2), ink });
 
 export const SOURCES: ReadonlyArray<Source> = [
   {
     name: 'Clinic handbook',
     detail: '42 pages',
     letter: 'C',
-    ...tint(blue.fill, blue.ink),
+    ...tint(BlockAiSearchBarData.blue.fill, BlockAiSearchBarData.blue.ink),
   },
   {
     name: 'Booking rules',
     detail: '18 rules',
     letter: 'B',
-    ...tint(hueColors.emerald.fill, hueColors.emerald.ink),
+    ...tint(BlockColors.hueColors.emerald.fill, BlockColors.hueColors.emerald.ink),
   },
   {
     name: 'Practitioner profiles',
     detail: '12 profiles',
     letter: 'P',
-    ...tint(hueColors.violet.fill, hueColors.violet.ink),
+    ...tint(BlockColors.hueColors.violet.fill, BlockColors.hueColors.violet.ink),
   },
   {
     name: 'Price list',
     detail: '36 items',
     letter: 'P',
-    ...tint(hueColors.amber.fill, hueColors.amber.ink),
+    ...tint(BlockColors.hueColors.amber.fill, BlockColors.hueColors.amber.ink),
   },
 ];
 
 /** The data colors of the wizard that the theme has no token for. */
 export const WIZARD = {
   /** The current step, the progress bars and the chosen model: Tailwind's blue 400. */
-  blue: toneColors.blue.solid,
-  blueWash: `${toneColors.blue.solid}33`,
-  blueTint: `${toneColors.blue.solid}0d`,
-  blueLine: `${toneColors.blue.solid}b3`,
-  blueInk: blue.ink,
+  blue: AgentKit.toneColors.blue.solid,
+  blueWash: `${AgentKit.toneColors.blue.solid}33`,
+  blueTint: `${AgentKit.toneColors.blue.solid}0d`,
+  blueLine: `${AgentKit.toneColors.blue.solid}b3`,
+  blueInk: BlockAiSearchBarData.blue.ink,
   /** The assistant's own tile. */
-  assistantWash: withAlpha(hueColors.violet.fill, 0.2),
-  assistantInk: hueColors.violet.ink,
+  assistantWash: BlockColors.withAlpha(BlockColors.hueColors.violet.fill, 0.2),
+  assistantInk: BlockColors.hueColors.violet.ink,
   /** The Live badge. */
-  liveWash: withAlpha(hueColors.green.fill, 0.2),
-  liveInk: hueColors.green.ink,
+  liveWash: BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.2),
+  liveInk: BlockColors.hueColors.green.ink,
   /** The word "Synced". */
-  synced: toneColors.green.solid,
+  synced: AgentKit.toneColors.green.solid,
   /** The shield before each guardrail: accessible dark-surface success ink. */
   shield: 'oklch(0.82 0.14 155)',
 } as const;

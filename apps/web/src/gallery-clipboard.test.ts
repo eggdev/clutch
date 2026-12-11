@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { InputCopy } from '@repo/design-system/ui/web/input-copy';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { inputCopy } from '@repo/design-system/ui/web/input-copy';
 import { Effect, Layer, Schema } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlPlay, HtmlLocator } from 'effect/ui/html/testing';
@@ -14,7 +14,7 @@ const Root = Html.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => CopyButton(h, { key: 'copy', value: 'copied text', timeout: 70 }),
+  view: (h) => copyButton(h, { key: 'copy', value: 'copied text', timeout: 70 }),
 });
 const InputRoot = Html.component({
   name: 'InputClipboardTest',
@@ -24,7 +24,7 @@ const InputRoot = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    InputCopy(h, {
+    inputCopy(h, {
       key: 'endpoint',
       label: 'Endpoint',
       value: 'https://example.test',

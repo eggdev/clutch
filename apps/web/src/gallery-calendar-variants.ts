@@ -1,6 +1,6 @@
 import { calendarLocales } from '@repo/design-system/ui/calendar-locales';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
-import { Calendar } from '@repo/design-system/ui/web/calendar';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
+import { calendar } from '@repo/design-system/ui/web/calendar';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import type { View } from 'effect/ui';
@@ -12,17 +12,17 @@ import { asDate, asDates, asRange, demo, label, today } from '@/src/gallery-cale
 // Every react-day-picker mode and prop the shadcn calendar passes through.
 
 const Message = UiSchema.TaggedEnum({
-  PickedMultiple: { dates: CalendarSelectionSchema },
-  PickedRange: { range: CalendarSelectionSchema },
-  PickedSingle: { date: CalendarSelectionSchema },
+  PickedMultiple: { dates: CalendarState.CalendarSelectionSchema },
+  PickedRange: { range: CalendarState.CalendarSelectionSchema },
+  PickedSingle: { date: CalendarState.CalendarSelectionSchema },
 });
 
 export const CalendarVariantsDemo = Html.component({
   name: 'CalendarVariantsGallery',
   model: Schema.Struct({
-    dates: CalendarSelectionSchema,
-    range: CalendarSelectionSchema,
-    single: CalendarSelectionSchema,
+    dates: CalendarState.CalendarSelectionSchema,
+    range: CalendarState.CalendarSelectionSchema,
+    single: CalendarState.CalendarSelectionSchema,
   }),
   message: Message,
 }).make({
@@ -49,7 +49,7 @@ export const CalendarVariantsDemo = Html.component({
     return h.div.class(stylex.props(demo.grid).className).children(
       cell(
         'multiple, min 2, max 3, Sundays disabled',
-        Calendar(h, {
+        calendar(h, {
           key: 'multiple',
           mode: 'multiple',
           today,
@@ -64,7 +64,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'range, min 3, max 6',
-        Calendar(h, {
+        calendar(h, {
           key: 'range',
           mode: 'range',
           today,
@@ -78,7 +78,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'single, required, start and end month',
-        Calendar(h, {
+        calendar(h, {
           key: 'bounded',
           mode: 'single',
           today,
@@ -93,7 +93,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'captionLayout dropdown',
-        Calendar(h, {
+        calendar(h, {
           key: 'dropdown',
           mode: 'single',
           today,
@@ -106,7 +106,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'captionLayout dropdown-months',
-        Calendar(h, {
+        calendar(h, {
           key: 'dropdown-months',
           mode: 'single',
           today,
@@ -118,7 +118,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'captionLayout dropdown-years, default range',
-        Calendar(h, {
+        calendar(h, {
           key: 'dropdown-years',
           mode: 'single',
           today,
@@ -128,7 +128,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'ISO weeks, week numbers, fixed weeks',
-        Calendar(h, {
+        calendar(h, {
           key: 'iso',
           mode: 'single',
           today,
@@ -140,7 +140,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'locale fr, week numbers, footer',
-        Calendar(h, {
+        calendar(h, {
           key: 'fr',
           mode: 'single',
           today,
@@ -152,7 +152,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'locale ja, dropdown (year first)',
-        Calendar(h, {
+        calendar(h, {
           key: 'ja',
           mode: 'single',
           today,
@@ -167,7 +167,7 @@ export const CalendarVariantsDemo = Html.component({
         h.p
           .class(stylex.props(demo.caption).className)
           .children('two months, fixed weeks, disabled matchers, hidden, footer'),
-        Calendar(h, {
+        calendar(h, {
           key: 'matchers',
           mode: 'single',
           today,
@@ -188,7 +188,7 @@ export const CalendarVariantsDemo = Html.component({
       ),
       cell(
         'rtl, navLayout around',
-        Calendar(h, {
+        calendar(h, {
           key: 'rtl',
           mode: 'single',
           today,

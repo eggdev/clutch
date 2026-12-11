@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NavigationMenu } from '@repo/design-system/ui/native/navigation-menu';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { navigationPanel } from '@repo/design-system/ui/navigation-menu-nodes';
+import { navigationMenu } from '@repo/design-system/ui/native/navigation-menu';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as NavigationMenuNodes from '@repo/design-system/ui/navigation-menu-nodes';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -18,7 +18,7 @@ const sample = (route: Route) => {
     name: `NavigationSample-${route}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({ init: () => null, update: {}, view: (h) => galleryNavigation(h)[route]() });
   return Native.component({
     name: `NavigationRoot-${route}`,
@@ -27,7 +27,7 @@ const sample = (route: Route) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Sample(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Sample(h, {}) }),
   });
 };
 
@@ -40,7 +40,7 @@ const LinkSample = Native.component({
   name: 'NavigationLinkSample',
   model: Schema.Struct({ pressed: Schema.String, changes: Schema.Array(Schema.String) }),
   message: Recorded,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ pressed: 'none', changes: [] }),
   update: {
@@ -51,17 +51,20 @@ const LinkSample = Native.component({
     h.view.children(
       h.text.children(`pressed: ${model.pressed}`),
       h.text.children(`changes: ${model.changes.join(' ')}`),
-      NavigationMenu<typeof Recorded.Type, never>(h, {
+      navigationMenu<typeof Recorded.Type, never>(h, {
         key: 'fixture',
         onValueChange: (value) => Recorded.Changed({ value }),
         items: [
-          navigationPanel('one', 'One', (parts) =>
+          NavigationMenuNodes.navigationPanel('one', 'One', (parts) =>
             parts
               .link({ href: '#alpha', active: true, onPress: Recorded.Pressed({ name: 'alpha' }) })
               .children(h.text.children('Alpha')),
           ),
-          navigationPanel('two', 'Two', (): Native.NoTextInput<typeof Recorded.Type> =>
-            h.view.children(h.text.children('Second panel')),
+          NavigationMenuNodes.navigationPanel(
+            'two',
+            'Two',
+            (): Native.NoTextInput<typeof Recorded.Type> =>
+              h.view.children(h.text.children('Second panel')),
           ),
         ],
       }),
@@ -74,7 +77,7 @@ const LinkRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => LinkSample(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => LinkSample(h, {}) }),
 });
 
 const by = (name: string, role: string) =>

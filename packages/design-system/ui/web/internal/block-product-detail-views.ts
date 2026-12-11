@@ -1,57 +1,47 @@
-import {
-  DETAIL_ACCORDION_ITEMS,
-  DETAIL_FINISHES,
-  DETAIL_RATING,
-  DETAIL_REVIEWS,
-  DETAIL_REVIEW_TOTAL,
-  DETAIL_SIZES,
-  DETAIL_TITLE,
-  STOOL_VIEWS,
-  detailFinishOf,
-  detailPlural,
-  detailSizeOf,
-  detailUsd0,
-} from '@repo/design-system/ui/block-product-detail-data';
-import { BlockProductDetailMessage as Message } from '@repo/design-system/ui/block-product-detail-state';
+import * as BlockProductDetailData from '@repo/design-system/ui/block-product-detail-data';
+import * as BlockProductDetailState from '@repo/design-system/ui/block-product-detail-state';
 import type { BlockProductDetailModel } from '@repo/design-system/ui/block-product-detail-state';
-import { Accordion } from '@repo/design-system/ui/web/accordion';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { accordion } from '@repo/design-system/ui/web/accordion';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  starsWeb,
-  stoolArtWeb,
-} from '@repo/design-system/ui/web/internal/block-product-detail-art';
+import * as BlockProductDetailArt from '@repo/design-system/ui/web/internal/block-product-detail-art';
 import { blockProductDetailWeb as web } from '@repo/design-system/ui/web/internal/block-product-detail.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { CircleCheck, RefreshCw, Truck } from 'lucide';
 
-export type DetailMessage = typeof Message.Type;
+export type DetailMessage = typeof BlockProductDetailState.BlockProductDetailMessage.Type;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
 export function galleryWeb(h: Html.H<DetailMessage>, model: BlockProductDetailModel) {
-  const finish = detailFinishOf(model.finish);
-  const pictureLabel = STOOL_VIEWS[model.slide] ?? STOOL_VIEWS[0];
+  const finish = BlockProductDetailData.detailFinishOf(model.finish);
+  const pictureLabel =
+    BlockProductDetailData.STOOL_VIEWS[model.slide] ?? BlockProductDetailData.STOOL_VIEWS[0];
 
   const carousel = h.div
     .key('carousel')
     .attr('role', 'region')
     .attr('aria-roledescription', 'carousel')
-    .attr('aria-label', `Pictures of ${DETAIL_TITLE}. Use the arrow keys to see the next picture.`)
+    .attr(
+      'aria-label',
+      `Pictures of ${BlockProductDetailData.DETAIL_TITLE}. Use the arrow keys to see the next picture.`,
+    )
     .attr('tabindex', '0')
     .class(css(web.carousel, blockChromeWeb.interactive))
     .on('keydown', ({ key }: { readonly key: string }) => {
       let msg: DetailMessage | undefined;
       if (key === 'ArrowRight' || key === 'ArrowDown') {
-        msg = Message.Stepped({ by: 1 });
+        msg = BlockProductDetailState.BlockProductDetailMessage.Stepped({ by: 1 });
       } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
-        msg = Message.Stepped({ by: -1 });
+        msg = BlockProductDetailState.BlockProductDetailMessage.Stepped({ by: -1 });
       } else if (key === 'Home') {
-        msg = Message.MovedTo({ index: 0 });
+        msg = BlockProductDetailState.BlockProductDetailMessage.MovedTo({ index: 0 });
       } else if (key === 'End') {
-        msg = Message.MovedTo({ index: STOOL_VIEWS.length - 1 });
+        msg = BlockProductDetailState.BlockProductDetailMessage.MovedTo({
+          index: BlockProductDetailData.STOOL_VIEWS.length - 1,
+        });
       }
       return msg;
     })
@@ -61,24 +51,24 @@ export function galleryWeb(h: Html.H<DetailMessage>, model: BlockProductDetailMo
         .class(css(web.strip))
         .style({ transform: `translateX(${-model.slide * 100}%)` })
         .children(
-          STOOL_VIEWS.map((_, index) =>
+          BlockProductDetailData.STOOL_VIEWS.map((_, index) =>
             h.div
               .key(`slide-${index}`)
               .attr('aria-hidden', index === model.slide ? 'false' : 'true')
               .class(css(web.slide))
-              .children(stoolArtWeb(h, { view: index, tone: finish.css })),
+              .children(BlockProductDetailArt.stoolArtWeb(h, { view: index, tone: finish.css })),
           ),
         ),
       h.span
         .key('count')
         .class(css(web.slideCount, blockChromeWeb.tabular))
-        .children(`${model.slide + 1} of ${STOOL_VIEWS.length}`),
+        .children(`${model.slide + 1} of ${BlockProductDetailData.STOOL_VIEWS.length}`),
       h.p
         .key('live')
         .attr('aria-live', 'polite')
         .class(css(blockChromeWeb.srOnly))
         .children(
-          `Picture ${model.slide + 1} of ${STOOL_VIEWS.length}: ${pictureLabel}, ${finish.name}.`,
+          `Picture ${model.slide + 1} of ${BlockProductDetailData.STOOL_VIEWS.length}: ${pictureLabel}, ${finish.name}.`,
         ),
     );
 
@@ -88,7 +78,7 @@ export function galleryWeb(h: Html.H<DetailMessage>, model: BlockProductDetailMo
     .attr('aria-label', 'Choose a picture')
     .class(css(web.thumbsGrid))
     .children(
-      STOOL_VIEWS.map((label, index) => {
+      BlockProductDetailData.STOOL_VIEWS.map((label, index) => {
         const current = index === model.slide;
         return h.button
           .key(`thumb-${index}`)
@@ -96,8 +86,10 @@ export function galleryWeb(h: Html.H<DetailMessage>, model: BlockProductDetailMo
           .attr('aria-label', label)
           .attr('aria-current', current ? 'true' : 'false')
           .class(css(web.thumbBtn, current && web.thumbBtnActive, blockChromeWeb.interactive))
-          .on('click', Message.MovedTo({ index }))
-          .children(stoolArtWeb(h, { view: index, tone: finish.css, slice: true }));
+          .on('click', BlockProductDetailState.BlockProductDetailMessage.MovedTo({ index }))
+          .children(
+            BlockProductDetailArt.stoolArtWeb(h, { view: index, tone: finish.css, slice: true }),
+          );
       }),
     );
 
@@ -105,8 +97,8 @@ export function galleryWeb(h: Html.H<DetailMessage>, model: BlockProductDetailMo
 }
 
 export function pickersWeb(h: Html.H<DetailMessage>, model: BlockProductDetailModel) {
-  const finish = detailFinishOf(model.finish);
-  const size = detailSizeOf(model.size);
+  const finish = BlockProductDetailData.detailFinishOf(model.finish);
+  const size = BlockProductDetailData.detailSizeOf(model.size);
 
   const finishPicker = h.fieldset.class(css(web.fieldset)).children(
     h.legend
@@ -122,7 +114,7 @@ export function pickersWeb(h: Html.H<DetailMessage>, model: BlockProductDetailMo
       .attr('aria-labelledby', 'product-detail-finish')
       .class(css(web.finishRow))
       .children(
-        DETAIL_FINISHES.map((f) => {
+        BlockProductDetailData.DETAIL_FINISHES.map((f) => {
           const on = model.finish === f.id;
           return h.button
             .key(f.id)
@@ -131,7 +123,10 @@ export function pickersWeb(h: Html.H<DetailMessage>, model: BlockProductDetailMo
             .attr('aria-checked', on ? 'true' : 'false')
             .attr('aria-label', f.name)
             .class(css(web.finishBtn, on && web.finishBtnOn, blockChromeWeb.interactive))
-            .on('click', Message.PickedFinish({ finish: f.id }))
+            .on(
+              'click',
+              BlockProductDetailState.BlockProductDetailMessage.PickedFinish({ finish: f.id }),
+            )
             .children(
               h.span
                 .attr('aria-hidden', 'true')
@@ -156,21 +151,27 @@ export function pickersWeb(h: Html.H<DetailMessage>, model: BlockProductDetailMo
       .attr('aria-labelledby', 'product-detail-size')
       .class(css(web.sizeGrid))
       .children(
-        DETAIL_SIZES.map((s) => {
+        BlockProductDetailData.DETAIL_SIZES.map((s) => {
           const on = model.size === s.id;
           return h.button
             .key(s.id)
             .attr('type', 'button')
             .attr('role', 'radio')
             .attr('aria-checked', on ? 'true' : 'false')
-            .attr('aria-label', `${s.name}, ${s.span}, ${detailUsd0(s.price)}`)
+            .attr(
+              'aria-label',
+              `${s.name}, ${s.span}, ${BlockProductDetailData.detailUsd0(s.price)}`,
+            )
             .class(css(web.sizeBtn, on && web.sizeBtnOn, blockChromeWeb.interactive))
-            .on('click', Message.PickedSize({ size: s.id }))
+            .on(
+              'click',
+              BlockProductDetailState.BlockProductDetailMessage.PickedSize({ size: s.id }),
+            )
             .children(
               h.span.class(css(web.sizeName)).children(s.name),
               h.span
                 .class(css(web.sizePrice, blockChromeWeb.tabular))
-                .children(detailUsd0(s.price)),
+                .children(BlockProductDetailData.detailUsd0(s.price)),
             );
         }),
       ),
@@ -192,32 +193,37 @@ export function promisesAndReviewsWeb<M>(h: Html.H<M>) {
         .key(p.strong)
         .class(css(web.promiseItem))
         .children(
-          Icon(h, { icon: p.icon, size: 16 }),
+          icon(h, { icon: p.icon, size: 16 }),
           h.span.class(css(web.promiseStrong)).children(p.strong),
           h.span.class(css(web.promiseRest)).children(p.rest),
         ),
     ),
   );
 
-  const maxCount = DETAIL_REVIEWS[0]?.count ?? 1;
+  const maxCount = BlockProductDetailData.DETAIL_REVIEWS[0]?.count ?? 1;
   const reviewsEl = h.section
     .attr('aria-label', 'Reviews')
     .class(css(web.reviewsGrid))
     .children(
-      h.div
-        .class(css(web.ratingSummary))
-        .children(
-          h.span.class(css(web.ratingBig)).children(String(DETAIL_RATING)),
-          starsWeb(h, { key: 'product-detail-summary-stars', value: DETAIL_RATING }),
-          h.span.class(css(web.reviewCount)).children(`${DETAIL_REVIEW_TOTAL} reviews`),
-        ),
+      h.div.class(css(web.ratingSummary)).children(
+        h.span.class(css(web.ratingBig)).children(String(BlockProductDetailData.DETAIL_RATING)),
+        BlockProductDetailArt.starsWeb(h, {
+          key: 'product-detail-summary-stars',
+          value: BlockProductDetailData.DETAIL_RATING,
+        }),
+        h.span
+          .class(css(web.reviewCount))
+          .children(`${BlockProductDetailData.DETAIL_REVIEW_TOTAL} reviews`),
+      ),
       h.ul.class(css(web.barsList)).children(
-        DETAIL_REVIEWS.map((r) =>
+        BlockProductDetailData.DETAIL_REVIEWS.map((r) =>
           h.li
             .key(`stars-${r.stars}`)
             .class(css(web.barRow))
             .children(
-              h.span.class(css(web.legendMuted)).children(detailPlural(r.stars, 'star')),
+              h.span
+                .class(css(web.legendMuted))
+                .children(BlockProductDetailData.detailPlural(r.stars, 'star')),
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(web.barTrack))
@@ -233,14 +239,14 @@ export function promisesAndReviewsWeb<M>(h: Html.H<M>) {
       ),
     );
 
-  const accordionEl = Accordion(h, {
+  const accordionEl = accordion(h, {
     key: 'product-detail-details',
     type: 'single',
     collapsible: true,
     defaultValue: 'care',
     view: (a) =>
       a.root().children(
-        DETAIL_ACCORDION_ITEMS.map((d) =>
+        BlockProductDetailData.DETAIL_ACCORDION_ITEMS.map((d) =>
           a.item({
             value: d.value,
             view: (i) =>

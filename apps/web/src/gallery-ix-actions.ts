@@ -1,8 +1,8 @@
-import { SignaturePadStrokesSchema } from '@repo/design-system/ui/ix-signature-pad-state';
+import * as IxSignaturePadState from '@repo/design-system/ui/ix-signature-pad-state';
 import { color, radius, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { IxLikeBurst } from '@repo/design-system/ui/web/ix-like-burst';
-import { IxLoadingButton } from '@repo/design-system/ui/web/ix-loading-button';
-import { IxSignaturePad, IxSignaturePadPreview } from '@repo/design-system/ui/web/ix-signature-pad';
+import { ixLikeBurst } from '@repo/design-system/ui/web/ix-like-burst';
+import { ixLoadingButton } from '@repo/design-system/ui/web/ix-loading-button';
+import * as IxSignaturePad from '@repo/design-system/ui/web/ix-signature-pad';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -43,14 +43,14 @@ const layout = stylex.create({
 
 const SignatureDemoMessage = UiSchema.TaggedEnum({
   ValueChanged: { count: Schema.Number },
-  Saved: { strokes: SignaturePadStrokesSchema },
+  Saved: { strokes: IxSignaturePadState.SignaturePadStrokesSchema },
 });
 
 const SignaturePadDemo = Html.component({
   name: 'GalleryIxSignaturePadDemo',
   model: Schema.Struct({
     count: Schema.Number,
-    saved: SignaturePadStrokesSchema,
+    saved: IxSignaturePadState.SignaturePadStrokesSchema,
   }),
   message: SignatureDemoMessage,
 }).make({
@@ -61,7 +61,7 @@ const SignaturePadDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.padStack).className).children(
-      IxSignaturePad(h, {
+      IxSignaturePad.ixSignaturePad(h, {
         key: 'main',
         onValueChange: (value) => SignatureDemoMessage.ValueChanged({ count: value.length }),
         onSave: (strokes) => SignatureDemoMessage.Saved({ strokes }),
@@ -72,7 +72,7 @@ const SignaturePadDemo = Html.component({
         .children(
           model.saved.length === 0
             ? h.span.class(stylex.props(layout.note).className).children('No saved signature')
-            : IxSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
+            : IxSignaturePad.ixSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
         ),
     ),
 });
@@ -104,7 +104,7 @@ const LoadingButtonDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.row).className).children(
-      IxLoadingButton(h, {
+      ixLoadingButton(h, {
         key: 'save',
         action: saveAction,
         label: 'Save changes',
@@ -113,7 +113,7 @@ const LoadingButtonDemo = Html.component({
         resetAfter: 180,
         onSuccess: () => LoadingDemoMessage.Succeeded(),
       }),
-      IxLoadingButton(h, {
+      ixLoadingButton(h, {
         key: 'publish',
         action: failAction,
         label: 'Publish',
@@ -122,7 +122,7 @@ const LoadingButtonDemo = Html.component({
         resetAfter: 180,
         onError: () => LoadingDemoMessage.Failed(),
       }),
-      IxLoadingButton(h, {
+      ixLoadingButton(h, {
         key: 'disabled',
         action: saveAction,
         label: 'Disabled',
@@ -149,14 +149,14 @@ const LikeBurstDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.row).className).children(
-      IxLikeBurst(h, {
+      ixLikeBurst(h, {
         key: 'plain',
         initialCount: 128,
         settle: 60,
         label: 'Like',
         activeLabel: 'Liked',
       }),
-      IxLikeBurst(h, {
+      ixLikeBurst(h, {
         key: 'saved',
         initialLiked: true,
         initialCount: 1204,
@@ -166,7 +166,7 @@ const LikeBurstDemo = Html.component({
         label: 'Like post',
         activeLabel: 'Liked',
       }),
-      IxLikeBurst(h, {
+      ixLikeBurst(h, {
         key: 'off',
         initialCount: 9,
         label: 'Disabled like',

@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { symlink } from 'node:fs/promises';
 import path from 'node:path';
 
-import { addFeature } from '@tools/generators/feature/generator';
-import { inFolder, root, workspace } from '@tools/generators/testing/workspace';
+import * as Generator from '@tools/generators/feature/generator';
+import * as Workspace from '@tools/generators/testing/workspace';
 
 const model = `import { Command, Component, Query, UiSchema } from 'effect/ui';
 import { Effect, Layer, Schema, Stream } from 'effect';
@@ -55,18 +55,18 @@ test('generated native view executes that same initialization, query, message, c
 });`;
 
 test('a generated feature extends its shared behavior once and executes on both hosts', async () => {
-  const tree = await workspace();
-  addFeature(tree, { name: 'proof' });
+  const tree = await Workspace.workspace();
+  Generator.addFeature(tree, { name: 'proof' });
   tree.write('features/proof/model/proof.ts', model);
   tree.write('features/proof/native/proof-screen.test.ts', proof);
   for (const platform of ['web', 'native']) {
     const file = `features/proof/${platform}/proof-screen.ts`;
     const source = tree.read(file, 'utf-8') ?? '';
-    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { Button } from '@repo/design-system/ui/${platform}/button';\n`;
+    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { button } from '@repo/design-system/ui/${platform}/button';\n`;
     const additions =
       platform === 'web'
-        ? `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
-        : `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), Text(h).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => Text(h).children(value) })`;
+        ? `button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
+        : `button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), text(h).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => text(h).children(value) })`;
     tree.write(
       file,
       imports +
@@ -76,27 +76,30 @@ test('a generated feature extends its shared behavior once and executes on both 
           .replace(/\}\);\s*$/u, '}).pipe(Component.provide(proofLayers));\n'),
     );
   }
-  await inFolder(
+  await Workspace.inFolder(
     tree,
     async (folder) => {
-      await symlink(path.join(root, 'node_modules'), path.join(folder, 'node_modules'));
+      await symlink(path.join(Workspace.root, 'node_modules'), path.join(folder, 'node_modules'));
       for (const name of ['design-system', 'sync']) {
-        await symlink(path.join(root, 'packages', name), path.join(folder, 'packages', name));
+        await symlink(
+          path.join(Workspace.root, 'packages', name),
+          path.join(folder, 'packages', name),
+        );
       }
       const run = Bun.spawnSync(
         [
-          path.join(root, 'node_modules/.bin/vitest'),
+          path.join(Workspace.root, 'node_modules/.bin/vitest'),
           'run',
           '--config',
           path.join(folder, 'features/proof/vitest.config.ts'),
         ],
-        { cwd: root },
+        { cwd: Workspace.root },
       );
       expect({
         code: run.exitCode,
         output: run.stdout.toString() + run.stderr.toString(),
       }).toMatchObject({ code: 0 });
     },
-    path.join(root, '.data'),
+    path.join(Workspace.root, '.data'),
   );
 }, 60_000);

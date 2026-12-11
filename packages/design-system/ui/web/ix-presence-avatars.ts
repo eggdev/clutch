@@ -1,17 +1,11 @@
 import type { IxPresenceAvatarsOptions } from '@repo/design-system/ui/ix-presence-avatars-options';
-import {
-  computePresenceLayout,
-  ixPresenceAvatarsEvents,
-  ixPresenceAvatarsMessage,
-  ixPresenceAvatarsSpec,
-  presenceInitials,
-} from '@repo/design-system/ui/ix-presence-avatars-state';
-import { ixPresenceAvatars } from '@repo/design-system/ui/styles/ix-presence-avatars';
+import * as IxPresenceAvatarsState from '@repo/design-system/ui/ix-presence-avatars-state';
+import { ixPresenceAvatars as ixPresenceAvatarsStyles } from '@repo/design-system/ui/styles/ix-presence-avatars';
 import { ixLiveWeb } from '@repo/design-system/ui/web/internal/ix-live.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
-const IxPresenceAvatarsControl = Html.component(ixPresenceAvatarsSpec).make({
+const IxPresenceAvatarsControl = Html.component(IxPresenceAvatarsState.ixPresenceAvatarsSpec).make({
   init: () => ({ loaded: [], failed: [] }),
   update: {
     Loaded: ($, { id }) =>
@@ -19,14 +13,14 @@ const IxPresenceAvatarsControl = Html.component(ixPresenceAvatarsSpec).make({
     Failed: ($, { id }) =>
       $.model.failed.includes(id) ? $ : $.evolve({ failed: [...$.model.failed, id] }),
     PressedOverflow: ($) => {
-      const layout = computePresenceLayout({
+      const layout = IxPresenceAvatarsState.computePresenceLayout({
         people: $.props.people,
         max: $.props.max,
         size: $.props.size,
         overlap: $.props.overlap,
       });
       return $.emit(
-        ixPresenceAvatarsEvents.OverflowSelect({
+        IxPresenceAvatarsState.ixPresenceAvatarsEvents.OverflowSelect({
           ids: layout.hidden.map((person) => person.id),
         }),
       );
@@ -37,22 +31,27 @@ const IxPresenceAvatarsControl = Html.component(ixPresenceAvatarsSpec).make({
     failed: model.failed,
     image: p.part('img', (img, id: string) =>
       img
-        .on('load', ixPresenceAvatarsMessage.Loaded({ id }))
-        .on('error', ixPresenceAvatarsMessage.Failed({ id })),
+        .on('load', IxPresenceAvatarsState.ixPresenceAvatarsMessage.Loaded({ id }))
+        .on('error', IxPresenceAvatarsState.ixPresenceAvatarsMessage.Failed({ id })),
     ),
     overflowButton: p.part('button', (button) =>
-      button.on('click', ixPresenceAvatarsMessage.PressedOverflow()),
+      button.on('click', IxPresenceAvatarsState.ixPresenceAvatarsMessage.PressedOverflow()),
     ),
   }),
 });
 
-export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOptions<M>) {
+export function ixPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOptions<M>) {
   const max = options.max ?? 5;
   const size = options.size ?? 28;
   const overlap = options.overlap ?? 9;
   const label = options.label ?? 'People here';
   const selectable = options.onOverflowSelect !== undefined;
-  const layout = computePresenceLayout({ people: options.people, max, size, overlap });
+  const layout = IxPresenceAvatarsState.computePresenceLayout({
+    people: options.people,
+    max,
+    size,
+    overlap,
+  });
 
   return IxPresenceAvatarsControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
@@ -94,7 +93,7 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                 })
                 .class(
                   stylex.props(
-                    ixPresenceAvatars.chip,
+                    ixPresenceAvatarsStyles.chip,
                     ixLiveWeb.interactive,
                     ixLiveWeb.avatarChipInteractive,
                   ).className,
@@ -104,29 +103,29 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
             .children(
               h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(ixPresenceAvatars.chipText, ixLiveWeb.tabular).className)
+                .class(stylex.props(ixPresenceAvatarsStyles.chipText, ixLiveWeb.tabular).className)
                 .children(layout.overflowText),
             );
         }
         return h.span
           .key('overflow')
           .attr('aria-hidden', 'true')
-          .class(stylex.props(ixPresenceAvatars.chip).className)
+          .class(stylex.props(ixPresenceAvatarsStyles.chip).className)
           .style(chipStyle)
           .children(
             h.span
-              .class(stylex.props(ixPresenceAvatars.chipText, ixLiveWeb.tabular).className)
+              .class(stylex.props(ixPresenceAvatarsStyles.chipText, ixLiveWeb.tabular).className)
               .children(layout.overflowText),
           );
       };
 
       return h.div
         .attrs({ role: 'group', 'aria-label': label })
-        .class(stylex.props(ixPresenceAvatars.root).className, options.className)
+        .class(stylex.props(ixPresenceAvatarsStyles.root).className, options.className)
         .children(
           h.div
             .key('rail')
-            .class(stylex.props(ixPresenceAvatars.rail).className)
+            .class(stylex.props(ixPresenceAvatarsStyles.rail).className)
             .style({ width: `${layout.railWidth}px`, height: `${size}px` })
             .children(
               layout.visible.map((person, index) => {
@@ -135,7 +134,7 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                 return h.span
                   .key(person.id)
                   .attr('aria-hidden', 'true')
-                  .class(stylex.props(ixPresenceAvatars.tile).className)
+                  .class(stylex.props(ixPresenceAvatarsStyles.tile).className)
                   .style({
                     width: `${size}px`,
                     height: `${size}px`,
@@ -144,29 +143,29 @@ export function IxPresenceAvatars<M>(h: Html.H<M>, options: IxPresenceAvatarsOpt
                     fontSize: `${Math.round(size * 0.34)}px`,
                   })
                   .children(
-                    h.span.class(stylex.props(ixPresenceAvatars.well).className).children(
+                    h.span.class(stylex.props(ixPresenceAvatarsStyles.well).className).children(
                       h.span
-                        .class(stylex.props(ixPresenceAvatars.initials).className)
-                        .children(presenceInitials(person.name)),
-                      person.src && !failed
-                        ? parts.image(
-                            h.img
-                              .key('img')
-                              .attrs({
-                                src: person.src,
-                                alt: '',
-                                width: String(size),
-                                height: String(size),
-                                decoding: 'async',
-                              })
-                              .class(
-                                stylex.props(ixPresenceAvatars.image, ixLiveWeb.avatarImage)
-                                  .className,
-                              )
-                              .style({ opacity: loaded ? '1' : '0' }),
-                            person.id,
-                          )
-                        : null,
+                        .class(stylex.props(ixPresenceAvatarsStyles.initials).className)
+                        .children(IxPresenceAvatarsState.presenceInitials(person.name)),
+                      person.src &&
+                        !failed &&
+                        parts.image(
+                          h.img
+                            .key('img')
+                            .attrs({
+                              src: person.src,
+                              alt: '',
+                              width: String(size),
+                              height: String(size),
+                              decoding: 'async',
+                            })
+                            .class(
+                              stylex.props(ixPresenceAvatarsStyles.image, ixLiveWeb.avatarImage)
+                                .className,
+                            )
+                            .style({ opacity: loaded ? '1' : '0' }),
+                          person.id,
+                        ),
                     ),
                   );
               }),

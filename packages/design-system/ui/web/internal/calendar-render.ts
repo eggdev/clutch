@@ -1,12 +1,12 @@
 import type { CalendarMessage, CalendarSettings } from '@repo/design-system/ui/calendar-state';
-import { calendarMessage } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import type { MonthView } from '@repo/design-system/ui/calendar-view-model';
 import { calendarView } from '@repo/design-system/ui/calendar-view-model';
 import { calendar as styles } from '@repo/design-system/ui/styles/calendar';
-import { calendarRoot } from '@repo/design-system/ui/web/internal/calendar-behavior';
+import * as CalendarBehavior from '@repo/design-system/ui/web/internal/calendar-behavior';
 import { renderCaption } from '@repo/design-system/ui/web/internal/calendar-caption';
 import type { CalendarWebParts } from '@repo/design-system/ui/web/internal/calendar-day';
-import { cls, cssText, dayCell } from '@repo/design-system/ui/web/internal/calendar-day';
+import * as CalendarDay from '@repo/design-system/ui/web/internal/calendar-day';
 import type {
   CalendarComponents,
   CalendarH,
@@ -15,10 +15,7 @@ import type {
   PartProps,
   ResolvedComponents,
 } from '@repo/design-system/ui/web/internal/calendar-parts';
-import {
-  rdpComponents,
-  shadcnComponents,
-} from '@repo/design-system/ui/web/internal/calendar-parts';
+import * as CalendarParts from '@repo/design-system/ui/web/internal/calendar-parts';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 
@@ -29,9 +26,9 @@ const none: PartHandlers = {};
 
 /** react-day-picker's components under the given ones: shadcn's when none are given. */
 function resolveComponents(custom: CalendarComponents | undefined): ResolvedComponents {
-  const given = custom ?? shadcnComponents;
+  const given = custom ?? CalendarParts.shadcnComponents;
   const pick = <K extends keyof CalendarComponents>(name: K): NonNullable<CalendarComponents[K]> =>
-    given[name] ?? rdpComponents[name];
+    given[name] ?? CalendarParts.rdpComponents[name];
   return {
     CaptionLabel: pick('CaptionLabel'),
     Chevron: pick('Chevron'),
@@ -65,11 +62,11 @@ export function renderCalendar(
   const { config, labels } = view;
   const rtl = settings.dir === 'rtl';
   const animate = settings.animate === true;
-  const style = (name: string) => cssText(web.styles?.[name]);
+  const style = (name: string) => CalendarDay.cssText(web.styles?.[name]);
   const components = resolveComponents(web.components);
   const dp: DayPickerContext = {
     components,
-    defaults: rdpComponents,
+    defaults: CalendarParts.rdpComponents,
     labels,
     formatters: view.formatters,
     dateLib: view.lib,
@@ -88,7 +85,7 @@ export function renderCalendar(
     );
   const navButton = (
     which: 'previous' | 'next',
-    extra?: Record<string, string | undefined>,
+    extra?: globalThis.Record<string, string | undefined>,
   ): PartProps => {
     const isPrevious = which === 'previous';
     const target = isPrevious ? view.previousMonth : view.nextMonth;
@@ -106,7 +103,11 @@ export function renderCalendar(
         ...extra,
       },
       on: target
-        ? { click: isPrevious ? calendarMessage.ClickedPrevious() : calendarMessage.ClickedNext() }
+        ? {
+            click: isPrevious
+              ? CalendarState.calendarMessage.ClickedPrevious()
+              : CalendarState.calendarMessage.ClickedNext(),
+          }
         : none,
       children: [chevron(isPrevious === rtl && extra !== undefined ? 'right' : 'left', target)].map(
         (c) => (isPrevious || extra !== undefined ? c : chevron('right', target)),
@@ -143,10 +144,10 @@ export function renderCalendar(
       },
       dp,
     );
-  const signature: Array<string> = [];
+  const signature: string[] = [];
   const month = (m: MonthView) => {
     const last = m.index === config.numberOfMonths - 1;
-    const parts: Array<Child> = [];
+    const parts: Child[] = [];
     if (settings.navLayout === 'around' && showNav && m.index === 0) {
       parts.push(around('previous'));
     }
@@ -203,7 +204,7 @@ export function renderCalendar(
               : null,
             ...week.days.map((d, column) => {
               signature.push(`${d.day.key}|${d.tabStop}|${JSON.stringify(d.modifiers)}`);
-              return dayCell(h, view, settings, web, dp, d, column);
+              return CalendarDay.dayCell(h, view, settings, web, dp, d, column);
             }),
           ],
         },
@@ -310,8 +311,8 @@ export function renderCalendar(
     h,
     {
       attrs: {
-        class: cls('rdp-root', stylex.props(styles.root).className, web.className),
-        style: cssText({ ...web.styles?.['root'], ...web.style }),
+        class: CalendarDay.cls('rdp-root', stylex.props(styles.root).className, web.className),
+        style: CalendarDay.cssText({ ...web.styles?.['root'], ...web.style }),
         dir: settings.dir,
         id: settings.id,
         lang: settings.lang ?? view.lib.options.locale.code,
@@ -350,7 +351,7 @@ export function renderCalendar(
               dp,
             ),
       ],
-      mount: calendarRoot({
+      mount: CalendarBehavior.calendarRoot({
         enabled: animate,
         rtl,
         firstMonth: view.months[0]?.month.date.getTime() ?? 0,

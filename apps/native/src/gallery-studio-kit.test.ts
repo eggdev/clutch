@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
-import { studioKitRouteNames } from '@repo/design-system/ui/studio-charts-options';
+import * as Theme from '@repo/design-system/ui/native/theme';
+import * as StudioChartsOptions from '@repo/design-system/ui/studio-charts-options';
 import type { StudioKitRouteName } from '@repo/design-system/ui/studio-charts-options';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -14,7 +14,7 @@ const Sample = (name: StudioKitRouteName) =>
     name: `StudioKit-${name}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({
     init: () => null,
     update: {},
@@ -29,7 +29,7 @@ const Root = (name: StudioKitRouteName) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Sample(name)(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Sample(name)(h, {}) }),
   });
 
 const mount = (name: StudioKitRouteName) => Play.make(Root(name), {});
@@ -65,7 +65,7 @@ test('native renders every studio kit route with Fabric-safe SVG for the charts'
     'studio-payments-chart': 'Payments',
     'studio-plan-donut': 'Members by plan',
   } as const;
-  for (const name of studioKitRouteNames) {
+  for (const name of StudioChartsOptions.studioKitRouteNames) {
     await run(name, (play) =>
       Effect.sync(() => {
         expect(play.root.text()).toContain(titles[name]);

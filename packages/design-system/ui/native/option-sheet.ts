@@ -1,7 +1,7 @@
 import { Modal, Pressable } from '@effect/ui-native/kit';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { List } from '@repo/design-system/ui/native/list';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import * as NativeList from '@repo/design-system/ui/native/list';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 function trailingLabel<M>(
@@ -16,8 +16,8 @@ function trailingLabel<M>(
     return h.text
       .style({
         color: colors.fgMuted,
-        fontFamily: nativeMetrics.fontFamily,
-        fontSize: nativeMetrics.textCaption,
+        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+        fontSize: NativeTokens.nativeMetrics.textCaption,
       })
       .children(item.shortcut);
   }
@@ -69,11 +69,11 @@ export function optionSheet<M>(
         .style({
           flex: 1,
           justifyContent: 'center',
-          gap: nativeMetrics.spacing * 2,
-          padding: nativeMetrics.spacing * 4,
+          gap: NativeTokens.nativeMetrics.spacing * 2,
+          padding: NativeTokens.nativeMetrics.spacing * 4,
         })
         .children(
-          List(h)
+          NativeList.list(h)
             .style({ backgroundColor: colors.surfaceRaised })
             .children(
               ...options.items.map((item) =>
@@ -89,11 +89,11 @@ export function optionSheet<M>(
                   .prop('accessibilityRole', options.role)
                   .prop('accessibilityLabel', item.label)
                   .style({
-                    minHeight: nativeMetrics.controlHeight,
+                    minHeight: NativeTokens.nativeMetrics.controlHeight,
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    paddingHorizontal: nativeMetrics.spacing * 4,
+                    paddingHorizontal: NativeTokens.nativeMetrics.spacing * 4,
                     borderBottomWidth: 1,
                     borderBottomColor: colors.line,
                   })
@@ -102,8 +102,8 @@ export function optionSheet<M>(
                       .style({
                         // A disabled option: the disabled label, never opacity.
                         color: colors[optionColor(item)],
-                        fontFamily: nativeMetrics.fontFamily,
-                        fontSize: nativeMetrics.textLabel,
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                        fontSize: NativeTokens.nativeMetrics.textLabel,
                         fontWeight: '500',
                       })
                       .children(item.label),
@@ -111,7 +111,7 @@ export function optionSheet<M>(
                   ),
               ),
             ),
-          Button(h, { label: 'Cancel', onPress: options.onClose }),
+          button(h, { label: 'Cancel', onPress: options.onClose }),
         ),
     ),
   );

@@ -3,7 +3,7 @@ import type { CallOf, Fields } from '@repo/sync/contract/fields';
 import type { Load, Model, RecordRow } from '@repo/sync/contract/record';
 import type { Pool } from '@repo/sync/runtime/pool';
 import type { Order, ReadablePool, Where } from '@repo/sync/types/records';
-import { Context, Effect, Layer, Queue, Stream } from 'effect';
+import { Context, Effect, Layer, Option, Queue, Stream } from 'effect';
 
 /** The client boundary shared by web and native; persistence remains owned by the sync engine. */
 export type SyncClient = ReadablePool &
@@ -107,7 +107,7 @@ export function loadGroup(load: Load, id: string) {
     Effect.flatMap((pool) =>
       Effect.promise((signal) => pool.loadGroup(load.group(id), signal)).pipe(
         Effect.timeoutOption('3 seconds'),
-        Effect.map((result) => result._tag === 'Some' && result.value),
+        Effect.map((result) => Option.isSome(result) && result.value),
       ),
     ),
   );

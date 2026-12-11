@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { Hue } from '@repo/design-system/ui/block-colors';
 
 export const SEATS = 12;
@@ -10,7 +10,7 @@ const INVITE_HUES: ReadonlyArray<Hue> = ['sky', 'green', 'orange', 'violet', 'pi
 const hueAt = (i: number): Hue =>
   INVITE_HUES[((i % INVITE_HUES.length) + INVITE_HUES.length) % INVITE_HUES.length] ?? 'sky';
 
-export const avatarFillAt = (i: number): string => hueColors[hueAt(i)].fill;
+export const avatarFillAt = (i: number): string => BlockColors.hueColors[hueAt(i)].fill;
 
 export const ASSIGNABLE_ROLES = ['Admin', 'Practitioner', 'Front desk', 'Read only'] as const;
 

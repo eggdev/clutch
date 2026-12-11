@@ -26,7 +26,7 @@ Both take `today` in epoch milliseconds from the caller, so a view never reads t
 
 ```ts
 // Correct: from apps/web/src/gallery-scheduling.ts
-EventCalendar(h, {
+eventCalendar(h, {
   key: 'event-calendar',
   today: now,
   events: model.events,

@@ -5,7 +5,7 @@ type Row = ReturnType<typeof buildReport>['results'][number];
 
 type Finding = { id: string; kind: string; message: string };
 
-const rank: Record<Status, number> = { missing: 0, partial: 1, present: 2, unknown: -1 };
+const rank: globalThis.Record<Status, number> = { missing: 0, partial: 1, present: 2, unknown: -1 };
 
 function docOf(id: string, docs: Map<string, string>) {
   return docs.has(id) ? ` See ${docs.get(id)}.` : '';
@@ -51,17 +51,17 @@ function decisionProblem(row: Row, issues: Map<string, string>, today: string) {
  * detection never fails: only `--remote` evaluates remote rules.
  */
 export function gate(
-  rows: Array<Row>,
+  rows: Row[],
   context: {
     docs: Map<string, string>;
     issues: Map<string, string>;
     today: string;
-    baseline?: Record<string, string>;
+    baseline?: globalThis.Record<string, string>;
   },
 ) {
-  const failures: Array<Finding> = [];
-  const warnings: Array<Finding> = [];
-  const improved: Array<string> = [];
+  const failures: Finding[] = [];
+  const warnings: Finding[] = [];
+  const improved: string[] = [];
   for (const row of rows) {
     if (row.detected === 'unknown') {
       continue;

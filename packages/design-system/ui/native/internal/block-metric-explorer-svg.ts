@@ -1,6 +1,6 @@
-import { metricChartPaths } from '@repo/design-system/ui/block-metric-explorer-data';
+import * as BlockMetricExplorerData from '@repo/design-system/ui/block-metric-explorer-data';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 
 export const METRIC_CHART_HEIGHT = 180;
 
@@ -21,7 +21,7 @@ export function metricExplorerChartSvg(args: {
 }) {
   const safeW = Math.max(120, args.width);
   const safeH = METRIC_CHART_HEIGHT;
-  const { stroke, xOf, yOf } = metricChartPaths(
+  const { stroke, xOf, yOf } = BlockMetricExplorerData.metricChartPaths(
     args.values,
     args.domainMin,
     args.domainMax,
@@ -38,68 +38,66 @@ export function metricExplorerChartSvg(args: {
   const endX = xOf(args.last);
   const endY = yOf(args.values[args.last] ?? 0);
 
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: safeW, height: safeH })
     .prop('vbWidth', safeW)
     .prop('vbHeight', safeH)
     .prop('bbWidth', safeW)
     .prop('bbHeight', safeH)
     .children(
-      gridD.length > 0
-        ? chartPath
-            .key('grid')
-            .prop('d', gridD)
-            .prop('fill', 'none')
-            .prop('stroke', args.lineColor)
-            .prop('strokeWidth', 1)
-            .prop('strokeOpacity', 0.7)
-        : undefined,
-      chartPath
+      gridD.length > 0 &&
+        ChartSvg.chartPath
+          .key('grid')
+          .prop('d', gridD)
+          .prop('fill', 'none')
+          .prop('stroke', args.lineColor)
+          .prop('strokeWidth', 1)
+          .prop('strokeOpacity', 0.7),
+      ChartSvg.chartPath
         .key('line')
         .prop('d', stroke)
         .prop('fill', 'none')
         .prop('stroke', blueHex)
         .prop('strokeWidth', 1.75),
-      args.pin === null
-        ? undefined
-        : chartPath
-            .key('pin-level')
-            .prop('d', `M0,${pinY.toFixed(1)} H${safeW}`)
-            .prop('fill', 'none')
-            .prop('stroke', args.fgColor)
-            .prop('strokeWidth', 1)
-            .prop('strokeOpacity', 0.55)
-            .prop('strokeDasharray', [4, 4]),
-      args.pin !== null && args.hover !== null && args.hover !== args.pin
-        ? chartPath
-            .key('pin-gap')
-            .prop('d', `M${hoverX.toFixed(1)},${hoverY.toFixed(1)} V${pinY.toFixed(1)}`)
-            .prop('fill', 'none')
-            .prop('stroke', args.fgColor)
-            .prop('strokeWidth', 2)
-            .prop('strokeOpacity', 0.6)
-        : undefined,
-      args.pin === null
-        ? undefined
-        : chartPath
-            .key('pin-mark')
-            .prop(
-              'd',
-              dotPath({
-                x: pinX,
-                y: pinY,
-                r: 4.5,
-                fill: args.fgColor,
-                stroke: args.surfaceColor,
-                kind: 'circle',
-                active: true,
-              }),
-            )
-            .prop('fill', args.fgColor)
-            .prop('stroke', args.surfaceColor)
-            .prop('strokeWidth', 1.5),
+      args.pin !== null &&
+        ChartSvg.chartPath
+          .key('pin-level')
+          .prop('d', `M0,${pinY.toFixed(1)} H${safeW}`)
+          .prop('fill', 'none')
+          .prop('stroke', args.fgColor)
+          .prop('strokeWidth', 1)
+          .prop('strokeOpacity', 0.55)
+          .prop('strokeDasharray', [4, 4]),
+      args.pin !== null &&
+        args.hover !== null &&
+        args.hover !== args.pin &&
+        ChartSvg.chartPath
+          .key('pin-gap')
+          .prop('d', `M${hoverX.toFixed(1)},${hoverY.toFixed(1)} V${pinY.toFixed(1)}`)
+          .prop('fill', 'none')
+          .prop('stroke', args.fgColor)
+          .prop('strokeWidth', 2)
+          .prop('strokeOpacity', 0.6),
+      args.pin !== null &&
+        ChartSvg.chartPath
+          .key('pin-mark')
+          .prop(
+            'd',
+            dotPath({
+              x: pinX,
+              y: pinY,
+              r: 4.5,
+              fill: args.fgColor,
+              stroke: args.surfaceColor,
+              kind: 'circle',
+              active: true,
+            }),
+          )
+          .prop('fill', args.fgColor)
+          .prop('stroke', args.surfaceColor)
+          .prop('strokeWidth', 1.5),
       args.hover === null
-        ? chartPath
+        ? ChartSvg.chartPath
             .key('end-dot')
             .prop(
               'd',
@@ -114,7 +112,7 @@ export function metricExplorerChartSvg(args: {
               }),
             )
             .prop('fill', blueHex)
-        : chartPath
+        : ChartSvg.chartPath
             .key('hover-dot')
             .prop(
               'd',

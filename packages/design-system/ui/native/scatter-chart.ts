@@ -1,36 +1,18 @@
 import * as Native from '@effect/ui-native/Native';
-import { groupedInteger } from '@repo/design-system/ui/advanced-cartesian/format';
-import {
-  chartPath,
-  chartSurface,
-  chartText,
-} from '@repo/design-system/ui/native/internal/chart-svg';
-import {
-  chartTouchSurface,
-  locateChartTouch,
-} from '@repo/design-system/ui/native/internal/chart-touch';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartTouch from '@repo/design-system/ui/native/internal/chart-touch';
 import { chartsMatrix } from '@repo/design-system/ui/native/styles/charts-matrix';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { ScatterChartOptions } from '@repo/design-system/ui/scatter-chart-options';
-import {
-  scatterBehavior,
-  scatterMessages,
-  scatterProps,
-  scatterSpec,
-} from '@repo/design-system/ui/scatter-chart-options';
-import {
-  circlePath,
-  scatterPointAt,
-  scatterPointOpacity,
-  scatterScene,
-  scatterSummary,
-} from '@repo/design-system/ui/scatter-chart-scene';
+import * as UiScatterChartOptions from '@repo/design-system/ui/scatter-chart-options';
+import * as ScatterChartScene from '@repo/design-system/ui/scatter-chart-scene';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const Message = UiSchema.TaggedEnum({
-  ...scatterMessages,
+  ...UiScatterChartOptions.scatterMessages,
   Touched: { x: Schema.Number, y: Schema.Number },
   Located: { x: Schema.Number, y: Schema.Number },
 });
@@ -48,28 +30,28 @@ function step(index: number, action: string, count: number) {
 }
 
 const Chart = Native.component({
-  ...scatterSpec,
+  ...UiScatterChartOptions.scatterSpec,
   message: Message,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: scatterBehavior.init,
+  init: UiScatterChartOptions.scatterBehavior.init,
   update: {
     Resized: ($, { width, height }) => (width > 0 ? $.evolve({ width, height }) : $.model),
     HoveredPoint: ($, { index }) => $.evolve({ hoveredPoint: index }),
     HoveredSeries: ($, { index }) => $.evolve({ hoveredSeries: index }),
-    Touched: ($, { x, y }) => $.run(locateChartTouch.make({ x, y })),
+    Touched: ($, { x, y }) => $.run(ChartTouch.locateChartTouch.make({ x, y })),
     Located: ($, { x, y }) => {
-      const scene = scatterScene($.props, $.model.width, $.model.height);
+      const scene = ScatterChartScene.scatterScene($.props, $.model.width, $.model.height);
       const px = x * scene.width - scene.margin.left;
       const py = y * scene.height - scene.margin.top;
-      const hit = scatterPointAt(scene, px, py);
+      const hit = ScatterChartScene.scatterPointAt(scene, px, py);
       return $.evolve({ hoveredPoint: hit === $.model.hoveredPoint ? -1 : hit });
     },
   },
   view: (h, model) => {
     const t = h.reads.theme;
     const s = chartsMatrix(t);
-    const scene = scatterScene(h.props, model.width, model.height);
+    const scene = ScatterChartScene.scatterScene(h.props, model.width, model.height);
     const active = model.hoveredPoint >= 0 ? (scene.points[model.hoveredPoint] ?? null) : null;
     const tipLeft = active
       ? Math.max(8, Math.min(scene.width - 172, scene.margin.left + active.cx + 10))
@@ -83,7 +65,7 @@ const Chart = Native.component({
           Message.Resized({ width: layout.width, height: layout.height }),
         )
         .children(
-          chartSurface
+          ChartSvg.chartSurface
             .key('scatter-svg')
             .style(fill)
             .prop('minX', -scene.margin.left)
@@ -95,7 +77,7 @@ const Chart = Native.component({
             .children(
               ...(scene.showGrid
                 ? [
-                    chartPath
+                    ChartSvg.chartPath
                       .key('grid')
                       .prop(
                         'd',
@@ -108,14 +90,21 @@ const Chart = Native.component({
                   ]
                 : []),
               ...scene.yTicks.map((tick) =>
-                chartText(-8, tick.y + 4, tick.label, t.fgMuted, 'end', 10),
+                ChartSvg.chartText(-8, tick.y + 4, tick.label, t.fgMuted, 'end', 10),
               ),
               ...scene.xTicks.map((tick) =>
-                chartText(tick.x, scene.innerHeight + 18, tick.label, t.fgMuted, 'middle', 10),
+                ChartSvg.chartText(
+                  tick.x,
+                  scene.innerHeight + 18,
+                  tick.label,
+                  t.fgMuted,
+                  'middle',
+                  10,
+                ),
               ),
               ...(active
                 ? [
-                    chartPath
+                    ChartSvg.chartPath
                       .key('crosshair')
                       .prop('d', `M${active.cx},0 V${scene.innerHeight}`)
                       .prop('fill', 'none')
@@ -125,11 +114,15 @@ const Chart = Native.component({
                   ]
                 : []),
               ...scene.points.map((pt) => {
-                const opacity = scatterPointOpacity(pt, model.hoveredPoint, model.hoveredSeries);
+                const opacity = ScatterChartScene.scatterPointOpacity(
+                  pt,
+                  model.hoveredPoint,
+                  model.hoveredSeries,
+                );
                 const isActive = active?.index === pt.index;
-                return chartPath
+                return ChartSvg.chartPath
                   .key(`pt-${pt.index}`)
-                  .prop('d', circlePath(pt.cx, pt.cy, isActive ? pt.r + 2 : pt.r))
+                  .prop('d', ScatterChartScene.circlePath(pt.cx, pt.cy, isActive ? pt.r + 2 : pt.r))
                   .prop('fill', pt.strokeWidth > 0 ? t.bg : pt.color)
                   .prop('fillOpacity', opacity)
                   .prop('stroke', isActive ? t.fg : pt.color)
@@ -161,13 +154,15 @@ const Chart = Native.component({
               ),
           h.view
             .key('touch')
-            .ref(chartTouchSurface)
+            .ref(ChartTouch.chartTouchSurface)
             .style(fill)
             .prop('accessible', true)
             .prop('accessibilityRole', 'adjustable')
             .prop('accessibilityLabel', h.props.title)
             .prop('accessibilityValue', {
-              text: active ? scatterSummary(active) : `${scene.points.length} points`,
+              text: active
+                ? ScatterChartScene.scatterSummary(active)
+                : `${scene.points.length} points`,
             })
             .prop('accessibilityActions', [{ name: 'increment' }, { name: 'decrement' }])
             .on('press', ({ x, y }) => Message.Touched({ x, y }))
@@ -178,7 +173,7 @@ const Chart = Native.component({
             )
             .on('pointerMove', ({ offsetX, offsetY }) =>
               Message.HoveredPoint({
-                index: scatterPointAt(
+                index: ScatterChartScene.scatterPointAt(
                   scene,
                   offsetX - scene.margin.left,
                   offsetY - scene.margin.top,
@@ -201,7 +196,7 @@ const Chart = Native.component({
               })
               .prop('accessible', true)
               .prop('accessibilityRole', 'button')
-              .prop('accessibilityLabel', `${item.label}: ${groupedInteger(item.value)}`)
+              .prop('accessibilityLabel', `${item.label}: ${Format.groupedInteger(item.value)}`)
               .prop('accessibilityState', { selected: model.hoveredSeries === idx })
               .on(
                 'press',
@@ -210,7 +205,7 @@ const Chart = Native.component({
               .children(
                 h.view.style({ ...s.legendDot.view, backgroundColor: item.color }),
                 h.text.style(s.legendLabel.text).children(item.label),
-                h.text.style(s.legendValue.text).children(groupedInteger(item.value)),
+                h.text.style(s.legendValue.text).children(Format.groupedInteger(item.value)),
               ),
           ),
         ),
@@ -223,6 +218,6 @@ const Chart = Native.component({
  * tooltip inspection, screen reader stepping, and interactive series legend.
  * @public
  */
-export function ScatterChart<M>(h: ThemedH<M>, options: ScatterChartOptions) {
-  return Chart(h, { key: options.title, props: scatterProps(options) });
+export function scatterChart<M>(h: ThemedH<M>, options: ScatterChartOptions) {
+  return Chart(h, { key: options.title, props: UiScatterChartOptions.scatterProps(options) });
 }

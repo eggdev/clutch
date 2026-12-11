@@ -1,5 +1,5 @@
-import { DAYS } from '@repo/design-system/ui/block-ai-insight-card-data';
-import { InsightMessage as Message } from '@repo/design-system/ui/block-ai-insight-card-state';
+import * as BlockAiInsightCardData from '@repo/design-system/ui/block-ai-insight-card-data';
+import * as BlockAiInsightCardState from '@repo/design-system/ui/block-ai-insight-card-state';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -8,7 +8,7 @@ export const insightPlotTrack = Mount.makeStream(
   'BlockAiInsightCardPlotTrack',
   { args: {} },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockAiInsightCardState.InsightMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -19,7 +19,7 @@ export const insightPlotTrack = Mount.makeStream(
         const report = (index: number) => {
           if (index !== last) {
             last = index;
-            Queue.offerUnsafe(queue, Message.Hovered({ index }));
+            Queue.offerUnsafe(queue, BlockAiInsightCardState.InsightMessage.Hovered({ index }));
           }
         };
         const onMove = (event: PointerEvent) => {
@@ -28,7 +28,12 @@ export const insightPlotTrack = Mount.makeStream(
             return;
           }
           const share = (event.clientX - box.left) / box.width;
-          report(Math.min(DAYS.length - 1, Math.max(0, Math.round(share * (DAYS.length - 1)))));
+          report(
+            Math.min(
+              BlockAiInsightCardData.DAYS.length - 1,
+              Math.max(0, Math.round(share * (BlockAiInsightCardData.DAYS.length - 1))),
+            ),
+          );
         };
         node.addEventListener('pointermove', onMove, listen);
         node.addEventListener('pointerdown', onMove, listen);

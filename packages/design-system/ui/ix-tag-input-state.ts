@@ -5,6 +5,7 @@ import type {
 } from '@repo/design-system/ui/ix-tag-input-options';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
+import { evolve } from 'effect/ui/UiStruct';
 
 export const IX_TAG_REJECT_MS = 2400;
 export const IX_TAG_FLASH_MS = 460;
@@ -337,7 +338,7 @@ function applyStep($: Update, step: Step) {
 
 const tag = Component.define(ixTagSpec);
 const reducer = tag.update({
-  Typed: ($, { value }) => $.evolve(dismissRejection({ ...$.model, draft: value, armed: -1 })),
+  Typed: ($, { value }) => $.evolve(dismissRejection(evolve($.model, { draft: value, armed: -1 }))),
   Key: ($, info) => applyStep($, pressIxTagKey($.model, contextOf($.props, $.model), info)),
   Pasted: ($, { text }) => {
     const ctx = contextOf($.props, $.model);

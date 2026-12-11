@@ -1,21 +1,5 @@
-import {
-  blockStatusProps,
-  count,
-  fill,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  buildPivotCsv,
-  buildRows,
-  columnLeaves,
-  flattenAllRows,
-  flattenRows,
-  hiddenKey,
-  pivotCube,
-  sumQuery,
-  whereOf,
-} from '@repo/design-system/ui/block-pivot-builder-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockPivotBuilderData from '@repo/design-system/ui/block-pivot-builder-data';
 import type {
   DimId,
   FieldId,
@@ -25,12 +9,7 @@ import type {
 } from '@repo/design-system/ui/block-pivot-builder-data';
 import { pivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
 import type { BlockPivotBuilderOptions } from '@repo/design-system/ui/block-pivot-builder-options';
-import {
-  menuCheckboxItem,
-  menuItem,
-  menuLabel,
-  menuSeparator,
-} from '@repo/design-system/ui/menu-nodes';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import type { MenuNode } from '@repo/design-system/ui/menu-nodes';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -93,7 +72,7 @@ export const blockPivotBuilderSpec = {
     ),
     currency: Schema.String,
     defaultZones: ZoneSchema,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     zones: ZoneSchema,
@@ -120,7 +99,7 @@ type Props = typeof blockPivotBuilderSpec.props.Type;
 const cubes = new WeakMap<
   object,
   {
-    readonly cube: ReturnType<typeof pivotCube>;
+    readonly cube: ReturnType<typeof BlockPivotBuilderData.pivotCube>;
     readonly dimensions: Props['dimensions'];
     readonly measures: Props['measures'];
   }
@@ -130,7 +109,7 @@ export const cubeFor = (props: Props) => {
   if (hit !== undefined && hit.dimensions === props.dimensions && hit.measures === props.measures) {
     return hit.cube;
   }
-  const cube = pivotCube(props);
+  const cube = BlockPivotBuilderData.pivotCube(props);
   cubes.set(props.records, { cube, dimensions: props.dimensions, measures: props.measures });
   return cube;
 };
@@ -157,7 +136,7 @@ export const blockPivotBuilderProps = <M>(options: BlockPivotBuilderOptions<M>):
   records: options.records,
   currency: options.currency,
   defaultZones: options.defaultZones,
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -182,25 +161,25 @@ export function pivotMenuNodes(
   field: FieldId,
 ): ReadonlyArray<MenuNode<typeof Message.Type>> {
   const { FIELD_INFO, DIM_VALUES, asDimId } = cubeFor(props);
-  const words = withLabels(pivotBuilderLabels, props.labels);
-  const where = whereOf(zones, field);
+  const words = BlockAnalytics.withLabels(pivotBuilderLabels, props.labels);
+  const where = BlockPivotBuilderData.whereOf(zones, field);
   const info = FIELD_INFO[field] ?? { label: field, kind: 'dimension' as const };
-  const nodes: Array<MenuNode<typeof Message.Type>> = [];
+  const nodes: MenuNode<typeof Message.Type>[] = [];
   const dim = asDimId(field);
   const zoneName = (z: ZoneId) => words[z].toLowerCase();
 
   if (dim !== undefined && where === 'filters') {
     nodes.push(
-      menuLabel({}, fill(words.show, { field: info.label.toLowerCase() })),
+      MenuNodes.menuLabel({}, BlockAnalytics.fill(words.show, { field: info.label.toLowerCase() })),
       ...(DIM_VALUES[dim] ?? []).map((v) =>
-        menuCheckboxItem<typeof Message.Type>({
+        MenuNodes.menuCheckboxItem<typeof Message.Type>({
           value: `filter-${v}`,
           label: v,
-          checked: !hidden.has(hiddenKey(dim, v)),
+          checked: !hidden.has(BlockPivotBuilderData.hiddenKey(dim, v)),
           onCheckedChange: (on: boolean) => Message.Filtered({ dim, value: v, on }),
         }),
       ),
-      menuSeparator(),
+      MenuNodes.menuSeparator(),
     );
   }
   if (info.kind === 'dimension') {
@@ -208,18 +187,20 @@ export function pivotMenuNodes(
     const targets = where === undefined ? allZones : allZones.filter((z) => z !== where);
     for (const z of targets) {
       nodes.push(
-        menuItem({
+        MenuNodes.menuItem({
           value: `to-${z}`,
-          label: fill(where === undefined ? words.addTo : words.moveTo, { zone: zoneName(z) }),
+          label: BlockAnalytics.fill(where === undefined ? words.addTo : words.moveTo, {
+            zone: zoneName(z),
+          }),
           onSelect: () => Message.Placed({ field, zone: z }),
         }),
       );
     }
   } else if (where === undefined) {
     nodes.push(
-      menuItem({
+      MenuNodes.menuItem({
         value: 'to-values',
-        label: fill(words.addTo, { zone: zoneName('values') }),
+        label: BlockAnalytics.fill(words.addTo, { zone: zoneName('values') }),
         onSelect: () => Message.Placed({ field, zone: 'values' }),
       }),
     );
@@ -228,23 +209,23 @@ export function pivotMenuNodes(
     const list = zones[where];
     const at = list.indexOf(field);
     if (info.kind === 'dimension') {
-      nodes.push(menuSeparator());
+      nodes.push(MenuNodes.menuSeparator());
     }
     nodes.push(
-      menuItem({
+      MenuNodes.menuItem({
         value: 'earlier',
         label: words.moveEarlier,
         disabled: at === 0,
         onSelect: () => Message.Nudged({ field, delta: -1 }),
       }),
-      menuItem({
+      MenuNodes.menuItem({
         value: 'later',
         label: words.moveLater,
         disabled: at === list.length - 1,
         onSelect: () => Message.Nudged({ field, delta: 1 }),
       }),
-      menuSeparator(),
-      menuItem({
+      MenuNodes.menuSeparator(),
+      MenuNodes.menuItem({
         value: 'remove',
         label: words.remove,
         onSelect: () => Message.Removed({ field }),
@@ -258,8 +239,8 @@ export function pivotMenuNodes(
 export function blockPivotBuilderView(props: Props, model: Model) {
   const cube = cubeFor(props);
   const { DIM_VALUES, asDimId, asMeasureId, labelOf } = cube;
-  const words = withLabels(pivotBuilderLabels, props.labels);
-  const int = count(props.locale);
+  const words = BlockAnalytics.withLabels(pivotBuilderLabels, props.labels);
+  const int = BlockAnalytics.count(props.locale);
   const money = new Intl.NumberFormat(props.locale, {
     style: 'currency',
     currency: props.currency,
@@ -279,21 +260,21 @@ export function blockPivotBuilderView(props: Props, model: Model) {
   const values = zones.values.map(asMeasureId).filter((m): m is MeasureId => m !== undefined);
   const query = { rowDims, colDims, filterDims, hidden };
 
-  const rowTree = buildRows(cube, rowDims);
-  const visibleRows = flattenRows(rowTree, folded);
-  const leaves = columnLeaves(cube, colDims);
+  const rowTree = BlockPivotBuilderData.buildRows(cube, rowDims);
+  const visibleRows = BlockPivotBuilderData.flattenRows(rowTree, folded);
+  const leaves = BlockPivotBuilderData.columnLeaves(cube, colDims);
   const hasColumns = colDims.length > 0;
   const measureCount = values.length;
   const headerLevels = Math.max(colDims.length, 1);
 
   const cell = (m: MeasureId, rowPath: ReadonlyArray<string>, colPath: ReadonlyArray<string>) =>
-    sumQuery(cube, query, m, rowPath, colPath);
+    BlockPivotBuilderData.sumQuery(cube, query, m, rowPath, colPath);
 
-  const peak: Partial<Record<MeasureId, number>> = {};
+  const peak: Partial<globalThis.Record<MeasureId, number>> = {};
   if (model.shade && hasColumns) {
     for (const m of values) {
       let best = 0;
-      for (const node of flattenAllRows(rowTree)) {
+      for (const node of BlockPivotBuilderData.flattenAllRows(rowTree)) {
         if (node.leaf) {
           for (const col of leaves) {
             best = Math.max(best, cell(m, node.path, col));
@@ -306,26 +287,32 @@ export function blockPivotBuilderView(props: Props, model: Model) {
 
   const grand = values.map((m) => cell(m, [], []));
   const summaryParts = values.map((m, i) =>
-    fill(cube.kindOf(m) === 'money' ? words.partMoney : words.partCount, {
+    BlockAnalytics.fill(cube.kindOf(m) === 'money' ? words.partMoney : words.partCount, {
       value: formatMeasure(m, grand[i] ?? 0),
       measure: labelOf(m).toLowerCase(),
     }),
   );
   const parts = summaryParts.join(words.and);
-  const summary = values.length === 0 ? words.noValues : fill(words.inTotal, { parts });
+  const summary =
+    values.length === 0 ? words.noValues : BlockAnalytics.fill(words.inTotal, { parts });
   const lower = (ids: ReadonlyArray<string>, sep: string) =>
     ids.map((d) => labelOf(d).toLowerCase()).join(sep);
   const rowHeadingText =
     rowDims.length === 0 ? words.allRecords : rowDims.map(labelOf).join(words.andThen);
-  const by = rowDims.length === 0 ? '' : fill(words.by, { rows: lower(rowDims, words.andThen) });
+  const by =
+    rowDims.length === 0
+      ? ''
+      : BlockAnalytics.fill(words.by, { rows: lower(rowDims, words.andThen) });
   const cols =
-    colDims.length === 0 ? '' : fill(words.eachColumn, { cols: lower(colDims, words.and) });
+    colDims.length === 0
+      ? ''
+      : BlockAnalytics.fill(words.eachColumn, { cols: lower(colDims, words.and) });
   const caption =
     values.length === 0
       ? words.emptyTable
-      : `${values.map(labelOf).join(words.and)}${by}${cols}. ${fill(words.grand, { parts })}`;
+      : `${values.map(labelOf).join(words.and)}${by}${cols}. ${BlockAnalytics.fill(words.grand, { parts })}`;
 
-  const csv = buildPivotCsv(
+  const csv = BlockPivotBuilderData.buildPivotCsv(
     cube,
     words,
     rowHeadingText,
@@ -338,7 +325,7 @@ export function blockPivotBuilderView(props: Props, model: Model) {
   );
 
   const selectedOf = (dim: DimId) =>
-    (DIM_VALUES[dim] ?? []).filter((v) => !hidden.has(hiddenKey(dim, v)));
+    (DIM_VALUES[dim] ?? []).filter((v) => !hidden.has(BlockPivotBuilderData.hiddenKey(dim, v)));
 
   const shadeRatio = (m: MeasureId, n: number): number => {
     const top = peak[m];

@@ -1,14 +1,14 @@
 import type { PopoverOptions, PopoverParts } from '@repo/design-system/ui/popover-options';
-import { popperMessage, popperSpec, popperState } from '@repo/design-system/ui/popover-state';
+import * as PopoverState from '@repo/design-system/ui/popover-state';
 import { popover as styles } from '@repo/design-system/ui/styles/popover';
-import { popperContent } from '@repo/design-system/ui/web/internal/popper';
+import * as Popper from '@repo/design-system/ui/web/internal/popper';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { Popover as KitPopover } from 'effect/ui/kit';
 
-const Control = Html.component(popperSpec).make({
-  ...popperState,
+const Control = Html.component(PopoverState.popperSpec).make({
+  ...PopoverState.popperState,
   parts: (p, model) =>
     p.child(KitPopover, {
       props: {
@@ -22,8 +22,8 @@ const Control = Html.component(popperSpec).make({
         collisionPadding: p.props.collisionPadding ?? 0,
       },
       onEmit: {
-        RequestedOpen: () => popperMessage.SetOpen({ open: true }),
-        RequestedClose: () => popperMessage.SetOpen({ open: false }),
+        RequestedOpen: () => PopoverState.popperMessage.SetOpen({ open: true }),
+        RequestedClose: () => PopoverState.popperMessage.SetOpen({ open: false }),
         Settled: () => {
           /* Open state already changed on the request. */
         },
@@ -42,7 +42,7 @@ export type Parts<M> = PopoverParts<Div<M>, Button<M>>;
  * to the button. `side`, `align` and the offsets place it, and it flips and
  * shifts to stay on screen.
  */
-export function Popover<M, R = never>(
+export function popover<M, R = never>(
   h: Html.H<M>,
   options: PopoverOptions<M, Parts<M>, View.Content<M, R>>,
 ) {
@@ -60,7 +60,7 @@ export function Popover<M, R = never>(
             .attr('type', 'button')
             .attr('data-state', kit.open ? 'open' : 'closed'),
         content: (contentOptions = {}) =>
-          popperContent(h, kit, {
+          Popper.popperContent(h, kit, {
             className: stylex.props(styles.popup).className,
             extra: contentOptions.className,
             width: contentOptions.width,

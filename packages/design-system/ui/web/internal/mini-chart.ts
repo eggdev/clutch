@@ -1,8 +1,5 @@
 import type { LegendIcon, MiniScene, Paint } from '@repo/design-system/ui/chart-chrome-options';
-import {
-  legendIconPaths,
-  legendIconSize,
-} from '@repo/design-system/ui/shadcn-chart-showcase-scene';
+import * as ShadcnChartShowcaseScene from '@repo/design-system/ui/shadcn-chart-showcase-scene';
 import { chartsChrome as styles } from '@repo/design-system/ui/styles/charts-chrome';
 import { chromeMotion as motion } from '@repo/design-system/ui/web/internal/charts-chrome.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -99,7 +96,7 @@ function drawn<M>(h: Html.H<M>, scene: MiniScene) {
  * A mini chart: its SVG over the page, one hit area per row, and, when it can inspect rows, a group a
  * keyboard reaches with the arrow keys, Home, End and Escape, and a live region for a screen reader.
  */
-export function MiniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
+export function miniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
   const { scene, inspect, clear } = options;
   const at = options.hovered ?? -1;
   const interactive = inspect !== undefined && clear !== undefined;
@@ -130,13 +127,8 @@ export function MiniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
           })
       : frame;
   return wired.children(
-    description === ''
-      ? null
-      : h.span
-          .key('desc')
-          .class(cx(motion.hidden))
-          .attrs({ id: describedBy })
-          .children(description),
+    description !== '' &&
+      h.span.key('desc').class(cx(motion.hidden)).attrs({ id: describedBy }).children(description),
     drawn(h, scene),
     scene.columns.map((column) => {
       const cell = h.div
@@ -163,12 +155,12 @@ export function MiniChart<M>(h: Html.H<M>, options: MiniChartOptions<M>) {
 }
 
 /** A legend icon: its outline on a 32 point square, in the color of its series. */
-export function LegendGlyph<M>(h: Html.H<M>, icon: LegendIcon, color: string) {
+export function legendGlyph<M>(h: Html.H<M>, icon: LegendIcon, color: string) {
   return h.svg
     .class(cx(styles.legendIcon))
     .attrs({
-      viewBox: `0 0 ${legendIconSize} ${legendIconSize}`,
+      viewBox: `0 0 ${ShadcnChartShowcaseScene.legendIconSize} ${ShadcnChartShowcaseScene.legendIconSize}`,
       'aria-hidden': 'true',
     })
-    .children(h.path.attrs({ d: legendIconPaths[icon], fill: color }));
+    .children(h.path.attrs({ d: ShadcnChartShowcaseScene.legendIconPaths[icon], fill: color }));
 }

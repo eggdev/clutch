@@ -1,4 +1,4 @@
-import { parseSprig } from '@tools/github/sprig-config';
+import * as SprigConfig from '@tools/github/sprig-config';
 
 /**
  * The `sprig:` block of clutch.yaml. With Sprig on, agents land changes on
@@ -11,7 +11,7 @@ export type Sprig = {
   /** The branch on origin that the promoter moves to each verified commit. */
   verified: string;
   /** The checks beside the required ones that verify a commit, such as journeys. */
-  mainChecks: Array<string>;
+  mainChecks: string[];
 };
 
 /**
@@ -21,6 +21,6 @@ export type Sprig = {
  * throws.
  */
 export function sprigOf(text: string | null): Sprig | null {
-  const { land, verified, mainChecks } = parseSprig(text ?? undefined);
+  const { land, verified, mainChecks } = SprigConfig.parseSprig(text ?? undefined);
   return land === 'off' ? null : { land, verified, mainChecks };
 }

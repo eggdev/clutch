@@ -1,24 +1,20 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  sampleInputMessage,
-  sampleInputSpec,
-  sampleInputState,
-} from '@repo/application/ui/gallery-specialty-inputs';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { NumberInput } from '@repo/design-system/ui/native/number-input';
-import { PasswordInput } from '@repo/design-system/ui/native/password-input';
-import { SearchInput } from '@repo/design-system/ui/native/search-input';
-import { TagInput } from '@repo/design-system/ui/native/tag-input';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GallerySpecialtyInputs from '@repo/application/ui/gallery-specialty-inputs';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { numberInput } from '@repo/design-system/ui/native/number-input';
+import { passwordInput } from '@repo/design-system/ui/native/password-input';
+import { searchInput } from '@repo/design-system/ui/native/search-input';
+import { tagInput } from '@repo/design-system/ui/native/tag-input';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 
 const Sample = Native.component({
-  ...sampleInputSpec,
-  props: Schema.Struct({ kind: sampleInputSpec.props }),
-  reads: nativeThemeReads,
+  ...GallerySpecialtyInputs.sampleInputSpec,
+  props: Schema.Struct({ kind: GallerySpecialtyInputs.sampleInputSpec.props }),
+  reads: Theme.nativeThemeReads,
 }).make({
-  ...sampleInputState,
+  ...GallerySpecialtyInputs.sampleInputState,
   view: (h, model) => {
     const stack = (size: 'number' | 'normal' | 'tags') =>
       h.view.style({
@@ -30,80 +26,78 @@ const Sample = Native.component({
       fontSize: 14,
       lineHeight: 20,
       color: h.reads.theme.fgMuted,
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
     });
-    switch (h.props.kind) {
-      case 'number-input': {
-        return stack('number').children(
-          NumberInput(h, {
+    const views = {
+      'number-input': () =>
+        stack('number').children(
+          numberInput(h, {
             value: model.quantity,
             min: 0,
             max: 10,
-            onChange: (value) => sampleInputMessage.NumberChanged({ value }),
+            onChange: (value) => GallerySpecialtyInputs.sampleInputMessage.NumberChanged({ value }),
             attrs: { 'aria-label': 'Quantity' },
           }),
-          NumberInput(h, {
+          numberInput(h, {
             value: 5,
             disabled: true,
             attrs: { 'aria-label': 'Disabled quantity' },
           }),
-        );
-      }
-      case 'password-input': {
-        return stack('normal').children(
-          PasswordInput(h, {
+        ),
+      'password-input': () =>
+        stack('normal').children(
+          passwordInput(h, {
             key: 'password',
             attrs: { placeholder: 'Password', 'aria-label': 'Password' },
           }),
-          PasswordInput(h, {
+          passwordInput(h, {
             key: 'disabled',
             attrs: { placeholder: 'Disabled', disabled: '', 'aria-label': 'Disabled password' },
           }),
-        );
-      }
-      case 'search-input': {
-        return stack('normal').children(
-          SearchInput(h, {
+        ),
+      'search-input': () =>
+        stack('normal').children(
+          searchInput(h, {
             value: model.query,
             attrs: { placeholder: 'Search residents', 'aria-label': 'Search residents' },
-            onInput: (value) => sampleInputMessage.Typed({ value }),
-            onClear: () => sampleInputMessage.Typed({ value: '' }),
+            onInput: (value) => GallerySpecialtyInputs.sampleInputMessage.Typed({ value }),
+            onClear: () => GallerySpecialtyInputs.sampleInputMessage.Typed({ value: '' }),
           }),
-          SearchInput(h, {
+          searchInput(h, {
             attrs: {
               placeholder: 'Disabled search',
               disabled: '',
               'aria-label': 'Disabled search',
             },
           }),
-        );
-      }
-      case 'tag-input': {
-        return stack('tags').children(
-          TagInput(h, {
+        ),
+      'tag-input': () =>
+        stack('tags').children(
+          tagInput(h, {
             key: 'tags',
             value: model.tags,
-            onChange: (tags) => sampleInputMessage.TagsChanged({ tags }),
+            onChange: (tags) => GallerySpecialtyInputs.sampleInputMessage.TagsChanged({ tags }),
             attrs: { 'aria-label': 'Tags' },
           }),
           summary.children(`Tags: ${model.tags.join(', ') || 'none'}`),
-          TagInput(h, {
+          tagInput(h, {
             key: 'limited',
             value: model.limited,
             maxTags: 3,
-            onChange: (limited) => sampleInputMessage.LimitedChanged({ limited }),
+            onChange: (limited) =>
+              GallerySpecialtyInputs.sampleInputMessage.LimitedChanged({ limited }),
             placeholder: 'Up to three',
             attrs: { 'aria-label': 'Limited' },
           }),
-          TagInput(h, {
+          tagInput(h, {
             key: 'locked',
             disabled: true,
             value: ['locked'],
             attrs: { 'aria-label': 'Locked' },
           }),
-        );
-      }
-    }
+        ),
+    };
+    return views[h.props.kind]();
   },
 });
 export function gallerySpecialtyInputs<M>(h: ThemedH<M>) {

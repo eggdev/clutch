@@ -1,4 +1,4 @@
-import { DeviceFilePicker } from '@repo/design-system/ui/file-input-state';
+import * as FileInputState from '@repo/design-system/ui/file-input-state';
 import type {
   MagneticDropFile,
   MagneticDropZoneOptions,
@@ -173,7 +173,7 @@ export const pickDeviceFiles = Command.make(
   'PickDroppedFiles',
   { args: { pick: Schema.optional(devicePicker) } },
   ({ pick }) =>
-    DeviceFilePicker.pipe(
+    FileInputState.DeviceFilePicker.pipe(
       Effect.flatMap((device) => Effect.tryPromise(() => (pick ?? device)())),
       Effect.match({
         onFailure: () => DropMessage.Dropped({ files: [] }),

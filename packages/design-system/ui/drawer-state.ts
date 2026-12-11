@@ -1,12 +1,5 @@
 import type { DrawerOptions } from '@repo/design-system/ui/disclosure-options';
-import {
-  clampDrawerSnapOffset,
-  drawerDraggedDistance,
-  drawerSnapGeometry,
-  nextDrawerHandleSnap,
-  releaseDrawerSnap,
-  releaseDrawerWithoutSnaps,
-} from '@repo/design-system/ui/drawer-gesture';
+import * as DrawerGesture from '@repo/design-system/ui/drawer-gesture';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -58,17 +51,17 @@ export const drawerSpec = {
 type Props = typeof drawerSpec.props.Type;
 type Model = typeof drawerSpec.model.Type;
 type Update = Component.Update<Model, typeof DrawerMessage.Type, typeof events.Type, Props>;
-type Release = ReturnType<typeof nextDrawerHandleSnap>;
+type Release = ReturnType<typeof DrawerGesture.nextDrawerHandleSnap>;
 export function drawerPresentation(p: Props, m: Model) {
-  const geometry = drawerSnapGeometry(p.direction, m, p.snapPoints);
+  const geometry = DrawerGesture.drawerSnapGeometry(p.direction, m, p.snapPoints);
   const current = p.active === undefined ? m.snap : p.active;
   const index = Math.max(0, current === null ? -1 : p.snapPoints.indexOf(current));
   const base = geometry.offsets[index] ?? 0;
   const delta = m.delta ?? 0;
-  const distance = drawerDraggedDistance(p.direction, delta);
+  const distance = DrawerGesture.drawerDraggedDistance(p.direction, delta);
   let offset = base + delta;
   if (geometry.offsets.length) {
-    offset = clampDrawerSnapOffset(p.direction, offset, geometry.offsets);
+    offset = DrawerGesture.clampDrawerSnapOffset(p.direction, offset, geometry.offsets);
   } else if (distance > 0) {
     offset = Math.sign(delta) * Math.max(0, 8 * (Math.log(distance + 1) - 2));
   }
@@ -138,52 +131,36 @@ export const drawerBehavior = {
   })),
   update: ($: Update, m: typeof DrawerMessage.Type) => {
     const p = $.props;
-    switch (m._tag) {
-      case 'Shown': {
-        return $.model;
-      }
-      case 'Open': {
-        return setOpen($, m.open);
-      }
-      case 'Move': {
-        return $.evolve({ delta: m.delta });
-      }
-      case 'Viewport': {
-        return $.evolve({ width: m.width, height: m.height });
-      }
-      case 'Panel': {
-        return $.evolve({ extent: m.extent });
-      }
-      case 'Measure': {
-        return $.evolve({ width: m.width, height: m.height, extent: m.extent });
-      }
-      case 'Cancel': {
-        return $.evolve({ delta: null });
-      }
-      case 'Cycle': {
-        return settle(
+    return DrawerMessage.match(m, {
+      Shown: () => $.model,
+      Open: ({ open }) => setOpen($, open),
+      Move: ({ delta }) => $.evolve({ delta }),
+      Viewport: ({ width, height }) => $.evolve({ width, height }),
+      Panel: ({ extent }) => $.evolve({ extent }),
+      Measure: ({ width, height, extent }) => $.evolve({ width, height, extent }),
+      Cancel: () => $.evolve({ delta: null }),
+      Cycle: () =>
+        settle(
           $,
-          nextDrawerHandleSnap(
+          DrawerGesture.nextDrawerHandleSnap(
             drawerPresentation(p, $.model).index,
             p.snapPoints.length,
             p.dismissible,
           ),
-        );
-      }
-      case 'Previous': {
-        return settle($, {
+        ),
+      Previous: () =>
+        settle($, {
           kind: 'snap',
           index: Math.max(0, drawerPresentation(p, $.model).index - 1),
-        });
-      }
-      case 'Release': {
+        }),
+      Release: ({ delta, velocity: rawVelocity }) => {
         const scene = drawerPresentation(p, $.model);
-        const draggedDistance = drawerDraggedDistance(p.direction, m.delta);
-        const velocity = Math.abs(m.velocity);
+        const draggedDistance = DrawerGesture.drawerDraggedDistance(p.direction, delta);
+        const velocity = Math.abs(rawVelocity);
         return settle(
           $,
           p.snapPoints.length
-            ? releaseDrawerSnap({
+            ? DrawerGesture.releaseDrawerSnap({
                 direction: p.direction,
                 offsets: scene.offsets,
                 activeIndex: scene.index,
@@ -193,8 +170,8 @@ export const drawerBehavior = {
                 sequential: p.sequential,
                 dismissible: p.dismissible,
               })
-            : releaseDrawerWithoutSnaps({
-                swipeOffset: m.delta,
+            : DrawerGesture.releaseDrawerWithoutSnaps({
+                swipeOffset: delta,
                 draggedDistance,
                 velocity,
                 dimension: Math.min($.model.extent, scene.dimension),
@@ -202,8 +179,8 @@ export const drawerBehavior = {
                 dismissible: p.dismissible,
               }),
         );
-      }
-    }
+      },
+    });
   },
 };
 export function drawerBindings<M, Parts, Content>(

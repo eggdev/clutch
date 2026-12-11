@@ -1,10 +1,12 @@
 import { expect, test } from 'bun:test';
 
-import { blockUptimeStatusSpec } from '@repo/design-system/ui/block-uptime-status-state';
+import * as BlockUptimeStatusState from '@repo/design-system/ui/block-uptime-status-state';
 import { Schema } from 'effect';
 
 test('an open incident keeps its ongoing flag through the props schema', () => {
-  const incidents = Schema.decodeUnknownSync(blockUptimeStatusSpec.props.fields.incidents)([
+  const incidents = Schema.decodeUnknownSync(
+    BlockUptimeStatusState.blockUptimeStatusSpec.props.fields.incidents,
+  )([
     {
       id: 'api-1',
       service: 'api',

@@ -1,8 +1,8 @@
 import type { RecommendationOption } from '@repo/design-system/ui/recommendation-card-options';
 import { space } from '@repo/design-system/ui/tokens.stylex';
-import { ApprovalCard } from '@repo/design-system/ui/web/approval-card';
-import { FineTuneCard } from '@repo/design-system/ui/web/fine-tune-card';
-import { RecommendationCard } from '@repo/design-system/ui/web/recommendation-card';
+import { approvalCard } from '@repo/design-system/ui/web/approval-card';
+import { fineTuneCard } from '@repo/design-system/ui/web/fine-tune-card';
+import { recommendationCard } from '@repo/design-system/ui/web/recommendation-card';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -36,11 +36,11 @@ export function galleryAiCards<M>(h: Html.H<M>) {
     'approval-card': () =>
       h.div
         .class(stylex.props(layout.approval).className)
-        .children(ApprovalCard(h, { key: 'approval' })),
+        .children(approvalCard(h, { key: 'approval' })),
     'recommendation-card': () =>
       h.div.class(stylex.props(layout.recommendations).className).children(
-        RecommendationCard(h, { key: 'restock' }),
-        RecommendationCard(h, {
+        recommendationCard(h, { key: 'restock' }),
+        recommendationCard(h, {
           key: 'release',
           question: 'Ship this release today?',
           options: releaseOptions,
@@ -49,6 +49,6 @@ export function galleryAiCards<M>(h: Html.H<M>) {
     'fine-tune-card': () =>
       h.div
         .class(stylex.props(layout.fineTune).className)
-        .children(FineTuneCard(h, { key: 'fine-tune' })),
+        .children(fineTuneCard(h, { key: 'fine-tune' })),
   };
 }

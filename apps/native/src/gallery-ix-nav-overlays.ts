@@ -2,12 +2,12 @@ import * as Native from '@effect/ui-native/Native';
 import type { IxCommandItem } from '@repo/design-system/ui/ix-command-palette-options';
 import type { IxContextMenuItem } from '@repo/design-system/ui/ix-context-menu-options';
 import type { IxTabItem } from '@repo/design-system/ui/ix-tabs-options';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxCommandPalette } from '@repo/design-system/ui/native/ix-command-palette';
-import { IxContextMenu } from '@repo/design-system/ui/native/ix-context-menu';
-import { IxTabs } from '@repo/design-system/ui/native/ix-tabs';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixCommandPalette } from '@repo/design-system/ui/native/ix-command-palette';
+import { ixContextMenu } from '@repo/design-system/ui/native/ix-context-menu';
+import { ixTabs } from '@repo/design-system/ui/native/ix-tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -60,7 +60,7 @@ const ContextMenuMessage = UiSchema.TaggedEnum({
 
 const ContextMenuDemo = Native.component({
   name: 'NativeIxContextMenuGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ last: Schema.String, shared: Schema.Number }),
   message: ContextMenuMessage,
 }).make({
@@ -80,7 +80,7 @@ const ContextMenuDemo = Native.component({
       { id: 'delete', label: 'Delete', shortcut: 'Del' },
     ];
     return h.view.style({ flexDirection: 'column', gap: 16 }).children(
-      IxContextMenu(h, {
+      ixContextMenu(h, {
         key: 'files',
         items,
         label: 'File actions',
@@ -102,7 +102,7 @@ const ContextMenuDemo = Native.component({
       h.text
         .style({ color: h.reads.theme.fgMuted })
         .children(`last action ${model.last}, shared ${model.shared}`),
-      IxContextMenu(h, {
+      ixContextMenu(h, {
         key: 'locked',
         items,
         label: 'Locked actions',
@@ -129,7 +129,7 @@ const PaletteMessage = UiSchema.TaggedEnum({
 
 const CommandPaletteDemo = Native.component({
   name: 'NativeIxCommandPaletteGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ open: Schema.Boolean, last: Schema.String }),
   message: PaletteMessage,
 }).make({
@@ -142,21 +142,21 @@ const CommandPaletteDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 16 }).children(
-      IxCommandPalette(h, {
+      ixCommandPalette(h, {
         key: 'inline',
         items: commandItems,
         label: 'Command palette',
         onSelect: (item) => PaletteMessage.Ran({ id: item.id }),
       }),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-        Button(h, {
+        button(h, {
           label: 'Open palette',
           variant: 'outline',
           onPress: PaletteMessage.Opened(),
         }),
         h.text.style({ color: h.reads.theme.fgMuted }).children(`last command ${model.last}`),
       ),
-      IxCommandPalette(h, {
+      ixCommandPalette(h, {
         key: 'layer',
         items: commandItems,
         open: model.open,
@@ -174,7 +174,7 @@ const TabsMessage = UiSchema.TaggedEnum({
 
 const TabsDemo = Native.component({
   name: 'NativeIxTabsGalleryDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ value: Schema.String }),
   message: TabsMessage,
 }).make({
@@ -184,14 +184,14 @@ const TabsDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 16 }).children(
-      IxTabs(h, {
+      ixTabs(h, {
         key: 'account',
         items: tabItems,
         label: 'Account sections',
         defaultValue: 'overview',
         renderPanel: (v) => h.text.style({ color: h.reads.theme.fg }).children(`Panel for ${v}`),
       }),
-      IxTabs(h, {
+      ixTabs(h, {
         key: 'manual',
         items: tabItems,
         label: 'Manual sections',

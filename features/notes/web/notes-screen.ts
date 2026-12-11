@@ -1,33 +1,36 @@
-import { NoteDrafts } from '@features/notes/model/note-drafts';
-import {
-  notesDefinition,
-  notesContent,
-  notesLayers,
-  notesLogic,
-  NotesMessage,
-} from '@features/notes/model/notes';
+import * as ModelNoteDrafts from '@features/notes/model/note-drafts';
+import * as Notes from '@features/notes/model/notes';
 import { NoteRow } from '@features/notes/web/note-row';
 import { SpacesPanel } from '@features/notes/web/spaces-panel';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { List, ListItem } from '@repo/design-system/ui/web/list';
-import { Screen } from '@repo/design-system/ui/web/screen';
-import { TextField } from '@repo/design-system/ui/web/text-field';
-import { H1 } from '@repo/design-system/ui/web/typography';
-import { maxTitleLength } from '@repo/notes/contract/notes';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import * as WebList from '@repo/design-system/ui/web/list';
+import { screen } from '@repo/design-system/ui/web/screen';
+import { textField } from '@repo/design-system/ui/web/text-field';
+import * as Typography from '@repo/design-system/ui/web/typography';
+import * as ContractNotes from '@repo/notes/contract/notes';
+import { Array, Option } from 'effect';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { VirtualList } from 'effect/ui/kit';
 
-export const NotesScreen = Html.component(notesDefinition)
+export const NotesScreen = Html.component(Notes.notesDefinition)
   .make({
-    ...notesLogic,
+    ...Notes.notesLogic,
     view: (h, model) => {
-      const { member, space, count, ids, rejection } = notesContent(h.props.spaceId, h.queries);
-      return Screen(h)
+      const { member, maybeSpace, maybeCount, ids, maybeRejection } = Notes.notesContent(
+        h.props.spaceId,
+        h.queries,
+      );
+      const spaceName = Option.getOrElse(
+        Option.map(maybeSpace, (space) => space.name),
+        () => 'General',
+      );
+
+      return screen(h)
         .class('@container')
         .children(
           h.div
@@ -35,64 +38,64 @@ export const NotesScreen = Html.component(notesDefinition)
             .children(
               h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
                 h.div.class('flex items-baseline justify-between gap-3').children(
-                  H1(h).children(space?.name ?? 'General'),
-                  count !== undefined &&
-                    Badge(h, {
-                      label: count === 1 ? '1 note' : `${count} notes`,
+                  Typography.h1(h).children(spaceName),
+                  Option.isSome(maybeCount) &&
+                    badge(h, {
+                      label: maybeCount.value === 1 ? '1 note' : `${maybeCount.value} notes`,
                       variant: 'outline',
                       size: 'sm',
                       className: 'tabular-nums',
                     }),
                 ),
                 !member &&
-                  Alert(h, {
+                  WebAlert.alert(h, {
                     size: 'sm',
                     description: 'You are not in this space. Join it in Spaces to see its notes.',
                   }),
-                Card(h, { layout: 'row', size: 'sm' })
+                WebCard.card(h, { layout: 'row', size: 'sm' })
                   .attr('aria-label', 'Note creation')
                   .children(
-                    TextField(h, {
+                    textField(h, {
                       label: 'New note',
                       value: model.title,
-                      maxLength: maxTitleLength,
-                      onUpdate: (title) => NotesMessage.UpdatedTitle({ title }),
+                      maxLength: ContractNotes.maxTitleLength,
+                      onUpdate: (title) => Notes.NotesMessage.UpdatedTitle({ title }),
                     }).on('keydown', ({ key }) =>
-                      key === 'Enter' ? NotesMessage.SubmittedNote() : undefined,
+                      key === 'Enter' ? Notes.NotesMessage.SubmittedNote() : undefined,
                     ),
-                    Button(h, {
+                    button(h, {
                       label: 'Add',
                       variant: 'primary',
                       size: 'sm',
-                      onPress: NotesMessage.SubmittedNote(),
+                      onPress: Notes.NotesMessage.SubmittedNote(),
                     }),
                   ),
-                rejection &&
-                  Alert(h, {
+                Option.isSome(maybeRejection) &&
+                  WebAlert.alert(h, {
                     variant: 'destructive',
                     size: 'sm',
-                    description: rejection.reason,
+                    description: maybeRejection.value.reason,
                   }),
-                NoteDrafts(h, {
+                ModelNoteDrafts.NoteDrafts(h, {
                   view: () =>
-                    ids.length > 0
+                    Array.isReadonlyArrayNonEmpty(ids)
                       ? VirtualList(h, {
                           props: { keys: ids, itemSize: 56, initialCount: 10 },
                           view: (list) =>
                             list.viewport(h.div.class('max-h-96 overflow-auto')).children(
-                              list.list(List(h).attr('aria-label', 'Notes')).children(
+                              list.list(WebList.list(h).attr('aria-label', 'Notes')).children(
                                 list.items.map((index) => {
                                   const id = ids[index];
                                   return id === undefined
                                     ? null
                                     : list
-                                        .item({ element: ListItem(h).key(id), index })
+                                        .item({ element: WebList.listItem(h).key(id), index })
                                         .children(NoteRow(h, { key: id, props: { id } }));
                                 }),
                               ),
                             ),
                         })
-                      : EmptyState(h, {
+                      : emptyState(h, {
                           title: 'Start writing',
                           description: 'No notes yet. Type a title above, then press Add.',
                         }),
@@ -105,4 +108,4 @@ export const NotesScreen = Html.component(notesDefinition)
         );
     },
   })
-  .pipe(Component.provide(notesLayers));
+  .pipe(Component.provide(Notes.notesLayers));

@@ -7,12 +7,12 @@ import type { View } from 'effect/ui';
 function isContentList<M, R>(
   content: CheckboxGroupContent<M, R>,
 ): content is ReadonlyArray<CheckboxGroupContent<M, R>> {
-  return Array.isArray(content);
+  return globalThis.Array.isArray(content);
 }
 
 export function checkboxContent<M, R>(
   content: CheckboxGroupContent<M, R>,
-): Array<string | View.Content<M, R>> {
+): (string | View.Content<M, R>)[] {
   if (isContentList(content)) {
     return content.flatMap((item) => checkboxContent(item));
   }

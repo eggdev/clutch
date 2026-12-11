@@ -1,5 +1,5 @@
-import { Alert } from '@repo/design-system/ui/native/alert';
-import { Button } from '@repo/design-system/ui/native/button';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
+import { button } from '@repo/design-system/ui/native/button';
 import { dataState } from '@repo/design-system/ui/native/styles/data-state';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert, RotateCw } from 'lucide';
@@ -14,16 +14,19 @@ export function dataError<M>(
   },
 ) {
   return h.view.style(dataState(h.reads.theme).error.view).children(
-    Alert(h, { variant: 'destructive', icon: CircleAlert, description: options.message }),
-    options.onRetry === undefined
-      ? null
-      : Button(h, {
-          label: options.retryLabel,
-          variant: 'secondary',
-          size: 'sm',
-          icon: RotateCw,
-          onPress: options.onRetry,
-        }),
+    NativeAlert.alert(h, {
+      variant: 'destructive',
+      icon: CircleAlert,
+      description: options.message,
+    }),
+    options.onRetry !== undefined &&
+      button(h, {
+        label: options.retryLabel,
+        variant: 'secondary',
+        size: 'sm',
+        icon: RotateCw,
+        onPress: options.onRetry,
+      }),
   );
 }
 
@@ -40,7 +43,7 @@ export function dataLoading<M>(
     .prop('accessibilityState', { busy: true })
     .style(styles.loading.view)
     .children(
-      Array.from({ length: options.rows }, (_, index) =>
+      globalThis.Array.from({ length: options.rows }, (_, index) =>
         h.view.key(`row-${index}`).style(styles.bar.view),
       ),
     );

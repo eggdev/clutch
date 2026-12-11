@@ -1,36 +1,16 @@
-import {
-  EVAL_BASES,
-  EVAL_BEAT_MS,
-  EVAL_CANDS,
-  EVAL_CATEGORIES,
-  EVAL_COST,
-  EVAL_JUDGES,
-  EVAL_SECONDS_PER_CASE,
-  EVAL_TONE_COLOR,
-  EVAL_TOTAL,
-  fmtEvalCount,
-} from '@repo/design-system/ui/block-eval-suite-data';
+import * as BlockEvalSuiteData from '@repo/design-system/ui/block-eval-suite-data';
 import type { BlockEvalSuiteOptions } from '@repo/design-system/ui/block-eval-suite-options';
-import {
-  BlockEvalSuiteMessage as Message,
-  blockEvalSuiteSpec,
-  blockEvalSuiteState,
-  blockEvalSuiteView,
-  evalSuiteClock,
-} from '@repo/design-system/ui/block-eval-suite-state';
-import { menuLabel, menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
+import * as BlockEvalSuiteState from '@repo/design-system/ui/block-eval-suite-state';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { PillTabs, StopGlyph } from '@repo/design-system/ui/web/internal/agent-kit';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as AgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  evalChangeRowWeb,
-  evalSparkSvg,
-} from '@repo/design-system/ui/web/internal/block-eval-suite-parts';
+import * as BlockEvalSuiteParts from '@repo/design-system/ui/web/internal/block-eval-suite-parts';
 import { blockEvalSuiteWeb as web } from '@repo/design-system/ui/web/internal/block-eval-suite.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Play, X } from 'lucide';
@@ -58,8 +38,8 @@ function squareStyle(f: boolean, passed: boolean, bg: string) {
   return { borderColor: '#fdba74', backgroundColor: 'transparent', color: '#fdba74' };
 }
 
-const Control = Html.component(blockEvalSuiteSpec).make({
-  ...blockEvalSuiteState,
+const Control = Html.component(BlockEvalSuiteState.blockEvalSuiteSpec).make({
+  ...BlockEvalSuiteState.blockEvalSuiteState,
   view: (h, model) => {
     const {
       phase,
@@ -77,12 +57,12 @@ const Control = Html.component(blockEvalSuiteSpec).make({
       shown,
       visible,
       sparkValues,
-    } = blockEvalSuiteView(model);
+    } = BlockEvalSuiteState.blockEvalSuiteView(model);
 
     const escape = ({ key }: { readonly key: string }) => {
-      let msg: typeof Message.Type | undefined;
+      let msg: typeof BlockEvalSuiteState.BlockEvalSuiteMessage.Type | undefined;
       if (key === 'Escape' && running) {
-        msg = Message.Stop();
+        msg = BlockEvalSuiteState.BlockEvalSuiteMessage.Stop();
       }
       return msg;
     };
@@ -93,11 +73,11 @@ const Control = Html.component(blockEvalSuiteSpec).make({
       value: string,
       options: ReadonlyArray<string>,
       group: string,
-      pick: (v: string) => typeof Message.Type,
+      pick: (v: string) => typeof BlockEvalSuiteState.BlockEvalSuiteMessage.Type,
     ) =>
       running
         ? h.span.key(key).class(css(web.chipStatic)).children(value)
-        : DropdownMenu(h, {
+        : dropdownMenu(h, {
             key,
             className: css(web.menuWidth),
             trigger: h.button
@@ -105,61 +85,73 @@ const Control = Html.component(blockEvalSuiteSpec).make({
               .class(css(web.chipBtn))
               .children(value),
             nodes: [
-              menuLabel({}, group),
-              menuRadioGroup(
+              MenuNodes.menuLabel({}, group),
+              MenuNodes.menuRadioGroup(
                 { value, onValueChange: (v) => pick(v) },
-                ...options.map((o) => menuRadioItem({ value: o }, o)),
+                ...options.map((o) => MenuNodes.menuRadioItem({ value: o }, o)),
               ),
             ],
           });
 
     const action = running
-      ? Button(h, {
+      ? button(h, {
           variant: 'outline',
-          onPress: Message.Stop(),
+          onPress: BlockEvalSuiteState.BlockEvalSuiteMessage.Stop(),
         })
           .key('action')
           .attrs({ type: 'button', title: 'Stop (Escape)' })
           .on('keydown', escape, { preventDefault: false })
-          .children(StopGlyph(h, 10), 'Stop')
-      : Button(h, {
+          .children(AgentKit.stopGlyph(h, 10), 'Stop')
+      : button(h, {
           variant: 'primary',
-          onPress: Message.Start(),
+          onPress: BlockEvalSuiteState.BlockEvalSuiteMessage.Start(),
         })
           .key('action')
           .attr('type', 'button')
           .children(
-            Icon(h, { icon: Play, size: 14 }),
+            icon(h, { icon: Play, size: 14 }),
             phase === 'idle' ? 'Run suite' : 'Run again',
           );
 
     const header = h.div.class(css(web.header)).children(
       h.div.class(css(web.headerLead)).children(
         h.h2.class(css(web.title)).children('Booking assistant'),
-        h.p.class(css(web.subtitle)).children(`v14 against v13, ${EVAL_TOTAL} test cases`),
+        h.p
+          .class(css(web.subtitle))
+          .children(`v14 against v13, ${BlockEvalSuiteData.EVAL_TOTAL} test cases`),
         h.div.class(css(web.chipsRow)).children(
           chip(
             'eval-cand',
             'Version under test',
             model.cand,
-            EVAL_CANDS,
+            BlockEvalSuiteData.EVAL_CANDS,
             'Version under test',
-            (v) => Message.Cand({ value: v }),
+            (v) => BlockEvalSuiteState.BlockEvalSuiteMessage.Cand({ value: v }),
           ),
           'against',
-          chip('eval-base', 'Compared with', model.base, EVAL_BASES, 'Compared with', (v) =>
-            Message.Base({ value: v }),
+          chip(
+            'eval-base',
+            'Compared with',
+            model.base,
+            BlockEvalSuiteData.EVAL_BASES,
+            'Compared with',
+            (v) => BlockEvalSuiteState.BlockEvalSuiteMessage.Base({ value: v }),
           ),
           'graded by',
-          chip('eval-judge', 'Graded by', model.judge, EVAL_JUDGES, 'Graded by', (v) =>
-            Message.Judge({ value: v }),
+          chip(
+            'eval-judge',
+            'Graded by',
+            model.judge,
+            BlockEvalSuiteData.EVAL_JUDGES,
+            'Graded by',
+            (v) => BlockEvalSuiteState.BlockEvalSuiteMessage.Judge({ value: v }),
           ),
         ),
       ),
       action,
     );
 
-    const spark = evalSparkSvg(h, sparkValues);
+    const spark = BlockEvalSuiteParts.evalSparkSvg(h, sparkValues);
 
     const stats = h.div.class(css(web.statsGrid)).children(
       h.div
@@ -169,7 +161,7 @@ const Control = Html.component(blockEvalSuiteSpec).make({
           started && seen.length > 0
             ? h.p
                 .class(css(web.scoreVal))
-                .children(RollingNumber(h, { key: 'score', text: `${score.toFixed(1)}%` }))
+                .children(rollingNumber(h, { key: 'score', text: `${score.toFixed(1)}%` }))
             : h.p.class(css(web.scoreVal)).children('Not run yet'),
           h.p
             .class(css(web.scoreSub))
@@ -204,24 +196,28 @@ const Control = Html.component(blockEvalSuiteSpec).make({
           h.p.class(css(web.label)).children('Cost'),
           h.p.class(css(web.metaVal)).children(
             started
-              ? RollingNumber(h, {
+              ? rollingNumber(h, {
                   key: 'cost',
-                  text: `$${((EVAL_COST * model.n) / EVAL_TOTAL).toFixed(2)}`,
+                  text: `$${((BlockEvalSuiteData.EVAL_COST * model.n) / BlockEvalSuiteData.EVAL_TOTAL).toFixed(2)}`,
                 })
-              : `About $${EVAL_COST.toFixed(2)}`,
+              : `About $${BlockEvalSuiteData.EVAL_COST.toFixed(2)}`,
           ),
         ),
         h.div.children(
           h.p.class(css(web.label)).children('Time'),
           h.p
             .class(css(web.metaVal))
-            .children(started ? `${Math.round(model.n * EVAL_SECONDS_PER_CASE)}s` : 'About 2m 14s'),
+            .children(
+              started
+                ? `${Math.round(model.n * BlockEvalSuiteData.EVAL_SECONDS_PER_CASE)}s`
+                : 'About 2m 14s',
+            ),
         ),
       ),
     );
 
     const row = (cat: number) => {
-      const c = EVAL_CATEGORIES[cat];
+      const c = BlockEvalSuiteData.EVAL_CATEGORIES[cat];
       if (c === undefined) {
         return '';
       }
@@ -229,7 +225,7 @@ const Control = Html.component(blockEvalSuiteSpec).make({
       const done = mine.filter(finished);
       const ok = done.filter((x) => x.cand).length;
       const pct = done.length === 0 ? 0 : Math.round((ok / done.length) * 100);
-      const tone = EVAL_TONE_COLOR[c.tone];
+      const tone = BlockEvalSuiteData.EVAL_TONE_COLOR[c.tone];
       return h.li
         .key(`cat-${cat}`)
         .class(css(web.catRow))
@@ -245,7 +241,7 @@ const Control = Html.component(blockEvalSuiteSpec).make({
                   .key(`sq-${x.id}`)
                   .class(css(web.square))
                   .style(squareStyle(f, x.cand, tone.bg))
-                  .children(f && !x.cand ? Icon(h, { icon: X, size: 10 }) : '');
+                  .children(f && !x.cand ? icon(h, { icon: X, size: 10 }) : '');
               }),
             ),
           h.span.class(css(web.catRight)).children(
@@ -267,7 +263,7 @@ const Control = Html.component(blockEvalSuiteSpec).make({
                     h.span.class(css(web.catBar)).style({ backgroundColor: tone.bar }),
                     h.span
                       .class(css(web.catPct))
-                      .children(RollingNumber(h, { key: `pct-${cat}`, text: `${pct}%` })),
+                      .children(rollingNumber(h, { key: `pct-${cat}`, text: `${pct}%` })),
                   ),
           ),
         );
@@ -276,8 +272,8 @@ const Control = Html.component(blockEvalSuiteSpec).make({
     const matrix = h.div.class(css(web.matrixWrap)).children(
       h.div.class(css(web.matrixHead)).children(
         h.p.children(
-          RollingNumber(h, { key: 'seen', text: String(seen.length) }),
-          ` of ${EVAL_TOTAL} cases`,
+          rollingNumber(h, { key: 'seen', text: String(seen.length) }),
+          ` of ${BlockEvalSuiteData.EVAL_TOTAL} cases`,
         ),
         h.p.class(css(web.legend)).children(
           h.span.class(css(web.legendItem)).children(
@@ -285,13 +281,15 @@ const Control = Html.component(blockEvalSuiteSpec).make({
               .attr('aria-hidden', 'true')
               .class(css(web.dotsStack))
               .children(
-                h.span.class(css(web.dot)).style({ backgroundColor: EVAL_TONE_COLOR.blue.dot }),
+                h.span
+                  .class(css(web.dot))
+                  .style({ backgroundColor: BlockEvalSuiteData.EVAL_TONE_COLOR.blue.dot }),
                 h.span
                   .class(css(web.dot, web.dotOverlap))
-                  .style({ backgroundColor: EVAL_TONE_COLOR.orange.dot }),
+                  .style({ backgroundColor: BlockEvalSuiteData.EVAL_TONE_COLOR.orange.dot }),
                 h.span
                   .class(css(web.dot, web.dotOverlap))
-                  .style({ backgroundColor: EVAL_TONE_COLOR.pink.dot }),
+                  .style({ backgroundColor: BlockEvalSuiteData.EVAL_TONE_COLOR.pink.dot }),
               ),
             'Passed',
           ),
@@ -303,13 +301,13 @@ const Control = Html.component(blockEvalSuiteSpec).make({
       h.ol
         .attr('aria-label', 'Results by group of cases')
         .class(css(web.catList))
-        .children(EVAL_CATEGORIES.map((_, i) => row(i))),
+        .children(BlockEvalSuiteData.EVAL_CATEGORIES.map((_, i) => row(i))),
     );
 
     const changesBlock = h.div.class(css(web.changesWrap)).children(
       h.div.class(css(web.changesHeader)).children(
         h.h3.class(css(web.changesTitle)).children(`Changes against ${model.base}`),
-        PillTabs(h, {
+        AgentKit.pillTabs(h, {
           key: 'eval-changes-tabs',
           label: 'Changes to show',
           value: model.tab,
@@ -318,7 +316,7 @@ const Control = Html.component(blockEvalSuiteSpec).make({
             { value: 'worse', label: 'Worse', count: worse },
             { value: 'fixed', label: 'Fixed', count: fixed },
           ],
-          onChange: (v) => Message.Tab({ value: v }),
+          onChange: (v) => BlockEvalSuiteState.BlockEvalSuiteMessage.Tab({ value: v }),
         }),
       ),
       shown.length === 0
@@ -329,13 +327,20 @@ const Control = Html.component(blockEvalSuiteSpec).make({
               .class(css(web.changesList))
               .children(
                 visible.map((x, i) =>
-                  evalChangeRowWeb(h, x, i, model.open.includes(x.c.id), model.cand, model.base),
+                  BlockEvalSuiteParts.evalChangeRowWeb(
+                    h,
+                    x,
+                    i,
+                    model.open.includes(x.c.id),
+                    model.cand,
+                    model.base,
+                  ),
                 ),
               ),
             shown.length > 4
-              ? Button(h, {
+              ? button(h, {
                   variant: 'ghost',
-                  onPress: Message.More(),
+                  onPress: BlockEvalSuiteState.BlockEvalSuiteMessage.More(),
                 })
                   .key('more')
                   .attrs({ type: 'button', 'aria-expanded': model.more ? 'true' : 'false' })
@@ -347,7 +352,7 @@ const Control = Html.component(blockEvalSuiteSpec).make({
     return h.section
       .attr('aria-label', 'Evaluation run')
       .class(css(blockChrome.card))
-      .onMount(evalSuiteClock({ running, ms: EVAL_BEAT_MS }))
+      .onMount(BlockEvalSuiteState.evalSuiteClock({ running, ms: BlockEvalSuiteData.EVAL_BEAT_MS }))
       .on('keydown', escape, { preventDefault: false })
       .children(
         header,
@@ -359,14 +364,14 @@ const Control = Html.component(blockEvalSuiteSpec).make({
           .class(css(blockChromeWeb.srOnly))
           .children(
             phase === 'done'
-              ? `Finished. ${fmtEvalCount(EVAL_TOTAL)} of ${EVAL_TOTAL} cases, score ${score.toFixed(1)}%, ${changes.length} changed cases.`
+              ? `Finished. ${BlockEvalSuiteData.fmtEvalCount(BlockEvalSuiteData.EVAL_TOTAL)} of ${BlockEvalSuiteData.EVAL_TOTAL} cases, score ${score.toFixed(1)}%, ${changes.length} changed cases.`
               : model.note,
           ),
       );
   },
 });
 
-export function BlockEvalSuite<M>(h: Html.H<M>, options: BlockEvalSuiteOptions = {}) {
+export function blockEvalSuite<M>(h: Html.H<M>, options: BlockEvalSuiteOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

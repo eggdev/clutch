@@ -2,7 +2,7 @@ import type { CopyButtonOptions } from '@repo/design-system/ui/clipboard-options
 import { NativeCopyControl } from '@repo/design-system/ui/native/internal/clipboard';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-export const CopyButton = <M>(h: ThemedH<M>, options: CopyButtonOptions<M>) =>
+export const copyButton = <M>(h: ThemedH<M>, options: CopyButtonOptions<M>) =>
   NativeCopyControl(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

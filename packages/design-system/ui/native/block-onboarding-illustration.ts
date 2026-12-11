@@ -1,48 +1,38 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  CHECK_STROKE,
-  LAST_SCENE_INDEX,
-  SCENES,
-  SHAPE_PALETTE,
-  roundedRectPath,
-} from '@repo/design-system/ui/block-onboarding-illustration-data';
+import * as BlockOnboardingIllustrationData from '@repo/design-system/ui/block-onboarding-illustration-data';
 import type { BlockOnboardingIllustrationOptions } from '@repo/design-system/ui/block-onboarding-illustration-options';
-import {
-  BlockOnboardingIllustrationMessage as Message,
-  blockOnboardingIllustrationSpec,
-  blockOnboardingIllustrationState,
-  blockOnboardingIllustrationView,
-} from '@repo/design-system/ui/block-onboarding-illustration-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
+import * as BlockOnboardingIllustrationState from '@repo/design-system/ui/block-onboarding-illustration-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const DEFAULT_PALETTE = { stroke: '#60a5fa', fill: 'rgba(96, 165, 250, 0.15)' } as const;
 
 const Control = Native.component({
-  ...blockOnboardingIllustrationSpec,
-  reads: nativeThemeReads,
+  ...BlockOnboardingIllustrationState.blockOnboardingIllustrationSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  ...blockOnboardingIllustrationState,
+  ...BlockOnboardingIllustrationState.blockOnboardingIllustrationState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const { scene, copy, activeDot, stepText, nextLabel } = blockOnboardingIllustrationView(model);
+    const { scene, copy, activeDot, stepText, nextLabel } =
+      BlockOnboardingIllustrationState.blockOnboardingIllustrationView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -69,16 +59,16 @@ const Control = Native.component({
           })
           .children(
             h.view.style({ position: 'absolute', top: 8, right: 8 }).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
-                disabled: model.step === LAST_SCENE_INDEX,
-                onPress: Message.Skip(),
+                disabled: model.step === BlockOnboardingIllustrationData.LAST_SCENE_INDEX,
+                onPress: BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Skip(),
               })
                 .prop('accessibilityLabel', 'Skip')
                 .children(h.text.style(bodyText).children('Skip')),
             ),
-            chartSurface
+            ChartSvg.chartSurface
               .style({ width: svgWidth, height: svgHeight })
               .prop('vbWidth', 200)
               .prop('vbHeight', 110)
@@ -86,13 +76,14 @@ const Control = Native.component({
               .prop('bbHeight', svgHeight)
               .children(
                 scene.shapes.flatMap((s, i) => {
-                  const d = roundedRectPath(s);
-                  const palette = SHAPE_PALETTE[i] ?? DEFAULT_PALETTE;
+                  const d = BlockOnboardingIllustrationData.roundedRectPath(s);
+                  const palette =
+                    BlockOnboardingIllustrationData.SHAPE_PALETTE[i] ?? DEFAULT_PALETTE;
                   if (d === '') {
                     return [];
                   }
                   return [
-                    chartPath
+                    ChartSvg.chartPath
                       .key(`shape-${i}`)
                       .prop('d', d)
                       .prop('stroke', nativeColor(palette.stroke))
@@ -100,16 +91,15 @@ const Control = Native.component({
                       .prop('fill', nativeColor(palette.fill)),
                   ];
                 }),
-                scene.check > 0
-                  ? chartPath
-                      .key('check')
-                      .prop('d', 'M88 46l8 8 16-17')
-                      .prop('stroke', nativeColor(CHECK_STROKE))
-                      .prop('strokeWidth', 3)
-                      .prop('strokeLinecap', 1)
-                      .prop('strokeLinejoin', 1)
-                      .prop('fill', 'none')
-                  : undefined,
+                scene.check > 0 &&
+                  ChartSvg.chartPath
+                    .key('check')
+                    .prop('d', 'M88 46l8 8 16-17')
+                    .prop('stroke', nativeColor(BlockOnboardingIllustrationData.CHECK_STROKE))
+                    .prop('strokeWidth', 3)
+                    .prop('strokeLinecap', 1)
+                    .prop('strokeLinejoin', 1)
+                    .prop('fill', 'none'),
               ),
           ),
         h.view.style({ padding: 20, gap: 20 }).children(
@@ -118,7 +108,7 @@ const Control = Native.component({
             h.text
               .prop('accessibilityRole', 'header')
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 18,
                 lineHeight: 24,
                 fontWeight: '600',
@@ -136,10 +126,13 @@ const Control = Native.component({
             })
             .children(
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 6 }).children(
-                SCENES.map((s, i) => {
+                BlockOnboardingIllustrationData.SCENES.map((s, i) => {
                   const active = i === activeDot;
                   return Pressable(h, {
-                    onPress: () => Message.Went({ index: i }),
+                    onPress: () =>
+                      BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Went({
+                        index: i,
+                      }),
                   })
                     .key(`dot-${i}`)
                     .prop('accessible', true)
@@ -161,19 +154,21 @@ const Control = Native.component({
                 }),
               ),
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                Button(h, {
+                button(h, {
                   variant: 'outline',
                   size: 'sm',
                   disabled: model.step === 0 && !model.done,
-                  onPress: Message.Back(),
+                  onPress:
+                    BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Back(),
                 })
                   .key('back')
                   .prop('accessibilityLabel', 'Back')
                   .children(h.text.style(bodyText).children('Back')),
-                Button(h, {
+                button(h, {
                   variant: 'primary',
                   size: 'sm',
-                  onPress: Message.Next(),
+                  onPress:
+                    BlockOnboardingIllustrationState.BlockOnboardingIllustrationMessage.Next(),
                 })
                   .key('next')
                   .prop('accessibilityLabel', nextLabel)
@@ -193,7 +188,7 @@ const Control = Native.component({
  * Four-screen onboarding illustration tour: shapes transition across clinic
  * setup scenes with dot navigation, Back/Next, and Skip.
  */
-export function BlockOnboardingIllustration<M>(
+export function blockOnboardingIllustration<M>(
   h: ThemedH<M>,
   options: BlockOnboardingIllustrationOptions = {},
 ) {

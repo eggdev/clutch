@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Gauge } from '@repo/design-system/ui/native/gauge-chart';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import { gauge } from '@repo/design-system/ui/native/gauge-chart';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -9,13 +9,13 @@ import { UiSchema } from 'effect/ui';
 const keys = ['base', 'low', 'high'] as const;
 const values = { base: 72, low: 28, high: 91 } as const;
 type Key = keyof typeof values;
-const labels: Record<Key, string> = { base: 'Base', low: 'Low', high: 'High' };
+const labels: globalThis.Record<Key, string> = { base: 'Base', low: 'Low', high: 'High' };
 const Message = UiSchema.TaggedEnum({
   Selected: { key: Schema.Literals(keys) },
 });
 const Demo = Native.component({
   name: 'GalleryGauge',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ key: Schema.Literals(keys) }),
   message: Message,
 }).make({
@@ -28,14 +28,14 @@ const Demo = Native.component({
         .style({ flexDirection: 'row', gap: 8 })
         .children(
           keys.map((key) =>
-            Button(h, { label: labels[key], onPress: Message.Selected({ key }), size: 'sm' }).key(
+            button(h, { label: labels[key], onPress: Message.Selected({ key }), size: 'sm' }).key(
               key,
             ),
           ),
         ),
       h.view.style({ flexDirection: 'row', alignItems: 'flex-start', gap: 24 }).children(
         h.view.style({ width: 320 }).children(
-          Gauge(h, {
+          gauge(h, {
             key: 'charts-gauge-arc',
             centerValue: value,
             defaultLabel: 'Score',
@@ -43,7 +43,7 @@ const Demo = Native.component({
             value,
           }),
         ),
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-half',
           centerValue: value,
           defaultLabel: 'Load',
@@ -59,7 +59,7 @@ const Demo = Native.component({
         }),
       ),
       h.view.style({ width: 420, gap: 24 }).children(
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-linear-top',
           centerValue: value,
           defaultLabel: 'Progress',
@@ -70,7 +70,7 @@ const Demo = Native.component({
           value,
           width: 420,
         }),
-        Gauge(h, {
+        gauge(h, {
           key: 'charts-gauge-linear-right',
           centerValue: value,
           defaultLabel: 'Capacity',

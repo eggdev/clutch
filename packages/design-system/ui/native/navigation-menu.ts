@@ -1,6 +1,6 @@
 import { Modal } from '@effect/ui-native/kit';
 import type * as Native from '@effect/ui-native/Native';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { NavigationControl } from '@repo/design-system/ui/native/internal/navigation-menu-control';
 import type { Box } from '@repo/design-system/ui/native/internal/navigation-menu-control';
 import { navigationMenuSheet } from '@repo/design-system/ui/native/styles/navigation-menu-sheet';
@@ -12,7 +12,7 @@ import type {
   NavigationMenuParts,
   NavigationMenuSubOptions,
 } from '@repo/design-system/ui/navigation-menu-options';
-import { navigationMenuProps } from '@repo/design-system/ui/navigation-menu-state';
+import * as NavigationMenuState from '@repo/design-system/ui/navigation-menu-state';
 import { constUndefined } from 'effect/Function';
 import { ChevronDown } from 'lucide';
 
@@ -30,7 +30,7 @@ function triggerBody<M>(h: ThemedH<M>, styles: Styles, label: string, open: bool
     h.text.style(styles.trigger.text).children(label),
     h.view
       .style({ ...styles.chevron.view, transform: [{ rotate: open ? '180deg' : '0deg' }] })
-      .children(Icon(h, { icon: ChevronDown, size: 12 })),
+      .children(icon(h, { icon: ChevronDown, size: 12 })),
   ] as const;
 }
 
@@ -45,7 +45,7 @@ function renderSub<M, R>(
   sub: NavigationMenuSubOptions<M, Box<M>, Content<M, R>>,
   root: Parts<M, R>,
 ) {
-  const props = navigationMenuProps(sub);
+  const props = NavigationMenuState.navigationMenuProps(sub);
   return NavigationControl(h, {
     key: sub.key,
     props,
@@ -85,7 +85,7 @@ function renderSub<M, R>(
  * on a trigger opens its panel in a modal, and a tap outside it, the back
  * request or a press on one of its links closes it.
  */
-export function NavigationMenu<M, R = never>(
+export function navigationMenu<M, R = never>(
   h: ThemedH<M>,
   options: NavigationMenuOptions<M, Box<M>, Content<M, R>>,
 ) {
@@ -100,7 +100,7 @@ export function NavigationMenu<M, R = never>(
   };
   return NavigationControl(h, {
     key: options.key,
-    props: navigationMenuProps(options),
+    props: NavigationMenuState.navigationMenuProps(options),
     onEmit: {
       ValueChanged: ({ value }) => options.onValueChange?.(value),
       LinkPressed: ({ link }) => presses.get(link),

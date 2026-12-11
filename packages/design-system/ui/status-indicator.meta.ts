@@ -1,8 +1,8 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const statusIndicatorMeta = {
-  component: 'StatusIndicator',
+  component: 'statusIndicator',
   whenNotToUse: [],
   aliases: ['presence dot', 'online status'],
-  example: "StatusIndicator(h, { status: 'online', size: 'sm' })",
+  example: "statusIndicator(h, { status: 'online', size: 'sm' })",
 } satisfies ComponentMeta;

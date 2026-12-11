@@ -69,7 +69,7 @@ export type BlockStatusOptions<M> = {
 /** The spec props of the state options and the caller's label overrides. */
 export const statusProps = <M>(
   options: BlockStatusOptions<M> & {
-    readonly labels?: Readonly<Record<string, string | undefined>> | undefined;
+    readonly labels?: Readonly<globalThis.Record<string, string | undefined>> | undefined;
   },
 ) => ({
   status: options.status ?? 'ready',
@@ -87,14 +87,14 @@ export const statusProps = <M>(
 /** A block's labels: its English defaults with the caller's overrides laid over them. */
 export const withLabels = <L extends object>(
   defaults: L,
-  set: Readonly<Record<string, string>>,
+  set: Readonly<globalThis.Record<string, string>>,
 ): L => ({
   ...defaults,
   ...set,
 });
 
 /** A label template with its `{name}` slots filled: `fill('{noun} passed', { noun: 'Forms' })`. */
-export const fill = (template: string, values: Readonly<Record<string, string>>) =>
+export const fill = (template: string, values: Readonly<globalThis.Record<string, string>>) =>
   template.replaceAll(/\{(\w+)\}/gu, (whole, name: string) => values[name] ?? whole);
 
 /** The categorical slot of the nth series: data-1 for the first, wrapping after nine. */

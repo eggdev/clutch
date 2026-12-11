@@ -41,7 +41,10 @@ export const EXPORTS: ReadonlyArray<ScheduledExport> = [
 ];
 
 export const STATE_BADGE: Readonly<
-  Record<ExportState, { readonly variant: 'success-light' | 'info' | 'error' | 'outline' }>
+  globalThis.Record<
+    ExportState,
+    { readonly variant: 'success-light' | 'info' | 'error' | 'outline' }
+  >
 > = {
   Ready: { variant: 'success-light' },
   Running: { variant: 'info' },

@@ -1,11 +1,5 @@
 import type { IxPopoverOptions, IxPopoverSide } from '@repo/design-system/ui/ix-popover-options';
-import {
-  ixPopoverAlignSchema,
-  ixPopoverMessage,
-  ixPopoverSideSchema,
-  ixPopoverSpec,
-  ixPopoverState,
-} from '@repo/design-system/ui/ix-popover-state';
+import * as IxPopoverState from '@repo/design-system/ui/ix-popover-state';
 import { ixPopover as styles } from '@repo/design-system/ui/styles/ix-popover';
 import { ixPopupsWeb as web } from '@repo/design-system/ui/web/internal/ix-popups.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -19,7 +13,7 @@ const RADIUS = 11;
 const MIN_W = 160;
 const MIN_H = 88;
 
-const FLIP: Record<IxPopoverSide, IxPopoverSide> = {
+const FLIP: globalThis.Record<IxPopoverSide, IxPopoverSide> = {
   top: 'bottom',
   bottom: 'top',
   left: 'right',
@@ -49,18 +43,18 @@ const aligned = (
 };
 
 const sender =
-  (queue: Queue.Queue<typeof ixPopoverMessage.Type, Cause.Done>) =>
-  (message: typeof ixPopoverMessage.Type) =>
+  (queue: Queue.Queue<typeof IxPopoverState.ixPopoverMessage.Type, Cause.Done>) =>
+  (message: typeof IxPopoverState.ixPopoverMessage.Type) =>
     Queue.offerUnsafe(queue, message);
 
 const popoverEffectArgs = {
-  side: ixPopoverSideSchema,
-  align: ixPopoverAlignSchema,
+  side: IxPopoverState.ixPopoverSideSchema,
+  align: IxPopoverState.ixPopoverAlignSchema,
   offset: Schema.Number,
   padding: Schema.Number,
   arrowSize: Schema.Number,
   boundary: Schema.String,
-  resolved: ixPopoverSideSchema,
+  resolved: IxPopoverState.ixPopoverSideSchema,
 };
 
 type EffectArgs = {
@@ -136,7 +130,7 @@ function placePopover(
   const a = anchor.getBoundingClientRect();
   const { left, top, right, bottom } = boundsOf(current.boundary, padding);
   panel.style.maxWidth = `${Math.max(MIN_W, right - left)}px`;
-  const room: Record<IxPopoverSide, number> = {
+  const room: globalThis.Record<IxPopoverSide, number> = {
     top: a.top - top - offset,
     bottom: bottom - a.bottom - offset,
     left: a.left - left - offset,
@@ -183,7 +177,7 @@ const IxPopoverEffects = Mount.makeStream(
   'IxPopoverEffects',
   { args: popoverEffectArgs },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof ixPopoverMessage.Type>((queue) =>
+    Stream.callback<typeof IxPopoverState.ixPopoverMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -203,7 +197,7 @@ const IxPopoverEffects = Mount.makeStream(
           const next = placePopover(node, panel, anchor, arrow, content, current);
           if (resolved !== next) {
             resolved = next;
-            send(ixPopoverMessage.Resolved({ side: next }));
+            send(IxPopoverState.ixPopoverMessage.Resolved({ side: next }));
           }
         };
 
@@ -225,7 +219,7 @@ const IxPopoverEffects = Mount.makeStream(
           if (panel.contains(target) || anchor.contains(target)) {
             return;
           }
-          send(ixPopoverMessage.CloseRequested());
+          send(IxPopoverState.ixPopoverMessage.CloseRequested());
         };
         const onKeyDown = (event: KeyboardEvent) => {
           if (event.key !== 'Escape') {
@@ -233,7 +227,7 @@ const IxPopoverEffects = Mount.makeStream(
           }
           event.stopPropagation();
           anchor.focus({ preventScroll: true });
-          send(ixPopoverMessage.CloseRequested());
+          send(IxPopoverState.ixPopoverMessage.CloseRequested());
         };
         const onFocusOut = (event: FocusEvent) => {
           const next = event.relatedTarget;
@@ -243,7 +237,7 @@ const IxPopoverEffects = Mount.makeStream(
           if (panel.contains(next) || anchor.contains(next)) {
             return;
           }
-          send(ixPopoverMessage.CloseRequested());
+          send(IxPopoverState.ixPopoverMessage.CloseRequested());
         };
         const observer =
           typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule);
@@ -287,17 +281,17 @@ const IxPopoverEffects = Mount.makeStream(
 );
 
 const onEscape = ({ key }: { readonly key: string }) =>
-  key === 'Escape' ? ixPopoverMessage.CloseRequested() : undefined;
+  key === 'Escape' ? IxPopoverState.ixPopoverMessage.CloseRequested() : undefined;
 
-const Control = Html.component(ixPopoverSpec).make({
-  ...ixPopoverState,
+const Control = Html.component(IxPopoverState.ixPopoverSpec).make({
+  ...IxPopoverState.ixPopoverState,
   parts: (p, model) => {
     const open = p.props.open ?? model.internal;
     return {
       open,
       resolved: model.resolved,
       trigger: p.part('button', (button) =>
-        button.on('click', ixPopoverMessage.Toggled()).on('keydown', onEscape),
+        button.on('click', IxPopoverState.ixPopoverMessage.Toggled()).on('keydown', onEscape),
       ),
       floating: p.part('div', (wrap) =>
         wrap.onMount(
@@ -321,7 +315,7 @@ const Control = Html.component(ixPopoverSpec).make({
  * A button that opens a floating panel with an arrow, placed on a side with
  * room, and dismissed by a press outside, Escape, or focus leaving.
  */
-export function IxPopover<M, R = never>(
+export function ixPopover<M, R = never>(
   h: Html.H<M>,
   options: IxPopoverOptions<M, View.Content<M, R>>,
 ) {
@@ -360,36 +354,35 @@ export function IxPopover<M, R = never>(
               ),
           )
           .children(options.trigger),
-        parts.open
-          ? parts
-              .floating(h.div.key('popover').class(stylex.props(web.popoverFloating).className))
-              .children(
-                parts
-                  .panel(
-                    h.div
-                      .attrs({
-                        id: uid,
-                        role: 'dialog',
-                        'aria-label': options.label,
-                        tabindex: '-1',
-                        'data-side': side,
-                      })
-                      .class(
-                        stylex.props(styles.panel, web.popoverPanel).className,
-                        options.className,
-                      ),
-                  )
-                  .children(
-                    h.span
-                      .attr('aria-hidden', 'true')
-                      .class(stylex.props(web.popoverArrow, ARROW_EDGE[side]).className)
-                      .style({ width: `${arrowSize}px`, height: `${arrowSize}px` }),
-                    h.div
-                      .class(stylex.props(styles.content, web.popoverContent).className)
-                      .children(options.children ?? null),
-                  ),
-              )
-          : null,
+        parts.open &&
+          parts
+            .floating(h.div.key('popover').class(stylex.props(web.popoverFloating).className))
+            .children(
+              parts
+                .panel(
+                  h.div
+                    .attrs({
+                      id: uid,
+                      role: 'dialog',
+                      'aria-label': options.label,
+                      tabindex: '-1',
+                      'data-side': side,
+                    })
+                    .class(
+                      stylex.props(styles.panel, web.popoverPanel).className,
+                      options.className,
+                    ),
+                )
+                .children(
+                  h.span
+                    .attr('aria-hidden', 'true')
+                    .class(stylex.props(web.popoverArrow, ARROW_EDGE[side]).className)
+                    .style({ width: `${arrowSize}px`, height: `${arrowSize}px` }),
+                  h.div
+                    .class(stylex.props(styles.content, web.popoverContent).className)
+                    .children(options.children ?? null),
+                ),
+            ),
       );
     },
   });

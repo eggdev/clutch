@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { tooltipExamples } from '@repo/application/ui/gallery-bar-charts';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { BarChart } from '@repo/design-system/ui/native/bar-chart';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryBarCharts from '@repo/application/ui/gallery-bar-charts';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { barChart } from '@repo/design-system/ui/native/bar-chart';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -12,7 +12,7 @@ import { galleryCharts } from '@/src/gallery-charts';
 
 const Charts = Native.component({
   name: 'CartesianChartsTest',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -21,7 +21,10 @@ const Charts = Native.component({
   view: (h) =>
     h.view.children(
       galleryCharts(h)['chart-area'](),
-      BarChart(h, { key: 'tooltip', ...tooltipExamples['chart-tooltip-label-custom'] }),
+      barChart(h, {
+        key: 'tooltip',
+        ...GalleryBarCharts.tooltipExamples['chart-tooltip-label-custom'],
+      }),
     ),
 });
 const Root = Native.component({
@@ -31,7 +34,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Charts(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Charts(h, {}) }),
 });
 const byLabel = (label: string) =>
   Locator.make(label, (root) =>
@@ -58,7 +61,8 @@ test('the area card puts its description in the header and its note in the foote
       expect(trend).toBeLessThan(note);
       // The area edge is a 2px line in the series' ink.
       const edges = Locator.elements(play.root.container).filter(
-        (n) => n.tag === 'chartPath' && n.props?.['stroke'] === nativeTokens.light.data1Ink,
+        (n) =>
+          n.tag === 'chartPath' && n.props?.['stroke'] === NativeTokens.nativeTokens.light.data1Ink,
       );
       expect(edges.map((n) => n.props?.['strokeWidth'])).toEqual([2]);
     }).pipe(
@@ -111,7 +115,7 @@ test('a stacked bar chart with a fixed tooltip heading reports the touched day',
 
 const States = Native.component({
   name: 'BarStatesNativeTest',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -126,7 +130,7 @@ const StatesRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => States(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => States(h, {}) }),
 });
 
 test('the empty chart offers its next step, and the caller answers it with rows', async () => {

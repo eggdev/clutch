@@ -2,7 +2,7 @@ import { agentCommand } from '@/agent-command';
 import { benchCommand } from '@/bench-command';
 import { checksCommand } from '@/checks-command';
 import { doctorCommand } from '@/doctor-command';
-import { factoryCommand } from '@/factory-command';
+import * as FactoryCommand from '@/factory-command';
 import { frictionCommand } from '@/friction-command';
 import { initCommand } from '@/init-command';
 import { installCommand } from '@/install-command';
@@ -13,7 +13,7 @@ import { ratchetCommand } from '@/ratchet-command';
 import { riskCommand } from '@/risk-command';
 import { rulesetCommand } from '@/ruleset-command';
 import { scoreCommand } from '@/score-command';
-import { ticketsCommand, ticketsUsage } from '@/tickets-command';
+import * as TicketsCommand from '@/tickets-command';
 import { verifyCommand } from '@/verify-command';
 import { workflowCommand } from '@/workflow-command';
 import { worktreeCommand } from '@/worktree-command';
@@ -21,13 +21,13 @@ import { worktreeCommand } from '@/worktree-command';
 type Command = {
   usage: string;
   summary: string;
-  run: (args: Array<string>, cwd: string) => Promise<number>;
+  run: (args: string[], cwd: string) => Promise<number>;
   /** The command reads Clutch's own files, so it runs only from a Clutch clone. */
   clone?: true;
 };
 
 /** Each `clutch <name>` command. With no command, the CLI runs `install`. */
-export const commands: Record<string, Command> = {
+export const commands: globalThis.Record<string, Command> = {
   install: {
     usage: 'clutch [install] [--yes] [--agent NAME]',
     summary: 'Install Clutch into this project, then run or hand off the kickoff stages.',
@@ -50,7 +50,7 @@ export const commands: Record<string, Command> = {
     usage: 'clutch factory --check [--root DIR] [--json]\nclutch factory --write-schemas DIR',
     summary:
       'Check the factory tree: its agents, automations, runners, scorers and models. Exits 1 on a problem.',
-    run: factoryCommand,
+    run: FactoryCommand.factoryCommand,
   },
   bench: {
     usage: 'clutch bench <name> [--config NAME] [--task NAME] [--json]',
@@ -99,10 +99,10 @@ export const commands: Record<string, Command> = {
     run: issuesCommand,
   },
   tickets: {
-    usage: ticketsUsage,
+    usage: TicketsCommand.ticketsUsage,
     summary:
       'Add, route, claim and update tickets in the store that every worktree of the project shares. Each command prints JSON.',
-    run: ticketsCommand,
+    run: TicketsCommand.ticketsCommand,
   },
   friction: {
     usage:

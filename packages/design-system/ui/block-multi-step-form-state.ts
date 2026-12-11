@@ -1,14 +1,5 @@
-import {
-  FORM_CREATE_MS,
-  FORM_DAYS,
-  FORM_KINDS,
-  FORM_PEOPLE,
-  FORM_ROOMS,
-  FORM_STEPS,
-  clamp,
-  plural,
-} from '@repo/design-system/ui/block-multi-step-form-data';
-import { Effect, Schema, Stream } from 'effect';
+import * as BlockMultiStepFormData from '@repo/design-system/ui/block-multi-step-form-data';
+import { Effect, Match, Schema, Stream } from 'effect';
 import { Component, Subscription, UiSchema } from 'effect/ui';
 
 export const BlockMultiStepFormMessage = UiSchema.TaggedEnum({
@@ -84,21 +75,40 @@ const state = {
       if (m.creating || m.created) {
         return m;
       }
-      const next = clamp(index, 0, Math.min(m.furthest, FORM_STEPS.length - 1));
+      const next = BlockMultiStepFormData.clamp(
+        index,
+        0,
+        Math.min(m.furthest, BlockMultiStepFormData.FORM_STEPS.length - 1),
+      );
       return $.evolve({ index: next });
     },
     Named: ($, { value }) => $.evolve({ name: value, nameError: '' }),
     PickedKind: ($, { value }) => $.evolve({ kind: value }),
     ToggledDay: ($, { day, on }) =>
       $.evolve({
-        days: FORM_DAYS.filter((d) => (d === day ? on : $.model.days.includes(d))),
+        days: BlockMultiStepFormData.FORM_DAYS.filter((d) =>
+          d === day ? on : $.model.days.includes(d),
+        ),
         daysError: '',
       }),
     SetOpens: ($, { value }) => $.evolve({ opens: value, hoursError: '' }),
     SetCloses: ($, { value }) => $.evolve({ closes: value, hoursError: '' }),
-    SetRooms: ($, { value }) => $.evolve({ rooms: clamp(value, FORM_ROOMS.min, FORM_ROOMS.max) }),
+    SetRooms: ($, { value }) =>
+      $.evolve({
+        rooms: BlockMultiStepFormData.clamp(
+          value,
+          BlockMultiStepFormData.FORM_ROOMS.min,
+          BlockMultiStepFormData.FORM_ROOMS.max,
+        ),
+      }),
     SetPeople: ($, { value }) =>
-      $.evolve({ people: clamp(value, FORM_PEOPLE.min, FORM_PEOPLE.max) }),
+      $.evolve({
+        people: BlockMultiStepFormData.clamp(
+          value,
+          BlockMultiStepFormData.FORM_PEOPLE.min,
+          BlockMultiStepFormData.FORM_PEOPLE.max,
+        ),
+      }),
     SetVisit: ($, { value }) => $.evolve({ visit: value }),
     Back: ($) =>
       $.model.creating || $.model.created
@@ -109,13 +119,13 @@ const state = {
       if (m.creating || m.created) {
         return m;
       }
-      switch (m.index) {
-        case 0: {
-          return m.name.trim() === ''
+      return Match.value(m.index).pipe(
+        Match.when(0, () =>
+          m.name.trim() === ''
             ? $.evolve({ nameError: 'Enter the clinic name.' })
-            : $.evolve({ index: 1, furthest: Math.max(m.furthest, 1) });
-        }
-        case 1: {
+            : $.evolve({ index: 1, furthest: Math.max(m.furthest, 1) }),
+        ),
+        Match.when(1, () => {
           if (m.days.length === 0) {
             return $.evolve({ daysError: 'Pick at least one day.' });
           }
@@ -123,14 +133,10 @@ const state = {
             return $.evolve({ hoursError: 'Set a closing time after the opening time.' });
           }
           return $.evolve({ index: 2, furthest: Math.max(m.furthest, 2) });
-        }
-        case 2: {
-          return $.evolve({ index: 3, furthest: Math.max(m.furthest, 3) });
-        }
-        default: {
-          return $.evolve({ creating: true, createGeneration: m.createGeneration + 1 });
-        }
-      }
+        }),
+        Match.when(2, () => $.evolve({ index: 3, furthest: Math.max(m.furthest, 3) })),
+        Match.orElse(() => $.evolve({ creating: true, createGeneration: m.createGeneration + 1 })),
+      );
     },
     Created: ($) => ($.model.creating ? $.evolve({ creating: false, created: true }) : $.model),
     Restart: () => initialModel(),
@@ -138,9 +144,9 @@ const state = {
   subscriptions: definition.subscriptions(({ model, props }) => [
     model.creating &&
       Subscription.make('block-multi-step-form-create', model.createGeneration, () =>
-        Stream.fromEffect(Effect.sleep(props.createMs ?? FORM_CREATE_MS)).pipe(
-          Stream.as(Message.Created()),
-        ),
+        Stream.fromEffect(
+          Effect.sleep(props.createMs ?? BlockMultiStepFormData.FORM_CREATE_MS),
+        ).pipe(Stream.as(Message.Created())),
       ),
   ]),
 };
@@ -162,17 +168,23 @@ const blockMultiStepFormStateRaw = {
 /** Derived view model for `BlockMultiStepForm`, shared by web and native. */
 export function blockMultiStepFormView(model: Model) {
   const clinicName = model.name.trim();
-  const kindLabel = FORM_KINDS.find((k) => k.value === model.kind)?.label ?? 'Physiotherapy';
-  const step = FORM_STEPS[model.index] ?? FORM_STEPS[0];
-  const last = model.index === FORM_STEPS.length - 1;
+  const kindLabel =
+    BlockMultiStepFormData.FORM_KINDS.find((k) => k.value === model.kind)?.label ?? 'Physiotherapy';
+  const step =
+    BlockMultiStepFormData.FORM_STEPS[model.index] ?? BlockMultiStepFormData.FORM_STEPS[0];
+  const last = model.index === BlockMultiStepFormData.FORM_STEPS.length - 1;
   const summaryRows: ReadonlyArray<readonly [string, string, number]> = [
     ['Clinic', clinicName, 0],
     ['Practice', kindLabel, 0],
-    ['Open on', FORM_DAYS.filter((d) => model.days.includes(d)).join(', '), 1],
+    [
+      'Open on',
+      BlockMultiStepFormData.FORM_DAYS.filter((d) => model.days.includes(d)).join(', '),
+      1,
+    ],
     ['Hours', `${model.opens} to ${model.closes}`, 1],
     [
       'Rooms and team',
-      `${plural(model.rooms, 'room', 'rooms')}, ${plural(model.people, 'practitioner', 'practitioners')}`,
+      `${BlockMultiStepFormData.plural(model.rooms, 'room', 'rooms')}, ${BlockMultiStepFormData.plural(model.people, 'practitioner', 'practitioners')}`,
       2,
     ],
     ['Visits', `${model.visit} minutes`, 2],

@@ -1,40 +1,35 @@
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
-import { marketOptions, marketSimulator } from '@repo/application/ui/gallery-market-terminal';
-import { BlockMarketTerminal } from '@repo/design-system/ui/web/block-market-terminal';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
+import * as GalleryMarketTerminal from '@repo/application/ui/gallery-market-terminal';
+import { blockMarketTerminal } from '@repo/design-system/ui/web/block-market-terminal';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const market = marketSimulator('GalleryBlockMarketTerminal');
+const market = GalleryMarketTerminal.marketSimulator('GalleryBlockMarketTerminal');
 
 /** Prices that stream from the simulated feed, and orders the simulated exchange answers. */
 const Live = Html.component(market.spec).make({
   ...market.state,
   view: (h, model) =>
-    BlockMarketTerminal(h, {
+    blockMarketTerminal(h, {
       key: 'market-terminal',
-      ...marketOptions(),
+      ...GalleryMarketTerminal.marketOptions(),
       ...market.optionsOf(model),
     }),
 });
 
-const listings = loadSimulator('GalleryBlockMarketTerminalLoad');
+const listings = GalleryAnalytics.loadSimulator('GalleryBlockMarketTerminalLoad');
 
 /** The listings failed to load; Retry loads them. */
 const Failing = Html.component(listings.spec).make({
   ...listings.state,
   view: (h, model) =>
-    BlockMarketTerminal(h, {
+    blockMarketTerminal(h, {
       key: 'market-terminal',
-      ...marketOptions(model.data.status === 'ready'),
-      status: loadStatus(model.data.status),
+      ...GalleryMarketTerminal.marketOptions(model.data.status === 'ready'),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the listings. Try again.',
-      onRetry: () => listings.ask(LoadIntent.Retried()),
+      onRetry: () => listings.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -45,9 +40,13 @@ export function galleryBlockMarketTerminal<M>(h: Html.H<M>) {
       blockStates(
         h,
         Live(h, { key: 'live', props: {} }),
-        BlockMarketTerminal(h, { key: 'loading', ...marketOptions(false), status: 'loading' }),
-        Failing(h, { key: 'error', props: loadInitial('listings', 'error') }),
-        BlockMarketTerminal(h, { key: 'empty', ...marketOptions(false) }),
+        blockMarketTerminal(h, {
+          key: 'loading',
+          ...GalleryMarketTerminal.marketOptions(false),
+          status: 'loading',
+        }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('listings', 'error') }),
+        blockMarketTerminal(h, { key: 'empty', ...GalleryMarketTerminal.marketOptions(false) }),
       ),
   };
 }

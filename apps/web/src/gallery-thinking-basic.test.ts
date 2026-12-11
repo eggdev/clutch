@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { sampleSentences } from '@repo/design-system/ui/thinking-reasoning-state';
+import * as ThinkingReasoningState from '@repo/design-system/ui/thinking-reasoning-state';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -68,14 +68,14 @@ test('thinking reasoning reveals six sentences on schedule, collapses, and toggl
     Effect.gen(function* () {
       const p = yield* HtmlPlay.make(demo('thinking-reasoning'), {});
       const toggle = HtmlLocator.role('button', { name: /^Thought for \d+s$/u });
-      const firstSentence = sampleSentences[0] ?? '';
+      const firstSentence = ThinkingReasoningState.sampleSentences[0] ?? '';
       expect(p.root.text()).toContain('Thinking…');
       expect(p.root.text()).not.toContain(firstSentence);
 
       const delays = [700, 900, 800, 850, 800, 900];
       for (const [index, ms] of delays.entries()) {
         yield* TestClock.adjust(`${ms} millis`);
-        expect(p.root.text()).toContain(sampleSentences[index] ?? '');
+        expect(p.root.text()).toContain(ThinkingReasoningState.sampleSentences[index] ?? '');
       }
       expect(p.root.text()).toContain('Thinking…');
 
@@ -84,7 +84,7 @@ test('thinking reasoning reveals six sentences on schedule, collapses, and toggl
       expect(p.root.text()).not.toContain(firstSentence);
 
       yield* p.click(toggle);
-      for (const sentence of sampleSentences) {
+      for (const sentence of ThinkingReasoningState.sampleSentences) {
         expect(p.root.text()).toContain(sentence);
       }
 

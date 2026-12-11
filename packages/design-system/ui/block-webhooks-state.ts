@@ -1,16 +1,4 @@
-import {
-  Endpoint,
-  INITIAL_ENDPOINTS,
-  RETRY_AT,
-  RETRY_MS,
-  URL_OK,
-  failing,
-  hmacSha256Hex,
-  newEndpointSecret,
-  none,
-  payloadText,
-  stamp,
-} from '@repo/design-system/ui/block-webhooks-data';
+import * as BlockWebhooksData from '@repo/design-system/ui/block-webhooks-data';
 import { Effect, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -33,7 +21,9 @@ const Message = BlockWebhooksMessage;
 /** The endpoint answers after a moment: a 200 in a time that depends on the delivery. */
 const RetryDelivery = Command.make('WebhooksRetry', { args: { id: Schema.String } }, ({ id }) => {
   const ms = 110 + (([...id].reduce((a, c) => a + (c.codePointAt(0) ?? 0), 0) * 37) % 90);
-  return Effect.sleep(`${RETRY_MS} millis`).pipe(Effect.as(Message.RetryDone({ id, ms })));
+  return Effect.sleep(`${BlockWebhooksData.RETRY_MS} millis`).pipe(
+    Effect.as(Message.RetryDone({ id, ms })),
+  );
 });
 
 /** Signs `timestamp.payload` with the endpoint's secret: the `v1` of the signature header. */
@@ -41,7 +31,7 @@ const SignDelivery = Command.make(
   'WebhooksSign',
   { args: { id: Schema.String, secret: Schema.String, message: Schema.String } },
   ({ id, secret, message }) =>
-    hmacSha256Hex(secret, message).pipe(
+    BlockWebhooksData.hmacSha256Hex(secret, message).pipe(
       Effect.match({
         onSuccess: (v1) => Message.Signed({ id, v1 }),
         onFailure: () => Message.Signed({ id, v1: '' }),
@@ -50,8 +40,8 @@ const SignDelivery = Command.make(
 );
 
 const signing = (
-  endpoints: ReadonlyArray<Endpoint>,
-  sigs: Readonly<Record<string, string>>,
+  endpoints: ReadonlyArray<BlockWebhooksData.Endpoint>,
+  sigs: Readonly<globalThis.Record<string, string>>,
   id: string,
 ) => {
   let cmd: ReturnType<typeof SignDelivery.make> | undefined;
@@ -62,7 +52,7 @@ const signing = (
         cmd = SignDelivery.make({
           id,
           secret: e.secret,
-          message: `${stamp(d)}.${payloadText(e, d)}`,
+          message: `${BlockWebhooksData.stamp(d)}.${BlockWebhooksData.payloadText(e, d)}`,
         });
         break;
       }
@@ -75,7 +65,7 @@ export const blockWebhooksSpec = {
   name: 'DesignSystemBlockWebhooks',
   props: Schema.Struct({ className: Schema.optional(Schema.String) }),
   model: Schema.Struct({
-    endpoints: Schema.Array(Endpoint),
+    endpoints: Schema.Array(BlockWebhooksData.Endpoint),
     selected: Schema.String,
     delivery: Schema.String,
     tab: Schema.String,
@@ -95,7 +85,7 @@ const definition = Component.define(blockWebhooksSpec);
 const state = {
   init: definition.init(($) => {
     const base = $.set({
-      endpoints: [...INITIAL_ENDPOINTS],
+      endpoints: [...BlockWebhooksData.INITIAL_ENDPOINTS],
       selected: 'desk',
       delivery: 'd2',
       tab: 'payload',
@@ -107,7 +97,7 @@ const state = {
       notice: '',
       nextId: 1,
     });
-    const sign = signing(INITIAL_ENDPOINTS, {}, 'd2');
+    const sign = signing(BlockWebhooksData.INITIAL_ENDPOINTS, {}, 'd2');
     return sign === undefined ? base : base.run(sign);
   }),
   update: definition.update({
@@ -161,7 +151,7 @@ const state = {
                   ms,
                   attempt: x.attempt + 1,
                   state: 'ok' as const,
-                  retriedAt: RETRY_AT,
+                  retriedAt: BlockWebhooksData.RETRY_AT,
                 }
               : x,
           ),
@@ -180,22 +170,22 @@ const state = {
       if (name === '') {
         return $.evolve({ addError: 'Enter a name so you can find the endpoint in the list.' });
       }
-      if (!URL_OK.test(url)) {
+      if (!BlockWebhooksData.URL_OK.test(url)) {
         return $.evolve({
           addError: 'Use an https:// address, such as https://hooks.example.com/fernhill.',
         });
       }
       const id = `new-${$.model.nextId}`;
-      const endpoint: Endpoint = {
+      const endpoint: BlockWebhooksData.Endpoint = {
         id,
         name,
         url: url.replace(/^https:\/\//u, ''),
         added: '11 November 2026',
         addedBy: 'Priya Nair',
-        secret: newEndpointSecret(id),
+        secret: BlockWebhooksData.newEndpointSecret(id),
         apiVersion: '2026-09-01',
-        delivered: none(24),
-        failed: none(24),
+        delivered: BlockWebhooksData.none(24),
+        failed: BlockWebhooksData.none(24),
         deliveries: [],
       };
       return $.evolve({
@@ -228,7 +218,7 @@ const blockWebhooksStateRaw = {
 
 export function blockWebhooksView(model: BlockWebhooksModel) {
   const endpoint = model.endpoints.find((e) => e.id === model.selected) ?? model.endpoints[0];
-  const failingCount = model.endpoints.filter((e) => failing(e) > 0).length;
+  const failingCount = model.endpoints.filter((e) => BlockWebhooksData.failing(e) > 0).length;
   const countLabel = model.endpoints.length === 1 ? 'endpoint' : 'endpoints';
   const failLabel =
     failingCount === 0 ? 'none with failed deliveries' : `${failingCount} with failed deliveries`;

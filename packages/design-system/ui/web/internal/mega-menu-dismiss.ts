@@ -1,4 +1,4 @@
-import { megaMenuMessage } from '@repo/design-system/ui/mega-menu-state';
+import * as MegaMenuState from '@repo/design-system/ui/mega-menu-state';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -7,7 +7,7 @@ export const closeMegaMenuOutside = Mount.makeStream(
   'DesignSystemMegaMenuOutsidePress',
   {},
   (node: unknown) =>
-    Stream.callback<typeof megaMenuMessage.Type>((queue) =>
+    Stream.callback<typeof MegaMenuState.megaMenuMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           if (!(node instanceof HTMLElement)) {
@@ -15,7 +15,7 @@ export const closeMegaMenuOutside = Mount.makeStream(
           }
           const handler = (event: PointerEvent) => {
             if (event.target instanceof Node && !node.contains(event.target)) {
-              Queue.offerUnsafe(queue, megaMenuMessage.Close());
+              Queue.offerUnsafe(queue, MegaMenuState.megaMenuMessage.Close());
             }
           };
           node.ownerDocument.addEventListener('pointerdown', handler, true);

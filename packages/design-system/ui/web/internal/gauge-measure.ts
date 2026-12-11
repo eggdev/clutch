@@ -1,4 +1,4 @@
-import { GaugeMessage } from '@repo/design-system/ui/gauge-layout';
+import * as GaugeLayout from '@repo/design-system/ui/gauge-layout';
 import { Effect, Queue, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -7,7 +7,7 @@ export const measureGauge = Mount.makeStream(
   'DesignSystemGaugeSize',
   { args: {} },
   (node: unknown) =>
-    Stream.callback<typeof GaugeMessage.Type>((queue) =>
+    Stream.callback<typeof GaugeLayout.GaugeMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           if (!(node instanceof HTMLElement)) {
@@ -15,7 +15,10 @@ export const measureGauge = Mount.makeStream(
           }
           const report = () => {
             const box = node.getBoundingClientRect();
-            Queue.offerUnsafe(queue, GaugeMessage.Sized({ width: box.width, height: box.height }));
+            Queue.offerUnsafe(
+              queue,
+              GaugeLayout.GaugeMessage.Sized({ width: box.width, height: box.height }),
+            );
           };
           const observer = new ResizeObserver(report);
           observer.observe(node);

@@ -1,10 +1,10 @@
-import { builtInRefusals } from '@repo/sync/contract/command';
+import * as ContractCommand from '@repo/sync/contract/command';
 import type { CommandDeclaration } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import { fieldSchema } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { Load } from '@repo/sync/contract/record';
 import { sorted } from '@repo/sync/contract/sort';
-import { Schema } from 'effect';
+import { Array, Schema } from 'effect';
 import type { JsonSchema } from 'effect';
 
 /**
@@ -48,7 +48,7 @@ export function toolName(name: string): string {
   return name.replaceAll(/[/-]/gu, '_');
 }
 
-function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
+function commandTool(declared: CommandDeclaration): ToolDefinition[] {
   const { tool } = declared;
   if (tool === 'none') {
     return [];
@@ -57,7 +57,7 @@ function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
     Object.entries(declared.input)
       .filter(([, kind]) => kind !== 'now')
       .map(([name, kind]) => {
-        const schema = fieldSchema(kind, true);
+        const schema = Fields.fieldSchema(kind, true);
         if (kind === 'new-id') {
           return [
             name,
@@ -70,13 +70,15 @@ function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
           ];
         }
         const missing: unknown = undefined;
-        return [name, Schema.is(fieldSchema(kind))(missing) ? Schema.optionalKey(schema) : schema];
+        return [
+          name,
+          Schema.is(Fields.fieldSchema(kind))(missing) ? Schema.optionalKey(schema) : schema,
+        ];
       }),
   );
-  const input =
-    Object.keys(fields).length === 0
-      ? Schema.Record(Schema.String, Schema.Never)
-      : Schema.Struct(fields);
+  const input = Array.isReadonlyArrayEmpty(Object.keys(fields))
+    ? Schema.Record(Schema.String, Schema.Never)
+    : Schema.Struct(fields);
   return [
     {
       name: toolName(declared.name),
@@ -90,7 +92,7 @@ function commandTool(declared: CommandDeclaration): Array<ToolDefinition> {
         idempotentHint: tool.idempotent,
         openWorldHint: !tool.closed,
       },
-      refusals: [...sorted(declared.refuses), ...builtInRefusals],
+      refusals: [...sorted(declared.refuses), ...ContractCommand.builtInRefusals],
     },
   ];
 }
@@ -107,7 +109,7 @@ const readOnly = {
  * with a limit and a cursor, and the get tool gives one whole record, so no
  * call returns a list without a bound.
  */
-function readTools(declared: Load): Array<ToolDefinition> {
+function readTools(declared: Load): ToolDefinition[] {
   const { tool } = declared;
   if (tool === 'none') {
     return [];
@@ -139,7 +141,7 @@ function readTools(declared: Load): Array<ToolDefinition> {
         additionalProperties: false,
       },
       annotations: readOnly,
-      refusals: [...builtInRefusals],
+      refusals: [...ContractCommand.builtInRefusals],
     },
     {
       name: `${name}_get`,
@@ -155,7 +157,7 @@ function readTools(declared: Load): Array<ToolDefinition> {
         additionalProperties: false,
       },
       annotations: readOnly,
-      refusals: [...builtInRefusals],
+      refusals: [...ContractCommand.builtInRefusals],
     },
   ];
 }

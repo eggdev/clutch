@@ -1,5 +1,5 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import { words } from '@repo/design-system/ui/block-reply-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 
 export const PAGE_TITLE = 'Late cancellation policy';
 export const PAGE_SOURCE = 'Fernhill front desk handbook, section 4';
@@ -107,17 +107,17 @@ export function plan(question: string, passage: string, paras: ReadonlyArray<str
 }
 
 /** The words of a reply. */
-export const replyWords = (reply: string) => words(reply);
+export const replyWords = (reply: string) => BlockReplyData.words(reply);
 
 /** The data colors of a word diff: removed words in red, added words in green. */
 export const DIFF = {
   delWash: 'oklch(63.7% 0.237 25.331 / 0.2)',
   delInk: 'oklch(80.8% 0.114 19.571)',
   delLine: 'oklch(80.8% 0.114 19.571 / 0.7)',
-  addWash: withAlpha(hueColors.emerald.fill, 0.2),
-  addInk: hueColors.emerald.ink,
+  addWash: BlockColors.withAlpha(BlockColors.hueColors.emerald.fill, 0.2),
+  addInk: BlockColors.hueColors.emerald.ink,
   /** The page paragraph that was just changed: `bg-success/10`. */
   lit: 'oklch(0.45 0.1 150 / 0.1)',
   /** The tick after an applied edit. */
-  applied: hueColors.green.ink,
+  applied: BlockColors.hueColors.green.ink,
 } as const;

@@ -7,7 +7,7 @@ const runMigrator = Migrator.make({});
 const sqlMigrationName = /^(\d+)_([a-z0-9][a-z0-9_-]*)\.sql$/u;
 
 /** Splits a SQL migration file into executable SQL statements, stripping line comments. */
-function splitSqlStatements(source: string): Array<string> {
+function splitSqlStatements(source: string): string[] {
   return source
     .split(/;\s*(?:\r?\n|$)/u)
     .map((chunk) => chunk.replaceAll(/--[^\n]*$/gmu, '').trim())
@@ -36,7 +36,7 @@ export function migratePackage(db: SqlDatabase, name: string, folder: URL) {
         return [{ id: Number(parts[1]), name: parts[2], file }];
       })
       .toSorted((left, right) => left.id - right.id);
-    const loaded: Array<Migrator.ResolvedMigration> = [];
+    const loaded: Migrator.ResolvedMigration[] = [];
     for (const item of matched) {
       const content = yield* fs.readFileString(`${dir}/${item.file}`);
       const statements = splitSqlStatements(content);

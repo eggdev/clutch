@@ -1,25 +1,25 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { RadialChart } from '@repo/design-system/ui/native/radial-chart';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { radialChart } from '@repo/design-system/ui/native/radial-chart';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
 
 const Interactive = Native.component({
   name: 'NativeRadialInteraction',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
-    NativeThemeProvider(h, {
+    Theme.NativeThemeProvider(h, {
       view: () =>
         h.view.children(
-          RadialChart(h, { name: 'chart-radial-grid' }),
-          RadialChart(h, { name: 'chart-radial-shape' }),
+          radialChart(h, { name: 'chart-radial-grid' }),
+          radialChart(h, { name: 'chart-radial-shape' }),
         ),
     }),
 });
@@ -30,7 +30,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Interactive(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Interactive(h, {}) }),
 });
 const byLabel = (label: string) =>
   Locator.make(label, (root) =>

@@ -1,11 +1,4 @@
-import {
-  detectSlashToken,
-  filterSlashSkills,
-  formatPrompt,
-  hasPromptContent,
-  resolveAiAgentEnhancer,
-  stripSlashToken,
-} from '@repo/design-system/ui/ai-agent-input-helpers';
+import * as AiAgentInputHelpers from '@repo/design-system/ui/ai-agent-input-helpers';
 import { Effect, Schema, Stream } from 'effect';
 import { Subscription, UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
@@ -128,12 +121,12 @@ const closedMenu = {
   hoveredModel: '',
 } as const;
 
-const appendSkill = (skills: ReadonlyArray<string>, id: string): Array<string> =>
+const appendSkill = (skills: ReadonlyArray<string>, id: string): string[] =>
   skills.includes(id) ? [...skills] : [...skills, id];
 
 const applySlashSkill = ($: Update, id: string) =>
   $.evolve({
-    value: stripSlashToken($.model.value),
+    value: AiAgentInputHelpers.stripSlashToken($.model.value),
     skills: appendSkill($.model.skills, id),
     notice: 'none',
     ...closedSlash,
@@ -141,7 +134,7 @@ const applySlashSkill = ($: Update, id: string) =>
 
 const startEnhance = ($: Update) => {
   const { model, props } = $;
-  if (!hasPromptContent(model) || model.phase === 'enhancing') {
+  if (!AiAgentInputHelpers.hasPromptContent(model) || model.phase === 'enhancing') {
     return model;
   }
   return $.evolve({
@@ -150,7 +143,7 @@ const startEnhance = ($: Update) => {
     preValue: model.value,
     preSkills: [...model.skills],
     run: model.run + 1,
-    prompt: formatPrompt(model.value, model.skills, props.skills),
+    prompt: AiAgentInputHelpers.formatPrompt(model.value, model.skills, props.skills),
     ...closedSlash,
     ...closedMenu,
   });
@@ -158,10 +151,10 @@ const startEnhance = ($: Update) => {
 
 const submitPrompt = ($: Update) => {
   const { model, props } = $;
-  if (!hasPromptContent(model) || model.phase === 'enhancing') {
+  if (!AiAgentInputHelpers.hasPromptContent(model) || model.phase === 'enhancing') {
     return model;
   }
-  const formatted = formatPrompt(model.value, model.skills, props.skills);
+  const formatted = AiAgentInputHelpers.formatPrompt(model.value, model.skills, props.skills);
   return $.evolve({
     value: '',
     skills: [],
@@ -199,7 +192,7 @@ export const aiAgentInputState = {
   update: {
     Edited: ($: Update, { value }: { readonly value: string }) => {
       const { model } = $;
-      const slash = detectSlashToken(value);
+      const slash = AiAgentInputHelpers.detectSlashToken(value);
       return $.evolve({
         value,
         notice: 'none',
@@ -216,7 +209,7 @@ export const aiAgentInputState = {
     SlashClosed: ($: Update) => $.evolve({ ...closedSlash }),
     SlashMoved: ($: Update, { delta }: { readonly delta: number }) => {
       const { model, props } = $;
-      const results = filterSlashSkills(props.skills, model.slashQuery);
+      const results = AiAgentInputHelpers.filterSlashSkills(props.skills, model.slashQuery);
       if (results.length === 0) {
         return model;
       }
@@ -229,7 +222,7 @@ export const aiAgentInputState = {
       $.evolve({ slashIndex: index, slashKeyboard: false }),
     SlashAccepted: ($: Update) => {
       const { model, props } = $;
-      const results = filterSlashSkills(props.skills, model.slashQuery);
+      const results = AiAgentInputHelpers.filterSlashSkills(props.skills, model.slashQuery);
       const pick = results[model.slashIndex] ?? results[0];
       return pick === undefined ? model : applySlashSkill($, pick.id);
     },
@@ -325,7 +318,10 @@ export const aiAgentInputState = {
         'ai-agent-input-enhance',
         [model.run, props.instance] as const,
         ([run, instance]) => {
-          const enhancer = resolveAiAgentEnhancer(instance, props.enhanceDelayMs);
+          const enhancer = AiAgentInputHelpers.resolveAiAgentEnhancer(
+            instance,
+            props.enhanceDelayMs,
+          );
           return Stream.fromEffect(
             Effect.tryPromise({
               try: (signal) => enhancer(model.prompt, signal),

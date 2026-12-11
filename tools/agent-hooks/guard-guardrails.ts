@@ -1,13 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { editedFiles } from '@tools/agent-hooks/payload';
+import * as AgentHooksPayload from '@tools/agent-hooks/payload';
 import type { HookContext, Outcome, Payload } from '@tools/agent-hooks/payload';
 
 /** The list of guardrail files. It is a guardrail file too. */
 export const guardrailList = 'tools/guardrail-files.json';
 
-export function guardrailPatterns(root: string): Array<string> {
+export function guardrailPatterns(root: string): string[] {
   const list = JSON.parse(readFileSync(path.join(root, guardrailList), 'utf-8'));
   return list.patterns;
 }
@@ -23,7 +23,7 @@ export function guardGuardrails(payload: Payload, { agent, root }: HookContext):
     return { exitCode: 0 };
   }
   const patterns = guardrailPatterns(root).map((pattern) => new Bun.Glob(pattern));
-  const hits = editedFiles(payload, root).filter((file) =>
+  const hits = AgentHooksPayload.editedFiles(payload, root).filter((file) =>
     patterns.some((pattern) => pattern.match(file)),
   );
   if (!hits.length) {

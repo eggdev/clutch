@@ -1,33 +1,26 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { clamp } from '@repo/design-system/ui/block-metric-explorer-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMetricExplorerData from '@repo/design-system/ui/block-metric-explorer-data';
 import type { BlockMetricExplorerOptions } from '@repo/design-system/ui/block-metric-explorer-options';
-import {
-  BlockMetricExplorerMessage as Message,
-  blockMetricExplorerSpec,
-  blockMetricExplorerState,
-  blockMetricExplorerEmit,
-  blockMetricExplorerProps,
-  blockMetricExplorerView,
-} from '@repo/design-system/ui/block-metric-explorer-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { StatusBody } from '@repo/design-system/ui/native/internal/block-analytics';
-import {
-  METRIC_CHART_HEIGHT,
-  metricExplorerChartSvg,
-} from '@repo/design-system/ui/native/internal/block-metric-explorer-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockMetricExplorerState from '@repo/design-system/ui/block-metric-explorer-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { statusBody } from '@repo/design-system/ui/native/internal/block-analytics';
+import * as BlockMetricExplorerSvg from '@repo/design-system/ui/native/internal/block-metric-explorer-svg';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The card while the weeks load, fail or have none. */
 function statusCard(
-  h: ThemedH<typeof Message.Type>,
-  p: typeof blockMetricExplorerSpec.props.Type,
-  v: ReturnType<typeof blockMetricExplorerView>,
-  header: Native.NoTextInput<typeof Message.Type, never>,
+  h: ThemedH<typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type>,
+  p: typeof BlockMetricExplorerState.blockMetricExplorerSpec.props.Type,
+  v: ReturnType<typeof BlockMetricExplorerState.blockMetricExplorerView>,
+  header: Native.NoTextInput<
+    typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type,
+    never
+  >,
 ) {
   return h.view
     .prop('accessibilityLabel', p.title)
@@ -35,10 +28,12 @@ function statusCard(
     .style(blockChrome(h.reads.theme).card.view)
     .children(
       header,
-      StatusBody(h, {
+      statusBody(h, {
         status: p.status,
         errorMessage: p.errorMessage,
-        retry: p.canRetry ? Message.Retried() : undefined,
+        retry: p.canRetry
+          ? BlockMetricExplorerState.BlockMetricExplorerMessage.Retried()
+          : undefined,
         empty: p.empty,
         isEmpty: v.isEmpty,
         labels: v.labels,
@@ -48,13 +43,16 @@ function statusCard(
     );
 }
 
-const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThemeReads }).make({
-  ...blockMetricExplorerState,
+const Control = Native.component({
+  ...BlockMetricExplorerState.blockMetricExplorerSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockMetricExplorerState.blockMetricExplorerState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const p = h.props;
-    const v = blockMetricExplorerView(p, model);
+    const v = BlockMetricExplorerState.blockMetricExplorerView(p, model);
     const {
       labels: words,
       count,
@@ -75,27 +73,31 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
     } = v;
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
     };
 
     const indexAtX = (x: number) =>
-      clamp(Math.round((x / Math.max(1, model.chartWidth)) * (count - 1)), 0, count - 1);
+      BlockMetricExplorerData.clamp(
+        Math.round((x / Math.max(1, model.chartWidth)) * (count - 1)),
+        0,
+        count - 1,
+      );
 
     const pillPicker = (
       label: string,
       options: ReadonlyArray<{ readonly value: string; readonly label: string }>,
       current: string,
-      onSelect: (value: string) => typeof Message.Type,
+      onSelect: (value: string) => typeof BlockMetricExplorerState.BlockMetricExplorerMessage.Type,
     ) =>
       h.view
         .prop('accessible', true)
@@ -150,7 +152,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
             p.subtitle !== '' && h.text.style(chrome.subtitle.text).children(p.subtitle),
           ),
         pillPicker(words.range, v.rangeOptions, model.range, (range) =>
-          Message.PickedRange({ range }),
+          BlockMetricExplorerState.BlockMetricExplorerMessage.PickedRange({ range }),
         ),
       );
     if (p.status !== 'ready' || v.isEmpty) {
@@ -168,7 +170,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
         })
         .children(
           pillPicker(words.metric, v.metricOptions, model.metric, (id) =>
-            Message.PickedMetric({ metric: id }),
+            BlockMetricExplorerState.BlockMetricExplorerMessage.PickedMetric({ metric: id }),
           ),
         ),
       h.view.style({ padding: 16, gap: 16 }).children(
@@ -177,7 +179,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
           h.view
             .style({
               width: 44,
-              height: METRIC_CHART_HEIGHT,
+              height: BlockMetricExplorerSvg.METRIC_CHART_HEIGHT,
               justifyContent: 'space-between',
               alignItems: 'flex-end',
             })
@@ -190,13 +192,24 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
               ),
             ),
           h.view
-            .style({ flex: 1, height: METRIC_CHART_HEIGHT })
+            .style({ flex: 1, height: BlockMetricExplorerSvg.METRIC_CHART_HEIGHT })
             .prop('accessible', true)
-            .prop('accessibilityLabel', fill(words.chartName, { title: metric.title }))
-            .on('layout', ({ layout }) => Message.MeasuredChart({ width: layout.width }))
-            .on('pointerDown', ({ offsetX }) => Message.Activated({ index: indexAtX(offsetX) }))
+            .prop(
+              'accessibilityLabel',
+              BlockAnalytics.fill(words.chartName, { title: metric.title }),
+            )
+            .on('layout', ({ layout }) =>
+              BlockMetricExplorerState.BlockMetricExplorerMessage.MeasuredChart({
+                width: layout.width,
+              }),
+            )
+            .on('pointerDown', ({ offsetX }) =>
+              BlockMetricExplorerState.BlockMetricExplorerMessage.Activated({
+                index: indexAtX(offsetX),
+              }),
+            )
             .children(
-              metricExplorerChartSvg({
+              BlockMetricExplorerSvg.metricExplorerChartSvg({
                 values: window,
                 domainMin: fit.min,
                 domainMax: fit.max,
@@ -247,29 +260,28 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                     .key('val')
                     .style({ ...bodyText, fontSize: 16, fontWeight: '600' })
                     .children(
-                      RollingNumber(h, {
+                      rollingNumber(h, {
                         key: 'metric-explorer-pinned',
                         text: v.format(pinValue),
                       }),
                     ),
-              pinValue !== null && pinDate !== undefined
-                ? h.text.key('when').style(mutedText).children(v.weekOf(pinDate))
-                : undefined,
-              pinValue === null
-                ? undefined
-                : Pressable(h, {
-                    onPress: Message.Unpinned(),
-                    props: { pressedStyle: { opacity: 0.7 } },
-                  })
-                    .key('clear')
-                    .prop('accessible', true)
-                    .prop('accessibilityRole', 'button')
-                    .prop('accessibilityLabel', words.clearPin)
-                    .children(
-                      h.text
-                        .style({ ...mutedText, textDecorationLine: 'underline' })
-                        .children(words.clearPin),
-                    ),
+              pinValue !== null &&
+                pinDate !== undefined &&
+                h.text.key('when').style(mutedText).children(v.weekOf(pinDate)),
+              pinValue !== null &&
+                Pressable(h, {
+                  onPress: BlockMetricExplorerState.BlockMetricExplorerMessage.Unpinned(),
+                  props: { pressedStyle: { opacity: 0.7 } },
+                })
+                  .key('clear')
+                  .prop('accessible', true)
+                  .prop('accessibilityRole', 'button')
+                  .prop('accessibilityLabel', words.clearPin)
+                  .children(
+                    h.text
+                      .style({ ...mutedText, textDecorationLine: 'underline' })
+                      .children(words.clearPin),
+                  ),
             ),
             h.view.style({ gap: 4 }).children(
               h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
@@ -284,7 +296,7 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                   .children(hasHover && shown !== last ? words.hoveredWeek : words.thisWeek),
               ),
               h.text.style({ ...bodyText, fontSize: 16, fontWeight: '600' }).children(
-                RollingNumber(h, {
+                rollingNumber(h, {
                   key: 'metric-explorer-shown',
                   text: v.format(shownValue),
                 }),
@@ -307,21 +319,20 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
                           color: diffHex,
                         })
                         .children(
-                          RollingNumber(h, {
+                          rollingNumber(h, {
                             key: 'metric-explorer-diff',
                             text: v.diffText(diff),
                           }),
                         ),
-                      metric.kind === 'count' && pinValue !== null
-                        ? h.text.style(mutedText).children(v.signedPct(pct))
-                        : undefined,
+                      metric.kind === 'count' &&
+                        pinValue !== null &&
+                        h.text.style(mutedText).children(v.signedPct(pct)),
                     ),
-              diff === null
-                ? undefined
-                : h.text
-                    .key('note')
-                    .style(mutedText)
-                    .children(shown === pin ? words.pinnedItself : words.fromPinned),
+              diff !== null &&
+                h.text
+                  .key('note')
+                  .style(mutedText)
+                  .children(shown === pin ? words.pinnedItself : words.fromPinned),
             ),
           ),
       ),
@@ -333,10 +344,10 @@ const Control = Native.component({ ...blockMetricExplorerSpec, reads: nativeThem
  * Weekly metrics on a line chart. Pin a week, then tap any other week to read
  * how far the metric moved from it.
  */
-export function BlockMetricExplorer<M>(h: ThemedH<M>, options: BlockMetricExplorerOptions<M>) {
+export function blockMetricExplorer<M>(h: ThemedH<M>, options: BlockMetricExplorerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockMetricExplorerProps(options),
-    onEmit: blockMetricExplorerEmit(options),
+    props: BlockMetricExplorerState.blockMetricExplorerProps(options),
+    onEmit: BlockMetricExplorerState.blockMetricExplorerEmit(options),
   });
 }

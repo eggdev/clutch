@@ -3,15 +3,15 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { fake } from '@tools/github/fake-run';
-import { issueOf, land, landMessage } from '@tools/github/land';
+import * as FakeRun from '@tools/github/fake-run';
+import * as Land from '@tools/github/land';
 import type { LandDeps } from '@tools/github/land';
-import { localCiReviewer } from '@tools/github/land-gates';
+import * as LandGates from '@tools/github/land-gates';
 import type { LandReview, ReviewInput } from '@tools/github/land-gates';
-import { runPr, usage } from '@tools/github/pr';
+import * as Pr from '@tools/github/pr';
 import type { Result } from '@tools/github/stack';
 
-type Answers = Array<[string, Partial<Result> | Array<Partial<Result>>]>;
+type Answers = [string, Partial<Result> | Partial<Result>[]][];
 
 /** The git common dir of the fake repository, where land writes its record. */
 let commonDir = '';
@@ -27,7 +27,7 @@ const push =
 
 /** A low-risk docs branch `clutch/cl-123-docs`, two commits ahead of main, with Sprig at `medium`. Earlier answers win. */
 function repo(answers: Answers = []) {
-  return fake([
+  return FakeRun.fake([
     ...answers,
     ['git branch --show-current', { out: 'clutch/cl-123-docs\n' }],
     ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
@@ -57,12 +57,12 @@ const clean: LandReview = { summary: 'Looks right.', findings: [] };
 /** Runs land with `review`, and keeps what it printed and what it asked the reviewer. */
 async function landing(
   run: ReturnType<typeof repo>['run'],
-  options: Parameters<typeof land>[1] = {},
+  options: Parameters<typeof Land.land>[1] = {},
   review: LandReview = clean,
   onReview: () => void = () => {},
 ) {
-  const printed: Array<string> = [];
-  const asked: Array<ReviewInput> = [];
+  const printed: string[] = [];
+  const asked: ReviewInput[] = [];
   const deps: LandDeps = {
     log: (line) => printed.push(line),
     now: () => 1_000_000,
@@ -72,7 +72,7 @@ async function landing(
       return Promise.resolve(review);
     },
   };
-  const code = await land(run, options, deps);
+  const code = await Land.land(run, options, deps);
   return { code, printed, asked, text: printed.join('\n') };
 }
 
@@ -182,7 +182,7 @@ test('land refuses a push that fails for another reason than a moved main', asyn
 });
 
 /** Each case: the answers that make land refuse, and what the refusal says. */
-const refusals: Array<[string, Answers, string]> = [
+const refusals: [string, Answers, string][] = [
   [
     'the default branch',
     [['git branch --show-current', { out: 'main\n' }]],
@@ -347,23 +347,23 @@ test('the local CI reviewer refuses when the checkout has no review, or the agen
     branch: 'clutch/cl-123-docs',
   };
   try {
-    await expect(localCiReviewer(fake([]).run)(input)).rejects.toThrow(
+    await expect(LandGates.localCiReviewer(FakeRun.fake([]).run)(input)).rejects.toThrow(
       'This checkout has no apps/local-ci/src/review-diff.ts, so no agent can review the landing.',
     );
     await Bun.write(path.join(dir, 'apps/local-ci/src/review-diff.ts'), '');
-    const missing = fake([
+    const missing = FakeRun.fake([
       [
         'bun apps/local-ci/src/review-diff.ts',
         { ok: false, err: 'Agent review CLI is missing; install it and check host login' },
       ],
     ]);
-    await expect(localCiReviewer(missing.run)(input)).rejects.toThrow(
+    await expect(LandGates.localCiReviewer(missing.run)(input)).rejects.toThrow(
       'The agent review did not finish, so nothing lands unreviewed: Agent review CLI is missing',
     );
-    const reviewed = fake([
+    const reviewed = FakeRun.fake([
       ['bun apps/local-ci/src/review-diff.ts', { out: JSON.stringify(clean) }],
     ]);
-    expect(await localCiReviewer(reviewed.run)(input)).toEqual(clean);
+    expect(await LandGates.localCiReviewer(reviewed.run)(input)).toEqual(clean);
     expect(reviewed.calls[0]).toBe(
       'bun apps/local-ci/src/review-diff.ts --git-dir ' +
         `${commonDir} --base base000 --head merged0 --subject the landing --repo eggdev/clutch --branch clutch/cl-123-docs`,
@@ -374,23 +374,23 @@ test('the local CI reviewer refuses when the checkout has no review, or the agen
 });
 
 test('the issue comes from the branch name, and the message carries the trailers', () => {
-  expect(issueOf('clutch/cl-123-docs')).toBe('CL-123');
-  expect(issueOf('shop/shop-1000-cart')).toBe('SHOP-1000');
-  expect(issueOf('clutch/sprig-land')).toBeUndefined();
-  expect(issueOf('t3/sprig-land-1')).toBeUndefined();
-  expect(landMessage({ branch: 'clutch/sprig-land', subject: 'feat: land', tier: 'medium' })).toBe(
-    'Land clutch/sprig-land: feat: land\n\nSprig-Land: clutch/sprig-land\nRisk: medium',
-  );
+  expect(Land.issueOf('clutch/cl-123-docs')).toBe('CL-123');
+  expect(Land.issueOf('shop/shop-1000-cart')).toBe('SHOP-1000');
+  expect(Land.issueOf('clutch/sprig-land')).toBeUndefined();
+  expect(Land.issueOf('t3/sprig-land-1')).toBeUndefined();
+  expect(
+    Land.landMessage({ branch: 'clutch/sprig-land', subject: 'feat: land', tier: 'medium' }),
+  ).toBe('Land clutch/sprig-land: feat: land\n\nSprig-Land: clutch/sprig-land\nRisk: medium');
 });
 
 test('pr land runs land with its flags, and the usage names it', async () => {
-  expect(usage).toContain('bun run pr land [--issue CL-123] [--dry-run]');
+  expect(Pr.usage).toContain('bun run pr land [--issue CL-123] [--dry-run]');
   const git = repo([['git branch --show-current', { out: 'main\n' }]]);
   const { log } = console;
-  const printed: Array<string> = [];
+  const printed: string[] = [];
   console.log = (line: string) => printed.push(line);
   try {
-    expect(await runPr(['land', '--dry-run', '--issue', 'CL-1'], git.run)).toBe(1);
+    expect(await Pr.runPr(['land', '--dry-run', '--issue', 'CL-1'], git.run)).toBe(1);
   } finally {
     console.log = log;
   }

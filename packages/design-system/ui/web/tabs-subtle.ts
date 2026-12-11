@@ -16,7 +16,7 @@ type Parts<M> = TabsSubtleParts<
  * between tabs. A trigger takes an `icon` to draw before its label. Arrow keys
  * move focus and a press selects, as `activationMode` `manual` does, unless set.
  */
-export function TabsSubtle<M, R = never>(
+export function tabsSubtle<M, R = never>(
   h: Html.H<M>,
   options: TabsSubtleOptions<M, Parts<M>, View.Content<M, R>>,
 ) {
@@ -31,9 +31,8 @@ export function TabsSubtle<M, R = never>(
           base
             .trigger(value, o)
             .children(
-              o.icon === undefined
-                ? null
-                : h.span.class(stylex.props(icon.box).className).children(o.icon),
+              o.icon !== undefined &&
+                h.span.class(stylex.props(icon.box).className).children(o.icon),
               label,
             ),
         ),

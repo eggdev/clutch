@@ -1,23 +1,17 @@
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import { dataRole } from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
 import type { ChartFrame } from '@repo/design-system/ui/chart-frame';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Button } from '@repo/design-system/ui/web/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@repo/design-system/ui/web/card';
-import { EmptyState } from '@repo/design-system/ui/web/empty-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import { emptyState } from '@repo/design-system/ui/web/empty-state';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { chartFrameStyles as styles } from '@repo/design-system/ui/web/internal/chart-frame.stylex';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { TrendingDown, TrendingUp, TriangleAlert } from 'lucide';
@@ -43,9 +37,9 @@ function body<M, R>(
   frame: ChartFrame<M>,
   plot: () => View.Content<M, R>,
 ) {
-  switch (frame.state) {
-    case 'loading': {
-      return plotBox(h, options.height)
+  return Match.value(frame.state).pipe(
+    Match.when('loading', () =>
+      plotBox(h, options.height)
         .attrs({ role: 'status', 'aria-label': frame.labels.loading })
         .children(
           h.div.class(css(styles.bones)).children(
@@ -54,42 +48,46 @@ function body<M, R>(
                 .key(String(i))
                 .class(css(styles.bone))
                 .style({ height: `${part * 100}%` })
-                .children(Skeleton(h, { className: css(styles.bone) })),
+                .children(skeleton(h, { className: css(styles.bone) })),
             ),
           ),
-        );
-    }
-    case 'error': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('error', () =>
+      plotBox(h, options.height)
         .class(css(styles.state))
         .children(
-          Alert(h, { variant: 'destructive', icon: TriangleAlert, title: frame.errorText }),
+          WebAlert.alert(h, {
+            variant: 'destructive',
+            icon: TriangleAlert,
+            title: frame.errorText,
+          }),
           options.onRetry !== undefined &&
-            Button(h, {
+            button(h, {
               label: frame.labels.retry,
               variant: 'secondary',
               onPress: options.onRetry,
             }),
-        );
-    }
-    case 'empty': {
-      return plotBox(h, options.height)
+        ),
+    ),
+    Match.when('empty', () =>
+      plotBox(h, options.height)
         .class(css(styles.state))
         .children(
-          EmptyState(h, {
+          emptyState(h, {
             title: options.emptyMessage,
             action:
               options.emptyAction &&
-              Button(h, {
+              button(h, {
                 label: options.emptyAction.label,
                 variant: 'secondary',
                 onPress: options.emptyAction.onPress,
               }),
           }),
-        );
-    }
-    default: {
-      return h.div.children(
+        ),
+    ),
+    Match.orElse(() =>
+      h.div.children(
         plot(),
         frame.legend.length > 0 &&
           h.div.class(css(styles.legend)).children(
@@ -100,7 +98,7 @@ function body<M, R>(
                 .children(
                   h.span
                     .class(css(styles.swatch))
-                    .style({ backgroundColor: roleColor(dataRole(s.token)) }),
+                    .style({ backgroundColor: roleColor(CartesianState.dataRole(s.token)) }),
                   s.label,
                 ),
             ),
@@ -133,9 +131,9 @@ function body<M, R>(
               ),
             ),
           ),
-      );
-    }
-  }
+      ),
+    ),
+  );
 }
 
 /** The caller's periods as chips; the chosen one is pressed. */
@@ -189,28 +187,29 @@ export function chartCard<M, R>(
     return h.div.class(css(styles.bare)).children(picker(h, frame), body(h, options, frame, plot));
   }
   const { footer } = options;
-  return Card(h, { className: css(styles.card) }).children(
-    CardHeader(h).children(
+  return WebCard.card(h, { className: css(styles.card) }).children(
+    WebCard.cardHeader(h).children(
       h.div
         .class(css(styles.header))
         .children(
           h.div.children(
-            CardTitle(h).children(options.title),
-            options.description !== undefined && CardDescription(h).children(options.description),
+            WebCard.cardTitle(h).children(options.title),
+            options.description !== undefined &&
+              WebCard.cardDescription(h).children(options.description),
           ),
           picker(h, frame),
         ),
     ),
-    CardContent(h).children(body(h, options, frame, plot)),
+    WebCard.cardContent(h).children(body(h, options, frame, plot)),
     footer !== undefined &&
       frame.state === 'ready' &&
-      CardFooter(h).children(
+      WebCard.cardFooter(h).children(
         h.div.class(css(styles.footer)).children(
           footer.trend !== undefined &&
             h.div.class(css(styles.trend)).children(
               footer.trend,
               footer.trendDirection !== undefined &&
-                Icon(h, {
+                icon(h, {
                   icon: footer.trendDirection === 'down' ? TrendingDown : TrendingUp,
                   size: 16,
                 }),
@@ -254,7 +253,7 @@ export function chartTooltip<M>(
     children: [
       heading !== undefined && h.div.class(css(styles.tipHeading)).children(heading),
       series.map((one, j) => {
-        const fill = roleColor(dataRole(row.token ?? one.token));
+        const fill = roleColor(CartesianState.dataRole(row.token ?? one.token));
         return h.div
           .key(one.label)
           .class(css(styles.tipLine))

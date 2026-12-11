@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxProgressBar } from '@repo/design-system/ui/native/ix-progress-bar';
-import { IxReadingProgress } from '@repo/design-system/ui/native/ix-reading-progress';
-import { IxTaskSteps } from '@repo/design-system/ui/native/ix-task-steps';
-import { IxValueFlash } from '@repo/design-system/ui/native/ix-value-flash';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixProgressBar } from '@repo/design-system/ui/native/ix-progress-bar';
+import { ixReadingProgress } from '@repo/design-system/ui/native/ix-reading-progress';
+import { ixTaskSteps } from '@repo/design-system/ui/native/ix-task-steps';
+import { ixValueFlash } from '@repo/design-system/ui/native/ix-value-flash';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -15,7 +15,7 @@ const ProgressMessage = UiSchema.TaggedEnum({
 
 const NativeProgressBarDemo = Native.component({
   name: 'NativeGalleryIxProgressBarDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ value: Schema.NullOr(Schema.Number) }),
   message: ProgressMessage,
 }).make({
@@ -23,28 +23,28 @@ const NativeProgressBarDemo = Native.component({
   update: { SetValue: ($, { value }) => $.evolve({ value }) },
   view: (h, model) =>
     h.view.style({ width: 420, maxWidth: '100%', gap: 20 }).children(
-      IxProgressBar(h, { key: 'main', value: model.value, label: 'Uploading' }),
-      IxProgressBar(h, { key: 'fixed', value: 60, label: 'Storage' }),
+      ixProgressBar(h, { key: 'main', value: model.value, label: 'Uploading' }),
+      ixProgressBar(h, { key: 'fixed', value: 60, label: 'Storage' }),
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '0%',
           onPress: ProgressMessage.SetValue({ value: 0 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '65%',
           onPress: ProgressMessage.SetValue({ value: 65 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '100%',
           onPress: ProgressMessage.SetValue({ value: 100 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Indeterminate',
@@ -54,7 +54,7 @@ const NativeProgressBarDemo = Native.component({
     ),
 });
 
-const paragraphs = Array.from(
+const paragraphs = globalThis.Array.from(
   { length: 8 },
   (_, index) =>
     `Paragraph ${index + 1}. The quick brown fox jumps over the lazy dog while the reader scrolls through a long passage of text.`,
@@ -66,7 +66,7 @@ const ReadingMessage = UiSchema.TaggedEnum({
 
 const NativeReadingProgressDemo = Native.component({
   name: 'NativeGalleryIxReadingProgressDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ progress: Schema.Number }),
   message: ReadingMessage,
 }).make({
@@ -74,8 +74,8 @@ const NativeReadingProgressDemo = Native.component({
   update: { SetProgress: ($, { progress }) => $.evolve({ progress }) },
   view: (h, model) =>
     h.view.style({ width: 420, maxWidth: '100%', gap: 16 }).children(
-      IxReadingProgress(h, { key: 'article', words: 440, progress: model.progress }),
-      IxReadingProgress(h, {
+      ixReadingProgress(h, { key: 'article', words: 440, progress: model.progress }),
+      ixReadingProgress(h, {
         key: 'bare',
         label: 'Bare reading progress',
         progress: model.progress,
@@ -98,19 +98,19 @@ const NativeReadingProgressDemo = Native.component({
           ),
         ),
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Start',
           onPress: ReadingMessage.SetProgress({ progress: 0 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Halfway',
           onPress: ReadingMessage.SetProgress({ progress: 0.5 }),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Finish',
@@ -137,7 +137,7 @@ const TaskStepsMessage = UiSchema.TaggedEnum({
 
 const NativeTaskStepsDemo = Native.component({
   name: 'NativeGalleryIxTaskStepsDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ current: Schema.Number, failed: Schema.Boolean }),
   message: TaskStepsMessage,
 }).make({
@@ -155,7 +155,7 @@ const NativeTaskStepsDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: 360, maxWidth: '100%', gap: 16 }).children(
-      IxTaskSteps(h, {
+      ixTaskSteps(h, {
         key: 'run',
         steps: taskStepItems,
         current: model.current,
@@ -163,19 +163,19 @@ const NativeTaskStepsDemo = Native.component({
         onToggleStep: (_id, index) => TaskStepsMessage.ToggledStep({ index }),
       }),
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Advance',
           onPress: TaskStepsMessage.Advanced(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Fail',
           onPress: TaskStepsMessage.Failed(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reset',
@@ -193,7 +193,7 @@ const ValueFlashMessage = UiSchema.TaggedEnum({
 
 const NativeValueFlashDemo = Native.component({
   name: 'NativeGalleryIxValueFlashDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ value: Schema.Number }),
   message: ValueFlashMessage,
 }).make({
@@ -207,7 +207,7 @@ const NativeValueFlashDemo = Native.component({
     h.view.style({ width: 360, maxWidth: '100%', gap: 16 }).children(
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 16 }).children(
         h.text.style({ color: h.reads.theme.fgMuted, fontSize: 13 }).children('Visitors'),
-        IxValueFlash(h, {
+        ixValueFlash(h, {
           key: 'visitors',
           value: model.value,
           label: 'Visitors',
@@ -216,19 +216,19 @@ const NativeValueFlashDemo = Native.component({
         }),
       ),
       h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '+35',
           onPress: ValueFlashMessage.Increase(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: '-331',
           onPress: ValueFlashMessage.Decrease(),
         }),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           label: 'Reset',

@@ -1,6 +1,6 @@
 import type { CommandDeclaration, Draft, Replayable } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import { matches } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { Model, RecordDeclaration, RecordRow } from '@repo/sync/contract/record';
 import type { Change, Outcome, Transaction } from '@repo/sync/types/protocol';
 import type { Order, PoolState, RecordMeta, Rejection, Where } from '@repo/sync/types/records';
@@ -41,7 +41,7 @@ export function fireAll(listeners: ReadonlySet<() => void>) {
 export function applyOutcomes(
   outcomes: ReadonlyArray<Outcome>,
   state: {
-    pending: Array<Transaction>;
+    pending: Transaction[];
     readonly sent: Set<string>;
     readonly acceptedAt: Map<string, number>;
     readonly syncId: number;
@@ -244,7 +244,7 @@ export function loadSnapshotState(
     readonly report: (line: string) => void;
     readonly setRejection: (next: Rejection) => void;
   },
-): { readonly syncId: number; readonly pending: Array<Transaction> } {
+): { readonly syncId: number; readonly pending: Transaction[] } {
   let invalid: { readonly model: string; readonly id: string } | undefined;
   let total = 0;
   for (const [modelName, rows] of Object.entries(state.tables)) {
@@ -287,10 +287,10 @@ export function loadSnapshotState(
     }
   }
 
-  const pending: Array<Transaction> = [];
+  const pending: Transaction[] = [];
   for (const transaction of state.pending) {
     const command = target.commandByName.get(transaction.command);
-    if (!command || !matches(command.input, transaction.input)) {
+    if (!command || !Fields.matches(command.input, transaction.input)) {
       const reason = `The saved input of ${transaction.command} does not fit this build, so the command was not sent.`;
       target.setRejection({
         transactionId: transaction.id,
@@ -327,7 +327,7 @@ export function computeIds<Row extends RecordRow>(
   if (!table || table.size === 0) {
     return [];
   }
-  const matched: Array<Row> = [];
+  const matched: Row[] = [];
   for (const row of table.values()) {
     if (!model.is(row)) {
       continue;

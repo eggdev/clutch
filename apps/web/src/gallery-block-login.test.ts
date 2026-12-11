@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { BlockLoginOptions } from '@repo/design-system/ui/block-login-options';
-import { BlockLogin } from '@repo/design-system/ui/web/block-login';
+import { blockLogin } from '@repo/design-system/ui/web/block-login';
 import { OtpInput } from '@repo/design-system/ui/web/internal/input-otp-input';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -142,7 +142,7 @@ const caller = (name: string, options: BlockLoginOptions<typeof Heard.Type>) =>
     update: { Heard: ($, { what }) => $.evolve({ heard: [...$.model.heard, what] }) },
     view: (h, model) =>
       h.div.children(
-        BlockLogin(h, {
+        blockLogin(h, {
           key: 'login',
           ...options,
           onSubmitEmail: (email) => Heard.Heard({ what: `email ${email}` }),

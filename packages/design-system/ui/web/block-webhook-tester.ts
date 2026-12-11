@@ -1,28 +1,16 @@
-import {
-  EVENTS,
-  TESTER_MASKED,
-  TESTER_SECRET,
-} from '@repo/design-system/ui/block-webhook-tester-data';
+import * as BlockWebhookTesterData from '@repo/design-system/ui/block-webhook-tester-data';
 import type { BlockWebhookTesterOptions } from '@repo/design-system/ui/block-webhook-tester-options';
-import {
-  BlockWebhookTesterMessage as Message,
-  blockWebhookTesterSpec,
-  blockWebhookTesterState,
-  blockWebhookTesterView,
-} from '@repo/design-system/ui/block-webhook-tester-state';
+import * as BlockWebhookTesterState from '@repo/design-system/ui/block-webhook-tester-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhookTester as s } from '@repo/design-system/ui/styles/block-webhook-tester';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  renderTesterDeliveries,
-  renderTesterResult,
-} from '@repo/design-system/ui/web/internal/block-webhook-tester-sections';
+import * as BlockWebhookTesterSections from '@repo/design-system/ui/web/internal/block-webhook-tester-sections';
 import { blockWebhookTesterWeb as web } from '@repo/design-system/ui/web/internal/block-webhook-tester.stylex';
-import { Kbd } from '@repo/design-system/ui/web/kbd';
-import { Select } from '@repo/design-system/ui/web/select';
+import { kbd } from '@repo/design-system/ui/web/kbd';
+import { select } from '@repo/design-system/ui/web/select';
 import * as stylex from '@stylexjs/stylex';
 import { Html, HtmlKeyboard } from 'effect/ui/html';
 import { CircleCheck, Eye, EyeOff, LoaderCircle, PenLine, Send, TriangleAlert } from 'lucide';
@@ -30,8 +18,8 @@ import { CircleCheck, Eye, EyeOff, LoaderCircle, PenLine, Send, TriangleAlert } 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockWebhookTesterSpec).make({
-  ...blockWebhookTesterState,
+const Control = Html.component(BlockWebhookTesterState.blockWebhookTesterSpec).make({
+  ...BlockWebhookTesterState.blockWebhookTesterState,
   view: (h, model) => {
     const {
       checked,
@@ -44,7 +32,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
       done2,
       activeStep,
       responseSub,
-    } = blockWebhookTesterView(model);
+    } = BlockWebhookTesterState.blockWebhookTesterView(model);
     const lines = model.text.split('\n');
     const widest = Math.max(0, ...lines.map((l) => l.length));
 
@@ -92,7 +80,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                     ),
                   )
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: isActive ? LoaderCircle : step.icon,
                       size: 12,
                       className: css(isActive && web.spin),
@@ -116,7 +104,12 @@ const Control = Html.component(blockWebhookTesterSpec).make({
       .on(
         'keydown',
         HtmlKeyboard.shortcuts([
-          { key: 'Enter', mod: true, whileTyping: true, message: Message.SendPressed() },
+          {
+            key: 'Enter',
+            mod: true,
+            whileTyping: true,
+            message: BlockWebhookTesterState.BlockWebhookTesterMessage.SendPressed(),
+          },
         ]),
       )
       .children(
@@ -143,7 +136,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
               .children('Endpoint'),
             h.div.class(css(s.endpointRow)).children(
               h.span.class(css(s.methodPill)).children('POST'),
-              Input(h, { className: css(s.endpointInput) })
+              input(h, { className: css(s.endpointInput) })
                 .attr('id', 'webhook-tester-endpoint')
                 .attr('autocomplete', 'off')
                 .attr('spellcheck', 'false')
@@ -151,18 +144,19 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                 .attr('aria-describedby', 'webhook-tester-status')
                 .value(model.endpoint)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.TypedEndpoint({ value }),
+                  BlockWebhookTesterState.BlockWebhookTesterMessage.TypedEndpoint({ value }),
                 ),
             ),
           ),
           h.div.class(css(s.field, s.eventField)).children(
             h.label.attr('for', 'webhook-tester-event').class(css(s.fieldLabel)).children('Event'),
-            Select(h, {
+            select(h, {
               key: 'webhook-tester-event',
               id: 'webhook-tester-event',
               value: model.event,
-              onValueChange: (value) => Message.PickedEvent({ value }),
-              items: EVENTS,
+              onValueChange: (value) =>
+                BlockWebhookTesterState.BlockWebhookTesterMessage.PickedEvent({ value }),
+              items: BlockWebhookTesterData.EVENTS,
               view: (sel) => [
                 sel.trigger(
                   {
@@ -171,7 +165,10 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                   },
                   sel.value(),
                 ),
-                sel.content({}, ...EVENTS.map((e) => sel.item({ value: e.value }))),
+                sel.content(
+                  {},
+                  ...BlockWebhookTesterData.EVENTS.map((e) => sel.item({ value: e.value })),
+                ),
               ],
             }),
           ),
@@ -184,7 +181,11 @@ const Control = Html.component(blockWebhookTesterSpec).make({
               h.span
                 .attr('aria-labelledby', 'webhook-tester-secret-label')
                 .class(css(s.secretText, blockChromeWeb.truncate))
-                .children(model.secretShown ? TESTER_SECRET : TESTER_MASKED),
+                .children(
+                  model.secretShown
+                    ? BlockWebhookTesterData.TESTER_SECRET
+                    : BlockWebhookTesterData.TESTER_MASKED,
+                ),
               h.button
                 .attr('type', 'button')
                 .attr(
@@ -193,11 +194,11 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                 )
                 .attr('aria-pressed', model.secretShown ? 'true' : 'false')
                 .class(button(s.iconBtn, blockChromeWeb.hoverFill))
-                .on('click', Message.ToggledSecret())
-                .children(Icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14 })),
-              CopyButton(h, {
+                .on('click', BlockWebhookTesterState.BlockWebhookTesterMessage.ToggledSecret())
+                .children(icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14 })),
+              copyButton(h, {
                 key: 'webhook-tester-copy-secret',
-                value: TESTER_SECRET,
+                value: BlockWebhookTesterData.TESTER_SECRET,
                 label: 'Copy signing secret',
               }),
             ),
@@ -222,7 +223,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                 .style({ height: `${lines.length * 20 + 16}px`, minWidth: `${widest + 4}ch` })
                 .value(model.text)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.TypedPayload({ value }),
+                  BlockWebhookTesterState.BlockWebhookTesterMessage.TypedPayload({ value }),
                 ),
             ),
           ),
@@ -232,7 +233,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
               .attr('role', 'status')
               .class(css(s.statusRow, checked.ok && endpointValid ? s.statusOk : s.statusErr))
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: checked.ok && endpointValid ? CircleCheck : TriangleAlert,
                   size: 14,
                 }),
@@ -251,7 +252,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                   !checked.ok && blockChromeWeb.disabled,
                 ),
               )
-              .on('click', Message.Formatted())
+              .on('click', BlockWebhookTesterState.BlockWebhookTesterMessage.Formatted())
               .children('Format'),
           ),
         ),
@@ -259,8 +260,8 @@ const Control = Html.component(blockWebhookTesterSpec).make({
           h.p
             .class(css(s.shortcutHint))
             .children(
-              Kbd(h).children('Ctrl'),
-              Kbd(h).children('Enter'),
+              kbd(h).children('Ctrl'),
+              kbd(h).children('Enter'),
               'to send, or Cmd on a Mac',
             ),
           h.button
@@ -276,9 +277,9 @@ const Control = Html.component(blockWebhookTesterSpec).make({
                 !canSend && blockChromeWeb.disabled,
               ),
             )
-            .on('click', Message.SendPressed())
+            .on('click', BlockWebhookTesterState.BlockWebhookTesterMessage.SendPressed())
             .children(
-              Icon(h, {
+              icon(h, {
                 icon: busy ? LoaderCircle : Send,
                 size: 14,
                 className: css(busy && web.spin),
@@ -286,8 +287,8 @@ const Control = Html.component(blockWebhookTesterSpec).make({
               sendLabel,
             ),
         ),
-        renderTesterResult(h, model),
-        renderTesterDeliveries(h, model),
+        BlockWebhookTesterSections.renderTesterResult(h, model),
+        BlockWebhookTesterSections.renderTesterDeliveries(h, model),
         h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(model.notice),
       );
   },
@@ -297,7 +298,7 @@ const Control = Html.component(blockWebhookTesterSpec).make({
  * Webhook tester: edit a JSON test payload, sign it with HMAC-SHA-256, send it
  * to a simulated endpoint, inspect response body/headers/request and retry failures.
  */
-export function BlockWebhookTester<M>(h: Html.H<M>, options: BlockWebhookTesterOptions = {}) {
+export function blockWebhookTester<M>(h: Html.H<M>, options: BlockWebhookTesterOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

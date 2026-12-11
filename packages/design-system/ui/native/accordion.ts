@@ -1,16 +1,13 @@
 import type { AccordionOptions } from '@repo/design-system/ui/disclosure-options';
-import { disclosureChevron, valueArray } from '@repo/design-system/ui/disclosure-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { Box } from '@repo/design-system/ui/native/internal/disclosure-control';
-import {
-  DisclosureControl,
-  panel,
-} from '@repo/design-system/ui/native/internal/disclosure-control';
+import * as InternalDisclosureControl from '@repo/design-system/ui/native/internal/disclosure-control';
 import { disclosure } from '@repo/design-system/ui/native/styles/disclosure';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
-export function Accordion<M, R = never>(
+export function accordion<M, R = never>(
   h: ThemedH<M>,
   options: AccordionOptions<M, Box<M>, Box<M>, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -20,14 +17,14 @@ export function Accordion<M, R = never>(
   const styles = disclosure(h.reads.theme);
   const variant = options.variant ?? 'default';
   const compact = variant !== 'default';
-  return DisclosureControl(h, {
+  return InternalDisclosureControl.DisclosureControl(h, {
     key,
     props: {
       multiple,
       collapsible,
       disabled,
-      value: valueArray(options.value),
-      defaultValue: valueArray(options.defaultValue),
+      value: DisclosureState.valueArray(options.value),
+      defaultValue: DisclosureState.valueArray(options.defaultValue),
     },
     onEmit: { Change: ({ value }) => options.onValueChange?.(multiple ? value : (value[0] ?? '')) },
     view: (p) =>
@@ -69,8 +66,8 @@ export function Accordion<M, R = never>(
                       const chevron = h.view
                         .style({ transform: [{ rotate: open ? '180deg' : '0deg' }] })
                         .children(
-                          Icon(h, {
-                            icon: disclosureChevron,
+                          icon(h, {
+                            icon: DisclosureState.disclosureChevron,
                             size: compact ? 20 : 16,
                             strokeWidth: 1.5,
                             color: compact ? h.reads.theme.fgMuted : undefined,
@@ -93,7 +90,7 @@ export function Accordion<M, R = never>(
                       );
                     }),
                 content: () =>
-                  panel(
+                  InternalDisclosureControl.panel(
                     h.view
                       .style({
                         ...styles.body.view,

@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** A field to group by, with its values in order. */
@@ -17,8 +17,8 @@ export type PivotMeasure = {
 
 /** One record: its value in each dimension and each measure, by field id. */
 export type PivotRecord = {
-  readonly dims: Readonly<Record<string, string>>;
-  readonly values: Readonly<Record<string, number>>;
+  readonly dims: Readonly<globalThis.Record<string, string>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 
 /** Which fields sit in which zone, by field id. */
@@ -31,7 +31,7 @@ export type PivotZones = {
 
 /** The words of the block, with English defaults. A template fills its `{name}` slots. */
 export const pivotBuilderLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   filters: 'Filters',
   columns: 'Columns',
   rows: 'Rows',

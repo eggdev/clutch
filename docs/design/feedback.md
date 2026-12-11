@@ -30,7 +30,7 @@ Is it a lasting note about the screen that is not an error?
 
 ## Alert
 
-Use `Alert` for a message that stays on the screen: a failed read, a refused write, a lasting note.
+Use `alert` for a message that stays on the screen: a failed read, a refused write, a lasting note.
 Use a toast for a short confirmation that the user can miss.
 
 - `variant`: `destructive` or none. Nothing else exists. `destructive` draws the `danger` border and `error-fg` text.
@@ -41,7 +41,7 @@ Use a toast for a short confirmation that the user can miss.
 ```ts
 // Correct: from features/notes/web/notes-screen.ts, with the third error signal added.
 rejection &&
-  Alert(h, {
+  alert(h, {
     variant: 'destructive',
     size: 'sm',
     icon: CircleAlert,
@@ -49,30 +49,30 @@ rejection &&
   });
 
 // Incorrect: a failed read shown as an empty list. The user thinks the data is gone.
-result._tag === 'Failure' ? EmptyState(h, { title: 'No notes yet' }) : list;
+result._tag === 'Failure' ? emptyState(h, { title: 'No notes yet' }) : list;
 ```
 
 A failed read says what failed and offers a retry: "Could not load notes." and a `secondary` "Try again" button.
 
 ## EmptyState
 
-Use `EmptyState` when a read worked and found nothing, or with `tone: 'error'` when a load failed and the place stays empty.
-`Empty` takes the same options. It stays in the system until its retirement, but product code never picks it.
-`EmptyState` takes `title`, `description`, `icon`, `action`, `headingLevel` and `tone`.
+Use `emptyState` when a read worked and found nothing, or with `tone: 'error'` when a load failed and the place stays empty.
+`empty` takes the same options. It stays in the system until its retirement, but product code never picks it.
+`emptyState` takes `title`, `description`, `icon`, `action`, `headingLevel` and `tone`.
 `headingLevel` makes the title a heading, for a state that stands for a section.
 `tone: 'error'` is for a load that failed. It draws the error border, an alert icon when none is given, and the error title color, and is spoken at once (`role="alert"`). Without a tone, the state is a `role="status"`.
 
 - `title` says what is empty, in the user's words.
 - `description` says why, or what fills it, in one sentence.
-- `action` is the one next step, as a `Button`. It is `primary` only when no other primary is visible.
+- `action` is the one next step, as a `button`. It is `primary` only when no other primary is visible.
 
 ```ts
 // Correct: from apps/web/src/gallery-samples.ts, with plain copy and an explicit variant.
-EmptyState(h, {
+emptyState(h, {
   title: 'No files yet',
-  icon: Icon(h, { icon: galleryIcons.emptyState, size: 24 }),
+  icon: icon(h, { icon: galleryIcons.emptyState, size: 24 }),
   description: 'Files you upload here are shared with the space.',
-  action: Button(h, { label: 'Upload', variant: 'primary', size: 'sm', onPress: press }),
+  action: button(h, { label: 'Upload', variant: 'primary', size: 'sm', onPress: press }),
 });
 
 // Incorrect: a bare muted line. It reads as broken, and offers no next step.
@@ -90,10 +90,10 @@ h.p.class('text-fg-muted').children('No items');
 // Correct: from features/auth/web/auth-frame.ts. A bar in the shape of each field, then the button.
 h.div
   .class('flex flex-col gap-4')
-  .children(Skeleton(h, { height: 14 }), Skeleton(h, { height: 14 }), Skeleton(h, { height: 9 }));
+  .children(skeleton(h, { height: 14 }), skeleton(h, { height: 14 }), skeleton(h, { height: 9 }));
 
 // Incorrect: a spinner for a whole screen. The layout jumps when the content arrives.
-Screen(h).children(Spinner(h, { size: 'xl' }));
+screen(h).children(spinner(h, { size: 'xl' }));
 ```
 
 ## Toasts
@@ -101,12 +101,12 @@ Screen(h).children(Spinner(h, { size: 'xl' }));
 Use a toast to confirm an action whose result is not on screen, such as "Note moved to Archive".
 Never put an error that needs action in a toast. Because: it disappears before the user acts.
 
-The product toast is `Toast`. Raise one with `toast({ title, description })` from `@repo/design-system/ui/toast-store`.
-For a result, raise a tone: `toast.success`, `toast.info`, `toast.warning`, `toast.error` or `toast.loading`. Each draws its icon before the text, and an error is announced at once with an error border. Use `toast.error` for a failure that needs nothing from the user, such as a preview that was not made. A failure the user must act on stays on screen, as an `Alert` or the control's own error.
+The product toast is `toast`. Raise one with `toast({ title, description })` from `@repo/design-system/ui/toast-store`.
+For a result, raise a tone: `toast.success`, `toast.info`, `toast.warning`, `toast.error` or `toast.loading`. Each draws its icon before the text, and an error is announced at once with an error border. Use `toast.error` for a failure that needs nothing from the user, such as a preview that was not made. A failure the user must act on stays on screen, as an `alert` or the control's own error.
 For a write that takes a moment, use `toast.promise(task, { loading, success, error })`. It shows the loading toast. When the task settles, it raises the success or the error as a toast of its own. So the result shows even after the user closed the loading toast. Its handle's `dismiss` and `update` follow the toast on screen.
-`Toaster(h, { position, visibleToasts, expand })` places the stack. `visibleToasts` defaults to 1. Above 1, on a screen 640px or wider whose pointer can hover, the older toasts stack behind the newest one. They spread out while the pointer or focus is on them, and `expand: true` keeps them in a list. A touch screen always shows the list, so every toast and its action stay reachable.
-`Toaster(h)` draws the queued toasts. No toaster is mounted yet, so the first feature that raises a toast mounts `Toaster(h)` once in `apps/web/src/app.ts`.
-`Sonner` and its `sonner-store` stay in the system, but product code never uses them. Because: one product has one toast style.
+`toaster(h, { position, visibleToasts, expand })` places the stack. `visibleToasts` defaults to 1. Above 1, on a screen 640px or wider whose pointer can hover, the older toasts stack behind the newest one. They spread out while the pointer or focus is on them, and `expand: true` keeps them in a list. A touch screen always shows the list, so every toast and its action stay reachable.
+`toaster(h)` draws the queued toasts. No toaster is mounted yet, so the first feature that raises a toast mounts `toaster(h)` once in `apps/web/src/app.ts`.
+`sonner` and its `sonner-store` stay in the system, but product code never uses them. Because: one product has one toast style.
 
 ```ts
 // Incorrect: from apps/web/src/gallery-toaster.ts. An error that needs action, in a toast, with copy that says nothing.
@@ -126,7 +126,7 @@ toast({
 
 | Use          | Not in product code | Why                                                                |
 | ------------ | ------------------- | ------------------------------------------------------------------ |
-| `Skeleton`   | `IxSkeletonSwap`    | A gallery study of a swap with no shift. Size the Skeleton instead |
-| `Progress`   | `IxProgressBar`     | A gallery study with its own label row                             |
-| `EmptyState` | `Empty`             | One empty state per product. `Empty` stays until it is retired     |
-| `Toast`      | `Sonner`            | One toast style per product                                        |
+| `skeleton`   | `ixSkeletonSwap`    | A gallery study of a swap with no shift. Size the Skeleton instead |
+| `progress`   | `ixProgressBar`     | A gallery study with its own label row                             |
+| `emptyState` | `empty`             | One empty state per product. `empty` stays until it is retired     |
+| `toast`      | `sonner`            | One toast style per product                                        |

@@ -1,27 +1,19 @@
-import {
-  MIN_GAP,
-  PRICE_MAX,
-  PRICE_MIN,
-  SIZE_ORDER,
-  TONES,
-  TONE_ORDER,
-  usd0,
-} from '@repo/design-system/ui/block-product-listing-data';
+import * as BlockProductListingData from '@repo/design-system/ui/block-product-listing-data';
 import type { Product, ToneId } from '@repo/design-system/ui/block-product-listing-data';
-import { BlockProductListingMessage as Message } from '@repo/design-system/ui/block-product-listing-state';
+import * as BlockProductListingState from '@repo/design-system/ui/block-product-listing-state';
 import type { BlockProductListingModel } from '@repo/design-system/ui/block-product-listing-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { garmentArtWeb } from '@repo/design-system/ui/web/internal/block-product-listing-art';
 import { blockProductListingWeb as web } from '@repo/design-system/ui/web/internal/block-product-listing.stylex';
-import { Slider } from '@repo/design-system/ui/web/slider';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { slider } from '@repo/design-system/ui/web/slider';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Check, Plus } from 'lucide';
 
-export type ListingMessage = typeof Message.Type;
+export type ListingMessage = typeof BlockProductListingState.BlockProductListingMessage.Type;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -38,15 +30,15 @@ export function filterPanelWeb(
       .attr('type', 'button')
       .attr('role', 'checkbox')
       .attr('aria-checked', on ? 'true' : 'false')
-      .attr('aria-label', TONES[id].name)
-      .attr('title', TONES[id].name)
+      .attr('aria-label', BlockProductListingData.TONES[id].name)
+      .attr('title', BlockProductListingData.TONES[id].name)
       .class(css(web.swatchBtn, on && web.swatchBtnOn, blockChromeWeb.interactive))
-      .on('click', Message.ToggledTone({ tone: id }))
+      .on('click', BlockProductListingState.BlockProductListingMessage.ToggledTone({ tone: id }))
       .children(
         h.span
           .attr('aria-hidden', 'true')
           .class(css(web.swatchCircle))
-          .style({ backgroundColor: TONES[id].css }),
+          .style({ backgroundColor: BlockProductListingData.TONES[id].css }),
       );
   };
 
@@ -66,17 +58,22 @@ export function filterPanelWeb(
                 .children('Price'),
               h.span
                 .class(css(web.priceValue, blockChromeWeb.tabular))
-                .children(`${usd0(model.lo)} to ${usd0(model.hi)}`),
+                .children(
+                  `${BlockProductListingData.usd0(model.lo)} to ${BlockProductListingData.usd0(model.hi)}`,
+                ),
             ),
-          Slider(h, {
+          slider(h, {
             key: 'price',
             value: [model.lo, model.hi],
-            min: PRICE_MIN,
-            max: PRICE_MAX,
+            min: BlockProductListingData.PRICE_MIN,
+            max: BlockProductListingData.PRICE_MAX,
             step: 1,
-            minStepsBetweenThumbs: MIN_GAP,
+            minStepsBetweenThumbs: BlockProductListingData.MIN_GAP,
             thumbs: 2,
-            onValueChange: ([lo = PRICE_MIN, hi = PRICE_MAX]) => Message.ChangedPrice({ lo, hi }),
+            onValueChange: ([
+              lo = BlockProductListingData.PRICE_MIN,
+              hi = BlockProductListingData.PRICE_MAX,
+            ]) => BlockProductListingState.BlockProductListingMessage.ChangedPrice({ lo, hi }),
             attrs: { role: 'group', 'aria-labelledby': 'product-listing-price' },
           }),
         ),
@@ -84,16 +81,16 @@ export function filterPanelWeb(
           .class(css(web.fieldset))
           .children(
             h.legend.class(css(web.legend)).children('Colour'),
-            h.div.class(css(web.wrapRow)).children(TONE_ORDER.map(swatch)),
+            h.div.class(css(web.wrapRow)).children(BlockProductListingData.TONE_ORDER.map(swatch)),
           ),
         h.fieldset.class(css(web.fieldset)).children(
           h.legend.class(css(web.legend)).children('Size'),
           h.div.class(css(web.wrapRow)).children(
-            SIZE_ORDER.map((size) =>
-              Button(h, {
+            BlockProductListingData.SIZE_ORDER.map((size) =>
+              button(h, {
                 variant: model.sizes.includes(size) ? 'primary' : 'outline',
                 size: 'sm',
-                onPress: Message.ToggledSize({ size }),
+                onPress: BlockProductListingState.BlockProductListingMessage.ToggledSize({ size }),
               })
                 .key(`size-${size}`)
                 .attr('aria-pressed', model.sizes.includes(size) ? 'true' : 'false')
@@ -106,18 +103,19 @@ export function filterPanelWeb(
           .class(css(web.stockLabel))
           .children(
             'In stock only',
-            Switch(h, {
+            switchControl(h, {
               key: 'product-listing-stock',
               id: 'product-listing-stock',
               checked: model.inStock,
-              onCheckedChange: (on) => Message.ToggledStock({ on }),
+              onCheckedChange: (on) =>
+                BlockProductListingState.BlockProductListingMessage.ToggledStock({ on }),
             }),
           ),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
           disabled: !dirty,
-          onPress: Message.ClearedFilters(),
+          onPress: BlockProductListingState.BlockProductListingMessage.ClearedFilters(),
         }).children('Clear filters'),
       ),
     );
@@ -133,16 +131,16 @@ export function productCardWeb(
   const flashing = model.flashId === product.id;
   const picking = model.quick === product.id;
 
-  const quickAdd = Button(h, {
+  const quickAdd = button(h, {
     variant: 'secondary',
     size: 'sm',
-    onPress: Message.ToggledQuick({ id: product.id }),
+    onPress: BlockProductListingState.BlockProductListingMessage.ToggledQuick({ id: product.id }),
   })
     .key('quick')
     .attr('aria-label', flashing ? undefined : `Quick add ${product.name}`)
     .attr('aria-expanded', flashing ? undefined : 'false')
     .children(
-      Icon(h, { icon: flashing ? Check : Plus, size: 16 }),
+      icon(h, { icon: flashing ? Check : Plus, size: 16 }),
       flashing ? `Added size ${model.flashSize}` : 'Quick add',
     );
 
@@ -158,7 +156,10 @@ export function productCardWeb(
           .attr('type', 'button')
           .attr('aria-label', `Add size ${size}`)
           .class(css(web.sizeOption, blockChromeWeb.interactive, blockChromeWeb.hoverFill))
-          .on('click', Message.Added({ id: product.id, size }))
+          .on(
+            'click',
+            BlockProductListingState.BlockProductListingMessage.Added({ id: product.id, size }),
+          )
           .children(size),
       ),
     );
@@ -172,7 +173,11 @@ export function productCardWeb(
           .key('picture')
           .class(css(web.picture))
           .children(
-            garmentArtWeb(h, { kind: product.kind, tone: TONES[active].css, view: 0 }),
+            garmentArtWeb(h, {
+              kind: product.kind,
+              tone: BlockProductListingData.TONES[active].css,
+              view: 0,
+            }),
             product.inStock
               ? h.div
                   .key('actions')
@@ -180,7 +185,9 @@ export function productCardWeb(
                   .on('keydown', ({ key }: { readonly key: string }) => {
                     let msg: ListingMessage | undefined;
                     if (key === 'Escape' && picking) {
-                      msg = Message.ClosedQuick({ refocus: true });
+                      msg = BlockProductListingState.BlockProductListingMessage.ClosedQuick({
+                        refocus: true,
+                      });
                     }
                     return msg;
                   })
@@ -194,19 +201,23 @@ export function productCardWeb(
               h.h3.class(css(web.cardTitle, blockChromeWeb.truncate)).children(product.name),
               h.p.class(css(web.cardFabric, blockChromeWeb.truncate)).children(product.fabric),
             ),
-            h.span.class(css(web.cardPrice, blockChromeWeb.tabular)).children(usd0(product.price)),
+            h.span
+              .class(css(web.cardPrice, blockChromeWeb.tabular))
+              .children(BlockProductListingData.usd0(product.price)),
           ),
         h.p.class(css(web.dotsRow)).children(
           h.span
             .key('names')
             .class(css(blockChromeWeb.srOnly))
-            .children(`Colours: ${product.tones.map((t) => TONES[t].name).join(', ')}`),
+            .children(
+              `Colours: ${product.tones.map((t) => BlockProductListingData.TONES[t].name).join(', ')}`,
+            ),
           product.tones.map((t) =>
             h.span
               .key(`dot-${t}`)
               .attr('aria-hidden', 'true')
               .class(css(web.toneDot, t === active && web.toneDotActive))
-              .style({ backgroundColor: TONES[t].css }),
+              .style({ backgroundColor: BlockProductListingData.TONES[t].css }),
           ),
         ),
       ),

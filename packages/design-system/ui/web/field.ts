@@ -1,7 +1,7 @@
 import type { FieldOptions } from '@repo/design-system/ui/field-options';
-import { field } from '@repo/design-system/ui/styles/field';
+import { field as fieldStyles } from '@repo/design-system/ui/styles/field';
 import { fieldWeb } from '@repo/design-system/ui/web/internal/field.stylex';
-import { Label } from '@repo/design-system/ui/web/label';
+import { label as uiLabel } from '@repo/design-system/ui/web/label';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -11,7 +11,7 @@ function fieldNote<M>(h: Html.H<M>, note: string, error?: string, description?: 
     ? h.p
         .id(note)
         .attr('role', 'alert')
-        .class(stylex.props(field.note, field.error, field.errorRow).className)
+        .class(stylex.props(fieldStyles.note, fieldStyles.error, fieldStyles.errorRow).className)
         .children(
           h.svg
             .attrs({
@@ -29,7 +29,8 @@ function fieldNote<M>(h: Html.H<M>, note: string, error?: string, description?: 
             ),
           error,
         )
-    : description && h.p.id(note).class(stylex.props(field.note).className).children(description);
+    : description &&
+        h.p.id(note).class(stylex.props(fieldStyles.note).className).children(description);
 }
 
 /** The note and a count at the end of one row. */
@@ -39,17 +40,17 @@ function noteRow<M>(
   count: string,
   note: ReturnType<typeof fieldNote<M>>,
 ) {
-  return h.div.class(stylex.props(field.noteRow).className).children(
+  return h.div.class(stylex.props(fieldStyles.noteRow).className).children(
     note || h.span,
     h.span
       .id(id)
-      .class(stylex.props(field.note, field.count, fieldWeb.count).className)
+      .class(stylex.props(fieldStyles.note, fieldStyles.count, fieldWeb.count).className)
       .children(count),
   );
 }
 
 type Control<M> = ReturnType<Html.H<M>['input' | 'textarea' | 'select']['attr']>;
-export function Field<M>(h: Html.H<M>, options: FieldOptions<Control<M>>) {
+export function field<M>(h: Html.H<M>, options: FieldOptions<Control<M>>) {
   const { label, htmlFor, description, error, required, optional, disabled, count, children } =
     options;
   const id = htmlFor ?? h.id('field', label);
@@ -59,21 +60,21 @@ export function Field<M>(h: Html.H<M>, options: FieldOptions<Control<M>>) {
     [error || description ? note : '', count ? counter : ''].filter(Boolean).join(' ') || undefined;
   return h.div
     .attrs(options.attrs ?? {})
-    .class(stylex.props(field.item).className, options.className)
+    .class(stylex.props(fieldStyles.item).className, options.className)
     .children(
       label &&
-        h.div.class(stylex.props(field.caption).className).children(
-          Label(h, { htmlFor: id, disabled })
-            .class(stylex.props(Boolean(error) && field.error).className)
+        h.div.class(stylex.props(fieldStyles.caption).className).children(
+          uiLabel(h, { htmlFor: id, disabled })
+            .class(stylex.props(Boolean(error) && fieldStyles.error).className)
             .children(label),
           required
             ? h.span
                 .attr('aria-hidden', 'true')
-                .class(stylex.props(field.label, field.error).className)
+                .class(stylex.props(fieldStyles.label, fieldStyles.error).className)
                 .children('*')
             : optional &&
                 h.span
-                  .class(stylex.props(field.optional).className)
+                  .class(stylex.props(fieldStyles.optional).className)
                   .children(options.labels?.optional ?? '(optional)'),
         ),
       children.attrs({

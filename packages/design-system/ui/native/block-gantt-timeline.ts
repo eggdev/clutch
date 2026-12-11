@@ -1,81 +1,71 @@
 import { Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  GANTT_PEOPLE,
-  GANTT_PX_PER_DAY,
-  GANTT_ROW_PX,
-  GANTT_TODAY,
-  GANTT_TOTAL_DAYS,
-  GANTT_ZOOMS,
-  GANTT_ZOOM_LABEL,
-  ganttRangeLabel,
-  ganttSnapped,
-  ganttTaskRange,
-} from '@repo/design-system/ui/block-gantt-timeline-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockGanttTimelineData from '@repo/design-system/ui/block-gantt-timeline-data';
 import type { GanttTask } from '@repo/design-system/ui/block-gantt-timeline-data';
 import type { BlockGanttTimelineOptions } from '@repo/design-system/ui/block-gantt-timeline-options';
-import {
-  BlockGanttTimelineMessage as Message,
-  blockGanttTimelineSpec,
-  blockGanttTimelineState,
-  blockGanttTimelineView,
-} from '@repo/design-system/ui/block-gantt-timeline-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as BlockGanttTimelineState from '@repo/design-system/ui/block-gantt-timeline-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  nativeGanttGroupBar,
-  nativeGanttNamesCol,
-} from '@repo/design-system/ui/native/internal/block-gantt-timeline-parts';
+import * as BlockGanttTimelineParts from '@repo/design-system/ui/native/internal/block-gantt-timeline-parts';
 import { ganttArrowsSvg } from '@repo/design-system/ui/native/internal/block-gantt-timeline-svg';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { ToggleGroup } from '@repo/design-system/ui/native/toggle-group';
+import { toggleGroup } from '@repo/design-system/ui/native/toggle-group';
 import { RotateCcw, Undo2 } from 'lucide';
 
-const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeThemeReads }).make({
-  ...blockGanttTimelineState,
+const Control = Native.component({
+  ...BlockGanttTimelineState.blockGanttTimelineSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockGanttTimelineState.blockGanttTimelineState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const z = GANTT_PX_PER_DAY[model.zoom];
-    const width = GANTT_TOTAL_DAYS * z;
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const z = BlockGanttTimelineData.GANTT_PX_PER_DAY[model.zoom];
+    const width = BlockGanttTimelineData.GANTT_TOTAL_DAYS * z;
     const { hidden, at, byId, rows, rowOf, overall, ticks, canReset } =
-      blockGanttTimelineView(model);
+      BlockGanttTimelineState.blockGanttTimelineView(model);
     const draggingId = model.drag?.id;
     const px = (days: number) => days * z;
 
     const mutedSmall = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
       color: theme.fgMuted,
     };
 
     const bar = (t: GanttTask) => {
       const p = at(t);
-      const owner = GANTT_PEOPLE[t.owner];
-      const color = owner === undefined ? hueColors.sky : hueColors[owner.hue];
+      const owner = BlockGanttTimelineData.GANTT_PEOPLE[t.owner];
+      const color =
+        owner === undefined ? BlockColors.hueColors.sky : BlockColors.hueColors[owner.hue];
       const dragging = draggingId === t.id;
       return h.view
         .key(`bar-${t.id}`)
-        .style({ position: 'relative', height: GANTT_ROW_PX })
+        .style({ position: 'relative', height: BlockGanttTimelineData.GANTT_ROW_PX })
         .children(
           Pan(h, {
-            onStart: () => Message.DragStarted({ id: t.id, mode: 'move' }),
-            onMove: (g) => Message.DragMoved({ days: g.dx / z }),
-            onEnd: () => Message.DragEnded(),
-            onCancel: () => Message.DragCancelled(),
+            onStart: () =>
+              BlockGanttTimelineState.BlockGanttTimelineMessage.DragStarted({
+                id: t.id,
+                mode: 'move',
+              }),
+            onMove: (g) =>
+              BlockGanttTimelineState.BlockGanttTimelineMessage.DragMoved({ days: g.dx / z }),
+            onEnd: () => BlockGanttTimelineState.BlockGanttTimelineMessage.DragEnded(),
+            onCancel: () => BlockGanttTimelineState.BlockGanttTimelineMessage.DragCancelled(),
           })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop(
               'accessibilityLabel',
-              `${t.name}, ${ganttTaskRange(ganttSnapped(p))}, ${t.pct}% done`,
+              `${t.name}, ${BlockGanttTimelineData.ganttTaskRange(BlockGanttTimelineData.ganttSnapped(p))}, ${t.pct}% done`,
             )
             .style({
               position: 'absolute',
@@ -89,8 +79,10 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
               borderRadius: sp * 1.5,
               borderWidth: 1,
               borderStyle: 'solid',
-              borderColor: nativeColor(withAlpha(color.fill, 0.8)),
-              backgroundColor: nativeColor(withAlpha(color.fill, dragging ? 0.35 : 0.2)),
+              borderColor: nativeColor(BlockColors.withAlpha(color.fill, 0.8)),
+              backgroundColor: nativeColor(
+                BlockColors.withAlpha(color.fill, dragging ? 0.35 : 0.2),
+              ),
             })
             .children(
               h.view.style({
@@ -99,15 +91,15 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
                 bottom: 0,
                 left: 0,
                 width: `${t.pct}%`,
-                backgroundColor: nativeColor(withAlpha(color.fill, 0.35)),
+                backgroundColor: nativeColor(BlockColors.withAlpha(color.fill, 0.35)),
               }),
               h.text
                 .prop('numberOfLines', 1)
                 .style({
                   flex: 1,
                   paddingHorizontal: sp * 2,
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   fontWeight: '500',
                   color: theme.fg,
                 })
@@ -115,8 +107,8 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
               h.text
                 .style({
                   paddingRight: sp * 2,
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   fontVariant: ['tabular-nums'],
                   color: theme.fgMuted,
                 })
@@ -158,26 +150,26 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
                   position: 'absolute',
                   left: 4,
                   top: 6,
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textCaption,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textCaption,
                   fontWeight: '500',
                   color: theme.fg,
                 })
-                .children(ganttRangeLabel()),
+                .children(BlockGanttTimelineData.ganttRangeLabel()),
               h.view
                 .style({
                   position: 'absolute',
-                  left: px(GANTT_TODAY) - 20,
+                  left: px(BlockGanttTimelineData.GANTT_TODAY) - 20,
                   top: 4,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   paddingHorizontal: 6,
                   backgroundColor: theme.accent,
                 })
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: nativeMetrics.textCaption,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                      fontSize: NativeTokens.nativeMetrics.textCaption,
                       fontWeight: '600',
                       color: theme.onAccent,
                     })
@@ -201,11 +193,11 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
               position: 'absolute',
               top: 0,
               bottom: 0,
-              left: px(GANTT_TODAY),
+              left: px(BlockGanttTimelineData.GANTT_TODAY),
               borderWidth: 0,
               borderLeftWidth: 2,
               borderStyle: 'solid',
-              borderColor: nativeColor(hueColors.pink.fill),
+              borderColor: nativeColor(BlockColors.hueColors.pink.fill),
             }),
             ganttArrowsSvg({
               tasks: model.tasks,
@@ -220,7 +212,14 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
             ...rows.map((row) =>
               row.kind === 'task'
                 ? bar(row.task)
-                : nativeGanttGroupBar(h, theme, row.group, model.tasks, at, px),
+                : BlockGanttTimelineParts.nativeGanttGroupBar(
+                    h,
+                    theme,
+                    row.group,
+                    model.tasks,
+                    at,
+                    px,
+                  ),
             ),
           ),
         ),
@@ -236,41 +235,44 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
             .style({ flexDirection: 'row', alignItems: 'baseline', gap: sp * 2 })
             .children(
               h.text.style(chrome.title.text).children('Evening hours launch'),
-              RollingNumber(h, { key: 'overall-pct', text: `${overall}%` }),
+              rollingNumber(h, { key: 'overall-pct', text: `${overall}%` }),
               h.text.style(chrome.subtitle.text).children('done'),
             ),
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: 'gantt-zoom',
               type: 'single',
               value: model.zoom,
               onValueChange: (value) =>
                 value === 'day' || value === 'week' || value === 'month'
-                  ? Message.Zoomed({ zoom: value })
+                  ? BlockGanttTimelineState.BlockGanttTimelineMessage.Zoomed({ zoom: value })
                   : undefined,
               attrs: { 'aria-label': 'Zoom' },
               view: (g) =>
                 g
                   .root()
                   .children(
-                    GANTT_ZOOMS.map((zoom) =>
+                    BlockGanttTimelineData.GANTT_ZOOMS.map((zoom) =>
                       g
-                        .item(zoom, { label: GANTT_ZOOM_LABEL[zoom] })
-                        .children(GANTT_ZOOM_LABEL[zoom]),
+                        .item(zoom, { label: BlockGanttTimelineData.GANTT_ZOOM_LABEL[zoom] })
+                        .children(BlockGanttTimelineData.GANTT_ZOOM_LABEL[zoom]),
                     ),
                   ),
             }),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: 'Today',
-              onPress: Message.WentToday(),
+              onPress: BlockGanttTimelineState.BlockGanttTimelineMessage.WentToday(),
             }).children('Today'),
           ),
         ),
         h.view
           .style({ flexDirection: 'row' })
-          .children(nativeGanttNamesCol(h, theme, rows, model.tasks, hidden), timelineCol),
+          .children(
+            BlockGanttTimelineParts.nativeGanttNamesCol(h, theme, rows, model.tasks, hidden),
+            timelineCol,
+          ),
         h.view
           .style({
             flexDirection: 'row',
@@ -288,27 +290,27 @@ const Control = Native.component({ ...blockGanttTimelineSpec, reads: nativeTheme
           .children(
             h.text.style(mutedSmall).children('Drag a bar to move it, or tap a group to fold it.'),
             h.view.style({ flexDirection: 'row', gap: sp }).children(
-              Button(h, {
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 label: 'Undo',
                 disabled: model.past.length === 0,
-                onPress: Message.Undone(),
-              }).children(Icon(h, { icon: Undo2, size: 16 }), 'Undo'),
-              Button(h, {
+                onPress: BlockGanttTimelineState.BlockGanttTimelineMessage.Undone(),
+              }).children(icon(h, { icon: Undo2, size: 16 }), 'Undo'),
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
                 label: 'Reset',
                 disabled: !canReset,
-                onPress: Message.Reset(),
-              }).children(Icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
+                onPress: BlockGanttTimelineState.BlockGanttTimelineMessage.Reset(),
+              }).children(icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
             ),
           ),
       );
   },
 });
 
-export function BlockGanttTimeline<M>(h: ThemedH<M>, options: BlockGanttTimelineOptions = {}) {
+export function blockGanttTimeline<M>(h: ThemedH<M>, options: BlockGanttTimelineOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

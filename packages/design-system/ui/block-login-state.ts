@@ -1,11 +1,11 @@
-import { withLabels } from '@repo/design-system/ui/block-labels';
-import { blockLoginLabels, loginEmailProblem } from '@repo/design-system/ui/block-login-options';
+import * as BlockLabels from '@repo/design-system/ui/block-labels';
+import * as UiBlockLoginOptions from '@repo/design-system/ui/block-login-options';
 import type {
   BlockLoginLabels,
   BlockLoginOptions,
   LoginPending,
 } from '@repo/design-system/ui/block-login-options';
-import { Schema } from 'effect';
+import { Array, Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
 /** The text fields of the three forms, as `Edited` names them. */
@@ -111,16 +111,16 @@ type Update = Component.Update<
 const definition = Component.define(blockLoginSpec);
 
 function without(
-  errors: Readonly<Record<string, string>>,
+  errors: Readonly<globalThis.Record<string, string>>,
   ...keys: ReadonlyArray<string>
-): Record<string, string> {
+): globalThis.Record<string, string> {
   const drop = new Set(keys);
   return Object.fromEntries(Object.entries(errors).filter(([k]) => !drop.has(k)));
 }
 
 /** The labels a view reads, typed again from the props' record. */
 export const loginLabels = (props: Props): BlockLoginLabels =>
-  withLabels(blockLoginLabels, props.labels);
+  BlockLabels.withLabels(UiBlockLoginOptions.blockLoginLabels, props.labels);
 
 /**
  * Whether an intent waits for the server, so a second press of its control
@@ -142,7 +142,7 @@ const update = definition.update({
       ? $.evolve({ [field]: on, errors: without($.model.errors, field) })
       : $.model,
   ContinuedEmail: ($) => {
-    const problem = loginEmailProblem($.model.email, loginLabels($.props));
+    const problem = UiBlockLoginOptions.loginEmailProblem($.model.email, loginLabels($.props));
     if (problem !== null) {
       return $.evolve({ errors: { ...$.model.errors, email: problem } });
     }
@@ -183,7 +183,7 @@ const update = definition.update({
       ? $.model
       : $.evolve({ errors: {} }).emit(Events.WorkAccount()),
   UsedSso: ($) => {
-    if (loginEmailProblem($.model.email, loginLabels($.props)) !== null) {
+    if (UiBlockLoginOptions.loginEmailProblem($.model.email, loginLabels($.props)) !== null) {
       return $.evolve({ errors: { ...$.model.errors, email: loginLabels($.props).ssoEmail } });
     }
     return loginPending($.props, 'sso')
@@ -192,8 +192,8 @@ const update = definition.update({
   },
   SubmittedPassword: ($) => {
     const labels = loginLabels($.props);
-    const email = loginEmailProblem($.model.pwEmail, labels);
-    const errors: Record<string, string> = {};
+    const email = UiBlockLoginOptions.loginEmailProblem($.model.pwEmail, labels);
+    const errors: globalThis.Record<string, string> = {};
     if (email !== null) {
       errors['pwEmail'] = email;
     }
@@ -201,7 +201,7 @@ const update = definition.update({
     if ($.model.pw === '') {
       errors['pw'] = labels.passwordRequired;
     }
-    if (Object.keys(errors).length > 0) {
+    if (Array.isReadonlyArrayNonEmpty(Object.keys(errors))) {
       return $.evolve({ errors: { ...$.model.errors, ...errors } });
     }
     return loginPending($.props, 'password')
@@ -215,7 +215,7 @@ const update = definition.update({
         );
   },
   ForgotPassword: ($) => {
-    if (loginEmailProblem($.model.pwEmail, loginLabels($.props)) !== null) {
+    if (UiBlockLoginOptions.loginEmailProblem($.model.pwEmail, loginLabels($.props)) !== null) {
       return $.evolve({ errors: { ...$.model.errors, pwEmail: loginLabels($.props).resetEmail } });
     }
     return loginPending($.props, 'reset')
@@ -226,11 +226,11 @@ const update = definition.update({
   },
   SubmittedSignup: ($) => {
     const labels = loginLabels($.props);
-    const errors: Record<string, string> = {};
+    const errors: globalThis.Record<string, string> = {};
     if ($.model.suName.trim() === '') {
       errors['suName'] = labels.nameRequired;
     }
-    const email = loginEmailProblem($.model.suEmail, labels);
+    const email = UiBlockLoginOptions.loginEmailProblem($.model.suEmail, labels);
     if (email !== null) {
       errors['suEmail'] = email;
     }
@@ -240,7 +240,7 @@ const update = definition.update({
     if (!$.model.suAccept) {
       errors['suAccept'] = labels.acceptRequired;
     }
-    if (Object.keys(errors).length > 0) {
+    if (Array.isReadonlyArrayNonEmpty(Object.keys(errors))) {
       return $.evolve({ errors: { ...$.model.errors, ...errors } });
     }
     return loginPending($.props, 'signup')
@@ -291,7 +291,7 @@ export const blockLoginProps = <M>(options: BlockLoginOptions<M>): Props => ({
   notice: options.notice ?? '',
   pending: options.pending ?? '',
   done: options.done === true,
-  labels: withLabels(blockLoginLabels, options.labels),
+  labels: BlockLabels.withLabels(UiBlockLoginOptions.blockLoginLabels, options.labels),
 });
 
 type Event<T extends (typeof blockLoginEvents.Type)['_tag']> = Omit<

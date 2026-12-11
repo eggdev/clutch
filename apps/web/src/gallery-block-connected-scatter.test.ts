@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { scatterChannels, scatterTarget } from '@repo/design-system/fixtures/connected-scatter';
-import { BlockConnectedScatter } from '@repo/design-system/ui/web/block-connected-scatter';
+import * as ConnectedScatter from '@repo/design-system/fixtures/connected-scatter';
+import { blockConnectedScatter } from '@repo/design-system/ui/web/block-connected-scatter';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -85,10 +85,10 @@ const Localized = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockConnectedScatter(h, {
+    blockConnectedScatter(h, {
       title: 'Kosten neuer Kunden',
-      channels: scatterChannels,
-      target: scatterTarget,
+      channels: ConnectedScatter.scatterChannels,
+      target: ConnectedScatter.scatterTarget,
       currency: 'EUR',
       locale: 'de-DE',
       empty: { title: 'Noch keine Kunden' },

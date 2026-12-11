@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockMarketTerminalMeta = {
-  component: 'BlockMarketTerminal',
+  component: 'blockMarketTerminal',
   whenNotToUse: [
     {
       when: 'A price to glance at on a dashboard, with no orders to place.',
@@ -11,5 +11,5 @@ export const blockMarketTerminalMeta = {
   ],
   aliases: ['trading terminal', 'stock ticker', 'candlestick chart', 'order ticket', 'watchlist'],
   example:
-    "BlockMarketTerminal(h, { key: 'market-terminal', instruments: marketInstruments, orders, currency: 'USD', live, onLiveChange, onPlaceOrder, empty: { title: 'No listings yet' } })",
+    "blockMarketTerminal(h, { key: 'market-terminal', instruments: marketInstruments, orders, currency: 'USD', live, onLiveChange, onPlaceOrder, empty: { title: 'No listings yet' } })",
 } satisfies ComponentMeta;

@@ -1,11 +1,11 @@
-import { OpenNotes } from '@features/notes/gate';
-import { joinSpace, leaveSpace } from '@repo/access/contract/access';
+import * as Gate from '@features/notes/gate';
+import * as Access from '@repo/access/contract/access';
 import { MembershipIds } from '@repo/access/ui/membership-ids';
 import { Space } from '@repo/access/ui/space';
 import type { Update } from '@repo/application/ui/update';
-import { ClientSync } from '@repo/sync/ui/client';
+import * as Client from '@repo/sync/ui/client';
 import { PendingTransaction } from '@repo/sync/ui/pending-transaction';
-import { Effect, Layer, Schema } from 'effect';
+import { Effect, Layer, Option, Schema } from 'effect';
 import { Command, Component, UiSchema } from 'effect/ui';
 
 export const SpaceRowMessage = UiSchema.TaggedEnum({
@@ -14,6 +14,7 @@ export const SpaceRowMessage = UiSchema.TaggedEnum({
   ClickedLeave: {},
   CompletedChange: { transactionId: Schema.String },
 });
+
 export class ChangeMembership extends Command.Service<ChangeMembership>()(
   'notes/ChangeMembership',
   {
@@ -23,23 +24,25 @@ export class ChangeMembership extends Command.Service<ChangeMembership>()(
   },
 ) {
   static readonly layer = this.toLayer(
-    ClientSync.pipe(
-      Effect.map(
-        (pool) =>
-          ({ spaceId, joining }) =>
-            Effect.sync(() =>
-              SpaceRowMessage.CompletedChange({
-                transactionId: pool.run(joining ? joinSpace : leaveSpace, { spaceId }),
+    Effect.map(
+      Client.ClientSync,
+      (pool) =>
+        ({ spaceId, joining }) =>
+          Effect.sync(() =>
+            SpaceRowMessage.CompletedChange({
+              transactionId: pool.run(joining ? Access.joinSpace : Access.leaveSpace, {
+                spaceId,
               }),
-            ),
-      ),
+            }),
+          ),
     ),
   );
 }
+
 export const spaceRowDefinition = {
   name: 'SpaceRow',
   props: Schema.Struct({ id: Schema.String, current: Schema.Boolean }),
-  model: Schema.Struct({ transactionId: Schema.NullOr(Schema.String) }),
+  model: Schema.Struct({ maybeTransactionId: Schema.Option(Schema.String) }),
   message: SpaceRowMessage,
   queries: {
     space: { query: Space, args: ({ props }: { props: { id: string } }) => ({ id: props.id }) },
@@ -49,28 +52,38 @@ export const spaceRowDefinition = {
     },
     pending: {
       query: PendingTransaction,
-      args: ({ model }: { model: { transactionId: string | null } }) =>
-        model.transactionId === null ? undefined : { transactionId: model.transactionId },
+      args: ({ model }: { model: { maybeTransactionId: Option.Option<string> } }) =>
+        Option.isSome(model.maybeTransactionId)
+          ? { transactionId: model.maybeTransactionId.value }
+          : undefined,
     },
   },
 };
+
 const SpaceRowDef = Component.define(spaceRowDefinition);
+
 export const spaceRowLogic = {
-  init: SpaceRowDef.init(() => ({ transactionId: null })),
+  init: SpaceRowDef.init(() => ({ maybeTransactionId: Option.none() })),
+
   update: {
-    ClickedOpen: ($: Update<typeof SpaceRowDef>) => $.run(OpenNotes.make({ spaceId: $.props.id })),
+    ClickedOpen: ($: Update<typeof SpaceRowDef>) =>
+      $.run(Gate.OpenNotes.make({ spaceId: $.props.id })),
+
     ClickedJoin: ($: Update<typeof SpaceRowDef>) =>
       $.run(ChangeMembership.make({ spaceId: $.props.id, joining: true })),
+
     ClickedLeave: ($: Update<typeof SpaceRowDef>) =>
       $.run(ChangeMembership.make({ spaceId: $.props.id, joining: false })),
+
     CompletedChange: (
       $: Update<typeof SpaceRowDef>,
       { transactionId }: typeof SpaceRowMessage.cases.CompletedChange.Type,
-    ) => $.evolve({ transactionId }),
+    ) => $.evolve({ maybeTransactionId: Option.some(transactionId) }),
   },
 };
+
 export const spaceRowLayers = Layer.mergeAll(
-  OpenNotes.layer,
+  Gate.OpenNotes.layer,
   ChangeMembership.layer,
   Space.layer,
   MembershipIds.layer,

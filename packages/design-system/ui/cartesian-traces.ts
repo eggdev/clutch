@@ -3,18 +3,10 @@ import type {
   CartesianChartOptions,
   LineChartOptions,
 } from '@repo/design-system/ui/cartesian-chart-options';
-import { chartText, spacedTicks } from '@repo/design-system/ui/cartesian-scene';
-import {
-  chartFormat,
-  drawMs,
-  hoverOf,
-  numeric,
-  traceDefaults,
-  valueDomain,
-  visibleSeries,
-} from '@repo/design-system/ui/cartesian-state';
+import * as CartesianScene from '@repo/design-system/ui/cartesian-scene';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import type { CartesianModel, CartesianProps } from '@repo/design-system/ui/cartesian-state';
-import { chartEase } from '@repo/design-system/ui/chart-motion';
+import * as ChartMotion from '@repo/design-system/ui/chart-motion';
 import {
   area as makeArea,
   curveLinear,
@@ -87,8 +79,10 @@ export function traceScene(
   const x = (i: number) => (n > 1 ? box.left + i * step : box.left + w / 2);
   const span = props.hi - props.lo || 1;
   const y = (v: number) => box.top + (h * (props.hi - v)) / span;
-  const progress = props.reducedMotion ? 1 : chartEase(model.elapsed / drawMs(props));
-  const hover = hoverOf(props, model);
+  const progress = props.reducedMotion
+    ? 1
+    : ChartMotion.chartEase(model.elapsed / CartesianState.drawMs(props));
+  const hover = CartesianState.hoverOf(props, model);
   const curve = curves[props.curve];
   const points = seriesPoints(props, x, y);
   const paths = points.flatMap((series, j) => {
@@ -111,13 +105,13 @@ export function traceScene(
       ...(edge === null ? [] : [{ key: `edge-${j}`, d: edge, token, fill: false }]),
     ];
   });
-  const dots: Array<TraceDot> = points.flatMap((series, j) =>
+  const dots: TraceDot[] = points.flatMap((series, j) =>
     series.flatMap((p, i) => {
       if (!p.defined) {
         return [];
       }
       const token = props.rows[i]?.token ?? props.series[j]?.token ?? 'data-1';
-      const marks: Array<TraceDot> = [];
+      const marks: TraceDot[] = [];
       if (props.dots && progress >= 1) {
         marks.push({ x: p.x, y: p.y, r: 3, kind: 'circle', token, active: false });
       }
@@ -133,7 +127,7 @@ export function traceScene(
       : (points[0] ?? []).map((p, i) => {
           const row = props.rows[i];
           const label = props.pointLabels === 'value' ? row?.texts[0] : row?.heading;
-          return chartText(label ?? '', p.x, p.y - 12, 'middle', 0, 'fg');
+          return CartesianScene.chartText(label ?? '', p.x, p.y - 12, 'middle', 0, 'fg');
         });
   const levels = [0, 1, 2, 3, 4].map((k) => k / 4);
   const categoryTicks = props.categoryAxis
@@ -141,12 +135,17 @@ export function traceScene(
         // The end points sit on the plot edge, so their ticks move in to fit.
         const half = measure(row.tick) / 2;
         const at = Math.min(Math.max(x(i), half), width - half);
-        return chartText(row.tick, at, box.top + h + 8, 'middle', 0.71);
+        return CartesianScene.chartText(row.tick, at, box.top + h + 8, 'middle', 0.71);
       })
     : [];
   const valueTicks = props.valueAxis
     ? levels.map((part, k) =>
-        chartText(props.valueTicks[k] ?? '', box.left - 8, box.top + h * (1 - part), 'end'),
+        CartesianScene.chartText(
+          props.valueTicks[k] ?? '',
+          box.left - 8,
+          box.top + h * (1 - part),
+          'end',
+        ),
       )
     : [];
   const focus = props.rows[hover];
@@ -168,7 +167,11 @@ export function traceScene(
           y2: box.top + h * part,
         }))
       : [],
-    texts: [...spacedTicks(categoryTicks, measure, width), ...valueTicks, ...pointLabels],
+    texts: [
+      ...CartesianScene.spacedTicks(categoryTicks, measure, width),
+      ...valueTicks,
+      ...pointLabels,
+    ],
     hover,
     focus,
     /** The hovered category's guide line. */
@@ -204,11 +207,11 @@ function traceProps<M>(
   reducedMotion: boolean,
   colorKey?: string,
 ) {
-  const format = chartFormat(options);
-  const series = visibleSeries(options);
+  const format = CartesianState.chartFormat(options);
+  const series = CartesianState.visibleSeries(options);
   const rows = options.data.map((row) => {
     const category = String(row[options.xKey] ?? '');
-    const values = series.map((s) => numeric(row[s.key]));
+    const values = series.map((s) => CartesianState.numeric(row[s.key]));
     const token = colorKey === undefined ? undefined : row[colorKey];
     return {
       tick: format.tick(category),
@@ -231,7 +234,7 @@ function traceProps<M>(
     horizontal: false,
     valueLabels: false,
     radius: 0,
-    ...traceDefaults(options.key),
+    ...CartesianState.traceDefaults(options.key),
     ...(options.hoveredIndex !== undefined && { hovered: options.hoveredIndex ?? -1 }),
     reducedMotion,
     format,
@@ -243,7 +246,7 @@ export function lineChartProps<M>(
   reducedMotion: boolean,
 ): CartesianProps {
   const { format, ...base } = traceProps(options, 'line', reducedMotion, options.colorKey);
-  const { lo, hi } = valueDomain(
+  const { lo, hi } = CartesianState.valueDomain(
     base.rows.flatMap((r) => r.values.flatMap((v) => (v === null ? [] : [v]))),
     options.max,
   );
@@ -267,7 +270,7 @@ export function areaChartProps<M>(
   const piles = base.rows.map((r) =>
     r.values.reduce<number>((sum, v) => sum + Math.max(0, v ?? 0), 0),
   );
-  const { lo, hi } = expanded ? { lo: 0, hi: 1 } : valueDomain(piles, options.max);
+  const { lo, hi } = expanded ? { lo: 0, hi: 1 } : CartesianState.valueDomain(piles, options.max);
   const share = new Intl.NumberFormat(options.locale, { style: 'percent' });
   return {
     ...base,

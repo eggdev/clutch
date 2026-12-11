@@ -54,8 +54,8 @@ type Update = Component.Update<
   typeof ApprovalEvents.Type,
   typeof approvalCardSpec.props.Type
 >;
-type Answers = Readonly<Record<string, ReadonlyArray<number>>>;
-type Custom = Readonly<Record<string, string>>;
+type Answers = Readonly<globalThis.Record<string, ReadonlyArray<number>>>;
+type Custom = Readonly<globalThis.Record<string, string>>;
 
 /** The answers as text, by question number, with a typed answer last. */
 export const collectAnswers = (
@@ -80,9 +80,9 @@ export const hasAnswer = (model: Model, qi: number) =>
   (model.answers[String(qi)] ?? []).length > 0 || Boolean(model.custom[String(qi)]?.trim());
 
 export const toNumberedAnswers = (
-  answers: Readonly<Record<string, ReadonlyArray<string>>>,
-): Record<number, ReadonlyArray<string>> => {
-  const result: Record<number, ReadonlyArray<string>> = {};
+  answers: Readonly<globalThis.Record<string, ReadonlyArray<string>>>,
+): globalThis.Record<number, ReadonlyArray<string>> => {
+  const result: globalThis.Record<number, ReadonlyArray<string>> = {};
   for (const [key, value] of Object.entries(answers)) {
     result[Number(key)] = value;
   }
@@ -159,35 +159,24 @@ export const approvalCardState = {
   }),
   update: ($: Update, m: typeof ApprovalMessage.Type) => {
     const { model } = $;
-    switch (m._tag) {
-      case 'Picked': {
-        return picked($, m.index);
-      }
-      case 'CustomTyped': {
+    return ApprovalMessage.match(m, {
+      Picked: ({ index }) => picked($, index),
+      CustomTyped: ({ value }) => {
         const key = String(model.qi);
-        const step = $.evolve({ custom: { ...model.custom, [key]: m.value } });
+        const step = $.evolve({ custom: { ...model.custom, [key]: value } });
         return $.props.questions[model.qi]?.type === 'radio'
           ? step.evolve({ answers: { ...model.answers, [key]: [] } })
           : step;
-      }
-      case 'Went': {
-        return $.evolve({ qi: m.to });
-      }
-      case 'Stepped': {
-        return $.evolve({
-          qi: Math.min($.props.questions.length - 1, Math.max(0, model.qi + m.delta)),
-        });
-      }
-      case 'SendPressed': {
-        return pressed($);
-      }
-      case 'Restarted': {
-        return $.evolve({ qi: 0, answers: {}, custom: {}, sent: false });
-      }
-      case 'AutoAdvanced': {
-        return advanced($, m.id);
-      }
-    }
+      },
+      Went: ({ to }) => $.evolve({ qi: to }),
+      Stepped: ({ delta }) =>
+        $.evolve({
+          qi: Math.min($.props.questions.length - 1, Math.max(0, model.qi + delta)),
+        }),
+      SendPressed: () => pressed($),
+      Restarted: () => $.evolve({ qi: 0, answers: {}, custom: {}, sent: false }),
+      AutoAdvanced: ({ id }) => advanced($, id),
+    });
   },
   /** One timer per pick, each keyed by the pick it will advance. */
   subscriptions: ({ model }: { readonly model: Model }) =>

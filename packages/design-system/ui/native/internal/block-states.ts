@@ -1,7 +1,7 @@
 import type { BlockEmptyAction } from '@repo/design-system/ui/block-labels';
-import { Button } from '@repo/design-system/ui/native/button';
-import { EmptyState } from '@repo/design-system/ui/native/empty-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { button } from '@repo/design-system/ui/native/button';
+import { emptyState } from '@repo/design-system/ui/native/empty-state';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleAlert } from 'lucide';
 
@@ -13,10 +13,10 @@ export function blockErrorState<M>(
   h: ThemedH<M>,
   options: { readonly message: string; readonly retryLabel: string; readonly onRetry: M },
 ) {
-  return EmptyState(h, {
-    icon: Icon(h, { icon: CircleAlert, size: 20, color: h.reads.theme.errorFg }),
+  return emptyState(h, {
+    icon: icon(h, { icon: CircleAlert, size: 20, color: h.reads.theme.errorFg }),
     title: options.message,
-    action: Button(h, { variant: 'outline', label: options.retryLabel, onPress: options.onRetry }),
+    action: button(h, { variant: 'outline', label: options.retryLabel, onPress: options.onRetry }),
   })
     .prop('accessibilityRole', 'alert')
     .prop('accessibilityLiveRegion', 'polite');
@@ -31,11 +31,11 @@ export function blockEmptyState<M>(
   options: { readonly message: string; readonly action?: BlockEmptyAction<M> | undefined },
 ) {
   const { action } = options;
-  return EmptyState(h, {
+  return emptyState(h, {
     title: options.message,
     action:
       action === undefined
         ? undefined
-        : Button(h, { variant: 'secondary', label: action.label, onPress: action.onPress }),
+        : button(h, { variant: 'secondary', label: action.label, onPress: action.onPress }),
   });
 }

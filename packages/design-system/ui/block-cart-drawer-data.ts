@@ -1,3 +1,5 @@
+import { Match } from 'effect';
+
 const usdFormat = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 const usdWhole = new Intl.NumberFormat('en-US', {
   style: 'currency',
@@ -56,7 +58,9 @@ const DELIVERY_FEE = 9;
 export const MAX_QTY = 20;
 export const ORDER_ID = 'FH-5521';
 
-export const PROMOS: Readonly<Record<string, { readonly label: string; readonly rate: number }>> = {
+export const PROMOS: Readonly<
+  globalThis.Record<string, { readonly label: string; readonly rate: number }>
+> = {
   FERN10: { label: 'Front desk week, 10% off', rate: 0.1 },
 };
 
@@ -114,50 +118,43 @@ export function kitShapes(
   mutedColor: string,
 ): ReadonlyArray<KitShape> {
   const tilt = 'rotate(-8 60 31)';
-  switch (kind) {
-    case 'stand': {
-      return [
-        { d: ellipse(60, 74, 26, 6), fill: BLUE_SOFT },
-        { d: rRect(56, 44, 8, 30, 3), fill: BLUE },
-        { d: rRect(36, 14, 48, 34, 5), fill: BLUE, transform: tilt },
-        { d: rRect(41, 19, 38, 24, 2), fill: surfaceColor, transform: tilt },
-        { d: rRect(47, 25, 16, 3, 1.5), fill: GREEN_COLOR, transform: tilt },
-        { d: rRect(47, 31, 24, 3, 1.5), fill: BLUE_SOFT, transform: tilt },
-      ];
-    }
-    case 'clock': {
-      return [
-        { d: circle(60, 38, 26), fill: VIOLET },
-        { d: circle(60, 38, 20), fill: surfaceColor },
-        { d: 'M60 38V24M60 38l9 6', fill: 'none', stroke: VIOLET, strokeWidth: 3.5, round: true },
-        { d: rRect(38, 68, 44, 12, 6), fill: VIOLET_SOFT },
-        { d: rRect(45, 72, 30, 4, 2), fill: VIOLET },
-      ];
-    }
-    case 'cards': {
-      return [
-        { d: rRect(30, 24, 56, 36, 4), fill: ORANGE_40, transform: 'rotate(-12 58 42)' },
-        { d: rRect(32, 26, 56, 36, 4), fill: ORANGE_70, transform: 'rotate(-4 60 44)' },
-        { d: rRect(34, 30, 56, 36, 4), fill: ORANGE, transform: 'rotate(5 62 48)' },
-        { d: rRect(41, 38, 22, 4, 2), fill: surfaceColor, transform: 'rotate(5 62 48)' },
-        {
-          d: rRect(41, 46, 34, 3, 1.5),
-          fill: surfaceColor,
-          fillOpacity: 0.7,
-          transform: 'rotate(5 62 48)',
-        },
-      ];
-    }
-    default: {
-      return [
-        { d: rRect(18, 30, 26, 34, 4), fill: PINK },
-        { d: rRect(47, 20, 26, 44, 4), fill: GREEN_COLOR },
-        { d: rRect(76, 34, 26, 30, 4), fill: BLUE },
-        { d: circle(31, 42, 5), fill: surfaceColor },
-        { d: circle(60, 34, 5), fill: surfaceColor },
-        { d: circle(89, 46, 5), fill: surfaceColor },
-        { d: rRect(10, 68, 100, 4, 2), fill: mutedColor },
-      ];
-    }
-  }
+  return Match.value(kind).pipe(
+    Match.when('stand', (): ReadonlyArray<KitShape> => [
+      { d: ellipse(60, 74, 26, 6), fill: BLUE_SOFT },
+      { d: rRect(56, 44, 8, 30, 3), fill: BLUE },
+      { d: rRect(36, 14, 48, 34, 5), fill: BLUE, transform: tilt },
+      { d: rRect(41, 19, 38, 24, 2), fill: surfaceColor, transform: tilt },
+      { d: rRect(47, 25, 16, 3, 1.5), fill: GREEN_COLOR, transform: tilt },
+      { d: rRect(47, 31, 24, 3, 1.5), fill: BLUE_SOFT, transform: tilt },
+    ]),
+    Match.when('clock', (): ReadonlyArray<KitShape> => [
+      { d: circle(60, 38, 26), fill: VIOLET },
+      { d: circle(60, 38, 20), fill: surfaceColor },
+      { d: 'M60 38V24M60 38l9 6', fill: 'none', stroke: VIOLET, strokeWidth: 3.5, round: true },
+      { d: rRect(38, 68, 44, 12, 6), fill: VIOLET_SOFT },
+      { d: rRect(45, 72, 30, 4, 2), fill: VIOLET },
+    ]),
+    Match.when('cards', (): ReadonlyArray<KitShape> => [
+      { d: rRect(30, 24, 56, 36, 4), fill: ORANGE_40, transform: 'rotate(-12 58 42)' },
+      { d: rRect(32, 26, 56, 36, 4), fill: ORANGE_70, transform: 'rotate(-4 60 44)' },
+      { d: rRect(34, 30, 56, 36, 4), fill: ORANGE, transform: 'rotate(5 62 48)' },
+      { d: rRect(41, 38, 22, 4, 2), fill: surfaceColor, transform: 'rotate(5 62 48)' },
+      {
+        d: rRect(41, 46, 34, 3, 1.5),
+        fill: surfaceColor,
+        fillOpacity: 0.7,
+        transform: 'rotate(5 62 48)',
+      },
+    ]),
+    Match.when('signs', (): ReadonlyArray<KitShape> => [
+      { d: rRect(18, 30, 26, 34, 4), fill: PINK },
+      { d: rRect(47, 20, 26, 44, 4), fill: GREEN_COLOR },
+      { d: rRect(76, 34, 26, 30, 4), fill: BLUE },
+      { d: circle(31, 42, 5), fill: surfaceColor },
+      { d: circle(60, 34, 5), fill: surfaceColor },
+      { d: circle(89, 46, 5), fill: surfaceColor },
+      { d: rRect(10, 68, 100, 4, 2), fill: mutedColor },
+    ]),
+    Match.exhaustive,
+  );
 }

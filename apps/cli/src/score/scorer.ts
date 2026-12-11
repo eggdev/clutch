@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { checkReferences, sortProblems } from '@/factory/references';
+import * as References from '@/factory/references';
 import { readTree } from '@/factory/tree';
-import { frontmatter } from '@/issues/parse';
+import * as Parse from '@/issues/parse';
 
 export type Label = { value: string; score: number; description: string };
 
@@ -12,7 +12,7 @@ export type Scorer = {
   name: string;
   /** The judge prompt: the body of `scorer.md`. */
   prompt: string;
-  labels: Array<Label>;
+  labels: Label[];
   passingScore: number;
   samplingRate: number;
   judge: { id: string; harness: string; baseUrl: string };
@@ -25,9 +25,9 @@ export type Scorer = {
  */
 export async function loadScorer(root: string, name: string): Promise<Scorer> {
   const tree = await readTree(root);
-  checkReferences(tree);
+  References.checkReferences(tree);
   if (tree.problems.length > 0) {
-    const lines = sortProblems(tree.problems).map(
+    const lines = References.sortProblems(tree.problems).map(
       (problem) => `  ${problem.file}: ${problem.key ? `${problem.key}: ` : ''}${problem.reason}`,
     );
     throw new Error(
@@ -41,11 +41,11 @@ export async function loadScorer(root: string, name: string): Promise<Scorer> {
   }
   const { judge, labels, passingScore, samplingRate } = entry.data as {
     judge: string;
-    labels: Array<Label>;
+    labels: Label[];
     passingScore: number;
     samplingRate: number;
   };
-  const list = (tree.models?.data['models'] ?? []) as Array<Record<string, unknown>>;
+  const list = (tree.models?.data['models'] ?? []) as globalThis.Record<string, unknown>[];
   const model = list.find((item) => item['id'] === judge);
   if (!model) {
     throw new Error(
@@ -59,7 +59,7 @@ export async function loadScorer(root: string, name: string): Promise<Scorer> {
     );
   }
   const text = await readFile(path.join(root, entry.file), 'utf-8');
-  const block = frontmatter(text);
+  const block = Parse.frontmatter(text);
   return {
     name,
     prompt: text.slice(block?.end ?? 0).trim(),

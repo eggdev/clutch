@@ -1,8 +1,8 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { statCard } from '@repo/design-system/ui/native/styles/stat-card';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
+import { statCard as statCardStyles } from '@repo/design-system/ui/native/styles/stat-card';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
-import { statCardLabels, statCardValue } from '@repo/design-system/ui/stat-card-options';
+import * as UiStatCardOptions from '@repo/design-system/ui/stat-card-options';
 import type { StatCardOptions } from '@repo/design-system/ui/stat-card-options';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide';
 
@@ -14,9 +14,9 @@ const trendIcons = { up: ArrowUpRight, down: ArrowDownRight, neutral: Minus } as
  * place with a placeholder, and `error` says why the value is missing, with
  * Retry when `onRetry` is passed.
  */
-export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
-  const s = statCard(h.reads.theme);
-  const labels = { ...statCardLabels, ...options.labels };
+export function statCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
+  const s = statCardStyles(h.reads.theme);
+  const labels = { ...UiStatCardOptions.statCardLabels, ...options.labels };
   const loading = options.status === 'loading';
   const failed = options.status === 'error';
   const value = () => {
@@ -27,12 +27,14 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
         .style(s.valueSkeleton.view);
     }
     return failed
-      ? dataError(h, {
+      ? DataState.dataError(h, {
           message: options.errorMessage ?? labels.error,
           retryLabel: labels.retry,
           onRetry: options.onRetry?.(),
         })
-      : h.text.style(s.value.text).children(statCardValue(options.value, options.locale));
+      : h.text
+          .style(s.value.text)
+          .children(UiStatCardOptions.statCardValue(options.value, options.locale));
   };
   const { change } = options;
   const trend = s[change?.trend ?? 'neutral'];
@@ -48,32 +50,29 @@ export function StatCard<M>(h: ThemedH<M>, options: StatCardOptions<M>) {
           h.view
             .style(s.text.view)
             .children(h.text.style(s.label.text).children(options.label), value()),
-          options.icon
-            ? h.view.style(s.icon.view).children(Icon(h, { icon: options.icon, size: 16 }))
-            : null,
+          options.icon &&
+            h.view.style(s.icon.view).children(icon(h, { icon: options.icon, size: 16 })),
         ),
-      !loading && !failed && (change || options.description)
-        ? h.view.style(s.details.view).children(
-            change
-              ? h.view
-                  .prop('accessible', true)
-                  .prop(
-                    'accessibilityLabel',
-                    `${labels[change.trend]} ${statCardValue(change.value, options.locale)}`,
-                  )
-                  .style({ ...s.change.view, ...trend.view })
-                  .children(
-                    Icon(h, { icon: trendIcons[change.trend], size: 12, color: trend.text.color }),
-                    h.text
-                      .style({ ...s.change.text, ...trend.text })
-                      .children(statCardValue(change.value, options.locale)),
-                  )
-              : null,
-            options.description
-              ? h.text.style(s.description.text).children(options.description)
-              : null,
-          )
-        : null,
+      Boolean(!loading && !failed && (change || options.description)) &&
+        h.view.style(s.details.view).children(
+          change &&
+            h.view
+              .prop('accessible', true)
+              .prop(
+                'accessibilityLabel',
+                `${labels[change.trend]} ${UiStatCardOptions.statCardValue(change.value, options.locale)}`,
+              )
+              .style({ ...s.change.view, ...trend.view })
+              .children(
+                icon(h, { icon: trendIcons[change.trend], size: 12, color: trend.text.color }),
+                h.text
+                  .style({ ...s.change.text, ...trend.text })
+                  .children(UiStatCardOptions.statCardValue(change.value, options.locale)),
+              ),
+          options.description !== undefined &&
+            options.description !== '' &&
+            h.text.style(s.description.text).children(options.description),
+        ),
     ),
   );
 }

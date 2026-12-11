@@ -1,17 +1,11 @@
-import { replyMarker, stuckLabel } from '@tools/github/babysit';
+import * as Babysit from '@tools/github/babysit';
 import type { Plan } from '@tools/github/babysit';
-import {
-  afterApproval,
-  answerChecks,
-  answerComments,
-  answerThreads,
-  fixes,
-} from '@tools/github/babysit-answer';
+import * as BabysitAnswer from '@tools/github/babysit-answer';
 import type { Answer, Context } from '@tools/github/babysit-answer';
-import { addRound, renderDisposition, renderLog } from '@tools/github/babysit-log';
+import * as BabysitLog from '@tools/github/babysit-log';
 import type { Item, Round } from '@tools/github/babysit-log';
-import { readPr } from '@tools/github/babysit-read';
-import { must } from '@tools/github/github';
+import * as BabysitRead from '@tools/github/babysit-read';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -22,7 +16,7 @@ import type { Run } from '@tools/github/stack';
 
 /** The outcome of a round from what it left open. */
 export function outcomeOf(
-  items: Array<Item>,
+  items: Item[],
   pushed: string | null,
   sync: Round['sync'],
 ): Pick<Round, 'outcome' | 'note'> {
@@ -33,7 +27,7 @@ export function outcomeOf(
     };
   }
   // A fix that did not pass validate is left open, and a person looks at it.
-  const unfixed = items.filter((i) => fixes.has(i.decision) && !pushed);
+  const unfixed = items.filter((i) => BabysitAnswer.fixes.has(i.decision) && !pushed);
   if (unfixed.length > 0) {
     return {
       outcome: 'stuck',
@@ -52,17 +46,17 @@ async function writeDisposition(
   run: Run,
   repo: string,
   number: number,
-  comments: Array<{ id: number; body: string }>,
+  comments: { id: number; body: string }[],
   body: string | null,
 ) {
   if (!body) {
     return;
   }
   const mine = comments.findLast(
-    (c) => c.body.startsWith('## Review disposition') && c.body.includes(replyMarker),
+    (c) => c.body.startsWith('## Review disposition') && c.body.includes(Babysit.replyMarker),
   );
-  const text = `${body}\n${replyMarker}`;
-  await must(
+  const text = `${body}\n${Babysit.replyMarker}`;
+  await Github.must(
     run,
     mine
       ? [
@@ -85,12 +79,12 @@ export async function writeLog(
   owner: string,
   number: number,
   round: Round,
-  answered: Array<number>,
+  answered: number[],
 ) {
-  const state = await readPr(run, repo, number, owner);
-  const log = addRound(state.log, round, answered);
-  const body = renderLog(log);
-  await must(
+  const state = await BabysitRead.readPr(run, repo, number, owner);
+  const log = BabysitLog.addRound(state.log, round, answered);
+  const body = BabysitLog.renderLog(log);
+  await Github.must(
     run,
     state.logId
       ? [
@@ -104,10 +98,10 @@ export async function writeLog(
         ]
       : ['gh', 'pr', 'comment', String(number), '--repo', repo, '--body', body],
   );
-  await writeDisposition(run, repo, number, state.comments, renderDisposition(log));
+  await writeDisposition(run, repo, number, state.comments, BabysitLog.renderDisposition(log));
   const stuck = round.outcome === 'stuck';
-  if (stuck !== state.labels.includes(stuckLabel)) {
-    await must(run, [
+  if (stuck !== state.labels.includes(Babysit.stuckLabel)) {
+    await Github.must(run, [
       'gh',
       'pr',
       'edit',
@@ -115,7 +109,7 @@ export async function writeLog(
       '--repo',
       repo,
       stuck ? '--add-label' : '--remove-label',
-      stuckLabel,
+      Babysit.stuckLabel,
     ]);
   }
 }
@@ -127,7 +121,7 @@ export async function apply(
     repo: string;
     owner: string;
     plan: Plan;
-    answers: Array<Answer>;
+    answers: Answer[];
     pushed: string | null;
     sync: Round['sync'];
     cost: Round['cost'];
@@ -140,13 +134,13 @@ export async function apply(
     run,
     repo: input.repo,
     plan: input.plan,
-    answers: afterApproval(input.answers, input.plan.approved),
+    answers: BabysitAnswer.afterApproval(input.answers, input.plan.approved),
     pushed: input.pushed,
   };
   const items = [
-    ...(await answerThreads(context)),
-    ...(await answerComments(context)),
-    ...(await answerChecks(context)),
+    ...(await BabysitAnswer.answerThreads(context)),
+    ...(await BabysitAnswer.answerComments(context)),
+    ...(await BabysitAnswer.answerChecks(context)),
   ];
   const round: Round = {
     at: input.now,

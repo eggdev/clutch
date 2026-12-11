@@ -50,7 +50,7 @@ export const composedDemoLines: ReadonlyArray<ComposedLineSeries> = [
   { key: 'trend', label: 'Trend', color: '#f59e0b' },
 ];
 
-export const composedDemoData: ReadonlyArray<ComposedDataPoint> = Array.from(
+export const composedDemoData: ReadonlyArray<ComposedDataPoint> = globalThis.Array.from(
   { length: 10 },
   (_, i) => ({
     date: new Date(2025, i, 1),

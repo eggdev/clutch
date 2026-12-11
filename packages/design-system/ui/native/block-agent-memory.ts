@@ -1,38 +1,26 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  CAPACITY,
-  CATEGORIES,
-  LEAD,
-  SUGGESTION,
-  categoryOf,
-  countOf,
-  visibleNotes,
-} from '@repo/design-system/ui/block-agent-memory-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentMemoryData from '@repo/design-system/ui/block-agent-memory-data';
 import { defaultMemoryWordMs } from '@repo/design-system/ui/block-agent-memory-options';
 import type { AgentMemoryOptions } from '@repo/design-system/ui/block-agent-memory-options';
-import {
-  MemoryMessage as Message,
-  memorySpec,
-  memoryState,
-} from '@repo/design-system/ui/block-agent-memory-state';
+import * as BlockAgentMemoryState from '@repo/design-system/ui/block-agent-memory-state';
 import type { MemoryModel } from '@repo/design-system/ui/block-agent-memory-state';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { StopGlyph } from '@repo/design-system/ui/native/internal/agent-kit';
-import { field, groups } from '@repo/design-system/ui/native/internal/block-agent-memory-notes';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import * as InternalAgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockAgentMemoryNotes from '@repo/design-system/ui/native/internal/block-agent-memory-notes';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { agentKit } from '@repo/design-system/ui/native/styles/agent-kit';
 import { blockAgentMemory } from '@repo/design-system/ui/native/styles/block-agent-memory';
-import { Switch } from '@repo/design-system/ui/native/switch';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { switchControl } from '@repo/design-system/ui/native/switch';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Plus, Search, Sparkles, Undo2, X } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentMemoryState.MemoryMessage.Type>;
 
 const header = (h: H, model: MemoryModel, used: number) => {
   const kit = agentKit(h.reads.theme);
@@ -50,19 +38,21 @@ const header = (h: H, model: MemoryModel, used: number) => {
         .style(s.gaugeRow.view)
         .children(
           h.text.style(s.gaugeLabel.text).children('Memory used'),
-          RollingNumber(h, { key: 'memory-used', text: `${used}%` }).style(s.gaugeValue.text),
+          rollingNumber(h, { key: 'memory-used', text: `${used}%` }).style(s.gaugeValue.text),
         ),
       h.view
         .prop('accessibilityElementsHidden', true)
         .prop('importantForAccessibility', 'no-hide-descendants')
         .style(s.meter.view)
         .children(
-          CATEGORIES.filter((c) => countOf(model.notes, c.id) > 0).map((c) =>
+          BlockAgentMemoryData.CATEGORIES.filter(
+            (c) => BlockAgentMemoryData.countOf(model.notes, c.id) > 0,
+          ).map((c) =>
             h.view.key(`meter-${c.id}`).style({
               ...s.bar.view,
               ...(!model.useMemories && s.barOff.view),
-              width: countOf(model.notes, c.id) * 9,
-              backgroundColor: toneColors[c.tone].solid,
+              width: BlockAgentMemoryData.countOf(model.notes, c.id) * 9,
+              backgroundColor: AgentKit.toneColors[c.tone].solid,
             }),
           ),
         ),
@@ -70,7 +60,7 @@ const header = (h: H, model: MemoryModel, used: number) => {
         .prop('accessibilityLabel', 'Categories')
         .style(s.legend.view)
         .children(
-          CATEGORIES.map((c) =>
+          BlockAgentMemoryData.CATEGORIES.map((c) =>
             h.view
               .key(`legend-${c.id}`)
               .style(s.legendItem.view)
@@ -78,7 +68,7 @@ const header = (h: H, model: MemoryModel, used: number) => {
                 h.view.style({
                   ...kit.dot.view,
                   ...kit.dot15.view,
-                  backgroundColor: toneColors[c.tone].solid,
+                  backgroundColor: AgentKit.toneColors[c.tone].solid,
                 }),
                 h.text.style(s.legend.text).children(c.id),
               ),
@@ -93,19 +83,19 @@ const toggles = (h: H, model: MemoryModel) => {
   return h.view.style(s.toggles.view).children(
     h.view.style(s.toggle.view).children(
       h.text.style(s.toggle.text).children('Use saved memories'),
-      Switch(h, {
+      switchControl(h, {
         key: 'memory-saved',
         checked: model.useMemories,
-        onCheckedChange: (on) => Message.UseMemories({ on }),
+        onCheckedChange: (on) => BlockAgentMemoryState.MemoryMessage.UseMemories({ on }),
         attrs: { 'aria-label': 'Use saved memories' },
       }),
     ),
     h.view.style(s.toggle.view).children(
       h.text.style(s.toggle.text).children('Use chat history'),
-      Switch(h, {
+      switchControl(h, {
         key: 'memory-history',
         checked: model.useHistory,
-        onCheckedChange: (on) => Message.UseHistory({ on }),
+        onCheckedChange: (on) => BlockAgentMemoryState.MemoryMessage.UseHistory({ on }),
         attrs: { 'aria-label': 'Use chat history' },
       }),
     ),
@@ -116,11 +106,11 @@ const filterButton = (h: H, model: MemoryModel, id: string) => {
   const s = blockAgentMemory(h.reads.theme);
   const kit = agentKit(h.reads.theme);
   const on = model.filter === id;
-  const cat = id === 'All' ? null : categoryOf(id);
-  const count = countOf(model.notes, id);
+  const cat = id === 'All' ? null : BlockAgentMemoryData.categoryOf(id);
+  const count = BlockAgentMemoryData.countOf(model.notes, id);
   const text = { ...s.filter.text, ...(on && s.filterOn.text) };
   return Pressable(h, {
-    onPress: Message.Filtered({ cat: id }),
+    onPress: BlockAgentMemoryState.MemoryMessage.Filtered({ cat: id }),
     props: { pressedStyle: { opacity: 0.7 } },
   })
     .key(`filter-${id}`)
@@ -130,13 +120,12 @@ const filterButton = (h: H, model: MemoryModel, id: string) => {
     .prop('accessibilityState', { selected: on })
     .style({ ...s.filter.view, ...(on && s.filterOn.view) })
     .children(
-      cat === null
-        ? null
-        : h.view.style({
-            ...kit.dot.view,
-            ...kit.dot15.view,
-            backgroundColor: toneColors[cat.tone].solid,
-          }),
+      cat !== null &&
+        h.view.style({
+          ...kit.dot.view,
+          ...kit.dot15.view,
+          backgroundColor: AgentKit.toneColors[cat.tone].solid,
+        }),
       h.text.style(text).children(id),
       h.text.style(s.filterCount.text).children(String(count)),
     );
@@ -149,16 +138,18 @@ const filters = (h: H, model: MemoryModel) => {
     .prop('accessibilityLabel', 'Filter notes')
     .style(s.filters.view)
     .children(
-      ['All', ...CATEGORIES.map((c) => c.id)].map((id) => filterButton(h, model, id)),
-      Button(h, {
+      ['All', ...BlockAgentMemoryData.CATEGORIES.map((c) => c.id)].map((id) =>
+        filterButton(h, model, id),
+      ),
+      button(h, {
         variant: 'ghost',
         size: 'sm',
-        onPress: Message.SearchToggled(),
+        onPress: BlockAgentMemoryState.MemoryMessage.SearchToggled(),
         label: model.searching ? 'Close search' : 'Search',
       })
         .key('memory-search-toggle')
         .prop('accessibilityState', { expanded: model.searching })
-        .children(Icon(h, { icon: model.searching ? X : Search, size: 14, color: theme.fgMuted })),
+        .children(icon(h, { icon: model.searching ? X : Search, size: 14, color: theme.fgMuted })),
     );
 };
 
@@ -169,13 +160,15 @@ const search = (h: H, model: MemoryModel) => {
         .key('memory-search')
         .style(s.searchRow.view)
         .children(
-          field(h, s.field.view)
+          BlockAgentMemoryNotes.field(h, s.field.view)
             .prop('accessibilityLabel', 'Search notes')
             .prop('placeholder', 'Search notes')
             .prop('autoFocus', true)
             .prop('returnKeyType', 'search')
             .value(model.query)
-            .on('input', ({ value }: { readonly value: string }) => Message.Queried({ value })),
+            .on('input', ({ value }: { readonly value: string }) =>
+              BlockAgentMemoryState.MemoryMessage.Queried({ value }),
+            ),
         )
     : null;
 };
@@ -188,10 +181,15 @@ const suggestion = (h: H, model: MemoryModel, suggested: boolean) => {
   }
   const s = blockAgentMemory(h.reads.theme);
   const { theme } = h.reads;
-  const writing = model.tick <= LEAD ? "Reading today's chat" : 'Writing the note';
-  const label = saving ? writing : `Save from today's chat: ${SUGGESTION.text}`;
+  const writing =
+    model.tick <= BlockAgentMemoryData.LEAD ? "Reading today's chat" : 'Writing the note';
+  const label = saving
+    ? writing
+    : `Save from today's chat: ${BlockAgentMemoryData.SUGGESTION.text}`;
   return Pressable(h, {
-    onPress: saving ? Message.Stopped() : Message.SaveStarted(),
+    onPress: saving
+      ? BlockAgentMemoryState.MemoryMessage.Stopped()
+      : BlockAgentMemoryState.MemoryMessage.SaveStarted(),
     props: { pressedStyle: { opacity: 0.7 } },
   })
     .key('suggestion')
@@ -200,54 +198,56 @@ const suggestion = (h: H, model: MemoryModel, suggested: boolean) => {
     .prop('accessibilityLabel', saving ? `${label}, Stop` : label)
     .style(s.suggestion.view)
     .children(
-      Icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
+      icon(h, { icon: Sparkles, size: 14, color: theme.accent }),
       saving
         ? h.text.style(s.suggestionText.text).children(label)
         : h.text
             .style(s.suggestionText.text)
             .children(
               h.text.style(s.suggestionStrong.text).children("Save from today's chat:"),
-              ` ${SUGGESTION.text}`,
+              ` ${BlockAgentMemoryData.SUGGESTION.text}`,
             ),
-      saving
-        ? h.view
-            .style(s.suggestionStop.view)
-            .children(
-              StopGlyph(h, theme.fg, 8),
-              h.text.style(s.suggestionStop.text).children('Stop'),
-            )
-        : null,
+      saving &&
+        h.view
+          .style(s.suggestionStop.view)
+          .children(
+            InternalAgentKit.stopGlyph(h, theme.fg, 8),
+            h.text.style(s.suggestionStop.text).children('Stop'),
+          ),
     );
 };
 
-const list = (h: H, model: MemoryModel, visible: ReturnType<typeof visibleNotes>) => {
+const list = (
+  h: H,
+  model: MemoryModel,
+  visible: ReturnType<typeof BlockAgentMemoryData.visibleNotes>,
+) => {
   const s = blockAgentMemory(h.reads.theme);
   const { theme } = h.reads;
   return h.view
     .prop('accessibilityLabel', 'Notes')
     .style({ ...s.list.view, ...(!model.useMemories && s.listOff.view) })
     .children(
-      groups(h, model, visible, SUGGESTION.cat),
-      visible.length === 0 && model.saving !== 'live'
-        ? h.text
-            .style(s.empty.text)
-            .children(model.notes.length === 0 ? 'Fern has no notes yet.' : 'No notes match.')
-        : null,
+      BlockAgentMemoryNotes.groups(h, model, visible, BlockAgentMemoryData.SUGGESTION.cat),
+      visible.length === 0 &&
+        model.saving !== 'live' &&
+        h.text
+          .style(s.empty.text)
+          .children(model.notes.length === 0 ? 'Fern has no notes yet.' : 'No notes match.'),
       h.view
         .prop('accessibilityLiveRegion', 'polite')
         .style(s.status.view)
         .children(
           h.text.style(s.status.text).children(model.status),
-          model.forgotten === null
-            ? null
-            : Button(h, {
-                variant: 'ghost',
-                size: 'sm',
-                onPress: Message.Restored(),
-                label: 'Undo',
-              })
-                .key('memory-undo')
-                .children(Icon(h, { icon: Undo2, size: 14, color: theme.fg })),
+          model.forgotten !== null &&
+            button(h, {
+              variant: 'ghost',
+              size: 'sm',
+              onPress: BlockAgentMemoryState.MemoryMessage.Restored(),
+              label: 'Undo',
+            })
+              .key('memory-undo')
+              .children(icon(h, { icon: Undo2, size: 14, color: theme.fg })),
         ),
     );
 };
@@ -256,43 +256,56 @@ const adder = (h: H, model: MemoryModel) => {
   const s = blockAgentMemory(h.reads.theme);
   const { theme } = h.reads;
   const empty = model.draft.trim() === '';
-  const chosen = categoryOf(model.draftCat);
+  const chosen = BlockAgentMemoryData.categoryOf(model.draftCat);
   return h.view.style(s.adder.view).children(
-    field(h, { ...s.field.view, ...s.adderField.view })
+    BlockAgentMemoryNotes.field(h, { ...s.field.view, ...s.adderField.view })
       .prop('accessibilityLabel', 'A note for Fern to remember')
       .prop('placeholder', 'Add something for Fern to remember')
       .prop('returnKeyType', 'done')
       .prop('submitBehavior', 'submit')
       .value(model.draft)
-      .on('input', ({ value }: { readonly value: string }) => Message.DraftTyped({ value }))
-      .on('submit', () => Message.Added()),
-    DropdownMenu(h, {
+      .on('input', ({ value }: { readonly value: string }) =>
+        BlockAgentMemoryState.MemoryMessage.DraftTyped({ value }),
+      )
+      .on('submit', () => BlockAgentMemoryState.MemoryMessage.Added()),
+    dropdownMenu(h, {
       key: 'memory-category',
       trigger: { label: chosen.add, variant: 'outline' },
       nodes: [
-        menuRadioGroup(
-          { value: model.draftCat, onValueChange: (cat: string) => Message.DraftCategory({ cat }) },
-          ...CATEGORIES.map((c) => menuRadioItem({ value: c.id, label: c.add }, c.add)),
+        MenuNodes.menuRadioGroup(
+          {
+            value: model.draftCat,
+            onValueChange: (cat: string) =>
+              BlockAgentMemoryState.MemoryMessage.DraftCategory({ cat }),
+          },
+          ...BlockAgentMemoryData.CATEGORIES.map((c) =>
+            MenuNodes.menuRadioItem({ value: c.id, label: c.add }, c.add),
+          ),
         ),
       ],
     }),
-    Button(h, {
+    button(h, {
       variant: 'primary',
-      onPress: Message.Added(),
+      onPress: BlockAgentMemoryState.MemoryMessage.Added(),
       label: 'Add',
       disabled: empty,
-    }).children(Icon(h, { icon: Plus, size: 14, color: theme.onAccent })),
+    }).children(icon(h, { icon: Plus, size: 14, color: theme.onAccent })),
   );
 };
 
-const Control = Native.component({ ...memorySpec, reads: nativeThemeReads }).make({
-  ...memoryState,
+const Control = Native.component({
+  ...BlockAgentMemoryState.memorySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockAgentMemoryState.memoryState,
   view: (h, model) => {
     const kit = agentKit(h.reads.theme);
     const s = blockAgentMemory(h.reads.theme);
-    const visible = visibleNotes(model.notes, model.filter, model.query);
-    const used = model.useMemories ? Math.round((model.notes.length / CAPACITY) * 100) : 0;
-    const suggested = model.notes.some((n) => n.text === SUGGESTION.text);
+    const visible = BlockAgentMemoryData.visibleNotes(model.notes, model.filter, model.query);
+    const used = model.useMemories
+      ? Math.round((model.notes.length / BlockAgentMemoryData.CAPACITY) * 100)
+      : 0;
+    const suggested = model.notes.some((n) => n.text === BlockAgentMemoryData.SUGGESTION.text);
     return h.view
       .prop('accessibilityLabel', 'Assistant memory')
       .style({ ...kit.surface.view, ...s.surface.view })
@@ -313,7 +326,7 @@ const Control = Native.component({ ...memorySpec, reads: nativeThemeReads }).mak
  * with Undo, or add, two switches for what Fern may use, and a suggested note
  * that is written word by word from an Effect stream until Stop.
  */
-export function AgentMemory<M>(h: ThemedH<M>, options: AgentMemoryOptions = {}) {
+export function agentMemory<M>(h: ThemedH<M>, options: AgentMemoryOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

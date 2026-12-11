@@ -28,7 +28,7 @@ export type Day = {
   readonly slots: ReadonlyArray<string>;
 };
 
-export const DAYS: readonly [Day, ...Array<Day>] = [
+export const DAYS: readonly [Day, ...Day[]] = [
   {
     short: 'Mon',
     long: 'Monday',

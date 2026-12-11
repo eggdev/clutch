@@ -1,5 +1,5 @@
-import { beatSubscription } from '@repo/design-system/ui/agent-kit';
-import { CHECKS, WAVES, WAVE_MS } from '@repo/design-system/ui/block-release-readiness-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockReleaseReadinessData from '@repo/design-system/ui/block-release-readiness-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -46,7 +46,7 @@ const state = {
         : $.model,
     SetNotify: ($, { on }) => ($.model.phase === 'rolling' ? $.model : $.evolve({ notify: on })),
     Started: ($) =>
-      $.model.phase === 'idle' && $.model.done.length === CHECKS.length
+      $.model.phase === 'idle' && $.model.done.length === BlockReleaseReadinessData.CHECKS.length
         ? $.evolve({ phase: 'rolling' as const, waves: 0 })
         : $.model,
     Advanced: ($) => {
@@ -54,18 +54,18 @@ const state = {
         return $.model;
       }
       const waves = $.model.waves + 1;
-      return waves >= WAVES.length
-        ? $.evolve({ phase: 'done' as const, waves: WAVES.length })
+      return waves >= BlockReleaseReadinessData.WAVES.length
+        ? $.evolve({ phase: 'done' as const, waves: BlockReleaseReadinessData.WAVES.length })
         : $.evolve({ waves });
     },
     Reset: ($) => $.evolve({ done: [], phase: 'idle' as const, waves: 0 }),
   }),
   subscriptions: definition.subscriptions(({ model }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-release-readiness-wave',
       model.phase === 'rolling',
       [model.waves],
-      WAVE_MS,
+      BlockReleaseReadinessData.WAVE_MS,
       Message.Advanced(),
     ),
   ]),
@@ -98,7 +98,7 @@ function hintTextOf(phase: Model['phase'], complete: boolean, notify: boolean) {
 }
 
 export function blockReleaseReadinessView(model: Model) {
-  const total = CHECKS.length;
+  const total = BlockReleaseReadinessData.CHECKS.length;
   const doneCount = model.done.length;
   const left = total - doneCount;
   const complete = left === 0;
@@ -106,8 +106,14 @@ export function blockReleaseReadinessView(model: Model) {
   const summary = complete
     ? 'Every check is done'
     : `${left} ${left === 1 ? 'check' : 'checks'} left`;
-  const rolloutPct = model.phase === 'done' ? 100 : ((model.waves + 0.5) / WAVES.length) * 100;
-  const waveName = WAVES[Math.min(model.waves, WAVES.length - 1)] ?? WAVES[0];
+  const rolloutPct =
+    model.phase === 'done'
+      ? 100
+      : ((model.waves + 0.5) / BlockReleaseReadinessData.WAVES.length) * 100;
+  const waveName =
+    BlockReleaseReadinessData.WAVES[
+      Math.min(model.waves, BlockReleaseReadinessData.WAVES.length - 1)
+    ] ?? BlockReleaseReadinessData.WAVES[0];
   const rolloutLabel =
     model.phase === 'done' ? 'Live in every clinic' : `Rolling out to ${waveName}`;
   const hintText = hintTextOf(model.phase, complete, model.notify);

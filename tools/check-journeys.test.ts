@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { coreJourneys } from '@repo/journeys/types/catalog';
-import { checkJourneys } from '@tools/check-journeys';
-import { journeys, verificationFile } from '@tools/journeys/journeys';
+import * as Catalog from '@repo/journeys/types/catalog';
+import * as CheckJourneys from '@tools/check-journeys';
+import * as Journeys from '@tools/journeys/journeys';
 import { inRepo } from '@tools/testing/in-repo';
 
 const header = (contract: string, core = '') => `/**
@@ -31,7 +31,10 @@ const contract = JSON.stringify({
 for (const name of ['Invoice', 'billing/pay', 'billing/invoices', 'Invoice, billing/pay']) {
   test(`Contract resolves ${name} without duplicate flow registration`, async () => {
     expect(
-      await inRepo({ [file]: header(name) + body, 'contract.json': contract }, checkJourneys),
+      await inRepo(
+        { [file]: header(name) + body, 'contract.json': contract },
+        CheckJourneys.checkJourneys,
+      ),
     ).toEqual([]);
   });
 }
@@ -39,18 +42,20 @@ for (const name of ['docs/a.md', 'Unknown', 'billing/job', 'Invoice, Unknown']) 
   test(`Contract rejects ${name}`, async () => {
     const problems = await inRepo(
       { [file]: header(name) + body, 'contract.json': contract },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     );
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('names no record, command or load');
   });
 }
 test('a missing registry cannot validate a contract reference', async () => {
-  expect(await inRepo({ [file]: header('Invoice') + body }, checkJourneys)).toHaveLength(1);
+  expect(
+    await inRepo({ [file]: header('Invoice') + body }, CheckJourneys.checkJourneys),
+  ).toHaveLength(1);
 });
 
 test('missing required header fields fail', async () => {
-  const problems = await inRepo({ [file]: body }, checkJourneys);
+  const problems = await inRepo({ [file]: body }, CheckJourneys.checkJourneys);
   expect(problems).toHaveLength(4);
 });
 
@@ -62,7 +67,7 @@ test('legacy journey files are not discovered', async () => {
         'features/billing/journeys/old.maestro.yaml': '',
         [file]: header('Invoice') + body,
       },
-      journeys,
+      Journeys.journeys,
     ),
   ).toEqual([
     { id: 'pay', feature: 'billing', file, platform: 'web' },
@@ -73,13 +78,13 @@ test('legacy journey files are not discovered', async () => {
 test('a dangling verification flow fails', async () => {
   const problems = await inRepo(
     {
-      [verificationFile]: JSON.stringify({
+      [Journeys.verificationFile]: JSON.stringify({
         flows: {
           old: { commands: [['bun', 'run', 'journey', 'old']] },
         },
       }),
     },
-    checkJourneys,
+    CheckJourneys.checkJourneys,
   );
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain('does not exist');
@@ -96,13 +101,13 @@ test('each shipped platform needs a journey only when it has screens', async () 
     'features/billing/web/pay.tsx': '',
     'features/billing/native/.gitkeep': '',
   };
-  const problems = await inRepo(files, checkJourneys);
+  const problems = await inRepo(files, CheckJourneys.checkJourneys);
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain('no web journey');
   expect(
     await inRepo(
       { ...files, [file]: header('Invoice') + body, 'contract.json': contract },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     ),
   ).toEqual([]);
 });
@@ -111,7 +116,7 @@ test('a shared core journey passes the source rules', async () => {
   expect(
     await inRepo(
       { [file]: header('Invoice', ' * Core: sign-in\n') + body, 'contract.json': contract },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     ),
   ).toEqual([]);
 });
@@ -137,7 +142,7 @@ for (const [label, changed] of [
     expect(
       await inRepo(
         { [file]: header('Invoice', ' * Core: sign-in\n') + changed, 'contract.json': contract },
-        checkJourneys,
+        CheckJourneys.checkJourneys,
       ),
     ).not.toEqual([]);
   });
@@ -149,7 +154,7 @@ test('the core journey list matches the headings of the catalog', () => {
     'utf-8',
   );
   expect([...catalog.matchAll(/^## .+ \(`([a-z-]+)`\)$/gmu)].map((match) => match[1])).toEqual([
-    ...coreJourneys,
+    ...Catalog.coreJourneys,
   ]);
 });
 
@@ -159,7 +164,7 @@ test('a script renamed to the shared suffix must use the shared runner', async (
       [file]: `${header('Invoice')}import { test } from '@playwright/test';`,
       'contract.json': contract,
     },
-    checkJourneys,
+    CheckJourneys.checkJourneys,
   );
   expect(problems).toHaveLength(1);
   expect(problems[0]).toContain('import journey');
@@ -173,7 +178,7 @@ test('a core journey may reopen the entry to prove its session survives', async 
   expect(
     await inRepo(
       { [file]: `${header('Invoice', ' * Core: sign-in\n')}${reload}`, 'contract.json': contract },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     ),
   ).toEqual([]);
 });
@@ -183,7 +188,7 @@ test('a core title cannot run code before the first step', async () => {
   expect(
     await inRepo(
       { [file]: `${header('Invoice', ' * Core: sign-in\n')}${script}`, 'contract.json': contract },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     ),
   ).not.toEqual([]);
 });
@@ -193,7 +198,7 @@ test('an import without an exported journey call proves no feature coverage', as
   expect(
     await inRepo(
       { [file]: `${header('Invoice')}${imported}`, 'contract.json': contract },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     ),
   ).toHaveLength(1);
   const alias = body
@@ -202,12 +207,12 @@ test('an import without an exported journey call proves no feature coverage', as
   expect(
     await inRepo(
       { [file]: `${header('Invoice')}${alias}`, 'contract.json': contract },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     ),
   ).toEqual([]);
 });
 
-for (const name of coreJourneys) {
+for (const name of Catalog.coreJourneys) {
   test(`${name} template declares shared steps with valid contract references`, async () => {
     const template = readFileSync(
       path.join(
@@ -224,16 +229,18 @@ for (const name of coreJourneys) {
     expect(
       await inRepo(
         { [`features/account/journeys/${name}.journey.ts`]: source, 'contract.json': contract },
-        checkJourneys,
+        CheckJourneys.checkJourneys,
       ),
     ).toEqual([]);
   });
 }
 
 test('UI-only journeys explicitly opt out of registry references', async () => {
-  expect(await inRepo({ [file]: header('none (UI only)') + body }, checkJourneys)).toEqual([]);
   expect(
-    await inRepo({ [file]: header('none (UI only), Unknown') + body }, checkJourneys),
+    await inRepo({ [file]: header('none (UI only)') + body }, CheckJourneys.checkJourneys),
+  ).toEqual([]);
+  expect(
+    await inRepo({ [file]: header('none (UI only), Unknown') + body }, CheckJourneys.checkJourneys),
   ).not.toEqual([]);
 });
 
@@ -247,7 +254,7 @@ test('core passwordless sign-in accepts runtime email and inbox actions', async 
   expect(
     await inRepo(
       { [file]: header('none (UI only)', ' * Core: sign-in\n') + passwordless },
-      checkJourneys,
+      CheckJourneys.checkJourneys,
     ),
   ).toEqual([]);
 });
@@ -265,13 +272,16 @@ for (const [imports, aliases, action] of [
 import { open, ${imports} } from '@repo/journeys/testing/steps';
 ${aliases}
 export const pay = journey('pays', [open('/'), ${action}]);`;
-    const problems = await inRepo({ [file]: header('none (UI only)') + source }, checkJourneys);
+    const problems = await inRepo(
+      { [file]: header('none (UI only)') + source },
+      CheckJourneys.checkJourneys,
+    );
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain('cannot use tool, holds or serverHolds');
     expect(
       await inRepo(
         { [file]: header('Invoice') + source, 'contract.json': contract },
-        checkJourneys,
+        CheckJourneys.checkJourneys,
       ),
     ).toEqual([]);
   });
@@ -281,7 +291,7 @@ test('UI-only rejects a namespaced contract step inside a wrapper', async () => 
   const source = `import { journey } from '@repo/journeys/testing/journey';
 import * as steps from '@repo/journeys/testing/steps';
 export const pay = journey('pays', [steps.open('/'), steps.webOnly(steps.tool(command, {}), 'web')]);`;
-  expect(await inRepo({ [file]: header('none (UI only)') + source }, checkJourneys)).toHaveLength(
-    1,
-  );
+  expect(
+    await inRepo({ [file]: header('none (UI only)') + source }, CheckJourneys.checkJourneys),
+  ).toHaveLength(1);
 });

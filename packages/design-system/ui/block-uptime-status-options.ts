@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 import type { Status } from '@repo/design-system/ui/block-colors';
 
@@ -66,7 +66,7 @@ export type BlockUptimeStatusLabels = BlockStatusLabels & {
 };
 
 export const uptimeStatusLabels: BlockUptimeStatusLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   good: 'Good',
   watch: 'Watch',
   risk: 'At risk',

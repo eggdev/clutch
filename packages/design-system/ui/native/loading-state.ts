@@ -1,11 +1,6 @@
 import { Animation } from '@effect/ui-native/kit';
 import type { LoadingStateOptions } from '@repo/design-system/ui/loading-state-options';
-import {
-  formatElapsed,
-  patterns,
-  pixelFrames,
-  pixelRest,
-} from '@repo/design-system/ui/loading-state-state';
+import * as LoadingStateState from '@repo/design-system/ui/loading-state-state';
 import { loadingState as styles } from '@repo/design-system/ui/native/styles/loading-state';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
@@ -14,10 +9,10 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * LoadingState(h, { label: 'Reading files', variant: 'Orbit', elapsed: model.seconds });
  * ```
  */
-export function LoadingState<M>(h: ThemedH<M>, options: LoadingStateOptions) {
+export function loadingState<M>(h: ThemedH<M>, options: LoadingStateOptions) {
   const s = styles(h.reads.theme);
   const { label, elapsed, className } = options;
-  const { delays, duration, round } = patterns[options.variant ?? 'Drive'];
+  const { delays, duration, round } = LoadingStateState.patterns[options.variant ?? 'Drive'];
   const still = h.reads.theme.reducedMotion === true;
   const root = h.view
     .style(s.root.view)
@@ -45,14 +40,19 @@ export function LoadingState<M>(h: ThemedH<M>, options: LoadingStateOptions) {
             Animation.style(
               { opacity: 1 },
               {
-                config: { type: 'frames', frames: pixelFrames(delay, duration), iterations: -1 },
+                config: {
+                  type: 'frames',
+                  frames: LoadingStateState.pixelFrames(delay, duration),
+                  iterations: -1,
+                },
               },
-              { opacity: pixelRest },
+              { opacity: LoadingStateState.pixelRest },
             ),
           );
         }),
       ),
     h.text.style(s.label.text).children(label),
-    elapsed === undefined ? null : h.text.style(s.elapsed.text).children(formatElapsed(elapsed)),
+    elapsed !== undefined &&
+      h.text.style(s.elapsed.text).children(LoadingStateState.formatElapsed(elapsed)),
   );
 }

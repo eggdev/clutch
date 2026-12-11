@@ -1,19 +1,12 @@
 import type { BlockLeadScoringOptions } from '@repo/design-system/ui/block-lead-scoring-options';
-import {
-  BlockLeadScoringMessage as Message,
-  blockLeadScoringEmit,
-  blockLeadScoringProps,
-  blockLeadScoringSpec,
-  blockLeadScoringState,
-  blockLeadScoringView,
-} from '@repo/design-system/ui/block-lead-scoring-state';
+import * as BlockLeadScoringState from '@repo/design-system/ui/block-lead-scoring-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLeadScoringWeb as web } from '@repo/design-system/ui/web/internal/block-lead-scoring.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { Check, ChevronDown, ChevronUp, RotateCw, Share2, Square } from 'lucide';
@@ -30,11 +23,11 @@ const RING_STROKE = {
 const RING_RADIUS = 15;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
-const Control = Html.component(blockLeadScoringSpec).make({
-  ...blockLeadScoringState,
+const Control = Html.component(BlockLeadScoringState.blockLeadScoringSpec).make({
+  ...BlockLeadScoringState.blockLeadScoringState,
   view: (h, model) => {
     const { props } = h;
-    const v = blockLeadScoringView(props, model);
+    const v = BlockLeadScoringState.blockLeadScoringView(props, model);
     const { l } = v;
 
     const sortTab = (by: 'score' | 'newest', label: string) =>
@@ -50,7 +43,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
             model.sort === by ? web.sortTabActive : blockChromeWeb.hoverInk,
           ),
         )
-        .on('click', Message.Sort({ by }))
+        .on('click', BlockLeadScoringState.BlockLeadScoringMessage.Sort({ by }))
         .children(label);
 
     const ring = (
@@ -83,7 +76,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.ringNum))
-            .children(RollingNumber(h, { key: `score-${id}`, text: String(score) })),
+            .children(rollingNumber(h, { key: `score-${id}`, text: String(score) })),
           h.span.class(css(blockChromeWeb.srOnly)).children(text),
         );
 
@@ -95,11 +88,10 @@ const Control = Html.component(blockLeadScoringSpec).make({
         .attr('aria-label', r.whyText)
         .class(css(web.detailWrap))
         .children(
-          lead.tags.length === 0
-            ? undefined
-            : h.ul
-                .class(css(web.tagsList))
-                .children(...lead.tags.map((t) => h.li.key(t).class(css(web.tagPill)).children(t))),
+          lead.tags.length !== 0 &&
+            h.ul
+              .class(css(web.tagsList))
+              .children(...lead.tags.map((t) => h.li.key(t).class(css(web.tagPill)).children(t))),
           h.dl.class(css(web.partsGrid)).children(
             ...v.factors.map((f, j) => {
               const val = lead.scores[j] ?? 0;
@@ -122,7 +114,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
             }),
           ),
           h.div.class(css(web.sendRow)).children(
-            Button(h, {
+            button(h, {
               variant: 'secondary',
               icon: r.sent ? Check : Share2,
               label: r.send,
@@ -130,11 +122,11 @@ const Control = Html.component(blockLeadScoringSpec).make({
               loading: r.sending,
               loadingLabel: r.sendingText,
               disabled: r.sent,
-              onPress: Message.Send({ id: lead.id }),
+              onPress: BlockLeadScoringState.BlockLeadScoringMessage.Send({ id: lead.id }),
             }).key(`send-${lead.id}`),
-            r.sent && props.sentNote !== ''
-              ? h.span.attr('role', 'status').class(css(web.sendStatus)).children(props.sentNote)
-              : undefined,
+            r.sent &&
+              props.sentNote !== '' &&
+              h.span.attr('role', 'status').class(css(web.sendStatus)).children(props.sentNote),
           ),
         );
 
@@ -157,7 +149,7 @@ const Control = Html.component(blockLeadScoringSpec).make({
                 blockChromeWeb.hoverFill,
               ),
             )
-            .on('click', Message.Toggled({ id: lead.id }))
+            .on('click', BlockLeadScoringState.BlockLeadScoringMessage.Toggled({ id: lead.id }))
             .children(
               h.span.class(css(web.avatar)).attr('aria-hidden', 'true').children(r.initials),
               h.span
@@ -178,9 +170,9 @@ const Control = Html.component(blockLeadScoringSpec).make({
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(web.chevron))
-                .children(Icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16 })),
+                .children(icon(h, { icon: isOpen ? ChevronUp : ChevronDown, size: 16 })),
             ),
-          isOpen ? detail(lead, r) : undefined,
+          isOpen && detail(lead, r),
         );
     };
 
@@ -191,7 +183,9 @@ const Control = Html.component(blockLeadScoringSpec).make({
       .on(
         'keydown',
         ({ key }: { readonly key: string }) =>
-          key === 'Escape' && props.rescoring ? Message.Stopped() : undefined,
+          key === 'Escape' && props.rescoring
+            ? BlockLeadScoringState.BlockLeadScoringMessage.Stopped()
+            : undefined,
         { preventDefault: false },
       )
       .children(
@@ -203,9 +197,8 @@ const Control = Html.component(blockLeadScoringSpec).make({
                 .attr('id', h.id('leads-title'))
                 .class(css(blockChrome.title))
                 .children(props.title),
-              props.status === 'ready'
-                ? h.p.attr('role', 'status').class(css(blockChrome.subtitle)).children(v.summary)
-                : undefined,
+              props.status === 'ready' &&
+                h.p.attr('role', 'status').class(css(blockChrome.subtitle)).children(v.summary),
             ),
           h.div.class(css(web.headerActions)).children(
             h.div
@@ -213,20 +206,24 @@ const Control = Html.component(blockLeadScoringSpec).make({
               .attr('aria-label', l.sort)
               .class(css(web.sortGroup))
               .children(sortTab('score', l.byScore), sortTab('newest', l.byNewest)),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               icon: props.rescoring ? Square : RotateCw,
               label: props.rescoring ? l.stop : l.rescore,
               accessibleName: props.rescoring ? l.stop : l.rescoreName,
               disabled: props.status !== 'ready' || props.leads.length === 0,
-              onPress: props.rescoring ? Message.Stopped() : Message.Rescore(),
+              onPress: props.rescoring
+                ? BlockLeadScoringState.BlockLeadScoringMessage.Stopped()
+                : BlockLeadScoringState.BlockLeadScoringMessage.Rescore(),
             }).key('rescore'),
           ),
         ),
-        StatusBody(h, {
+        statusBody(h, {
           status: props.status,
           errorMessage: props.errorMessage,
-          retry: props.canRetry ? Message.Retried() : undefined,
+          retry: props.canRetry
+            ? BlockLeadScoringState.BlockLeadScoringMessage.Retried()
+            : undefined,
           empty: props.empty,
           isEmpty: props.leads.length === 0,
           labels: l,
@@ -245,10 +242,10 @@ const Control = Html.component(blockLeadScoringSpec).make({
  * Inbound leads ranked by a score, each with the factors behind it and a send
  * to the sales tool. The caller scores the leads and answers rescore and send.
  */
-export function BlockLeadScoring<M>(h: Html.H<M>, options: BlockLeadScoringOptions<M>) {
+export function blockLeadScoring<M>(h: Html.H<M>, options: BlockLeadScoringOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLeadScoringProps(options),
-    onEmit: blockLeadScoringEmit(options),
+    props: BlockLeadScoringState.blockLeadScoringProps(options),
+    onEmit: BlockLeadScoringState.blockLeadScoringEmit(options),
   });
 }

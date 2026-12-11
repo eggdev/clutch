@@ -1,27 +1,24 @@
 import * as Native from '@effect/ui-native/Native';
-import { SignaturePadStrokesSchema } from '@repo/design-system/ui/ix-signature-pad-state';
-import { IxLikeBurst } from '@repo/design-system/ui/native/ix-like-burst';
-import { IxLoadingButton } from '@repo/design-system/ui/native/ix-loading-button';
-import {
-  IxSignaturePad,
-  IxSignaturePadPreview,
-} from '@repo/design-system/ui/native/ix-signature-pad';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxSignaturePadState from '@repo/design-system/ui/ix-signature-pad-state';
+import { ixLikeBurst } from '@repo/design-system/ui/native/ix-like-burst';
+import { ixLoadingButton } from '@repo/design-system/ui/native/ix-loading-button';
+import * as IxSignaturePad from '@repo/design-system/ui/native/ix-signature-pad';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
 const SignatureDemoMessage = UiSchema.TaggedEnum({
   ValueChanged: { count: Schema.Number },
-  Saved: { strokes: SignaturePadStrokesSchema },
+  Saved: { strokes: IxSignaturePadState.SignaturePadStrokesSchema },
 });
 
 const SignaturePadDemo = Native.component({
   name: 'GalleryIxSignaturePadDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     count: Schema.Number,
-    saved: SignaturePadStrokesSchema,
+    saved: IxSignaturePadState.SignaturePadStrokesSchema,
   }),
   message: SignatureDemoMessage,
 }).make({
@@ -33,7 +30,7 @@ const SignaturePadDemo = Native.component({
   view: (h, model) => {
     const { fgMuted, line, surface } = h.reads.theme;
     return h.view.style({ width: 420, maxWidth: '100%', gap: 12 }).children(
-      IxSignaturePad(h, {
+      IxSignaturePad.ixSignaturePad(h, {
         key: 'main',
         onValueChange: (value) => SignatureDemoMessage.ValueChanged({ count: value.length }),
         onSave: (strokes) => SignatureDemoMessage.Saved({ strokes }),
@@ -56,7 +53,7 @@ const SignaturePadDemo = Native.component({
             ? h.text
                 .style({ color: fgMuted, fontSize: 12, lineHeight: 16 })
                 .children('No saved signature')
-            : IxSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
+            : IxSignaturePad.ixSignaturePadPreview(h, { strokes: model.saved, height: 40 }),
         ),
     );
   },
@@ -79,7 +76,7 @@ const LoadingDemoMessage = UiSchema.TaggedEnum({
 
 const LoadingButtonDemo = Native.component({
   name: 'GalleryIxLoadingButtonDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ successes: Schema.Number, errors: Schema.Number }),
   message: LoadingDemoMessage,
 }).make({
@@ -93,7 +90,7 @@ const LoadingButtonDemo = Native.component({
     return h.view
       .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 })
       .children(
-        IxLoadingButton(h, {
+        ixLoadingButton(h, {
           key: 'save',
           action: saveAction,
           label: 'Save changes',
@@ -102,7 +99,7 @@ const LoadingButtonDemo = Native.component({
           resetAfter: 180,
           onSuccess: () => LoadingDemoMessage.Succeeded(),
         }),
-        IxLoadingButton(h, {
+        ixLoadingButton(h, {
           key: 'publish',
           action: failAction,
           label: 'Publish',
@@ -111,7 +108,7 @@ const LoadingButtonDemo = Native.component({
           resetAfter: 180,
           onError: () => LoadingDemoMessage.Failed(),
         }),
-        IxLoadingButton(h, {
+        ixLoadingButton(h, {
           key: 'disabled',
           action: saveAction,
           label: 'Disabled',
@@ -130,7 +127,7 @@ const LikeDemoMessage = UiSchema.TaggedEnum({
 
 const LikeBurstDemo = Native.component({
   name: 'GalleryIxLikeBurstDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ toggles: Schema.Number }),
   message: LikeDemoMessage,
 }).make({
@@ -143,14 +140,14 @@ const LikeBurstDemo = Native.component({
     return h.view
       .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 })
       .children(
-        IxLikeBurst(h, {
+        ixLikeBurst(h, {
           key: 'plain',
           initialCount: 128,
           settle: 60,
           label: 'Like',
           activeLabel: 'Liked',
         }),
-        IxLikeBurst(h, {
+        ixLikeBurst(h, {
           key: 'saved',
           initialLiked: true,
           initialCount: 1204,
@@ -160,7 +157,7 @@ const LikeBurstDemo = Native.component({
           label: 'Like post',
           activeLabel: 'Liked',
         }),
-        IxLikeBurst(h, {
+        ixLikeBurst(h, {
           key: 'off',
           initialCount: 9,
           label: 'Disabled like',

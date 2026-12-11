@@ -1,4 +1,4 @@
-import { logOf, logRoot } from '@tools/github/local-ci';
+import * as LocalCi from '@tools/github/local-ci';
 import type { Run } from '@tools/github/stack';
 import type { Check } from '@tools/github/status';
 import { Option } from 'effect';
@@ -29,7 +29,7 @@ export type Failure = {
   log: string;
   step?: string;
   /** The Nx tasks that failed, each with its own output. */
-  tasks: Array<Task>;
+  tasks: Task[];
   tail: string;
 };
 
@@ -43,9 +43,9 @@ const failedStep = /^\s*❌\s+Failure - (?:Main |Pre |Post )?(.+?)(?: \[[^\]]*\]
  * counts only when the log also has its `::group::❌ > nx run <task>` output.
  * A log with no such group, which Nx writes outside CI, keeps every list.
  */
-function failedTasks(rows: Array<string>) {
+function failedTasks(rows: string[]) {
   const grouped = rows.flatMap((row) => /^::group::❌ > nx run (\S+)$/u.exec(row)?.[1] ?? []);
-  const listed: Array<string> = [];
+  const listed: string[] = [];
   let listing = false;
   for (const row of rows) {
     const task = /^- (\S+)$/u.exec(row)?.[1];
@@ -135,12 +135,12 @@ export function actionsLog(out: string) {
  * from GitHub with `gh run view --log-failed`.
  */
 export async function failures(
-  checks: Array<Check>,
+  checks: Check[],
   where: { repo: string; sha: string; root?: string; run?: Run },
-): Promise<Array<Failure>> {
-  const found: Array<Failure> = [];
+): Promise<Failure[]> {
+  const found: Failure[] = [];
   for (const check of checks.filter((item) => item.state === 'fail')) {
-    const log = logOf(where.root ?? logRoot(), where.repo, where.sha, check.name);
+    const log = LocalCi.logOf(where.root ?? LocalCi.logRoot(), where.repo, where.sha, check.name);
     const file = Bun.file(log);
     const job = actionsJob.exec(check.url)?.[1];
     if (await file.exists()) {
@@ -167,7 +167,7 @@ export async function failures(
   return found;
 }
 
-export function renderFailures(found: Array<Failure>) {
+export function renderFailures(found: Failure[]) {
   if (found.length === 0) {
     return 'No check failed.';
   }

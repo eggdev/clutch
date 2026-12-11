@@ -2,15 +2,12 @@ import type {
   IxPasswordStrengthOptions,
   IxPasswordStrengthTone,
 } from '@repo/design-system/ui/ix-password-strength-options';
-import {
-  evaluateIxPasswordStrength,
-  ixPasswordCheckIcon,
-} from '@repo/design-system/ui/ix-password-strength-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixPasswordStrength } from '@repo/design-system/ui/native/styles/ix-password-strength';
+import * as IxPasswordStrengthState from '@repo/design-system/ui/ix-password-strength-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixPasswordStrength as ixPasswordStrengthStyles } from '@repo/design-system/ui/native/styles/ix-password-strength';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-type Styles = ReturnType<typeof ixPasswordStrength>;
+type Styles = ReturnType<typeof ixPasswordStrengthStyles>;
 
 const fillTone = (styles: Styles, tone: IxPasswordStrengthTone) => {
   if (tone === 'danger') {
@@ -38,10 +35,10 @@ const textTone = (styles: Styles, tone: IxPasswordStrengthTone) => {
   return styles.textNone.text;
 };
 
-export function IxPasswordStrength<M>(h: ThemedH<M>, options: IxPasswordStrengthOptions) {
+export function ixPasswordStrength<M>(h: ThemedH<M>, options: IxPasswordStrengthOptions) {
   const { value, rules, labels, showRules = true } = options;
-  const styles = ixPasswordStrength(h.reads.theme);
-  const evaluated = evaluateIxPasswordStrength(value, { rules, labels });
+  const styles = ixPasswordStrengthStyles(h.reads.theme);
+  const evaluated = IxPasswordStrengthState.evaluateIxPasswordStrength(value, { rules, labels });
   const barTone = fillTone(styles, evaluated.tone);
   const labelTone = textTone(styles, evaluated.tone);
 
@@ -58,7 +55,7 @@ export function IxPasswordStrength<M>(h: ThemedH<M>, options: IxPasswordStrength
       })
       .style(styles.meter.view)
       .children(
-        Array.from({ length: evaluated.max }, (_, index) => {
+        globalThis.Array.from({ length: evaluated.max }, (_, index) => {
           const active = index < evaluated.score;
           return h.view
             .key(`segment-${index}`)
@@ -76,44 +73,40 @@ export function IxPasswordStrength<M>(h: ThemedH<M>, options: IxPasswordStrength
       .style(styles.meta.view)
       .children(
         h.text.style({ ...styles.label.text, ...labelTone }).children(evaluated.label),
-        evaluated.guessable
-          ? h.text.style(styles.guessable.text).children('Commonly guessed')
-          : null,
+        evaluated.guessable && h.text.style(styles.guessable.text).children('Commonly guessed'),
       ),
-    showRules
-      ? h.view.style(styles.rules.view).children(
-          evaluated.rules.map((rule) =>
-            h.view
-              .key(rule.id)
-              .prop('accessible', true)
-              .prop('accessibilityLabel', `${rule.label}, ${rule.met ? 'met' : 'not met'}`)
-              .style(styles.ruleRow.view)
-              .children(
-                h.view
-                  .style({
-                    ...styles.checkBox.view,
-                    ...(rule.met ? styles.checkBoxMet.view : undefined),
-                  })
-                  .children(
-                    rule.met
-                      ? Icon(h, {
-                          icon: ixPasswordCheckIcon,
-                          size: 10,
-                          strokeWidth: 2.2,
-                          color: h.reads.theme.onAccent,
-                        })
-                      : null,
-                  ),
-                h.text
-                  .style({
-                    ...styles.ruleText.text,
-                    ...(rule.met ? styles.ruleTextMet.text : undefined),
-                  })
-                  .children(rule.label),
-              ),
-          ),
-        )
-      : null,
+    showRules &&
+      h.view.style(styles.rules.view).children(
+        evaluated.rules.map((rule) =>
+          h.view
+            .key(rule.id)
+            .prop('accessible', true)
+            .prop('accessibilityLabel', `${rule.label}, ${rule.met ? 'met' : 'not met'}`)
+            .style(styles.ruleRow.view)
+            .children(
+              h.view
+                .style({
+                  ...styles.checkBox.view,
+                  ...(rule.met ? styles.checkBoxMet.view : undefined),
+                })
+                .children(
+                  rule.met &&
+                    icon(h, {
+                      icon: IxPasswordStrengthState.ixPasswordCheckIcon,
+                      size: 10,
+                      strokeWidth: 2.2,
+                      color: h.reads.theme.onAccent,
+                    }),
+                ),
+              h.text
+                .style({
+                  ...styles.ruleText.text,
+                  ...(rule.met ? styles.ruleTextMet.text : undefined),
+                })
+                .children(rule.label),
+            ),
+        ),
+      ),
     h.text
       .prop('accessibilityLiveRegion', 'polite')
       .style({ opacity: 0, height: 0 })

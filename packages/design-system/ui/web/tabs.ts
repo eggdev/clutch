@@ -4,7 +4,7 @@ import { tabsView } from '@repo/design-system/ui/web/internal/tabs-view';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function Tabs<M, R = never>(
+export function tabs<M, R = never>(
   h: Html.H<M>,
   options: TabsOptions<M, View.Content<M, R>, TabsParts<M>, View.Content<M, R>>,
 ) {
@@ -16,17 +16,17 @@ export function Tabs<M, R = never>(
       (p) => p,
     );
   }
-  const { tabs, onSelect } = options;
+  const { tabs: items, onSelect } = options;
   return tabsView<M, R, TabsParts<M>>(
     h,
     {
       ...options,
-      tabs: tabs.map(({ value, disabled }) => (disabled ? { value, disabled } : { value })),
+      tabs: items.map(({ value, disabled }) => (disabled ? { value, disabled } : { value })),
       onValueChange: onSelect,
       view: (p) =>
         p.root().children(
-          p.list().children(tabs.map((t) => p.trigger(t.value).children(t.label))),
-          tabs.map((t) => p.content(t.value)?.children(t.content)),
+          p.list().children(items.map((t) => p.trigger(t.value).children(t.label))),
+          items.map((t) => p.content(t.value)?.children(t.content)),
         ),
     },
     'default',

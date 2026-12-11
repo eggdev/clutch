@@ -232,12 +232,11 @@ strip:
       t3_environment: local
       workspace: worktree
   config:
-    # Keys removed from clutch.yaml: Clutch's fleet, its owner handle, its size exceptions
-    # and its Sprig landing, which a project turns on at kickoff.
+    # Keys removed from clutch.yaml: Clutch's fleet, its owner handle and its
+    # Sprig landing, which a project turns on at kickoff.
     drop:
       - fleet
       - automerge.owner
-      - pr_size.exceptions
       - sprig
     # Keys set in clutch.yaml. {name} is the repository name of the origin, and {prefix} is
     # the ticket prefix made from it: shop gives SHOP, so tickets are SHOP-1000 and on,

@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { blankFences, listDocs, maskInlineCode, readDoc } from '@tools/docs-files';
+import * as DocsFiles from '@tools/docs-files';
 import { Option } from 'effect';
 import { parse } from 'yaml';
 
@@ -24,10 +24,10 @@ const issueId = /^CL-\d{3}[a-z]?$/u;
 
 export type Slot = { file: string; line: number; text: string };
 
-export function findSlots(file: string, content: string): Array<Slot> {
-  const slots: Array<Slot> = [];
-  for (const [index, line] of blankFences(content).split('\n').entries()) {
-    const match = slot.exec(maskInlineCode(line));
+export function findSlots(file: string, content: string): Slot[] {
+  const slots: Slot[] = [];
+  for (const [index, line] of DocsFiles.blankFences(content).split('\n').entries()) {
+    const match = slot.exec(DocsFiles.maskInlineCode(line));
     if (match) {
       slots.push({
         file,
@@ -46,10 +46,10 @@ export function deferredTo(text: string): string | null {
 
 export async function checkKickoffSlots(
   root: string,
-): Promise<{ pending: boolean; slots: Array<Slot> }> {
-  const slots: Array<Slot> = [];
-  for (const file of await listDocs(root)) {
-    slots.push(...findSlots(file, await readDoc(root, file)));
+): Promise<{ pending: boolean; slots: Slot[] }> {
+  const slots: Slot[] = [];
+  for (const file of await DocsFiles.listDocs(root)) {
+    slots.push(...findSlots(file, await DocsFiles.readDoc(root, file)));
   }
   return { pending: existsSync(path.join(root, 'KICKOFF.md')), slots };
 }
@@ -78,7 +78,7 @@ export function deferralProblem(root: string, id: string): string | null {
 }
 
 /** Why each slot fails once kickoff is done. An open slot fails, and so does one deferred to an id that is no open issue. */
-export function slotProblems(root: string, slots: Array<Slot>): Array<string> {
+export function slotProblems(root: string, slots: Slot[]): string[] {
   return slots.flatMap((s) => {
     const where = `${s.file}:${s.line}: ${s.text}`;
     const id = deferredTo(s.text);
@@ -91,7 +91,7 @@ export function slotProblems(root: string, slots: Array<Slot>): Array<string> {
 }
 
 /** Defers each open slot in `files`, or in every doc, to `id`. Returns the slots it changed. */
-export async function deferSlots(root: string, id: string, files: Array<string> = []) {
+export async function deferSlots(root: string, id: string, files: string[] = []) {
   const problem = deferralProblem(root, id);
   if (problem) {
     throw new Error(`--defer takes the id of an open issue in .clutch/issues: ${problem}.`);
@@ -101,7 +101,7 @@ export async function deferSlots(root: string, id: string, files: Array<string> 
     (s) => !deferredTo(s.text) && (files.length === 0 || files.includes(s.file)),
   );
   for (const file of new Set(open.map((s) => s.file))) {
-    const content = await readDoc(root, file);
+    const content = await DocsFiles.readDoc(root, file);
     const lines = content.split('\n');
     for (const s of open.filter((item) => item.file === file)) {
       lines[s.line - 1] = (lines[s.line - 1] ?? '').replace(

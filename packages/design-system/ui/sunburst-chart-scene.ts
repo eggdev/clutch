@@ -1,12 +1,6 @@
-import { translatePath } from '@repo/design-system/ui/pie-geometry';
-import {
-  formatCount,
-  placeTip,
-  polar,
-  readableOn,
-  specialtyPalette,
-} from '@repo/design-system/ui/specialty-chart-shared';
-import { sunburstData } from '@repo/design-system/ui/sunburst-chart-options';
+import * as PieGeometry from '@repo/design-system/ui/pie-geometry';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
+import * as UiSunburstChartOptions from '@repo/design-system/ui/sunburst-chart-options';
 import type {
   SunburstChartOptions,
   SunburstNode,
@@ -59,7 +53,9 @@ function flatten(root: SunburstNode) {
 /** A branch color, darker with depth so each ring reads as a level and white or dark text keeps contrast. */
 function shade(branch: number, depth: number) {
   const base =
-    specialtyPalette[Math.max(0, branch) % specialtyPalette.length] ?? specialtyPalette[0];
+    SpecialtyChartShared.specialtyPalette[
+      Math.max(0, branch) % SpecialtyChartShared.specialtyPalette.length
+    ] ?? SpecialtyChartShared.specialtyPalette[0];
   return (
     formatHex(interpolate([base, dark], 'rgb')(Math.min(0.5, Math.max(0, depth - 1) * 0.16))) ??
     base
@@ -84,7 +80,7 @@ function arcPath(inner: number, outer: number, start: number, end: number) {
 /** Renderer-neutral geometry of a sunburst: the arcs below the focused node, its center, trail, and inspection card. */
 export function sunburstScene(options: SunburstChartOptions = {}) {
   const size = Math.max(120, options.size ?? 420);
-  const { rootId, nodes } = flatten(options.data ?? sunburstData);
+  const { rootId, nodes } = flatten(options.data ?? UiSunburstChartOptions.sunburstData);
   const focus = nodes.get(options.focusId ?? rootId) ?? nodes.get(rootId);
   if (!focus) {
     throw new Error('A sunburst needs a root node.');
@@ -93,7 +89,7 @@ export function sunburstScene(options: SunburstChartOptions = {}) {
   const cy = size / 2;
   const outerEdge = size / 2 - growth - 1;
   const hole = outerEdge * 0.3;
-  const spans: Array<{ node: Flat; start: number; end: number; rel: number }> = [];
+  const spans: { node: Flat; start: number; end: number; rel: number }[] = [];
   const partition = (node: Flat, start: number, end: number, rel: number) => {
     let cursor = start;
     for (const id of node.children) {
@@ -133,19 +129,19 @@ export function sunburstScene(options: SunburstChartOptions = {}) {
       hasChildren: node.children.length > 0,
       share,
       color: fill,
-      textColor: readableOn(fill),
+      textColor: SpecialtyChartShared.readableOn(fill),
       start,
       end,
       innerRadius: inner,
       outerRadius: outer,
-      path: translatePath(arcPath(inner, outer, start, end), cx, cy),
-      grownPath: translatePath(arcPath(inner, outer + growth, start, end), cx, cy),
-      centroid: polar(cx, cy, middle, mid),
-      label: { show: fits, ...polar(cx, cy, middle, mid) },
-      summary: `${node.name}: ${formatCount(node.value)}, ${share}% of ${focus.name}`,
+      path: PieGeometry.translatePath(arcPath(inner, outer, start, end), cx, cy),
+      grownPath: PieGeometry.translatePath(arcPath(inner, outer + growth, start, end), cx, cy),
+      centroid: SpecialtyChartShared.polar(cx, cy, middle, mid),
+      label: { show: fits, ...SpecialtyChartShared.polar(cx, cy, middle, mid) },
+      summary: `${node.name}: ${SpecialtyChartShared.formatCount(node.value)}, ${share}% of ${focus.name}`,
     };
   });
-  const trail: Array<{ id: string; label: string; current: boolean }> = [];
+  const trail: { id: string; label: string; current: boolean }[] = [];
   for (
     let at: Flat | undefined = focus;
     at;
@@ -178,7 +174,7 @@ export function sunburstScene(options: SunburstChartOptions = {}) {
       const arc = index === null || index === undefined ? undefined : arcs[index];
       return {
         label: arc?.name ?? focus.name,
-        value: formatCount(arc?.value ?? focus.value),
+        value: SpecialtyChartShared.formatCount(arc?.value ?? focus.value),
         strong: arc !== undefined,
       };
     },
@@ -187,18 +183,22 @@ export function sunburstScene(options: SunburstChartOptions = {}) {
       if (!arc) {
         return 'Hover a segment';
       }
-      return `${arc.name}: ${formatCount(arc.value)} (${arc.share}%)${arc.hasChildren ? ' · select again to zoom in' : ''}`;
+      return `${arc.name}: ${SpecialtyChartShared.formatCount(arc.value)} (${arc.share}%)${arc.hasChildren ? ' · select again to zoom in' : ''}`;
     },
     tooltip(index: number | null | undefined) {
       const arc = index === null || index === undefined ? undefined : arcs[index];
       if (!arc) {
         return null;
       }
-      return placeTip(
+      return SpecialtyChartShared.placeTip(
         {
           title: arc.name,
           rows: [
-            { label: 'Value', value: formatCount(arc.value), color: arc.color },
+            {
+              label: 'Value',
+              value: SpecialtyChartShared.formatCount(arc.value),
+              color: arc.color,
+            },
             { label: `Of ${focus.name}`, value: `${arc.share}%` },
           ],
         },

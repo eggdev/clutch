@@ -94,7 +94,7 @@ export const INITIAL_FEATURE_IDEAS: ReadonlyArray<FeatureIdea> = [
 ];
 
 export const FEATURE_STATUS: Readonly<
-  Record<
+  globalThis.Record<
     FeatureStatus,
     {
       readonly label: string;

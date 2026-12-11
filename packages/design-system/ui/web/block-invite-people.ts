@@ -1,30 +1,17 @@
-import {
-  ASSIGNABLE_ROLES,
-  COLLEAGUES,
-  SEATS,
-  TEAM_AVATARS,
-  avatarFillAt,
-  initialsOf,
-  pendingInitials,
-} from '@repo/design-system/ui/block-invite-people-data';
+import * as BlockInvitePeopleData from '@repo/design-system/ui/block-invite-people-data';
 import type { SuggestionRow } from '@repo/design-system/ui/block-invite-people-data';
 import type { BlockInvitePeopleOptions } from '@repo/design-system/ui/block-invite-people-options';
-import {
-  BlockInvitePeopleMessage as Message,
-  blockInvitePeopleSpec,
-  blockInvitePeopleState,
-  blockInvitePeopleView,
-} from '@repo/design-system/ui/block-invite-people-state';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
+import * as BlockInvitePeopleState from '@repo/design-system/ui/block-invite-people-state';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { DropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { dropdownMenu } from '@repo/design-system/ui/web/dropdown-menu';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockInvitePeoplePendingWeb as pendingWeb } from '@repo/design-system/ui/web/internal/block-invite-people-pending.stylex';
 import { blockInvitePeopleWeb as web } from '@repo/design-system/ui/web/internal/block-invite-people.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, TriangleAlert, UserPlus, X } from 'lucide';
@@ -38,11 +25,11 @@ const BAR_COLORS = {
   added: '#4ade80',
 } as const;
 
-const Control = Html.component(blockInvitePeopleSpec).make({
-  ...blockInvitePeopleState,
+const Control = Html.component(BlockInvitePeopleState.blockInvitePeopleSpec).make({
+  ...BlockInvitePeopleState.blockInvitePeopleState,
   view: (h, model) => {
     const { pendingCount, chipInfo, newCount, total, over, bad, denominator, rows, listOpen } =
-      blockInvitePeopleView(model);
+      BlockInvitePeopleState.blockInvitePeopleView(model);
 
     const segment = (key: string, n: number, backgroundColor: string) =>
       h.span
@@ -64,12 +51,12 @@ const Control = Html.component(blockInvitePeopleSpec).make({
       .attr('role', 'img')
       .attr('aria-label', `${model.members} people on the team`)
       .children(
-        ...TEAM_AVATARS.map((t, i) =>
+        ...BlockInvitePeopleData.TEAM_AVATARS.map((t, i) =>
           h.span
             .key(t.id)
             .class(css(web.avatarRing, i > 0 && web.avatarOverlap))
-            .style({ backgroundColor: avatarFillAt(i) })
-            .children(initialsOf(t.name)),
+            .style({ backgroundColor: BlockInvitePeopleData.avatarFillAt(i) })
+            .children(BlockInvitePeopleData.initialsOf(t.name)),
         ),
         h.span
           .attr('aria-hidden', 'true')
@@ -93,8 +80,8 @@ const Control = Html.component(blockInvitePeopleSpec).make({
       );
 
     const chip = (c: { text: string; cid: string; reason: string | null }, i: number) => {
-      const who = COLLEAGUES.find((x) => x.id === c.cid);
-      const fillIndex = who === undefined ? i + 2 : COLLEAGUES.indexOf(who);
+      const who = BlockInvitePeopleData.COLLEAGUES.find((x) => x.id === c.cid);
+      const fillIndex = who === undefined ? i + 2 : BlockInvitePeopleData.COLLEAGUES.indexOf(who);
       return h.li
         .key(`chip-${i}-${c.text}`)
         .class(css(web.chip, c.reason !== null && web.chipInvalid))
@@ -102,8 +89,12 @@ const Control = Html.component(blockInvitePeopleSpec).make({
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.chipAvatar))
-            .style({ backgroundColor: avatarFillAt(fillIndex) })
-            .children(who === undefined ? (c.text[0] ?? '?').toUpperCase() : initialsOf(who.name)),
+            .style({ backgroundColor: BlockInvitePeopleData.avatarFillAt(fillIndex) })
+            .children(
+              who === undefined
+                ? (c.text[0] ?? '?').toUpperCase()
+                : BlockInvitePeopleData.initialsOf(who.name),
+            ),
           h.span.class(css(blockChromeWeb.truncate)).attr('title', c.text).children(c.text),
           c.reason === null
             ? ''
@@ -112,14 +103,14 @@ const Control = Html.component(blockInvitePeopleSpec).make({
             .attr('type', 'button')
             .attr('aria-label', `Remove ${c.text}`)
             .class(css(web.chipRemove))
-            .on('click', Message.RemovedChip({ index: i }))
-            .children(Icon(h, { icon: X, size: 12 })),
+            .on('click', BlockInvitePeopleState.BlockInvitePeopleMessage.RemovedChip({ index: i }))
+            .children(icon(h, { icon: X, size: 12 })),
         );
     };
 
     const option = (r: SuggestionRow) => {
       const disabled = r.reason !== null;
-      const index = COLLEAGUES.indexOf(r.c);
+      const index = BlockInvitePeopleData.COLLEAGUES.indexOf(r.c);
       return h.li
         .key(r.c.id)
         .attr('id', `invite-opt-${r.c.id}`)
@@ -133,18 +124,27 @@ const Control = Html.component(blockInvitePeopleSpec).make({
             model.active === r.c.id && web.optionActive,
           ),
         )
-        .on('mousedown', () => (disabled ? undefined : Message.Picked({ id: r.c.id })), {
-          preventDefault: true,
-        })
+        .on(
+          'mousedown',
+          () =>
+            disabled
+              ? undefined
+              : BlockInvitePeopleState.BlockInvitePeopleMessage.Picked({ id: r.c.id }),
+          {
+            preventDefault: true,
+          },
+        )
         .on('pointermove', () =>
-          disabled || model.active === r.c.id ? undefined : Message.Hovered({ id: r.c.id }),
+          disabled || model.active === r.c.id
+            ? undefined
+            : BlockInvitePeopleState.BlockInvitePeopleMessage.Hovered({ id: r.c.id }),
         )
         .children(
           h.span
             .attr('aria-hidden', 'true')
             .class(css(web.optionAvatar))
-            .style({ backgroundColor: avatarFillAt(index) })
-            .children(initialsOf(r.c.name)),
+            .style({ backgroundColor: BlockInvitePeopleData.avatarFillAt(index) })
+            .children(BlockInvitePeopleData.initialsOf(r.c.name)),
           h.span
             .class(css(web.optionText))
             .children(
@@ -159,7 +159,7 @@ const Control = Html.component(blockInvitePeopleSpec).make({
     const field = h.div.class(css(web.field)).children(
       h.label.attr('for', 'invite-people-input').class(css(web.label)).children('Name or email'),
       h.div.class(css(web.inputWrap)).children(
-        Input(h, { className: css(web.inputTall) })
+        input(h, { className: css(web.inputTall) })
           .attr('id', 'invite-people-input')
           .attr('role', 'combobox')
           .attr('aria-expanded', listOpen ? 'true' : 'false')
@@ -173,11 +173,13 @@ const Control = Html.component(blockInvitePeopleSpec).make({
           .attr('autocomplete', 'off')
           .attr('placeholder', 'Type a name, or paste addresses')
           .value(model.text)
-          .on('input', ({ value }) => Message.Typed({ value }))
-          .on('focus', Message.Opened())
-          .on('click', Message.Opened())
-          .on('blur', Message.Closed())
-          .on('keydown', ({ key }) => Message.Key({ key })),
+          .on('input', ({ value }) =>
+            BlockInvitePeopleState.BlockInvitePeopleMessage.Typed({ value }),
+          )
+          .on('focus', BlockInvitePeopleState.BlockInvitePeopleMessage.Opened())
+          .on('click', BlockInvitePeopleState.BlockInvitePeopleMessage.Opened())
+          .on('blur', BlockInvitePeopleState.BlockInvitePeopleMessage.Closed())
+          .on('keydown', ({ key }) => BlockInvitePeopleState.BlockInvitePeopleMessage.Key({ key })),
         listOpen
           ? h.ul
               .attr('id', 'invite-people-list')
@@ -200,7 +202,7 @@ const Control = Html.component(blockInvitePeopleSpec).make({
           h.button
             .attr('type', 'button')
             .class(css(web.linkButton, blockChromeWeb.hoverInk))
-            .on('click', Message.PastedSample())
+            .on('click', BlockInvitePeopleState.BlockInvitePeopleMessage.PastedSample())
             .children('Paste a sample list'),
         ),
     );
@@ -215,8 +217,8 @@ const Control = Html.component(blockInvitePeopleSpec).make({
             .children(
               h.span
                 .class(css(web.planCount, over > 0 && web.planOver))
-                .children(RollingNumber(h, { key: 'seats', text: String(total) })),
-              ` of ${SEATS} seats`,
+                .children(rollingNumber(h, { key: 'seats', text: String(total) })),
+              ` of ${BlockInvitePeopleData.SEATS} seats`,
             ),
         ),
       h.div
@@ -241,7 +243,7 @@ const Control = Html.component(blockInvitePeopleSpec).make({
             ? h.p
                 .class(css(web.errorText))
                 .children(
-                  Icon(h, { icon: TriangleAlert, size: 16 }),
+                  icon(h, { icon: TriangleAlert, size: 16 }),
                   `${over} over the plan. Remove ${over === 1 ? 'one person' : `${over} people`} or add seats.`,
                 )
             : '',
@@ -251,34 +253,40 @@ const Control = Html.component(blockInvitePeopleSpec).make({
     const controls = h.div.class(css(web.controls)).children(
       h.div.class(css(web.roleRow)).children(
         'Invite as',
-        DropdownMenu(h, {
+        dropdownMenu(h, {
           key: 'invite-role',
           align: 'end',
           trigger: h.button
             .attr('type', 'button')
             .attr('aria-label', `Role for these invites: ${model.role}. Change role`)
             .class(css(web.roleTrigger, blockChromeWeb.hoverFill))
-            .children(model.role, Icon(h, { icon: ChevronDown, size: 14 })),
+            .children(model.role, icon(h, { icon: ChevronDown, size: 14 })),
           nodes: [
-            menuRadioGroup(
-              { value: model.role, onValueChange: (role) => Message.SetRole({ role }) },
-              ...ASSIGNABLE_ROLES.map((role) => menuRadioItem({ value: role }, role)),
+            MenuNodes.menuRadioGroup(
+              {
+                value: model.role,
+                onValueChange: (role) =>
+                  BlockInvitePeopleState.BlockInvitePeopleMessage.SetRole({ role }),
+              },
+              ...BlockInvitePeopleData.ASSIGNABLE_ROLES.map((role) =>
+                MenuNodes.menuRadioItem({ value: role }, role),
+              ),
             ),
           ],
         }),
       ),
       h.div.class(css(web.actions)).children(
-        Button(h, {
+        button(h, {
           variant: 'outline',
           disabled: newCount === 0,
-          onPress: Message.Reset(),
+          onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.Reset(),
           label: 'Reset',
         }),
-        Button(h, {
+        button(h, {
           disabled: newCount === 0,
-          onPress: Message.Sent(),
+          onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.Sent(),
         }).children(
-          Icon(h, { icon: UserPlus, size: 16 }),
+          icon(h, { icon: UserPlus, size: 16 }),
           newCount === 0
             ? 'Send invites'
             : `Send ${newCount} ${newCount === 1 ? 'invite' : 'invites'}`,
@@ -299,25 +307,25 @@ const Control = Html.component(blockInvitePeopleSpec).make({
           h.span
             .attr('aria-hidden', 'true')
             .class(css(pendingWeb.pendingAvatar))
-            .style({ backgroundColor: avatarFillAt(i + 3) })
-            .children(pendingInitials(inv.email)),
+            .style({ backgroundColor: BlockInvitePeopleData.avatarFillAt(i + 3) })
+            .children(BlockInvitePeopleData.pendingInitials(inv.email)),
           h.div
             .class(css(pendingWeb.pendingInfo))
             .children(
               h.p.class(css(pendingWeb.pendingEmail, blockChromeWeb.truncate)).children(inv.email),
               h.p.class(css(pendingWeb.pendingMeta)).children(`${inv.role}, sent ${inv.when}`),
             ),
-          Button(h, {
+          button(h, {
             variant: 'ghost',
-            onPress: Message.Resent({ id: inv.id }),
+            onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.Resent({ id: inv.id }),
             label: 'Resend',
           }).attr('aria-label', `Resend the invite to ${inv.email}`),
           h.button
             .attr('type', 'button')
             .attr('aria-label', `Revoke the invite to ${inv.email}`)
             .class(css(pendingWeb.revokeBtn, blockChromeWeb.hoverInk))
-            .on('click', Message.Revoked({ id: inv.id }))
-            .children(Icon(h, { icon: X, size: 16 })),
+            .on('click', BlockInvitePeopleState.BlockInvitePeopleMessage.Revoked({ id: inv.id }))
+            .children(icon(h, { icon: X, size: 16 })),
         );
 
     const pending = h.section
@@ -355,7 +363,7 @@ const Control = Html.component(blockInvitePeopleSpec).make({
  * Invite colleagues to a workspace: suggestion combobox, address chip list,
  * seat-capacity meter, role selector and pending-invite management.
  */
-export function BlockInvitePeople<M>(h: Html.H<M>, options: BlockInvitePeopleOptions = {}) {
+export function blockInvitePeople<M>(h: Html.H<M>, options: BlockInvitePeopleOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

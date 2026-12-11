@@ -1,5 +1,5 @@
-import { clamp } from '@repo/design-system/ui/block-market-terminal-format';
-import { BlockMarketTerminalMessage as Message } from '@repo/design-system/ui/block-market-terminal-state';
+import * as BlockMarketTerminalFormat from '@repo/design-system/ui/block-market-terminal-format';
+import * as BlockMarketTerminalState from '@repo/design-system/ui/block-market-terminal-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -8,7 +8,7 @@ export const marketChartInteract = Mount.makeStream(
   'BlockMarketChartInteract',
   { args: { shown: Schema.Number, start: Schema.Number } },
   (node: unknown, first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockMarketTerminalState.BlockMarketTerminalMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -24,7 +24,7 @@ export const marketChartInteract = Mount.makeStream(
         const indexAt = (clientX: number) => {
           const box = node.getBoundingClientRect();
           const plotW = Math.max(1, box.width - 56);
-          return clamp(
+          return BlockMarketTerminalFormat.clamp(
             Math.floor(((clientX - box.left) / plotW) * state.shown),
             0,
             Math.max(0, state.shown - 1),
@@ -47,7 +47,10 @@ export const marketChartInteract = Mount.makeStream(
           const idx = indexAt(e.clientX);
           if (idx !== lastHover) {
             lastHover = idx;
-            Queue.offerUnsafe(queue, Message.Hovered({ index: idx }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Hovered({ index: idx }),
+            );
           }
         };
 
@@ -64,7 +67,10 @@ export const marketChartInteract = Mount.makeStream(
           if (b - a + 1 >= 8) {
             Queue.offerUnsafe(
               queue,
-              Message.ZoomedTo({ from: state.start + a, to: state.start + b + 1 }),
+              BlockMarketTerminalState.BlockMarketTerminalMessage.ZoomedTo({
+                from: state.start + a,
+                to: state.start + b + 1,
+              }),
             );
           }
         };
@@ -72,7 +78,10 @@ export const marketChartInteract = Mount.makeStream(
         const onLeave = () => {
           if (lastHover !== -1) {
             lastHover = -1;
-            Queue.offerUnsafe(queue, Message.Hovered({ index: -1 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Hovered({ index: -1 }),
+            );
           }
         };
 
@@ -83,33 +92,64 @@ export const marketChartInteract = Mount.makeStream(
           const pan = Math.max(1, Math.round(state.shown * 0.2));
           if (e.key === '+' || e.key === '=') {
             e.preventDefault();
-            Queue.offerUnsafe(queue, Message.Zoomed({ factor: 0.7, anchor: 0.5 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Zoomed({
+                factor: 0.7,
+                anchor: 0.5,
+              }),
+            );
           } else if (e.key === '-' || e.key === '_') {
             e.preventDefault();
-            Queue.offerUnsafe(queue, Message.Zoomed({ factor: 1 / 0.7, anchor: 0.5 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Zoomed({
+                factor: 1 / 0.7,
+                anchor: 0.5,
+              }),
+            );
           } else if (e.key === 'PageUp') {
             e.preventDefault();
-            Queue.offerUnsafe(queue, Message.Panned({ by: -pan }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Panned({ by: -pan }),
+            );
           } else if (e.key === 'PageDown') {
             e.preventDefault();
-            Queue.offerUnsafe(queue, Message.Panned({ by: pan }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Panned({ by: pan }),
+            );
           } else if (e.key === '0') {
             e.preventDefault();
-            Queue.offerUnsafe(queue, Message.Ranged({ win: 65 }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Ranged({ win: 65 }),
+            );
           } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
-            const next = clamp(
+            const next = BlockMarketTerminalFormat.clamp(
               (lastHover < 0 ? state.shown - 1 : lastHover) - 1,
               0,
               Math.max(0, state.shown - 1),
             );
             lastHover = next;
-            Queue.offerUnsafe(queue, Message.Hovered({ index: next }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Hovered({ index: next }),
+            );
           } else if (e.key === 'ArrowRight') {
             e.preventDefault();
-            const next = clamp(Math.max(0, lastHover) + 1, 0, Math.max(0, state.shown - 1));
+            const next = BlockMarketTerminalFormat.clamp(
+              Math.max(0, lastHover) + 1,
+              0,
+              Math.max(0, state.shown - 1),
+            );
             lastHover = next;
-            Queue.offerUnsafe(queue, Message.Hovered({ index: next }));
+            Queue.offerUnsafe(
+              queue,
+              BlockMarketTerminalState.BlockMarketTerminalMessage.Hovered({ index: next }),
+            );
           }
         };
 

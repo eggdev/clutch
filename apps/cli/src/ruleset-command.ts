@@ -4,10 +4,10 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
-import { originRepo, runGh } from '@/doctor/remote';
-import { applyRulesets, compareRulesets, renderRulesets } from '@/ruleset/ruleset';
+import * as Remote from '@/doctor/remote';
+import * as Ruleset from '@/ruleset/ruleset';
 
-async function run(args: Array<string>, cwd: string): Promise<number> {
+async function run(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -18,7 +18,7 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
     },
   });
   const root = path.resolve(cwd, values.root ?? '.');
-  const repo = values.repo ?? (await originRepo(root));
+  const repo = values.repo ?? (await Remote.originRepo(root));
   if (!repo) {
     throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
   }
@@ -26,7 +26,7 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
     const folder = await mkdtemp(path.join(tmpdir(), 'clutch-ruleset-'));
     try {
       let count = 0;
-      const done = await applyRulesets(root, repo, runGh, async (body) => {
+      const done = await Ruleset.applyRulesets(root, repo, Remote.runGh, async (body) => {
         count += 1;
         const file = path.join(folder, `ruleset-${count}.json`);
         await writeFile(file, body);
@@ -39,16 +39,16 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       await rm(folder, { recursive: true, force: true });
     }
   }
-  const states = await compareRulesets(root, repo, runGh);
+  const states = await Ruleset.compareRulesets(root, repo, Remote.runGh);
   console.log(
     values.json
       ? JSON.stringify({ schemaVersion: 1, repo, rulesets: states })
-      : renderRulesets(states),
+      : Ruleset.renderRulesets(states),
   );
   return states.every((item) => item.state === 'matches') ? 0 : 2;
 }
 
 /** `clutch ruleset`: compare the ruleset files with GitHub, and with --apply, create or update them. */
-export function rulesetCommand(args: Array<string>, cwd: string): Promise<number> {
+export function rulesetCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), args.includes('--json'));
 }

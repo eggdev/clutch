@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 
-import { lint, serverApp } from '@tools/testing/lint-imports';
+import * as LintImports from '@tools/testing/lint-imports';
 
 test('Oxlint rejects relative, @apps/ and bare package imports', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'bad.ts': [
         'import "./side-effect";',
         'export { value } from "../parent";',
@@ -26,7 +26,7 @@ test('Oxlint rejects relative, @apps/ and bare package imports', async () => {
     'bad.ts no-reexports',
   ]);
   expect(
-    await lint({
+    await LintImports.lint({
       'clean.ts':
         'import "@/lib/auth-context"; import "@repo/sync/runtime/boot"; import "@tools/lint/check-manifests"; import "node:fs"; import "@features/notes/gate";',
     }),
@@ -35,7 +35,7 @@ test('Oxlint rejects relative, @apps/ and bare package imports', async () => {
 
 test('a re-export fails, and a local export passes', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'reexports.ts': [
         'export { git } from "@repo/runtime/service/git";',
         'export { git as run } from "@repo/runtime/service/git";',
@@ -47,7 +47,7 @@ test('a re-export fails, and a local export passes', async () => {
     }),
   ).toEqual(Array.from({ length: 6 }, () => 'reexports.ts no-reexports'));
   expect(
-    await lint({
+    await LintImports.lint({
       'local.ts': [
         'import { git } from "@repo/runtime/service/git";',
         'export const value = 1;',
@@ -62,7 +62,7 @@ test('a re-export fails, and a local export passes', async () => {
 
 test('imports go from apps to features to packages, and never back', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'packages/projects/service/plans.ts':
         'import "@features/notes/gate"; import "@tools/lint/check-manifests"; import "@/lib/auth";',
       'features/notes/gate.ts': 'import "@tools/testing/in-repo"; import "@/routes";',
@@ -75,7 +75,7 @@ test('imports go from apps to features to packages, and never back', async () =>
     'packages/projects/service/plans.ts tier-direction',
   ]);
   expect(
-    await lint({
+    await LintImports.lint({
       'features/notes/gate.ts':
         'import "@repo/notes/contract/notes"; import "@features/notes/screens/list";',
       'apps/web/src/main.tsx':
@@ -87,7 +87,7 @@ test('imports go from apps to features to packages, and never back', async () =>
 
 test('a feature never imports another feature, and private sections stay in their package', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'features/notes/screens/list.tsx': 'import "@features/billing/gate";',
       'features/notes/gate.ts': 'import "@repo/notes/runtime/server.server";',
       'packages/billing/service/charge.ts':
@@ -104,10 +104,10 @@ test('a feature never imports another feature, and private sections stay in thei
     'packages/notes/ui/list.tsx section-access',
   ]);
   expect(
-    await lint({
+    await LintImports.lint({
       'packages/notes/service/notes.ts':
         'import "@repo/notes/repo/schema"; import "@repo/notes/config/keys"; import "@repo/identity/service/actor";',
-      'apps/api/package.json': serverApp,
+      'apps/api/package.json': LintImports.serverApp,
       'apps/api/src/main.ts': 'import "@repo/notes/runtime/server.server";',
       'packages/notes/runtime/server.server.ts': 'import "@repo/notes/commands/rename.server";',
       'packages/billing/test/charge.test.ts': 'import "@repo/notes/runtime/live.server";',
@@ -119,7 +119,7 @@ test('a feature never imports another feature, and private sections stay in thei
 
 test('fixtures/ is a package section, so its imports pass the boundary rules', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'apps/web/src/gallery-agents.ts': 'import "@repo/design-system/fixtures/agent-apps";',
       'packages/design-system/fixtures/agent-apps.ts': 'import "@repo/design-system/ui/agent-kit";',
     }),
@@ -128,7 +128,7 @@ test('fixtures/ is a package section, so its imports pass the boundary rules', a
 
 test('client code never imports server code, and server code may', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'packages/notes/ui/title.tsx':
         'import "@repo/notes/service/notes"; import "@repo/notes/commands/rename.server";',
       'packages/notes/commands/rename.ts': 'import "@repo/notes/repo/schema";',
@@ -143,20 +143,20 @@ test('client code never imports server code, and server code may', async () => {
     'packages/notes/ui/title.tsx server-only',
   ]);
   expect(
-    await lint({
+    await LintImports.lint({
       'packages/notes/commands/rename.server.ts':
         'import "@repo/notes/repo/schema"; import "@repo/notes/service/notes";',
       'packages/notes/service/notes.ts': 'import "@repo/notes/repo/schema";',
       'packages/notes/runtime/server.server.ts':
         'import "@repo/notes/commands/rename.server"; import "@repo/notes/service/notes";',
-      'apps/api/package.json': serverApp,
+      'apps/api/package.json': LintImports.serverApp,
       'apps/api/src/main.ts': 'import "@repo/notes/service/notes";',
       'packages/notes/ui/title.tsx':
         'import "@repo/notes/commands/rename"; import "@repo/notes/contract/notes"; import "@repo/notes/workflows/approval.machine";',
     }),
   ).toEqual([]);
   expect(
-    await lint({
+    await LintImports.lint({
       'packages/notes/ui/title.tsx': 'import "@repo/notes/workflows/approval.server";',
     }),
   ).toEqual(['packages/notes/ui/title.tsx server-only']);
@@ -164,7 +164,7 @@ test('client code never imports server code, and server code may', async () => {
 
 test('an import that closes a package cycle fails at each end, and passes once the cycle is gone', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'packages/access/service/access.ts': 'import "@repo/sync/service/sync";',
       'packages/sync/service/sync.ts': 'import "@repo/storage/service/connection";',
       'packages/storage/test/connection.test.ts': 'import "@repo/access/service/access";',
@@ -175,7 +175,7 @@ test('an import that closes a package cycle fails at each end, and passes once t
     'packages/sync/service/sync.ts no-cycles',
   ]);
   expect(
-    await lint({
+    await LintImports.lint({
       'packages/access/service/access.ts': 'import "@repo/sync/service/sync";',
       'packages/sync/service/sync.ts': 'import "@repo/storage/service/connection";',
       'packages/storage/test/connection.test.ts': 'import "@repo/storage/service/connection";',
@@ -185,7 +185,7 @@ test('an import that closes a package cycle fails at each end, and passes once t
 
 test('Node-loaded lint plugins use sibling JavaScript modules while application aliases stay required', async () => {
   expect(
-    await lint({
+    await LintImports.lint({
       'tools/lint/plugin.mjs': "import { check } from './helper.mjs'; export const rule = check;",
       'tools/lint/parent.mjs': "import '../helper.mjs';",
       'tools/lint/typescript.mjs': "import './helper.ts';",
@@ -198,4 +198,27 @@ test('Node-loaded lint plugins use sibling JavaScript modules while application 
     'tools/lint/parent.mjs aliases-only',
     'tools/lint/typescript.mjs aliases-only',
   ]);
+});
+
+test('namespace-imports requires namespace imports for multi-export project modules and allows single-export and type-only imports', async () => {
+  expect(
+    await LintImports.lint({
+      'packages/notes/contract/notes.ts': 'export const Note = 1;\nexport const NoteId = 2;\n',
+      'packages/notes/contract/title.ts':
+        'export const Title = 1;\nexport type TitleValue = string;\n',
+      'packages/design-system/ui/tokens.stylex.ts':
+        'export const color = {};\nexport const space = {};\n',
+      'features/notes/model/bad.ts': [
+        "import { Note, NoteId } from '@repo/notes/contract/notes';",
+        'export const both = [Note, NoteId];',
+      ].join('\n'),
+      'features/notes/model/good.ts': [
+        "import * as Notes from '@repo/notes/contract/notes';",
+        "import type { TitleValue } from '@repo/notes/contract/title';",
+        "import { Title } from '@repo/notes/contract/title';",
+        "import { color, space } from '@repo/design-system/ui/tokens.stylex';",
+        'export const ok = (x: TitleValue) => [Notes.Note, Title, color, space, x];',
+      ].join('\n'),
+    }),
+  ).toEqual(['features/notes/model/bad.ts namespace-imports']);
 });

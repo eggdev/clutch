@@ -1,12 +1,12 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { MeasureId, RowNode } from '@repo/design-system/ui/block-pivot-builder-data';
 import type { BlockPivotBuilderLabels } from '@repo/design-system/ui/block-pivot-builder-options';
-import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as BlockPivotBuilderState from '@repo/design-system/ui/block-pivot-builder-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronDown, ChevronRight } from 'lucide';
 
@@ -29,19 +29,19 @@ type TableViewData = {
 };
 
 export function renderPivotTableNative(
-  h: ThemedH<typeof Message.Type>,
+  h: ThemedH<typeof BlockPivotBuilderState.BlockPivotBuilderMessage.Type>,
   data: TableViewData,
   hasAnyRowsOrCols: boolean,
 ) {
   const { theme } = h.reads;
   const mutedText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: theme.fgMuted,
   };
   const cellText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: theme.fg,
@@ -65,15 +65,19 @@ export function renderPivotTableNative(
         h.text
           .style({ ...mutedText, textAlign: 'center' })
           .children(data.values.length === 0 ? data.labels.touchHint : data.labels.nothing),
-        Button(h, {
+        button(h, {
           variant: 'outline',
           size: 'sm',
-          onPress: Message.Restored(),
+          onPress: BlockPivotBuilderState.BlockPivotBuilderMessage.Restored(),
         })
           .prop('accessibilityLabel', data.labels.restore)
           .children(
             h.text
-              .style({ fontFamily: nativeMetrics.fontFamily, fontSize: 13, color: theme.fg })
+              .style({
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: 13,
+                color: theme.fg,
+              })
               .children(data.labels.restore),
           ),
       );
@@ -98,7 +102,8 @@ export function renderPivotTableNative(
             paddingVertical: 8,
             alignItems: 'flex-end',
             justifyContent: 'center',
-            backgroundColor: pct > 0 ? withAlpha(theme.data1Fill, pct / 100) : 'transparent',
+            backgroundColor:
+              pct > 0 ? BlockColors.withAlpha(theme.data1Fill, pct / 100) : 'transparent',
           })
           .children(
             h.text
@@ -125,7 +130,7 @@ export function renderPivotTableNative(
         data.values.map((m) => {
           const isTotal = col.length === 0;
           const label = isTotal
-            ? fill(data.labels.totalOf, { measure: data.labelOf(m) })
+            ? BlockAnalytics.fill(data.labels.totalOf, { measure: data.labelOf(m) })
             : `${col.join(' ')} ${data.labelOf(m)}`;
           return h.view
             .key(`h-${ci}-${m}`)
@@ -152,13 +157,15 @@ export function renderPivotTableNative(
           })
           .children(h.text.style(cellText).children(node.label))
       : Pressable(h, {
-          onPress: () => Message.Folded({ key: node.key }),
+          onPress: () => BlockPivotBuilderState.BlockPivotBuilderMessage.Folded({ key: node.key }),
         })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop(
             'accessibilityLabel',
-            fill(isFolded ? data.labels.unfold : data.labels.fold, { name: node.label }),
+            BlockAnalytics.fill(isFolded ? data.labels.unfold : data.labels.fold, {
+              name: node.label,
+            }),
           )
           .style({
             width: leadWidth,
@@ -170,7 +177,7 @@ export function renderPivotTableNative(
             paddingVertical: 8,
           })
           .children(
-            Icon(h, {
+            icon(h, {
               icon: isFolded ? ChevronRight : ChevronDown,
               size: 14,
               color: theme.fgMuted,

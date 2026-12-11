@@ -1,20 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  MCP_TONE_HEX,
-  MCP_TONE_TINT,
-  fmtMcpInt,
-  mcpActionLabel,
-  mcpAppIcon,
-} from '@repo/design-system/ui/block-mcp-servers-data';
+import * as BlockMcpServersData from '@repo/design-system/ui/block-mcp-servers-data';
 import type { McpServer } from '@repo/design-system/ui/block-mcp-servers-data';
-import { BlockMcpServersMessage as Message } from '@repo/design-system/ui/block-mcp-servers-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import * as BlockMcpServersState from '@repo/design-system/ui/block-mcp-servers-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Switch } from '@repo/design-system/ui/native/switch';
+import { switchControl } from '@repo/design-system/ui/native/switch';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import {
   ChevronDown,
@@ -26,12 +20,12 @@ import {
   TriangleAlert,
 } from 'lucide';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockMcpServersState.BlockMcpServersMessage.Type>;
 
 function statusLineNative(h: H, s: McpServer) {
   const { theme } = h.reads;
   const sub = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: theme.fgMuted,
@@ -40,7 +34,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: CircleCheck, size: 13, color: theme.successFg }),
+        icon(h, { icon: CircleCheck, size: 13, color: theme.successFg }),
         h.text.style({ ...sub, color: theme.successFg }).children('Connected'),
         h.text.style(sub).children(s.host),
       );
@@ -49,7 +43,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: TriangleAlert, size: 13, color: theme.warningFg }),
+        icon(h, { icon: TriangleAlert, size: 13, color: theme.warningFg }),
         h.text.style({ ...sub, color: theme.warningFg }).children('Needs sign in'),
         h.text.style(sub).children(s.host),
       );
@@ -58,7 +52,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: CircleX, size: 13, color: theme.errorFg }),
+        icon(h, { icon: CircleX, size: 13, color: theme.errorFg }),
         h.text.style({ ...sub, color: theme.errorFg }).children('Could not connect'),
         h.text.style(sub).children(s.host),
       );
@@ -67,7 +61,7 @@ function statusLineNative(h: H, s: McpServer) {
     return h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
       .children(
-        Icon(h, { icon: RotateCw, size: 13, color: theme.fgMuted }),
+        icon(h, { icon: RotateCw, size: 13, color: theme.fgMuted }),
         h.text.style(sub).children('Connecting'),
         h.text.style(sub).children(s.host),
       );
@@ -77,7 +71,7 @@ function statusLineNative(h: H, s: McpServer) {
     .children(h.text.style(sub).children(`Not connected  ${s.host}`));
 }
 
-const NATIVE_EMPTY_DETAIL_COPY: Readonly<Record<string, string>> = {
+const NATIVE_EMPTY_DETAIL_COPY: Readonly<globalThis.Record<string, string>> = {
   connecting: 'Connecting. Its tools appear here when it is ready.',
   signin: 'Sign in to see what this server can do.',
   failed: 'The server did not answer. Retry to ask again.',
@@ -87,20 +81,20 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
   const isOn = s.status === 'connected';
-  const toneHex = nativeColor(MCP_TONE_HEX[s.tone]);
-  const toneTint = nativeColor(MCP_TONE_TINT[s.tone]);
+  const toneHex = nativeColor(BlockMcpServersData.MCP_TONE_HEX[s.tone]);
+  const toneTint = nativeColor(BlockMcpServersData.MCP_TONE_TINT[s.tone]);
   const toolsOn = s.tools.filter((t) => t.on);
   const tokens = toolsOn.reduce((n, t) => n + t.tokens, 0);
-  const label = mcpActionLabel(s.status);
+  const label = BlockMcpServersData.mcpActionLabel(s.status);
 
   const bodyText = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 15,
     lineHeight: 20,
     color: theme.fg,
   };
   const smallMuted = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 13,
     lineHeight: 18,
     color: theme.fgMuted,
@@ -118,7 +112,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
         .style({ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 })
         .children(
           Pressable(h, {
-            onPress: Message.Open({ id: s.id }),
+            onPress: BlockMcpServersState.BlockMcpServersMessage.Open({ id: s.id }),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -142,7 +136,13 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                   alignItems: 'center',
                   justifyContent: 'center',
                 })
-                .children(Icon(h, { icon: mcpAppIcon(s.appId), size: 15, color: toneHex })),
+                .children(
+                  icon(h, {
+                    icon: BlockMcpServersData.mcpAppIcon(s.appId),
+                    size: 15,
+                    color: toneHex,
+                  }),
+                ),
               h.view.style({ flex: 1, minWidth: 0, gap: 2 }).children(
                 h.text
                   .prop('numberOfLines', 1)
@@ -150,25 +150,25 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                   .children(s.name),
                 statusLineNative(h, s),
               ),
-              isOn
-                ? h.view.style({ alignItems: 'flex-end', gap: 2 }).children(
-                    h.text
-                      .style(smallMuted)
-                      .children(`${toolsOn.length} of ${s.tools.length} tools`),
-                    h.text
-                      .style({
-                        ...smallMuted,
-                        color: theme.fg,
-                        fontWeight: '600',
-                        fontVariant: ['tabular-nums'],
-                      })
-                      .children(
-                        RollingNumber(h, { key: `tok-${s.id}`, text: fmtMcpInt(tokens) }),
-                        ' tokens',
-                      ),
-                  )
-                : undefined,
-              Icon(h, {
+              isOn &&
+                h.view.style({ alignItems: 'flex-end', gap: 2 }).children(
+                  h.text.style(smallMuted).children(`${toolsOn.length} of ${s.tools.length} tools`),
+                  h.text
+                    .style({
+                      ...smallMuted,
+                      color: theme.fg,
+                      fontWeight: '600',
+                      fontVariant: ['tabular-nums'],
+                    })
+                    .children(
+                      rollingNumber(h, {
+                        key: `tok-${s.id}`,
+                        text: BlockMcpServersData.fmtMcpInt(tokens),
+                      }),
+                      ' tokens',
+                    ),
+                ),
+              icon(h, {
                 icon: open ? ChevronUp : ChevronDown,
                 size: 16,
                 color: theme.fgMuted,
@@ -179,8 +179,8 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
               return Pressable(h, {
                 onPress:
                   s.status === 'connecting'
-                    ? Message.Cancel({ id: s.id })
-                    : Message.Act({ id: s.id }),
+                    ? BlockMcpServersState.BlockMcpServersMessage.Cancel({ id: s.id })
+                    : BlockMcpServersState.BlockMcpServersMessage.Act({ id: s.id }),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
                 .key(`action-${s.id}`)
@@ -189,7 +189,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
                 .prop('accessibilityLabel', `${label}: ${s.name}`)
                 .style({ ...chrome.button.view, ...chrome.h9.view, ...chrome.outline.view })
                 .children(
-                  Icon(h, {
+                  icon(h, {
                     icon: s.status === 'connecting' || s.status === 'failed' ? RotateCw : Plug,
                     size: 15,
                     color: theme.fg,
@@ -207,7 +207,7 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
               return;
             }
             return Pressable(h, {
-              onPress: Message.Disconnect({ id: s.id }),
+              onPress: BlockMcpServersState.BlockMcpServersMessage.Disconnect({ id: s.id }),
               props: { pressedStyle: { opacity: 0.8 } },
             })
               .key(`disconnect-${s.id}`)
@@ -226,56 +226,60 @@ export function renderNativeMcpServerRow(h: H, s: McpServer, open: boolean, left
               );
           })(),
         ),
-      open
-        ? h.view
-            .key(`detail-${s.id}`)
-            .style({ paddingLeft: 40, paddingBottom: 10, gap: 6 })
-            .children(
-              isOn
-                ? s.tools.map((t, i) => {
-                    const blocked = !t.on && t.tokens > left;
-                    return h.view
-                      .key(`tool-${s.id}-${i}`)
-                      .style({
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: 12,
-                        paddingVertical: 6,
-                      })
-                      .children(
-                        h.view
-                          .style({ flex: 1, minWidth: 0, gap: 2 })
-                          .children(
-                            h.text.style(bodyText).children(t.name),
-                            h.text.style(smallMuted).children(t.desc),
-                          ),
-                        h.view
-                          .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
-                          .children(
-                            h.text
-                              .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
-                              .children(String(t.tokens)),
-                            Switch(h, {
-                              key: `tool-switch-${s.id}-${i}`,
-                              checked: t.on,
-                              disabled: blocked,
-                              onCheckedChange: (on) => Message.Toggle({ id: s.id, index: i, on }),
-                              attrs: {
-                                'aria-label': `${t.name}, ${t.tokens} tokens`,
-                              },
-                            }),
-                          ),
-                      );
-                  })
-                : h.text
-                    .style(smallMuted)
+      open &&
+        h.view
+          .key(`detail-${s.id}`)
+          .style({ paddingLeft: 40, paddingBottom: 10, gap: 6 })
+          .children(
+            isOn
+              ? s.tools.map((t, i) => {
+                  const blocked = !t.on && t.tokens > left;
+                  return h.view
+                    .key(`tool-${s.id}-${i}`)
+                    .style({
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      paddingVertical: 6,
+                    })
                     .children(
-                      NATIVE_EMPTY_DETAIL_COPY[s.status] ??
-                        'Connect this server to bring its tools back.',
-                    ),
-            )
-        : undefined,
+                      h.view
+                        .style({ flex: 1, minWidth: 0, gap: 2 })
+                        .children(
+                          h.text.style(bodyText).children(t.name),
+                          h.text.style(smallMuted).children(t.desc),
+                        ),
+                      h.view
+                        .style({ flexDirection: 'row', alignItems: 'center', gap: 12 })
+                        .children(
+                          h.text
+                            .style({ ...smallMuted, fontVariant: ['tabular-nums'] })
+                            .children(String(t.tokens)),
+                          switchControl(h, {
+                            key: `tool-switch-${s.id}-${i}`,
+                            checked: t.on,
+                            disabled: blocked,
+                            onCheckedChange: (on) =>
+                              BlockMcpServersState.BlockMcpServersMessage.Toggle({
+                                id: s.id,
+                                index: i,
+                                on,
+                              }),
+                            attrs: {
+                              'aria-label': `${t.name}, ${t.tokens} tokens`,
+                            },
+                          }),
+                        ),
+                    );
+                })
+              : h.text
+                  .style(smallMuted)
+                  .children(
+                    NATIVE_EMPTY_DETAIL_COPY[s.status] ??
+                      'Connect this server to bring its tools back.',
+                  ),
+          ),
     );
 }
 
@@ -283,7 +287,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
   const { theme } = h.reads;
   const chrome = blockChrome(theme);
   const labelStyle = {
-    fontFamily: nativeMetrics.fontFamily,
+    fontFamily: NativeTokens.nativeMetrics.fontFamily,
     fontSize: 14,
     fontWeight: '600' as const,
     color: theme.fg,
@@ -303,11 +307,11 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
     .children(
       h.view.style({ gap: 6 }).children(
         h.text.style(labelStyle).children('Server name'),
-        Input(h, {})
+        input(h, {})
           .prop('placeholder', 'Lab results')
           .prop('accessibilityLabel', 'Server name')
           .prop('value', draft)
-          .on('input', ({ value }) => Message.Draft({ value })),
+          .on('input', ({ value }) => BlockMcpServersState.BlockMcpServersMessage.Draft({ value })),
       ),
       h.view.style({ gap: 6 }).children(
         h.text.style(labelStyle).children('Where it runs'),
@@ -315,7 +319,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
           ['Hosted', 'On this computer'].map((v) => {
             const active = v === draftHost;
             return Pressable(h, {
-              onPress: Message.DraftHost({ value: v }),
+              onPress: BlockMcpServersState.BlockMcpServersMessage.DraftHost({ value: v }),
               props: { pressedStyle: { opacity: 0.85 } },
             })
               .key(`host-${v}`)
@@ -334,7 +338,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
               .children(
                 h.text
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 14,
                     fontWeight: '500',
                     color: active ? theme.fg : theme.fgMuted,
@@ -346,7 +350,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
       ),
       h.view.style({ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }).children(
         Pressable(h, {
-          onPress: Message.AddClose(),
+          onPress: BlockMcpServersState.BlockMcpServersMessage.AddClose(),
           props: { pressedStyle: { opacity: 0.8 } },
         })
           .prop('accessible', true)
@@ -359,7 +363,7 @@ export function renderNativeMcpAddForm(h: H, draft: string, draftHost: string) {
               .children('Cancel'),
           ),
         Pressable(h, {
-          onPress: Message.AddSubmit(),
+          onPress: BlockMcpServersState.BlockMcpServersMessage.AddSubmit(),
           props: { pressedStyle: { opacity: 0.9 } },
         })
           .prop('accessible', true)

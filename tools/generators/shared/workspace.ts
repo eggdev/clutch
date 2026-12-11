@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process';
 
 import type { Tree } from '@nx/devkit';
 import { installPackagesTask, readJson, updateJson, writeJson } from '@nx/devkit';
-import { isClientApp } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { Manifest } from '@tools/apps';
 import type { ArrayTarget } from '@tools/generators/shared/registry.ts';
-import { addImport, addToArray } from '@tools/generators/shared/registry.ts';
+import * as RegistryTs from '@tools/generators/shared/registry.ts';
 import { parseDocument } from 'yaml';
 
 const registryFile = 'docs/contributing/architecture/primitives.yaml';
@@ -155,12 +155,12 @@ export function addDependencies(
  * platform tag or a client framework dependency, the rule of `isClientApp` in
  * `tools/apps.ts`.
  */
-export function clientAppDirectories(tree: Tree): Array<string> {
+export function clientAppDirectories(tree: Tree): string[] {
   return tree
     .children('apps')
     .filter((app) => {
       const manifest = `apps/${app}/package.json`;
-      return tree.exists(manifest) && isClientApp(readJson<Manifest>(tree, manifest));
+      return tree.exists(manifest) && Apps.isClientApp(readJson<Manifest>(tree, manifest));
     })
     .map((app) => `apps/${app}`)
     .toSorted();
@@ -192,7 +192,10 @@ export function register(
   if (source === null) {
     return;
   }
-  tree.write(file, addToArray(addImport(source, importLine), target, element));
+  tree.write(
+    file,
+    RegistryTs.addToArray(RegistryTs.addImport(source, importLine), target, element),
+  );
 }
 
 /** Writes a file that holds a registration list, unless it exists. A file that exists stays as it is. */

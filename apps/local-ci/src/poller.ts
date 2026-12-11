@@ -3,38 +3,41 @@ import { rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 import type { Config } from '@/config';
-import { paths, readPrivate, readSecrets } from '@/config';
-import { execute, poster } from '@/execute';
-import { api } from '@/github';
+import * as ModConfig from '@/config';
+import * as Execute from '@/execute';
+import * as Github from '@/github';
 import type { Outcome, Pull, Target } from '@/plan';
-import { distrust, pullTarget, pushTarget } from '@/plan';
+import * as Plan from '@/plan';
 import type { TestRequest } from '@/requests';
-import { acceptedSuffix, isAncestor, readTestRequests } from '@/requests';
-import { runReview } from '@/review';
-import { fetchMirror, runJob } from '@/sandbox';
+import * as Requests from '@/requests';
+import * as Review from '@/review';
+import * as Sandbox from '@/sandbox';
 import type { Kind } from '@/slots';
-import { cancelled, createPool, defaultReviews, heldByReview, pullRank } from '@/slots';
+import * as Slots from '@/slots';
 import type { Seen } from '@/store';
 import { createStore } from '@/store';
 
 const runtime = {
   now: Date.now,
-  api,
-  fetchMirror,
-  isAncestor,
-  runJob,
-  runReview,
-  readSecrets,
-  readPrivate,
+  api: Github.api,
+  fetchMirror: Sandbox.fetchMirror,
+  isAncestor: Requests.isAncestor,
+  runJob: Sandbox.runJob,
+  runReview: Review.runReview,
+  readSecrets: ModConfig.readSecrets,
+  readPrivate: ModConfig.readPrivate,
 };
 
 type Repository = { default_branch: string; [key: string]: unknown };
 
 /** A target of one poll, with the jobs to run there. */
-type Planned = { target: Target; checks: Array<string>; kind: Kind };
+type Planned = { target: Target; checks: string[]; kind: Kind };
 
 /** The scheduler owns its state directory and job execution boundary. */
-export function createPoller(stateDir = paths.state, overrides: Partial<typeof runtime> = {}) {
+export function createPoller(
+  stateDir = ModConfig.paths.state,
+  overrides: Partial<typeof runtime> = {},
+) {
   const io = { ...runtime, ...overrides };
   const { seen, save, deliver, remember, retryStatuses } = createStore(stateDir, io);
   const reruns = path.join(stateDir, 'rerun');
@@ -47,8 +50,8 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   const tasks = new Set<Promise<void>>();
   const said = new Set<string>();
   /** The CPU slots of `max_jobs`. Agent reviews run on the host, in their own pool of `max_reviews`. */
-  const cpu = createPool();
-  const reviews = createPool();
+  const cpu = Slots.createPool();
+  const reviews = Slots.createPool();
   /** The default-branch commit that this process started each repository's main run on. */
   const startedMain = new Map<string, string>();
   /** The newer default-branch tips that waited while a repository's main run was in flight. */
@@ -100,23 +103,31 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
     const review = job === 'agent-review';
     const signal = signalOf(execution, job, kind);
     const logFile = path.join(stateDir, 'logs', repo.replace('/', '__'), sha, `${job}.log`);
-    const post = poster(io, token, repo, target, job);
+    const post = Execute.poster(io, token, repo, target, job);
     running.add(`${execution}/${job}`);
     await post(
       'pending',
       review ? 'Waiting for an agent review slot' : 'Waiting for a local CI slot',
     );
     const pool = review ? reviews : cpu;
-    const at = await pool.take(kind, signal, () => pullRank(seen.get(execution), target));
-    let result = cancelled;
+    const at = await pool.take(kind, signal, () => Slots.pullRank(seen.get(execution), target));
+    let result = Slots.cancelled;
     if (at !== null) {
-      result = await execute(io, config, token, { repo, target, job, at, signal, logFile, post });
+      result = await Execute.execute(io, config, token, {
+        repo,
+        target,
+        job,
+        at,
+        signal,
+        logFile,
+        post,
+      });
       pool.give(at);
     }
     // A PR job that its head's blocking review stopped says so. It runs after a passing rerun of the review.
     const stopped = holds.get(execution)?.signal.aborted && !heads.get(execution)?.signal.aborted;
     if (!review && kind === 'pull' && result.cancelled && stopped) {
-      result = heldByReview;
+      result = Slots.heldByReview;
     }
     await settle(token, repo, { target, job, kind, result });
     console.log(`${key} ${sha.slice(0, 8)} ${job}: ${result.state}: ${result.description}`);
@@ -187,14 +198,14 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
    * tip waits; when the run ends, the newest tip at that poll starts and the tips
    * that waited are skipped. A main run that a restart interrupted ends first.
    */
-  function mainTarget(repo: string, repository: Repository, tip: string, checks: Array<string>) {
-    const newest = pushTarget(repo, repository, tip);
+  function mainTarget(repo: string, repository: Repository, tip: string, checks: string[]) {
+    const newest = Plan.pushTarget(repo, repository, tip);
     const current = seen.get(`${repo}#main`)?.sha;
     if (current === undefined || current === tip) {
       held.delete(repo);
       return { target: newest, checks, kind: 'main' as const };
     }
-    const prior = pushTarget(repo, repository, current);
+    const prior = Plan.pushTarget(repo, repository, current);
     const execution = `${repo}@${current}`;
     if (busy(execution)) {
       const waited = held.get(repo) ?? new Set<string>();
@@ -230,11 +241,11 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   async function testTargets(
     repo: string,
     repository: Repository,
-    fresh: Array<TestRequest>,
+    fresh: TestRequest[],
     fetchOnce: () => Promise<void>,
   ) {
     const target = (request: TestRequest) => ({
-      ...pushTarget(repo, repository, request.sha),
+      ...Plan.pushTarget(repo, repository, request.sha),
       key: `${repo}#test-${request.sha.slice(0, 8)}`,
     });
     for (const [file, request] of accepted) {
@@ -256,9 +267,9 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
       // A new request runs its jobs again where a result exists (a flake rerun);
       // `acceptedSuffix` then lets a restart resume it without a repeat.
       let accept = request;
-      if (!request.file.endsWith(acceptedSuffix)) {
+      if (!request.file.endsWith(Requests.acceptedSuffix)) {
         forgetResults(request.sha, request.jobs);
-        const file = `${request.file}${acceptedSuffix}`;
+        const file = `${request.file}${Requests.acceptedSuffix}`;
         await rename(path.join(tests, request.file), path.join(tests, file));
         accept = { ...request, file };
       }
@@ -272,7 +283,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
 
   /** Whether a pull request may run. One that may not is logged once, with why. */
   function trusted(repo: string, pull: Pull, authors: ReadonlyArray<string>) {
-    const why = distrust(repo, pull, authors);
+    const why = Plan.distrust(repo, pull, authors);
     const note = `${repo}#${pull.number}: not run, because ${why}.`;
     if (why && !said.has(note)) {
       console.log(note);
@@ -282,7 +293,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
 
   async function poll(config: Config, token: string) {
     await takeReruns();
-    const fresh = await readTestRequests(tests, config, accepted);
+    const fresh = await Requests.readTestRequests(tests, config, accepted);
     await retryStatuses(token);
     const live = new Set<string>();
     for (const [repo, rc] of Object.entries(config.repos)) {
@@ -290,8 +301,8 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         token,
         'GET',
         `/repos/${repo}/pulls?state=open&per_page=100`,
-      )) as Array<Pull>;
-      const targets: Array<Planned> = [];
+      )) as Pull[];
+      const targets: Planned[] = [];
       let fetched = false;
       const fetchOnce = async () => {
         if (!fetched) {
@@ -335,7 +346,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
         }
       };
       for (const pull of pulls.filter((each) => trusted(repo, each, rc.authors))) {
-        targets.push({ target: pullTarget(repo, pull), checks: rc.checks, kind: 'pull' });
+        targets.push({ target: Plan.pullTarget(repo, pull), checks: rc.checks, kind: 'pull' });
       }
       if (rc.main) {
         const repository = (await io.api(token, 'GET', `/repos/${repo}`)) as Repository;
@@ -383,7 +394,7 @@ export function createPoller(stateDir = paths.state, overrides: Partial<typeof r
   }
 
   /** `count` CPU slots, and `reviewCount` agent reviews at once. */
-  function initializeSlots(count: number, reviewCount = defaultReviews) {
+  function initializeSlots(count: number, reviewCount = Slots.defaultReviews) {
     cpu.add(count);
     reviews.add(reviewCount);
   }

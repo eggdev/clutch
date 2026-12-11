@@ -9,12 +9,12 @@
  * Proof: the landing heading and Open notes link are visible, with a screenshot.
  * Limits: launch only; no navigation, mutations or sync behavior is proved.
  */
-import { journey } from '@repo/journeys/testing/journey';
-import { heading, link, open, see, shot } from '@repo/journeys/testing/steps';
+import * as Journey from '@repo/journeys/testing/journey';
+import * as Steps from '@repo/journeys/testing/steps';
 
-export const appOpen = journey('opening the app shows the landing page', [
-  open('/'),
-  see(heading('Clutch', 1)),
-  see(link('Open notes')),
-  shot('landing'),
+export const appOpen = Journey.journey('opening the app shows the landing page', [
+  Steps.open('/'),
+  Steps.see(Steps.heading('Clutch', 1)),
+  Steps.see(Steps.link('Open notes')),
+  Steps.shot('landing'),
 ]);

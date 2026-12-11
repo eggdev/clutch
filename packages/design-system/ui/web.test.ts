@@ -1,26 +1,26 @@
 import { expect, test } from 'bun:test';
 
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Card } from '@repo/design-system/ui/web/card';
-import { Checkbox } from '@repo/design-system/ui/web/checkbox';
-import { Combobox } from '@repo/design-system/ui/web/combobox';
-import { Dialog } from '@repo/design-system/ui/web/dialog';
-import { Heading } from '@repo/design-system/ui/web/heading';
-import { List, ListHeader, ListItem, ListNote } from '@repo/design-system/ui/web/list';
-import { Menu } from '@repo/design-system/ui/web/menu';
-import { Screen } from '@repo/design-system/ui/web/screen';
-import { Select } from '@repo/design-system/ui/web/select';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
-import { Steps } from '@repo/design-system/ui/web/steps';
-import { Switch } from '@repo/design-system/ui/web/switch';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
-import { Text } from '@repo/design-system/ui/web/text';
-import { TextArea } from '@repo/design-system/ui/web/text-area';
-import { TextField } from '@repo/design-system/ui/web/text-field';
-import { Timeline } from '@repo/design-system/ui/web/timeline';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import * as WebCheckbox from '@repo/design-system/ui/web/checkbox';
+import { combobox } from '@repo/design-system/ui/web/combobox';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
+import { heading } from '@repo/design-system/ui/web/heading';
+import * as WebList from '@repo/design-system/ui/web/list';
+import { menu } from '@repo/design-system/ui/web/menu';
+import { screen } from '@repo/design-system/ui/web/screen';
+import { select } from '@repo/design-system/ui/web/select';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
+import { spinner } from '@repo/design-system/ui/web/spinner';
+import { steps } from '@repo/design-system/ui/web/steps';
+import { switchControl } from '@repo/design-system/ui/web/switch';
+import { tabs } from '@repo/design-system/ui/web/tabs';
+import { text } from '@repo/design-system/ui/web/text';
+import { textArea } from '@repo/design-system/ui/web/text-area';
+import { textField } from '@repo/design-system/ui/web/text-field';
+import { timeline } from '@repo/design-system/ui/web/timeline';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -85,39 +85,39 @@ const Showcase = Html.component({
     ConfirmDialog: ($) => $.evolve({ confirmed: true, dialogOpen: false }),
   },
   view: (h, model) =>
-    Screen(h).children(
-      Heading(h, 1).children('Design System'),
-      Heading(h, 2).children('Controls'),
-      Card(h, { raised: true }).children(
-        Badge(h, { label: 'Core', tone: 'accent' }),
-        Alert(h, {
+    screen(h).children(
+      heading(h, 1).children('Design System'),
+      heading(h, 2).children('Controls'),
+      WebCard.card(h, { raised: true }).children(
+        badge(h, { label: 'Core', tone: 'accent' }),
+        WebAlert.alert(h, {
           title: 'Token check',
           description: 'Semantic tokens only',
           tone: 'neutral',
         }),
-        Spinner(h, { label: 'Syncing' }),
-        TextField(h, {
+        spinner(h, { label: 'Syncing' }),
+        textField(h, {
           label: 'Title',
           value: model.title,
           onUpdate: (value) => Message.SetTitle({ value }),
         }),
-        TextArea(h, {
+        textArea(h, {
           label: 'Notes',
           value: model.body,
           onUpdate: (value) => Message.SetBody({ value }),
         }),
-        Checkbox(h, {
+        WebCheckbox.checkbox(h, {
           key: 'agree',
           label: 'Accept terms',
           checked: model.agreed,
           onToggle: (checked) => Message.ToggleAgreed({ checked }),
         }),
-        Switch(h, {
+        switchControl(h, {
           label: 'Enable alerts',
           checked: model.alerts,
           onToggle: (checked) => Message.ToggleAlerts({ checked }),
         }),
-        Select(h, {
+        select(h, {
           key: 'priority',
           label: 'Priority',
           open: model.selectOpen,
@@ -130,24 +130,24 @@ const Showcase = Html.component({
           onOpenChange: (open) => Message.SetSelectOpen({ open }),
           onSelect: (value) => Message.SetPriority({ value }),
         }),
-        Tabs(h, {
+        tabs(h, {
           key: 'sections',
           value: model.tab,
           tabs: [
             {
               value: 'overview',
               label: 'Overview',
-              content: Text(h).children(`Summary: ${model.title || 'empty'}`),
+              content: text(h).children(`Summary: ${model.title || 'empty'}`),
             },
             {
               value: 'details',
               label: 'Details',
-              content: Text(h).children(`Action: ${model.lastAction}`),
+              content: text(h).children(`Action: ${model.lastAction}`),
             },
           ],
           onSelect: (value) => Message.SetTab({ value }),
         }),
-        Menu(h, {
+        menu(h, {
           key: 'actions',
           label: 'Actions',
           open: model.menuOpen,
@@ -158,12 +158,12 @@ const Showcase = Html.component({
           onOpenChange: (open) => Message.SetMenuOpen({ open }),
           onSelect: (value) => Message.PickMenu({ value }),
         }),
-        Button(h, {
+        button(h, {
           label: 'Open dialog',
           variant: 'primary',
           onPress: Message.SetDialogOpen({ open: true }),
         }),
-        Dialog(h, {
+        WebDialog.dialog(h, {
           key: 'confirm',
           open: model.dialogOpen,
           title: 'Confirm action',
@@ -171,12 +171,14 @@ const Showcase = Html.component({
           confirmLabel: 'Confirm',
           onConfirm: Message.ConfirmDialog(),
           onClose: Message.SetDialogOpen({ open: false }),
-          content: Text(h).children('Dialog body'),
+          content: text(h).children('Dialog body'),
         }),
       ),
-      ListHeader(h).children(Text(h).children(model.confirmed ? 'Confirmed' : 'Pending')),
-      ListNote(h).children(`Agreed:${String(model.agreed)} Alerts:${String(model.alerts)}`),
-      List(h).children(ListItem(h).children(Text(h).children(`Priority:${model.priority ?? ''}`))),
+      WebList.listHeader(h).children(text(h).children(model.confirmed ? 'Confirmed' : 'Pending')),
+      WebList.listNote(h).children(`Agreed:${String(model.agreed)} Alerts:${String(model.alerts)}`),
+      WebList.list(h).children(
+        WebList.listItem(h).children(text(h).children(`Priority:${model.priority ?? ''}`)),
+      ),
     ),
 });
 
@@ -228,7 +230,7 @@ const StepsFixture = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    Steps(h, {
+    steps(h, {
       steps: [{ title: 'Account' }, { title: 'Property' }, { title: 'Lease' }],
       currentStep: 1,
     }),
@@ -260,7 +262,7 @@ const ComboboxFixture = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    Combobox(h, {
+    combobox(h, {
       label: 'Framework',
       options: [
         { value: 'next', label: 'Next.js' },
@@ -291,7 +293,7 @@ const TimelineFixture = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    Timeline(h, {
+    timeline(h, {
       items: [
         { title: 'Created', date: '9:00 AM', description: 'Record received.', variant: 'success' },
         { title: 'Needs review', variant: 'warning' },
@@ -329,9 +331,9 @@ const SkeletonFixture = Html.component({
   update: {},
   view: (h) =>
     h.div.children(
-      Skeleton(h, { height: 9, width: '50%' }),
-      Skeleton(h, { height: 12, width: 12, round: true }),
-      Skeleton(h, { className: 'w-full' }),
+      skeleton(h, { height: 9, width: '50%' }),
+      skeleton(h, { height: 12, width: 12, round: true }),
+      skeleton(h, { className: 'w-full' }),
     ),
 });
 

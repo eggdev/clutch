@@ -1,41 +1,33 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  GROUPS,
-  PEOPLE,
-  emailOf,
-  hueAt,
-  initialsOf,
-} from '@repo/design-system/ui/block-team-directory-data';
+import * as BlockTeamDirectoryData from '@repo/design-system/ui/block-team-directory-data';
 import type { DirectoryPerson, Presence } from '@repo/design-system/ui/block-team-directory-data';
 import type { BlockTeamDirectoryOptions } from '@repo/design-system/ui/block-team-directory-options';
-import {
-  BlockTeamDirectoryMessage as Message,
-  blockTeamDirectorySpec,
-  blockTeamDirectoryState,
-  blockTeamDirectoryView,
-} from '@repo/design-system/ui/block-team-directory-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import * as BlockTeamDirectoryState from '@repo/design-system/ui/block-team-directory-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Check, Copy, Search } from 'lucide';
 
-const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeThemeReads }).make({
-  ...blockTeamDirectoryState,
+const Control = Native.component({
+  ...BlockTeamDirectoryState.blockTeamDirectorySpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockTeamDirectoryState.blockTeamDirectoryState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const { visible, current, countFor } = blockTeamDirectoryView(model);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const { visible, current, countFor } = BlockTeamDirectoryState.blockTeamDirectoryView(model);
     if (!current) {
       return h.view;
     }
 
-    const presenceDot: Readonly<Record<Presence, string>> = {
+    const presenceDot: Readonly<globalThis.Record<Presence, string>> = {
       available: theme.statusOnline,
       away: theme.statusAway,
       offline: theme.statusOffline,
@@ -51,15 +43,19 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
         borderBottomColor: theme.line,
       })
       .children(
-        h.text.style(chrome.title.text).children(`Directory ${PEOPLE.length} people`),
+        h.text
+          .style(chrome.title.text)
+          .children(`Directory ${BlockTeamDirectoryData.PEOPLE.length} people`),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
-          Icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
+          icon(h, { icon: Search, size: 16, color: theme.fgMuted }),
           h.view.style({ flex: 1 }).children(
-            Input(h, {})
+            input(h, {})
               .prop('accessibilityLabel', 'Search people')
               .prop('placeholder', 'Search name or role')
               .value(model.query)
-              .on('input', ({ value }) => Message.Searched({ value })),
+              .on('input', ({ value }) =>
+                BlockTeamDirectoryState.BlockTeamDirectoryMessage.Searched({ value }),
+              ),
           ),
         ),
         h.view
@@ -67,9 +63,11 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
           .prop('accessibilityLabel', 'Team')
           .style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 1.5 })
           .children(
-            GROUPS.map((group) => {
+            BlockTeamDirectoryData.GROUPS.map((group) => {
               const on = model.group === group;
-              return Pressable(h, { onPress: Message.SetGroup({ group }) })
+              return Pressable(h, {
+                onPress: BlockTeamDirectoryState.BlockTeamDirectoryMessage.SetGroup({ group }),
+              })
                 .key(group)
                 .prop('accessible', true)
                 .prop('accessibilityRole', 'radio')
@@ -78,13 +76,13 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
                 .style({
                   paddingHorizontal: sp * 3.5,
                   paddingVertical: sp * 1.5,
-                  borderRadius: nativeMetrics.radiusPill,
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
                   backgroundColor: on ? theme.bg : theme.press,
                 })
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3.5,
                       fontWeight: '500',
                       color: on ? theme.fg : theme.fgMuted,
@@ -97,7 +95,9 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
 
     const row = (p: DirectoryPerson) => {
       const on = p.id === current.id;
-      return Pressable(h, { onPress: Message.Select({ id: p.id }) })
+      return Pressable(h, {
+        onPress: BlockTeamDirectoryState.BlockTeamDirectoryMessage.Select({ id: p.id }),
+      })
         .key(p.id)
         .prop('accessible', true)
         .prop('accessibilityRole', 'button')
@@ -109,7 +109,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
           gap: sp * 3,
           paddingHorizontal: sp * 3,
           paddingVertical: sp * 2.5,
-          borderRadius: nativeMetrics.radiusControl,
+          borderRadius: NativeTokens.nativeMetrics.radiusControl,
           backgroundColor: on ? theme.press : 'transparent',
         })
         .children(
@@ -121,20 +121,22 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
                 .style({
                   width: sp * 9,
                   height: sp * 9,
-                  borderRadius: nativeMetrics.radiusPill,
-                  backgroundColor: nativeColor(hueAt(PEOPLE.indexOf(p))),
+                  borderRadius: NativeTokens.nativeMetrics.radiusPill,
+                  backgroundColor: nativeColor(
+                    BlockTeamDirectoryData.hueAt(BlockTeamDirectoryData.PEOPLE.indexOf(p)),
+                  ),
                   alignItems: 'center',
                   justifyContent: 'center',
                 })
                 .children(
                   h.text
                     .style({
-                      fontFamily: nativeMetrics.fontFamily,
+                      fontFamily: NativeTokens.nativeMetrics.fontFamily,
                       fontSize: sp * 3.5,
                       fontWeight: '600',
                       color: '#ffffff',
                     })
-                    .children(initialsOf(p.name)),
+                    .children(BlockTeamDirectoryData.initialsOf(p.name)),
                 ),
               h.view.style({
                 position: 'absolute',
@@ -142,7 +144,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
                 bottom: -2,
                 width: sp * 3,
                 height: sp * 3,
-                borderRadius: nativeMetrics.radiusPill,
+                borderRadius: NativeTokens.nativeMetrics.radiusPill,
                 borderWidth: 2,
                 borderColor: theme.surface,
                 backgroundColor: presenceDot[p.presence],
@@ -152,7 +154,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
             h.text
               .prop('numberOfLines', 1)
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 fontWeight: '500',
                 color: theme.fg,
@@ -161,7 +163,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
             h.text
               .prop('numberOfLines', 1)
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3,
                 color: theme.fgMuted,
               })
@@ -178,7 +180,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
               .style({
                 paddingHorizontal: sp * 3,
                 paddingVertical: sp * 6,
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 color: theme.fgMuted,
               })
@@ -194,7 +196,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
           h.text
             .style({
               width: sp * 24,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fgMuted,
             })
@@ -202,7 +204,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
           h.text
             .style({
               flex: 1,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fg,
             })
@@ -219,25 +221,27 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
             .style({
               width: sp * 16,
               height: sp * 16,
-              borderRadius: nativeMetrics.radiusPill,
-              backgroundColor: nativeColor(hueAt(PEOPLE.indexOf(current))),
+              borderRadius: NativeTokens.nativeMetrics.radiusPill,
+              backgroundColor: nativeColor(
+                BlockTeamDirectoryData.hueAt(BlockTeamDirectoryData.PEOPLE.indexOf(current)),
+              ),
               alignItems: 'center',
               justifyContent: 'center',
             })
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 5,
                   fontWeight: '600',
                   color: '#ffffff',
                 })
-                .children(initialsOf(current.name)),
+                .children(BlockTeamDirectoryData.initialsOf(current.name)),
             ),
           h.view.style({ flex: 1 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 4.5,
                 fontWeight: '600',
                 color: theme.fg,
@@ -245,7 +249,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
               .children(current.name),
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: sp * 3.5,
                 color: theme.fgMuted,
               })
@@ -257,7 +261,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
             paddingBottom: sp * 4,
             borderBottomWidth: 1,
             borderBottomColor: theme.line,
-            fontFamily: nativeMetrics.fontFamily,
+            fontFamily: NativeTokens.nativeMetrics.fontFamily,
             fontSize: sp * 3.5,
             lineHeight: sp * 5,
             color: theme.fg,
@@ -271,7 +275,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
           h.text
             .style({
               width: sp * 24,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fgMuted,
             })
@@ -280,21 +284,21 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
             .prop('numberOfLines', 1)
             .style({
               flex: 1,
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fg,
             })
-            .children(emailOf(current)),
-          Pressable(h, { onPress: Message.Copy() })
+            .children(BlockTeamDirectoryData.emailOf(current)),
+          Pressable(h, { onPress: BlockTeamDirectoryState.BlockTeamDirectoryMessage.Copy() })
             .prop('accessible', true)
             .prop('accessibilityRole', 'button')
             .prop('accessibilityLabel', `Copy ${current.name}'s email`)
             .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 1.5, padding: sp * 1.5 })
             .children(
-              Icon(h, { icon: model.copied ? Check : Copy, size: 16, color: theme.fg }),
+              icon(h, { icon: model.copied ? Check : Copy, size: 16, color: theme.fg }),
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: sp * 3.5,
                   fontWeight: '600',
                   color: theme.fg,
@@ -309,7 +313,7 @@ const Control = Native.component({ ...blockTeamDirectorySpec, reads: nativeTheme
 });
 
 /** Searchable team directory with group filter tabs, selectable people list, and profile detail pane. */
-export function BlockTeamDirectory<M>(h: ThemedH<M>, options: BlockTeamDirectoryOptions = {}) {
+export function blockTeamDirectory<M>(h: ThemedH<M>, options: BlockTeamDirectoryOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

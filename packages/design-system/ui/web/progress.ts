@@ -1,13 +1,13 @@
 import type { ProgressOptions } from '@repo/design-system/ui/choice-options';
-import { progressValue } from '@repo/design-system/ui/range-state';
+import * as RangeState from '@repo/design-system/ui/range-state';
 import { range } from '@repo/design-system/ui/styles/range';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 const sizes = { sm: range.progressSm, md: range.progressMd, lg: range.progressLg } as const;
 
-export function Progress<M>(h: Html.H<M>, o: ProgressOptions = {}) {
-  const { value, max, state, percent } = progressValue(o);
+export function progress<M>(h: Html.H<M>, o: ProgressOptions = {}) {
+  const { value, max, state, percent } = RangeState.progressValue(o);
   const attrs = {
     'data-state': state,
     'data-max': String(max),

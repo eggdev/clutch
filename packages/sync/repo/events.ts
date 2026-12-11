@@ -1,9 +1,9 @@
 import type { SqlDatabase } from '@repo/sync/service/database';
-import { Change } from '@repo/sync/types/protocol';
+import * as Protocol from '@repo/sync/types/protocol';
 import type { Delta } from '@repo/sync/types/protocol';
-import { Effect, Schema } from 'effect';
+import { Clock, Effect, Schema } from 'effect';
 
-const ChangesCodec = Schema.fromJsonString(Schema.Array(Change));
+const ChangesCodec = Schema.fromJsonString(Schema.Array(Protocol.Change));
 const GroupsCodec = Schema.fromJsonString(Schema.Array(Schema.String));
 
 const SyncIdRow = Schema.Struct({ sync_id: Schema.Number });
@@ -57,7 +57,11 @@ const recordKey = (change: { readonly model: string; readonly id: string }) =>
   `${change.model}\u0000${change.id}`;
 
 /** The groups of each record before this event, from its stored state. A deleted record had none. */
-function groupsBefore(db: SqlDatabase, organizationId: string, changes: ReadonlyArray<Change>) {
+function groupsBefore(
+  db: SqlDatabase,
+  organizationId: string,
+  changes: ReadonlyArray<Protocol.Change>,
+) {
   const keys = [...new Map(changes.map((change) => [recordKey(change), change])).values()];
   if (keys.length === 0) {
     return Effect.succeed(new Map<string, ReadonlyArray<string>>());
@@ -89,8 +93,11 @@ function groupsBefore(db: SqlDatabase, organizationId: string, changes: Readonly
  * Each change with the groups that its record leaves: the groups it was in
  * before, and is not in after.
  */
-function withLeft(changes: ReadonlyArray<Change>, groups: Map<string, ReadonlyArray<string>>) {
-  return changes.map((change): Change => {
+function withLeft(
+  changes: ReadonlyArray<Protocol.Change>,
+  groups: Map<string, ReadonlyArray<string>>,
+) {
+  return changes.map((change): Protocol.Change => {
     const key = recordKey(change);
     const left = (groups.get(key) ?? []).filter((group) => !change.groups.includes(group));
     groups.set(key, change.action === 'delete' ? [] : change.groups);
@@ -104,7 +111,7 @@ function saveRecords(
   db: SqlDatabase,
   organizationId: string,
   syncId: number,
-  changes: ReadonlyArray<Change>,
+  changes: ReadonlyArray<Protocol.Change>,
 ) {
   const last = new Map(changes.map((change) => [recordKey(change), change]));
   return Effect.forEach(
@@ -139,7 +146,7 @@ export function appendEvent(
   db: SqlDatabase,
   organizationId: string,
   transactionId: string | null,
-  given: ReadonlyArray<Change>,
+  given: ReadonlyArray<Protocol.Change>,
 ) {
   return Effect.gen(function* () {
     yield* db`
@@ -160,6 +167,7 @@ export function appendEvent(
     const groups = [
       ...new Set(changes.flatMap((change) => [...change.groups, ...(change.left ?? [])])),
     ];
+    const createdAt = yield* Clock.currentTimeMillis;
     yield* db`
       INSERT INTO sync_events (organization_id, sync_id, transaction_id, changes, groups, created_at)
       VALUES (
@@ -168,7 +176,7 @@ export function appendEvent(
         ${transactionId},
         ${JSON.stringify(changes)},
         ${JSON.stringify(groups)},
-        ${Date.now()}
+        ${createdAt}
       )
     `;
     return { syncId, changes };
@@ -198,7 +206,7 @@ export function fillRecords(db: SqlDatabase) {
         recordId: string;
         groups: ReadonlyArray<string>;
         syncId: number;
-        data: Readonly<Record<string, unknown>> | null;
+        data: Readonly<globalThis.Record<string, unknown>> | null;
         deleted: boolean;
       }
     >();

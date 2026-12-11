@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { detect, trackedFiles } from '@/doctor/detect';
-import { loadRegistry } from '@/doctor/registry';
+import * as Detect from '@/doctor/detect';
+import * as Registry from '@/doctor/registry';
 import type { CapabilityEntry, Rule } from '@/doctor/registry';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
-const entry = (id: string, rules: Array<Rule>, partialIf?: Array<Rule>): CapabilityEntry => ({
+const entry = (id: string, rules: Rule[], partialIf?: Rule[]): CapabilityEntry => ({
   id,
   name: id,
   category: 'Trust',
@@ -20,13 +20,13 @@ const entry = (id: string, rules: Array<Rule>, partialIf?: Array<Rule>): Capabil
 });
 
 test('present, partial, missing and unknown follow the status rules, and git runs once', async () => {
-  await using repo = await gitRepo({ 'AGENTS.md': '#\n', 'SECURITY.md': '#\n' });
+  await using repo = await GitRepo.gitRepo({ 'AGENTS.md': '#\n', 'SECURITY.md': '#\n' });
   let lists = 0;
   const listFiles = (root: string) => {
     lists += 1;
-    return trackedFiles(root);
+    return Detect.trackedFiles(root);
   };
-  const found = await detect(
+  const found = await Detect.detect(
     repo.root,
     [
       entry('all_pass', [{ file: 'AGENTS.md' }, { file: 'SECURITY.md' }]),
@@ -60,11 +60,15 @@ const failingProbe = () =>
   Promise.resolve({ outcome: 'fail' as const, evidence: ['the ruleset lacks journeys'] });
 
 test('a missing capability keeps the reason that its failed rule gives', async () => {
-  await using repo = await gitRepo({ 'AGENTS.md': '#\n' });
-  const [found] = await detect(repo.root, [entry('protected', [{ remote: 'protected_main' }])], {
-    remote: true,
-    probe: failingProbe,
-  });
+  await using repo = await GitRepo.gitRepo({ 'AGENTS.md': '#\n' });
+  const [found] = await Detect.detect(
+    repo.root,
+    [entry('protected', [{ remote: 'protected_main' }])],
+    {
+      remote: true,
+      probe: failingProbe,
+    },
+  );
   expect(found).toEqual({
     id: 'protected',
     status: 'missing',
@@ -74,9 +78,9 @@ test('a missing capability keeps the reason that its failed rule gives', async (
 
 test('detection on the template tree gives one result for each capability', async () => {
   const root = path.resolve(import.meta.dir, '../../../..');
-  const registry = await loadRegistry(root);
+  const registry = await Registry.loadRegistry(root);
   expect(registry.errors).toEqual([]);
-  const found = await detect(root, registry.capabilities ?? []);
+  const found = await Detect.detect(root, registry.capabilities ?? []);
   expect(found.map((item) => item.id)).toEqual(
     (registry.capabilities ?? []).map((capability) => capability.id),
   );
@@ -86,19 +90,19 @@ test('detection on the template tree gives one result for each capability', asyn
 });
 
 test('host review detection needs the configured dispatch and blocking status implementation', async () => {
-  const registry = await loadRegistry(path.resolve(import.meta.dir, '../../../..'));
+  const registry = await Registry.loadRegistry(path.resolve(import.meta.dir, '../../../..'));
   const entries = (registry.capabilities ?? []).filter((item) =>
     ['ai_review_bot', 'ai_review_blocking'].includes(item.id),
   );
   expect(entries).toHaveLength(2);
-  await using repo = await gitRepo({
+  await using repo = await GitRepo.gitRepo({
     'apps/local-ci/src/review.ts': "state: blocking ? 'failure' : 'success'",
     'apps/local-ci/src/config.ts': 'agent_review?: AgentReviewConfig;',
     'apps/local-ci/src/execute.ts': 'await io.runReview(request);',
   });
-  const configured = await detect(repo.root, entries);
+  const configured = await Detect.detect(repo.root, entries);
   expect(configured.map((item) => item.status)).toEqual(['present', 'present']);
   await Bun.write(path.join(repo.root, 'apps/local-ci/src/execute.ts'), 'no host dispatch');
-  const missing = await detect(repo.root, entries);
+  const missing = await Detect.detect(repo.root, entries);
   expect(missing.every((item) => item.status !== 'present')).toBe(true);
 });

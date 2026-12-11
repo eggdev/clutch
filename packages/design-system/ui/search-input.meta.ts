@@ -1,9 +1,9 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const searchInputMeta = {
-  component: 'SearchInput',
+  component: 'searchInput',
   whenNotToUse: [],
   aliases: ['search box', 'filter input'],
   example:
-    "Field(h, { label: 'Search notes', children: SearchInput(h, { value: model.query, onInput: (value) => Message.Searched({ value }), onClear: () => Message.Cleared() }) })",
+    "field(h, { label: 'Search notes', children: searchInput(h, { value: model.query, onInput: (value) => Message.Searched({ value }), onClear: () => Message.Cleared() }) })",
 } satisfies ComponentMeta;

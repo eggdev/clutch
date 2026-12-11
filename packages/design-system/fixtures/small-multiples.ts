@@ -92,7 +92,7 @@ const SPECS: ReadonlyArray<ClinicSpec> = [
 function buildClinic(spec: ClinicSpec): SmallMultiplesSeries {
   const rand = rng(spec.seed * 977);
   const first = Math.round(spec.latest / (1 + spec.growth / 100));
-  const raw: Array<number> = [];
+  const raw: number[] = [];
   for (let k = 1; k < WEEKS - 1; k++) {
     const t = k / (WEEKS - 1);
     const trend = spec.growth >= 0 ? t : 1 - t * 0.35;
@@ -113,7 +113,10 @@ function buildClinic(spec: ClinicSpec): SmallMultiplesSeries {
 export const clinicSeries: ReadonlyArray<SmallMultiplesSeries> = SPECS.map(buildClinic);
 
 /** The first day of each of the 26 weeks, from May 4, 2026. */
-export const clinicWeeks: ReadonlyArray<string> = Array.from({ length: WEEKS }, (_, k) => {
-  const d = new Date(2026, 4, 4 + k * 7);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-});
+export const clinicWeeks: ReadonlyArray<string> = globalThis.Array.from(
+  { length: WEEKS },
+  (_, k) => {
+    const d = new Date(2026, 4, 4 + k * 7);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  },
+);

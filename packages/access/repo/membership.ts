@@ -1,18 +1,18 @@
-import { membershipId, membershipRecord } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 import type { Membership } from '@repo/access/contract/access';
-import { MembershipDbRow } from '@repo/access/repo/schema';
+import * as RepoSchema from '@repo/access/repo/schema';
 import type { MembershipRow } from '@repo/access/repo/schema';
-import { deleteChange, upsertChange } from '@repo/sync/contract/change';
+import * as Change from '@repo/sync/contract/change';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { storedRow } from '@repo/sync/service/stored-row';
 import { Effect, Schema } from 'effect';
 
-const decodeMembershipRows = Schema.decodeUnknownEffect(Schema.Array(MembershipDbRow));
+const decodeMembershipRows = Schema.decodeUnknownEffect(Schema.Array(RepoSchema.MembershipDbRow));
 const decodeSpaceIdRows = Schema.decodeUnknownEffect(
   Schema.Array(Schema.Struct({ space_id: Schema.String })),
 );
 
-function fromDbRow(row: MembershipDbRow): MembershipRow {
+function fromDbRow(row: RepoSchema.MembershipDbRow): MembershipRow {
   return {
     organizationId: row.organization_id,
     spaceId: row.space_id,
@@ -23,7 +23,7 @@ function fromDbRow(row: MembershipDbRow): MembershipRow {
 
 export function toRecord(row: MembershipRow): Membership {
   return {
-    id: membershipId(row.spaceId, row.userId),
+    id: Access.membershipId(row.spaceId, row.userId),
     spaceId: row.spaceId,
     userId: row.userId,
     joinedAt: row.joinedAt.toISOString(),
@@ -41,12 +41,16 @@ export function toRow(record: Membership, organizationId: string): MembershipRow
 
 /** The change that tells the user about a new membership. */
 export function joinedChange(row: MembershipRow) {
-  return upsertChange(membershipRecord, toRecord(row), { organizationId: row.organizationId });
+  return Change.upsertChange(Access.membershipRecord, toRecord(row), {
+    organizationId: row.organizationId,
+  });
 }
 
 /** The change that tells the user that a membership ended. */
 export function leftChange(row: MembershipRow) {
-  return deleteChange(membershipRecord, toRecord(row), { organizationId: row.organizationId });
+  return Change.deleteChange(Access.membershipRecord, toRecord(row), {
+    organizationId: row.organizationId,
+  });
 }
 
 export function findMembership(

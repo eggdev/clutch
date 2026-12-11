@@ -1,14 +1,5 @@
-import { beatSubscription, plural } from '@repo/design-system/ui/agent-kit';
-import {
-  TICK_MS,
-  clock,
-  currentRun,
-  secondsAt,
-  shownPieces,
-  sourcesRead,
-  stepsDone,
-  totalTicks,
-} from '@repo/design-system/ui/block-research-run-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockResearchRunData from '@repo/design-system/ui/block-research-run-data';
 import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
@@ -63,8 +54,8 @@ const state = {
       if (m.phase !== 'running') {
         return m;
       }
-      const run = currentRun(m.which, m.typed);
-      const total = totalTicks(run);
+      const run = BlockResearchRunData.currentRun(m.which, m.typed);
+      const total = BlockResearchRunData.totalTicks(run);
       return $.evolve(n >= total ? { tick: total, phase: 'done' as const } : { tick: n });
     },
     Stopped: ($) =>
@@ -111,11 +102,11 @@ const state = {
     Pinned: ($, { n }) => $.evolve({ pinned: $.model.pinned === n ? 0 : n }),
   }),
   subscriptions: definition.subscriptions(({ model }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'block-research-run-tick',
       model.phase === 'running',
       [model.run, model.tick],
-      TICK_MS,
+      BlockResearchRunData.TICK_MS,
       Message.Tick({ n: model.tick + 1 }),
     ),
   ]),
@@ -136,22 +127,22 @@ const blockResearchRunStateRaw = {
 };
 
 export function blockResearchRunView(model: Model) {
-  const run = currentRun(model.which, model.typed);
+  const run = BlockResearchRunData.currentRun(model.which, model.typed);
   const running = model.phase === 'running';
   const done = model.phase === 'done';
   const stopped = model.phase === 'stopped';
-  const finished = stepsDone(run, model.tick);
-  const read = sourcesRead(run, done ? run.steps.length : finished);
-  const pieces = shownPieces(run, model.tick);
+  const finished = BlockResearchRunData.stepsDone(run, model.tick);
+  const read = BlockResearchRunData.sourcesRead(run, done ? run.steps.length : finished);
+  const pieces = BlockResearchRunData.shownPieces(run, model.tick);
   const writing = running && pieces.length > 0;
   const active = model.peek || model.pinned;
-  const seconds = secondsAt(model.tick);
+  const seconds = BlockResearchRunData.secondsAt(model.tick);
   const hasDraft = model.draft.trim() !== '';
-  let statusText = `Stopped after ${clock(seconds)}`;
+  let statusText = `Stopped after ${BlockResearchRunData.clock(seconds)}`;
   if (running) {
-    statusText = `Researching for ${clock(seconds)}, ${finished} of ${run.steps.length} searches done`;
+    statusText = `Researching for ${BlockResearchRunData.clock(seconds)}, ${finished} of ${run.steps.length} searches done`;
   } else if (done) {
-    statusText = `Researched in ${clock(seconds)}, ${plural(read.length, 'source')} read`;
+    statusText = `Researched in ${BlockResearchRunData.clock(seconds)}, ${AgentKit.plural(read.length, 'source')} read`;
   }
 
   return {

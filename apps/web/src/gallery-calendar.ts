@@ -1,9 +1,9 @@
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
-import { Calendar } from '@repo/design-system/ui/web/calendar';
-import { DatePicker } from '@repo/design-system/ui/web/date-picker';
-import { DateRangePicker } from '@repo/design-system/ui/web/date-range-picker';
-import { TimePicker } from '@repo/design-system/ui/web/time-picker';
-import { Muted } from '@repo/design-system/ui/web/typography';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
+import { calendar } from '@repo/design-system/ui/web/calendar';
+import { datePicker } from '@repo/design-system/ui/web/date-picker';
+import { dateRangePicker } from '@repo/design-system/ui/web/date-range-picker';
+import { timePicker } from '@repo/design-system/ui/web/time-picker';
+import * as Typography from '@repo/design-system/ui/web/typography';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -14,8 +14,8 @@ import { asDate, asRange, demo, label, rangePresets, today } from '@/src/gallery
 import { CalendarVariantsDemo } from '@/src/gallery-calendar-variants';
 
 const Message = UiSchema.TaggedEnum({
-  PickedDate: { date: CalendarSelectionSchema },
-  PickedRange: { range: CalendarSelectionSchema },
+  PickedDate: { date: CalendarState.CalendarSelectionSchema },
+  PickedRange: { range: CalendarState.CalendarSelectionSchema },
   Changed: { value: Schema.String },
 });
 const pickers = stylex.create({
@@ -30,7 +30,10 @@ const pickers = stylex.create({
 });
 const CalendarDemo = Html.component({
   name: 'CalendarGallery',
-  model: Schema.Struct({ date: CalendarSelectionSchema, range: CalendarSelectionSchema }),
+  model: Schema.Struct({
+    date: CalendarState.CalendarSelectionSchema,
+    range: CalendarState.CalendarSelectionSchema,
+  }),
   message: Message,
 }).make({
   init: () => ({ date: new Date(2026, 11, 10), range: undefined }),
@@ -45,7 +48,7 @@ const CalendarDemo = Html.component({
     const framed = stylex.props(demo.framed).className;
     return h.div.class(stylex.props(demo.row).className).children(
       h.div.class(stylex.props(demo.column).className).children(
-        Calendar(h, {
+        calendar(h, {
           key: 'single',
           mode: 'single',
           today,
@@ -57,7 +60,7 @@ const CalendarDemo = Html.component({
         h.p.class(stylex.props(demo.note).className).children(`Selected: ${label(date)}`),
       ),
       h.div.class(stylex.props(demo.column).className).children(
-        Calendar(h, {
+        calendar(h, {
           key: 'range',
           mode: 'range',
           today,
@@ -76,7 +79,7 @@ const CalendarDemo = Html.component({
 
 const DatePickerDemo = Html.component({
   name: 'DatePickerGallery',
-  model: Schema.Struct({ date: CalendarSelectionSchema }),
+  model: Schema.Struct({ date: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ date: undefined }),
@@ -88,19 +91,19 @@ const DatePickerDemo = Html.component({
   view: (h, model) => {
     const date = asDate(model.date);
     return h.div.class(stylex.props(pickers.dates).className).children(
-      DatePicker(h, {
+      datePicker(h, {
         key: 'main',
         today,
         value: date,
         onChange: (value) => Message.PickedDate({ date: value }),
       }),
-      DatePicker(h, {
+      datePicker(h, {
         key: 'preset',
         today,
         value: new Date(2026, 5, 21),
         placeholder: 'Preset',
       }),
-      DatePicker(h, { key: 'locked', today, disabled: true, placeholder: 'Locked' }),
+      datePicker(h, { key: 'locked', today, disabled: true, placeholder: 'Locked' }),
       h.p
         .class(stylex.props(demo.note).className)
         .children(`Picked: ${date ? date.toDateString() : 'none'}`),
@@ -111,7 +114,7 @@ const DatePickerDemo = Html.component({
 /** The caller side of the range picker: it stores each change and shows the stored range. */
 const DateRangeDemo = Html.component({
   name: 'DateRangePickerGallery',
-  model: Schema.Struct({ range: CalendarSelectionSchema }),
+  model: Schema.Struct({ range: CalendarState.CalendarSelectionSchema }),
   message: Message,
 }).make({
   init: () => ({ range: undefined }),
@@ -123,7 +126,7 @@ const DateRangeDemo = Html.component({
   view: (h, model) => {
     const range = asRange(model.range);
     return h.div.class(stylex.props(pickers.dates).className).children(
-      DateRangePicker(h, {
+      dateRangePicker(h, {
         key: 'main',
         label: 'Report period',
         today,
@@ -132,14 +135,14 @@ const DateRangeDemo = Html.component({
         presets: rangePresets(today),
         max: today,
       }),
-      DateRangePicker(h, {
+      dateRangePicker(h, {
         key: 'locked',
         label: 'Billing period',
         today,
         value: rangePresets(today)[0]?.range,
         disabled: true,
       }),
-      Muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
+      Typography.muted(h).children(`Range: ${label(range?.from)} to ${label(range?.to)}`),
     );
   },
 });
@@ -159,9 +162,9 @@ const TimePickerDemo = Html.component({
     h.div
       .class(stylex.props(pickers.times).className)
       .children(
-        TimePicker(h, { key: 'default', onChange: (value) => Message.Changed({ value }) }),
-        TimePicker(h, { key: 'evening', value: '17:45' }),
-        TimePicker(h, { key: 'disabled', value: '09:30', disabled: true }),
+        timePicker(h, { key: 'default', onChange: (value) => Message.Changed({ value }) }),
+        timePicker(h, { key: 'evening', value: '17:45' }),
+        timePicker(h, { key: 'disabled', value: '09:30', disabled: true }),
         h.p.class(stylex.props(demo.note).className).children(`Last: ${model.last}`),
       ),
 });

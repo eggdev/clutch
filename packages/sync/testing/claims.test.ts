@@ -1,13 +1,13 @@
 import { expect, spyOn, test } from 'bun:test';
 
-import { command, localChange } from '@repo/sync/contract/command';
+import * as ContractCommand from '@repo/sync/contract/command';
 import type { Tool } from '@repo/sync/contract/command';
-import { defineContract } from '@repo/sync/contract/define';
-import { oneOf, text } from '@repo/sync/contract/fields';
+import * as Define from '@repo/sync/contract/define';
+import * as Fields from '@repo/sync/contract/fields';
 import { proveClaims } from '@repo/sync/testing/claims';
-import { testModel } from '@repo/sync/testing/pool-state';
+import * as PoolState from '@repo/sync/testing/pool-state';
 
-const card = testModel('Card', { id: 'string', title: text({ max: 20, min: 1 }) });
+const card = PoolState.testModel('Card', { id: 'string', title: Fields.text({ max: 20, min: 1 }) });
 
 const tool = (does: Tool['does'], idempotent = true): Tool => ({
   does,
@@ -16,8 +16,8 @@ const tool = (does: Tool['does'], idempotent = true): Tool => ({
   says: 'A test command.',
 });
 
-const rename = command('cards/rename', {
-  input: { id: 'string', title: text({ max: 20, min: 1 }) },
+const rename = ContractCommand.command('cards/rename', {
+  input: { id: 'string', title: Fields.text({ max: 20, min: 1 }) },
   waits: 'local',
   access: 'organization',
   refuses: [],
@@ -25,10 +25,12 @@ const rename = command('cards/rename', {
 });
 
 /** A contract of one `cards/rename` command, with the local change given. */
-function cards(change: Parameters<typeof localChange<'cards/rename', typeof rename.input>>[1]) {
+function cards(
+  change: Parameters<typeof ContractCommand.localChange<'cards/rename', typeof rename.input>>[1],
+) {
   return {
-    contract: defineContract('cards', { records: [card], commands: [rename], loads: [] }),
-    localChanges: [localChange(rename, change)],
+    contract: Define.defineContract('cards', { records: [card], commands: [rename], loads: [] }),
+    localChanges: [ContractCommand.localChange(rename, change)],
   };
 }
 
@@ -96,14 +98,14 @@ test('a command that never does what it claims fails, and is not skipped', () =>
 });
 
 test('a command for which no valid input can be made fails loudly', () => {
-  const pick = command('cards/pick', {
-    input: { status: oneOf() },
+  const pick = ContractCommand.command('cards/pick', {
+    input: { status: Fields.oneOf() },
     waits: 'server',
     access: 'organization',
     refuses: [],
     tool: 'none',
   });
-  const contract = defineContract('cards', { records: [card], commands: [pick], loads: [] });
+  const contract = Define.defineContract('cards', { records: [card], commands: [pick], loads: [] });
   const run = () => proveClaims({ contract, localChanges: [] }, { seed: 532 });
   expect(run).toThrow(
     'valid input, run 0: the proof can make no valid input: `oneOf` names no value.\n',

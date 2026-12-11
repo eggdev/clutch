@@ -1,11 +1,8 @@
-import {
-  commandSearchSample,
-  commandSearchTasks,
-} from '@repo/application/ui/gallery-command-search';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Command, CommandDialog, CommandShortcut } from '@repo/design-system/ui/web/command';
-import { CommandSearch } from '@repo/design-system/ui/web/command-search';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as GalleryCommandSearch from '@repo/application/ui/gallery-command-search';
+import { button } from '@repo/design-system/ui/web/button';
+import * as WebCommand from '@repo/design-system/ui/web/command';
+import { commandSearch } from '@repo/design-system/ui/web/command-search';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -44,12 +41,12 @@ const Demo = Html.component({
   },
   view: (h, model) => {
     const row = (size: number, icon: typeof Calendar, label: string, shortcut?: string) => [
-      Icon(h, { icon, size, className: stylex.props(view.icon).className }),
+      uiIcon(h, { icon, size, className: stylex.props(view.icon).className }),
       h.span.children(label),
-      ...(shortcut === undefined ? [] : [CommandShortcut(h).children(shortcut)]),
+      ...(shortcut === undefined ? [] : [WebCommand.commandShortcut(h).children(shortcut)]),
     ];
     return h.div.class(stylex.props(view.column).className).children(
-      Command(h, {
+      WebCommand.command(h, {
         key: 'inline',
         className: stylex.props(view.frame).className,
         view: (c) => [
@@ -92,10 +89,10 @@ const Demo = Html.component({
         ],
       }),
       h.p.class(stylex.props(view.picked).className).children(`Picked: ${model.picked}`),
-      Button(h, { variant: 'outline', className: stylex.props(view.fit).className })
+      button(h, { variant: 'outline', className: stylex.props(view.fit).className })
         .on('click', Message.SetOpen({ open: true }))
         .children('Open command palette'),
-      CommandDialog(h, {
+      WebCommand.commandDialog(h, {
         key: 'palette',
         open: model.open,
         onOpenChange: (open) => Message.SetOpen({ open }),
@@ -136,8 +133,8 @@ export function galleryCommand<M>(h: Html.H<M>) {
       h.div
         .class(stylex.props(view.row).className)
         .children(
-          CommandSearch(h, { key: 'default', ...commandSearchSample }),
-          CommandSearch(h, { key: 'custom', ...commandSearchTasks }),
+          commandSearch(h, { key: 'default', ...GalleryCommandSearch.commandSearchSample }),
+          commandSearch(h, { key: 'custom', ...GalleryCommandSearch.commandSearchTasks }),
         ),
   };
 }

@@ -1,6 +1,6 @@
 import { Data, Effect } from 'effect';
 
-import { buildPrompt, loadAgent, readIssueFile, readPull, readTicketRecord } from '@/agent/prompt';
+import * as Prompt from '@/agent/prompt';
 import { runAgent } from '@/agent/run';
 import type { Gh } from '@/doctor/remote';
 import type { Outcome } from '@/workflow/kernel.machine';
@@ -44,12 +44,12 @@ export type HandlerBuilderOptions = {
   readonly dryRun?: boolean;
   readonly gh?: Gh;
   readonly repo?: string;
-  readonly env?: Record<string, string | undefined>;
+  readonly env?: globalThis.Record<string, string | undefined>;
 };
 
 function commandHandler(
   step: WorkflowStepDefinition,
-  env: Record<string, string | undefined>,
+  env: globalThis.Record<string, string | undefined>,
 ): StepHandler<StepExecutionError> {
   return (context) =>
     Effect.tryPromise({
@@ -100,15 +100,15 @@ function agentHandler(
         if (!agentName) {
           throw new Error(`Step "${context.stepId}" has no agent configured.`);
         }
-        const agent = await loadAgent(options.factoryRoot, options.projectRoot, agentName);
+        const agent = await Prompt.loadAgent(options.factoryRoot, options.projectRoot, agentName);
         const issue = context.issue
-          ? await readIssueFile(options.projectRoot, context.issue)
+          ? await Prompt.readIssueFile(options.projectRoot, context.issue)
           : undefined;
         const ticket = context.ticket
-          ? await readTicketRecord(options.projectRoot, context.ticket)
+          ? await Prompt.readTicketRecord(options.projectRoot, context.ticket)
           : undefined;
         const { pull } = context;
-        const basePrompt = buildPrompt(agent, {
+        const basePrompt = Prompt.buildPrompt(agent, {
           ...(issue === undefined ? {} : { issue }),
           ...(ticket === undefined ? {} : { ticket }),
           ...(pull === undefined ? {} : { pull }),
@@ -178,7 +178,7 @@ export function buildWorkflowHooks(definition: WorkflowDefinition, options: Hand
       ? {
           readRoundPull: (pr: number) =>
             Effect.tryPromise({
-              try: () => readPull(gh, repo, pr),
+              try: () => Prompt.readPull(gh, repo, pr),
               catch: (error) =>
                 new StepExecutionError({
                   stepId: 'read-pr',

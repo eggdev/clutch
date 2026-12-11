@@ -1,6 +1,6 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import { AI_MODELS } from '@repo/design-system/fixtures/ai-models';
-import { ARENA_PRESETS, ARENA_STANDINGS } from '@repo/design-system/fixtures/model-arena';
+import * as AiModels from '@repo/design-system/fixtures/ai-models';
+import * as ModelArena from '@repo/design-system/fixtures/model-arena';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -212,16 +212,16 @@ export const arenaSample = simulator({
 });
 
 export const arenaInitial: typeof arenaSample.spec.props.Type = {
-  initial: { round: null, vote: null, standings: ARENA_STANDINGS, number: 0, tick: 0 },
+  initial: { round: null, vote: null, standings: ModelArena.ARENA_STANDINGS, number: 0, tick: 0 },
 };
 
 /** The domain copy and the sample data every state of the gallery page shares. */
 export const arenaData = {
   title: 'Model arena',
   subtitle: 'Staff votes, this month',
-  models: AI_MODELS,
-  standings: ARENA_STANDINGS,
-  presets: ARENA_PRESETS,
-  defaultPrompt: ARENA_PRESETS[0]?.prompt ?? '',
+  models: AiModels.AI_MODELS,
+  standings: ModelArena.ARENA_STANDINGS,
+  presets: ModelArena.ARENA_PRESETS,
+  defaultPrompt: ModelArena.ARENA_PRESETS[0]?.prompt ?? '',
   empty: { title: 'No votes yet', description: 'Run a prompt and vote to start the leaderboard.' },
 };

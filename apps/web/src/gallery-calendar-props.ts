@@ -1,8 +1,8 @@
 import type { DayModifiers } from '@repo/design-system/ui/calendar-options';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
-import { Calendar } from '@repo/design-system/ui/web/calendar';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
+import { calendar } from '@repo/design-system/ui/web/calendar';
 import type { CalendarComponents } from '@repo/design-system/ui/web/internal/calendar-parts';
-import { renderPart } from '@repo/design-system/ui/web/internal/calendar-parts';
+import * as CalendarParts from '@repo/design-system/ui/web/internal/calendar-parts';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import type { View } from 'effect/ui';
@@ -50,14 +50,14 @@ const customComponents: CalendarComponents = {
   Chevron: (h, { orientation, className }) =>
     h.span.attr('class', className).children(orientation === 'left' ? '‹' : '›'),
   CaptionLabel: (h, props) =>
-    renderPart(h.span, {
+    CalendarParts.renderPart(h.span, {
       ...props,
       children: props.children.map((child) =>
         typeof child === 'string' ? child.toUpperCase() : child,
       ),
     }),
   Day: (h, props) =>
-    renderPart(h.td, {
+    CalendarParts.renderPart(h.td, {
       ...props,
       attrs: { ...props.attrs, 'data-custom-day': props.modifiers['today'] ? 'today' : 'day' },
     }),
@@ -76,7 +76,7 @@ const customComponents: CalendarComponents = {
       dp,
     ),
   Footer: (h, props) =>
-    renderPart(h.div, {
+    CalendarParts.renderPart(h.div, {
       ...props,
       attrs: {
         ...props.attrs,
@@ -87,7 +87,7 @@ const customComponents: CalendarComponents = {
       },
     }),
   Weekday: (h, props) =>
-    renderPart(h.th, {
+    CalendarParts.renderPart(h.th, {
       ...props,
       children: props.children.map((child) =>
         typeof child === 'string' ? child.slice(0, 1) : child,
@@ -97,9 +97,9 @@ const customComponents: CalendarComponents = {
 
 const Message = UiSchema.TaggedEnum({
   Logged: { text: Schema.String },
-  PickedAuckland: { date: CalendarSelectionSchema },
-  PickedLosAngeles: { date: CalendarSelectionSchema },
-  PickedModifiers: { date: CalendarSelectionSchema },
+  PickedAuckland: { date: CalendarState.CalendarSelectionSchema },
+  PickedLosAngeles: { date: CalendarState.CalendarSelectionSchema },
+  PickedModifiers: { date: CalendarState.CalendarSelectionSchema },
 });
 /** A line of the event log. */
 const log = (text: string) => Message.Logged({ text });
@@ -109,9 +109,9 @@ export const CalendarPropsDemo = Html.component({
   name: 'CalendarPropsGallery',
   model: Schema.Struct({
     log: Schema.Array(Schema.String),
-    auckland: CalendarSelectionSchema,
-    losAngeles: CalendarSelectionSchema,
-    booked: CalendarSelectionSchema,
+    auckland: CalendarState.CalendarSelectionSchema,
+    losAngeles: CalendarState.CalendarSelectionSchema,
+    booked: CalendarState.CalendarSelectionSchema,
   }),
   message: Message,
 }).make({
@@ -136,7 +136,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'animate',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'animate',
           id: 'cal-animate',
           mode: 'single',
@@ -148,7 +148,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'animate, two months, paged, rtl',
         true,
-        Calendar(h, {
+        calendar(h, {
           key: 'animate-two',
           id: 'cal-animate-two',
           mode: 'single',
@@ -163,7 +163,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'timeZone Pacific/Auckland (today is the 16th there)',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'tz-auckland',
           id: 'cal-tz-auckland',
           mode: 'single',
@@ -178,7 +178,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'timeZone America/Los_Angeles, week numbers, ISO weeks',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'tz-la',
           id: 'cal-tz-la',
           mode: 'single',
@@ -195,7 +195,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'numerals arab, week numbers',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'numerals',
           id: 'cal-numerals',
           mode: 'single',
@@ -211,7 +211,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'broadcastCalendar, week numbers',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'broadcast',
           id: 'cal-broadcast',
           mode: 'single',
@@ -224,7 +224,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'broadcastCalendar, no outside days, February',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'broadcast-feb',
           id: 'cal-broadcast-feb',
           mode: 'single',
@@ -238,7 +238,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'components: Chevron, CaptionLabel, Day, DayButton, Footer, Weekday',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'components',
           id: 'cal-components',
           mode: 'single',
@@ -251,7 +251,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'formatters and labels',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'formatters',
           id: 'cal-formatters',
           mode: 'single',
@@ -288,7 +288,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'modifiers, modifiersClassNames, modifiersStyles, styles',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'modifiers',
           id: 'cal-modifiers',
           mode: 'single',
@@ -333,7 +333,7 @@ export const CalendarPropsDemo = Html.component({
       cell(
         'onDayClick, onDayFocus, onDayBlur, onDayKeyDown, onDayMouseEnter, onDayMouseLeave, onPrevClick, onNextClick',
         false,
-        Calendar(h, {
+        calendar(h, {
           key: 'events',
           id: 'cal-events',
           mode: 'single',

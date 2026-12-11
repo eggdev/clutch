@@ -1,40 +1,34 @@
 import * as Native from '@effect/ui-native/Native';
-import { KANBAN_COLUMNS, KANBAN_LANES } from '@repo/design-system/ui/block-kanban-board-data';
+import * as BlockKanbanBoardData from '@repo/design-system/ui/block-kanban-board-data';
 import type { KanbanCard } from '@repo/design-system/ui/block-kanban-board-data';
 import type { BlockKanbanBoardOptions } from '@repo/design-system/ui/block-kanban-board-options';
-import {
-  BlockKanbanBoardMessage as Message,
-  blockKanbanBoardSpec,
-  blockKanbanBoardState,
-  blockKanbanBoardView,
-} from '@repo/design-system/ui/block-kanban-board-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Dialog } from '@repo/design-system/ui/native/dialog';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import {
-  nativeKanbanCard,
-  nativeKanbanDialogContent,
-  nativeKanbanModeSwitch,
-} from '@repo/design-system/ui/native/internal/block-kanban-board-views';
-import { Kanban } from '@repo/design-system/ui/native/kanban';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockKanbanBoardState from '@repo/design-system/ui/block-kanban-board-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import * as NativeDialog from '@repo/design-system/ui/native/dialog';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import * as BlockKanbanBoardViews from '@repo/design-system/ui/native/internal/block-kanban-board-views';
+import { kanban } from '@repo/design-system/ui/native/kanban';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Plus } from 'lucide';
 
-const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeReads }).make({
-  ...blockKanbanBoardState,
+const Control = Native.component({
+  ...BlockKanbanBoardState.blockKanbanBoardSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockKanbanBoardState.blockKanbanBoardState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const { opened, statusCount } = blockKanbanBoardView(model);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const { opened, statusCount } = BlockKanbanBoardState.blockKanbanBoardView(model);
 
     const buildColumns = (urgentFilter: boolean | null) =>
-      KANBAN_COLUMNS.map((col) => {
+      BlockKanbanBoardData.KANBAN_COLUMNS.map((col) => {
         const count = statusCount(col.id);
         const title =
           col.limit === undefined
@@ -47,16 +41,18 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
       });
 
     const renderBoard = (keySuffix: string, urgentFilter: boolean | null) =>
-      Kanban(h, {
+      kanban(h, {
         key: `kanban-${keySuffix}`,
         label: 'Clinic app board',
         columns: buildColumns(urgentFilter),
         getItemId: (c: KanbanCard) => c.id,
         getItemLabel: (c: KanbanCard) => `${c.id}, ${c.title}`,
         renderItem: (c: KanbanCard) =>
-          nativeKanbanCard(h, theme, c, (id) => Message.Opened({ id })),
+          BlockKanbanBoardViews.nativeKanbanCard(h, theme, c, (id) =>
+            BlockKanbanBoardState.BlockKanbanBoardMessage.Opened({ id }),
+          ),
         onMove: (_move, next) =>
-          Message.ColumnsChanged({
+          BlockKanbanBoardState.BlockKanbanBoardMessage.ColumnsChanged({
             layout: next.map((col) => ({
               id: col.id,
               ids: col.items.map((c) => c.id),
@@ -68,38 +64,42 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
     const addBar =
       model.addIn === null
         ? h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
-            ...KANBAN_COLUMNS.map((col) =>
-              Button(h, {
+            ...BlockKanbanBoardData.KANBAN_COLUMNS.map((col) =>
+              button(h, {
                 variant: 'ghost',
                 size: 'sm',
-                onPress: Message.OpenedAdd({ status: col.id }),
+                onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.OpenedAdd({
+                  status: col.id,
+                }),
               })
                 .key(`add-btn-${col.id}`)
                 .prop('accessibilityLabel', `Add to ${col.title}`)
                 .children(
-                  Icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
+                  icon(h, { icon: Plus, size: 14, color: theme.fgMuted }),
                   `Add to ${col.title}`,
                 ),
             ),
           )
         : h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
-            Input(h, {})
+            input(h, {})
               .prop('accessibilityLabel', 'New card title')
               .prop('placeholder', 'Card title')
               .value(model.draft)
-              .on('input', ({ value }) => Message.EditedDraft({ value })),
+              .on('input', ({ value }) =>
+                BlockKanbanBoardState.BlockKanbanBoardMessage.EditedDraft({ value }),
+              ),
             h.view
               .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
               .children(
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   size: 'sm',
-                  onPress: Message.ClosedAdd(),
+                  onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.ClosedAdd(),
                 }).children('Close'),
-                Button(h, {
+                button(h, {
                   size: 'sm',
                   disabled: model.draft.trim() === '',
-                  onPress: Message.Added(),
+                  onPress: BlockKanbanBoardState.BlockKanbanBoardMessage.Added(),
                 })
                   .prop('accessibilityLabel', 'Add card')
                   .children('Add card'),
@@ -127,31 +127,32 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
           .children(
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: sp * 2 }).children(
               h.text.style(chrome.title.text).children('Clinic app board'),
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'card-count',
                 text: String(model.cards.length),
               }).style(chrome.subtitle.text),
               h.text.style(chrome.subtitle.text).children('cards'),
-              model.notice === ''
-                ? undefined
-                : h.text
-                    .style({
-                      fontFamily: nativeMetrics.fontFamily,
-                      fontSize: 12,
-                      color: theme.errorFg,
-                    })
-                    .children(model.notice),
+              model.notice !== '' &&
+                h.text
+                  .style({
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                    fontSize: 12,
+                    color: theme.errorFg,
+                  })
+                  .children(model.notice),
             ),
-            nativeKanbanModeSwitch(h, theme, model.mode, (mode) => Message.SwitchedMode({ mode })),
+            BlockKanbanBoardViews.nativeKanbanModeSwitch(h, theme, model.mode, (mode) =>
+              BlockKanbanBoardState.BlockKanbanBoardMessage.SwitchedMode({ mode }),
+            ),
           ),
         h.view.style({ flexDirection: 'column', gap: sp * 3, padding: sp * 4 }).children(
           ...(model.mode === 'status'
             ? [renderBoard('status', null)]
-            : KANBAN_LANES.flatMap((lane) => [
+            : BlockKanbanBoardData.KANBAN_LANES.flatMap((lane) => [
                 h.text
                   .key(`lane-${lane.id}`)
                   .style({
-                    fontFamily: nativeMetrics.fontFamily,
+                    fontFamily: NativeTokens.nativeMetrics.fontFamily,
                     fontSize: 12,
                     color: theme.fgMuted,
                     paddingTop: sp * 2,
@@ -164,19 +165,22 @@ const Control = Native.component({ ...blockKanbanBoardSpec, reads: nativeThemeRe
               ])),
           addBar,
         ),
-        Dialog(h, {
+        NativeDialog.dialog(h, {
           key: 'kanban-card-dialog',
           open: opened !== undefined,
-          onClose: Message.Closed(),
+          onClose: BlockKanbanBoardState.BlockKanbanBoardMessage.Closed(),
           title: opened?.title ?? '',
           description: opened?.about ?? '',
-          content: opened === undefined ? undefined : nativeKanbanDialogContent(h, theme, opened),
+          content:
+            opened === undefined
+              ? undefined
+              : BlockKanbanBoardViews.nativeKanbanDialogContent(h, theme, opened),
         }),
       );
   },
 });
 
-export function BlockKanbanBoard<M>(h: ThemedH<M>, options: BlockKanbanBoardOptions = {}) {
+export function blockKanbanBoard<M>(h: ThemedH<M>, options: BlockKanbanBoardOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

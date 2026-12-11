@@ -1,16 +1,8 @@
-import { disclosureChevron } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { IxCollapsibleBannerOptions } from '@repo/design-system/ui/ix-collapsible-banner-options';
-import {
-  currentIxBannerState,
-  ixBannerCloseIcon,
-  ixBannerNoticeIcon,
-  ixCollapsibleBannerEvents,
-  ixCollapsibleBannerMessage,
-  ixCollapsibleBannerSpec,
-  nextIxBannerToggleState,
-} from '@repo/design-system/ui/ix-collapsible-banner-state';
-import { ixCollapsibleBanner } from '@repo/design-system/ui/styles/ix-collapsible-banner';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as IxCollapsibleBannerState from '@repo/design-system/ui/ix-collapsible-banner-state';
+import { ixCollapsibleBanner as ixCollapsibleBannerStyles } from '@repo/design-system/ui/styles/ix-collapsible-banner';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { ixDisclosureWeb } from '@repo/design-system/ui/web/internal/ix-disclosure.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -22,7 +14,7 @@ const escapeFold = Mount.makeStream(
   'IxBannerEscapeFold',
   { args: { open: Schema.Boolean } },
   (node: unknown, args, changes) =>
-    Stream.callback<typeof ixCollapsibleBannerMessage.Type>((queue) =>
+    Stream.callback<typeof IxCollapsibleBannerState.ixCollapsibleBannerMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.gen(function* () {
           if (!(node instanceof HTMLElement)) {
@@ -34,7 +26,7 @@ const escapeFold = Mount.makeStream(
               return;
             }
             event.stopPropagation();
-            Queue.offerUnsafe(queue, ixCollapsibleBannerMessage.Folded());
+            Queue.offerUnsafe(queue, IxCollapsibleBannerState.ixCollapsibleBannerMessage.Folded());
           };
           node.addEventListener('keydown', onKeyDown);
           yield* Effect.forkScoped(
@@ -51,44 +43,46 @@ const escapeFold = Mount.makeStream(
     ),
 );
 
-const IxBannerControl = Html.component(ixCollapsibleBannerSpec).make({
+const IxBannerControl = Html.component(IxCollapsibleBannerState.ixCollapsibleBannerSpec).make({
   init: ($) => ({ internal: $.props.defaultState }),
   update: {
     Toggled: ($) => {
-      const current = currentIxBannerState($.props, $.model);
-      const next = nextIxBannerToggleState(current);
+      const current = IxCollapsibleBannerState.currentIxBannerState($.props, $.model);
+      const next = IxCollapsibleBannerState.nextIxBannerToggleState(current);
       return ($.props.state === undefined ? $.evolve({ internal: next }) : $).emit(
-        ixCollapsibleBannerEvents.StateChanged({ state: next }),
+        IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: next }),
       );
     },
     Folded: ($) =>
       ($.props.state === undefined ? $.evolve({ internal: 'folded' as const }) : $).emit(
-        ixCollapsibleBannerEvents.StateChanged({ state: 'folded' }),
+        IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: 'folded' }),
       ),
     Dismissed: ($) =>
       ($.props.state === undefined ? $.evolve({ internal: 'dismissed' as const }) : $)
-        .emit(ixCollapsibleBannerEvents.StateChanged({ state: 'dismissed' }))
-        .emit(ixCollapsibleBannerEvents.Dismissed()),
+        .emit(
+          IxCollapsibleBannerState.ixCollapsibleBannerEvents.StateChanged({ state: 'dismissed' }),
+        )
+        .emit(IxCollapsibleBannerState.ixCollapsibleBannerEvents.Dismissed()),
   },
   parts: (p, model) => {
-    const state = currentIxBannerState(p.props, model);
+    const state = IxCollapsibleBannerState.currentIxBannerState(p.props, model);
     return {
       state,
       titleId: p.id('title'),
       bodyId: p.id('body'),
       toggle: p.part('button', (button) =>
         button
-          .on('click', ixCollapsibleBannerMessage.Toggled())
+          .on('click', IxCollapsibleBannerState.ixCollapsibleBannerMessage.Toggled())
           .onMount(escapeFold({ open: state === 'open' })),
       ),
       dismiss: p.part('button', (button) =>
-        button.on('click', ixCollapsibleBannerMessage.Dismissed()),
+        button.on('click', IxCollapsibleBannerState.ixCollapsibleBannerMessage.Dismissed()),
       ),
     };
   },
 });
 
-export function IxCollapsibleBanner<M, R = never>(
+export function ixCollapsibleBanner<M, R = never>(
   h: Html.H<M>,
   options: IxCollapsibleBannerOptions<M, View.Content<M, R>>,
 ) {
@@ -112,7 +106,7 @@ export function IxCollapsibleBanner<M, R = never>(
       const dismissed = parts.state === 'dismissed';
       const titleNode = h.span
         .id(parts.titleId)
-        .class(stylex.props(ixCollapsibleBanner.title, ixDisclosureWeb.truncate).className)
+        .class(stylex.props(ixCollapsibleBannerStyles.title, ixDisclosureWeb.truncate).className)
         .children(options.title);
 
       return h.div.children(
@@ -133,17 +127,22 @@ export function IxCollapsibleBanner<M, R = never>(
               h.div
                 .attrs({ role: 'region', 'aria-labelledby': parts.titleId })
                 .class(
-                  stylex.props(ixCollapsibleBanner.card, ixDisclosureWeb.cardShadow).className,
+                  stylex.props(ixCollapsibleBannerStyles.card, ixDisclosureWeb.cardShadow)
+                    .className,
                   options.className,
                 )
                 .children(
-                  h.div.class(stylex.props(ixCollapsibleBanner.header).className).children(
+                  h.div.class(stylex.props(ixCollapsibleBannerStyles.header).className).children(
                     h.span
                       .attr('aria-hidden', 'true')
-                      .class(stylex.props(ixCollapsibleBanner.iconBadge).className)
+                      .class(stylex.props(ixCollapsibleBannerStyles.iconBadge).className)
                       .children(
                         options.icon ??
-                          Icon(h, { icon: ixBannerNoticeIcon, size: 15, strokeWidth: 1.75 }),
+                          icon(h, {
+                            icon: IxCollapsibleBannerState.ixBannerNoticeIcon,
+                            size: 15,
+                            strokeWidth: 1.75,
+                          }),
                       ),
                     hasBody
                       ? parts
@@ -156,7 +155,7 @@ export function IxCollapsibleBanner<M, R = never>(
                               })
                               .class(
                                 stylex.props(
-                                  ixCollapsibleBanner.toggle,
+                                  ixCollapsibleBannerStyles.toggle,
                                   ixDisclosureWeb.interactive,
                                   ixDisclosureWeb.bannerToggle,
                                 ).className,
@@ -168,81 +167,81 @@ export function IxCollapsibleBanner<M, R = never>(
                               .attr('aria-hidden', 'true')
                               .class(
                                 stylex.props(
-                                  ixCollapsibleBanner.caret,
+                                  ixCollapsibleBannerStyles.caret,
                                   ixDisclosureWeb.chevron,
                                   open && ixDisclosureWeb.chevronOpen,
                                 ).className,
                               )
                               .children(
-                                Icon(h, {
-                                  icon: disclosureChevron,
+                                icon(h, {
+                                  icon: DisclosureState.disclosureChevron,
                                   size: 14,
                                   strokeWidth: 1.75,
                                 }),
                               ),
                           )
                       : titleNode,
-                    dismissible
-                      ? parts
-                          .dismiss(
-                            h.button
-                              .attrs({ type: 'button', 'aria-label': dismissLabel })
-                              .class(
-                                stylex.props(
-                                  ixCollapsibleBanner.dismiss,
-                                  ixDisclosureWeb.interactive,
-                                  ixDisclosureWeb.bannerDismiss,
-                                ).className,
-                              ),
-                          )
-                          .children(
-                            Icon(h, { icon: ixBannerCloseIcon, size: 13, strokeWidth: 1.75 }),
-                          )
-                      : null,
-                  ),
-                  hasBody
-                    ? h.div
-                        .id(parts.bodyId)
-                        .attrs({
-                          'aria-hidden': open ? undefined : 'true',
-                          inert: open ? undefined : '',
-                        })
-                        .class(
-                          stylex.props(
-                            ixDisclosureWeb.collapseGrid,
-                            open && ixDisclosureWeb.collapseGridOpen,
-                          ).className,
-                        )
-                        .children(
-                          h.div
-                            .class(stylex.props(ixDisclosureWeb.collapseClip).className)
-                            .children(
-                              h.div
-                                .class(
-                                  stylex.props(
-                                    ixCollapsibleBanner.bodyInner,
-                                    ixDisclosureWeb.bannerNudge,
-                                    open && ixDisclosureWeb.bannerNudgeOpen,
-                                  ).className,
-                                )
-                                .children(
-                                  options.description === undefined
-                                    ? null
-                                    : h.p
-                                        .class(
-                                          stylex.props(ixCollapsibleBanner.description).className,
-                                        )
-                                        .children(options.description),
-                                  options.children ?? null,
-                                  options.action === undefined
-                                    ? null
-                                    : h.div
-                                        .class(stylex.props(ixCollapsibleBanner.action).className)
-                                        .children(options.action),
-                                ),
+                    dismissible &&
+                      parts
+                        .dismiss(
+                          h.button
+                            .attrs({ type: 'button', 'aria-label': dismissLabel })
+                            .class(
+                              stylex.props(
+                                ixCollapsibleBannerStyles.dismiss,
+                                ixDisclosureWeb.interactive,
+                                ixDisclosureWeb.bannerDismiss,
+                              ).className,
                             ),
                         )
-                    : null,
+                        .children(
+                          icon(h, {
+                            icon: IxCollapsibleBannerState.ixBannerCloseIcon,
+                            size: 13,
+                            strokeWidth: 1.75,
+                          }),
+                        ),
+                  ),
+                  hasBody &&
+                    h.div
+                      .id(parts.bodyId)
+                      .attrs({
+                        'aria-hidden': open ? undefined : 'true',
+                        inert: open ? undefined : '',
+                      })
+                      .class(
+                        stylex.props(
+                          ixDisclosureWeb.collapseGrid,
+                          open && ixDisclosureWeb.collapseGridOpen,
+                        ).className,
+                      )
+                      .children(
+                        h.div
+                          .class(stylex.props(ixDisclosureWeb.collapseClip).className)
+                          .children(
+                            h.div
+                              .class(
+                                stylex.props(
+                                  ixCollapsibleBannerStyles.bodyInner,
+                                  ixDisclosureWeb.bannerNudge,
+                                  open && ixDisclosureWeb.bannerNudgeOpen,
+                                ).className,
+                              )
+                              .children(
+                                options.description !== undefined &&
+                                  h.p
+                                    .class(
+                                      stylex.props(ixCollapsibleBannerStyles.description).className,
+                                    )
+                                    .children(options.description),
+                                options.children ?? null,
+                                options.action !== undefined &&
+                                  h.div
+                                    .class(stylex.props(ixCollapsibleBannerStyles.action).className)
+                                    .children(options.action),
+                              ),
+                          ),
+                      ),
                 ),
             ),
           ),

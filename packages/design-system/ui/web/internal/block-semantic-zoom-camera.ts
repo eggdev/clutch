@@ -1,22 +1,7 @@
-import {
-  BlockSemanticZoomMessage as Message,
-  DWELL_MS,
-  FLIGHT,
-  STEP,
-  TOUR,
-  ancestorAt,
-  camAt,
-  centerOf,
-  findSiblingNode,
-  frameOf,
-  limitCam,
-  lodOpacity,
-  zoomAt,
-  zoomText,
-} from '@repo/design-system/ui/block-semantic-zoom-state';
+import * as BlockSemanticZoomState from '@repo/design-system/ui/block-semantic-zoom-state';
 import type { Cam } from '@repo/design-system/ui/block-semantic-zoom-state';
-import { ASPECT, WORLD_W } from '@repo/design-system/ui/block-semantic-zoom-world';
-import { semanticWorldById } from '@repo/design-system/ui/web/internal/block-semantic-zoom-registry';
+import * as BlockSemanticZoomWorld from '@repo/design-system/ui/block-semantic-zoom-world';
+import * as BlockSemanticZoomRegistry from '@repo/design-system/ui/web/internal/block-semantic-zoom-registry';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Mount } from 'effect/ui';
 
@@ -26,9 +11,9 @@ export const SemanticZoomCamera = Mount.makeStream(
   'BlockSemanticZoomCamera',
   { args: { world: Schema.String } },
   (root: unknown, first) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockSemanticZoomState.BlockSemanticZoomMessage.Type>((queue) =>
       Effect.gen(function* () {
-        const found = semanticWorldById(first.world);
+        const found = BlockSemanticZoomRegistry.semanticWorldById(first.world);
         if (!(root instanceof HTMLElement) || found === undefined) {
           return;
         }
@@ -46,7 +31,7 @@ export const SemanticZoomCamera = Mount.makeStream(
           unit: Number(el.dataset['u'] ?? 0),
         }));
 
-        let cam: Cam = { x: 0, y: 0, w: WORLD_W };
+        let cam: Cam = { x: 0, y: 0, w: BlockSemanticZoomWorld.WORLD_W };
         let target = cam;
         let selected = 'team-0';
         let focus = 'root';
@@ -59,25 +44,33 @@ export const SemanticZoomCamera = Mount.makeStream(
         const publish = () => {
           Queue.offerUnsafe(
             queue,
-            Message.State({ selected, focus, zoom: zoomText(cam), touring }),
+            BlockSemanticZoomState.BlockSemanticZoomMessage.State({
+              selected,
+              focus,
+              zoom: BlockSemanticZoomState.zoomText(cam),
+              touring,
+            }),
           );
         };
 
         const paint = () => {
           const ppu = width / cam.w;
           for (const l of lods) {
-            const o = lodOpacity(l.kind, l.unit, ppu);
+            const o = BlockSemanticZoomState.lodOpacity(l.kind, l.unit, ppu);
             l.el.style.opacity = String(o);
             if (l.kind === 'tasks') {
               l.el.style.display = o > 0 ? '' : 'none';
             }
           }
-          readout.textContent = zoomText(cam);
+          readout.textContent = BlockSemanticZoomState.zoomText(cam);
         };
 
         const show = (next: Cam) => {
           cam = next;
-          svg.setAttribute('viewBox', `${next.x} ${next.y} ${next.w} ${next.w * ASPECT}`);
+          svg.setAttribute(
+            'viewBox',
+            `${next.x} ${next.y} ${next.w} ${next.w * BlockSemanticZoomWorld.ASPECT}`,
+          );
           paint();
         };
 
@@ -89,9 +82,9 @@ export const SemanticZoomCamera = Mount.makeStream(
           target = cam;
         };
 
-        const fly = (to: Cam, duration = FLIGHT) => {
+        const fly = (to: Cam, duration = BlockSemanticZoomState.FLIGHT) => {
           stopFlight();
-          const end = limitCam(to);
+          const end = BlockSemanticZoomState.limitCam(to);
           target = end;
           const reduced =
             typeof window !== 'undefined' &&
@@ -102,8 +95,8 @@ export const SemanticZoomCamera = Mount.makeStream(
             return;
           }
           const from = cam;
-          const a = centerOf(from);
-          const b = centerOf(end);
+          const a = BlockSemanticZoomState.centerOf(from);
+          const b = BlockSemanticZoomState.centerOf(end);
           const lw0 = Math.log(from.w);
           const lw1 = Math.log(end.w);
           let start: number | undefined;
@@ -112,8 +105,12 @@ export const SemanticZoomCamera = Mount.makeStream(
             const raw = Math.min(1, (now - start) / (duration * 1000));
             const t = easeInOutCubic(raw);
             const span = Math.exp(lw0 + (lw1 - lw0) * t);
-            const step = camAt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, span);
-            show(raw >= 1 ? end : limitCam(step));
+            const step = BlockSemanticZoomState.camAt(
+              a.x + (b.x - a.x) * t,
+              a.y + (b.y - a.y) * t,
+              span,
+            );
+            show(raw >= 1 ? end : BlockSemanticZoomState.limitCam(step));
             if (raw < 1) {
               rafId = requestAnimationFrame(tick);
             } else {
@@ -136,14 +133,14 @@ export const SemanticZoomCamera = Mount.makeStream(
                 ? cameFrom
                 : (n.children[0] ?? id);
           }
-          fly(frameOf(w, id));
+          fly(BlockSemanticZoomState.frameOf(w, id));
           publish();
         };
 
         const flyOut = () => {
           if (focus === 'root') {
-            if (target.w !== WORLD_W || target.x !== 0 || target.y !== 0) {
-              flyInto('root', ancestorAt(w, selected, 1));
+            if (target.w !== BlockSemanticZoomWorld.WORLD_W || target.x !== 0 || target.y !== 0) {
+              flyInto('root', BlockSemanticZoomState.ancestorAt(w, selected, 1));
             }
             return;
           }
@@ -153,7 +150,8 @@ export const SemanticZoomCamera = Mount.makeStream(
           }
         };
 
-        const zoomBy = (factor: number) => fly(zoomAt(target, factor, 0.5, 0.5));
+        const zoomBy = (factor: number) =>
+          fly(BlockSemanticZoomState.zoomAt(target, factor, 0.5, 0.5));
 
         const stopTour = () => {
           if (tourTimer !== undefined) {
@@ -167,15 +165,15 @@ export const SemanticZoomCamera = Mount.makeStream(
         };
 
         const tourStep = (i: number) => {
-          if (i >= TOUR.length) {
+          if (i >= BlockSemanticZoomState.TOUR.length) {
             stopTour();
             return;
           }
-          const id = TOUR[i];
+          const id = BlockSemanticZoomState.TOUR[i];
           if (id) {
             flyInto(id);
           }
-          tourTimer = setTimeout(() => tourStep(i + 1), DWELL_MS);
+          tourTimer = setTimeout(() => tourStep(i + 1), BlockSemanticZoomState.DWELL_MS);
         };
 
         const startTour = () => {
@@ -184,7 +182,7 @@ export const SemanticZoomCamera = Mount.makeStream(
           tourStep(0);
         };
 
-        const ARROW_DIRS: Readonly<Record<string, readonly [number, number]>> = {
+        const ARROW_DIRS: Readonly<globalThis.Record<string, readonly [number, number]>> = {
           ArrowRight: [1, 0],
           ArrowLeft: [-1, 0],
           ArrowDown: [0, 1],
@@ -192,19 +190,22 @@ export const SemanticZoomCamera = Mount.makeStream(
         };
         const moveSelection = (key: string) => {
           const [dx, dy] = ARROW_DIRS[key] ?? [0, 0];
-          const best = findSiblingNode(w, selected, dx, dy);
+          const best = BlockSemanticZoomState.findSiblingNode(w, selected, dx, dy);
           if (best === undefined) {
             return;
           }
           selected = best.id;
-          const view = { w: target.w, h: target.w * ASPECT };
+          const view = { w: target.w, h: target.w * BlockSemanticZoomWorld.ASPECT };
           const inside =
             best.x >= target.x &&
             best.y >= target.y &&
             best.x + best.w <= target.x + view.w &&
             best.y + best.h <= target.y + view.h;
           if (!inside) {
-            fly(camAt(best.x + best.w / 2, best.y + best.h / 2, target.w), 0.4);
+            fly(
+              BlockSemanticZoomState.camAt(best.x + best.w / 2, best.y + best.h / 2, target.w),
+              0.4,
+            );
           }
           publish();
         };
@@ -216,11 +217,11 @@ export const SemanticZoomCamera = Mount.makeStream(
           const { key } = event;
           let handled = true;
           if (key === '+' || key === '=') {
-            zoomBy(STEP);
+            zoomBy(BlockSemanticZoomState.STEP);
           } else if (key === '-' || key === '_') {
-            zoomBy(1 / STEP);
+            zoomBy(1 / BlockSemanticZoomState.STEP);
           } else if (key === 'Home') {
-            flyInto('root', ancestorAt(w, selected, 1));
+            flyInto('root', BlockSemanticZoomState.ancestorAt(w, selected, 1));
           } else if (key === 'Escape') {
             flyOut();
           } else if (key === 'Enter' || key === ' ') {
@@ -250,9 +251,9 @@ export const SemanticZoomCamera = Mount.makeStream(
           }
           stopTour();
           if (cmd === 'zoomIn') {
-            zoomBy(STEP);
+            zoomBy(BlockSemanticZoomState.STEP);
           } else if (cmd === 'zoomOut') {
-            zoomBy(1 / STEP);
+            zoomBy(1 / BlockSemanticZoomState.STEP);
           } else if (cmd === 'go') {
             if (!id) {
               return;
@@ -280,8 +281,8 @@ export const SemanticZoomCamera = Mount.makeStream(
           }
           const factor = Math.exp(-dy * (event.ctrlKey ? 0.01 : 0.0015));
           show(
-            limitCam(
-              zoomAt(
+            BlockSemanticZoomState.limitCam(
+              BlockSemanticZoomState.zoomAt(
                 cam,
                 factor,
                 (event.clientX - rect.left) / (rect.width || 1),
@@ -334,7 +335,7 @@ export const SemanticZoomCamera = Mount.makeStream(
           if (press.moved) {
             const unit = cam.w / (rect.width || 1);
             show(
-              limitCam({
+              BlockSemanticZoomState.limitCam({
                 x: cam.x - (event.clientX - before.x) * unit,
                 y: cam.y - (event.clientY - before.y) * unit,
                 w: cam.w,

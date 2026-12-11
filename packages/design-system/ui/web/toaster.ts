@@ -6,30 +6,23 @@ import type {
   ToastParts,
   ToastStoredContent,
 } from '@repo/design-system/ui/toast-options';
-import {
-  nothing,
-  shownToasts,
-  ToasterMessage,
-  toasterSpec,
-  toasterState,
-  toneKind,
-} from '@repo/design-system/ui/toast-state';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import * as ToastState from '@repo/design-system/ui/toast-state';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { toastWeb } from '@repo/design-system/ui/web/internal/toast-motion.stylex';
-import { Spinner } from '@repo/design-system/ui/web/spinner';
-import { Toast, ToastProvider, ToastViewport } from '@repo/design-system/ui/web/toast';
+import { spinner } from '@repo/design-system/ui/web/spinner';
+import * as WebToast from '@repo/design-system/ui/web/toast';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide';
 
-type Host = Html.H<typeof ToasterMessage.Type>;
-type Content = View.Children<typeof ToasterMessage.Type, never>[number];
+type Host = Html.H<typeof ToastState.ToasterMessage.Type>;
+type Content = View.Children<typeof ToastState.ToasterMessage.Type, never>[number];
 type Div = ReturnType<Host['div']['attr']>;
 type Button = ReturnType<Host['button']['attr']>;
 type Parts = ToastParts<Div, Button>;
 
-const provider = ToastProvider();
+const provider = WebToast.toastProvider();
 
 const isContent = (fn: (h: never) => unknown): fn is (h: Host) => Content =>
   typeof fn === 'function';
@@ -66,8 +59,8 @@ function toneIcon(h: Host, toast: ToasterToast) {
     .class(stylex.props(styles.icon, styles[tone]).className)
     .children(
       tone === 'loading'
-        ? Spinner(h, { size: 'sm' })
-        : Icon(h, { icon: toneIcons[tone], size: 16 }),
+        ? spinner(h, { size: 'sm' })
+        : icon(h, { icon: toneIcons[tone], size: 16 }),
     );
 }
 
@@ -116,45 +109,45 @@ function stackClass(index: number, top: boolean) {
   ).className;
 }
 
-const Control = Html.component(toasterSpec).make({
-  ...toasterState,
+const Control = Html.component(ToastState.toasterSpec).make({
+  ...ToastState.toasterState,
   view: (h, model) => {
     const { position, expand = false } = h.props;
-    const toasts = shownToasts(model, h.props.visibleToasts);
+    const toasts = ToastState.shownToasts(model, h.props.visibleToasts);
     const stacked = !expand && !model.expanded && toasts.length > 1;
     const top = position?.startsWith('top') === true;
-    return ToastViewport(h, {
+    return WebToast.toastViewport(h, {
       className: stylex.props(
         position !== undefined && toastWeb[position],
         stacked && toastWeb.stacked,
         stacked && top && toastWeb.stackedTop,
       ).className,
       children: toasts.map((toast, index) =>
-        Toast(h, provider, {
+        WebToast.toast(h, provider, {
           key: h.id('toast', toast.id),
           variant: toast.variant,
           className: [toast.className, stacked ? stackClass(index, top) : undefined]
             .filter(Boolean)
             .join(' '),
           duration: toast.duration,
-          type: toneKind(toast),
+          type: ToastState.toneKind(toast),
           error: toast.tone === 'error',
           open: toast.open,
-          onOpenChange: (next) => nothing(() => toast.onOpenChange?.(next)),
-          onExited: () => ToasterMessage.Exited({ id: toast.id }),
+          onOpenChange: (next) => ToastState.nothing(() => toast.onOpenChange?.(next)),
+          onExited: () => ToastState.ToasterMessage.Exited({ id: toast.id }),
           view: (t) => toastView(h, toast, t),
         }),
       ),
     })
-      .on('pointerenter', ToasterMessage.Expanded({ expanded: true }))
-      .on('pointerleave', ToasterMessage.Expanded({ expanded: false }))
-      .on('focusin', ToasterMessage.Expanded({ expanded: true }))
-      .on('focusout', ToasterMessage.Expanded({ expanded: false }));
+      .on('pointerenter', ToastState.ToasterMessage.Expanded({ expanded: true }))
+      .on('pointerleave', ToastState.ToasterMessage.Expanded({ expanded: false }))
+      .on('focusin', ToastState.ToasterMessage.Expanded({ expanded: true }))
+      .on('focusout', ToastState.ToasterMessage.Expanded({ expanded: false }));
   },
 });
 
 /** shadcn's `<Toaster />`: it draws the toasts of the store in a viewport, and drops a closed one once its exit ends. */
-export function Toaster<M>(h: Html.H<M>, options: ToasterOptions = {}) {
+export function toaster<M>(h: Html.H<M>, options: ToasterOptions = {}) {
   return Control(h, {
     key: options.key,
     props: {

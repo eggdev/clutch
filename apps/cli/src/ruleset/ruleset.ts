@@ -2,15 +2,15 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 /** Runs `gh` with these arguments. */
-export type Gh = (args: Array<string>) => Promise<{ ok: boolean; out: string; err: string }>;
+export type Gh = (args: string[]) => Promise<{ ok: boolean; out: string; err: string }>;
 
 const rulesetDir = '.github/rulesets';
 
 type BypassActor = { actor_type: string; actor_id: unknown; bypass_mode: string };
-type Ruleset = { name: string; bypass_actors?: Array<BypassActor>; [key: string]: unknown };
+type Ruleset = { name: string; bypass_actors?: BypassActor[]; [key: string]: unknown };
 
-function isMap(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+function isMap(value: unknown): value is globalThis.Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 }
 
 /** An `actor_id` such as `vars.APP_ID` names a repository variable that holds the id. */
@@ -21,7 +21,7 @@ async function readRulesets(root: string) {
   const folder = path.join(root, rulesetDir);
   const names = await readdir(folder).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') {
-      return [] as Array<string>;
+      return [] as string[];
     }
     throw error;
   });
@@ -34,7 +34,7 @@ async function readRulesets(root: string) {
   );
 }
 
-async function ghJson(gh: Gh, args: Array<string>) {
+async function ghJson(gh: Gh, args: string[]) {
   const result = await gh(['api', ...args]);
   if (!result.ok) {
     throw new Error(`gh api ${args.join(' ')}: ${result.err.trim() || 'failed'}`);
@@ -60,8 +60,8 @@ async function variable(gh: Gh, repo: string, name: string) {
  * project. When the variable is not set, the actor is dropped with a note.
  */
 export async function resolveRuleset(ruleset: Ruleset, repo: string, gh: Gh) {
-  const notes: Array<string> = [];
-  const actors: Array<BypassActor> = [];
+  const notes: string[] = [];
+  const actors: BypassActor[] = [];
   for (const actor of ruleset.bypass_actors ?? []) {
     const ref = typeof actor.actor_id === 'string' ? variableRef.exec(actor.actor_id) : null;
     if (!ref?.[1]) {
@@ -100,9 +100,9 @@ function itemKey(item: unknown) {
  * that the file names count, because GitHub adds defaults. A list must hold
  * the same items, in any order.
  */
-export function rulesetDifferences(want: unknown, have: unknown, at = ''): Array<string> {
-  if (Array.isArray(want)) {
-    if (!Array.isArray(have)) {
+export function rulesetDifferences(want: unknown, have: unknown, at = ''): string[] {
+  if (globalThis.Array.isArray(want)) {
+    if (!globalThis.Array.isArray(have)) {
       return [`${at}: expected a list`];
     }
     const haveByKey = new Map(have.map((item) => [itemKey(item), item]));
@@ -131,10 +131,10 @@ export function rulesetDifferences(want: unknown, have: unknown, at = ''): Array
 
 /** The repository's ruleset with this name, in full, or nothing. */
 async function liveRuleset(gh: Gh, repo: string, name: string) {
-  const list = (await ghJson(gh, [`repos/${repo}/rulesets?per_page=100`])) as Array<{
+  const list = (await ghJson(gh, [`repos/${repo}/rulesets?per_page=100`])) as {
     id: number;
     name: string;
-  }>;
+  }[];
   const match = list.find((item) => item.name === name);
   return match
     ? { id: match.id, ruleset: await ghJson(gh, [`repos/${repo}/rulesets/${match.id}`]) }
@@ -146,13 +146,13 @@ export type RulesetState = {
   name: string;
   /** missing: GitHub has no ruleset with this name. differs: it has one that differs. */
   state: 'matches' | 'differs' | 'missing';
-  differences: Array<string>;
-  notes: Array<string>;
+  differences: string[];
+  notes: string[];
 };
 
 /** How each ruleset file in `root` compares with GitHub. Only GET requests. */
 export async function compareRulesets(root: string, repo: string, gh: Gh) {
-  const states: Array<RulesetState> = [];
+  const states: RulesetState[] = [];
   for (const { file, ruleset } of await readRulesets(root)) {
     const resolved = await resolveRuleset(ruleset, repo, gh);
     const live = await liveRuleset(gh, repo, ruleset.name);
@@ -176,7 +176,7 @@ export async function applyRulesets(
   gh: Gh,
   writeInput: (body: string) => Promise<string>,
 ) {
-  const done: Array<{ file: string; name: string; action: 'created' | 'updated' }> = [];
+  const done: { file: string; name: string; action: 'created' | 'updated' }[] = [];
   for (const { file, ruleset } of await readRulesets(root)) {
     const resolved = await resolveRuleset(ruleset, repo, gh);
     const live = await liveRuleset(gh, repo, ruleset.name);
@@ -192,14 +192,14 @@ export async function applyRulesets(
   return done;
 }
 
-const stateText: Record<RulesetState['state'], string> = {
+const stateText: globalThis.Record<RulesetState['state'], string> = {
   matches: 'matches',
   differs: 'differs from',
   missing: 'not on GitHub, from',
 };
 
 /** One line for each ruleset, then each difference and note under it. */
-export function renderRulesets(states: Array<RulesetState>) {
+export function renderRulesets(states: RulesetState[]) {
   if (states.length === 0) {
     return `No ruleset files in ${rulesetDir}.`;
   }

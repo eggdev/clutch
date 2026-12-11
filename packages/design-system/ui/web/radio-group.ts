@@ -1,18 +1,15 @@
 import type { RadioGroupOptions } from '@repo/design-system/ui/choice-options';
-import { radioProps } from '@repo/design-system/ui/choice-state';
+import * as ChoiceState from '@repo/design-system/ui/choice-state';
 import { choice } from '@repo/design-system/ui/styles/choice-group';
 import { CheckboxInput } from '@repo/design-system/ui/web/internal/checkbox-input';
-import {
-  ChoiceControl,
-  choiceNavigation,
-} from '@repo/design-system/ui/web/internal/choice-control';
+import * as InternalChoiceControl from '@repo/design-system/ui/web/internal/choice-control';
 import type { ChoiceRoot, ChoiceButton } from '@repo/design-system/ui/web/internal/choice-control';
 import { groupCaption } from '@repo/design-system/ui/web/internal/group-caption';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
-export function RadioGroup<M, R = never>(
+export function radioGroup<M, R = never>(
   h: Html.H<M>,
   options: RadioGroupOptions<
     M,
@@ -22,9 +19,9 @@ export function RadioGroup<M, R = never>(
   >,
 ) {
   const caption = groupCaption(h, options.key, options, options.className);
-  const group = ChoiceControl(h, {
+  const group = InternalChoiceControl.ChoiceControl(h, {
     key: options.key,
-    props: radioProps(options),
+    props: ChoiceState.radioProps(options),
     onEmit: {
       Changed: ({ values }) =>
         values[0] === undefined ? undefined : options.onValueChange?.(values[0]),
@@ -47,7 +44,7 @@ export function RadioGroup<M, R = never>(
               stylex.props(choice.radios).className,
               root.className ?? (caption.drawn ? undefined : options.className),
             )
-            .onMount(choiceNavigation({ mode: 'radio' })),
+            .onMount(InternalChoiceControl.choiceNavigation({ mode: 'radio' })),
         item: (value, opt = {}) => {
           const checked = p.values.includes(value);
           const disabled = options.disabled === true || opt.disabled === true;
@@ -106,15 +103,14 @@ export function RadioGroup<M, R = never>(
                       stylex.props(choice.cardTitle, disabled && choice.disabledText).className,
                     )
                     .children(opt.label ?? ''),
-                  opt.description === undefined
-                    ? null
-                    : h.span
-                        .id(descriptionId)
-                        .class(
-                          stylex.props(choice.cardDescription, disabled && choice.disabledText)
-                            .className,
-                        )
-                        .children(opt.description),
+                  opt.description !== undefined &&
+                    h.span
+                      .id(descriptionId)
+                      .class(
+                        stylex.props(choice.cardDescription, disabled && choice.disabledText)
+                          .className,
+                      )
+                      .children(opt.description),
                 ),
               );
           }

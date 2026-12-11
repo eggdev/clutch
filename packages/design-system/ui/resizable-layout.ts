@@ -106,7 +106,7 @@ function limitDelta(delta: number, initial: Layout, constraints: Constraints, fr
 }
 
 /** Takes the delta from the panels on the shrinking side, nearest first; returns what they gave. */
-function takeDelta(delta: number, next: Array<number>, constraints: Constraints, from: number) {
+function takeDelta(delta: number, next: number[], constraints: Constraints, from: number) {
   let applied = 0;
   for (let index = from; inside(index, constraints.length); index += step(delta)) {
     const before = next[index] ?? 0;
@@ -128,7 +128,7 @@ function takeDelta(delta: number, next: Array<number>, constraints: Constraints,
 /** Spreads what a panel changing its collapsed state could not take over its neighbours. */
 function spreadRemainder(
   remainder: number,
-  next: Array<number>,
+  next: number[],
   constraints: Constraints,
   from: number,
   direction: number,
@@ -211,7 +211,7 @@ export function ariaValues(
 
 /** The default sizes, with what is left split evenly among the panels without one. */
 export function defaultLayout(constraints: ReadonlyArray<ResizableConstraints>) {
-  const layout: Array<number> = [];
+  const layout: number[] = [];
   let sized = 0;
   let remaining = 100;
   for (const [index, { defaultSize }] of constraints.entries()) {
@@ -271,7 +271,7 @@ export function keyDelta(key: string, shift: boolean, horizontal: boolean, by: n
   const size = shift ? 100 : by;
   const across = horizontal ? size : 0;
   const along = horizontal ? 0 : size;
-  const deltas: Readonly<Record<string, number>> = {
+  const deltas: Readonly<globalThis.Record<string, number>> = {
     ArrowDown: along,
     ArrowLeft: -across,
     ArrowRight: across,

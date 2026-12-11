@@ -13,7 +13,7 @@ import path from 'node:path';
  */
 const sqlFileName = /^(\d{4})_([a-z0-9][a-z0-9_-]*)\.sql$/u;
 
-function splitSqlStatements(source: string): Array<string> {
+function splitSqlStatements(source: string): string[] {
   return source
     .split(/;\s*(?:\r?\n|$)/u)
     .map((chunk) => chunk.replaceAll(/--[^\n]*$/gmu, '').trim())
@@ -21,7 +21,7 @@ function splitSqlStatements(source: string): Array<string> {
 }
 
 /** Each `packages/*` folder with a `repo/migrations/` directory. */
-export function databasePackages(root: string): Array<string> {
+export function databasePackages(root: string): string[] {
   const packages = path.join(root, 'packages');
   if (!existsSync(packages)) {
     return [];
@@ -34,12 +34,12 @@ export function databasePackages(root: string): Array<string> {
 }
 
 /** Layout and numbering problems in one package's `repo/migrations/` folder. */
-export function layoutProblems(root: string, folder: string): Array<string> {
+export function layoutProblems(root: string, folder: string): string[] {
   const migrations = path.join(root, folder, 'repo', 'migrations');
   if (!existsSync(migrations)) {
     return [`${folder}/repo/migrations/ is missing. Restore it with a \`.gitkeep\`.`];
   }
-  const problems: Array<string> = [];
+  const problems: string[] = [];
   const seenNumbers = new Map<number, string>();
   for (const entry of readdirSync(migrations, { withFileTypes: true }).toSorted((a, b) =>
     a.name.localeCompare(b.name),
@@ -69,7 +69,7 @@ export function layoutProblems(root: string, folder: string): Array<string> {
 }
 
 /** Verifies every migration in one package applies cleanly on a fresh SQLite database. */
-export function applyProblems(root: string, folder: string): Array<string> {
+export function applyProblems(root: string, folder: string): string[] {
   const migrationsDir = path.join(root, folder, 'repo', 'migrations');
   const files = readdirSync(migrationsDir)
     .filter((name) => sqlFileName.test(name))
@@ -107,7 +107,7 @@ export function applyProblems(root: string, folder: string): Array<string> {
   }
 }
 
-export function checkDb(root: string): Array<string> {
+export function checkDb(root: string): string[] {
   return databasePackages(root).flatMap((folder) => {
     const layout = layoutProblems(root, folder);
     return layout.length ? layout : applyProblems(root, folder);

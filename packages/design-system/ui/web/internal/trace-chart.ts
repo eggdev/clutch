@@ -1,54 +1,37 @@
 import type { CartesianChartOptions } from '@repo/design-system/ui/cartesian-chart-options';
-import {
-  CartesianMessage,
-  cartesianInit,
-  cartesianSpec,
-  cartesianSubscriptions,
-  cartesianUpdate,
-  chartSummary,
-  dataRole,
-} from '@repo/design-system/ui/cartesian-state';
+import * as CartesianState from '@repo/design-system/ui/cartesian-state';
 import type { CartesianProps } from '@repo/design-system/ui/cartesian-state';
-import {
-  locateTrace,
-  stepTrace,
-  traceScene,
-  traceTooltip,
-} from '@repo/design-system/ui/cartesian-traces';
+import * as CartesianTraces from '@repo/design-system/ui/cartesian-traces';
 import { chartFrame } from '@repo/design-system/ui/chart-frame';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import {
-  chartCard,
-  chartTooltip,
-  plotBox,
-  roleColor,
-  tipEstimate,
-} from '@repo/design-system/ui/web/internal/chart-frame';
+import * as ChartFrame from '@repo/design-system/ui/web/internal/chart-frame';
 import { chartFrameStyles as styles } from '@repo/design-system/ui/web/internal/chart-frame.stylex';
-import { measureChartTip, observeChart } from '@repo/design-system/ui/web/internal/chart-observe';
+import * as ChartObserve from '@repo/design-system/ui/web/internal/chart-observe';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
 const css = (...parts: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...parts).className;
-const clear = CartesianMessage.Hover({ index: -1, x: 0, y: 0 });
+const clear = CartesianState.CartesianMessage.Hover({ index: -1, x: 0, y: 0 });
 
-const TraceControl = Html.component(cartesianSpec).make({
-  init: cartesianInit,
-  update: cartesianUpdate(locateTrace),
-  subscriptions: cartesianSubscriptions,
+const TraceControl = Html.component(CartesianState.cartesianSpec).make({
+  init: CartesianState.cartesianInit,
+  update: CartesianState.cartesianUpdate(CartesianTraces.locateTrace),
+  subscriptions: CartesianState.cartesianSubscriptions,
   parts: (p, model) => {
-    const scene = traceScene(p.props, model);
+    const scene = CartesianTraces.traceScene(p.props, model);
     const step = (direction: number) =>
-      CartesianMessage.Hover(stepTrace(scene, p.props.rows.length, direction));
+      CartesianState.CartesianMessage.Hover(
+        CartesianTraces.stepTrace(scene, p.props.rows.length, direction),
+      );
     return {
       scene,
       summaryId: p.id('summary'),
       plot: p.part('div', (el) =>
         el
           .onMount(
-            observeChart({
+            ChartObserve.observeChart({
               texts: [...p.props.rows.flatMap((r) => [r.tick, ...r.texts]), ...p.props.valueTicks],
             }),
           )
@@ -65,7 +48,7 @@ const TraceControl = Html.component(cartesianSpec).make({
             return e.key === 'Escape' ? clear : undefined;
           }),
       ),
-      tip: p.part('div', (el) => el.onMount(measureChartTip({}))),
+      tip: p.part('div', (el) => el.onMount(ChartObserve.measureChartTip({}))),
     };
   },
 });
@@ -77,7 +60,7 @@ const line = <M>(h: Html.H<M>, key: string, l: Segment, role: string) =>
     y1: String(l.y1),
     x2: String(l.x2),
     y2: String(l.y2),
-    stroke: roleColor(role),
+    stroke: ChartFrame.roleColor(role),
   });
 
 /** A line or an area chart's card around its plot, on the shared trace scene. */
@@ -88,7 +71,7 @@ export function traceChart<M>(
   kind: string,
 ) {
   const frame = chartFrame(options);
-  return chartCard(h, options, frame, () =>
+  return ChartFrame.chartCard(h, options, frame, () =>
     TraceControl(h, {
       key: options.key,
       props,
@@ -97,16 +80,16 @@ export function traceChart<M>(
       },
       view: (parts) => {
         const s = parts.scene;
-        const tip = chartTooltip(
+        const tip = ChartFrame.chartTooltip(
           h,
           options,
           props.series,
           s.focus,
-          s.focus && traceTooltip(s, tipEstimate(s.focus)),
+          s.focus && CartesianTraces.traceTooltip(s, ChartFrame.tipEstimate(s.focus)),
           s,
         );
         const gradientId = (key: string) => `${props.id}-${key}`;
-        return parts.plot(plotBox(h, options.height)).children(
+        return parts.plot(ChartFrame.plotBox(h, options.height)).children(
           parts
             .svg(
               h.svg.class(css(styles.svg)).attrs({
@@ -129,12 +112,12 @@ export function traceChart<M>(
                         .children(
                           h.stop.attrs({
                             offset: '5%',
-                            'stop-color': roleColor(dataRole(path.token)),
+                            'stop-color': ChartFrame.roleColor(CartesianState.dataRole(path.token)),
                             'stop-opacity': '0.8',
                           }),
                           h.stop.attrs({
                             offset: '95%',
-                            'stop-color': roleColor(dataRole(path.token)),
+                            'stop-color': ChartFrame.roleColor(CartesianState.dataRole(path.token)),
                             'stop-opacity': '0.1',
                           }),
                         ),
@@ -154,15 +137,15 @@ export function traceChart<M>(
                       d: path.d,
                       fill: props.gradient
                         ? `url(#${gradientId(path.key)})`
-                        : roleColor(dataRole(path.token)),
+                        : ChartFrame.roleColor(CartesianState.dataRole(path.token)),
                       'fill-opacity': String((props.gradient ? 1 : 0.4) * s.progress),
                       stroke: 'none',
                     })
                   : h.path.key(path.key).attrs({
                       d: path.d,
                       fill: 'none',
-                      stroke: roleColor(
-                        dataRole(path.token, props.kind === 'line' ? 'fill' : 'ink'),
+                      stroke: ChartFrame.roleColor(
+                        CartesianState.dataRole(path.token, props.kind === 'line' ? 'fill' : 'ink'),
                       ),
                       'stroke-width': '2',
                       pathLength: '1',
@@ -172,8 +155,8 @@ export function traceChart<M>(
               s.dots.map((dot, i) =>
                 h.path.key(`dot-${i}`).attrs({
                   d: dotPath(dot),
-                  fill: roleColor(dataRole(dot.token)),
-                  stroke: dot.active ? roleColor('bg') : 'none',
+                  fill: ChartFrame.roleColor(CartesianState.dataRole(dot.token)),
+                  stroke: dot.active ? ChartFrame.roleColor('bg') : 'none',
                   'stroke-width': '2',
                 }),
               ),
@@ -185,7 +168,7 @@ export function traceChart<M>(
                     y: String(t.y),
                     dy: `${t.dy}em`,
                     'text-anchor': t.anchor,
-                    fill: roleColor(t.tone),
+                    fill: ChartFrame.roleColor(t.tone),
                   })
                   .children(t.text),
               ),
@@ -193,7 +176,7 @@ export function traceChart<M>(
           h.p
             .id(parts.summaryId)
             .class(css(a11y.hidden))
-            .children(options.labels?.summary ?? chartSummary(props, kind)),
+            .children(options.labels?.summary ?? CartesianState.chartSummary(props, kind)),
           tip &&
             parts
               .tip(h.div.attr('role', 'tooltip').class(css(styles.tooltip)).style(tip.style))

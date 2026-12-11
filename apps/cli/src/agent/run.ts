@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import type { Agent } from '@/agent/prompt';
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 
 /**
  * The command for the agent's harness. The prompt goes on stdin, so a long
@@ -13,12 +13,12 @@ import { gitOrThrow } from '@/git';
  *   works. In a worktree, Git keeps its objects in the main checkout, so that
  *   folder is writable too.
  */
-async function commandFor(agent: Agent, root: string): Promise<[string, ...Array<string>]> {
+async function commandFor(agent: Agent, root: string): Promise<[string, ...string[]]> {
   if (agent.harness === 'claude') {
     return ['claude', '-p', '--model', agent.model, '--permission-mode', 'auto'];
   }
   if (agent.harness === 'codex') {
-    const common = path.resolve(root, await gitOrThrow(root, 'rev-parse', '--git-common-dir'));
+    const common = path.resolve(root, await Git.gitOrThrow(root, 'rev-parse', '--git-common-dir'));
     return [
       'codex',
       'exec',
@@ -46,7 +46,7 @@ export async function runAgent(options: {
   agent: Agent;
   prompt: string;
   root: string;
-  env: Record<string, string | undefined>;
+  env: globalThis.Record<string, string | undefined>;
   captureOutput?: boolean;
 }) {
   const { agent, prompt, root, env } = options;

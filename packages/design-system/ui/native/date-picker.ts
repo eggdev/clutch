@@ -7,7 +7,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * in a modal. The button shows `value`; without `onChange` the calendar keeps
  * its own selection.
  */
-export function DatePicker<M>(h: ThemedH<M>, options: DatePickerOptions<M>) {
+export function datePicker<M>(h: ThemedH<M>, options: DatePickerOptions<M>) {
   const {
     key = 'date-picker',
     today,

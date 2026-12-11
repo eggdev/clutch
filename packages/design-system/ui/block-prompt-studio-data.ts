@@ -1,4 +1,4 @@
-import { words } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import { Schema } from 'effect';
 
 export type Version = {
@@ -53,7 +53,7 @@ export const VERSIONS: ReadonlyArray<Version> = [
 
 const VARIABLES = ['patient_name', 'practitioner', 'clinic', 'visit_time', 'room'] as const;
 
-export type Values = Readonly<Record<string, string>>;
+export type Values = Readonly<globalThis.Record<string, string>>;
 
 export const CASES: ReadonlyArray<{ readonly label: string; readonly values: Values }> = [
   {
@@ -141,8 +141,8 @@ const normWord = (s: string) => s.trim();
 function buildDiffTable(a: ReadonlyArray<string>, b: ReadonlyArray<string>) {
   const n = a.length;
   const m = b.length;
-  const table: Array<Array<number>> = Array.from({ length: n + 1 }, () =>
-    Array.from({ length: m + 1 }, () => 0),
+  const table: number[][] = globalThis.Array.from({ length: n + 1 }, () =>
+    globalThis.Array.from({ length: m + 1 }, () => 0),
   );
   for (let i = n - 1; i >= 0; i--) {
     const row = table[i];
@@ -163,10 +163,10 @@ function buildDiffTable(a: ReadonlyArray<string>, b: ReadonlyArray<string>) {
 }
 
 export const wordDiff = (before: string, after: string): ReadonlyArray<DiffPart> => {
-  const a = words(before);
-  const b = words(after);
+  const a = BlockReplyData.words(before);
+  const b = BlockReplyData.words(after);
   const table = buildDiffTable(a, b);
-  const parts: Array<DiffPart> = [];
+  const parts: DiffPart[] = [];
   const push = (kind: DiffPart['kind'], text: string) => {
     const last = parts.at(-1);
     if (last !== undefined && last.kind === kind) {

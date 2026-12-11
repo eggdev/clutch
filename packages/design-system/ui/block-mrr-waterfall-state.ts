@@ -1,17 +1,5 @@
-import {
-  blockStatusProps,
-  fill,
-  percent as percentOf,
-  statusProps,
-  withLabels,
-} from '@repo/design-system/ui/block-analytics';
-import {
-  WATERFALL_KIND_IDS,
-  niceStep,
-  pctChange,
-  periodOf,
-  stepsOf,
-} from '@repo/design-system/ui/block-mrr-waterfall-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockMrrWaterfallData from '@repo/design-system/ui/block-mrr-waterfall-data';
 import { mrrWaterfallLabels } from '@repo/design-system/ui/block-mrr-waterfall-options';
 import type { BlockMrrWaterfallOptions } from '@repo/design-system/ui/block-mrr-waterfall-options';
 import { Schema } from 'effect';
@@ -53,7 +41,7 @@ export const blockMrrWaterfallSpec = {
     periods: Schema.Array(Schema.Struct({ value: Schema.String, label: Schema.String })),
     period: Schema.optional(Schema.String),
     defaultPeriod: Schema.String,
-    ...blockStatusProps,
+    ...BlockAnalytics.blockStatusProps,
   }),
   model: Schema.Struct({
     period: Schema.String,
@@ -110,7 +98,7 @@ export const blockMrrWaterfallProps = <M>(options: BlockMrrWaterfallOptions<M>):
   periods: options.periods,
   ...(options.period === undefined ? {} : { period: options.period }),
   defaultPeriod: options.defaultPeriod ?? options.periods[0]?.value ?? '',
-  ...statusProps(options),
+  ...BlockAnalytics.statusProps(options),
 });
 
 /** The options' callbacks, bound to the component's events. */
@@ -121,10 +109,10 @@ export const blockMrrWaterfallEmit = <M>(options: BlockMrrWaterfallOptions<M>) =
 
 /** Derived view model for `BlockMrrWaterfall`, shared by web and native. */
 export function blockMrrWaterfallView(props: Props, model: Model) {
-  const labels = withLabels(mrrWaterfallLabels, props.labels);
+  const labels = BlockAnalytics.withLabels(mrrWaterfallLabels, props.labels);
   const plural = new Intl.PluralRules(props.locale);
   const many = (n: number, one: string, other: string) =>
-    fill(plural.select(n) === 'one' ? one : other, { n: String(n) });
+    BlockAnalytics.fill(plural.select(n) === 'one' ? one : other, { n: String(n) });
   const whole = new Intl.NumberFormat(props.locale, {
     style: 'currency',
     currency: props.currency,
@@ -136,7 +124,7 @@ export function blockMrrWaterfallView(props: Props, model: Model) {
     maximumFractionDigits: 0,
     signDisplay: 'exceptZero',
   });
-  const pct = percentOf(props.locale);
+  const pct = BlockAnalytics.percent(props.locale);
   const signedPct = new Intl.NumberFormat(props.locale, {
     style: 'percent',
     minimumFractionDigits: 1,
@@ -149,17 +137,19 @@ export function blockMrrWaterfallView(props: Props, model: Model) {
     pct,
     signedPct: (n: number) => signedPct.format(n / 100),
   };
-  const kinds = WATERFALL_KIND_IDS.map((k) => ({
+  const kinds = BlockMrrWaterfallData.WATERFALL_KIND_IDS.map((k) => ({
     kind: k,
     label: labels[k],
     title: labels[`${k}Title`],
   }));
-  const p = periodOf(props.start, props.accounts);
+  const p = BlockMrrWaterfallData.periodOf(props.start, props.accounts);
   /** Empty only when the read found no revenue and no account moved. */
-  const isEmpty = p.start === 0 && WATERFALL_KIND_IDS.every((k) => p.accounts[k].length === 0);
+  const isEmpty =
+    p.start === 0 &&
+    BlockMrrWaterfallData.WATERFALL_KIND_IDS.every((k) => p.accounts[k].length === 0);
   /** A share of nothing means nothing: with no starting revenue the bars stay in money. */
   const percent = model.unit === 'percent' && p.start > 0;
-  const steps = stepsOf(p, kinds, { start: labels.start, end: labels.end });
+  const steps = BlockMrrWaterfallData.stepsOf(p, kinds, { start: labels.start, end: labels.end });
   const scale = (v: number) => (percent ? (v / (p.start === 0 ? 1 : p.start)) * 100 : v);
   const show = (v: number) => (percent ? pct(v) : f.money(v));
   const showSigned = (v: number) => (percent ? f.signedPct(scale(v)) : f.signedMoney(v));
@@ -169,7 +159,7 @@ export function blockMrrWaterfallView(props: Props, model: Model) {
   const highest = Math.max(p.start, ...edges.map(scale));
   const span = Math.max(highest - lowest, 1e-9);
   const rawStep = 0.76 * span;
-  const step = percent ? rawStep : niceStep(rawStep);
+  const step = percent ? rawStep : BlockMrrWaterfallData.niceStep(rawStep);
   const lo = percent ? lowest - 0.68 * span : Math.floor((lowest - 0.68 * span) / step) * step;
   const hi = lo + 3 * step;
   const at = (v: number) => ((scale(v) - lo) / (hi - lo)) * 100;
@@ -189,7 +179,7 @@ export function blockMrrWaterfallView(props: Props, model: Model) {
     ((p.start + p.amounts.downgrades + p.amounts.left + p.amounts.upgrades) / base) * 100;
   const gain = removed === 0 ? 0 : added / removed;
   const rose = p.end >= p.start;
-  const endingDeltaPct = pctChange(p.end, p.start);
+  const endingDeltaPct = BlockMrrWaterfallData.pctChange(p.end, p.start);
 
   return {
     labels,
@@ -220,11 +210,11 @@ export function blockMrrWaterfallView(props: Props, model: Model) {
     gain,
     rose,
     endingDeltaPct,
-    headline: fill(rose ? labels.rose : labels.fell, {
+    headline: BlockAnalytics.fill(rose ? labels.rose : labels.fell, {
       from: f.money(p.start),
       to: f.money(p.end),
     }),
-    summary: fill(labels.summary, {
+    summary: BlockAnalytics.fill(labels.summary, {
       from: f.money(p.start),
       to: f.money(p.end),
       period: props.periodName,

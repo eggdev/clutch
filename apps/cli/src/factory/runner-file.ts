@@ -4,7 +4,7 @@ import path from 'node:path';
 import { parse } from 'yaml';
 
 import { loadClutchConfig } from '@/clutch-config/load';
-import { factoryTreeRoot } from '@/factory/check';
+import * as Check from '@/factory/check';
 import { namePattern } from '@/factory/common';
 import { runnerKind } from '@/factory/runner';
 import { check } from '@/factory/validate';
@@ -45,7 +45,7 @@ export async function loadRunner(projectRoot: string, name: string): Promise<Run
   }
   const loaded = await loadClutchConfig(projectRoot);
   const config = loaded.kind === 'loaded' ? loaded.config : undefined;
-  const file = path.join(factoryTreeRoot(config), 'runners', `${name}.yaml`);
+  const file = path.join(Check.factoryTreeRoot(config), 'runners', `${name}.yaml`);
   const text = await readFile(path.join(projectRoot, file), 'utf-8').catch(
     (error: NodeJS.ErrnoException) => {
       if (error.code === 'ENOENT') {
@@ -63,7 +63,7 @@ export async function loadRunner(projectRoot: string, name: string): Promise<Run
   } catch (error) {
     throw new Error(`${file} is not valid YAML: ${(error as Error).message}`, { cause: error });
   }
-  const problems: Array<SchemaProblem> = [];
+  const problems: SchemaProblem[] = [];
   check(runnerKind.schema, data ?? {}, '', problems);
   if (problems.length) {
     const list = problems.map((problem) => `${problem.key || '(file)'}: ${problem.reason}`);
@@ -73,7 +73,7 @@ export async function loadRunner(projectRoot: string, name: string): Promise<Run
     machine: string;
     t3_environment: string;
     workspace: Runner['workspace'];
-    setup?: Array<string>;
+    setup?: string[];
     native_build?: {
       strategy: RunnerNativeBuild['strategy'];
       profile?: string;

@@ -1,21 +1,10 @@
-import {
-  defaultFineTuneTarget,
-  defaultFineTuneType,
-  defaultFineTuneTypeOptions,
-  fineTuneFields,
-  fineTuneLayouts,
-} from '@repo/design-system/ui/fine-tune-card-options';
+import * as UiFineTuneCardOptions from '@repo/design-system/ui/fine-tune-card-options';
 import type {
   FineTuneCardOptions,
   FineTuneFieldName,
   FineTuneLayout,
 } from '@repo/design-system/ui/fine-tune-card-options';
-import {
-  FineTuneMessage,
-  fineTuneCardSpec,
-  fineTuneCardState,
-  isFineTuneEdited,
-} from '@repo/design-system/ui/fine-tune-card-state';
+import * as FineTuneCardState from '@repo/design-system/ui/fine-tune-card-state';
 import { fineTuneCard as s } from '@repo/design-system/ui/styles/fine-tune-card';
 import { fineTuneCardWeb as web } from '@repo/design-system/ui/web/internal/fine-tune-card.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -24,13 +13,13 @@ import { Html } from 'effect/ui/html';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const layoutLabels: Record<FineTuneLayout, string> = {
+const layoutLabels: globalThis.Record<FineTuneLayout, string> = {
   row: 'Row',
   col: 'Col',
   grid: 'Grid',
 };
 
-const scrubDirections: Readonly<Record<string, number>> = {
+const scrubDirections: Readonly<globalThis.Record<string, number>> = {
   ArrowUp: 1,
   ArrowRight: 1,
   ArrowDown: -1,
@@ -43,15 +32,15 @@ const scrubKey =
     const direction = scrubDirections[key];
     return direction === undefined
       ? undefined
-      : FineTuneMessage.Nudged({ field, delta: direction * (shiftKey ? 10 : 1) });
+      : FineTuneCardState.FineTuneMessage.Nudged({ field, delta: direction * (shiftKey ? 10 : 1) });
   };
 
-const Control = Html.component(fineTuneCardSpec).make({
-  ...fineTuneCardState,
+const Control = Html.component(FineTuneCardState.fineTuneCardSpec).make({
+  ...FineTuneCardState.fineTuneCardState,
   view: (h, model) => {
     const { target, typeOptions, className } = h.props;
     const { layout, width, height, radius, opacity, menuOpen, typeValue, applied } = model;
-    const edited = isFineTuneEdited(model);
+    const edited = FineTuneCardState.isFineTuneEdited(model);
     let statusText = 'Adjust';
     if (applied) {
       statusText = 'Applied';
@@ -59,7 +48,7 @@ const Control = Html.component(fineTuneCardSpec).make({
       statusText = 'Edited';
     }
     const field = (name: FineTuneFieldName, value: number) => {
-      const spec = fineTuneFields[name];
+      const spec = UiFineTuneCardOptions.fineTuneFields[name];
       const active = value !== spec.start;
       return h.label
         .key(name)
@@ -80,8 +69,10 @@ const Control = Html.component(fineTuneCardSpec).make({
             .attr('aria-label', `${spec.label} value`)
             .value(String(value))
             .class(css(s.fieldInput))
-            .on('input', ({ value: raw }) => FineTuneMessage.Typed({ field: name, raw })),
-          spec.suffix === '' ? null : h.span.class(css(s.suffix)).children(spec.suffix),
+            .on('input', ({ value: raw }) =>
+              FineTuneCardState.FineTuneMessage.Typed({ field: name, raw }),
+            ),
+          spec.suffix !== '' && h.span.class(css(s.suffix)).children(spec.suffix),
         );
     };
     return h.div.class(css(s.root), className).children(
@@ -103,7 +94,7 @@ const Control = Html.component(fineTuneCardSpec).make({
           .attr('aria-label', 'Layout')
           .class(css(s.tabs))
           .children(
-            fineTuneLayouts.map((value) => {
+            UiFineTuneCardOptions.fineTuneLayouts.map((value) => {
               const active = layout === value;
               return h.button
                 .key(value)
@@ -112,7 +103,7 @@ const Control = Html.component(fineTuneCardSpec).make({
                 .attr('aria-selected', active ? 'true' : 'false')
                 .attr('aria-label', `${value} layout`)
                 .class(css(s.tab, active && s.tabActive))
-                .on('click', FineTuneMessage.LayoutChanged({ value }))
+                .on('click', FineTuneCardState.FineTuneMessage.LayoutChanged({ value }))
                 .children(layoutLabels[value]);
             }),
           ),
@@ -126,42 +117,43 @@ const Control = Html.component(fineTuneCardSpec).make({
           .attr('aria-expanded', menuOpen ? 'true' : 'false')
           .attr('aria-label', `Type: ${typeValue}`)
           .class(css(s.typeTrigger, menuOpen && s.typeTriggerOpen))
-          .on('click', FineTuneMessage.MenuToggled())
+          .on('click', FineTuneCardState.FineTuneMessage.MenuToggled())
           .children(
             h.span
-              .class(css(typeValue === defaultFineTuneType && s.typePlaceholder))
+              .class(
+                css(typeValue === UiFineTuneCardOptions.defaultFineTuneType && s.typePlaceholder),
+              )
               .children(typeValue),
             h.span.attr('aria-hidden', 'true').children(menuOpen ? '\u25B4' : '\u25BE'),
           ),
       ),
-      menuOpen
-        ? h.div
-            .key('menu')
-            .attr('role', 'group')
-            .attr('aria-label', 'Type options')
-            .class(css(s.menu))
-            .children(
-              typeOptions.map((item) =>
-                h.button
-                  .key(item)
-                  .attr('type', 'button')
-                  .class(css(s.menuItem, item === typeValue && s.menuItemActive))
-                  .on('click', FineTuneMessage.TypePicked({ item }))
-                  .children(item),
-              ),
-            )
-        : null,
+      menuOpen &&
+        h.div
+          .key('menu')
+          .attr('role', 'group')
+          .attr('aria-label', 'Type options')
+          .class(css(s.menu))
+          .children(
+            typeOptions.map((item) =>
+              h.button
+                .key(item)
+                .attr('type', 'button')
+                .class(css(s.menuItem, item === typeValue && s.menuItemActive))
+                .on('click', FineTuneCardState.FineTuneMessage.TypePicked({ item }))
+                .children(item),
+            ),
+          ),
       h.div.class(css(s.footer)).children(
         h.button
           .attr('type', 'button')
           .disabled(!edited && !applied)
           .class(css(s.action, !edited && !applied && s.disabled))
-          .on('click', FineTuneMessage.ResetPressed())
+          .on('click', FineTuneCardState.FineTuneMessage.ResetPressed())
           .children('Reset'),
         h.button
           .attr('type', 'button')
           .class(css(s.action, applied ? s.applied : s.primary))
-          .on('click', FineTuneMessage.ApplyPressed())
+          .on('click', FineTuneCardState.FineTuneMessage.ApplyPressed())
           .children(applied ? 'Applied' : 'Apply'),
       ),
     );
@@ -172,12 +164,12 @@ const Control = Html.component(fineTuneCardSpec).make({
  * Compact interactive inspector where the user or agent fine-tunes layout,
  * numeric dimensions, and type, then resets or applies the parameters.
  */
-export function FineTuneCard<M>(h: Html.H<M>, options: FineTuneCardOptions<M> = {}) {
+export function fineTuneCard<M>(h: Html.H<M>, options: FineTuneCardOptions<M> = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      target: options.target ?? defaultFineTuneTarget,
-      typeOptions: options.typeOptions ?? defaultFineTuneTypeOptions,
+      target: options.target ?? UiFineTuneCardOptions.defaultFineTuneTarget,
+      typeOptions: options.typeOptions ?? UiFineTuneCardOptions.defaultFineTuneTypeOptions,
       ...(options.className === undefined ? {} : { className: options.className }),
     },
     onEmit: {

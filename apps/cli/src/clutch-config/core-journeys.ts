@@ -1,7 +1,7 @@
-import { coreJourneys } from '@repo/journeys/types/catalog';
-import { Schema, SchemaGetter } from 'effect';
+import * as Catalog from '@repo/journeys/types/catalog';
+import { Array, Schema, SchemaGetter } from 'effect';
 
-export type CoreJourney = (typeof coreJourneys)[number];
+export type CoreJourney = (typeof Catalog.coreJourneys)[number];
 const reason = Schema.String.check(Schema.isPattern(/\S/u));
 const adopted = Schema.Struct({ status: Schema.Literal('adopted') });
 export const CoreDecisionSchema = Schema.Union([
@@ -15,7 +15,9 @@ export const CoreDecisionSchema = Schema.Union([
     status: Schema.Literal('adopted'),
     without: Schema.Record(Schema.String, reason).check(
       Schema.makeFilter(
-        (value) => Object.keys(value).length > 0 || 'Expected a map of failure states to reasons.',
+        (value) =>
+          Array.isReadonlyArrayNonEmpty(Object.keys(value)) ||
+          'Expected a map of failure states to reasons.',
       ),
     ),
   }),
@@ -26,6 +28,8 @@ export const BudgetsSchema = Schema.Struct({
   layoutShift: Schema.optional(
     Schema.Number.check(Schema.isGreaterThanOrEqualTo(0), Schema.isLessThan(1)),
   ),
-  clicks: Schema.optional(Schema.Record(Schema.Literals(coreJourneys), Schema.optional(count))),
+  clicks: Schema.optional(
+    Schema.Record(Schema.Literals(Catalog.coreJourneys), Schema.optional(count)),
+  ),
   timeToValue: Schema.optional(Schema.Struct({ event: reason, seconds: count })),
 });

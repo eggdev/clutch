@@ -2,13 +2,13 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { commandResult } from '@/command-result';
-import { appendEntry, frictionFile, readEntries, since } from '@/friction/log';
+import * as Log from '@/friction/log';
 import type { FrictionKind } from '@/friction/log';
-import { repositoryRoot, git } from '@/git';
+import * as Git from '@/git';
 
-async function run(args: Array<string>, cwd: string, now: Date): Promise<number> {
+async function run(args: string[], cwd: string, now: Date): Promise<number> {
   const [action, ...rest] = args;
-  const root = await repositoryRoot(cwd);
+  const root = await Git.repositoryRoot(cwd);
   if (action === 'add') {
     const { values, positionals } = parseArgs({
       args: rest,
@@ -19,8 +19,8 @@ async function run(args: Array<string>, cwd: string, now: Date): Promise<number>
         file: { type: 'string' },
       },
     });
-    const file = path.resolve(root, values.file ?? frictionFile);
-    const branch = await git(root, 'branch', '--show-current');
+    const file = path.resolve(root, values.file ?? Log.frictionFile);
+    const branch = await Git.git(root, 'branch', '--show-current');
     const entry = {
       at: now.toISOString(),
       issue: values.issue ?? null,
@@ -28,7 +28,7 @@ async function run(args: Array<string>, cwd: string, now: Date): Promise<number>
       text: positionals.join(' '),
       branch: branch.ok && branch.out ? branch.out : null,
     };
-    await appendEntry(file, entry);
+    await Log.appendEntry(file, entry);
     console.log(`Added to ${path.relative(root, file)}: ${entry.kind}: ${entry.text}`);
     return 0;
   }
@@ -41,8 +41,8 @@ async function run(args: Array<string>, cwd: string, now: Date): Promise<number>
         file: { type: 'string' },
       },
     });
-    const all = await readEntries(path.resolve(root, values.file ?? frictionFile));
-    const entries = values.since ? since(all, values.since, now) : all;
+    const all = await Log.readEntries(path.resolve(root, values.file ?? Log.frictionFile));
+    const entries = values.since ? Log.since(all, values.since, now) : all;
     if (values.json) {
       console.log(JSON.stringify(entries, null, 2));
     } else if (entries.length === 0) {
@@ -60,10 +60,6 @@ async function run(args: Array<string>, cwd: string, now: Date): Promise<number>
 }
 
 /** `clutch friction`: record what slowed a task down, and list it for the weekly gardening pass. */
-export function frictionCommand(
-  args: Array<string>,
-  cwd: string,
-  now = new Date(),
-): Promise<number> {
+export function frictionCommand(args: string[], cwd: string, now = new Date()): Promise<number> {
   return commandResult(() => run(args, cwd, now), false);
 }

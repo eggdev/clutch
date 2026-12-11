@@ -13,7 +13,7 @@ export const RING_VARIANTS: ReadonlyArray<RingVariant> = ['C1', 'C2', 'C3', 'C4'
 export const HELIX_VARIANTS: ReadonlyArray<HelixVariant> = ['G1', 'G2', 'G3', 'G4', 'G5'];
 export const MORPH_VARIANTS: ReadonlyArray<MorphVariant> = ['M1', 'M2', 'M3', 'M4', 'M5'];
 
-export const ORB_TASKS: Readonly<Record<OrbVariant, string>> = {
+export const ORB_TASKS: Readonly<globalThis.Record<OrbVariant, string>> = {
   S1: 'Thinking',
   S2: 'Processing',
   S3: 'Working',

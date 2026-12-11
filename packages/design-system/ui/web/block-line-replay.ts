@@ -1,22 +1,15 @@
-import { fill } from '@repo/design-system/ui/block-analytics';
-import { REPLAY_SPEEDS } from '@repo/design-system/ui/block-line-replay-data';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
+import * as BlockLineReplayData from '@repo/design-system/ui/block-line-replay-data';
 import type { BlockLineReplayOptions } from '@repo/design-system/ui/block-line-replay-options';
-import {
-  BlockLineReplayMessage as Message,
-  blockLineReplayEmit,
-  blockLineReplayProps,
-  blockLineReplaySpec,
-  blockLineReplayState,
-  blockLineReplayView,
-} from '@repo/design-system/ui/block-line-replay-state';
+import * as BlockLineReplayState from '@repo/design-system/ui/block-line-replay-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { StatusBody } from '@repo/design-system/ui/web/internal/block-analytics';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { statusBody } from '@repo/design-system/ui/web/internal/block-analytics';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockLineReplayWeb as web } from '@repo/design-system/ui/web/internal/block-line-replay.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { Slider } from '@repo/design-system/ui/web/slider';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { slider } from '@repo/design-system/ui/web/slider';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -25,11 +18,11 @@ import { Pause, Play } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockLineReplaySpec).make({
-  ...blockLineReplayState,
+const Control = Html.component(BlockLineReplayState.blockLineReplaySpec).make({
+  ...BlockLineReplayState.blockLineReplayState,
   view: (h, model) => {
     const p = h.props;
-    const v = blockLineReplayView(p, model);
+    const v = BlockLineReplayState.blockLineReplayView(p, model);
     const { labels: words, step, now, base, against, peak, peakVal, reached, current, status } = v;
     const { line, px, py, timeAt, int } = v;
     const titleId = h.id('line-replay-title');
@@ -41,7 +34,9 @@ const Control = Html.component(blockLineReplaySpec).make({
     const statCell = (
       label: string,
       last: boolean,
-      ...children: ReadonlyArray<View.Content<typeof Message.Type, never>>
+      ...children: ReadonlyArray<
+        View.Content<typeof BlockLineReplayState.BlockLineReplayMessage.Type, never>
+      >
     ) =>
       h.div
         .class(css(web.statCell, last && web.statCellLast))
@@ -74,10 +69,10 @@ const Control = Html.component(blockLineReplaySpec).make({
         .attr('aria-busy', p.status === 'loading' ? 'true' : 'false')
         .children(
           header,
-          StatusBody(h, {
+          statusBody(h, {
             status: p.status,
             errorMessage: p.errorMessage,
-            retry: p.canRetry ? Message.Retried() : undefined,
+            retry: p.canRetry ? BlockLineReplayState.BlockLineReplayMessage.Retried() : undefined,
             empty: p.empty,
             isEmpty: v.isEmpty,
             labels: words,
@@ -95,18 +90,20 @@ const Control = Html.component(blockLineReplaySpec).make({
         h.div
           .class(css(web.statGrid))
           .children(
-            statCell(words.time, false, RollingNumber(h, { key: 'lr-time', text: timeAt(step) })),
-            statCell(words.now, false, RollingNumber(h, { key: 'lr-now', text: int(now) })),
+            statCell(words.time, false, rollingNumber(h, { key: 'lr-time', text: timeAt(step) })),
+            statCell(words.now, false, rollingNumber(h, { key: 'lr-now', text: int(now) })),
             statCell(
               words.against,
               false,
-              RollingNumber(h, { key: 'lr-against', text: v.signed(against) }),
+              rollingNumber(h, { key: 'lr-against', text: v.signed(against) }),
             ),
             statCell(
               words.peak,
               true,
-              RollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
-              h.span.class(css(web.statSub)).children(fill(words.peakAt, { time: timeAt(peak) })),
+              rollingNumber(h, { key: 'lr-peak', text: int(peakVal) }),
+              h.span
+                .class(css(web.statSub))
+                .children(BlockAnalytics.fill(words.peakAt, { time: timeAt(peak) })),
             ),
           ),
         h.p.attr('role', 'status').class(css(blockChromeWeb.srOnly)).children(status),
@@ -139,14 +136,13 @@ const Control = Html.component(blockLineReplaySpec).make({
                       'stroke-dasharray': '3 3',
                       'vector-effect': 'non-scaling-stroke',
                     }),
-                    area
-                      ? h.path.key('area').attrs({
-                          d: area,
-                          fill: 'var(--data-1-fill)',
-                          'fill-opacity': '0.12',
-                          stroke: 'none',
-                        })
-                      : null,
+                    area &&
+                      h.path.key('area').attrs({
+                        d: area,
+                        fill: 'var(--data-1-fill)',
+                        'fill-opacity': '0.12',
+                        stroke: 'none',
+                      }),
                     h.path.key('today').attrs({
                       d: line,
                       fill: 'none',
@@ -220,22 +216,23 @@ const Control = Html.component(blockLineReplaySpec).make({
                 h.span.children(timeAt(v.last)),
               ),
             h.div.class(css(web.controlsRow)).children(
-              Button(h, {
+              button(h, {
                 size: 'icon',
-                onPress: Message.Toggled(),
+                onPress: BlockLineReplayState.BlockLineReplayMessage.Toggled(),
                 className: css(web.playBtn),
               })
                 .attr('aria-label', model.playing ? words.pause : words.play)
-                .children(Icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
+                .children(icon(h, { icon: model.playing ? Pause : Play, size: 16 })),
               h.div.class(css(web.sliderWrap)).children(
-                Slider(h, {
+                slider(h, {
                   key: 'line-replay-scrub',
                   value: [step],
                   min: 0,
                   max: v.last,
                   step: 1,
-                  onValueChange: (to) => Message.Seeked({ to: to[0] ?? 0 }),
-                  attrs: { 'aria-label': fill(words.scrub, { time: timeAt(step) }) },
+                  onValueChange: (to) =>
+                    BlockLineReplayState.BlockLineReplayMessage.Seeked({ to: to[0] ?? 0 }),
+                  attrs: { 'aria-label': BlockAnalytics.fill(words.scrub, { time: timeAt(step) }) },
                 }),
               ),
               h.div
@@ -243,7 +240,7 @@ const Control = Html.component(blockLineReplaySpec).make({
                 .attr('role', 'group')
                 .attr('aria-label', words.speed)
                 .children(
-                  REPLAY_SPEEDS.map((opt) =>
+                  BlockLineReplayData.REPLAY_SPEEDS.map((opt) =>
                     h.button
                       .key(opt.value)
                       .attr('type', 'button')
@@ -256,7 +253,10 @@ const Control = Html.component(blockLineReplaySpec).make({
                           model.speed === opt.value && blockChrome.pickerItemOn,
                         ),
                       )
-                      .on('click', Message.Sped({ speed: opt.value }))
+                      .on(
+                        'click',
+                        BlockLineReplayState.BlockLineReplayMessage.Sped({ speed: opt.value }),
+                      )
                       .children(opt.label),
                   ),
                 ),
@@ -281,7 +281,7 @@ const Control = Html.component(blockLineReplaySpec).make({
                           blockChromeWeb.hoverFill,
                         ),
                       )
-                      .on('click', Message.Jumped({ index: i }))
+                      .on('click', BlockLineReplayState.BlockLineReplayMessage.Jumped({ index: i }))
                       .children(
                         h.span
                           .attr('aria-hidden', 'true')
@@ -299,7 +299,7 @@ const Control = Html.component(blockLineReplaySpec).make({
                             h.span
                               .class(css(web.momentTitle, reached[i] && web.momentTitleReached))
                               .children(`${timeAt(m.at)} ${m.title}`),
-                            reached[i] ? h.span.class(css(web.momentDesc)).children(m.text) : null,
+                            reached[i] && h.span.class(css(web.momentDesc)).children(m.text),
                           ),
                       ),
                   ),
@@ -315,10 +315,10 @@ const Control = Html.component(blockLineReplaySpec).make({
  * A day's series against a typical day, replayed point by point. Playback
  * stops at each key moment; the scrubber and the moment list jump.
  */
-export function BlockLineReplay<M>(h: Html.H<M>, options: BlockLineReplayOptions<M>) {
+export function blockLineReplay<M>(h: Html.H<M>, options: BlockLineReplayOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: blockLineReplayProps(options),
-    onEmit: blockLineReplayEmit(options),
+    props: BlockLineReplayState.blockLineReplayProps(options),
+    onEmit: BlockLineReplayState.blockLineReplayEmit(options),
   });
 }

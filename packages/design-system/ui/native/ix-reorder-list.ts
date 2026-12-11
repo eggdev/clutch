@@ -1,22 +1,17 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxReorderListOptions } from '@repo/design-system/ui/ix-reorder-list-options';
-import {
-  ixReorderListEvents,
-  ixReorderListMessage,
-  ixReorderListSpec,
-  moveReorderItem,
-} from '@repo/design-system/ui/ix-reorder-list-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixReorderList } from '@repo/design-system/ui/native/styles/ix-reorder-list';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxReorderListState from '@repo/design-system/ui/ix-reorder-list-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixReorderList as ixReorderListStyles } from '@repo/design-system/ui/native/styles/ix-reorder-list';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide';
 
 const IxReorderListControl = Native.component({
-  ...ixReorderListSpec,
-  reads: nativeThemeReads,
+  ...IxReorderListState.ixReorderListSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ grabbed: null, dragging: null, snapshot: null, spoken: '' }),
   update: {
@@ -32,15 +27,15 @@ const IxReorderListControl = Native.component({
       if (from === -1 || to < 0 || to >= $.props.ids.length) {
         return $.model;
       }
-      const nextIds = moveReorderItem($.props.ids, from, to);
-      const step = $.emit(ixReorderListEvents.Reordered({ ids: nextIds })).emit(
-        ixReorderListEvents.Committed({ ids: nextIds }),
+      const nextIds = IxReorderListState.moveReorderItem($.props.ids, from, to);
+      const step = $.emit(IxReorderListState.ixReorderListEvents.Reordered({ ids: nextIds })).emit(
+        IxReorderListState.ixReorderListEvents.Committed({ ids: nextIds }),
       );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
     DragStarted: ($, { id }) => $.evolve({ dragging: id }),
     DragEnded: ($) => $.evolve({ dragging: null }),
-    Swapped: ($, { ids }) => $.emit(ixReorderListEvents.Reordered({ ids })),
+    Swapped: ($, { ids }) => $.emit(IxReorderListState.ixReorderListEvents.Reordered({ ids })),
   },
   parts: (p) => ({
     stepButton: p.part(
@@ -48,7 +43,12 @@ const IxReorderListControl = Native.component({
       (view, id: string, delta: -1 | 1, label: string, disabled: boolean) =>
         (disabled
           ? view
-          : Pressable({ view }, { onPress: ixReorderListMessage.Step({ id, delta, commit: true }) })
+          : Pressable(
+              { view },
+              {
+                onPress: IxReorderListState.ixReorderListMessage.Step({ id, delta, commit: true }),
+              },
+            )
         )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -58,17 +58,17 @@ const IxReorderListControl = Native.component({
   }),
 });
 
-export function IxReorderList<M, T, R = never>(
+export function ixReorderList<M, T, R = never>(
   h: ThemedH<M>,
   options: IxReorderListOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = ixReorderList(h.reads.theme);
+  const styles = ixReorderListStyles(h.reads.theme);
   const disabled = options.disabled === true;
   const ids = options.items.map(options.getId);
   const labels = options.items.map(options.getLabel);
   const byId = new Map(options.items.map((item) => [options.getId(item), item] as const));
   const resolve = (orderedIds: ReadonlyArray<string>): ReadonlyArray<T> => {
-    const resolved: Array<T> = [];
+    const resolved: T[] = [];
     for (const id of orderedIds) {
       const item = byId.get(id);
       if (item !== undefined) {
@@ -105,7 +105,7 @@ export function IxReorderList<M, T, R = never>(
                 })
                 .children(
                   h.view.style(styles.grip.view).children(
-                    Icon(h, {
+                    icon(h, {
                       icon: GripVertical,
                       size: 14,
                       color: h.reads.theme.fgMuted,
@@ -120,7 +120,7 @@ export function IxReorderList<M, T, R = never>(
                         ...(!canUp && styles.stepButtonDisabled.view),
                       })
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: ArrowUp,
                           size: 12,
                           color: h.reads.theme.fgMuted,
@@ -133,7 +133,7 @@ export function IxReorderList<M, T, R = never>(
                         ...(!canDown && styles.stepButtonDisabled.view),
                       })
                       .children(
-                        Icon(h, {
+                        icon(h, {
                           icon: ArrowDown,
                           size: 12,
                           color: h.reads.theme.fgMuted,

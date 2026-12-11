@@ -1,9 +1,9 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { readPull } from '@/agent/prompt';
+import * as Prompt from '@/agent/prompt';
 import type { Gh } from '@/doctor/remote';
-import { gitOrThrow } from '@/git';
+import * as Git from '@/git';
 import { upsertComment } from '@/pr-comment';
 
 /** The 5 stages of a lane run, in order. */
@@ -34,13 +34,13 @@ function commentBody(stage: Saved, early: boolean) {
  * no commit picks it up.
  */
 async function savedFile(root: string, issue: string) {
-  const common = path.resolve(root, await gitOrThrow(root, 'rev-parse', '--git-common-dir'));
+  const common = path.resolve(root, await Git.gitOrThrow(root, 'rev-parse', '--git-common-dir'));
   return path.join(common, 'clutch-stages', `${issue}.json`);
 }
 
-async function readSaved(file: string): Promise<Array<Saved>> {
+async function readSaved(file: string): Promise<Saved[]> {
   try {
-    return JSON.parse(await readFile(file, 'utf-8')) as Array<Saved>;
+    return JSON.parse(await readFile(file, 'utf-8')) as Saved[];
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return [];
@@ -55,7 +55,7 @@ export type MarkResult =
       status: 'posted';
       role: Stage;
       head: string;
-      comments: Array<{ role: Stage; head: string; url: string; edited: boolean }>;
+      comments: { role: Stage; head: string; url: string; edited: boolean }[];
     };
 
 /**
@@ -80,7 +80,7 @@ export async function markStage(options: {
     if (!issue) {
       throw new Error('Pass --pr, or --issue for a stage that runs before the PR exists.');
     }
-    const head = options.head ?? (await gitOrThrow(root, 'rev-parse', 'HEAD'));
+    const head = options.head ?? (await Git.gitOrThrow(root, 'rev-parse', 'HEAD'));
     const file = await savedFile(root, issue);
     const earlier = await readSaved(file);
     // A stage that runs again before the PR exists replaces its own work, so only its latest marker stays.
@@ -97,7 +97,7 @@ export async function markStage(options: {
   }
   let { head } = options;
   if (!head) {
-    const pull = await readPull(gh, repo, pr);
+    const pull = await Prompt.readPull(gh, repo, pr);
     ({ head } = pull);
   }
   const file = issue ? await savedFile(root, issue) : undefined;

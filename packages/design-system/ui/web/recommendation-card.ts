@@ -1,15 +1,6 @@
-import {
-  defaultRecommendationOptions,
-  defaultRecommendationQuestion,
-} from '@repo/design-system/ui/recommendation-card-options';
+import * as UiRecommendationCardOptions from '@repo/design-system/ui/recommendation-card-options';
 import type { RecommendationCardOptions } from '@repo/design-system/ui/recommendation-card-options';
-import {
-  RecommendationMessage,
-  recommendationCardSpec,
-  recommendationCardState,
-  signalText,
-  signalTone,
-} from '@repo/design-system/ui/recommendation-card-state';
+import * as RecommendationCardState from '@repo/design-system/ui/recommendation-card-state';
 import { recommendationCard as s } from '@repo/design-system/ui/styles/recommendation-card';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -25,12 +16,14 @@ const meter = <M>(h: Html.H<M>, signal: number, name: string) =>
     .class(css(s.meter))
     .children(
       [0, 1, 2].map((bar) =>
-        h.span.key(String(bar)).class(css(s.bar, bar < signal && tones[signalTone(signal)])),
+        h.span
+          .key(String(bar))
+          .class(css(s.bar, bar < signal && tones[RecommendationCardState.signalTone(signal)])),
       ),
     );
 
-const Control = Html.component(recommendationCardSpec).make({
-  ...recommendationCardState,
+const Control = Html.component(RecommendationCardState.recommendationCardSpec).make({
+  ...RecommendationCardState.recommendationCardState,
   view: (h, model) => {
     const { question, options, className } = h.props;
     const { selected, open, accepted, dismissed } = model;
@@ -55,34 +48,41 @@ const Control = Html.component(recommendationCardSpec).make({
             ),
           ),
       ),
-      open
-        ? h.div
-            .key('alternatives')
-            .attr('role', 'group')
-            .attr('aria-label', 'Other options')
-            .class(css(s.drawer))
-            .children(
-              h.span.class(css(s.drawerTitle)).children('Other options'),
-              others.map(({ option, index }) =>
-                h.button
-                  .key(option.key)
-                  .attr('type', 'button')
-                  .attr('aria-label', `${option.short}, ${option.label}`)
-                  .class(css(s.alt))
-                  .on('click', RecommendationMessage.Picked({ index }))
-                  .children(
-                    meter(h, option.signal, signalText(option.signal, option.label)),
-                    h.span.class(css(s.altShort)).children(option.short),
-                    h.span.class(css(s.altLabel)).children(option.label),
+      open &&
+        h.div
+          .key('alternatives')
+          .attr('role', 'group')
+          .attr('aria-label', 'Other options')
+          .class(css(s.drawer))
+          .children(
+            h.span.class(css(s.drawerTitle)).children('Other options'),
+            others.map(({ option, index }) =>
+              h.button
+                .key(option.key)
+                .attr('type', 'button')
+                .attr('aria-label', `${option.short}, ${option.label}`)
+                .class(css(s.alt))
+                .on('click', RecommendationCardState.RecommendationMessage.Picked({ index }))
+                .children(
+                  meter(
+                    h,
+                    option.signal,
+                    RecommendationCardState.signalText(option.signal, option.label),
                   ),
-              ),
-            )
-        : null,
+                  h.span.class(css(s.altShort)).children(option.short),
+                  h.span.class(css(s.altLabel)).children(option.label),
+                ),
+            ),
+          ),
       h.div.class(css(s.footer)).children(
         h.span
           .class(css(s.status))
           .children(
-            meter(h, active.signal, signalText(active.signal, active.label)),
+            meter(
+              h,
+              active.signal,
+              RecommendationCardState.signalText(active.signal, active.label),
+            ),
             h.span.class(css(s.statusText)).children(active.label),
           ),
         h.span.class(css(s.actions)).children(
@@ -90,18 +90,24 @@ const Control = Html.component(recommendationCardSpec).make({
             .attr('type', 'button')
             .attr('aria-expanded', open ? 'true' : 'false')
             .class(css(s.action, open && s.actionOpen))
-            .on('click', RecommendationMessage.Toggled())
+            .on('click', RecommendationCardState.RecommendationMessage.Toggled())
             .children('Alternatives'),
           h.button
             .attr('type', 'button')
             .class(css(s.action, dismissed && s.dismissed))
-            .on('click', RecommendationMessage.Dismissed({ index: selected }))
+            .on(
+              'click',
+              RecommendationCardState.RecommendationMessage.Dismissed({ index: selected }),
+            )
             .children(dismissed ? 'Dismissed' : 'Dismiss'),
           h.button
             .attr('type', 'button')
             .attr('aria-live', 'polite')
             .class(css(s.action, accepted ? s.done : s.primary))
-            .on('click', RecommendationMessage.Accepted({ index: selected }))
+            .on(
+              'click',
+              RecommendationCardState.RecommendationMessage.Accepted({ index: selected }),
+            )
             .children(accepted ? 'Accepted' : active.cta),
         ),
       ),
@@ -114,12 +120,12 @@ const Control = Html.component(recommendationCardSpec).make({
  * options and picking one promotes it; the primary action accepts and
  * "Dismiss" turns the suggestion down.
  */
-export function RecommendationCard<M>(h: Html.H<M>, options: RecommendationCardOptions<M> = {}) {
-  const list = options.options ?? defaultRecommendationOptions;
+export function recommendationCard<M>(h: Html.H<M>, options: RecommendationCardOptions<M> = {}) {
+  const list = options.options ?? UiRecommendationCardOptions.defaultRecommendationOptions;
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
-      question: options.question ?? defaultRecommendationQuestion,
+      question: options.question ?? UiRecommendationCardOptions.defaultRecommendationQuestion,
       options: list,
       ...(options.className === undefined ? {} : { className: options.className }),
     },

@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -12,7 +12,7 @@ const Samples = Native.component({
   name: 'IxIconTileSamples',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
@@ -25,7 +25,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Samples(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(h, {}) }),
 });
 
 test('native icon tile gallery tints a soft tile from its color', async () => {
@@ -38,7 +38,7 @@ test('native icon tile gallery tints a soft tile from its color', async () => {
       expect(tiles).toHaveLength(36);
       const soft = tiles.filter((node) => node.props?.['data-variant'] === 'soft');
       const fills = soft.map((node) => node.props?.['backgroundColor']);
-      const { accent, danger } = nativeTokens.light;
+      const { accent, danger } = NativeTokens.nativeTokens.light;
       expect(fills.filter((fill) => fill === `${accent}1A`)).toHaveLength(7);
       expect(fills.filter((fill) => fill === `${danger}1A`)).toHaveLength(1);
     }).pipe(

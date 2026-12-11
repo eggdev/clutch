@@ -1,22 +1,17 @@
 import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { disclosureChevron } from '@repo/design-system/ui/disclosure-state';
+import * as DisclosureState from '@repo/design-system/ui/disclosure-state';
 import type { IxShowMoreOptions } from '@repo/design-system/ui/ix-show-more-options';
-import {
-  deriveIxShowMore,
-  ixShowMoreEvents,
-  ixShowMoreMessage,
-  ixShowMoreSpec,
-} from '@repo/design-system/ui/ix-show-more-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixShowMore } from '@repo/design-system/ui/native/styles/ix-show-more';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxShowMoreState from '@repo/design-system/ui/ix-show-more-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixShowMore as ixShowMoreStyles } from '@repo/design-system/ui/native/styles/ix-show-more';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 
 const IxShowMoreControl = Native.component({
-  ...ixShowMoreSpec,
-  reads: nativeThemeReads,
+  ...IxShowMoreState.ixShowMoreSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({ uncontrolled: $.props.defaultExpanded, metrics: null }),
   update: {
@@ -28,19 +23,19 @@ const IxShowMoreControl = Native.component({
       const expanded = $.props.expanded ?? $.model.uncontrolled;
       const next = !expanded;
       const step = ($.props.expanded === undefined ? $.evolve({ uncontrolled: next }) : $).emit(
-        ixShowMoreEvents.ExpandedChange({ expanded: next }),
+        IxShowMoreState.ixShowMoreEvents.ExpandedChange({ expanded: next }),
       );
       return $.reads.theme.reducedMotion ? step : step.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => {
-    const derived = deriveIxShowMore(p.props, model);
+    const derived = IxShowMoreState.deriveIxShowMore(p.props, model);
     const regionId = p.id('region');
     return {
       ...derived,
       regionId,
       toggle: p.part('view', (view, expanded: boolean) =>
-        Pressable({ view }, { onPress: ixShowMoreMessage.Pressed() })
+        Pressable({ view }, { onPress: IxShowMoreState.ixShowMoreMessage.Pressed() })
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityState', { expanded }),
@@ -49,7 +44,7 @@ const IxShowMoreControl = Native.component({
   },
 });
 
-export function IxShowMore<M, R = never>(
+export function ixShowMore<M, R = never>(
   h: ThemedH<M>,
   options: IxShowMoreOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ) {
@@ -62,7 +57,7 @@ export function IxShowMore<M, R = never>(
     lines = 3,
     maxHeight = 320,
   } = options;
-  const styles = ixShowMore(h.reads.theme);
+  const styles = ixShowMoreStyles(h.reads.theme);
   const collapsedMaxHeight = lines * styles.root.text.lineHeight;
 
   return IxShowMoreControl(h, {
@@ -95,30 +90,29 @@ export function IxShowMore<M, R = never>(
                   : children,
               ),
           ),
-        expandable
-          ? h.view.style(styles.footer.view).children(
-              parts
-                .toggle(h.view, open)
-                .prop('aria-controls', regionId)
-                .style(styles.toggle.view)
-                .children(
-                  h.text.style(styles.toggleLabel.text).children(open ? lessLabel : moreLabel),
-                  h.view
-                    .style({
-                      ...styles.chevron.view,
-                      transform: [{ rotate: open ? '180deg' : '0deg' }],
-                    })
-                    .children(
-                      Icon(h, {
-                        icon: disclosureChevron,
-                        size: 12,
-                        strokeWidth: 1.75,
-                        color: h.reads.theme.fgMuted,
-                      }),
-                    ),
-                ),
-            )
-          : null,
+        expandable &&
+          h.view.style(styles.footer.view).children(
+            parts
+              .toggle(h.view, open)
+              .prop('aria-controls', regionId)
+              .style(styles.toggle.view)
+              .children(
+                h.text.style(styles.toggleLabel.text).children(open ? lessLabel : moreLabel),
+                h.view
+                  .style({
+                    ...styles.chevron.view,
+                    transform: [{ rotate: open ? '180deg' : '0deg' }],
+                  })
+                  .children(
+                    icon(h, {
+                      icon: DisclosureState.disclosureChevron,
+                      size: 12,
+                      strokeWidth: 1.75,
+                      color: h.reads.theme.fgMuted,
+                    }),
+                  ),
+              ),
+          ),
       );
     },
   });

@@ -1,7 +1,7 @@
-import { <%= propertyName %>Contract } from '@repo/<%= fileName %>/contract/<%= fileName %>';
+import * as Contract from '@repo/<%= fileName %>/contract/<%= fileName %>';
 <% if (repo) { %>import type { SqlDatabase } from '@repo/sync/service/database';
 import { migratePackage } from '@repo/sync/service/migrations';
-<% } %>import { serverPackage } from '@repo/sync/service/server-package.server';
+<% } %>import * as ServerPackage from '@repo/sync/service/server-package.server';
 <% if (repo) { %>
 /** Runs the SQL migrations of the <%= title %> tables. */
 export function migrate<%= className %>(db: SqlDatabase) {
@@ -14,7 +14,7 @@ export function migrate<%= className %>(db: SqlDatabase) {
  * declared job or route with no code, does not compile. The server app lists it in
  * `packages`.
  */
-export const <%= propertyName %>Server = serverPackage(<%= propertyName %>Contract, {
+export const <%= propertyName %>Server = ServerPackage.serverPackage(Contract.<%= propertyName %>Contract, {
   changes: [],
   jobs: [],
   routes: [],

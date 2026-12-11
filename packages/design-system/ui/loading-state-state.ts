@@ -12,13 +12,13 @@ export function formatElapsed(seconds: number) {
   return `${Math.floor(seconds / 60)}m ${(seconds % 60).toFixed(1)}s`;
 }
 
-const chevron = Array.from({ length: 9 }, (_, i) => {
+const chevron = globalThis.Array.from({ length: 9 }, (_, i) => {
   const row = Math.floor(i / 3);
   const column = i % 3;
   return (column + Math.abs(row - 1)) * 90;
 });
 const orbitOrder = [0, 1, 2, 5, 8, 7, 6, 3];
-const orbit = Array.from({ length: 9 }, (_, i) => {
+const orbit = globalThis.Array.from({ length: 9 }, (_, i) => {
   const step = orbitOrder.indexOf(i);
   return step === -1 ? null : step * 110;
 });
@@ -30,7 +30,7 @@ type Pattern = {
   readonly duration: number;
   readonly round: boolean;
 };
-export const patterns: Record<'Drive' | 'Dots' | 'Orbit', Pattern> = {
+export const patterns: globalThis.Record<'Drive' | 'Dots' | 'Orbit', Pattern> = {
   Drive: { delays: chevron, duration: 650, round: false },
   Dots: { delays: chevron, duration: 650, round: true },
   Orbit: { delays: orbit, duration: 950, round: false },
@@ -64,7 +64,7 @@ function easeInOut(x: number) {
  */
 export function pixelFrames(delay: number, duration: number) {
   const frame = 1000 / 60;
-  return Array.from({ length: Math.round(duration / frame) }, (_, i) => {
+  return globalThis.Array.from({ length: Math.round(duration / frame) }, (_, i) => {
     const phase = ((((i * frame - delay) % duration) + duration) % duration) / duration;
     return phase < 0.4 ? easeInOut(phase / 0.4) : 1 - easeInOut((phase - 0.4) / 0.6);
   });

@@ -1,64 +1,61 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  textAreaSampleCopy,
-  textAreaSampleMessage,
-  textAreaSampleSent,
-  textAreaSampleSpec,
-  textAreaSampleState,
-} from '@repo/application/ui/gallery-text-area';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Text } from '@repo/design-system/ui/native/text';
-import { TextArea } from '@repo/design-system/ui/native/text-area';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as GalleryTextArea from '@repo/application/ui/gallery-text-area';
+import { button } from '@repo/design-system/ui/native/button';
+import { text } from '@repo/design-system/ui/native/text';
+import { textArea } from '@repo/design-system/ui/native/text-area';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-const Demo = Native.component({ ...textAreaSampleSpec, reads: nativeThemeReads }).make({
-  ...textAreaSampleState,
+const Demo = Native.component({
+  ...GalleryTextArea.textAreaSampleSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...GalleryTextArea.textAreaSampleState,
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 16 }).children(
-      TextArea(h, {
+      textArea(h, {
         id: 'gallery-text-area-reply',
-        label: textAreaSampleCopy.label,
-        description: textAreaSampleCopy.description,
-        placeholder: textAreaSampleCopy.placeholder,
+        label: GalleryTextArea.textAreaSampleCopy.label,
+        description: GalleryTextArea.textAreaSampleCopy.description,
+        placeholder: GalleryTextArea.textAreaSampleCopy.placeholder,
         value: model.reply,
-        maxLength: textAreaSampleCopy.maxLength,
+        maxLength: GalleryTextArea.textAreaSampleCopy.maxLength,
         error: model.error ?? undefined,
         required: true,
-        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
-        onSubmit: textAreaSampleMessage.Sent(),
+        onUpdate: (value) => GalleryTextArea.textAreaSampleMessage.Edited({ value }),
+        onSubmit: GalleryTextArea.textAreaSampleMessage.Sent(),
       }).key('reply'),
       h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-        Button(h, {
-          label: textAreaSampleCopy.send,
+        button(h, {
+          label: GalleryTextArea.textAreaSampleCopy.send,
           variant: 'primary',
-          onPress: textAreaSampleMessage.Sent(),
+          onPress: GalleryTextArea.textAreaSampleMessage.Sent(),
         }).key('send'),
-        Text(h).key('sent').children(textAreaSampleSent(model)),
+        text(h).key('sent').children(GalleryTextArea.textAreaSampleSent(model)),
       ),
-      TextArea(h, {
+      textArea(h, {
         id: 'gallery-text-area-bio',
-        label: textAreaSampleCopy.bioLabel,
-        value: textAreaSampleCopy.bio,
+        label: GalleryTextArea.textAreaSampleCopy.bioLabel,
+        value: GalleryTextArea.textAreaSampleCopy.bio,
         maxLength: 160,
         rows: 2,
-        error: textAreaSampleCopy.bioError,
-        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+        error: GalleryTextArea.textAreaSampleCopy.bioError,
+        onUpdate: (value) => GalleryTextArea.textAreaSampleMessage.Edited({ value }),
       }).key('bio'),
-      TextArea(h, {
-        label: textAreaSampleCopy.envLabel,
-        value: textAreaSampleCopy.env,
+      textArea(h, {
+        label: GalleryTextArea.textAreaSampleCopy.envLabel,
+        value: GalleryTextArea.textAreaSampleCopy.env,
         rows: 2,
         mono: true,
-        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+        onUpdate: (value) => GalleryTextArea.textAreaSampleMessage.Edited({ value }),
       }).key('env'),
-      TextArea(h, {
+      textArea(h, {
         id: 'gallery-text-area-note',
-        label: textAreaSampleCopy.noteLabel,
-        value: textAreaSampleCopy.note,
+        label: GalleryTextArea.textAreaSampleCopy.noteLabel,
+        value: GalleryTextArea.textAreaSampleCopy.note,
         rows: 2,
         disabled: true,
-        onUpdate: (value) => textAreaSampleMessage.Edited({ value }),
+        onUpdate: (value) => GalleryTextArea.textAreaSampleMessage.Edited({ value }),
       }).key('note'),
     ),
 });

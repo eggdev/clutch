@@ -1,5 +1,5 @@
-import { linearTicks, niceDomain } from '@repo/design-system/ui/advanced-cartesian/scales';
-import { liveLineDefaultColor } from '@repo/design-system/ui/live-line-chart-options';
+import * as Scales from '@repo/design-system/ui/advanced-cartesian/scales';
+import * as UiLiveLineChartOptions from '@repo/design-system/ui/live-line-chart-options';
 import type {
   LiveLineChartOptions,
   LiveLinePoint,
@@ -77,7 +77,7 @@ export function liveLineScene(
   const height = measuredHeight > 0 ? measuredHeight : liveLineDefaultHeight;
   const innerWidth = Math.max(1, width - liveLineMargin.left - liveLineMargin.right);
   const innerHeight = Math.max(1, height - liveLineMargin.top - liveLineMargin.bottom);
-  const color = options.color ?? liveLineDefaultColor;
+  const color = options.color ?? UiLiveLineChartOptions.liveLineDefaultColor;
   const windowSeconds = Math.max(5, options.windowSeconds ?? 30);
   const formatValue = options.formatValue ?? ((v: number) => v.toFixed(1));
   const formatAxisValue = options.formatAxisValue ?? ((v: number) => v.toFixed(0));
@@ -99,14 +99,14 @@ export function liveLineScene(
     maxVal = 120;
   }
   const pad = Math.max(2, (maxVal - minVal) * 0.12);
-  const [yMin, yMax] = niceDomain([minVal - pad, maxVal + pad], 4);
+  const [yMin, yMax] = Scales.niceDomain([minVal - pad, maxVal + pad], 4);
   const ySpan = Math.max(1e-6, yMax - yMin);
   const xSpan = Math.max(1, windowSeconds);
   const xOf = (t: number) =>
     Math.max(0, Math.min(innerWidth, ((t - startTime) / xSpan) * innerWidth));
   const yOf = (v: number) => innerHeight - ((v - yMin) / ySpan) * innerHeight;
 
-  const points: Array<LiveLinePlottedPoint> = active.map((pt, index) => ({
+  const points: LiveLinePlottedPoint[] = active.map((pt, index) => ({
     index,
     time: pt.time,
     timeLabel: formatLiveTime(pt.time),
@@ -126,13 +126,13 @@ export function liveLineScene(
       ? `${linePath} L${lastPt.x.toFixed(1)},${innerHeight.toFixed(1)} L${firstPt.x.toFixed(1)},${innerHeight.toFixed(1)} Z`
       : '';
 
-  const yTicks = linearTicks([yMin, yMax], 4).map((v) => ({
+  const yTicks = Scales.linearTicks([yMin, yMax], 4).map((v) => ({
     position: yOf(v),
     label: formatAxisValue(v),
   }));
 
   const xTickCount = 4;
-  const xTicks: Array<LiveLineTick> = Array.from({ length: xTickCount + 1 }, (_, i) => {
+  const xTicks: LiveLineTick[] = globalThis.Array.from({ length: xTickCount + 1 }, (_, i) => {
     const t = startTime + (xSpan * i) / xTickCount;
     return { position: xOf(t), label: formatLiveTime(t) };
   });

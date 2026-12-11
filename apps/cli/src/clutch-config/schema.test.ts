@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import path from 'node:path';
 
-import { coreJourneys } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 
 import { validateClutchConfig } from '@/clutch-config/schema';
 
@@ -353,7 +353,7 @@ test('the core journey list matches the headings of the catalog', async () => {
     path.join(import.meta.dir, '../../../../docs/contributing/journeys/core.md'),
   ).text();
   const names = [...catalog.matchAll(/^## .+ \(`([a-z-]+)`\)$/gmu)].map((match) => match[1]);
-  expect(names).toEqual([...coreJourneys]);
+  expect(names).toEqual([...Catalog.coreJourneys]);
 });
 
 test('an invalid ISO date produces a diagnostic rather than throwing', () => {

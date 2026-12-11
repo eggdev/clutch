@@ -7,7 +7,7 @@ import type {
   DayModifiers,
 } from '@repo/design-system/ui/calendar-options';
 import type { CalendarMessage } from '@repo/design-system/ui/calendar-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import { icon } from '@repo/design-system/ui/native/icon';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
@@ -28,7 +28,7 @@ export type NativeCalendarChild = NativeCalendarContent | string | false | null 
 export type NativePartProps = {
   readonly key?: string | undefined;
   readonly style: Native.TextStyle;
-  readonly props: Readonly<Record<string, unknown>>;
+  readonly props: Readonly<globalThis.Record<string, unknown>>;
   readonly onPress?: CalendarMessage | undefined;
   readonly disabled?: boolean | undefined;
   readonly children: ReadonlyArray<NativeCalendarChild>;
@@ -103,7 +103,7 @@ export function renderPressable(h: NativeCalendarH, props: NativePartProps) {
 export const nativeRdpComponents: ResolvedNativeComponents = {
   CaptionLabel: renderText,
   Chevron: (h, { orientation, disabled }) =>
-    Icon(h, {
+    icon(h, {
       icon: orientation === 'left' ? ChevronLeft : ChevronRight,
       size: 16,
       color: disabled === true ? h.reads.theme.fgMuted : h.reads.theme.fg,

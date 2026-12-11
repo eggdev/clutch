@@ -1,4 +1,4 @@
-import { blockStatusLabels } from '@repo/design-system/ui/block-analytics';
+import * as BlockAnalytics from '@repo/design-system/ui/block-analytics';
 import type { BlockStatusLabels, BlockStatusOptions } from '@repo/design-system/ui/block-analytics';
 
 /** The screen the block takes apart: a total with its period switch, a bar per day, recent items and a notice. */
@@ -34,7 +34,7 @@ export type BlockExplodedViewLabels = BlockStatusLabels & {
 };
 
 export const explodedViewLabels: BlockExplodedViewLabels = {
-  ...blockStatusLabels,
+  ...BlockAnalytics.blockStatusLabels,
   frame: 'Exploded view. Scroll to move through the story.',
   jump: 'Jump to a step',
 };

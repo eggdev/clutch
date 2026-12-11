@@ -1,15 +1,15 @@
 import type { CodeTabsOptions } from '@repo/design-system/ui/code-tabs-options';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { codeTabs } from '@repo/design-system/ui/native/styles/code-tabs';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { codeTabs as codeTabsStyles } from '@repo/design-system/ui/native/styles/code-tabs';
+import { tabs } from '@repo/design-system/ui/native/tabs';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** Tabs of code listings, and a button that copies the open one. */
-export const CodeTabs = <M>(h: ThemedH<M>, options: CodeTabsOptions<M>) => {
-  const s = codeTabs(h.reads.theme);
+export const codeTabs = <M>(h: ThemedH<M>, options: CodeTabsOptions<M>) => {
+  const s = codeTabsStyles(h.reads.theme);
   const last = Math.max(0, options.tabs.length - 1);
   const first = Math.max(0, Math.min(last, options.defaultTab ?? 0));
-  return Tabs(h, {
+  return tabs(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     variant: 'underline',
     tabs: options.tabs.map((_, index) => String(index)),
@@ -25,7 +25,7 @@ export const CodeTabs = <M>(h: ThemedH<M>, options: CodeTabsOptions<M>) => {
               .children(
                 options.tabs.map((tab, index) => p.trigger(String(index)).children(tab.label)),
               ),
-            CopyButton(h, {
+            copyButton(h, {
               key: `${options.key ?? 'code-tabs'}-copy`,
               value: options.tabs[Number(p.value)]?.code ?? '',
               label: options.copyLabel ?? 'Copy',

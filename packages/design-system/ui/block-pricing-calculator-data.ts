@@ -1,5 +1,5 @@
 import type { Plan, PlanId } from '@repo/design-system/ui/block-usage-pricing-data';
-import { PLANS, YEARLY_DISCOUNT } from '@repo/design-system/ui/block-usage-pricing-data';
+import * as BlockUsagePricingData from '@repo/design-system/ui/block-usage-pricing-data';
 
 /** Team sizes the slider steps through. */
 export const SEAT_STOPS = [1, 2, 3, 5, 8, 12, 18, 25, 40, 60, 100] as const;
@@ -13,7 +13,7 @@ export type PlanCopy = {
   readonly more: ReadonlyArray<{ readonly from: number; readonly text: string }>;
 };
 
-export const PLAN_COPY: Readonly<Record<PlanId, PlanCopy>> = {
+export const PLAN_COPY: Readonly<globalThis.Record<PlanId, PlanCopy>> = {
   solo: {
     tagline: 'One room, a few practitioners',
     features: ['Online booking page', 'Text and email reminders', 'One room calendar'],
@@ -51,7 +51,7 @@ const fallbackPlan: Plan = {
 };
 
 export const recommendedPlan = (seats: number): Plan =>
-  PLANS.find((p) => fits(p, seats)) ?? fallbackPlan;
+  BlockUsagePricingData.PLANS.find((p) => fits(p, seats)) ?? fallbackPlan;
 
 export const seatCents = (plan: Plan, yearly: boolean): number =>
-  Math.round(plan.monthlyCents * (yearly ? 1 - YEARLY_DISCOUNT : 1));
+  Math.round(plan.monthlyCents * (yearly ? 1 - BlockUsagePricingData.YEARLY_DISCOUNT : 1));

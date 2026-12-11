@@ -1,9 +1,9 @@
-import { iconMetrics, iconPath } from '@repo/design-system/ui/icon-path';
+import * as IconPath from '@repo/design-system/ui/icon-path';
 import type { IconOptions } from '@repo/design-system/ui/options';
 import type { Html } from 'effect/ui/html';
 
-export function Icon<M>(h: Html.H<M>, options: IconOptions) {
-  const { size, strokeWidth } = iconMetrics(options);
+export function icon<M>(h: Html.H<M>, options: IconOptions) {
+  const { size, strokeWidth } = IconPath.iconMetrics(options);
   return h.svg
     .attrs({
       width: String(size),
@@ -21,7 +21,7 @@ export function Icon<M>(h: Html.H<M>, options: IconOptions) {
     })
     .children(
       options.icon.map((shape) =>
-        h.path.attrs({ d: iconPath(shape), fill: shape[1]['fill']?.toString() }),
+        h.path.attrs({ d: IconPath.iconPath(shape), fill: shape[1]['fill']?.toString() }),
       ),
     );
 }

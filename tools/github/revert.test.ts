@@ -1,18 +1,18 @@
 import { expect, test } from 'bun:test';
 
-import { revertTitle, runRevert, targetOf } from '@tools/github/revert';
+import * as Revert from '@tools/github/revert';
 import type { Target } from '@tools/github/revert';
 import type { Result, Run } from '@tools/github/stack';
-import { packageName } from '@tools/release/changeset';
+import * as Changeset from '@tools/release/changeset';
 
 const sha = 'abc1234def5678';
 const dir = '/tmp/clutch-revert-test';
 
 /** A fake runner for a merge commit with two parents. `answers` override by command prefix. */
-function fake(answers: Array<[string, Partial<Result> | Array<Partial<Result>>]> = []) {
-  const calls: Array<string> = [];
+function fake(answers: [string, Partial<Result> | Partial<Result>[]][] = []) {
+  const calls: string[] = [];
   const used = new Map<string, number>();
-  const defaults: Array<[string, Partial<Result>]> = [
+  const defaults: [string, Partial<Result>][] = [
     ['git ls-remote', { ok: false }],
     ['git show-ref', { ok: false }],
     [`git -C ${dir} rev-list`, { out: `${sha} p1 p2\n` }],
@@ -44,9 +44,9 @@ const target: Target = {
 };
 
 async function revert(gh: ReturnType<typeof fake>, change: Partial<Target> = {}) {
-  const written: Array<[string, string]> = [];
-  const lines: Array<string> = [];
-  const result = await runRevert(
+  const written: [string, string][] = [];
+  const lines: string[] = [];
+  const result = await Revert.runRevert(
     gh.run,
     'acme/shop',
     { ...target, ...change },
@@ -63,8 +63,8 @@ async function revert(gh: ReturnType<typeof fake>, change: Partial<Target> = {})
 }
 
 test('the revert title is a conventional revert: that fits one commit line', () => {
-  expect(revertTitle('feat(cli): add x (CL-1)')).toBe('revert: feat(cli): add x (CL-1)');
-  const long = revertTitle(`feat(cli): ${'word '.repeat(20)}`);
+  expect(Revert.revertTitle('feat(cli): add x (CL-1)')).toBe('revert: feat(cli): add x (CL-1)');
+  const long = Revert.revertTitle(`feat(cli): ${'word '.repeat(20)}`);
   expect(long.length).toBeLessThanOrEqual(72);
   expect(long).toStartWith('revert: feat(cli): word');
   expect(long).toEndWith('...');
@@ -80,7 +80,7 @@ test('a merged PR is reverted in a temporary worktree on revert/<n>, pushed as t
   expect(written).toEqual([
     [
       '.changeset/revert-75.md',
-      `---\n'${await packageName(process.cwd())}': patch\n---\n\nrevert: docs(skills): add x (CL-119)\n`,
+      `---\n'${await Changeset.packageName(process.cwd())}': patch\n---\n\nrevert: docs(skills): add x (CL-119)\n`,
     ],
   ]);
   expect(gh.calls).toContain(`bun install --frozen-lockfile --silent --cwd ${dir}`);
@@ -187,14 +187,14 @@ const mergedView = (state: string, oid: string | null) =>
   ]);
 
 test('the target is the merged PR, with its drill label, and an open PR has none', async () => {
-  expect(await targetOf(mergedView('MERGED', sha).run, 'acme/shop', '75')).toEqual({
+  expect(await Revert.targetOf(mergedView('MERGED', sha).run, 'acme/shop', '75')).toEqual({
     pr: '75',
     sha,
     title: 'feat: x',
     base: 'main',
     drill: true,
   });
-  await expect(targetOf(mergedView('OPEN', null).run, 'acme/shop', '75')).rejects.toThrow(
+  await expect(Revert.targetOf(mergedView('OPEN', null).run, 'acme/shop', '75')).rejects.toThrow(
     '#75 is open, not merged',
   );
 });
@@ -210,9 +210,9 @@ test('a revert removes only what it made, and says what it could not remove', as
   expect(halfway.calls.some((call) => call.startsWith('git worktree remove'))).toBe(false);
   // The revert opened its PR, but the worktree would not go: say so, with the command.
   const stuck = fake([['git worktree remove', { ok: false, err: 'locked' }]]);
-  const lines: Array<string> = [];
+  const lines: string[] = [];
   await expect(
-    runRevert(stuck.run, 'acme/shop', target, {
+    Revert.runRevert(stuck.run, 'acme/shop', target, {
       dir,
       write: () => Promise.resolve(),
       log: (line) => lines.push(line),

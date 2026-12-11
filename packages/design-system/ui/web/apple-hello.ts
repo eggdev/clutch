@@ -1,7 +1,7 @@
 import type { AppleHelloOptions } from '@repo/design-system/ui/apple-hello-options';
 import { svgTraces } from '@repo/design-system/ui/styles/svg-traces';
-import { cssEasing, cssSeconds, helloStrokes } from '@repo/design-system/ui/svg-trace-motion';
-import { HELLO_STROKE_WIDTH, HELLO_VIEW_BOX } from '@repo/design-system/ui/svg-trace-paths';
+import * as SvgTraceMotion from '@repo/design-system/ui/svg-trace-motion';
+import * as SvgTracePaths from '@repo/design-system/ui/svg-trace-paths';
 import { svgTracesWeb } from '@repo/design-system/ui/web/internal/svg-traces.stylex';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
@@ -11,20 +11,20 @@ import type { Html } from 'effect/ui/html';
  * tall h loop, then "ello". Pass a new `replay` to draw again. Under `prefers-reduced-motion:
  * reduce` the whole word shows at once.
  */
-export function AppleHello<M>(h: Html.H<M>, options: AppleHelloOptions = {}) {
+export function appleHello<M>(h: Html.H<M>, options: AppleHelloOptions = {}) {
   const replay = options.replay ?? 0;
   return h.svg
     .attrs({
-      viewBox: HELLO_VIEW_BOX,
+      viewBox: SvgTracePaths.HELLO_VIEW_BOX,
       fill: 'none',
       stroke: 'currentColor',
-      'stroke-width': String(HELLO_STROKE_WIDTH),
+      'stroke-width': String(SvgTracePaths.HELLO_STROKE_WIDTH),
       role: 'img',
       'aria-label': options.label ?? 'hello',
     })
     .class(stylex.props(svgTraces.hello, svgTracesWeb.hello).className, options.className)
     .children(
-      helloStrokes(options.duration ?? 0.9).map((stroke, index) =>
+      SvgTraceMotion.helloStrokes(options.duration ?? 0.9).map((stroke, index) =>
         h.path
           .key(`${replay}-${index}`)
           .attrs({
@@ -35,9 +35,9 @@ export function AppleHello<M>(h: Html.H<M>, options: AppleHelloOptions = {}) {
           })
           .class(stylex.props(svgTracesWeb.stroke).className)
           .style({
-            animationDelay: cssSeconds(stroke.delay),
-            animationDuration: cssSeconds(stroke.duration),
-            animationTimingFunction: cssEasing(stroke.ease),
+            animationDelay: SvgTraceMotion.cssSeconds(stroke.delay),
+            animationDuration: SvgTraceMotion.cssSeconds(stroke.duration),
+            animationTimingFunction: SvgTraceMotion.cssEasing(stroke.ease),
           }),
       ),
     );

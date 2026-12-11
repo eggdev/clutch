@@ -1,10 +1,6 @@
-import {
-  GARMENTS,
-  garmentPalette,
-  paintGarmentColor,
-} from '@repo/design-system/ui/block-product-listing-data';
+import * as BlockProductListingData from '@repo/design-system/ui/block-product-listing-data';
 import type { GarmentKind, GarmentPart } from '@repo/design-system/ui/block-product-listing-data';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 function rectD(x: number, y: number, w: number, h: number): string {
@@ -16,32 +12,32 @@ function ellipseD(cx: number, cy: number, rx: number, ry: number): string {
 }
 
 function renderNativePart(
-  palette: ReturnType<typeof garmentPalette>,
+  palette: ReturnType<typeof BlockProductListingData.garmentPalette>,
   part: GarmentPart,
   key: string,
 ) {
   const [tag, attrs] = part;
   if (tag === 'path') {
-    return chartPath
+    return ChartSvg.chartPath
       .key(key)
       .prop('d', attrs.d)
-      .prop('fill', paintGarmentColor(palette, attrs.fill))
+      .prop('fill', BlockProductListingData.paintGarmentColor(palette, attrs.fill))
       .prop('stroke', palette.outline)
       .prop('strokeWidth', attrs.strokeWidth ? Number(attrs.strokeWidth) : 1.2);
   }
   if (tag === 'rect') {
-    return chartPath
+    return ChartSvg.chartPath
       .key(key)
       .prop('d', rectD(Number(attrs.x), Number(attrs.y), Number(attrs.width), Number(attrs.height)))
-      .prop('fill', paintGarmentColor(palette, attrs.fill))
+      .prop('fill', BlockProductListingData.paintGarmentColor(palette, attrs.fill))
       .prop('stroke', palette.outline)
       .prop('strokeWidth', 1.2);
   }
   const r = Number(attrs.r);
-  return chartPath
+  return ChartSvg.chartPath
     .key(key)
     .prop('d', ellipseD(Number(attrs.cx), Number(attrs.cy), r, r))
-    .prop('fill', paintGarmentColor(palette, attrs.fill))
+    .prop('fill', BlockProductListingData.paintGarmentColor(palette, attrs.fill))
     .prop('stroke', palette.outline)
     .prop('strokeWidth', 1.2);
 }
@@ -57,24 +53,24 @@ export function garmentArtNative<M>(
   },
 ) {
   const viewIdx = options.view ?? 0;
-  const parts = GARMENTS[options.kind][viewIdx];
+  const parts = BlockProductListingData.GARMENTS[options.kind][viewIdx];
   const key = `${options.kind}-${viewIdx}`;
-  const palette = garmentPalette(options.tone);
+  const palette = BlockProductListingData.garmentPalette(options.tone);
   const w = options.width ?? 160;
   const hPx = options.height ?? 200;
 
-  return chartSurface
+  return ChartSvg.chartSurface
     .prop('vbWidth', 100)
     .prop('vbHeight', 125)
     .prop('bbWidth', w)
     .prop('bbHeight', hPx)
     .style({ width: w, height: hPx })
     .children(
-      chartPath
+      ChartSvg.chartPath
         .key(`${key}-tile`)
         .prop('d', rectD(0, 0, 100, 125))
         .prop('fill', palette.tile),
-      chartPath
+      ChartSvg.chartPath
         .key(`${key}-floor`)
         .prop('d', ellipseD(50, 108, 30, 4))
         .prop('fill', palette.floor),

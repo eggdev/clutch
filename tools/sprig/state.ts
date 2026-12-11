@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { must } from '@tools/github/github';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 
 /**
@@ -32,7 +32,7 @@ export type State = {
  */
 export type Bisect = {
   red: string;
-  jobs: Array<string>;
+  jobs: string[];
   good: string;
   bad: string;
   probe?: string;
@@ -41,7 +41,7 @@ export type Bisect = {
 
 /** The state file of the clone at `root`. */
 export async function stateFile(run: Run, root: string) {
-  const common = await must(run, ['git', '-C', root, 'rev-parse', '--git-common-dir']);
+  const common = await Github.must(run, ['git', '-C', root, 'rev-parse', '--git-common-dir']);
   return path.join(path.resolve(root, common), 'sprig', 'state.json');
 }
 

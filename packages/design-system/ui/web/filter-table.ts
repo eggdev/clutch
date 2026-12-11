@@ -2,89 +2,79 @@ import type {
   FilterTableOptions,
   FilterTableTone,
 } from '@repo/design-system/ui/filter-table-options';
-import {
-  filterTableBindings,
-  filterTableChips,
-  FilterTableMessage,
-  filterTableSpec,
-  filterTableState,
-  filterTableStatusOf,
-  filterTableVisibleRows,
-  filterTableEmptyText,
-} from '@repo/design-system/ui/filter-table-state';
-import { filterTable } from '@repo/design-system/ui/styles/filter-table';
-import { dataError } from '@repo/design-system/ui/web/internal/data-state';
+import * as FilterTableState from '@repo/design-system/ui/filter-table-state';
+import { filterTable as filterTableStyles } from '@repo/design-system/ui/styles/filter-table';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
-import { SearchInput } from '@repo/design-system/ui/web/search-input';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import { searchInput } from '@repo/design-system/ui/web/search-input';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 
 const cls = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const dotStyle: Record<FilterTableTone, typeof filterTable.dotNeutral> = {
-  neutral: filterTable.dotNeutral,
-  info: filterTable.dotInfo,
-  success: filterTable.dotSuccess,
-  warning: filterTable.dotWarning,
+const dotStyle: globalThis.Record<FilterTableTone, typeof filterTableStyles.dotNeutral> = {
+  neutral: filterTableStyles.dotNeutral,
+  info: filterTableStyles.dotInfo,
+  success: filterTableStyles.dotSuccess,
+  warning: filterTableStyles.dotWarning,
 };
-const pillStyle: Record<FilterTableTone, typeof filterTable.pillNeutral> = {
-  neutral: filterTable.pillNeutral,
-  info: filterTable.pillInfo,
-  success: filterTable.pillSuccess,
-  warning: filterTable.pillWarning,
+const pillStyle: globalThis.Record<FilterTableTone, typeof filterTableStyles.pillNeutral> = {
+  neutral: filterTableStyles.pillNeutral,
+  info: filterTableStyles.pillInfo,
+  success: filterTableStyles.pillSuccess,
+  warning: filterTableStyles.pillWarning,
 };
 
-const Control = Html.component(filterTableSpec).make({
-  ...filterTableState,
+const Control = Html.component(FilterTableState.filterTableSpec).make({
+  ...FilterTableState.filterTableState,
   view: (h, model) => {
     const { label, columns, labels, className, status } = h.props;
-    const visible = filterTableVisibleRows(h.props, model);
+    const visible = FilterTableState.filterTableVisibleRows(h.props, model);
     const cell = (grow: number, primary: boolean) =>
       h.span
         .attr('role', 'cell')
-        .class(cls(filterTable.cell, primary && filterTable.primary))
+        .class(cls(filterTableStyles.cell, primary && filterTableStyles.primary))
         .style({ flexGrow: String(grow) });
     if (status === 'error') {
-      return h.div.class(cls(filterTable.root), className).children(
-        dataError(h, {
+      return h.div.class(cls(filterTableStyles.root), className).children(
+        DataState.dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: h.props.canRetry ? FilterTableMessage.Retried() : undefined,
+          onRetry: h.props.canRetry ? FilterTableState.FilterTableMessage.Retried() : undefined,
         }),
       );
     }
     const loading = status === 'loading';
     const query = model.query.trim();
-    return h.div.class(cls(filterTable.root), className).children(
-      h.div.class(cls(filterTable.toolbar)).children(
-        SearchInput(h, {
+    return h.div.class(cls(filterTableStyles.root), className).children(
+      h.div.class(cls(filterTableStyles.toolbar)).children(
+        searchInput(h, {
           value: model.query,
           attrs: { 'aria-label': labels.search, placeholder: labels.searchPlaceholder },
-          onInput: (value) => FilterTableMessage.Searched({ query: value }),
-          onClear: () => FilterTableMessage.Searched({ query: '' }),
+          onInput: (value) => FilterTableState.FilterTableMessage.Searched({ query: value }),
+          onClear: () => FilterTableState.FilterTableMessage.Searched({ query: '' }),
         }),
         h.div
           .attrs({ role: 'group', 'aria-label': labels.filterBy })
-          .class(cls(filterTable.chips))
+          .class(cls(filterTableStyles.chips))
           .children(
-            filterTableChips(h.props).map((chip) => {
+            FilterTableState.filterTableChips(h.props).map((chip) => {
               const active = model.filter === chip.key;
               return h.button
                 .key(chip.key)
                 .attrs({ type: 'button', 'aria-pressed': active ? 'true' : 'false' })
-                .class(cls(filterTable.chip, active && filterTable.active))
-                .on('click', FilterTableMessage.ChoseFilter({ key: chip.key }))
+                .class(cls(filterTableStyles.chip, active && filterTableStyles.active))
+                .on('click', FilterTableState.FilterTableMessage.ChoseFilter({ key: chip.key }))
                 .children(
-                  chip.tone === undefined
-                    ? null
-                    : h.span
-                        .attr('aria-hidden', 'true')
-                        .class(cls(filterTable.dot, dotStyle[chip.tone])),
+                  chip.tone !== undefined &&
+                    h.span
+                      .attr('aria-hidden', 'true')
+                      .class(cls(filterTableStyles.dot, dotStyle[chip.tone])),
                   chip.label,
                   h.span
-                    .class(cls(filterTable.count, active && filterTable.countActive))
+                    .class(cls(filterTableStyles.count, active && filterTableStyles.countActive))
                     .children(String(chip.count)),
                 );
             }),
@@ -92,7 +82,7 @@ const Control = Html.component(filterTableSpec).make({
       ),
       h.div
         .attrs({ role: 'region', 'aria-label': label, tabindex: '0' })
-        .class(cls(filterTable.surface))
+        .class(cls(filterTableStyles.surface))
         .children(
           h.div
             .attrs({
@@ -103,45 +93,43 @@ const Control = Html.component(filterTableSpec).make({
             .children(
               h.div
                 .attr('role', 'row')
-                .class(cls(filterTable.row, filterTable.heading))
+                .class(cls(filterTableStyles.row, filterTableStyles.heading))
                 .children(
                   columns.map((column) =>
                     h.span
                       .key(column.id)
                       .attr('role', 'columnheader')
-                      .class(cls(filterTable.cell))
+                      .class(cls(filterTableStyles.cell))
                       .style({ flexGrow: String(column.grow) })
                       .children(column.label),
                   ),
                   h.span
                     .attr('role', 'columnheader')
-                    .class(cls(filterTable.cell, filterTable.statusCell))
+                    .class(cls(filterTableStyles.cell, filterTableStyles.statusCell))
                     .children(labels.statusColumn),
                 ),
               loading
-                ? Array.from({ length: 4 }, (_, index) =>
+                ? globalThis.Array.from({ length: 4 }, (_, index) =>
                     h.div
                       .key(`skeleton-${index}`)
                       .attr('role', 'row')
-                      .class(cls(filterTable.row))
+                      .class(cls(filterTableStyles.row))
                       .children(
                         h.span
                           .attr('role', 'cell')
-                          .class(cls(filterTable.cell))
+                          .class(cls(filterTableStyles.cell))
                           .children(
-                            Skeleton(h, { className: cls(filterTable.skeleton) }),
-                            index === 0
-                              ? h.span.class(cls(a11y.hidden)).children(labels.loading)
-                              : null,
+                            skeleton(h, { className: cls(filterTableStyles.skeleton) }),
+                            index === 0 && h.span.class(cls(a11y.hidden)).children(labels.loading),
                           ),
                       ),
                   )
                 : visible.map((row) => {
-                    const rowStatus = filterTableStatusOf(h.props, row.status);
+                    const rowStatus = FilterTableState.filterTableStatusOf(h.props, row.status);
                     return h.div
                       .key(row.id)
                       .attr('role', 'row')
-                      .class(cls(filterTable.row))
+                      .class(cls(filterTableStyles.row))
                       .children(
                         columns.map((column, index) =>
                           cell(column.grow, index === 0)
@@ -150,20 +138,20 @@ const Control = Html.component(filterTableSpec).make({
                         ),
                         h.span
                           .attr('role', 'cell')
-                          .class(cls(filterTable.cell, filterTable.statusCell))
+                          .class(cls(filterTableStyles.cell, filterTableStyles.statusCell))
                           .children(
                             h.span
-                              .class(cls(filterTable.pill, pillStyle[rowStatus.tone]))
+                              .class(cls(filterTableStyles.pill, pillStyle[rowStatus.tone]))
                               .children(rowStatus.label),
                           ),
                       );
                   }),
             ),
-          !loading && visible.length === 0
-            ? h.div
-                .class(cls(filterTable.empty))
-                .children(filterTableEmptyText(h.props, labels, query))
-            : null,
+          !loading &&
+            visible.length === 0 &&
+            h.div
+              .class(cls(filterTableStyles.empty))
+              .children(FilterTableState.filterTableEmptyText(h.props, labels, query)),
         ),
     );
   },
@@ -174,6 +162,6 @@ const Control = Html.component(filterTableSpec).make({
  * count, and the rows that pass both. The caller owns the rows and hears the
  * filter and the search.
  */
-export function FilterTable<M>(h: Html.H<M>, options: FilterTableOptions<M>) {
-  return Control(h, filterTableBindings(options));
+export function filterTable<M>(h: Html.H<M>, options: FilterTableOptions<M>) {
+  return Control(h, FilterTableState.filterTableBindings(options));
 }

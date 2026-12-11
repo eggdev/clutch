@@ -3,8 +3,8 @@ import path from 'node:path';
 
 import { afterEdit } from '@tools/agent-hooks/after-edit';
 import { endOfTurn } from '@tools/agent-hooks/end-of-turn';
-import { guardGuardrails, guardrailList } from '@tools/agent-hooks/guard-guardrails';
-import { editedFiles } from '@tools/agent-hooks/payload';
+import * as GuardGuardrails from '@tools/agent-hooks/guard-guardrails';
+import * as Payload from '@tools/agent-hooks/payload';
 import type { Run } from '@tools/agent-hooks/payload';
 import { inRepo } from '@tools/testing/in-repo';
 import { Option } from 'effect';
@@ -16,8 +16,8 @@ const list = JSON.stringify({ patterns: ['oxlint.config.ts', 'tools/lint/**'] })
 const decision = (stdout = '') => JSON.parse(stdout).hookSpecificOutput;
 
 /** A runner that records each command and answers from `answers`, in order. */
-function fakeRunner(answers: Array<{ exitCode: number; output: string }>) {
-  const commands: Array<string> = [];
+function fakeRunner(answers: { exitCode: number; output: string }[]) {
+  const commands: string[] = [];
   const runner: Run = (command) => {
     commands.push(
       [
@@ -32,7 +32,10 @@ function fakeRunner(answers: Array<{ exitCode: number; output: string }>) {
 
 test('edited files come from Claude Code file paths and Codex patches, inside the repository only', () => {
   expect(
-    editedFiles({ tool_name: 'Write', tool_input: { file_path: '/repo/tools/a.ts' } }, '/repo'),
+    Payload.editedFiles(
+      { tool_name: 'Write', tool_input: { file_path: '/repo/tools/a.ts' } },
+      '/repo',
+    ),
   ).toEqual(['tools/a.ts']);
   const patch = [
     '*** Begin Patch',
@@ -43,26 +46,29 @@ test('edited files come from Claude Code file paths and Codex patches, inside th
     '*** End Patch',
   ].join('\n');
   expect(
-    editedFiles(
+    Payload.editedFiles(
       { tool_name: 'apply_patch', tool_input: { command: patch }, cwd: '/repo' },
       '/repo',
     ),
   ).toEqual(['tools/new.ts', 'oxlint.config.ts', 'tools/moved.ts', 'tools/old.ts']);
   expect(
-    editedFiles({ tool_name: 'Edit', tool_input: { file_path: '/elsewhere/x.ts' } }, '/repo'),
+    Payload.editedFiles(
+      { tool_name: 'Edit', tool_input: { file_path: '/elsewhere/x.ts' } },
+      '/repo',
+    ),
   ).toEqual([]);
 });
 
 test('a guardrail edit asks in Claude Code and is refused in Codex, only after kickoff', async () => {
   const payload = { tool_name: 'Edit', tool_input: { file_path: 'tools/lint/class-policy.mjs' } };
-  const during = await inRepo({ [guardrailList]: list, 'KICKOFF.md': '' }, (root) =>
-    guardGuardrails({ ...payload, cwd: root }, { agent: 'claude', root }),
+  const during = await inRepo({ [GuardGuardrails.guardrailList]: list, 'KICKOFF.md': '' }, (root) =>
+    GuardGuardrails.guardGuardrails({ ...payload, cwd: root }, { agent: 'claude', root }),
   );
   expect(during).toEqual({ exitCode: 0 });
-  const after = await inRepo({ [guardrailList]: list }, (root) => ({
-    claude: guardGuardrails({ ...payload, cwd: root }, { agent: 'claude', root }),
-    codex: guardGuardrails({ ...payload, cwd: root }, { agent: 'codex', root }),
-    other: guardGuardrails(
+  const after = await inRepo({ [GuardGuardrails.guardrailList]: list }, (root) => ({
+    claude: GuardGuardrails.guardGuardrails({ ...payload, cwd: root }, { agent: 'claude', root }),
+    codex: GuardGuardrails.guardGuardrails({ ...payload, cwd: root }, { agent: 'codex', root }),
+    other: GuardGuardrails.guardGuardrails(
       { tool_name: 'Edit', tool_input: { file_path: 'tools/check-x.ts' }, cwd: root },
       { agent: 'claude', root },
     ),
@@ -177,7 +183,7 @@ test('the entry scripts read stdin and answer each tool in its own format', asyn
       { exitCode: 0, stdout: '' },
     );
   }
-  const answers = await inRepo({ [guardrailList]: list }, (root) =>
+  const answers = await inRepo({ [GuardGuardrails.guardrailList]: list }, (root) =>
     ['claude', 'codex'].map((agent) =>
       hook(
         'guard-guardrails',

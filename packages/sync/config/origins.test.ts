@@ -1,33 +1,35 @@
 import { expect, test } from 'bun:test';
 
-import { devTailnetHost, originAllowed } from '@repo/sync/config/origins';
+import * as Origins from '@repo/sync/config/origins';
 import { ConfigProvider, Effect, Option } from 'effect';
 
 test('with no SYNC_ORIGINS, only loopback origins may open the socket', () => {
   const none = Option.none<ReadonlyArray<string>>();
-  expect(originAllowed('http://localhost:5173', none)).toBe(true);
-  expect(originAllowed('http://clutch.localhost:1355', none)).toBe(true);
-  expect(originAllowed('http://127.0.0.1:4000', none)).toBe(true);
-  expect(originAllowed('https://evil.example', none)).toBe(false);
-  expect(originAllowed('http://localhost.evil.example', none)).toBe(false);
-  expect(originAllowed('not a url', none)).toBe(false);
+  expect(Origins.originAllowed('http://localhost:5173', none)).toBe(true);
+  expect(Origins.originAllowed('http://clutch.localhost:1355', none)).toBe(true);
+  expect(Origins.originAllowed('http://127.0.0.1:4000', none)).toBe(true);
+  expect(Origins.originAllowed('https://evil.example', none)).toBe(false);
+  expect(Origins.originAllowed('http://localhost.evil.example', none)).toBe(false);
+  expect(Origins.originAllowed('not a url', none)).toBe(false);
 });
 
 test('with SYNC_ORIGINS, only the listed origins may open the socket', () => {
   const listed = Option.some(['https://app.example.com']);
-  expect(originAllowed('https://app.example.com', listed)).toBe(true);
-  expect(originAllowed('http://localhost:5173', listed)).toBe(false);
-  expect(originAllowed('https://app.example.com.evil.example', listed)).toBe(false);
+  expect(Origins.originAllowed('https://app.example.com', listed)).toBe(true);
+  expect(Origins.originAllowed('http://localhost:5173', listed)).toBe(false);
+  expect(Origins.originAllowed('https://app.example.com.evil.example', listed)).toBe(false);
 });
 
 test('a request with no origin is not from a page, so it passes', () => {
-  expect(originAllowed(undefined, Option.none())).toBe(true);
-  expect(originAllowed(undefined, Option.some(['https://app.example.com']))).toBe(true);
+  expect(Origins.originAllowed(undefined, Option.none())).toBe(true);
+  expect(Origins.originAllowed(undefined, Option.some(['https://app.example.com']))).toBe(true);
 });
 
-const from = (env: Record<string, string>) =>
+const from = (env: globalThis.Record<string, string>) =>
   Effect.runPromise(
-    devTailnetHost.pipe(Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env })))),
+    Origins.devTailnetHost.pipe(
+      Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))),
+    ),
   );
 
 test('development accepts only its own tailnet HTTPS origin at any port', async () => {
@@ -36,7 +38,7 @@ test('development accepts only its own tailnet HTTPS origin at any port', async 
   expect(host).toBe('my-machine.example.ts.net');
   const allowed = Option.some(['https://clutch.localhost:1355']);
   for (const suffix of ['', ':8443', ':65000']) {
-    expect(originAllowed(`https://${host}${suffix}`, allowed, host)).toBe(true);
+    expect(Origins.originAllowed(`https://${host}${suffix}`, allowed, host)).toBe(true);
   }
   for (const origin of [
     'http://my-machine.example.ts.net',
@@ -44,7 +46,7 @@ test('development accepts only its own tailnet HTTPS origin at any port', async 
     'https://my-machine.example.ts.net.other.example',
     'https://my-machine.example.ts.net:8443/path',
   ]) {
-    expect(originAllowed(origin, allowed, host)).toBe(false);
+    expect(Origins.originAllowed(origin, allowed, host)).toBe(false);
   }
   expect(await from(input)).toBeUndefined();
   expect(await from({ ...input, APP_ENV: 'production' })).toBeUndefined();

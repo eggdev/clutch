@@ -1,9 +1,9 @@
 import { lstat, mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { collectReferences } from '@tools/check-docs-file-refs';
-import { manifestFile, pruneProofManifest } from '@tools/check-proofs';
-import { dropPrimitives, isGone, registryFile } from '@tools/kickoff-primitives';
+import * as CheckDocsFileRefs from '@tools/check-docs-file-refs';
+import * as CheckProofs from '@tools/check-proofs';
+import * as KickoffPrimitives from '@tools/kickoff-primitives';
 import { isNode, parse, parseDocument } from 'yaml';
 
 /**
@@ -28,17 +28,17 @@ import { isNode, parse, parseDocument } from 'yaml';
  * still the template's starter: see `starterAt`.
  */
 export type Strip = {
-  remove: Array<string>;
-  empty: Array<string>;
+  remove: string[];
+  empty: string[];
   write: Record<string, string>;
-  config: { drop: Array<string>; set: Record<string, unknown> };
+  config: { drop: string[]; set: Record<string, unknown> };
 };
 
 export type StripResult = {
-  removed: Array<string>;
-  emptied: Array<string>;
-  written: Array<string>;
-  relinked: Array<string>;
+  removed: string[];
+  emptied: string[];
+  written: string[];
+  relinked: string[];
 };
 
 /** The SCP form of a remote, `[user@]host:owner/name`, which has no scheme. */
@@ -85,7 +85,7 @@ type Read = (file: string) => Promise<string | null>;
  * `remotes` are the URLs of every remote. A template copy has KICKOFF.md, no
  * install manifest, and a remote, of which none names the template.
  */
-async function notTemplateCopy(read: Read, remotes: Array<string>) {
+async function notTemplateCopy(read: Read, remotes: string[]) {
   if ((await read('KICKOFF.md')) === null) {
     return 'KICKOFF.md is gone, so kickoff is done.';
   }
@@ -103,7 +103,7 @@ async function notTemplateCopy(read: Read, remotes: Array<string>) {
 }
 
 /** Why the script must not run in `root`, or null when it may. `remotes` are the URLs of every remote. */
-export function refusal(root: string, remotes: Array<string>) {
+export function refusal(root: string, remotes: string[]) {
   return notTemplateCopy(async (file) => {
     const full = path.join(root, file);
     return (await exists(full)) ? readFile(full, 'utf-8') : null;
@@ -118,14 +118,14 @@ const remotesIn = (output: string) =>
     .filter(Boolean);
 
 /** Runs `git` in `root`, and gives its output, or null when it fails. */
-async function git(root: string, ...args: Array<string>) {
+async function git(root: string, ...args: string[]) {
   const proc = Bun.spawn(['git', '-C', root, ...args], { stdout: 'pipe', stderr: 'ignore' });
   const out = await new Response(proc.stdout).text();
   return (await proc.exited) === 0 ? out : null;
 }
 
 /** Runs git with these arguments, and gives its output, or null when it fails. */
-export type Git = (args: Array<string>) => Promise<string | null>;
+export type Git = (args: string[]) => Promise<string | null>;
 
 /**
  * Whether `commit` is still the template's starter, from positive evidence
@@ -156,7 +156,7 @@ export const starterAt = (root: string, commit: string) =>
   isStarter((args) => git(root, ...args), commit);
 
 /** The repository name of the origin remote, or of the first remote. */
-export function nameOf(remotes: Array<{ name: string; url: string }>) {
+export function nameOf(remotes: { name: string; url: string }[]) {
   const remote = remotes.find((item) => item.name === 'origin') ?? remotes[0];
   return remote ? (slug(remote.url).split('/').at(-1) ?? '') : '';
 }
@@ -192,7 +192,7 @@ async function guard(root: string, item: string) {
 
 /** Every Markdown file in `root`, outside node_modules and .git. */
 async function markdown(root: string) {
-  const files: Array<string> = [];
+  const files: string[] = [];
   for await (const file of new Bun.Glob('**/*.md').scan({ cwd: root, dot: true })) {
     if (!file.split('/').some((part) => /^(?:node_modules|\.git)$/u.test(part))) {
       files.push(file);
@@ -255,7 +255,7 @@ function format(file: string) {
 async function editConfig(root: string, config: Strip['config'], name: string) {
   const file = path.join(root, 'clutch.yaml');
   const doc = parseDocument(await readFile(file, 'utf-8'));
-  const changed: Array<string> = [];
+  const changed: string[] = [];
   for (const key of config.drop.filter((item) => doc.hasIn(keyPath(item)))) {
     doc.deleteIn(keyPath(key));
     changed.push(key);
@@ -286,13 +286,13 @@ async function editConfig(root: string, config: Strip['config'], name: string) {
 }
 
 /** Points each relative doc link to a path in `gone` at `repo` on GitHub. Returns the docs it changed. */
-async function relink(root: string, gone: Array<string>, repo: string) {
-  const changed: Array<string> = [];
+async function relink(root: string, gone: string[], repo: string) {
+  const changed: string[] = [];
   for (const file of await markdown(root)) {
     const content = await readFile(path.join(root, file), 'utf-8');
     const lines = content.split('\n');
-    const stale = collectReferences(file, content).filter(
-      (reference) => reference.kind === 'link' && isGone(gone, reference.path),
+    const stale = CheckDocsFileRefs.collectReferences(file, content).filter(
+      (reference) => reference.kind === 'link' && KickoffPrimitives.isGone(gone, reference.path),
     );
     for (const { line, path: target } of stale) {
       lines[line - 1] = (lines[line - 1] ?? '').replaceAll(
@@ -333,19 +333,19 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
     ...list.strip.empty,
     ...Object.keys(write),
     'clutch.yaml',
-    registryFile,
-    manifestFile,
+    KickoffPrimitives.registryFile,
+    CheckProofs.manifestFile,
   ]) {
     await guard(root, item);
   }
-  const removed: Array<string> = [];
+  const removed: string[] = [];
   for (const item of list.strip.remove) {
     if (await exists(path.join(root, item))) {
       await rm(path.join(root, item), { recursive: true, force: true });
       removed.push(item);
     }
   }
-  const emptied: Array<string> = [];
+  const emptied: string[] = [];
   for (const item of list.strip.empty) {
     const { gone, changed } = await empty(root, item);
     removed.push(...gone);
@@ -353,7 +353,7 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
       emptied.push(item);
     }
   }
-  const written: Array<string> = [];
+  const written: string[] = [];
   for (const [item, text] of Object.entries(write)) {
     const full = path.join(root, item);
     if (!(await exists(full)) || (await readFile(full, 'utf-8')) !== text) {
@@ -362,12 +362,12 @@ export async function strip(root: string, name = ''): Promise<StripResult> {
       written.push(item);
     }
   }
-  if (pruneProofManifest(root, removed)) {
-    emptied.push(manifestFile);
+  if (CheckProofs.pruneProofManifest(root, removed)) {
+    emptied.push(CheckProofs.manifestFile);
   }
   emptied.push(
     ...(await editConfig(root, list.strip.config, name)),
-    ...(await dropPrimitives(root, removed, format)),
+    ...(await KickoffPrimitives.dropPrimitives(root, removed, format)),
   );
   const repo = await templateRepo(root);
   const relinked = repo ? await relink(root, removed, repo) : [];

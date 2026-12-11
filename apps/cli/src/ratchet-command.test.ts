@@ -2,16 +2,16 @@ import { expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { detect } from '@/doctor/detect';
-import { loadRegistry } from '@/doctor/registry';
-import { gitOrThrow } from '@/git';
+import * as Detect from '@/doctor/detect';
+import * as Registry from '@/doctor/registry';
+import * as Git from '@/git';
 import { defined } from '@/testing/defined';
-import { commitAll, gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 const main = path.join(import.meta.dir, 'main.ts');
 const clutchRoot = path.resolve(import.meta.dir, '../../..');
 
-async function clutch(root: string, ...args: Array<string>) {
+async function clutch(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'ratchet', ...args], {
     cwd: root,
     stdout: 'pipe',
@@ -29,7 +29,7 @@ async function clutch(root: string, ...args: Array<string>) {
 const todo = (count: number) => `${'// TODO\n'.repeat(count)}export {};\n`;
 
 test('add seeds the counts, check fails on a raise, and exits 2 on a drop until update', async () => {
-  await using repo = await gitRepo({ 'src/a.ts': todo(2) });
+  await using repo = await GitRepo.gitRepo({ 'src/a.ts': todo(2) });
   expect(
     await clutch(repo.root, 'add', 'todo', '--pattern', 'TODO', '--files', 'src/**/*.ts'),
   ).toMatchObject({
@@ -37,8 +37,8 @@ test('add seeds the counts, check fails on a raise, and exits 2 on a drop until 
   });
   const file = JSON.parse(await readFile(path.join(repo.root, '.clutch/ratchets.json'), 'utf-8'));
   expect(file.ratchets.todo.counts).toEqual({ 'src/a.ts': 2 });
-  await commitAll(repo.root, 'Ratchet');
-  const base = await gitOrThrow(repo.root, 'rev-parse', 'HEAD');
+  await GitRepo.commitAll(repo.root, 'Ratchet');
+  const base = await Git.gitOrThrow(repo.root, 'rev-parse', 'HEAD');
 
   await repo.write({ 'src/a.ts': todo(3) });
   const raised = await clutch(repo.root, 'check', '--base', base);
@@ -54,7 +54,7 @@ test('add seeds the counts, check fails on a raise, and exits 2 on a drop until 
 });
 
 test('update refuses a raise, and leaves the baseline as it was', async () => {
-  await using repo = await gitRepo({ 'src/a.ts': todo(1) });
+  await using repo = await GitRepo.gitRepo({ 'src/a.ts': todo(1) });
   await clutch(repo.root, 'add', 'todo', '--pattern', 'TODO', '--files', 'src/**/*.ts');
   await repo.write({ 'src/a.ts': todo(2) });
   const result = await clutch(repo.root, 'update');
@@ -65,27 +65,27 @@ test('update refuses a raise, and leaves the baseline as it was', async () => {
 });
 
 test('an empty ratchets object reads as missing, and a ratchet with its target as present', async () => {
-  const registry = await loadRegistry(clutchRoot);
+  const registry = await Registry.loadRegistry(clutchRoot);
   const entry = (registry.capabilities ?? []).filter((item) => item.id === 'ratchets');
   const target = JSON.stringify({ name: 'x', nx: { targets: { 'check-ratchets': {} } } });
-  await using empty = await gitRepo({
+  await using empty = await GitRepo.gitRepo({
     'package.json': target,
     '.clutch/ratchets.json': '{"schemaVersion":1,"ratchets":{}}',
   });
-  const [fromEmpty] = await detect(empty.root, entry);
+  const [fromEmpty] = await Detect.detect(empty.root, entry);
   expect(defined(fromEmpty).status).not.toBe('present');
-  await using real = await gitRepo({
+  await using real = await GitRepo.gitRepo({
     'package.json': target,
     '.clutch/ratchets.json': JSON.stringify({
       schemaVersion: 1,
       ratchets: { hack: { pattern: 'HACK', files: '**/*.ts', counts: {} } },
     }),
   });
-  const [fromReal] = await detect(real.root, entry);
+  const [fromReal] = await Detect.detect(real.root, entry);
   expect(defined(fromReal).status).toBe('present');
 });
 
 test('check passes in a project with no ratchets file', async () => {
-  await using repo = await gitRepo({ 'src/a.ts': todo(1) });
+  await using repo = await GitRepo.gitRepo({ 'src/a.ts': todo(1) });
   expect(await clutch(repo.root, 'check')).toMatchObject({ code: 0 });
 });

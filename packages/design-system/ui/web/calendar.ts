@@ -1,5 +1,5 @@
 import type { CalendarOptions } from '@repo/design-system/ui/calendar-options';
-import { calendarSpec, calendarState } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import type { CalendarWebParts } from '@repo/design-system/ui/web/internal/calendar-day';
 import type {
   CalendarChild,
@@ -19,10 +19,13 @@ const webPartsSchema = Schema.declare(
 );
 
 const Control = Html.component({
-  ...calendarSpec,
-  props: Schema.Struct({ settings: calendarSpec.props.fields.settings, web: webPartsSchema }),
+  ...CalendarState.calendarSpec,
+  props: Schema.Struct({
+    settings: CalendarState.calendarSpec.props.fields.settings,
+    web: webPartsSchema,
+  }),
 }).make({
-  ...calendarState,
+  ...CalendarState.calendarState,
   view: (h, model) => renderCalendar(h, h.props.settings, h.props.web, model),
 });
 
@@ -36,7 +39,7 @@ const Control = Html.component({
  * })
  * ```
  */
-export function Calendar<M>(
+export function calendar<M>(
   h: Html.H<M>,
   options: CalendarOptions<M, CalendarComponents, (h: CalendarH) => CalendarChild>,
 ) {

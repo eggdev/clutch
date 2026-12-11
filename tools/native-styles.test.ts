@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { emitNativeStyles, nativeStyle, StyleError } from '@tools/native-styles';
+import * as NativeStyles from '@tools/native-styles';
 import type { Namespaces, NativeValues } from '@tools/native-styles';
 
 const values: NativeValues = {
@@ -19,7 +19,8 @@ const values: NativeValues = {
   ]),
   spacing: 'nativeMetrics.spacing',
 };
-const style = (input: Record<string, unknown>) => nativeStyle('styles/x.ts: x.base', input, values);
+const style = (input: Record<string, unknown>) =>
+  NativeStyles.nativeStyle('styles/x.ts: x.base', input, values);
 
 describe('strips what native does not draw', () => {
   test('hover, focus ring, transition, outline, cursor, selection and shadow', () => {
@@ -231,13 +232,13 @@ describe('fails on what native cannot lay out', () => {
       'styles/x.ts: x.base.fontSize: native styles only the color of a placeholder.',
     ],
   ])('%p', (input, message) => {
-    expect(() => style(input)).toThrow(new StyleError(message));
+    expect(() => style(input)).toThrow(new NativeStyles.StyleError(message));
   });
 });
 
 describe('emits a native style module', () => {
   test('merges the native override and removes a property set to null', () => {
-    const code = emitNativeStyles(
+    const code = NativeStyles.emitNativeStyles(
       'styles/x.ts',
       {
         styles: [{ name: 'x', namespaces: { base: { height: 10, color: 'var(--fg)' } } }],
@@ -248,11 +249,11 @@ describe('emits a native style module', () => {
     expect(code).toContain(
       'export const x = (t: NativePalette) => ({ base: { view: { minHeight: nativeMetrics.controlHeight }, text: { color: t.fg } } }) as const;',
     );
-    expect(code).toContain("import { nativeMetrics } from '@repo/design-system/ui/native-tokens';");
+    expect(code).toContain("import * as NativeTokens from '@repo/design-system/ui/native-tokens';");
   });
 
   test('names an unused palette and leaves out an unused metrics import', () => {
-    const code = emitNativeStyles(
+    const code = NativeStyles.emitNativeStyles(
       'styles/x.ts',
       { styles: [{ name: 'x', namespaces: { base: { flex: 1 } } }], overrides: {} },
       values,
@@ -262,7 +263,7 @@ describe('emits a native style module', () => {
   });
 
   test('names the palette of each export from its own body', () => {
-    const code = emitNativeStyles(
+    const code = NativeStyles.emitNativeStyles(
       'styles/x.ts',
       {
         styles: [
@@ -280,18 +281,22 @@ describe('emits a native style module', () => {
   test('fails on an override of a missing namespace or export', () => {
     const namespaces: Namespaces = { base: { flex: 1 } };
     expect(() =>
-      emitNativeStyles(
+      NativeStyles.emitNativeStyles(
         'styles/x.ts',
         { styles: [{ name: 'x', namespaces }], overrides: { x: { other: {} } } },
         values,
       ),
-    ).toThrow(new StyleError('styles/x.ts: xNative overrides `other`, which `x` lacks.'));
+    ).toThrow(
+      new NativeStyles.StyleError('styles/x.ts: xNative overrides `other`, which `x` lacks.'),
+    );
     expect(() =>
-      emitNativeStyles(
+      NativeStyles.emitNativeStyles(
         'styles/x.ts',
         { styles: [{ name: 'x', namespaces }], overrides: { y: {} } },
         values,
       ),
-    ).toThrow(new StyleError('styles/x.ts: yNative overrides no `stylex.create` export.'));
+    ).toThrow(
+      new NativeStyles.StyleError('styles/x.ts: yNative overrides no `stylex.create` export.'),
+    );
   });
 });

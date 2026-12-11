@@ -83,7 +83,7 @@ export function orderIxSortableRows<T, C>(
   columns: ReadonlyArray<IxSortableColumn<T, C>>,
   getRowId: (row: T) => string,
   current: IxSortState | null,
-): Array<IxOrderedRow<T>> {
+): IxOrderedRow<T>[] {
   const base = rows.map((row, originalIndex) => ({ id: getRowId(row), row, originalIndex }));
   if (current) {
     const column = columns.find((item) => item.id === current.columnId);

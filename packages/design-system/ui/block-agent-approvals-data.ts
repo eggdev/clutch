@@ -1,4 +1,4 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import type { IconShape } from '@repo/design-system/ui/options';
 import { CircleCheck, CircleX, TriangleAlert } from 'lucide';
 
@@ -133,30 +133,30 @@ type RiskLook = {
   readonly ring: string;
 };
 
-export const RISK: Readonly<Record<Risk, RiskLook>> = {
+export const RISK: Readonly<globalThis.Record<Risk, RiskLook>> = {
   low: {
     label: 'Low risk',
     icon: CircleCheck,
     dot: 'oklch(79.2% 0.209 151.711)',
-    ink: hueColors.green.ink,
-    pill: withAlpha(hueColors.green.fill, 0.15),
-    ring: withAlpha(hueColors.green.ink, 0.2),
+    ink: BlockColors.hueColors.green.ink,
+    pill: BlockColors.withAlpha(BlockColors.hueColors.green.fill, 0.15),
+    ring: BlockColors.withAlpha(BlockColors.hueColors.green.ink, 0.2),
   },
   medium: {
     label: 'Medium risk',
     icon: TriangleAlert,
-    dot: hueColors.amber.ink,
-    ink: hueColors.amber.ink,
-    pill: withAlpha(hueColors.amber.fill, 0.15),
-    ring: withAlpha(hueColors.amber.ink, 0.2),
+    dot: BlockColors.hueColors.amber.ink,
+    ink: BlockColors.hueColors.amber.ink,
+    pill: BlockColors.withAlpha(BlockColors.hueColors.amber.fill, 0.15),
+    ring: BlockColors.withAlpha(BlockColors.hueColors.amber.ink, 0.2),
   },
   high: {
     label: 'High risk',
     icon: CircleX,
-    dot: hueColors.orange.ink,
-    ink: hueColors.orange.ink,
-    pill: withAlpha(hueColors.orange.fill, 0.2),
-    ring: withAlpha(hueColors.orange.ink, 0.2),
+    dot: BlockColors.hueColors.orange.ink,
+    ink: BlockColors.hueColors.orange.ink,
+    pill: BlockColors.withAlpha(BlockColors.hueColors.orange.fill, 0.2),
+    ring: BlockColors.withAlpha(BlockColors.hueColors.orange.ink, 0.2),
   },
 };
 

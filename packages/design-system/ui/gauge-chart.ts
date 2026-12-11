@@ -1,5 +1,5 @@
-import { scale } from '@repo/design-system/ui/chart-palette';
-import { gaugeCenterBox } from '@repo/design-system/ui/gauge-layout';
+import * as ChartPalette from '@repo/design-system/ui/chart-palette';
+import * as GaugeLayout from '@repo/design-system/ui/gauge-layout';
 import { createNotchPath } from '@repo/design-system/ui/gauge-notch';
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
 import { formatHex, interpolate } from 'culori';
@@ -42,7 +42,7 @@ function arcNotches({
   const gapDen = totalNotches - 1 > 0 ? totalNotches - 1 : 1;
   const gapAngle = (totalAngle * (spacing / 100)) / gapDen;
 
-  return Array.from({ length: totalNotches }, (_, i) => {
+  return globalThis.Array.from({ length: totalNotches }, (_, i) => {
     const angle = startAngle + i * (notchAngle + gapAngle) + notchAngle / 2;
     const radians = (angle * Math.PI) / 180;
     const arcNotchWidth = notchAngle * 0.8;
@@ -103,7 +103,7 @@ function linearNotches({
   const gapDen = totalNotches - 1 > 0 ? totalNotches - 1 : 1;
   const gapWidth = (width * (spacing / 100)) / gapDen;
 
-  return Array.from({ length: totalNotches }, (_, i) => {
+  return globalThis.Array.from({ length: totalNotches }, (_, i) => {
     const xCenter = i * (slotWidth + gapWidth) + slotWidth / 2;
     const halfWidth = (slotWidth * widthFactor) / 2;
 
@@ -159,7 +159,8 @@ export function gaugeGeometry(options: GaugeOptions) {
   const notches = slots.map((slot) => {
     const t = slot.index / Math.max(1, slots.length - 1);
     const color =
-      options.activeFill ?? (options.useGradient && active ? formatHex(active(t)) : scale[2]);
+      options.activeFill ??
+      (options.useGradient && active ? formatHex(active(t)) : ChartPalette.scale[2]);
     const background =
       options.inactiveFill ??
       (options.useGradient && inactive ? formatHex(inactive(t)) : undefined);
@@ -179,6 +180,6 @@ export function gaugeGeometry(options: GaugeOptions) {
     suffix: options.suffix ?? '',
     /** The center statistic as written, rounded to whole numbers like the source's number flow. */
     display: `${options.prefix ?? ''}${wholeNumbers.format(options.centerValue ?? options.value)}${options.suffix ?? ''}`,
-    center: gaugeCenterBox(Math.min(width, height)),
+    center: GaugeLayout.gaugeCenterBox(Math.min(width, height)),
   };
 }

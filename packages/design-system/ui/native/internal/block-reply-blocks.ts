@@ -1,8 +1,8 @@
 import type * as Native from '@effect/ui-native/Native';
-import { blockUnits, runUnits, totalUnits, words } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Block, Run, Source } from '@repo/design-system/ui/block-reply-data';
-import { Caret } from '@repo/design-system/ui/native/internal/agent-kit';
-import { CopyAction } from '@repo/design-system/ui/native/internal/block-reply-parts';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockReplyParts from '@repo/design-system/ui/native/internal/block-reply-parts';
 import { blockReply } from '@repo/design-system/ui/native/styles/block-reply';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
@@ -45,7 +45,7 @@ const runs = <M>(
   base: string,
 ) => {
   const s = blockReply(h.reads.theme);
-  const out: Array<View.Input<M>> = [];
+  const out: View.Input<M>[] = [];
   let used = 0;
   let textSoFar = '';
   const flush = () => {
@@ -59,7 +59,7 @@ const runs = <M>(
       break;
     }
     if (typeof run === 'string') {
-      for (const word of words(run)) {
+      for (const word of BlockReplyData.words(run)) {
         if (used >= n) {
           break;
         }
@@ -95,9 +95,9 @@ const orderedList = <M>(
 ) => {
   const s = blockReply(h.reads.theme);
   let used = 0;
-  const items: Array<Native.NoTextInput<M>> = [];
+  const items: Native.NoTextInput<M>[] = [];
   for (const [ii, item] of block.items.entries()) {
-    const units = runUnits(item);
+    const units = BlockReplyData.runUnits(item);
     const shown = Math.max(0, Math.min(units, n - used));
     used += units;
     if (shown === 0) {
@@ -112,7 +112,10 @@ const orderedList = <M>(
           h.text.style(s.marker.text).children(`${ii + 1}.`),
           h.text
             .style({ ...s.item.text, flexShrink: 1 })
-            .children(...runs(h, item, shown, o, `${key}-i${ii}`), ...(lastItem ? [Caret(h)] : [])),
+            .children(
+              ...runs(h, item, shown, o, `${key}-i${ii}`),
+              ...(lastItem ? [AgentKit.caret(h)] : []),
+            ),
         ),
     );
   }
@@ -137,15 +140,14 @@ const codeBlock = <M>(
     .children(
       h.view.style(s.codeHead.view).children(
         h.text.style(s.codeLabel.text).children(block.label),
-        o.onCopy === undefined
-          ? null
-          : CopyAction(h, {
-              key: `${key}-copy`,
-              label: `Copy ${block.label.toLowerCase()}`,
-              copied: o.copied === `${key}-copy`,
-              onPress: o.onCopy(`${key}-copy`, block.lines.join('\n')),
-              labelled: true,
-            }),
+        o.onCopy !== undefined &&
+          BlockReplyParts.copyAction(h, {
+            key: `${key}-copy`,
+            label: `Copy ${block.label.toLowerCase()}`,
+            copied: o.copied === `${key}-copy`,
+            onPress: o.onCopy(`${key}-copy`, block.lines.join('\n')),
+            labelled: true,
+          }),
       ),
       h.view
         .style(s.codePre.view)
@@ -154,7 +156,7 @@ const codeBlock = <M>(
             .style(s.codePre.text)
             .children(
               block.lines.slice(0, n).join('\n'),
-              ...(o.caret === true && last ? [Caret(h)] : []),
+              ...(o.caret === true && last ? [AgentKit.caret(h)] : []),
             ),
         ),
     );
@@ -171,10 +173,10 @@ export const renderBlocks = <M>(
 ) => {
   const s = blockReply(h.reads.theme);
   let before = 0;
-  const out: Array<Native.NoTextInput<M>> = [];
-  const total = totalUnits(blocks);
+  const out: Native.NoTextInput<M>[] = [];
+  const total = BlockReplyData.totalUnits(blocks);
   for (const [bi, block] of blocks.entries()) {
-    const size = blockUnits(block);
+    const size = BlockReplyData.blockUnits(block);
     const n = Math.max(0, Math.min(size, o.count - before));
     before += size;
     if (n === 0) {
@@ -183,7 +185,7 @@ export const renderBlocks = <M>(
     const key = `${o.key}-b${bi}`;
     const last = o.count < total && before >= o.count;
     if (block.kind === 'p') {
-      const caret = o.caret === true && last ? [Caret(h)] : [];
+      const caret = o.caret === true && last ? [AgentKit.caret(h)] : [];
       out.push(
         h.text
           .key(key)

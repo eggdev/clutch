@@ -3,8 +3,8 @@ import { beforeAll, expect, test } from 'bun:test';
 import { createSpaceServer } from '@repo/access/commands/create-space.server';
 import { joinSpaceServer } from '@repo/access/commands/join-space.server';
 import { leaveSpaceServer } from '@repo/access/commands/leave-space.server';
-import { Access } from '@repo/access/service/access';
-import { AccessTest } from '@repo/access/testing/access';
+import * as ServiceAccess from '@repo/access/service/access';
+import * as TestingAccess from '@repo/access/testing/access';
 import { Database } from '@repo/sync/service/database';
 import { Effect } from 'effect';
 
@@ -15,14 +15,14 @@ const other = { userId: 'user-b', organizationId: 'org-a' };
 // The first PGlite start in a process loads its WASM. On a busy CI runner that
 // passed the 5 s timeout of the first test, so it runs here, with its own limit.
 beforeAll(async () => {
-  await Effect.runPromise(Effect.void.pipe(Effect.provide(AccessTest())));
+  await Effect.runPromise(Effect.void.pipe(Effect.provide(TestingAccess.AccessTest())));
 }, 30_000);
 
 test('every actor loads its organization and user groups at once, and each of its spaces on request', async () => {
   const result = await Effect.runPromise(
     Effect.gen(function* () {
       const db = yield* Database;
-      const access = yield* Access;
+      const access = yield* ServiceAccess.Access;
       yield* createSpaceServer.run({ id: 'design', name: 'Design', at }, { db, actor: owner });
       const before = yield* access.groupsFor(other);
       yield* joinSpaceServer.run({ spaceId: 'design', at }, { db, actor: other });
@@ -30,7 +30,7 @@ test('every actor loads its organization and user groups at once, and each of it
       yield* leaveSpaceServer.run({ spaceId: 'design' }, { db, actor: other });
       const left = yield* access.groupsFor(other);
       return { owner: yield* access.groupsFor(owner), before, joined, left };
-    }).pipe(Effect.provide(AccessTest())),
+    }).pipe(Effect.provide(TestingAccess.AccessTest())),
   );
   expect(result.owner).toEqual({
     eager: ['org:org-a', 'user:user-a'],
@@ -51,7 +51,7 @@ test('a repeated create or join returns the stored rows, and changes nothing', a
       const created = [yield* create('Design'), yield* create('Other')];
       const joined = [yield* join(), yield* join()];
       return { created, joined };
-    }).pipe(Effect.provide(AccessTest())),
+    }).pipe(Effect.provide(TestingAccess.AccessTest())),
   );
   const firstChange = result.created[0]?.[0];
   if (!firstChange) {
@@ -73,7 +73,7 @@ test('no one can leave the general space, and only a member can leave a space', 
         .run({ spaceId: 'design' }, { db, actor: other })
         .pipe(Effect.flip);
       return [general, outsider];
-    }).pipe(Effect.provide(AccessTest())),
+    }).pipe(Effect.provide(TestingAccess.AccessTest())),
   );
   expect(reasons).toMatchObject([
     { code: 'general-space', reason: 'No one can leave the general space.' },
@@ -85,7 +85,7 @@ test('the group write check passes the actor own groups and its spaces, and fail
   const checks = await Effect.runPromise(
     Effect.gen(function* () {
       const db = yield* Database;
-      const access = yield* Access;
+      const access = yield* ServiceAccess.Access;
       yield* createSpaceServer.run({ id: 'design', name: 'Design', at }, { db, actor: owner });
       const can = (actor: typeof owner, group: string) => access.canUseGroup(db, actor, group);
       return [
@@ -98,7 +98,7 @@ test('the group write check passes the actor own groups and its spaces, and fail
         yield* can(owner, 'org:org-b'),
         yield* can(owner, 'team:x'),
       ];
-    }).pipe(Effect.provide(AccessTest())),
+    }).pipe(Effect.provide(TestingAccess.AccessTest())),
   );
   expect(checks).toEqual([true, true, true, true, false, false, false, false]);
 });

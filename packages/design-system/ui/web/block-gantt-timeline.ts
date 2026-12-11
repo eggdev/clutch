@@ -1,36 +1,16 @@
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  GANTT_PEOPLE,
-  GANTT_REM_PER_DAY,
-  GANTT_ROW_REM,
-  GANTT_TODAY,
-  GANTT_TOTAL_DAYS,
-  GANTT_ZOOMS,
-  GANTT_ZOOM_LABEL,
-  ganttRangeLabel,
-  ganttSnapped,
-  ganttTaskRange,
-  ganttWeighted,
-} from '@repo/design-system/ui/block-gantt-timeline-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockGanttTimelineData from '@repo/design-system/ui/block-gantt-timeline-data';
 import type { GanttTask, GANTT_GROUPS } from '@repo/design-system/ui/block-gantt-timeline-data';
 import type { BlockGanttTimelineOptions } from '@repo/design-system/ui/block-gantt-timeline-options';
-import {
-  BlockGanttTimelineMessage as Message,
-  blockGanttTimelineSpec,
-  blockGanttTimelineState,
-  blockGanttTimelineView,
-} from '@repo/design-system/ui/block-gantt-timeline-state';
+import * as BlockGanttTimelineState from '@repo/design-system/ui/block-gantt-timeline-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  ganttScrollToToday,
-  ganttTimelineGestures,
-} from '@repo/design-system/ui/web/internal/block-gantt-timeline-mount';
+import * as BlockGanttTimelineMount from '@repo/design-system/ui/web/internal/block-gantt-timeline-mount';
 import { blockGanttTimelineWeb as web } from '@repo/design-system/ui/web/internal/block-gantt-timeline.stylex';
-import { RollingNumber } from '@repo/design-system/ui/web/rolling-number';
-import { ToggleGroup } from '@repo/design-system/ui/web/toggle-group';
+import { rollingNumber } from '@repo/design-system/ui/web/rolling-number';
+import { toggleGroup } from '@repo/design-system/ui/web/toggle-group';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ChevronDown, RotateCcw, Undo2 } from 'lucide';
@@ -38,15 +18,16 @@ import { ChevronDown, RotateCcw, Undo2 } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const mid = (i: number) => i * GANTT_ROW_REM + GANTT_ROW_REM / 2;
+const mid = (i: number) =>
+  i * BlockGanttTimelineData.GANTT_ROW_REM + BlockGanttTimelineData.GANTT_ROW_REM / 2;
 
-const Control = Html.component(blockGanttTimelineSpec).make({
-  ...blockGanttTimelineState,
+const Control = Html.component(BlockGanttTimelineState.blockGanttTimelineSpec).make({
+  ...BlockGanttTimelineState.blockGanttTimelineState,
   view: (h, model) => {
-    const z = GANTT_REM_PER_DAY[model.zoom];
-    const width = GANTT_TOTAL_DAYS * z;
+    const z = BlockGanttTimelineData.GANTT_REM_PER_DAY[model.zoom];
+    const width = BlockGanttTimelineData.GANTT_TOTAL_DAYS * z;
     const { hidden, at, byId, rows, rowOf, overall, ticks, canReset } =
-      blockGanttTimelineView(model);
+      BlockGanttTimelineState.blockGanttTimelineView(model);
     const draggingId = model.drag?.id;
     const px = (days: number) => `${days * z}rem`;
 
@@ -66,7 +47,7 @@ const Control = Html.component(blockGanttTimelineSpec).make({
       const line =
         xb - xa >= 1.1
           ? `M${xa} ${ya}H${xa + 0.5}V${yb}H${xb}`
-          : `M${xa} ${ya}H${xa + 0.5}V${ib * GANTT_ROW_REM}H${xb - 0.6}V${yb}H${xb}`;
+          : `M${xa} ${ya}H${xa + 0.5}V${ib * BlockGanttTimelineData.GANTT_ROW_REM}H${xb - 0.6}V${yb}H${xb}`;
       const head = `M${xb - 0.35} ${yb - 0.22}L${xb} ${yb}L${xb - 0.35} ${yb + 0.22}`;
       return [
         h.g
@@ -95,8 +76,9 @@ const Control = Html.component(blockGanttTimelineSpec).make({
           .children('Tasks'),
         rows.map((row) => {
           if (row.kind === 'task') {
-            const owner = GANTT_PEOPLE[row.task.owner];
-            const color = owner === undefined ? hueColors.sky : hueColors[owner.hue];
+            const owner = BlockGanttTimelineData.GANTT_PEOPLE[row.task.owner];
+            const color =
+              owner === undefined ? BlockColors.hueColors.sky : BlockColors.hueColors[owner.hue];
             return h.li
               .key(`name-${row.task.id}`)
               .class(css(web.taskNameRow))
@@ -108,7 +90,7 @@ const Control = Html.component(blockGanttTimelineSpec).make({
                       .class(css(web.initials))
                       .style({
                         borderColor: color.fill,
-                        backgroundColor: withAlpha(color.fill, 0.2),
+                        backgroundColor: BlockColors.withAlpha(color.fill, 0.2),
                       })
                       .children(owner.initials),
                 h.span.class(css(blockChromeWeb.truncate)).children(row.task.name),
@@ -127,11 +109,16 @@ const Control = Html.component(blockGanttTimelineSpec).make({
                   'aria-label': `${row.group.name}, ${count} tasks, ${shown ? 'shown' : 'hidden'}`,
                 })
                 .class(css(web.groupBtn, blockChromeWeb.hoverFill))
-                .on('click', Message.Toggled({ group: row.group.id }))
+                .on(
+                  'click',
+                  BlockGanttTimelineState.BlockGanttTimelineMessage.Toggled({
+                    group: row.group.id,
+                  }),
+                )
                 .children(
                   h.span
                     .class(css(web.chevron, !shown && web.chevronCollapsed))
-                    .children(Icon(h, { icon: ChevronDown, size: 16 })),
+                    .children(icon(h, { icon: ChevronDown, size: 16 })),
                   h.span
                     .class(css(web.groupLabel, blockChromeWeb.truncate))
                     .children(row.group.name),
@@ -152,17 +139,18 @@ const Control = Html.component(blockGanttTimelineSpec).make({
             .style({ left: px(t.day) })
             .children(t.label),
         ),
-        h.span.class(css(web.rangeLabel)).children(ganttRangeLabel()),
+        h.span.class(css(web.rangeLabel)).children(BlockGanttTimelineData.ganttRangeLabel()),
         h.span
           .class(css(web.todayPill))
-          .style({ left: px(GANTT_TODAY) })
+          .style({ left: px(BlockGanttTimelineData.GANTT_TODAY) })
           .children('Today'),
       );
 
     const bar = (t: GanttTask) => {
       const p = at(t);
-      const owner = GANTT_PEOPLE[t.owner];
-      const color = owner === undefined ? hueColors.sky : hueColors[owner.hue];
+      const owner = BlockGanttTimelineData.GANTT_PEOPLE[t.owner];
+      const color =
+        owner === undefined ? BlockColors.hueColors.sky : BlockColors.hueColors[owner.hue];
       const dragging = draggingId === t.id;
       return h.li
         .key(`bar-${t.id}`)
@@ -172,22 +160,24 @@ const Control = Html.component(blockGanttTimelineSpec).make({
             ? h.span
                 .attr('aria-hidden', 'true')
                 .class(css(web.dragTip))
-                .style({ left: px(ganttSnapped(p).start) })
-                .children(ganttTaskRange(ganttSnapped(p)))
+                .style({ left: px(BlockGanttTimelineData.ganttSnapped(p).start) })
+                .children(
+                  BlockGanttTimelineData.ganttTaskRange(BlockGanttTimelineData.ganttSnapped(p)),
+                )
             : '',
           h.div
             .attrs({
               role: 'button',
               'data-bar': t.id,
               tabindex: model.active === t.id ? '0' : '-1',
-              'aria-label': `${t.name}, ${ganttTaskRange(ganttSnapped(p))}, ${t.pct}% done`,
+              'aria-label': `${t.name}, ${BlockGanttTimelineData.ganttTaskRange(BlockGanttTimelineData.ganttSnapped(p))}, ${t.pct}% done`,
               'aria-describedby': 'gantt-timeline-help',
             })
             .class(css(web.taskBar, dragging && web.taskBarDragging))
             .style({
               left: px(p.start),
               width: px(p.dur),
-              borderColor: withAlpha(color.fill, 0.8),
+              borderColor: BlockColors.withAlpha(color.fill, 0.8),
             })
             .on(
               'keydown',
@@ -200,7 +190,7 @@ const Control = Html.component(blockGanttTimelineSpec).make({
                 readonly alt: boolean;
                 readonly shift: boolean;
               }) => {
-                let msg: typeof Message.Type | undefined;
+                let msg: typeof BlockGanttTimelineState.BlockGanttTimelineMessage.Type | undefined;
                 if (alt) {
                   let dir = 0;
                   if (key === 'ArrowRight') {
@@ -210,8 +200,16 @@ const Control = Html.component(blockGanttTimelineSpec).make({
                   }
                   if (dir !== 0) {
                     msg = shift
-                      ? Message.Nudged({ id: t.id, start: 0, dur: dir })
-                      : Message.Nudged({ id: t.id, start: dir, dur: 0 });
+                      ? BlockGanttTimelineState.BlockGanttTimelineMessage.Nudged({
+                          id: t.id,
+                          start: 0,
+                          dur: dir,
+                        })
+                      : BlockGanttTimelineState.BlockGanttTimelineMessage.Nudged({
+                          id: t.id,
+                          start: dir,
+                          dur: 0,
+                        });
                   }
                 }
                 return msg;
@@ -244,7 +242,7 @@ const Control = Html.component(blockGanttTimelineSpec).make({
       const spans = kids.map((t) => ({ ...at(t), pct: t.pct }));
       const start = Math.min(...spans.map((s) => s.start));
       const end = Math.max(...spans.map((s) => s.start + s.dur));
-      const pct = ganttWeighted(spans);
+      const pct = BlockGanttTimelineData.ganttWeighted(spans);
       return h.li
         .key(`bar-${g.id}`)
         .attr('aria-label', `${g.name}, ${Math.round(pct)}% done`)
@@ -260,7 +258,7 @@ const Control = Html.component(blockGanttTimelineSpec).make({
 
     const timeline = h.div
       .class(css(web.timelineBody))
-      .onMount(ganttTimelineGestures({ on: 'on' }))
+      .onMount(BlockGanttTimelineMount.ganttTimelineGestures({ on: 'on' }))
       .children(
         ticks.map((t) =>
           h.span
@@ -272,16 +270,22 @@ const Control = Html.component(blockGanttTimelineSpec).make({
         h.span
           .attr('aria-hidden', 'true')
           .class(css(web.todayLine))
-          .style({ left: px(GANTT_TODAY), borderColor: hueColors.pink.fill }),
+          .style({
+            left: px(BlockGanttTimelineData.GANTT_TODAY),
+            borderColor: BlockColors.hueColors.pink.fill,
+          }),
         h.svg
           .attrs({
             'aria-hidden': 'true',
-            viewBox: `0 0 ${width} ${rows.length * GANTT_ROW_REM}`,
+            viewBox: `0 0 ${width} ${rows.length * BlockGanttTimelineData.GANTT_ROW_REM}`,
             preserveAspectRatio: 'none',
             fill: 'none',
           })
           .class(css(web.arrowsSvg))
-          .style({ width: `${width}rem`, height: `${rows.length * GANTT_ROW_REM}rem` })
+          .style({
+            width: `${width}rem`,
+            height: `${rows.length * BlockGanttTimelineData.GANTT_ROW_REM}rem`,
+          })
           .children(arrows),
         h.ul
           .attr('aria-label', 'Timeline')
@@ -291,7 +295,12 @@ const Control = Html.component(blockGanttTimelineSpec).make({
 
     const scroller = h.div
       .class(css(web.scroller))
-      .onMount(ganttScrollToToday({ seq: model.scrollSeq, today: GANTT_TODAY * z }))
+      .onMount(
+        BlockGanttTimelineMount.ganttScrollToToday({
+          seq: model.scrollSeq,
+          today: BlockGanttTimelineData.GANTT_TODAY * z,
+        }),
+      )
       .children(
         h.div
           .class(css(web.timelineWrap))
@@ -311,29 +320,31 @@ const Control = Html.component(blockGanttTimelineSpec).make({
               'Evening hours launch',
               h.span
                 .class(css(web.overallPct, blockChromeWeb.tabular))
-                .children(RollingNumber(h, { key: 'overall-pct', text: `${overall}%` }), ' done'),
+                .children(rollingNumber(h, { key: 'overall-pct', text: `${overall}%` }), ' done'),
             ),
           h.div.class(css(web.controls)).children(
-            ToggleGroup(h, {
+            toggleGroup(h, {
               key: 'gantt-zoom',
               type: 'single',
               value: model.zoom,
               onValueChange: (value) =>
                 value === 'day' || value === 'week' || value === 'month'
-                  ? Message.Zoomed({ zoom: value })
+                  ? BlockGanttTimelineState.BlockGanttTimelineMessage.Zoomed({ zoom: value })
                   : undefined,
               attrs: { 'aria-label': 'Zoom' },
               view: (g) =>
                 g
                   .root()
                   .children(
-                    GANTT_ZOOMS.map((zoom) => g.item(zoom).children(GANTT_ZOOM_LABEL[zoom])),
+                    BlockGanttTimelineData.GANTT_ZOOMS.map((zoom) =>
+                      g.item(zoom).children(BlockGanttTimelineData.GANTT_ZOOM_LABEL[zoom]),
+                    ),
                   ),
             }),
-            Button(h, {
+            button(h, {
               variant: 'outline',
               size: 'sm',
-              onPress: Message.WentToday(),
+              onPress: BlockGanttTimelineState.BlockGanttTimelineMessage.WentToday(),
             }).children('Today'),
           ),
         ),
@@ -350,25 +361,25 @@ const Control = Html.component(blockGanttTimelineSpec).make({
             .class(css(web.footerHint))
             .children('Drag a bar to move it, or pull an edge to change its dates.'),
           h.div.class(css(web.footerBtns)).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               disabled: model.past.length === 0,
-              onPress: Message.Undone(),
-            }).children(Icon(h, { icon: Undo2, size: 16 }), 'Undo'),
-            Button(h, {
+              onPress: BlockGanttTimelineState.BlockGanttTimelineMessage.Undone(),
+            }).children(icon(h, { icon: Undo2, size: 16 }), 'Undo'),
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               disabled: !canReset,
-              onPress: Message.Reset(),
-            }).children(Icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
+              onPress: BlockGanttTimelineState.BlockGanttTimelineMessage.Reset(),
+            }).children(icon(h, { icon: RotateCcw, size: 16 }), 'Reset'),
           ),
         ),
       );
   },
 });
 
-export function BlockGanttTimeline<M>(h: Html.H<M>, options: BlockGanttTimelineOptions = {}) {
+export function blockGanttTimeline<M>(h: Html.H<M>, options: BlockGanttTimelineOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

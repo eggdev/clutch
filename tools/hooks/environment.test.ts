@@ -3,14 +3,14 @@ import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { checkEnvironment } from '@tools/hooks/pre-push';
+import * as PrePush from '@tools/hooks/pre-push';
 
 test('push checks isolate Git fixtures from the hook repository', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'hook-environment-'));
   try {
     const init = Bun.spawnSync(['git', 'init', '-q', root]);
     expect(init.exitCode).toBe(0);
-    const environment = checkEnvironment({
+    const environment = PrePush.checkEnvironment({
       ...process.env,
       GIT_DIR: '/missing-hook-repository',
       GIT_WORK_TREE: '/foreign-checkout',

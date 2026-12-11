@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { findBase } from '@tools/check-base';
-import { starterAt } from '@tools/kickoff-strip';
+import * as CheckBase from '@tools/check-base';
+import * as KickoffStrip from '@tools/kickoff-strip';
 
 /**
  * A migration that reached `main` never changes. Migration `.sql` files live
@@ -22,7 +22,7 @@ import { starterAt } from '@tools/kickoff-strip';
 const migration = /^(?:apps|features|packages)\/(?:.+\/)?migrations\/.+\.sql$/u;
 const dialectPattern = /\bdialect\s*:\s*['"]([^'"]+)['"]/u;
 
-function git(root: string, ...args: Array<string>): string | null {
+function git(root: string, ...args: string[]): string | null {
   const run = Bun.spawnSync(['git', '-C', root, ...args]);
   return run.exitCode === 0 ? run.stdout.toString().trim() : null;
 }
@@ -60,7 +60,7 @@ function describe(status: string, after: string | undefined): string {
   return 'is changed';
 }
 
-export function checkMigrations(root: string, base: string | null, starter = false): Array<string> {
+export function checkMigrations(root: string, base: string | null, starter = false): string[] {
   if (!base) {
     return [];
   }
@@ -68,7 +68,7 @@ export function checkMigrations(root: string, base: string | null, starter = fal
   if (listed === null) {
     throw new Error(`git diff against ${base} failed.`);
   }
-  const errors: Array<string> = [];
+  const errors: string[] = [];
   for (const line of listed.split('\n').filter(Boolean)) {
     const [status, before, after] = line.split('\t');
     if (status === undefined || before === undefined) {
@@ -89,8 +89,12 @@ export function checkMigrations(root: string, base: string | null, starter = fal
 
 if (import.meta.main) {
   const root = process.cwd();
-  const base = findBase(root, process.env['CHECK_BASE']);
-  const errors = checkMigrations(root, base, base !== null && (await starterAt(root, base)));
+  const base = CheckBase.findBase(root, process.env['CHECK_BASE']);
+  const errors = checkMigrations(
+    root,
+    base,
+    base !== null && (await KickoffStrip.starterAt(root, base)),
+  );
   if (errors.length > 0) {
     console.error(
       [

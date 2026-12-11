@@ -1,60 +1,54 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  FEATURE_AREAS,
-  FEATURE_SORTS,
-  FEATURE_STATUS,
-  pluralWord,
-} from '@repo/design-system/ui/block-feature-voting-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockFeatureVotingData from '@repo/design-system/ui/block-feature-voting-data';
 import type { FeatureIdea, FeatureStatus } from '@repo/design-system/ui/block-feature-voting-data';
 import type { BlockFeatureVotingOptions } from '@repo/design-system/ui/block-feature-voting-options';
-import {
-  BlockFeatureVotingMessage as Message,
-  blockFeatureVotingSpec,
-  blockFeatureVotingState,
-  blockFeatureVotingView,
-} from '@repo/design-system/ui/block-feature-voting-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import * as BlockFeatureVotingState from '@repo/design-system/ui/block-feature-voting-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { tabs as uiTabs } from '@repo/design-system/ui/native/tabs';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronUp, MessageSquare, Plus } from 'lucide';
 
-const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeThemeReads }).make({
-  ...blockFeatureVotingState,
+const Control = Native.component({
+  ...BlockFeatureVotingState.blockFeatureVotingSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockFeatureVotingState.blockFeatureVotingState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
-    const sp = nativeMetrics.spacing;
-    const { total, votedCount, sorted, similar, typedEnough } = blockFeatureVotingView(model);
+    const sp = NativeTokens.nativeMetrics.spacing;
+    const { total, votedCount, sorted, similar, typedEnough } =
+      BlockFeatureVotingState.blockFeatureVotingView(model);
 
     const mutedSmall = {
-      fontFamily: nativeMetrics.fontFamily,
-      fontSize: nativeMetrics.textCaption,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
+      fontSize: NativeTokens.nativeMetrics.textCaption,
       color: theme.fgMuted,
     };
 
     const statusChip = (s: FeatureStatus) => {
-      const look = FEATURE_STATUS[s];
-      const statusHue = look.hue === null ? null : hueColors[look.hue];
+      const look = BlockFeatureVotingData.FEATURE_STATUS[s];
+      const statusHue = look.hue === null ? null : BlockColors.hueColors[look.hue];
       return h.view
         .style({
           flexDirection: 'row',
           alignItems: 'center',
           gap: 6,
-          borderRadius: nativeMetrics.radiusPill,
+          borderRadius: NativeTokens.nativeMetrics.radiusPill,
           paddingHorizontal: sp * 2,
           paddingVertical: 2,
           ...(statusHue === null
             ? { borderWidth: 1, borderStyle: 'dashed', borderColor: theme.line }
-            : { backgroundColor: nativeColor(withAlpha(statusHue.fill, 0.15)) }),
+            : { backgroundColor: nativeColor(BlockColors.withAlpha(statusHue.fill, 0.15)) }),
         })
         .children(
           h.view.style({
@@ -73,8 +67,8 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
           }),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
-              fontSize: nativeMetrics.textCaption,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+              fontSize: NativeTokens.nativeMetrics.textCaption,
               fontWeight: '500',
               color: statusHue === null ? theme.fgMuted : nativeColor(statusHue.ink),
             })
@@ -84,7 +78,7 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
 
     const voteButton = (idea: FeatureIdea, compact: boolean) =>
       Pressable(h, {
-        onPress: Message.Voted({ id: idea.id }),
+        onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.Voted({ id: idea.id }),
         props: { pressedStyle: { opacity: 0.85 } },
       })
         .prop('accessible', true)
@@ -109,19 +103,19 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
           backgroundColor: idea.voted ? theme.accent : 'transparent',
         })
         .children(
-          Icon(h, {
+          icon(h, {
             icon: ChevronUp,
             size: 16,
             color: idea.voted ? theme.onAccent : theme.fg,
           }),
-          RollingNumber(h, {
+          rollingNumber(h, {
             key: `votes-${compact ? 's-' : ''}${idea.id}`,
             text: String(idea.votes),
           }),
         );
 
     const row = (idea: FeatureIdea, index: number, count: number) => {
-      const area = FEATURE_AREAS.find((a) => a.id === idea.area);
+      const area = BlockFeatureVotingData.FEATURE_AREAS.find((a) => a.id === idea.area);
       return h.view
         .key(idea.id)
         .style({
@@ -140,8 +134,8 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
           h.view.style({ flex: 1, minWidth: 0, flexDirection: 'column', gap: sp * 2 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 fontWeight: '500',
                 color: theme.fg,
               })
@@ -161,15 +155,17 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                     height: 10,
                     borderRadius: 3,
                     backgroundColor:
-                      area === undefined ? theme.fgMuted : nativeColor(hueColors[area.hue].fill),
+                      area === undefined
+                        ? theme.fgMuted
+                        : nativeColor(BlockColors.hueColors[area.hue].fill),
                   }),
                   h.text.style(mutedSmall).children(area?.label ?? ''),
                 ),
                 h.view
                   .style({ flexDirection: 'row', alignItems: 'center', gap: 4 })
                   .children(
-                    Icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
-                    RollingNumber(h, { key: `comments-${idea.id}`, text: String(idea.comments) }),
+                    icon(h, { icon: MessageSquare, size: 14, color: theme.fgMuted }),
+                    rollingNumber(h, { key: `comments-${idea.id}`, text: String(idea.comments) }),
                   ),
               ),
           ),
@@ -193,68 +189,70 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
             h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textLabel,
                   fontWeight: '500',
                   color: theme.fg,
                 })
                 .children('Your idea'),
-              Input(h, {})
+              input(h, {})
                 .prop('accessibilityLabel', 'Your idea')
                 .prop('placeholder', "For example, reminders in the patient's own language")
                 .prop('value', model.idea)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.IdeaTyped({ value }),
+                  BlockFeatureVotingState.BlockFeatureVotingMessage.IdeaTyped({ value }),
                 ),
-              similar.length > 0
-                ? h.view
-                    .key('similar')
-                    .style({ flexDirection: 'column', gap: sp * 2 })
-                    .children(
-                      h.text
-                        .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: nativeMetrics.textLabel,
-                          color: theme.fgMuted,
-                        })
-                        .children(
-                          `${pluralWord(similar.length, 'idea')} ${similar.length === 1 ? 'looks' : 'look'} the same. A vote counts for more than a second post.`,
-                        ),
-                      ...similar.map((idea) =>
-                        h.view
-                          .key(`similar-${idea.id}`)
-                          .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
-                          .children(
-                            voteButton(idea, true),
-                            h.text
-                              .prop('numberOfLines', 1)
-                              .style({
-                                flex: 1,
-                                fontFamily: nativeMetrics.fontFamily,
-                                fontSize: nativeMetrics.textLabel,
-                                color: theme.fg,
-                              })
-                              .children(idea.title),
-                            statusChip(idea.status),
-                          ),
+              similar.length > 0 &&
+                h.view
+                  .key('similar')
+                  .style({ flexDirection: 'column', gap: sp * 2 })
+                  .children(
+                    h.text
+                      .style({
+                        fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                        fontSize: NativeTokens.nativeMetrics.textLabel,
+                        color: theme.fgMuted,
+                      })
+                      .children(
+                        `${BlockFeatureVotingData.pluralWord(similar.length, 'idea')} ${similar.length === 1 ? 'looks' : 'look'} the same. A vote counts for more than a second post.`,
                       ),
-                    )
-                : undefined,
+                    ...similar.map((idea) =>
+                      h.view
+                        .key(`similar-${idea.id}`)
+                        .style({ flexDirection: 'row', alignItems: 'center', gap: sp * 3 })
+                        .children(
+                          voteButton(idea, true),
+                          h.text
+                            .prop('numberOfLines', 1)
+                            .style({
+                              flex: 1,
+                              fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                              fontSize: NativeTokens.nativeMetrics.textLabel,
+                              color: theme.fg,
+                            })
+                            .children(idea.title),
+                          statusChip(idea.status),
+                        ),
+                    ),
+                  ),
             ),
             h.view.style({ flexDirection: 'column', gap: sp * 2 }).children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
-                  fontSize: nativeMetrics.textLabel,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                  fontSize: NativeTokens.nativeMetrics.textLabel,
                   fontWeight: '500',
                   color: theme.fg,
                 })
                 .children('Area'),
               h.view.style({ flexDirection: 'row', flexWrap: 'wrap', gap: sp * 2 }).children(
-                ...FEATURE_AREAS.map((area) => {
+                ...BlockFeatureVotingData.FEATURE_AREAS.map((area) => {
                   const on = area.id === model.area;
                   return Pressable(h, {
-                    onPress: Message.AreaPicked({ id: area.id, focus: false }),
+                    onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.AreaPicked({
+                      id: area.id,
+                      focus: false,
+                    }),
                     props: { pressedStyle: { opacity: 0.85 } },
                   })
                     .key(`area-${area.id}`)
@@ -268,7 +266,7 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                       gap: sp * 2,
                       height: sp * 9,
                       paddingHorizontal: sp * 4,
-                      borderRadius: nativeMetrics.radiusPill,
+                      borderRadius: NativeTokens.nativeMetrics.radiusPill,
                       borderWidth: 1,
                       borderStyle: 'solid',
                       borderColor: on ? theme.fg : theme.line,
@@ -278,12 +276,12 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                         width: 10,
                         height: 10,
                         borderRadius: 3,
-                        backgroundColor: nativeColor(hueColors[area.hue].fill),
+                        backgroundColor: nativeColor(BlockColors.hueColors[area.hue].fill),
                       }),
                       h.text
                         .style({
-                          fontFamily: nativeMetrics.fontFamily,
-                          fontSize: nativeMetrics.textLabel,
+                          fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                          fontSize: NativeTokens.nativeMetrics.textLabel,
                           color: on ? theme.fg : theme.fgMuted,
                         })
                         .children(area.label),
@@ -294,15 +292,15 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
             h.view
               .style({ flexDirection: 'row', justifyContent: 'flex-end', gap: sp * 2 })
               .children(
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   label: 'Cancel',
-                  onPress: Message.Cancelled(),
+                  onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.Cancelled(),
                 }).children('Cancel'),
-                Button(h, {
+                button(h, {
                   label: similar.length > 0 ? 'Post anyway' : 'Post idea',
                   disabled: !typedEnough,
-                  onPress: Message.Posted(),
+                  onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.Posted(),
                 }).children(similar.length > 0 ? 'Post anyway' : 'Post idea'),
               ),
           )
@@ -324,10 +322,10 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
                   .style(chrome.subtitle.text)
                   .children('Vote on what we build next. The team reads every idea.'),
               ),
-            Button(h, {
+            button(h, {
               label: 'Suggest an idea',
-              onPress: Message.FormToggled(),
-            }).children(Icon(h, { icon: Plus, size: 16 }), 'Suggest an idea'),
+              onPress: BlockFeatureVotingState.BlockFeatureVotingMessage.FormToggled(),
+            }).children(icon(h, { icon: Plus, size: 16 }), 'Suggest an idea'),
           ),
         form,
         h.view
@@ -342,22 +340,27 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
             paddingBottom: sp,
           })
           .children(
-            Tabs(h, {
+            uiTabs(h, {
               key: 'feature-voting-sort',
               value: model.sort,
-              onValueChange: (value) => Message.Sorted({ value }),
-              tabs: FEATURE_SORTS.map((s) => s.id),
+              onValueChange: (value) =>
+                BlockFeatureVotingState.BlockFeatureVotingMessage.Sorted({ value }),
+              tabs: BlockFeatureVotingData.FEATURE_SORTS.map((s) => s.id),
               view: (tabs) =>
                 tabs
                   .root()
                   .children(
                     tabs
                       .list()
-                      .children(FEATURE_SORTS.map((s) => tabs.trigger(s.id).children(s.label))),
+                      .children(
+                        BlockFeatureVotingData.FEATURE_SORTS.map((s) =>
+                          tabs.trigger(s.id).children(s.label),
+                        ),
+                      ),
                   ),
             }),
             h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-              RollingNumber(h, {
+              rollingNumber(h, {
                 key: 'feature-voting-total',
                 text: total.toLocaleString('en-US'),
               }),
@@ -377,8 +380,8 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
           .children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
-                fontSize: nativeMetrics.textLabel,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                fontSize: NativeTokens.nativeMetrics.textLabel,
                 color: theme.fgMuted,
               })
               .children(
@@ -391,6 +394,6 @@ const Control = Native.component({ ...blockFeatureVotingSpec, reads: nativeTheme
   },
 });
 
-export function BlockFeatureVoting<M>(h: ThemedH<M>, options: BlockFeatureVotingOptions = {}) {
+export function blockFeatureVoting<M>(h: ThemedH<M>, options: BlockFeatureVotingOptions = {}) {
   return Control(h, { key: options.key });
 }

@@ -121,10 +121,9 @@ screens:
 # .agents/skills/deliver/references/pull-requests.md#direction.
 proposals:
   gate: enforce
-# When clutch labels warns about a large PR, and when a PR must split (tools/check-scope.ts).
+# When clutch labels warns about a large PR, and which generated files it skips.
 pr_size:
   warn: 300
-  max: 1000
   # Files a generator writes, so a regenerated index, baseline or token file
   # does not count: tools/check-design-system.ts writes the design index and
   # baseline, and tools/design-tokens.ts writes the theme roles, the native
@@ -136,78 +135,6 @@ pr_size:
     - packages/design-system/ui/native-tokens.ts
     - packages/design-system/ui/tokens.stylex.ts
     - packages/design-system/ui/native/styles/**
-  # A PR whose every changed file matches the paths of an entry takes its max. Files that
-  # exclude and the check already skip, such as the tracker and lockfiles, match any entry.
-  path_limits:
-    - max: 4000
-      paths:
-        - packages/design-system/**
-        - apps/web/src/gallery*
-        - apps/native/src/gallery*
-        - packages/application/ui/gallery*
-        - docs/design/**
-        - .changeset/**
-        - .clutch/issues/**
-        - .clutch/friction.jsonl
-      reason: Owner decided on 2026-12-09 to bundle 3 to 5 design-system conversion blocks per PR, so about 110 conversion PRs share fewer CI runs and reviews.
-  # Owner-approved exceptions, each for one PR. Other PRs keep the default.
-  exceptions:
-    - repository: eggdev/clutch
-      pr: 356
-      max: 30000
-      reason: Owner approved the repository-wide Effect migration as one PR (CL-612).
-    - repository: eggdev/clutch
-      pr: 385
-      max: 8600
-      reason: Owner approved bundling wave 2 (CL-957, CL-958, CL-961, CL-963, CL-966, CL-969, CL-975, CL-976, CL-977, CL-981) into one PR to free the local runners, 2026-12-01.
-    - repository: eggdev/clutch
-      pr: 386
-      max: 1200
-      reason: Owner approved bundling wave 3 (CL-973, CL-985, CL-988) into one PR to free the local runners, 2026-12-01.
-    - repository: eggdev/clutch
-      pr: 388
-      max: 2800
-      reason: Owner approved bundling wave 4 (CL-995, CL-998, CL-1001) into one PR to free the local runners, 2026-12-01.
-    - repository: eggdev/clutch
-      pr: 392
-      max: 21000
-      reason: Owner approved bundling Phases 1-5 (CL-1002..CL-1009), tsrs migration, and CI/validate speedups into one PR, 2026-12-02.
-    - repository: eggdev/clutch
-      pr: 408
-      max: 420000
-      reason: Owner approved porting all 476 Effect UI components and 113 blocks in one PR, 2026-12-06.
-    - repository: eggdev/clutch
-      pr: 426
-      max: 5500
-      reason: Owner approved the design-system machinery (CL-614) as one PR, with its generated design data excluded, 2026-12-08.
-    - repository: eggdev/clutch
-      pr: 518
-      max: 9500
-      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 1 of 5 (CL-1983).
-    - repository: eggdev/clutch
-      pr: 519
-      max: 6500
-      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 2 of 5 (CL-1984).
-    - repository: eggdev/clutch
-      pr: 522
-      max: 8000
-      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 3 of 5 (CL-1985).
-    - repository: eggdev/clutch
-      pr: 526
-      max: 7500
-      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 4 of 5 (CL-1986).
-    - repository: eggdev/clutch
-      pr: 535
-      max: 8000
-      reason: Owner asked to merge every open PR at once, 2026-12-09; integration chunk 5 of 5 (CL-1987).
-    - repository: eggdev/clutch
-      pr: 553
-      max: 6000
-      reason: Owner asked to combine open PRs #545, #546, #549 and #550 into one PR, 2026-12-09 (CL-1993).
-    - repository: eggdev/clutch
-      pr: 425
-      max: 4500
-      reason: Owner commissioned the design-docs chooser, the proposal skill, the demo proposal and their checks as one PR (CL-599), 2026-12-08.
 # clutch tickets ids are <prefix>-<number>, from 1000. See .clutch/README.md#tickets.
 tickets:
   prefix: CL

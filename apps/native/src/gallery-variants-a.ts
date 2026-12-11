@@ -1,11 +1,11 @@
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Accordion } from '@repo/design-system/ui/native/accordion';
-import { Alert, AlertDescription, AlertTitle } from '@repo/design-system/ui/native/alert';
-import { Badge } from '@repo/design-system/ui/native/badge';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { accordion as uiAccordion } from '@repo/design-system/ui/native/accordion';
+import * as NativeAlert from '@repo/design-system/ui/native/alert';
+import { badge } from '@repo/design-system/ui/native/badge';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { accordionText } from '@repo/design-system/ui/native/internal/accordion-text';
-import { Progress } from '@repo/design-system/ui/native/progress';
+import { progress } from '@repo/design-system/ui/native/progress';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Info, Mail, Search, TriangleAlert } from 'lucide';
 
@@ -42,7 +42,7 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
     rows: ReadonlyArray<readonly [string, string, string]>,
   ) =>
     box().children(
-      Accordion(h, {
+      uiAccordion(h, {
         key,
         type: 'single',
         collapsible: true,
@@ -87,8 +87,8 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
         h.view
           .prop('pointerEvents', 'none')
           .style({ position: 'absolute', left: 12, top: 11, zIndex: 1 })
-          .children(Icon(h, { icon, size: 14, strokeWidth: 1.5, color: t.fgMuted })),
-        Input(h)
+          .children(uiIcon(h, { icon, size: 14, strokeWidth: 1.5, color: t.fgMuted })),
+        input(h)
           .style({ paddingLeft: 32 })
           .prop('keyboardType', keyboardType)
           .prop('accessibilityLabel', label)
@@ -101,16 +101,16 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
     'alert-with-icons': () =>
       box().children(
         column(8).children(
-          Alert(h, { size: 'sm', icon: Info, iconStrokeWidth: 1.5 })
+          NativeAlert.alert(h, { size: 'sm', icon: Info, iconStrokeWidth: 1.5 })
             .key('info')
             .style({ backgroundColor: t.surface })
             .children(
-              AlertTitle(h, { size: 'sm' }).children('Info'),
-              AlertDescription(h)
+              NativeAlert.alertTitle(h, { size: 'sm' }).children('Info'),
+              NativeAlert.alertDescription(h)
                 .style({ color: t.fgMuted })
                 .children('Your plan renews in 3 days.'),
             ),
-          Alert(h, {
+          NativeAlert.alert(h, {
             variant: 'destructive',
             size: 'sm',
             icon: TriangleAlert,
@@ -119,8 +119,8 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
             .key('warning')
             .style({ backgroundColor: t.surface, borderColor: t.line })
             .children(
-              AlertTitle(h, { size: 'sm' }).children('Warning'),
-              AlertDescription(h).children('Disk usage is at 92% capacity.'),
+              NativeAlert.alertTitle(h, { size: 'sm' }).children('Warning'),
+              NativeAlert.alertDescription(h).children('Disk usage is at 92% capacity.'),
             ),
         ),
       ),
@@ -129,9 +129,9 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
         h.view
           .style({ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 })
           .children(
-            Badge(h, { variant: 'success-light', dot: true, label: 'Active' }).key('Active'),
-            Badge(h, { variant: 'warning-light', dot: true, label: 'Pending' }).key('Pending'),
-            Badge(h, { variant: 'error', dot: true, label: 'Error' }).key('Error'),
+            badge(h, { variant: 'success-light', dot: true, label: 'Active' }).key('Active'),
+            badge(h, { variant: 'warning-light', dot: true, label: 'Pending' }).key('Pending'),
+            badge(h, { variant: 'error', dot: true, label: 'Error' }).key('Error'),
           ),
       ),
     'progress-sizes': () =>
@@ -148,12 +148,12 @@ export function galleryVariantsA<M>(h: ThemedH<M>) {
               h.text
                 .style({
                   marginBottom: 6,
-                  fontSize: nativeMetrics.spacing * 3,
-                  lineHeight: nativeMetrics.spacing * 4,
+                  fontSize: NativeTokens.nativeMetrics.spacing * 3,
+                  lineHeight: NativeTokens.nativeMetrics.spacing * 4,
                   color: t.fgMuted,
                 })
                 .children(label),
-              Progress(h, { size, value, label }),
+              progress(h, { size, value, label }),
             ),
           ),
         ),

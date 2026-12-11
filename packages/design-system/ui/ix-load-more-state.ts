@@ -7,7 +7,7 @@ import { UiSchema } from 'effect/ui';
 
 export const ixLoadMoreStatusSchema = Schema.Literals(['idle', 'loading', 'error', 'end']);
 
-export const ixLoadMoreDefaultLabels: Record<IxLoadMoreStatus, string> = {
+export const ixLoadMoreDefaultLabels: globalThis.Record<IxLoadMoreStatus, string> = {
   idle: 'Load more',
   loading: 'Loading',
   error: 'Could not load. Try again',

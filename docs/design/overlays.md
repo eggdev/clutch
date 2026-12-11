@@ -29,43 +29,43 @@ Is it a set of options or a short task raised from the bottom on a phone?
 Otherwise -> no overlay. Put it on the screen.
 ```
 
-A link preview on hover is `HoverCard`. Never put information only there, because a touch screen has no hover.
+A link preview on hover is `hoverCard`. Never put information only there, because a touch screen has no hover.
 
 ## Duplicates
 
-Product code uses the left column. An `ix-*` module on the right is template inventory, outside the system. `Menu` and `GooeyDropdown` stay in the system, but product code never picks them.
+Product code uses the left column. An `ix-*` module on the right is template inventory, outside the system. `menu` and `gooeyDropdown` stay in the system, but product code never picks them.
 
 | Use             | Not in product code                   | When the other applies                                                |
 | --------------- | ------------------------------------- | --------------------------------------------------------------------- |
-| `Dialog`        | `IxModal`                             | Never. `IxModal` shows a props-only modal in the gallery              |
-| `Sheet`         | `IxDrawer`                            | Never. `IxDrawer` shows a swipe-to-close side panel                   |
-| `Drawer`        | `IxDrawer`                            | As above                                                              |
-| `Popover`       | `IxPopover`                           | Never. `IxPopover` shows an arrowed popover                           |
-| `Tooltip`       | `IxTooltipGroup`                      | Never. Template inventory, outside the system                         |
-| `DropdownMenu`  | `Menu`, `IxDropdown`, `GooeyDropdown` | `Menu` is an older flat API. The other two pick a value: use `Select` |
-| `ContextMenu`   | `IxContextMenu`                       | Never. `IxContextMenu` shows a long-press menu                        |
-| `CommandDialog` | `IxCommandPalette`                    | Never                                                                 |
+| `dialog`        | `ixModal`                             | Never. `ixModal` shows a props-only modal in the gallery              |
+| `sheet`         | `ixDrawer`                            | Never. `ixDrawer` shows a swipe-to-close side panel                   |
+| `drawer`        | `ixDrawer`                            | As above                                                              |
+| `popover`       | `ixPopover`                           | Never. `ixPopover` shows an arrowed popover                           |
+| `tooltip`       | `ixTooltipGroup`                      | Never. Template inventory, outside the system                         |
+| `dropdownMenu`  | `menu`, `ixDropdown`, `gooeyDropdown` | `menu` is an older flat API. The other two pick a value: use `select` |
+| `contextMenu`   | `ixContextMenu`                       | Never. `ixContextMenu` shows a long-press menu                        |
+| `commandDialog` | `ixCommandPalette`                    | Never                                                                 |
 
 ## AlertDialog
 
-Use it to confirm a destructive action. Use `Dialog` for anything else.
+Use it to confirm a destructive action. Use `dialog` for anything else.
 A click outside never dismisses it, it shows no close button, and `cancel` takes the first focus.
 Options: `open`, `onOpenChange`, `modal` (default `true`), and `view`. It has no variant.
 
 ```ts
 // Correct: the shape of apps/web/src/gallery-overlays.ts, with the server-confirmed delete.
-AlertDialog(h, {
+alertDialog(h, {
   open: model.confirming,
   onOpenChange: (open) => Message.ChangedConfirm({ open }),
   view: (d) =>
     d.content()?.children(
-      AlertDialogHeader(h).children(
+      alertDialogHeader(h).children(
         d.title().children('Delete this space?'),
         d.description().children('Its 12 notes are deleted for every member.'),
       ),
-      AlertDialogFooter(h).children(
+      alertDialogFooter(h).children(
         d.cancel().children('Cancel'),
-        Button(h, {
+        button(h, {
           label: 'Delete space',
           variant: 'destructive',
           loading: model.deleting,
@@ -76,12 +76,12 @@ AlertDialog(h, {
 });
 
 // Incorrect: d.action() closes at once and is styled primary, so "Delete" looks safe and the dialog hides before the server answers.
-AlertDialogFooter(h).children(d.cancel().children('Cancel'), d.action().children('Delete'));
+alertDialogFooter(h).children(d.cancel().children('Cancel'), d.action().children('Delete'));
 ```
 
 ## Dialog
 
-Use `Dialog` for a short task in the middle of the screen. Use `Sheet` when the page must stay visible.
+Use `dialog` for a short task in the middle of the screen. Use `sheet` when the page must stay visible.
 It takes two shapes:
 
 - **Props:** `open`, `title`, `description`, `onClose`, `closeLabel` (default "Close"), `confirmLabel`, `onConfirm`, `destructive`, `content`, `size`, `dismissible`, `initialFocus`, `pending` and `footer`. The confirm button is `primary`, or `destructive` when `destructive: true`. It stays open until the model sets `open: false`.
@@ -92,11 +92,11 @@ It takes two shapes:
   - `footer`: replaces the Close and confirm row with actions of your own.
 - **Parts:** `open`, `onOpenChange`, `modal` (default `true`), `view`. The parts are `trigger`, `content`, `title`, `description`, `close`, `cancel` and `action`. `action` closes at once.
 
-For a write that waits for the server, pass `pending` to the props shape. In the parts shape, render a `Button` with `loading` in `DialogFooter`. Close on the server's answer.
+For a write that waits for the server, pass `pending` to the props shape. In the parts shape, render a `button` with `loading` in `dialogFooter`. Close on the server's answer.
 
 ```ts
 // Correct: from packages/design-system/ui/web/block-kanban-board.ts. The props shape shows details.
-Dialog(h, {
+dialog(h, {
   key: 'kanban-card-dialog',
   open: opened !== undefined,
   onClose: Message.Closed(),
@@ -106,7 +106,7 @@ Dialog(h, {
 });
 
 // Incorrect: a destructive confirm in a plain Dialog. A click outside dismisses it. Use AlertDialog.
-Dialog(h, {
+dialog(h, {
   open,
   title: 'Delete space?',
   onClose: Message.Closed(),
@@ -124,12 +124,12 @@ Dialog(h, {
 
 ```ts
 // Correct: from packages/design-system/ui/web/internal/block-profile-page-views.ts
-Sheet(h, {
+sheet(h, {
   key: 'profile-sheet',
   open: model.open,
   onOpenChange: (open) => Message.SetOpen({ open }),
-  view: (s) => /* s.trigger(Button(...)) and s.content()?.children(SheetHeader(h)...) */,
+  view: (s) => /* s.trigger(Button(...)) and s.content()?.children(sheetHeader(h)...) */,
 });
 ```
 
-Incorrect: a `Drawer` on desktop. A mouse user cannot drag it, and a bottom panel on a wide screen leaves most of it empty.
+Incorrect: a `drawer` on desktop. A mouse user cannot drag it, and a bottom panel on a wide screen leaves most of it empty.

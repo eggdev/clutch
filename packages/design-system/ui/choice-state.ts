@@ -67,7 +67,7 @@ export const toggleProps = (options: {
   mode: options.multiple
     ? ('multiple' as const)
     : (options.type ??
-      (Array.isArray(options.value) ? ('multiple' as const) : ('single' as const))),
+      (globalThis.Array.isArray(options.value) ? ('multiple' as const) : ('single' as const))),
   value: asValues(options.value),
   defaultValue: asValues(options.defaultValue),
   disabled: options.disabled,

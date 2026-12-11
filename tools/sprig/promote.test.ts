@@ -2,9 +2,9 @@ import { afterEach, expect, test } from 'bun:test';
 
 import { world } from '@tools/sprig/fake-world';
 import type { World } from '@tools/sprig/fake-world';
-import { status, tick } from '@tools/sprig/promote';
+import * as Promote from '@tools/sprig/promote';
 
-let open: Array<World> = [];
+let open: World[] = [];
 afterEach(async () => {
   await Promise.all(open.map((each) => each.cleanup()));
   open = [];
@@ -30,7 +30,7 @@ test('a missing verified branch starts at the newest commit whose checks all pas
   const first = w.tip();
   w.green(first);
   const second = await w.land();
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(first);
   expect(w.lines).toEqual([
     `Created verified at ${short(first)}, the newest commit of main whose checks all passed.`,
@@ -38,7 +38,7 @@ test('a missing verified branch starts at the newest commit whose checks all pas
   w.red(second);
   w.lines.length = 0;
   const empty = await made();
-  await tick(empty.context);
+  await Promote.tick(empty.context);
   expect(empty.verified()).toBe('');
   expect(empty.lines[0]).toContain('so verified waits');
 });
@@ -51,7 +51,7 @@ test('the newest green commit is promoted, past commits that local CI skipped', 
   // Local CI coalesced to the newest tip, so only a and c ran.
   w.green(a);
   w.green(c);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(c);
   expect(w.lines[0]).toBe(`Promoted verified to ${short(c)} (Land clutch/change-3), 3 commits on.`);
   // The verified tip is main's tip, so it releases.
@@ -69,16 +69,16 @@ test('a PR needs only validate, and main is judged on the checks that run after 
   const a = await w.land();
   // validate alone is not enough: journeys and sast have not run on main yet.
   w.green(a, ['validate']);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(start);
   // A journey that fails after the merge makes the commit red, and the promoter reruns it.
   w.post(a, 'sast', 'success');
   w.post(a, 'journeys', 'failure');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(start);
   expect(w.tests).toEqual([`${short(a)} journeys`]);
   w.post(a, 'journeys', 'success');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(a);
 });
 
@@ -88,24 +88,24 @@ test('Actions check runs verify main, and a newer local CI rerun answers a red o
   const a = await w.land();
   const actions = { app: 'github-actions' };
   w.post(a, 'validate', 'failure', actions);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(start);
   expect(w.tests).toEqual([`${short(a)} validate`]);
   // Local CI's rerun passes after the Actions run failed, so the commit is green.
   w.post(a, 'validate', 'success');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(a);
   // A check run of another app proves nothing.
   const b = await w.land();
   w.post(b, 'validate', 'success', { app: 'someone-else' });
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(a);
   // A skipped Actions run proves nothing either.
   w.post(b, 'validate', 'skipped', actions);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(a);
   w.post(b, 'validate', 'success', actions);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(b);
 });
 
@@ -116,7 +116,7 @@ test('nothing is promoted past a red commit', async () => {
   const b = await w.land();
   w.red(a);
   w.green(b);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(start);
   expect(w.releases).toEqual([]);
   expect(w.tests).toEqual([`${short(a)} validate`]);
@@ -127,21 +127,21 @@ test('a status from another login neither promotes nor reverts', async () => {
   const start = w.tip();
   const a = await w.land();
   w.post(a, 'validate', 'success', { login: 'mallory' });
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(start);
   const b = await w.land();
   w.post(b, 'validate', 'failure', { login: 'mallory' });
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.tests).toEqual([]);
   expect(w.lines).toEqual([]);
   // A cancelled run is no red either.
   w.post(b, 'validate', 'error', { description: 'Cancelled by a newer commit' });
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.tests).toEqual([]);
   // Nor is a fault of local CI itself, however often it repeats: it never reverts.
   for (let round = 0; round < 3; round += 1) {
     w.post(b, 'validate', 'error', { description: 'Local CI could not run the job' });
-    await tick(w.context);
+    await Promote.tick(w.context);
   }
   expect(w.tests).toEqual([]);
   expect(w.verified()).toBe(start);
@@ -152,13 +152,13 @@ test('a trusted release commit inherits its parent, so it promotes with no CI ru
   const a = await w.land();
   w.green(a);
   w.releaseOutcome('released');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(a);
   expect(w.lines.at(-1)).toBe(
     'The deploy waits for the release commit, which the next tick promotes.',
   );
   const released = await w.release('1.0.1');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(released);
   // A release commit at the tip does not release again.
   expect(w.releases).toEqual([a]);
@@ -168,21 +168,21 @@ test('a release commit that changes more than release output waits for its check
   const w = await started();
   const a = await w.land();
   w.green(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   const sneaky = await w.release('1.0.1', { 'app.txt': 'changed\n' });
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(a);
   w.green(sneaky);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(sneaky);
   // A version bump that also edits another field of package.json is not trusted either.
   const bump = await w.push('chore(release): v1.0.2', {
     'package.json': '{\n  "name": "other",\n  "version": "1.0.2"\n}\n',
   });
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(sneaky);
   w.green(bump);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(bump);
 });
 
@@ -193,13 +193,13 @@ test('the release runs only on quiet green, and the deploy follows each promotio
   const a = await w.land();
   const b = await w.land();
   w.green(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   // b has no verdict yet, so verified lags main: no release, and a deploys.
   expect(w.verified()).toBe(a);
   expect(w.releases).toEqual([]);
   expect(w.deploys).toEqual([a]);
   w.green(b);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.releases).toEqual([b]);
   // Nothing to release, so b deploys now.
   expect(w.deploys).toEqual([a, b]);
@@ -213,7 +213,7 @@ test('a raced release lands nothing, and the deploy goes ahead', async () => {
   const a = await w.land();
   w.green(a);
   w.releaseOutcome('raced');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.releases).toEqual([a]);
   expect(w.deploys).toEqual([a]);
 });
@@ -223,11 +223,11 @@ test('the verified branch never moves backward', async () => {
   const a = await w.land();
   const b = await w.land();
   w.green(b);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(b);
   // A later green on an older commit changes nothing.
   w.green(a);
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(b);
   // A verified branch that is not on main is left alone.
   w.git(w.dev, 'switch', '--quiet', '-c', 'side', a);
@@ -235,7 +235,7 @@ test('the verified branch never moves backward', async () => {
   const side = w.git(w.dev, 'rev-parse', 'HEAD');
   w.git(w.dev, 'push', '--quiet', '--force', 'origin', `${side}:refs/heads/verified`);
   w.git(w.dev, 'switch', '--quiet', 'main');
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe(side);
   expect(w.lines.at(-1)).toContain('is not on main, so the promoter does nothing');
 });
@@ -243,7 +243,7 @@ test('the verified branch never moves backward', async () => {
 test('with Sprig off, the promoter does nothing', async () => {
   const w = await made({ yaml: 'sprig:\n  land: off\n' });
   w.green(w.tip());
-  await tick(w.context);
+  await Promote.tick(w.context);
   expect(w.verified()).toBe('');
   expect(w.lines).toEqual(['Sprig is off in clutch.yaml on main, so the promoter does nothing.']);
 });
@@ -254,8 +254,8 @@ test('status prints both tips, each verdict and the open bisect', async () => {
   const a = await w.land();
   const b = await w.land();
   w.red(b);
-  await tick(w.context);
-  const lines = await status(w.context);
+  await Promote.tick(w.context);
+  const lines = await Promote.status(w.context);
   expect(lines.slice(0, 2)).toEqual([`main: ${short(b)}`, `verified: ${short(start)}`]);
   expect(lines[2]).toBe(`  ${short(a)} pending Land clutch/change-1 [validate missing]`);
   expect(lines[3]).toBe(`  ${short(b)} red     Land clutch/change-2 [validate failure]`);

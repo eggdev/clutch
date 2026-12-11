@@ -3,11 +3,11 @@ import { appendFile, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-import { claimPhase, linkTicket, readyPhases, setPhase, setThread } from '@/tickets/change';
-import { removeFinished } from '@/tickets/finish';
+import * as Change from '@/tickets/change';
+import * as Finish from '@/tickets/finish';
 import type { PhaseEntry, PhaseFile } from '@/tickets/phases';
 import type { TicketStore } from '@/tickets/store';
-import { defaultBranchPrefix, idBranch } from '@/worktree/branch-prefix';
+import * as BranchPrefix from '@/worktree/branch-prefix';
 
 /** What the driver needs: the store, the phase file and where the project is. */
 export type Driver = {
@@ -47,7 +47,7 @@ async function log(driver: Driver, line: LogLine) {
 }
 
 /** Runs the `t3` on the PATH. Throws its error output when it exits with an error. */
-async function t3(...args: Array<string>) {
+async function t3(...args: string[]) {
   const proc = Bun.spawn(['t3', ...args], { stdout: 'pipe', stderr: 'pipe' });
   const [out, err, code] = await Promise.all([
     new Response(proc.stdout).text(),
@@ -80,7 +80,7 @@ function promptOf(
     skills = [],
     workflow,
     thread,
-  }: { prompt?: string; skills?: Array<string>; workflow?: string; thread?: PhaseEntry['thread'] },
+  }: { prompt?: string; skills?: string[]; workflow?: string; thread?: PhaseEntry['thread'] },
   projectDir: string,
 ) {
   const clutch = file.command ?? 'clutch';
@@ -144,7 +144,7 @@ async function linkWorktree(driver: Driver, id: string, thread: string) {
   };
   const value = shown.thread.worktreePath || null;
   if (value) {
-    linkTicket(driver.store, driver.actor, id, { kind: 'worktree', value });
+    Change.linkTicket(driver.store, driver.actor, id, { kind: 'worktree', value });
   }
   return value;
 }
@@ -159,7 +159,11 @@ async function startThread(driver: Driver, row: { id: string; phase: string; tit
     return existing;
   }
   const model = entry.thread === 'work' ? driver.file.work_thread : entry;
-  const branch = idBranch(driver.branchPrefix ?? defaultBranchPrefix, row.id, slug(row.title));
+  const branch = BranchPrefix.idBranch(
+    driver.branchPrefix ?? BranchPrefix.defaultBranchPrefix,
+    row.id,
+    slug(row.title),
+  );
   const out = await t3(
     'thread',
     'start',
@@ -175,7 +179,7 @@ async function startThread(driver: Driver, row: { id: string; phase: string; tit
   );
   const { threadId } = JSON.parse(out) as { threadId: string };
   if (entry.thread === 'work') {
-    linkTicket(driver.store, driver.actor, row.id, { kind: 'branch', value: branch });
+    Change.linkTicket(driver.store, driver.actor, row.id, { kind: 'branch', value: branch });
     // `start` prints no worktree, so ask the thread for it. A check runs there.
     await linkWorktree(driver, row.id, threadId);
   }
@@ -202,11 +206,11 @@ async function worktreeOf(driver: Driver, id: string) {
  * error, so the next dispatch tries again.
  */
 export async function dispatch(driver: Driver) {
-  const lines: Array<LogLine> = [];
-  for (const line of await removeFinished(driver)) {
+  const lines: LogLine[] = [];
+  for (const line of await Finish.removeFinished(driver)) {
     lines.push(await log(driver, line));
   }
-  for (const row of readyPhases(driver.store)) {
+  for (const row of Change.readyPhases(driver.store)) {
     const at = { ticket: row.id, phase: row.phase };
     const entry = entryOf(driver.file, row.phase);
     if (!entry) {
@@ -222,7 +226,7 @@ export async function dispatch(driver: Driver) {
         .transaction(() => {
           const passed = limitPassed(driver, entry);
           if (!passed) {
-            claimPhase(driver.store, driver.actor, row.id, row.phase, null);
+            Change.claimPhase(driver.store, driver.actor, row.id, row.phase, null);
           }
           return passed;
         })
@@ -237,11 +241,11 @@ export async function dispatch(driver: Driver) {
     }
     try {
       const thread = await startThread(driver, row);
-      setThread(driver.store, driver.actor, row.id, { phase: row.phase, thread });
+      Change.setThread(driver.store, driver.actor, row.id, { phase: row.phase, thread });
       lines.push(await log(driver, { kind: 'start', ...at, thread }));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      setPhase(driver.store, driver.actor, row.id, {
+      Change.setPhase(driver.store, driver.actor, row.id, {
         phase: row.phase,
         status: 'ready',
         reason: `The thread did not start: ${message}`,

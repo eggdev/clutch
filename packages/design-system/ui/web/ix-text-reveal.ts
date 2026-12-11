@@ -1,12 +1,7 @@
 import type { IxTextRevealOptions } from '@repo/design-system/ui/ix-text-reveal-options';
-import {
-  ixTextRevealInitial,
-  ixTextRevealMessage,
-  ixTextRevealSpec,
-  textRevealGroups,
-} from '@repo/design-system/ui/ix-text-reveal-state';
-import { ixTextReveal } from '@repo/design-system/ui/styles/ix-text-reveal';
-import { Button } from '@repo/design-system/ui/web/button';
+import * as IxTextRevealState from '@repo/design-system/ui/ix-text-reveal-state';
+import { ixTextReveal as ixTextRevealStyles } from '@repo/design-system/ui/styles/ix-text-reveal';
+import { button } from '@repo/design-system/ui/web/button';
 import { ixTextWeb } from '@repo/design-system/ui/web/internal/ix-text.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -26,26 +21,26 @@ const watchInView = Mount.makeStream(
     },
   },
   (node: unknown, args) =>
-    Stream.callback<typeof ixTextRevealMessage.Type>((queue) =>
+    Stream.callback<typeof IxTextRevealState.ixTextRevealMessage.Type>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           if (!args.enabled) {
             return null;
           }
           if (typeof IntersectionObserver === 'undefined' || !(node instanceof HTMLElement)) {
-            Queue.offerUnsafe(queue, ixTextRevealMessage.Seen());
+            Queue.offerUnsafe(queue, IxTextRevealState.ixTextRevealMessage.Seen());
             return null;
           }
           const observer = new IntersectionObserver(
             (entries) => {
               const hit = entries.some((entry) => entry.isIntersecting);
               if (hit) {
-                Queue.offerUnsafe(queue, ixTextRevealMessage.Seen());
+                Queue.offerUnsafe(queue, IxTextRevealState.ixTextRevealMessage.Seen());
                 if (args.once) {
                   observer.disconnect();
                 }
               } else if (!args.once) {
-                Queue.offerUnsafe(queue, ixTextRevealMessage.Left());
+                Queue.offerUnsafe(queue, IxTextRevealState.ixTextRevealMessage.Left());
               }
             },
             { threshold: args.amount },
@@ -58,8 +53,8 @@ const watchInView = Mount.makeStream(
     ),
 );
 
-const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
-  init: ($) => ixTextRevealInitial($.props),
+const IxTextRevealControl = Html.component(IxTextRevealState.ixTextRevealSpec).make({
+  init: ($) => IxTextRevealState.ixTextRevealInitial($.props),
   update: {
     Seen: ($) => ($.model.inView ? $.model : $.evolve({ inView: true })),
     Left: ($) => ($.model.inView ? $.evolve({ inView: false }) : $.model),
@@ -67,7 +62,7 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
       $.evolve({
         inView: true,
         generation: $.model.generation + 1,
-        revealed: $.props.reducedMotion ? textRevealGroups($.props).count : 0,
+        revealed: $.props.reducedMotion ? IxTextRevealState.textRevealGroups($.props).count : 0,
       }),
     Stepped: ($, { generation, from }) =>
       generation === $.model.generation && from === $.model.revealed
@@ -76,14 +71,14 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
   },
   view: (h, model) => {
     const { props } = h;
-    const { groups, step } = textRevealGroups(props);
+    const { groups, step } = IxTextRevealState.textRevealGroups(props);
     const started = props.play && (!props.startOnView || model.inView);
     const animate = started && !props.reducedMotion;
 
     return h.div
       .attr('data-state', started ? 'revealed' : 'hidden')
       .attr('data-generation', String(model.generation))
-      .class(stylex.props(ixTextReveal.root).className, props.className)
+      .class(stylex.props(ixTextRevealStyles.root).className, props.className)
       .onMount(
         watchInView({
           enabled: props.startOnView,
@@ -109,7 +104,7 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
                       .key(`${model.generation}-${unit.key}`)
                       .class(
                         stylex.props(
-                          ixTextReveal.unit,
+                          ixTextRevealStyles.unit,
                           ixTextWeb.revealUnit,
                           animate && ixTextWeb.revealAnimate,
                           !started && ixTextWeb.revealWaiting,
@@ -123,25 +118,24 @@ const IxTextRevealControl = Html.component(ixTextRevealSpec).make({
                 ),
             ]),
           ),
-        props.showReplay
-          ? h.div
-              .key('footer')
-              .class(stylex.props(ixTextReveal.footer).className)
-              .children(
-                Button(h, {
-                  variant: 'outline',
-                  size: 'sm',
-                  label: props.replayLabel,
-                  onPress: ixTextRevealMessage.Replayed(),
-                }),
-              )
-          : null,
+        props.showReplay &&
+          h.div
+            .key('footer')
+            .class(stylex.props(ixTextRevealStyles.footer).className)
+            .children(
+              button(h, {
+                variant: 'outline',
+                size: 'sm',
+                label: props.replayLabel,
+                onPress: IxTextRevealState.ixTextRevealMessage.Replayed(),
+              }),
+            ),
       );
   },
 });
 
 /** Staggered blur-up reveal of words or characters with optional replay. */
-export function IxTextReveal<M>(h: Html.H<M>, options: IxTextRevealOptions) {
+export function ixTextReveal<M>(h: Html.H<M>, options: IxTextRevealOptions) {
   return IxTextRevealControl(h, {
     key: options.key,
     props: {

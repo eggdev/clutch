@@ -1,5 +1,5 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { IconButton } from '@repo/design-system/ui/native/icon-button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { iconButton } from '@repo/design-system/ui/native/icon-button';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Plus, X } from 'lucide';
 
@@ -12,25 +12,25 @@ export function galleryIconButton<M>(h: ThemedH<M>) {
         ...variants.map((variant) =>
           h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
             ...sizes.map((size) =>
-              IconButton(h, { variant, size })
+              iconButton(h, { variant, size })
                 .prop('accessibilityLabel', `${variant} ${size}`)
-                .children(Icon(h, { icon: Plus, size: 16 })),
+                .children(icon(h, { icon: Plus, size: 16 })),
             ),
           ),
         ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 12 }).children(
-          IconButton(h, { variant: 'outline', corners: 'circle' })
+          iconButton(h, { variant: 'outline', corners: 'circle' })
             .prop('accessibilityLabel', 'Close')
-            .children(Icon(h, { icon: X, size: 16 })),
-          IconButton(h, { variant: 'secondary', corners: 'circle', size: 'lg' })
+            .children(icon(h, { icon: X, size: 16 })),
+          iconButton(h, { variant: 'secondary', corners: 'circle', size: 'lg' })
             .prop('accessibilityLabel', 'Add')
-            .children(Icon(h, { icon: Plus, size: 16 })),
-          IconButton(h, { variant: 'default', href: '#add' })
+            .children(icon(h, { icon: Plus, size: 16 })),
+          iconButton(h, { variant: 'default', href: '#add' })
             .prop('accessibilityLabel', 'Add link')
-            .children(Icon(h, { icon: Plus, size: 16, color: h.reads.theme.onAccent })),
-          IconButton(h, { variant: 'ghost', disabled: true })
+            .children(icon(h, { icon: Plus, size: 16, color: h.reads.theme.onAccent })),
+          iconButton(h, { variant: 'ghost', disabled: true })
             .prop('accessibilityLabel', 'Disabled')
-            .children(Icon(h, { icon: X, size: 16 })),
+            .children(icon(h, { icon: X, size: 16 })),
         ),
       ),
   };

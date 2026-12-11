@@ -105,7 +105,7 @@ function typeahead(column: WheelColumnProp, from: number, char: string): number 
 
 /** The index a key moves a column to, or null when the key does nothing. */
 export function keyTarget(column: WheelColumnProp, from: number, key: string): number | null {
-  const moves: Readonly<Record<string, number>> = {
+  const moves: Readonly<globalThis.Record<string, number>> = {
     ArrowDown: 1,
     ArrowUp: -1,
     PageDown: 5,
@@ -131,7 +131,7 @@ export type WheelRow = {
 /** The rows the drum shows, from the top: `wheelReach` above to `wheelReach` below. */
 export function windowRows(column: WheelColumnProp, chosen: number): ReadonlyArray<WheelRow> {
   const count = column.options.length;
-  return Array.from({ length: wheelReach * 2 + 1 }, (_, slot) => {
+  return globalThis.Array.from({ length: wheelReach * 2 + 1 }, (_, slot) => {
     const offset = slot - wheelReach;
     const at = chosen + offset;
     const inside = column.infinite ? count > 0 : at >= 0 && at < count;
@@ -145,7 +145,7 @@ function settle($: Update, column: string, index: number) {
     return $.model;
   }
   const indexes = { ...$.model.indexes, [column]: index };
-  const values: Record<string, string> = {};
+  const values: globalThis.Record<string, string> = {};
   for (const each of $.props.columns) {
     values[each.id] = each.options[indexes[each.id] ?? 0]?.value ?? '';
   }

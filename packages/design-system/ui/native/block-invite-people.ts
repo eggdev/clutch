@@ -1,35 +1,20 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  ASSIGNABLE_ROLES,
-  COLLEAGUES,
-  SEATS,
-  TEAM_AVATARS,
-  avatarFillAt,
-  initialsOf,
-} from '@repo/design-system/ui/block-invite-people-data';
+import * as BlockInvitePeopleData from '@repo/design-system/ui/block-invite-people-data';
 import type { SuggestionRow } from '@repo/design-system/ui/block-invite-people-data';
 import type { BlockInvitePeopleOptions } from '@repo/design-system/ui/block-invite-people-options';
-import {
-  BlockInvitePeopleMessage as Message,
-  blockInvitePeopleSpec,
-  blockInvitePeopleState,
-  blockInvitePeopleView,
-} from '@repo/design-system/ui/block-invite-people-state';
-import { menuRadioGroup, menuRadioItem } from '@repo/design-system/ui/menu-nodes';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { DropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
+import * as BlockInvitePeopleState from '@repo/design-system/ui/block-invite-people-state';
+import * as MenuNodes from '@repo/design-system/ui/menu-nodes';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { dropdownMenu } from '@repo/design-system/ui/native/dropdown-menu';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
-import {
-  renderNativeInviteHeader,
-  renderNativeInvitePendingSection,
-} from '@repo/design-system/ui/native/internal/block-invite-people-parts';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockInvitePeopleParts from '@repo/design-system/ui/native/internal/block-invite-people-parts';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { TriangleAlert, UserPlus, X } from 'lucide';
 
@@ -39,35 +24,45 @@ const BAR_COLORS = {
   added: '#4ade80',
 } as const;
 
-const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeReads }).make({
-  ...blockInvitePeopleState,
+const Control = Native.component({
+  ...BlockInvitePeopleState.blockInvitePeopleSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockInvitePeopleState.blockInvitePeopleState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { pendingCount, chipInfo, newCount, total, over, denominator, rows, listOpen } =
-      blockInvitePeopleView(model);
+      BlockInvitePeopleState.blockInvitePeopleView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
     };
 
-    const header = renderNativeInviteHeader(h, model.members, TEAM_AVATARS, initialsOf);
+    const header = BlockInvitePeopleParts.renderNativeInviteHeader(
+      h,
+      model.members,
+      BlockInvitePeopleData.TEAM_AVATARS,
+      BlockInvitePeopleData.initialsOf,
+    );
 
     const suggestionRow = (r: SuggestionRow) => {
       const disabled = r.reason !== null;
-      const index = COLLEAGUES.indexOf(r.c);
+      const index = BlockInvitePeopleData.COLLEAGUES.indexOf(r.c);
       return Pressable(h, {
-        onPress: disabled ? undefined : Message.Picked({ id: r.c.id }),
+        onPress: disabled
+          ? undefined
+          : BlockInvitePeopleState.BlockInvitePeopleMessage.Picked({ id: r.c.id }),
         props: { pressedStyle: { opacity: disabled ? 0.5 : 0.75 } },
       })
         .key(r.c.id)
@@ -90,17 +85,17 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
               borderRadius: 14,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: nativeColor(avatarFillAt(index)),
+              backgroundColor: nativeColor(BlockInvitePeopleData.avatarFillAt(index)),
             })
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 10,
                   fontWeight: '600',
                   color: '#ffffff',
                 })
-                .children(initialsOf(r.c.name)),
+                .children(BlockInvitePeopleData.initialsOf(r.c.name)),
             ),
           h.view
             .style({ flex: 1, minWidth: 0 })
@@ -112,8 +107,8 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
     };
 
     const chip = (c: { text: string; cid: string; reason: string | null }, i: number) => {
-      const who = COLLEAGUES.find((x) => x.id === c.cid);
-      const fillIndex = who === undefined ? i + 2 : COLLEAGUES.indexOf(who);
+      const who = BlockInvitePeopleData.COLLEAGUES.find((x) => x.id === c.cid);
+      const fillIndex = who === undefined ? i + 2 : BlockInvitePeopleData.COLLEAGUES.indexOf(who);
       return h.view
         .key(`chip-${i}-${c.text}`)
         .style({
@@ -136,63 +131,65 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
               borderRadius: 10,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: nativeColor(avatarFillAt(fillIndex)),
+              backgroundColor: nativeColor(BlockInvitePeopleData.avatarFillAt(fillIndex)),
             })
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 9,
                   fontWeight: '600',
                   color: '#ffffff',
                 })
                 .children(
-                  who === undefined ? (c.text[0] ?? '?').toUpperCase() : initialsOf(who.name),
+                  who === undefined
+                    ? (c.text[0] ?? '?').toUpperCase()
+                    : BlockInvitePeopleData.initialsOf(who.name),
                 ),
             ),
           h.text
             .style({ ...bodyText, color: c.reason === null ? theme.fg : theme.danger })
             .children(c.text),
           Pressable(h, {
-            onPress: Message.RemovedChip({ index: i }),
+            onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.RemovedChip({ index: i }),
             props: { hitSlop: 6 },
           })
             .prop('accessible', true)
             .prop('accessibilityLabel', `Remove ${c.text}`)
-            .children(Icon(h, { icon: X, size: 12, color: theme.fgMuted })),
+            .children(icon(h, { icon: X, size: 12, color: theme.fgMuted })),
         );
     };
 
     const field = h.view.style({ gap: 8 }).children(
       h.text.style({ ...bodyText, fontWeight: '500' }).children('Name or email'),
-      Input(h, {})
+      input(h, {})
         .prop('accessibilityLabel', 'Name or email')
         .prop('placeholder', 'Type a name, or paste addresses')
         .prop('value', model.text)
-        .on('input', ({ value }) => Message.Typed({ value }))
-        .on('focus', Message.Opened()),
-      listOpen
-        ? h.view
-            .style({
-              borderRadius: 8,
-              borderWidth: 1,
-              borderStyle: 'solid',
-              borderColor: theme.line,
-              backgroundColor: theme.surfaceRaised,
-              padding: 4,
-            })
-            .children(rows.map(suggestionRow))
-        : undefined,
-      chipInfo.length === 0
-        ? undefined
-        : h.view
-            .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
-            .children(chipInfo.map(chip)),
+        .on('input', ({ value }) =>
+          BlockInvitePeopleState.BlockInvitePeopleMessage.Typed({ value }),
+        )
+        .on('focus', BlockInvitePeopleState.BlockInvitePeopleMessage.Opened()),
+      listOpen &&
+        h.view
+          .style({
+            borderRadius: 8,
+            borderWidth: 1,
+            borderStyle: 'solid',
+            borderColor: theme.line,
+            backgroundColor: theme.surfaceRaised,
+            padding: 4,
+          })
+          .children(rows.map(suggestionRow)),
+      chipInfo.length !== 0 &&
+        h.view
+          .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 8 })
+          .children(chipInfo.map(chip)),
       h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 4 })
         .children(
           h.text.style(mutedText).children('Separate addresses with a comma or a new line.'),
-          Pressable(h, { onPress: Message.PastedSample() })
+          Pressable(h, { onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.PastedSample() })
             .prop('accessible', true)
             .prop('accessibilityLabel', 'Paste a sample list')
             .children(
@@ -220,11 +217,11 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
         .children(
           h.text.style({ ...bodyText, fontWeight: '500' }).children('Clinic plan'),
           h.view.style({ flexDirection: 'row', alignItems: 'baseline', gap: 4 }).children(
-            RollingNumber(h, {
+            rollingNumber(h, {
               key: 'seats',
               text: String(total),
             }).style({ ...bodyText, fontWeight: '600', color: over > 0 ? theme.danger : theme.fg }),
-            h.text.style(mutedText).children(`of ${SEATS} seats`),
+            h.text.style(mutedText).children(`of ${BlockInvitePeopleData.SEATS} seats`),
           ),
         ),
       h.view
@@ -261,18 +258,17 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
           legendItem(BAR_COLORS.pending, 'Pending', pendingCount),
           legendItem(BAR_COLORS.added, 'New', newCount),
         ),
-      over > 0
-        ? h.view
-            .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
-            .children(
-              Icon(h, { icon: TriangleAlert, size: 16, color: theme.danger }),
-              h.text
-                .style({ ...bodyText, color: theme.danger, flexShrink: 1 })
-                .children(
-                  `${over} over the plan. Remove ${over === 1 ? 'one person' : `${over} people`} or add seats.`,
-                ),
-            )
-        : undefined,
+      over > 0 &&
+        h.view
+          .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
+          .children(
+            icon(h, { icon: TriangleAlert, size: 16, color: theme.danger }),
+            h.text
+              .style({ ...bodyText, color: theme.danger, flexShrink: 1 })
+              .children(
+                `${over} over the plan. Remove ${over === 1 ? 'one person' : `${over} people`} or add seats.`,
+              ),
+          ),
     );
 
     const controls = h.view
@@ -286,27 +282,33 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
       .children(
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
           h.text.style(mutedText).children('Invite as'),
-          DropdownMenu(h, {
+          dropdownMenu(h, {
             key: 'invite-role',
             trigger: { label: model.role, variant: 'ghost' },
             nodes: [
-              menuRadioGroup(
-                { value: model.role, onValueChange: (role) => Message.SetRole({ role }) },
-                ...ASSIGNABLE_ROLES.map((role) => menuRadioItem({ value: role }, role)),
+              MenuNodes.menuRadioGroup(
+                {
+                  value: model.role,
+                  onValueChange: (role) =>
+                    BlockInvitePeopleState.BlockInvitePeopleMessage.SetRole({ role }),
+                },
+                ...BlockInvitePeopleData.ASSIGNABLE_ROLES.map((role) =>
+                  MenuNodes.menuRadioItem({ value: role }, role),
+                ),
               ),
             ],
           }),
         ),
         h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-          Button(h, {
+          button(h, {
             variant: 'outline',
             disabled: newCount === 0,
-            onPress: Message.Reset(),
+            onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.Reset(),
             label: 'Reset',
           }),
-          Button(h, {
+          button(h, {
             disabled: newCount === 0,
-            onPress: Message.Sent(),
+            onPress: BlockInvitePeopleState.BlockInvitePeopleMessage.Sent(),
             label:
               newCount === 0
                 ? 'Send invites'
@@ -315,7 +317,7 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
             h.view
               .style({ flexDirection: 'row', alignItems: 'center', gap: 6 })
               .children(
-                Icon(h, { icon: UserPlus, size: 16, color: theme.onAccent }),
+                icon(h, { icon: UserPlus, size: 16, color: theme.onAccent }),
                 h.text
                   .style({ ...bodyText, fontWeight: '600', color: theme.onAccent })
                   .children(
@@ -335,12 +337,11 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
         h.view
           .style({ paddingHorizontal: 20, paddingVertical: 16, gap: 20 })
           .children(field, plan, controls),
-        renderNativeInvitePendingSection(h, model.invites),
-        model.notice === ''
-          ? undefined
-          : h.text
-              .style({ ...mutedText, paddingHorizontal: 20, paddingBottom: 16 })
-              .children(model.notice),
+        BlockInvitePeopleParts.renderNativeInvitePendingSection(h, model.invites),
+        model.notice !== '' &&
+          h.text
+            .style({ ...mutedText, paddingHorizontal: 20, paddingBottom: 16 })
+            .children(model.notice),
       );
   },
 });
@@ -349,7 +350,7 @@ const Control = Native.component({ ...blockInvitePeopleSpec, reads: nativeThemeR
  * Invite colleagues to a workspace: suggestion list, address chips,
  * seat-capacity meter, role selector and pending-invite management.
  */
-export function BlockInvitePeople<M>(h: ThemedH<M>, options: BlockInvitePeopleOptions = {}) {
+export function blockInvitePeople<M>(h: ThemedH<M>, options: BlockInvitePeopleOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

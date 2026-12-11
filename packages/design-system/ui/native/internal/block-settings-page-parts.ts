@@ -1,14 +1,14 @@
 import { Pressable } from '@effect/ui-native/kit';
-import { BlockSettingsPageMessage as Message } from '@repo/design-system/ui/block-settings-page-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { RollingNumber } from '@repo/design-system/ui/native/rolling-number';
+import * as BlockSettingsPageState from '@repo/design-system/ui/block-settings-page-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { rollingNumber } from '@repo/design-system/ui/native/rolling-number';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck } from 'lucide';
 
-const sp = nativeMetrics.spacing;
-type H = ThemedH<typeof Message.Type>;
+const sp = NativeTokens.nativeMetrics.spacing;
+type H = ThemedH<typeof BlockSettingsPageState.BlockSettingsPageMessage.Type>;
 
 export function renderNativeSettingsSaveBar(h: H, pending: number, notice: string | null) {
   const { theme } = h.reads;
@@ -35,10 +35,10 @@ export function renderNativeSettingsSaveBar(h: H, pending: number, notice: strin
       })
       .children(
         h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
-          RollingNumber(h, { key: 'pending', text: String(pending) }),
+          rollingNumber(h, { key: 'pending', text: String(pending) }),
           h.text
             .style({
-              fontFamily: nativeMetrics.fontFamily,
+              fontFamily: NativeTokens.nativeMetrics.fontFamily,
               fontSize: sp * 3.5,
               color: theme.fg,
             })
@@ -46,7 +46,7 @@ export function renderNativeSettingsSaveBar(h: H, pending: number, notice: strin
         ),
         h.view.style({ flexDirection: 'row', gap: sp * 2 }).children(
           Pressable(h, {
-            onPress: Message.Discarded(),
+            onPress: BlockSettingsPageState.BlockSettingsPageMessage.Discarded(),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -63,7 +63,7 @@ export function renderNativeSettingsSaveBar(h: H, pending: number, notice: strin
                 .children('Discard'),
             ),
           Pressable(h, {
-            onPress: Message.Saved(),
+            onPress: BlockSettingsPageState.BlockSettingsPageMessage.Saved(),
             props: { pressedStyle: { opacity: 0.85 } },
           })
             .prop('accessible', true)
@@ -102,10 +102,10 @@ export function renderNativeSettingsSaveBar(h: H, pending: number, notice: strin
       backgroundColor: theme.surfaceRaised,
     })
     .children(
-      Icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
+      icon(h, { icon: CircleCheck, size: 16, color: theme.successFg }),
       h.text
         .style({
-          fontFamily: nativeMetrics.fontFamily,
+          fontFamily: NativeTokens.nativeMetrics.fontFamily,
           fontSize: sp * 3.5,
           color: theme.fg,
         })

@@ -1,5 +1,5 @@
 import type { CalendarMessage } from '@repo/design-system/ui/calendar-state';
-import { calendarMessage } from '@repo/design-system/ui/calendar-state';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
 import type {
   CalendarView,
   CaptionPart,
@@ -43,8 +43,8 @@ function dropdown(
         })
         .on('change', ({ value }) =>
           part.name === 'month'
-            ? calendarMessage.ChangedMonth({ time, value: Number(value) })
-            : calendarMessage.ChangedYear({ time, value: Number(value) }),
+            ? CalendarState.calendarMessage.ChangedMonth({ time, value: Number(value) })
+            : CalendarState.calendarMessage.ChangedYear({ time, value: Number(value) }),
         )
         .children(
           ...part.options.map((option) =>

@@ -72,7 +72,7 @@ export function nicePriceTicks(lo: number, hi: number): ReadonlyArray<number> {
   const raw = (hi - lo) / 2.5;
   const steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
   const step = steps.find((s) => s >= raw) ?? 100;
-  const out: Array<number> = [];
+  const out: number[] = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
     out.push(Math.round(v * 100) / 100);
   }

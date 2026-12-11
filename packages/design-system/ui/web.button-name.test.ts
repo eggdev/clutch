@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { Button } from '@repo/design-system/ui/web/button';
+import { button } from '@repo/design-system/ui/web/button';
 import { Effect, Layer, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -17,11 +17,11 @@ const Row = Html.component({
   update: {},
   view: (h) =>
     h.div.children(
-      Button(h, { label: 'Install', accessibleName: 'Install Linear' }),
-      Button(h, { label: 'Install', accessibleName: 'Install Figma' }),
-      Button(h, { label: 'Open' }),
-      Button(h, { label: 'Add', icon: Plus }),
-      Button(h, { label: 'Saving', icon: Plus, loading: true }),
+      button(h, { label: 'Install', accessibleName: 'Install Linear' }),
+      button(h, { label: 'Install', accessibleName: 'Install Figma' }),
+      button(h, { label: 'Open' }),
+      button(h, { label: 'Add', icon: Plus }),
+      button(h, { label: 'Saving', icon: Plus, loading: true }),
     ),
 });
 

@@ -4,7 +4,7 @@ import path from 'node:path';
 
 import type { Gh } from '@/doctor/remote';
 import { defined } from '@/testing/defined';
-import { gitRepo } from '@/testing/git-repo';
+import * as GitRepo from '@/testing/git-repo';
 
 /** The head commit of pull request 7 in the fake. */
 export const head = 'a'.repeat(40);
@@ -12,7 +12,7 @@ export const head = 'a'.repeat(40);
 export const png = (text: string) =>
   Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from(text)]);
 
-type Call = { method: string; route: string; body: Record<string, unknown> };
+type Call = { method: string; route: string; body: globalThis.Record<string, unknown> };
 type Comment = { id: number; html_url: string; body: string };
 
 const ok = (value: unknown) => ({
@@ -32,20 +32,20 @@ type State = {
   tip?: string;
   refuse: number;
   blobs: Map<string, string>;
-  trees: Map<string, Record<string, string>>;
-  commits: Map<string, { tree: string; parents: Array<string>; message: string }>;
-  comments: Array<Comment>;
+  trees: Map<string, globalThis.Record<string, string>>;
+  commits: Map<string, { tree: string; parents: string[]; message: string }>;
+  comments: Comment[];
 };
 type Request = {
   route: string;
-  body: Record<string, unknown>;
-  fields: Record<string, string>;
+  body: globalThis.Record<string, unknown>;
+  fields: globalThis.Record<string, string>;
 };
 type Answer = { ok: boolean; out: string; err: string };
 type Route = [method: string, match: RegExp, answer: (request: Request) => Answer];
 
 /** The REST routes of repository `o/r`, with pull request 7, over `state`. */
-function routes(state: State, id: (kind: string) => string): Array<Route> {
+function routes(state: State, id: (kind: string) => string): Route[] {
   const comment = (request: Request) =>
     state.comments.find((one) => `${one.id}` === request.route.split('/').at(-1));
   return [
@@ -77,7 +77,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       /^repos\/o\/r\/git\/trees$/u,
       ({ body }) => {
         const base = state.trees.get(String(body['base_tree'])) ?? {};
-        const entries = body['tree'] as Array<{ path: string; sha: string }>;
+        const entries = body['tree'] as { path: string; sha: string }[];
         const sha = id('t');
         state.trees.set(sha, {
           ...base,
@@ -91,7 +91,7 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
       /^repos\/o\/r\/git\/commits$/u,
       ({ body }) => {
         const sha = id('c');
-        const parents = body['parents'] as Array<string>;
+        const parents = body['parents'] as string[];
         state.commits.set(sha, {
           tree: String(body['tree']),
           parents,
@@ -159,20 +159,20 @@ function routes(state: State, id: (kind: string) => string): Array<Route> {
 }
 
 /** Splits the arguments of `gh api` into the method, the route, the JSON body and the fields. */
-function parseApi(args: Array<string>) {
+function parseApi(args: string[]) {
   if (args[0] !== 'api') {
     throw new Error(`The fake gh answers only gh api, not gh ${args.join(' ')}.`);
   }
   let method = 'GET';
   let route = '';
-  let body: Record<string, unknown> = {};
-  const fields: Record<string, string> = {};
+  let body: globalThis.Record<string, unknown> = {};
+  const fields: globalThis.Record<string, string> = {};
   for (let index = 1; index < args.length; index += 1) {
     const arg = defined(args[index]);
     if (arg === '-X') {
       method = defined(args[(index += 1)]);
     } else if (arg === '--input') {
-      body = JSON.parse(readFileSync(defined(args[(index += 1)]), 'utf-8')) as Record<
+      body = JSON.parse(readFileSync(defined(args[(index += 1)]), 'utf-8')) as globalThis.Record<
         string,
         unknown
       >;
@@ -193,7 +193,7 @@ function parseApi(args: Array<string>) {
  * run moved the branch first.
  */
 export function fakeGitHub() {
-  const calls: Array<Call> = [];
+  const calls: Call[] = [];
   const state: State = {
     head,
     refuse: 0,
@@ -214,8 +214,8 @@ export function fakeGitHub() {
 }
 
 /** Writes each file next to a new empty Git repository, which it returns with the paths. */
-export async function shots(names: Record<string, Buffer>) {
-  const repo = await gitRepo({});
+export async function shots(names: globalThis.Record<string, Buffer>) {
+  const repo = await GitRepo.gitRepo({});
   const files = [];
   for (const [name, bytes] of Object.entries(names)) {
     const file = path.join(repo.parent, name);

@@ -2,8 +2,8 @@ import { afterAll, beforeAll, expect, test } from 'bun:test';
 
 import { chromium, webkit } from '@playwright/test';
 import type { Browser } from '@playwright/test';
-import { runSteps } from '@repo/journeys/testing/journey';
-import { advance, button, offline, open, see, tap, text } from '@repo/journeys/testing/steps';
+import * as Journey from '@repo/journeys/testing/journey';
+import * as Steps from '@repo/journeys/testing/steps';
 
 /**
  * The clock step in a real Chromium. The page sets a timer of one minute, and
@@ -35,13 +35,13 @@ afterAll(async () => {
 });
 
 /** Runs the steps on a new device that opens the timer page, and gives how long the run took. */
-async function run(steps: Parameters<typeof runSteps>[0]): Promise<number> {
+async function run(steps: Parameters<typeof Journey.runSteps>[0]): Promise<number> {
   const baseURL = `http://127.0.0.1:${server.port}`;
   const context = await browser.newContext({ baseURL });
   const first = await context.newPage();
   const start = performance.now();
   try {
-    await runSteps(steps, { first, browser, baseURL });
+    await Journey.runSteps(steps, { first, browser, baseURL });
   } finally {
     await context.close();
   }
@@ -49,7 +49,11 @@ async function run(steps: Parameters<typeof runSteps>[0]): Promise<number> {
 }
 
 test('advance moves the clock of the device past a timer of the page, with no wait', async () => {
-  const took = await run([open('/'), advance(minute), see(text('The minute passed'))]);
+  const took = await run([
+    Steps.open('/'),
+    Steps.advance(minute),
+    Steps.see(Steps.text('The minute passed')),
+  ]);
   // The timer is a minute long. The run ends in a small part of that.
   expect(took).toBeLessThan(15_000);
 }, 30_000);
@@ -57,7 +61,7 @@ test('advance moves the clock of the device past a timer of the page, with no wa
 test('a journey with no clock step runs on real time, so the timer does not fire', async () => {
   let message = '';
   try {
-    await run([open('/'), see(text('The minute passed'), { within: 500 })]);
+    await run([Steps.open('/'), Steps.see(Steps.text('The minute passed'), { within: 500 })]);
   } catch (error) {
     message = error instanceof Error ? error.message : String(error);
   }
@@ -71,7 +75,7 @@ test('a core journey starts without the development identity cookie', async () =
   const context = await browser.newContext({ baseURL });
   try {
     const first = await context.newPage();
-    await runSteps([open('/')], { first, browser, baseURL, core: true });
+    await Journey.runSteps([Steps.open('/')], { first, browser, baseURL, core: true });
     const cookies = await context.cookies();
     expect(cookies.map((cookie) => cookie.name)).not.toContain('dev-organization-id');
   } finally {
@@ -110,15 +114,15 @@ test('offline closes an existing WebKit socket and online permits a new connecti
   const context = await kit.newContext({ baseURL });
   try {
     const first = await context.newPage();
-    await runSteps(
+    await Journey.runSteps(
       [
-        open('/'),
-        see(text('Connected')),
-        offline(true),
-        see(text('Disconnected')),
-        offline(false),
-        tap(button('Reconnect')),
-        see(text('Connected')),
+        Steps.open('/'),
+        Steps.see(Steps.text('Connected')),
+        Steps.offline(true),
+        Steps.see(Steps.text('Disconnected')),
+        Steps.offline(false),
+        Steps.tap(Steps.button('Reconnect')),
+        Steps.see(Steps.text('Connected')),
       ],
       { first, browser: kit, baseURL },
     );
@@ -168,17 +172,17 @@ const hot = watch('hot', 'Hot reload', '/?token=dev');</script>`,
   const context = await kit.newContext({ baseURL });
   try {
     const first = await context.newPage();
-    await runSteps(
+    await Journey.runSteps(
       [
-        open('/'),
-        see(text('App connected')),
-        see(text('Hot reload connected')),
-        offline(true),
-        see(text('App disconnected')),
+        Steps.open('/'),
+        Steps.see(Steps.text('App connected')),
+        Steps.see(Steps.text('Hot reload connected')),
+        Steps.offline(true),
+        Steps.see(Steps.text('App disconnected')),
         // The hot-reload socket still carries a message both ways, so its client sees no drop.
-        tap(button('Ping')),
-        see(text('Hot reload answered')),
-        offline(false),
+        Steps.tap(Steps.button('Ping')),
+        Steps.see(Steps.text('Hot reload answered')),
+        Steps.offline(false),
       ],
       { first, browser: kit, baseURL },
     );
@@ -196,7 +200,7 @@ test('email verification repeats cleanly and rejects foreign inbox links before 
   const { default: path } = await import('node:path');
   const { email, field, inboxCode, inboxLink } = await import('@repo/journeys/testing/steps');
   const folder = mkdtempSync(path.join(tmpdir(), 'journey-inbox-'));
-  const addresses: Array<string> = [];
+  const addresses: string[] = [];
   let foreignLink = false;
   const app = Bun.serve({
     port: 0,
@@ -237,17 +241,17 @@ test('email verification repeats cleanly and rejects foreign inbox links before 
       const context = await browser.newContext({ baseURL: app.url.toString() });
       try {
         const steps = [
-          open('/'),
+          Steps.open('/'),
           email(field('Email')),
-          tap(button('Send')),
+          Steps.tap(Steps.button('Send')),
           inboxCode(field('Code')),
-          tap(button('Check code')),
-          see(text('Code accepted')),
+          Steps.tap(Steps.button('Check code')),
+          Steps.see(Steps.text('Code accepted')),
           inboxLink(),
-          see(text(fail ? 'Missing' : 'Verified'), { within: 100 }),
+          Steps.see(Steps.text(fail ? 'Missing' : 'Verified'), { within: 100 }),
         ];
         const first = await context.newPage();
-        const running = runSteps(steps, {
+        const running = Journey.runSteps(steps, {
           first,
           browser,
           core: true,

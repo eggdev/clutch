@@ -41,7 +41,7 @@ type Spec = {
   readonly shape: ReadonlyArray<number>;
 };
 
-const SPECS: Readonly<Record<FigureId, Spec>> = {
+const SPECS: Readonly<globalThis.Record<FigureId, Spec>> = {
   bookings: {
     label: 'Bookings',
     noun: 'bookings',
@@ -96,11 +96,11 @@ const SPECS: Readonly<Record<FigureId, Spec>> = {
 };
 
 /** One day: `total` counts over the open hours with `peak` at `peakHour` and no hour above it. */
-function buildDay(spec: Spec, day: number, next: () => number): Array<number> {
+function buildDay(spec: Spec, day: number, next: () => number): number[] {
   const [from, to] = openHours(day);
   const { hour: peakHour, value: peak } = spec.busiest[day] ?? { hour: from, value: 0 };
   const rest = at(spec.dayTotals, day) - peak;
-  const slots: Array<number> = [];
+  const slots: number[] = [];
   for (let hour = from; hour <= to; hour++) {
     if (hour !== peakHour) {
       slots.push(hour);
@@ -137,7 +137,7 @@ function buildDay(spec: Spec, day: number, next: () => number): Array<number> {
       left--;
     }
   }
-  const out = Array.from({ length: 24 }, () => 0);
+  const out = globalThis.Array.from({ length: 24 }, () => 0);
   for (const [k, hour] of slots.entries()) {
     out[hour] = at(counts, k);
   }
@@ -152,7 +152,7 @@ function build(id: FigureId): ActivityFigure {
     id,
     label: spec.label,
     noun: spec.noun,
-    counts: Array.from({ length: 7 }, (_, day) => buildDay(spec, day, next)),
+    counts: globalThis.Array.from({ length: 7 }, (_, day) => buildDay(spec, day, next)),
     change: spec.delta,
   };
 }

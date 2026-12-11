@@ -1,7 +1,7 @@
 import type { Status } from '@repo/design-system/ui/block-colors';
-import { responsePaths } from '@repo/design-system/ui/block-uptime-status-format';
+import * as BlockUptimeStatusFormat from '@repo/design-system/ui/block-uptime-status-format';
 import { dotPath } from '@repo/design-system/ui/chart-traces';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 
 const STRIP_HEIGHT = 28;
 
@@ -11,7 +11,7 @@ export function uptimeStripSvg(
   days: number,
   activeDay: number,
   width: number,
-  ink: Readonly<Record<Status, string>>,
+  ink: Readonly<globalThis.Record<Status, string>>,
 ) {
   const safeW = Math.max(90, width);
   const gap = 1;
@@ -40,44 +40,40 @@ export function uptimeStripSvg(
 
   const baseOpacity = activeDay >= 0 ? 0.28 : 1;
 
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ width: safeW, height: STRIP_HEIGHT })
     .prop('vbWidth', safeW)
     .prop('vbHeight', STRIP_HEIGHT)
     .prop('bbWidth', safeW)
     .prop('bbHeight', STRIP_HEIGHT)
     .children(
-      buckets.good.length > 0
-        ? chartPath
-            .key('good')
-            .prop('d', buckets.good)
-            .prop('fill', goodHex)
-            .prop('fillOpacity', baseOpacity)
-            .prop('stroke', 'none')
-        : undefined,
-      buckets.watch.length > 0
-        ? chartPath
-            .key('watch')
-            .prop('d', buckets.watch)
-            .prop('fill', watchHex)
-            .prop('fillOpacity', baseOpacity)
-            .prop('stroke', 'none')
-        : undefined,
-      buckets.risk.length > 0
-        ? chartPath
-            .key('risk')
-            .prop('d', buckets.risk)
-            .prop('fill', riskHex)
-            .prop('fillOpacity', baseOpacity)
-            .prop('stroke', 'none')
-        : undefined,
-      activeBar === undefined
-        ? undefined
-        : chartPath
-            .key('active')
-            .prop('d', activeBar.d)
-            .prop('fill', activeBar.color)
-            .prop('stroke', 'none'),
+      buckets.good.length > 0 &&
+        ChartSvg.chartPath
+          .key('good')
+          .prop('d', buckets.good)
+          .prop('fill', goodHex)
+          .prop('fillOpacity', baseOpacity)
+          .prop('stroke', 'none'),
+      buckets.watch.length > 0 &&
+        ChartSvg.chartPath
+          .key('watch')
+          .prop('d', buckets.watch)
+          .prop('fill', watchHex)
+          .prop('fillOpacity', baseOpacity)
+          .prop('stroke', 'none'),
+      buckets.risk.length > 0 &&
+        ChartSvg.chartPath
+          .key('risk')
+          .prop('d', buckets.risk)
+          .prop('fill', riskHex)
+          .prop('fillOpacity', baseOpacity)
+          .prop('stroke', 'none'),
+      activeBar !== undefined &&
+        ChartSvg.chartPath
+          .key('active')
+          .prop('d', activeBar.d)
+          .prop('fill', activeBar.color)
+          .prop('stroke', 'none'),
     );
 }
 
@@ -108,10 +104,16 @@ export function uptimeResponseSvg(options: {
     surfaceColor,
   } = options;
   const blue = options.ink;
-  const { stroke, fill, xOf, yOf } = responsePaths(series, domainLow, domainHigh, width, height);
+  const { stroke, fill, xOf, yOf } = BlockUptimeStatusFormat.responsePaths(
+    series,
+    domainLow,
+    domainHigh,
+    width,
+    height,
+  );
   const activeVal = chartAt >= 0 ? series[chartAt] : undefined;
 
-  return chartSurface
+  return ChartSvg.chartSurface
     .style({ position: 'absolute', left: 0, top: 0, width, height })
     .prop('vbWidth', width)
     .prop('vbHeight', height)
@@ -120,51 +122,49 @@ export function uptimeResponseSvg(options: {
     .children(
       [0, 1, 2, 3].map((k) => {
         const y = (k / 3) * height;
-        return chartPath
+        return ChartSvg.chartPath
           .key(`grid-${k}`)
           .prop('d', `M 0,${y} L ${width},${y}`)
           .prop('stroke', lineColor)
           .prop('strokeOpacity', 0.7)
           .prop('strokeWidth', 1);
       }),
-      chartPath
+      ChartSvg.chartPath
         .key('fill')
         .prop('d', fill)
         .prop('fill', options.fill)
         .prop('fillOpacity', 0.14)
         .prop('stroke', 'none'),
-      chartPath
+      ChartSvg.chartPath
         .key('line')
         .prop('d', stroke)
         .prop('fill', 'none')
         .prop('stroke', blue)
         .prop('strokeWidth', 1.5),
-      activeVal === undefined
-        ? undefined
-        : chartPath
-            .key('cursor')
-            .prop('d', `M ${xOf(chartAt)},0 L ${xOf(chartAt)},${height}`)
-            .prop('stroke', fgColor)
-            .prop('strokeOpacity', 0.3)
-            .prop('strokeWidth', 1),
-      activeVal === undefined
-        ? undefined
-        : chartPath
-            .key('dot')
-            .prop(
-              'd',
-              dotPath({
-                x: xOf(chartAt),
-                y: yOf(activeVal),
-                r: 4.5,
-                fill: blue,
-                stroke: surfaceColor,
-                kind: 'circle',
-                active: true,
-              }),
-            )
-            .prop('fill', blue)
-            .prop('stroke', surfaceColor)
-            .prop('strokeWidth', 1.5),
+      activeVal !== undefined &&
+        ChartSvg.chartPath
+          .key('cursor')
+          .prop('d', `M ${xOf(chartAt)},0 L ${xOf(chartAt)},${height}`)
+          .prop('stroke', fgColor)
+          .prop('strokeOpacity', 0.3)
+          .prop('strokeWidth', 1),
+      activeVal !== undefined &&
+        ChartSvg.chartPath
+          .key('dot')
+          .prop(
+            'd',
+            dotPath({
+              x: xOf(chartAt),
+              y: yOf(activeVal),
+              r: 4.5,
+              fill: blue,
+              stroke: surfaceColor,
+              kind: 'circle',
+              active: true,
+            }),
+          )
+          .prop('fill', blue)
+          .prop('stroke', surfaceColor)
+          .prop('strokeWidth', 1.5),
     );
 }

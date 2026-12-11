@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { nativeTokens } from '@repo/design-system/ui/native-tokens';
-import { svgBrush } from '@repo/design-system/ui/native/internal/svg-paint';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as SvgPaint from '@repo/design-system/ui/native/internal/svg-paint';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
 import { expect, test } from 'vitest';
@@ -11,7 +11,7 @@ import { galleryCharts } from '@/src/gallery-charts';
 
 const Charts = Native.component({
   name: 'PieGalleryTest',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -39,13 +39,14 @@ const Charts = Native.component({
 });
 const InteractiveArea = Native.component({
   name: 'InteractiveAreaTest',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => galleryCharts(h)['chart-area-interactive']() }),
+  view: (h) =>
+    Theme.NativeThemeProvider(h, { view: () => galleryCharts(h)['chart-area-interactive']() }),
 });
 const InteractiveAreaRoot = Native.component({
   name: 'InteractiveAreaTestRoot',
@@ -54,7 +55,7 @@ const InteractiveAreaRoot = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => InteractiveArea(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => InteractiveArea(h, {}) }),
 });
 const Root = Native.component({
   name: 'PieGalleryTestRoot',
@@ -63,7 +64,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Charts(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Charts(h, {}) }),
 });
 const byLabel = (label: string) =>
   Locator.make(label, (root) =>
@@ -156,7 +157,7 @@ test('the native area gradient chart renders gradient stops and references them 
         (node) => node.tag === 'chartPath' && node.props?.['fill'] === `url(#${name})`,
       );
       // 5% and 95% stops of the first series' data role in the RNSVGLinearGradient Fabric prop.
-      const rgb = Number.parseInt(nativeTokens.light.data2Fill.slice(1), 16);
+      const rgb = Number.parseInt(NativeTokens.nativeTokens.light.data2Fill.slice(1), 16);
       expect(gradient?.props?.['gradient']).toEqual([
         0.05,
         (204 << 24) | rgb,
@@ -168,7 +169,8 @@ test('the native area gradient chart renders gradient stops and references them 
       expect(
         elements.some(
           (node) =>
-            node.tag === 'chartPath' && node.props?.['fill'] === nativeTokens.light.data1Fill,
+            node.tag === 'chartPath' &&
+            node.props?.['fill'] === NativeTokens.nativeTokens.light.data1Fill,
         ),
       ).toBe(true);
     }).pipe(
@@ -203,8 +205,11 @@ test('the caller narrows the interactive area to the chosen period', async () =>
 
 const testColor = (value: string) => (value === 'transparent' ? 0 : undefined);
 test('Fabric SVG omits unpainted strokes and preserves transparent colors and gradient references', () => {
-  expect(svgBrush('none', testColor)).toBeNull();
-  expect(svgBrush('invalid', testColor)).toBeNull();
-  expect(svgBrush('transparent', testColor)).toEqual({ type: 0, payload: 0 });
-  expect(svgBrush('url(#fillMobile)', testColor)).toEqual({ type: 1, brushRef: 'fillMobile' });
+  expect(SvgPaint.svgBrush('none', testColor)).toBeNull();
+  expect(SvgPaint.svgBrush('invalid', testColor)).toBeNull();
+  expect(SvgPaint.svgBrush('transparent', testColor)).toEqual({ type: 0, payload: 0 });
+  expect(SvgPaint.svgBrush('url(#fillMobile)', testColor)).toEqual({
+    type: 1,
+    brushRef: 'fillMobile',
+  });
 });

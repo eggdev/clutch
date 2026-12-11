@@ -12,7 +12,7 @@ const webFolder = 'packages/design-system/ui/web';
  * no other name. It counts the `block-*` modules instead of listing them, and
  * the count matches the folder. None when either is missing.
  */
-export function inventoryFindings(root: string): Array<Located> {
+export function inventoryFindings(root: string): Located[] {
   const page = path.join(root, inventoryFile);
   const folder = path.join(root, webFolder);
   if (!existsSync(page) || !existsSync(folder)) {
@@ -43,7 +43,7 @@ export function inventoryFindings(root: string): Array<Located> {
     problem,
     fix,
   });
-  const found: Array<Located> = [...others]
+  const found: Located[] = [...others]
     .filter((name) => !listed.has(name))
     .map((name) =>
       finding(

@@ -4,7 +4,7 @@ import { Schema } from 'effect';
 import { Component, UiSchema } from 'effect/ui';
 
 const qrPath = (grid: QrGrid) => {
-  const parts: Array<string> = [];
+  const parts: string[] = [];
   for (let y = 0; y < grid.length; y++) {
     const row = grid[y] ?? [];
     let x = 0;

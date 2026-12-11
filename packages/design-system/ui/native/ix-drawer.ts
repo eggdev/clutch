@@ -1,18 +1,9 @@
 import { AccessibilityInfo, Modal, Pan, Pressable, SafeArea } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxDrawerOptions } from '@repo/design-system/ui/ix-drawer-options';
-import {
-  clampIxDrawerDrag,
-  ixDrawerDefaults,
-  ixDrawerEvent,
-  ixDrawerMessage,
-  ixDrawerScrimOpacity,
-  ixDrawerSpec,
-  shouldDismissIxDrawerDrag,
-  shouldDismissIxDrawerReason,
-} from '@repo/design-system/ui/ix-drawer-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixDrawer } from '@repo/design-system/ui/native/styles/ix-drawer';
+import * as IxDrawerState from '@repo/design-system/ui/ix-drawer-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixDrawer as ixDrawerStyles } from '@repo/design-system/ui/native/styles/ix-drawer';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Effect } from 'effect';
 import { constUndefined } from 'effect/Function';
@@ -25,30 +16,30 @@ const focusTitle = Command.make('IxDrawerFocusTitle', {}, () =>
   AccessibilityInfo.focus(titleRef).pipe(Effect.as(Component.noop)),
 );
 
-const Control = Native.component(ixDrawerSpec).make({
+const Control = Native.component(IxDrawerState.ixDrawerSpec).make({
   init: () => ({ dragOffset: 0, dragging: false }),
   update: {
     Shown: ($) => $.run(focusTitle.make()),
     DismissRequested: ($, { reason }) =>
-      shouldDismissIxDrawerReason(reason, $.props.dismissOnScrimClick)
+      IxDrawerState.shouldDismissIxDrawerReason(reason, $.props.dismissOnScrimClick)
         ? $.evolve({ dragOffset: 0, dragging: false }).emit(
-            ixDrawerEvent.OpenChanged({ open: false }),
+            IxDrawerState.ixDrawerEvent.OpenChanged({ open: false }),
           )
         : $.model,
     DragMove: ($, { delta }) =>
       $.evolve({
-        dragOffset: clampIxDrawerDrag($.props.side, delta),
+        dragOffset: IxDrawerState.clampIxDrawerDrag($.props.side, delta),
         dragging: true,
       }),
     DragEnd: ($, { delta, velocity }) => {
-      const dismiss = shouldDismissIxDrawerDrag(
+      const dismiss = IxDrawerState.shouldDismissIxDrawerDrag(
         $.props.side,
         delta,
         velocity * 1000,
         $.props.width,
       );
       const next = $.evolve({ dragOffset: 0, dragging: false });
-      return dismiss ? next.emit(ixDrawerEvent.OpenChanged({ open: false })) : next;
+      return dismiss ? next.emit(IxDrawerState.ixDrawerEvent.OpenChanged({ open: false })) : next;
     },
     DragCancel: ($) => $.evolve({ dragOffset: 0, dragging: false }),
   },
@@ -59,7 +50,7 @@ const Control = Native.component(ixDrawerSpec).make({
     close: p.part('view', (b) =>
       Pressable(
         { view: b },
-        { onPress: ixDrawerMessage.DismissRequested({ reason: 'close-press' }) },
+        { onPress: IxDrawerState.ixDrawerMessage.DismissRequested({ reason: 'close-press' }) },
       )
         .prop('accessible', true)
         .prop('accessibilityRole', 'button'),
@@ -67,22 +58,25 @@ const Control = Native.component(ixDrawerSpec).make({
     backdrop: p.part('view', (b) =>
       Pressable(
         { view: b },
-        { onPress: ixDrawerMessage.DismissRequested({ reason: 'outside-press' }) },
+        { onPress: IxDrawerState.ixDrawerMessage.DismissRequested({ reason: 'outside-press' }) },
       ).prop('accessible', false),
     ),
     portal: p.part((b) =>
       b
-        .on('requestClose', ixDrawerMessage.DismissRequested({ reason: 'close-watcher' }))
-        .on('show', ixDrawerMessage.Shown()),
+        .on(
+          'requestClose',
+          IxDrawerState.ixDrawerMessage.DismissRequested({ reason: 'close-watcher' }),
+        )
+        .on('show', IxDrawerState.ixDrawerMessage.Shown()),
     ),
     gesture: p.part('view', (b) =>
       Pan(
         { view: b },
         {
           props: { axis: 'x', threshold: 5, capture: false },
-          onMove: (g) => ixDrawerMessage.DragMove({ delta: g.dx }),
-          onEnd: (g) => ixDrawerMessage.DragEnd({ delta: g.dx, velocity: g.vx }),
-          onCancel: () => ixDrawerMessage.DragCancel(),
+          onMove: (g) => IxDrawerState.ixDrawerMessage.DragMove({ delta: g.dx }),
+          onEnd: (g) => IxDrawerState.ixDrawerMessage.DragEnd({ delta: g.dx, velocity: g.vx }),
+          onCancel: () => IxDrawerState.ixDrawerMessage.DragCancel(),
         },
       ),
     ),
@@ -90,12 +84,12 @@ const Control = Native.component(ixDrawerSpec).make({
   }),
 });
 
-export function IxDrawer<M, R = never>(
+export function ixDrawer<M, R = never>(
   h: ThemedH<M>,
   options: IxDrawerOptions<M, Exclude<View.Content<M, R>, View.Text>>,
 ): View.Child<M, R> {
-  const defaults = ixDrawerDefaults(options);
-  const styles = ixDrawer(h.reads.theme);
+  const defaults = IxDrawerState.ixDrawerDefaults(options);
+  const styles = ixDrawerStyles(h.reads.theme);
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {
@@ -112,7 +106,7 @@ export function IxDrawer<M, R = never>(
       if (!p.open) {
         return h.view;
       }
-      const opacity = ixDrawerScrimOpacity(p.dragOffset, defaults.width);
+      const opacity = IxDrawerState.ixDrawerScrimOpacity(p.dragOffset, defaults.width);
       const backdrop = h.view.style({ ...styles.backdrop.view, opacity });
       const panel = p.gesture(
         h.view
@@ -141,20 +135,18 @@ export function IxDrawer<M, R = never>(
                         .prop('accessibilityRole', 'header')
                         .style(styles.title.text)
                         .children(options.title),
-                      options.description === undefined
-                        ? false
-                        : h.text.style(styles.description.text).children(options.description),
+                      options.description !== undefined &&
+                        h.text.style(styles.description.text).children(options.description),
                     ),
                   p
                     .close(h.view)
                     .prop('accessibilityLabel', defaults.closeLabel)
                     .style(styles.closeButton.view)
-                    .children(Icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
+                    .children(icon(h, { icon: X, size: 14, color: h.reads.theme.fgMuted })),
                 ),
                 h.view.style(styles.body.view).children(options.children),
-                options.footer === undefined
-                  ? false
-                  : h.view.style(styles.footer.view).children(options.footer),
+                options.footer !== undefined &&
+                  h.view.style(styles.footer.view).children(options.footer),
               ),
           ),
       );

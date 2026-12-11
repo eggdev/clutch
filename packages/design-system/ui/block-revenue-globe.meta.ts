@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockRevenueGlobeMeta = {
-  component: 'BlockRevenueGlobe',
+  component: 'blockRevenueGlobe',
   whenNotToUse: [
     {
       when: 'Comparing places by size, or a reader who needs the exact figures first.',
@@ -11,5 +11,5 @@ export const blockRevenueGlobeMeta = {
   ],
   aliases: ['payments globe', 'live revenue map', 'where payments come from', 'world map'],
   example:
-    "BlockRevenueGlobe(h, { key: 'revenue-globe', title: 'Payments arriving in Larkfield', regions: globeRegions, cities: globeCities, payments: globePayments, headOffice: globeHeadOffice, now: globeNow, currency: 'USD', empty: { title: 'No payments yet today' } })",
+    "blockRevenueGlobe(h, { key: 'revenue-globe', title: 'Payments arriving in Larkfield', regions: globeRegions, cities: globeCities, payments: globePayments, headOffice: globeHeadOffice, now: globeNow, currency: 'USD', empty: { title: 'No payments yet today' } })",
 } satisfies ComponentMeta;

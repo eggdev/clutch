@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { babysit } from '@tools/github/babysit-session';
-import { branchPrefix } from '@tools/github/branch';
-import { fake } from '@tools/github/fake-run';
+import * as Branch from '@tools/github/branch';
+import * as FakeRun from '@tools/github/fake-run';
 
 test('the apply step refuses a round that the plan capped, and points to --stuck', async () => {
   const gitDir = await mkdtemp(path.join(tmpdir(), 'babysit-session-'));
@@ -19,7 +19,7 @@ test('the apply step refuses a round that the plan capped, and points to --stuck
         skip: '2 rounds on h3ad already met the same work: open-thread',
       }),
     );
-    const gh = fake([
+    const gh = FakeRun.fake([
       ['gh repo view', { out: 'acme/shop\n' }],
       ['git rev-parse --absolute-git-dir', { out: `${gitDir}\n` }],
     ]);
@@ -99,9 +99,9 @@ test('the plan covers each PR of the stack, so a red check on the bottom PR star
   const gitDir = await mkdtemp(path.join(tmpdir(), 'babysit-stack-'));
   try {
     // The session reads the prefix of this checkout, so a stripped project's prefix works too.
-    const bottom = `${await branchPrefix(process.cwd())}1000-fix`;
+    const bottom = `${await Branch.branchPrefix(process.cwd())}1000-fix`;
     const top = `${bottom}-2`;
-    const gh = fake([
+    const gh = FakeRun.fake([
       ['gh repo view --json nameWithOwner', { out: 'acme/shop\n' }],
       ['gh repo view --json defaultBranchRef', { out: 'main\n' }],
       ['git rev-parse --absolute-git-dir', { out: `${gitDir}\n` }],
@@ -129,7 +129,7 @@ test('the plan covers each PR of the stack, so a red check on the bottom PR star
       JSON.parse(
         await readFile(path.join(gitDir, 'clutch', `babysit-${number}.json`), 'utf-8'),
       ) as {
-        triggers: Array<string>;
+        triggers: string[];
         skip: string | null;
       };
     expect(await kept(11)).toMatchObject({ triggers: ['red-check'], skip: null });

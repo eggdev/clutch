@@ -1,16 +1,16 @@
-import { editedNote } from '@repo/notes/contract/crud';
-import { noteRecord } from '@repo/notes/contract/notes';
+import * as Crud from '@repo/notes/contract/crud';
+import * as Notes from '@repo/notes/contract/notes';
 import type { Note } from '@repo/notes/contract/notes';
-import { NoteDbRow } from '@repo/notes/repo/schema';
+import * as RepoSchema from '@repo/notes/repo/schema';
 import type { NoteRow } from '@repo/notes/repo/schema';
-import { upsertChange } from '@repo/sync/contract/change';
+import * as Change from '@repo/sync/contract/change';
 import type { SqlDatabase } from '@repo/sync/service/database';
 import { storedRow } from '@repo/sync/service/stored-row';
 import { Effect, Schema } from 'effect';
 
-const decodeNoteRows = Schema.decodeUnknownEffect(Schema.Array(NoteDbRow));
+const decodeNoteRows = Schema.decodeUnknownEffect(Schema.Array(RepoSchema.NoteDbRow));
 
-function fromDbRow(row: NoteDbRow): NoteRow {
+function fromDbRow(row: RepoSchema.NoteDbRow): NoteRow {
   return {
     id: row.id,
     organizationId: row.organization_id,
@@ -45,7 +45,9 @@ export function toRow(note: Note, organizationId: string): NoteRow {
 
 /** The change that tells each member of the note's space about a row. */
 export function toChange(row: NoteRow) {
-  return upsertChange(noteRecord, toRecord(row), { organizationId: row.organizationId });
+  return Change.upsertChange(Notes.noteRecord, toRecord(row), {
+    organizationId: row.organizationId,
+  });
 }
 
 export function findNote(db: SqlDatabase, organizationId: string, id: string) {
@@ -94,7 +96,7 @@ export function insertNote(db: SqlDatabase, row: NoteRow) {
 
 /** Fails with `RowNotStored` when the note is no longer in the database. */
 export function updateTitle(db: SqlDatabase, row: NoteRow, title: string, at: Date) {
-  const edited = editedNote(toRecord(row), title, at.toISOString());
+  const edited = Crud.editedNote(toRecord(row), title, at.toISOString());
   return db`
     UPDATE notes
     SET title = ${edited.title}, updated_at = ${new Date(edited.updatedAt).getTime()}

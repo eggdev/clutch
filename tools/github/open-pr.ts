@@ -1,15 +1,15 @@
 import path from 'node:path';
 
-import { markBranchDone, recordForkPoint } from '@tools/github/branch';
-import { defaultBranch, must, prWithHead, setBody } from '@tools/github/github';
-import { keepScreens, screensOnOpen } from '@tools/github/screens';
+import * as Branch from '@tools/github/branch';
+import * as Github from '@tools/github/github';
+import * as Screens from '@tools/github/screens';
 import type { Camera } from '@tools/github/screens-capture';
 import type { Run } from '@tools/github/stack';
-import { linkPullRequest, stampTicket } from '@tools/github/ticket';
-import { recordVerification } from '@tools/github/verification-record';
+import * as Ticket from '@tools/github/ticket';
+import * as VerificationRecord from '@tools/github/verification-record';
 import type { OpenOptions } from '@tools/github/verification-record';
-import { conventionalProblem } from '@tools/hooks/commit-msg';
-import { bumpOf, changesetDir, changesetText, packageName } from '@tools/release/changeset';
+import * as CommitMsg from '@tools/hooks/commit-msg';
+import * as Changeset from '@tools/release/changeset';
 
 /**
  * `bun run pr open`: opens the branch's PR ready for review, or replaces the
@@ -31,25 +31,25 @@ async function ensureChangeset(
   pr: { root: string; base: string; branch: string; title: string },
 ) {
   const { root, base, branch, title } = pr;
-  const added = await must(run, [
+  const added = await Github.must(run, [
     'git',
     'diff',
     '--name-only',
     '--diff-filter=A',
     `origin/${base}...HEAD`,
     '--',
-    changesetDir,
+    Changeset.changesetDir,
   ]);
   if (
     added.split('\n').some((file) => file.endsWith('.md') && path.basename(file) !== 'README.md')
   ) {
     return;
   }
-  const file = `${changesetDir}/${branch.replaceAll(/[^\w-]+/gu, '-')}.md`;
-  const bump = bumpOf(title);
-  await write(file, changesetText(await packageName(root), bump, title));
-  await must(run, ['git', 'add', file]);
-  await must(run, [
+  const file = `${Changeset.changesetDir}/${branch.replaceAll(/[^\w-]+/gu, '-')}.md`;
+  const bump = Changeset.bumpOf(title);
+  await write(file, Changeset.changesetText(await Changeset.packageName(root), bump, title));
+  await Github.must(run, ['git', 'add', file]);
+  await Github.must(run, [
     'git',
     'commit',
     '--quiet',
@@ -69,12 +69,12 @@ async function ensureChangeset(
  */
 async function checkStackBase(run: Run, pr: { branch: string; base: string; trunk: string }) {
   const { branch, base, trunk } = pr;
-  if (!(await prWithHead(run, base))) {
+  if (!(await Github.prWithHead(run, base))) {
     throw new Error(
       `No open PR has the head ${base}. Open that PR first, or pass --base ${trunk}.`,
     );
   }
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'pr',
     'list',
@@ -85,7 +85,7 @@ async function checkStackBase(run: Run, pr: { branch: string; base: string; trun
     '--json',
     'number,headRefName',
   ]);
-  const other = (JSON.parse(out || '[]') as Array<{ number: number; headRefName: string }>).find(
+  const other = (JSON.parse(out || '[]') as { number: number; headRefName: string }[]).find(
     (each) => each.headRefName !== branch,
   );
   if (other) {
@@ -105,10 +105,10 @@ async function updatePr(
   update: { root: string; bodyFile: string; base: string | undefined },
 ) {
   const number = String(existing.number);
-  await keepScreens(run, number, path.resolve(update.root, update.bodyFile));
-  await setBody(run, number, update.bodyFile);
+  await Screens.keepScreens(run, number, path.resolve(update.root, update.bodyFile));
+  await Github.setBody(run, number, update.bodyFile);
   if (update.base !== undefined && existing.base !== update.base) {
-    await must(run, ['gh', 'pr', 'edit', number, '--base', update.base]);
+    await Github.must(run, ['gh', 'pr', 'edit', number, '--base', update.base]);
   }
 }
 
@@ -118,7 +118,7 @@ async function createPr(
   pr: { branch: string; base: string; title: string; bodyFile: string },
 ) {
   const { branch, base, title, bodyFile } = pr;
-  await must(run, [
+  await Github.must(run, [
     'gh',
     'pr',
     'create',
@@ -131,7 +131,7 @@ async function createPr(
     '--body-file',
     bodyFile,
   ]);
-  return prWithHead(run, branch);
+  return Github.prWithHead(run, branch);
 }
 
 /**
@@ -148,12 +148,12 @@ export async function open(
   if (!title || !bodyFile) {
     throw new Error(`open needs --title and --body-file.\n${tools.usage}`);
   }
-  const problem = conventionalProblem(title);
+  const problem = CommitMsg.conventionalProblem(title);
   if (problem) {
     throw new Error(`The PR title must be a conventional commit. ${problem}`);
   }
-  const trunk = await defaultBranch(run);
-  const branch = await must(run, ['git', 'branch', '--show-current']);
+  const trunk = await Github.defaultBranch(run);
+  const branch = await Github.must(run, ['git', 'branch', '--show-current']);
   const base = options.base ?? trunk;
   if (!branch || branch === trunk) {
     throw new Error(
@@ -161,23 +161,23 @@ export async function open(
     );
   }
   // The PR's link is known only once the PR exists, so a first open marks the issue done without it.
-  const existing = await prWithHead(run, branch);
+  const existing = await Github.prWithHead(run, branch);
   // A sync keeps the PR's base, even one whose PR has merged since.
   if (base !== trunk && existing?.base !== base) {
     await checkStackBase(run, { branch, base, trunk });
   }
-  await recordVerification(run, root, {
+  await VerificationRecord.recordVerification(run, root, {
     base,
     bodyFile,
     ...(options.unverified === undefined ? {} : { reason: options.unverified }),
     gate: true,
   });
-  const ticket = await stampTicket(run, branch, path.resolve(root, bodyFile));
+  const ticket = await Ticket.stampTicket(run, branch, path.resolve(root, bodyFile));
   await ensureChangeset(run, tools.write, { root, base, branch, title });
   // Before the push: a merge can come as soon as the checks pass, so the head must already say done.
-  await markBranchDone(run, root, branch, existing?.url);
+  await Branch.markBranchDone(run, root, branch, existing?.url);
   // After the last commit, so the screens name the head that the push sends.
-  await screensOnOpen(run, root, { base, branch, bodyFile, camera: tools.camera });
+  await Screens.screensOnOpen(run, root, { base, branch, bodyFile, camera: tools.camera });
   // After a rebase the branch needs a forced push. The lease refuses it when someone else pushed.
   const push = [
     'git',
@@ -204,12 +204,12 @@ export async function open(
   if (!opened) {
     throw new Error(`GitHub has no open PR for ${branch} after the create.`);
   }
-  await linkPullRequest(run, ticket, opened.url);
+  await Ticket.linkPullRequest(run, ticket, opened.url);
   if (opened.isDraft) {
-    await must(run, ['gh', 'pr', 'ready', String(opened.number)]);
+    await Github.must(run, ['gh', 'pr', 'ready', String(opened.number)]);
   }
   if (base !== trunk) {
-    await recordForkPoint(run, branch, base);
+    await Branch.recordForkPoint(run, branch, base);
   }
   console.log(opened.url);
   return 0;

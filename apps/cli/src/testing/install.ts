@@ -1,5 +1,5 @@
 import { detectProject } from '@/detect-project';
-import { installTemplate } from '@/install-template';
+import * as InstallTemplate from '@/install-template';
 import type { InstallAnswers } from '@/install-template';
 
 export const copyList = `
@@ -25,7 +25,7 @@ export async function install(
   templateRoot: string,
   answers?: Partial<InstallAnswers>,
 ) {
-  const result = await installTemplate({
+  const result = await InstallTemplate.installTemplate({
     project: await existing(projectRoot),
     template: templateRoot,
     ...(answers === undefined ? {} : { answers }),

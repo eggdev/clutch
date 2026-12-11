@@ -1,34 +1,26 @@
 import { Animation, Pan, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxSnapCarouselOptions } from '@repo/design-system/ui/ix-snap-carousel-options';
-import {
-  clampIxSnapIndex,
-  initialIxSnapCarouselModel,
-  ixSnapCarouselEvents,
-  ixSnapCarouselMessage,
-  ixSnapCarouselScene,
-  ixSnapCarouselSpec,
-  resolveIxSnapRelease,
-} from '@repo/design-system/ui/ix-snap-carousel-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { ixSnapCarousel } from '@repo/design-system/ui/native/styles/ix-snap-carousel';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxSnapCarouselState from '@repo/design-system/ui/ix-snap-carousel-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { ixSnapCarousel as ixSnapCarouselStyles } from '@repo/design-system/ui/native/styles/ix-snap-carousel';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ChevronLeft, ChevronRight } from 'lucide';
 
 const IxSnapCarouselControl = Native.component({
-  ...ixSnapCarouselSpec,
-  reads: nativeThemeReads,
+  ...IxSnapCarouselState.ixSnapCarouselSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ($) => initialIxSnapCarouselModel($.props),
+  init: ($) => IxSnapCarouselState.initialIxSnapCarouselModel($.props),
   update: {
     Resized: ($, { width }) =>
       Math.abs($.model.slideWidth - width) < 0.5 ? $.model : $.evolve({ slideWidth: width }),
     DragMoved: ($, { delta }) => $.evolve({ dragDelta: delta }),
     DragCanceled: ($) => ($.model.dragDelta === null ? $.model : $.evolve({ dragDelta: null })),
     DragEnded: ($, { delta, velocity }) => {
-      const target = resolveIxSnapRelease($.props, $.model, delta, velocity);
-      const current = ixSnapCarouselScene($.props, $.model).index;
+      const target = IxSnapCarouselState.resolveIxSnapRelease($.props, $.model, delta, velocity);
+      const current = IxSnapCarouselState.ixSnapCarouselScene($.props, $.model).index;
       if (target === current) {
         return $.evolve({ dragDelta: null });
       }
@@ -36,11 +28,11 @@ const IxSnapCarouselControl = Native.component({
         dragDelta: null,
         index: $.props.index === undefined ? target : $.model.index,
       });
-      return next.emit(ixSnapCarouselEvents.IndexChanged({ index: target }));
+      return next.emit(IxSnapCarouselState.ixSnapCarouselEvents.IndexChanged({ index: target }));
     },
     GoTo: ($, { to }) => {
-      const target = clampIxSnapIndex(to, $.props.count);
-      const current = ixSnapCarouselScene($.props, $.model).index;
+      const target = IxSnapCarouselState.clampIxSnapIndex(to, $.props.count);
+      const current = IxSnapCarouselState.ixSnapCarouselScene($.props, $.model).index;
       if (target === current) {
         return $.evolve({ dragDelta: null });
       }
@@ -48,11 +40,11 @@ const IxSnapCarouselControl = Native.component({
         dragDelta: null,
         index: $.props.index === undefined ? target : $.model.index,
       });
-      return next.emit(ixSnapCarouselEvents.IndexChanged({ index: target }));
+      return next.emit(IxSnapCarouselState.ixSnapCarouselEvents.IndexChanged({ index: target }));
     },
     Move: ($, { dir }) => {
-      const scene = ixSnapCarouselScene($.props, $.model);
-      const target = clampIxSnapIndex(scene.index + dir, scene.total);
+      const scene = IxSnapCarouselState.ixSnapCarouselScene($.props, $.model);
+      const target = IxSnapCarouselState.clampIxSnapIndex(scene.index + dir, scene.total);
       if (target === scene.index) {
         return $.model;
       }
@@ -60,32 +52,36 @@ const IxSnapCarouselControl = Native.component({
         dragDelta: null,
         index: $.props.index === undefined ? target : $.model.index,
       });
-      return next.emit(ixSnapCarouselEvents.IndexChanged({ index: target }));
+      return next.emit(IxSnapCarouselState.ixSnapCarouselEvents.IndexChanged({ index: target }));
     },
   },
   parts: (p, model) => {
-    const scene = ixSnapCarouselScene(p.props, model);
+    const scene = IxSnapCarouselState.ixSnapCarouselScene(p.props, model);
     return {
       scene,
       viewport: p.part('view', (view) =>
         Pan(
           {
             view: view.on('layout', ({ layout }) =>
-              ixSnapCarouselMessage.Resized({
+              IxSnapCarouselState.ixSnapCarouselMessage.Resized({
                 width: Math.max(0, layout.width - p.props.peek * 2),
               }),
             ),
           },
           {
             props: { axis: 'x', threshold: 5, capture: false },
-            onMove: (g) => ixSnapCarouselMessage.DragMoved({ delta: g.dx }),
-            onEnd: (g) => ixSnapCarouselMessage.DragEnded({ delta: g.dx, velocity: g.vx }),
-            onCancel: () => ixSnapCarouselMessage.DragCanceled(),
+            onMove: (g) => IxSnapCarouselState.ixSnapCarouselMessage.DragMoved({ delta: g.dx }),
+            onEnd: (g) =>
+              IxSnapCarouselState.ixSnapCarouselMessage.DragEnded({ delta: g.dx, velocity: g.vx }),
+            onCancel: () => IxSnapCarouselState.ixSnapCarouselMessage.DragCanceled(),
           },
         ),
       ),
       dot: p.part('view', (view, index: number, active: boolean) =>
-        Pressable({ view }, { onPress: ixSnapCarouselMessage.GoTo({ to: index }) })
+        Pressable(
+          { view },
+          { onPress: IxSnapCarouselState.ixSnapCarouselMessage.GoTo({ to: index }) },
+        )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
           .prop('accessibilityLabel', `Go to slide ${index + 1}`)
@@ -95,7 +91,7 @@ const IxSnapCarouselControl = Native.component({
         Pressable(
           { view },
           {
-            onPress: ixSnapCarouselMessage.Move({ dir }),
+            onPress: IxSnapCarouselState.ixSnapCarouselMessage.Move({ dir }),
             props: { disabled: !enabled, pressedStyle: { opacity: 0.85 } },
           },
         )
@@ -109,11 +105,11 @@ const IxSnapCarouselControl = Native.component({
 });
 
 /** `<IxSnapCarousel>`: a snap-aligned slide track with prev/next buttons, indicator dots and pan gestures. */
-export function IxSnapCarousel<M>(
+export function ixSnapCarousel<M>(
   h: ThemedH<M>,
   options: IxSnapCarouselOptions<M, Native.NoTextInput<M>>,
 ) {
-  const styles = ixSnapCarousel(h.reads.theme);
+  const styles = ixSnapCarouselStyles(h.reads.theme);
   const gap = options.gap ?? 12;
   const peek = options.peek ?? 0;
   const prevLabel = options.prevLabel ?? 'Previous slide';
@@ -188,13 +184,13 @@ export function IxSnapCarousel<M>(
                   ...styles.navButton.view,
                   ...(!scene.canPrev && styles.navButtonDisabled.view),
                 })
-                .children(Icon(h, { icon: ChevronLeft, size: 14, color: h.reads.theme.fg })),
+                .children(icon(h, { icon: ChevronLeft, size: 14, color: h.reads.theme.fg })),
               nav(h.view.key('next'), 1, scene.canNext, nextLabel)
                 .style({
                   ...styles.navButton.view,
                   ...(!scene.canNext && styles.navButtonDisabled.view),
                 })
-                .children(Icon(h, { icon: ChevronRight, size: 14, color: h.reads.theme.fg })),
+                .children(icon(h, { icon: ChevronRight, size: 14, color: h.reads.theme.fg })),
             ),
           ),
         );

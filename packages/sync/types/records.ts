@@ -28,8 +28,8 @@ export type PoolState = {
   readonly actor?: SyncActor | undefined;
   readonly lastSyncId: number;
   readonly groups: ReadonlyArray<string>;
-  readonly tables: Readonly<Record<string, ReadonlyArray<RecordRow>>>;
-  readonly meta: Readonly<Record<string, RecordMeta>>;
+  readonly tables: Readonly<globalThis.Record<string, ReadonlyArray<RecordRow>>>;
+  readonly meta: Readonly<globalThis.Record<string, RecordMeta>>;
   readonly pending: ReadonlyArray<Transaction>;
 };
 

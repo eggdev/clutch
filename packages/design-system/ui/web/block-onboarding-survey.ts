@@ -1,19 +1,10 @@
 import type { BlockOnboardingSurveyOptions } from '@repo/design-system/ui/block-onboarding-survey-options';
-import {
-  BlockOnboardingSurveyMessage as Message,
-  blockOnboardingSurveySpec,
-  blockOnboardingSurveyState,
-  blockOnboardingSurveyView,
-  onboardingSurveyClock,
-} from '@repo/design-system/ui/block-onboarding-survey-state';
+import * as BlockOnboardingSurveyState from '@repo/design-system/ui/block-onboarding-survey-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
-import {
-  focusOnArrowMount,
-  keepFocusMount,
-} from '@repo/design-system/ui/web/internal/block-onboarding-survey-mount';
+import * as BlockOnboardingSurveyMount from '@repo/design-system/ui/web/internal/block-onboarding-survey-mount';
 import { blockOnboardingSurveyWeb as web } from '@repo/design-system/ui/web/internal/block-onboarding-survey.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -22,11 +13,11 @@ import { Check, LoaderCircle, Sparkles } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
 
-const Control = Html.component(blockOnboardingSurveySpec).make({
-  ...blockOnboardingSurveyState,
+const Control = Html.component(BlockOnboardingSurveyState.blockOnboardingSurveySpec).make({
+  ...BlockOnboardingSurveyState.blockOnboardingSurveyState,
   view: (h, model) => {
     const { question, picked, tasks, status, progress, summaryRows } =
-      blockOnboardingSurveyView(model);
+      BlockOnboardingSurveyState.blockOnboardingSurveyView(model);
 
     const askPanel = h.div
       .key(`ask-${model.question}`)
@@ -57,28 +48,48 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
                   tabindex: stop ? '0' : '-1',
                 })
                 .class(css(web.optionCard, on && web.optionCardSelected))
-                .on('click', Message.Picked({ index: i, byArrow: false }))
+                .on(
+                  'click',
+                  BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Picked({
+                    index: i,
+                    byArrow: false,
+                  }),
+                )
                 .on(
                   'keydown',
                   ({ key }) => {
                     const n = question.options.length;
-                    let msg: typeof Message.Type | undefined;
+                    let msg:
+                      | typeof BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Type
+                      | undefined;
                     if (key === ' ' || key === 'Enter') {
-                      msg = Message.Picked({ index: i, byArrow: false });
+                      msg = BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Picked({
+                        index: i,
+                        byArrow: false,
+                      });
                     } else if (/^[1-9]$/u.test(key)) {
                       if (Number(key) <= n) {
-                        msg = Message.Picked({ index: Number(key) - 1, byArrow: false });
+                        msg = BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Picked({
+                          index: Number(key) - 1,
+                          byArrow: false,
+                        });
                       }
                     } else if (key === 'ArrowDown' || key === 'ArrowRight') {
-                      msg = Message.Picked({ index: (i + 1) % n, byArrow: true });
+                      msg = BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Picked({
+                        index: (i + 1) % n,
+                        byArrow: true,
+                      });
                     } else if (key === 'ArrowUp' || key === 'ArrowLeft') {
-                      msg = Message.Picked({ index: (i + n - 1) % n, byArrow: true });
+                      msg = BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Picked({
+                        index: (i + n - 1) % n,
+                        byArrow: true,
+                      });
                     }
                     return msg;
                   },
                   { preventDefault: true },
                 )
-                .onMount(focusOnArrowMount({ want: on, seq: model.seq }))
+                .onMount(BlockOnboardingSurveyMount.focusOnArrowMount({ want: on, seq: model.seq }))
                 .children(
                   h.span
                     .attr('aria-hidden', 'true')
@@ -103,7 +114,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
           h.h3
             .class(css(web.setupTitle))
             .children(
-              Icon(h, { icon: Sparkles, size: 16, className: css(web.setupIcon) }),
+              icon(h, { icon: Sparkles, size: 16, className: css(web.setupIcon) }),
               'Setting up your workspace',
             ),
           h.p.class(css(web.questionHint)).children('This takes a few seconds.'),
@@ -114,9 +125,9 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
             const active = model.finished === i;
             let dotIcon;
             if (done) {
-              dotIcon = Icon(h, { icon: Check, size: 12 });
+              dotIcon = icon(h, { icon: Check, size: 12 });
             } else if (active) {
-              dotIcon = Icon(h, { icon: LoaderCircle, size: 14 });
+              dotIcon = icon(h, { icon: LoaderCircle, size: 14 });
             }
             return h.li
               .key(`task-${i}`)
@@ -162,11 +173,13 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
                     h.dt.class(css(web.summaryTerm)).children(row.question),
                     h.dd.class(css(web.summaryVal)).children(row.answer),
                   ),
-                Button(h, {
+                button(h, {
                   variant: 'ghost',
                   size: 'sm',
                   disabled: model.opening,
-                  onPress: Message.Changed({ question: i }),
+                  onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Changed({
+                    question: i,
+                  }),
                 })
                   .attr('aria-label', `Change: ${row.question}`)
                   .children('Change'),
@@ -188,24 +201,24 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
         .key('footer-ask')
         .class(css(web.footer))
         .children(
-          Button(h, {
+          button(h, {
             variant: 'ghost',
             disabled: model.question === 0 && !model.editing,
-            onPress: Message.WentBack(),
+            onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.WentBack(),
           })
             .key('back')
             .children('Back'),
           h.div.class(css(web.footerActions)).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
-              onPress: Message.Skipped(),
+              onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Skipped(),
             })
               .key('skip')
               .children('Skip'),
-            Button(h, {
+            button(h, {
               variant: 'primary',
               disabled: picked < 0,
-              onPress: Message.Continued(),
+              onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Continued(),
             })
               .key('continue')
               .children(model.editing ? 'Save answer' : 'Continue'),
@@ -220,10 +233,10 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
             .attr('role', 'status')
             .class(css(web.openingNote))
             .children(model.opening ? 'Opening your workspace.' : ''),
-          Button(h, {
+          button(h, {
             variant: 'primary',
             disabled: model.opening,
-            onPress: Message.Opened(),
+            onPress: BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Opened(),
           })
             .key('open')
             .children('Open my workspace'),
@@ -234,11 +247,14 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
       .attrs({ 'aria-labelledby': 'onboarding-survey-title', tabindex: '-1' })
       .class(css(blockChrome.card, web.section), h.props.className)
       .on('keydown', ({ key }) => {
-        let msg: typeof Message.Type | undefined;
+        let msg: typeof BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Type | undefined;
         if (model.phase === 'ask' && /^[1-9]$/u.test(key)) {
           const index = Number(key) - 1;
           if (index < question.options.length) {
-            msg = Message.Picked({ index, byArrow: false });
+            msg = BlockOnboardingSurveyState.BlockOnboardingSurveyMessage.Picked({
+              index,
+              byArrow: false,
+            });
           }
         }
         return msg;
@@ -246,7 +262,9 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
       .children(
         h.header
           .class(css(web.header))
-          .onMount(onboardingSurveyClock({ running: model.phase === 'setup' }))
+          .onMount(
+            BlockOnboardingSurveyState.onboardingSurveyClock({ running: model.phase === 'setup' }),
+          )
           .children(
             h.div
               .class(css(web.headerRow))
@@ -272,7 +290,9 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
           ),
         h.div
           .class(css(web.body))
-          .onMount(keepFocusMount({ at: `${model.phase}-${model.question}` }))
+          .onMount(
+            BlockOnboardingSurveyMount.keepFocusMount({ at: `${model.phase}-${model.question}` }),
+          )
           .children(bodyPanel),
         footer,
       );
@@ -283,7 +303,7 @@ const Control = Html.component(blockOnboardingSurveySpec).make({
  * Three-question welcome survey: pick or skip each question, watch workspace
  * setup tasks complete, and review or change answers in the summary.
  */
-export function BlockOnboardingSurvey<M>(h: Html.H<M>, options: BlockOnboardingSurveyOptions = {}) {
+export function blockOnboardingSurvey<M>(h: Html.H<M>, options: BlockOnboardingSurveyOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

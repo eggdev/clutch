@@ -1,4 +1,4 @@
-import { specialtyPalette } from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 
 /** One axis of the radar: the key of its value in every series, and its label. */
 export type AdvancedRadarMetric = { readonly key: string; readonly label: string };
@@ -6,7 +6,7 @@ export type AdvancedRadarMetric = { readonly key: string; readonly label: string
 export type AdvancedRadarSeries = {
   readonly label: string;
   readonly color: string;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 
 /** @public */
@@ -36,7 +36,7 @@ export const advancedRadarMetrics: ReadonlyArray<AdvancedRadarMetric> = [
   { key: 'safety', label: 'Safety' },
 ];
 
-const [indigo = '', cyan = '', amber = ''] = specialtyPalette;
+const [indigo = '', cyan = '', amber = ''] = SpecialtyChartShared.specialtyPalette;
 
 export const advancedRadarData: ReadonlyArray<AdvancedRadarSeries> = [
   {

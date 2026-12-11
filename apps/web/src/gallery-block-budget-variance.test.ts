@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { PERIODS, teamsFor } from '@repo/design-system/fixtures/budget-variance';
-import { BlockBudgetVariance } from '@repo/design-system/ui/web/block-budget-variance';
+import * as BudgetVariance from '@repo/design-system/fixtures/budget-variance';
+import { blockBudgetVariance } from '@repo/design-system/ui/web/block-budget-variance';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { TestClock } from 'effect/testing';
@@ -106,13 +106,13 @@ const Localized = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockBudgetVariance(h, {
+    blockBudgetVariance(h, {
       title: 'Budget gegen Ist',
       totalLabel: 'Gesamt',
       currency: 'EUR',
       locale: 'de-DE',
-      teams: teamsFor('month'),
-      periods: PERIODS,
+      teams: BudgetVariance.teamsFor('month'),
+      periods: BudgetVariance.PERIODS,
       empty: { title: 'Keine Budgets' },
       labels: { of: 'von', overBudget: 'über Budget', underBudget: 'unter Budget' },
     }),
@@ -143,7 +143,7 @@ const Edges = Html.component({
   init: () => null,
   update: {},
   view: (h) =>
-    BlockBudgetVariance(h, {
+    blockBudgetVariance(h, {
       title: 'Budget against actual',
       totalLabel: 'Total',
       currency: 'USD',
@@ -158,7 +158,7 @@ const Edges = Html.component({
           ],
         },
       ],
-      periods: PERIODS,
+      periods: BudgetVariance.PERIODS,
       empty: { title: 'No budgets yet' },
     }),
 });

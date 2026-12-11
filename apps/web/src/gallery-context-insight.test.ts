@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { InsightCards } from '@repo/design-system/ui/web/insight-cards';
+import { insightCards } from '@repo/design-system/ui/web/insight-cards';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -40,7 +40,7 @@ const InsightPromptRoot = Html.component({
   update: { Asked: ($, { prompt }) => $.evolve({ last: prompt }) },
   view: (h, model) =>
     h.div.children(
-      InsightCards(h, {
+      insightCards(h, {
         key: 'prompted',
         onPrompt: (prompt) => PromptMsg.Asked({ prompt }),
       }),

@@ -4,26 +4,22 @@ import type {
   ContextCardsOptions,
 } from '@repo/design-system/ui/context-cards-options';
 import type { BadgeTone } from '@repo/design-system/ui/context-cards-state';
-import {
-  charsLabel,
-  contextCardsProps,
-  contextCardsSpec,
-  contextCardsState,
-  contextCardsView,
-  sourceLabel,
-} from '@repo/design-system/ui/context-cards-state';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { contextCards } from '@repo/design-system/ui/native/styles/context-cards';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as ContextCardsState from '@repo/design-system/ui/context-cards-state';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { contextCards as contextCardsStyles } from '@repo/design-system/ui/native/styles/context-cards';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUpRight, TextAlignStart } from 'lucide';
 
-const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads }).make({
-  ...contextCardsState,
+const Control = Native.component({
+  ...ContextCardsState.contextCardsSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...ContextCardsState.contextCardsState,
   view: (h, model) => {
-    const view = contextCardsView(model, h.props);
-    const s = contextCards(h.reads.theme);
-    const badgeTone: Record<BadgeTone, object> = {
+    const view = ContextCardsState.contextCardsView(model, h.props);
+    const s = contextCardsStyles(h.reads.theme);
+    const badgeTone: globalThis.Record<BadgeTone, object> = {
       error: s.badgeError.view,
       success: s.badgeSuccess.view,
       accent: s.badgeAccent.view,
@@ -47,7 +43,7 @@ const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads 
             h.view.style(s.cardHead.view).children(
               h.view.style(s.titleGroup.view).children(
                 h.view.style(s.titleIcon.view).children(
-                  Icon(h, {
+                  icon(h, {
                     icon: TextAlignStart,
                     size: 11,
                     strokeWidth: 2.5,
@@ -62,7 +58,7 @@ const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads 
             h.view.style(s.chipRow.view).children(
               h.view
                 .prop('accessible', true)
-                .prop('accessibilityLabel', sourceLabel(chunk))
+                .prop('accessibilityLabel', ContextCardsState.sourceLabel(chunk))
                 .style({
                   ...s.chip.view,
                   ...(view.chipsShown ? s.chipVisible.view : s.chipHidden.view),
@@ -72,7 +68,7 @@ const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads 
                     .style({ ...s.badge.view, ...badgeTone[tone] })
                     .children(h.text.style(s.badgeText.text).children(chunk.badge)),
                   h.text.style(s.chipLabel.text).children(chunk.source),
-                  Icon(h, {
+                  icon(h, {
                     icon: ArrowUpRight,
                     size: 10,
                     strokeWidth: 2.5,
@@ -87,17 +83,17 @@ const Control = Native.component({ ...contextCardsSpec, reads: nativeThemeReads 
 });
 
 /** Retrieved knowledge chunks with their source chips. */
-export function ContextCards<M>(h: ThemedH<M>, options: ContextCardsOptions = {}) {
+export function contextCards<M>(h: ThemedH<M>, options: ContextCardsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: contextCardsProps(options),
+    props: ContextCardsState.contextCardsProps(options),
   });
 }
 
 /** A single standalone context chunk card. */
-export function ContextCard<M>(h: ThemedH<M>, options: ContextCardOptions) {
+export function contextCard<M>(h: ThemedH<M>, options: ContextCardOptions) {
   const { title, chars, source, body, className } = options;
-  const s = contextCards(h.reads.theme);
+  const s = contextCardsStyles(h.reads.theme);
   const root = h.view.style(s.card.view);
   const withClass = className ? root.prop('className', className) : root;
   return withClass.children(
@@ -107,22 +103,22 @@ export function ContextCard<M>(h: ThemedH<M>, options: ContextCardOptions) {
         h.view
           .style(s.titleGroup.view)
           .children(h.text.style(s.title.text).prop('numberOfLines', 1).children(title)),
-        chars === undefined ? null : h.text.style(s.chars.text).children(charsLabel(chars)),
+        chars !== undefined &&
+          h.text.style(s.chars.text).children(ContextCardsState.charsLabel(chars)),
       ),
-    body === undefined || body === '' ? null : h.text.style(s.body.text).children(body),
-    source === undefined
-      ? null
-      : h.view.style(s.chipRow.view).children(
-          h.view
-            .prop('accessible', true)
-            .prop('accessibilityLabel', `Source: ${source.name}, ${source.kind}`)
-            .style(s.chip.view)
-            .children(
-              h.view
-                .style({ ...s.badge.view, ...s.badgeAccent.view })
-                .children(h.text.style(s.badgeText.text).children(source.kind)),
-              h.text.style(s.chipLabel.text).children(source.name),
-            ),
-        ),
+    !(body === undefined || body === '') && h.text.style(s.body.text).children(body),
+    source !== undefined &&
+      h.view.style(s.chipRow.view).children(
+        h.view
+          .prop('accessible', true)
+          .prop('accessibilityLabel', `Source: ${source.name}, ${source.kind}`)
+          .style(s.chip.view)
+          .children(
+            h.view
+              .style({ ...s.badge.view, ...s.badgeAccent.view })
+              .children(h.text.style(s.badgeText.text).children(source.kind)),
+            h.text.style(s.chipLabel.text).children(source.name),
+          ),
+      ),
   );
 }

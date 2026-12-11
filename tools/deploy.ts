@@ -3,9 +3,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { lock, stateDir } from '@tools/deploy-lock';
-import { defaultBranch, must } from '@tools/github/github';
-import { ask } from '@tools/github/needs-owner';
+import * as DeployLock from '@tools/deploy-lock';
+import * as Github from '@tools/github/github';
+import * as NeedsOwner from '@tools/github/needs-owner';
 import type { Result, Run as GitHubRun } from '@tools/github/stack';
 import { deployTarget } from '@tools/sprig/deploy-target';
 import { parse } from 'yaml';
@@ -22,12 +22,12 @@ import { parse } from 'yaml';
  * See docs/principles/proof-gates-code.md#a-gate-with-no-proof-fails.
  */
 export type Deploy = {
-  command: Array<string>;
+  command: string[];
   url: string;
   /** A URL whose body is the commit that production runs, or JSON `{ revision }`, such as `/health`. */
   revision?: string;
   /** Optional custom post-deploy check run with `DEPLOY_URL` and `DEPLOY_SHA` before journeys. */
-  verify?: Array<string>;
+  verify?: string[];
   /** Seconds to poll `revision` while a rollout warms up (default 0: check once). */
   waitSeconds?: number;
 };
@@ -40,7 +40,7 @@ export type TimingOptions = {
 
 /** The GitHub helpers' runner, which can also run a command in `cwd`. */
 type Run = (
-  command: Array<string>,
+  command: string[],
   options?: Parameters<GitHubRun>[1] & { cwd?: string },
 ) => Promise<Result>;
 
@@ -65,9 +65,8 @@ export function deployProblem(root: string) {
       if (!existsSync(manifest)) {
         return false;
       }
-      const tags = (
-        JSON.parse(readFileSync(manifest, 'utf-8')) as { nx?: { tags?: Array<string> } }
-      ).nx?.tags;
+      const tags = (JSON.parse(readFileSync(manifest, 'utf-8')) as { nx?: { tags?: string[] } }).nx
+        ?.tags;
       return !tags?.includes('platform:cli') && !tags?.includes('platform:native');
     });
   return shippable
@@ -87,7 +86,7 @@ async function postStatus(
   description: string,
 ) {
   const args = ['gh', 'api', '--method', 'POST', `repos/${repo}/statuses/${sha}`];
-  await must(run, [
+  await Github.must(run, [
     ...args,
     '-f',
     `state=${state}`,
@@ -159,7 +158,7 @@ async function reportsRevision(config: Deploy, sha: string, pollMs = 3000) {
 /** Runs `command` once, retrying once on failure. */
 async function runWithRetry(
   run: Run,
-  command: Array<string>,
+  command: string[],
   options: { cwd: string; env?: Record<string, string> },
 ) {
   const call =
@@ -195,7 +194,7 @@ async function shipAndProve(
     const title = ship
       ? `Production failed after the deploy of ${sha.slice(0, 7)}`
       : `Production verification failed for ${sha.slice(0, 7)}`;
-    await ask(run, title, file);
+    await NeedsOwner.ask(run, title, file);
     return 1;
   };
   if (ship) {
@@ -269,7 +268,7 @@ async function runTip(
   ship: boolean,
   timing?: TimingOptions,
 ) {
-  const repo = await must(run, [
+  const repo = await Github.must(run, [
     'gh',
     'repo',
     'view',
@@ -278,13 +277,13 @@ async function runTip(
     '--jq',
     '.nameWithOwner',
   ]);
-  const state = stateDir(repo);
-  const unlock = await lock(state, log);
+  const state = DeployLock.stateDir(repo);
+  const unlock = await DeployLock.lock(state, log);
   const dir = await mkdtemp(path.join(tmpdir(), 'clutch-deploy-'));
   try {
-    const branch = await defaultBranch(run);
+    const branch = await Github.defaultBranch(run);
     const main = `refs/remotes/origin/${branch}`;
-    await must(run, [
+    await Github.must(run, [
       'git',
       '-C',
       root,
@@ -293,7 +292,14 @@ async function runTip(
       'origin',
       `+refs/heads/${branch}:${main}`,
     ]);
-    const tip = await must(run, ['git', '-C', root, 'rev-parse', '--verify', `${main}^{commit}`]);
+    const tip = await Github.must(run, [
+      'git',
+      '-C',
+      root,
+      'rev-parse',
+      '--verify',
+      `${main}^{commit}`,
+    ]);
     const yaml = await clutchYamlAt(run, root, tip);
     const config =
       yaml === null ? null : ((parse(yaml) as { deploy?: Deploy } | null)?.deploy ?? null);
@@ -321,7 +327,17 @@ async function runTip(
       return 0;
     }
     // Exactly the commit: no uncommitted change of the checkout ships.
-    await must(run, ['git', '-C', root, 'worktree', 'add', '--quiet', '--detach', dir, commit]);
+    await Github.must(run, [
+      'git',
+      '-C',
+      root,
+      'worktree',
+      'add',
+      '--quiet',
+      '--detach',
+      dir,
+      commit,
+    ]);
     const installed = await run(['bun', 'install', '--frozen-lockfile', '--ignore-scripts'], {
       cwd: dir,
     });

@@ -2,7 +2,7 @@ import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
 import { advancedRadarScene } from '@repo/design-system/ui/advanced-radar-chart-scene';
 import { choroplethScene } from '@repo/design-system/ui/choropleth-chart-scene';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { ringChartScene } from '@repo/design-system/ui/ring-chart-scene';
 import { sankeyChartScene } from '@repo/design-system/ui/sankey-chart-scene';
 import { sunburstScene } from '@repo/design-system/ui/sunburst-chart-scene';
@@ -18,7 +18,7 @@ const Samples = (name: Name) =>
     name: `ChartsSpecialtyGallery-${name}`,
     model: Schema.Null,
     message: Schema.Never,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
   }).make({
     init: () => null,
     update: {},
@@ -32,7 +32,7 @@ const Root = (name: Name) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Samples(name)(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Samples(name)(h, {}) }),
   });
 const byLabel = (label: string) =>
   Locator.make(label, (root) =>

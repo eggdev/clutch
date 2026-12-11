@@ -3,9 +3,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { nativeMachine, renderNativeMachine } from '@/doctor/native-machine';
+import * as NativeMachine from '@/doctor/native-machine';
 
-const folders: Array<string> = [];
+const folders: string[] = [];
 
 afterEach(async () => {
   await Promise.all(folders.splice(0).map((folder) => rm(folder, { recursive: true })));
@@ -37,8 +37,8 @@ async function machine(options: { native: boolean; build?: unknown; t3?: unknown
     await write(path.join(home, '.t3', 'userdata', 'settings.json'), options.t3);
   }
   const place = { env: {}, home };
-  const result = await nativeMachine(root, place);
-  return { result, text: result ? renderNativeMachine(result, place) : '' };
+  const result = await NativeMachine.nativeMachine(root, place);
+  return { result, text: result ? NativeMachine.renderNativeMachine(result, place) : '' };
 }
 
 test('a native app on a machine with both settings prints two lines that say so, and no values', async () => {

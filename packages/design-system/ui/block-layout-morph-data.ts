@@ -1,4 +1,5 @@
 import type { Hue } from '@repo/design-system/ui/block-colors';
+import { Match } from 'effect';
 
 type MorphArt = 'bed' | 'studio' | 'pair' | 'lounge' | 'price';
 
@@ -199,10 +200,10 @@ export function morphLayoutOf(id: string, width: number, active: number): MorphL
   const n = MORPH_ROOMS.length;
   const mod = (i: number) => (((i - active) % n) + n) % n;
 
-  switch (id) {
-    case 'masonry': {
+  return Match.value(id).pipe(
+    Match.when('masonry', () => {
       const w = (safeWidth - (cols - 1) * GAP) / cols;
-      const bottoms = Array.from({ length: cols }, () => 0);
+      const bottoms = globalThis.Array.from({ length: cols }, () => 0);
       const poses = MORPH_ROOMS.map((room) => {
         let c = 0;
         for (let k = 1; k < cols; k++) {
@@ -216,14 +217,14 @@ export function morphLayoutOf(id: string, width: number, active: number): MorphL
         return flat(c * (w + GAP), y, w, h);
       });
       return { poses, height: Math.max(...bottoms) - GAP };
-    }
-    case 'list': {
+    }),
+    Match.when('list', () => {
       const poses = MORPH_ROOMS.map((_, i) =>
         flat(0, i * (ROW_HEIGHT + ROW_GAP), safeWidth, ROW_HEIGHT),
       );
       return { poses, height: n * ROW_HEIGHT + (n - 1) * ROW_GAP };
-    }
-    case 'stack': {
+    }),
+    Match.when('stack', () => {
       const cardW = Math.min(STACK.w, safeWidth - 32);
       const left = (safeWidth - cardW) / 2;
       const poses = MORPH_ROOMS.map((_, i) => {
@@ -242,8 +243,8 @@ export function morphLayoutOf(id: string, width: number, active: number): MorphL
         };
       });
       return { poses, height: 356 };
-    }
-    case 'carousel': {
+    }),
+    Match.when('carousel', () => {
       const cardW = Math.min(STACK.w, safeWidth - 32);
       const left = (safeWidth - cardW) / 2;
       const poses = MORPH_ROOMS.map((_, i) => {
@@ -262,8 +263,8 @@ export function morphLayoutOf(id: string, width: number, active: number): MorphL
         };
       });
       return { poses, height: 308 };
-    }
-    case 'helix': {
+    }),
+    Match.when('helix', () => {
       const left = (safeWidth - HELIX.w) / 2;
       const poses = MORPH_ROOMS.map((_, i) => {
         const d = ((((i - active + n / 2) % n) + n) % n) - n / 2;
@@ -282,8 +283,8 @@ export function morphLayoutOf(id: string, width: number, active: number): MorphL
         };
       });
       return { poses, height: 394.4 };
-    }
-    default: {
+    }),
+    Match.orElse(() => {
       const w = (safeWidth - (cols - 1) * GAP) / cols;
       const h = w * 1.05;
       const poses = MORPH_ROOMS.map((_, i) =>
@@ -291,8 +292,8 @@ export function morphLayoutOf(id: string, width: number, active: number): MorphL
       );
       const rows = Math.ceil(n / cols);
       return { poses, height: rows * h + (rows - 1) * GAP };
-    }
-  }
+    }),
+  );
 }
 
 export const morphPriceLine = (room: MorphRoom) => `$${room.price} an hour`;

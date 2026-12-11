@@ -1,47 +1,37 @@
 import * as Native from '@effect/ui-native/Native';
-import {
-  HUE_COLORS,
-  RANGES,
-  RANKS,
-  TOOLS,
-  UPDATES,
-  initials,
-  tokenize,
-} from '@repo/design-system/ui/block-catch-up-data';
+import * as BlockCatchUpData from '@repo/design-system/ui/block-catch-up-data';
 import type { CatchUpUpdate } from '@repo/design-system/ui/block-catch-up-data';
 import type { BlockCatchUpOptions } from '@repo/design-system/ui/block-catch-up-options';
-import {
-  BlockCatchUpMessage as Message,
-  blockCatchUpSpec,
-  blockCatchUpState,
-  blockCatchUpView,
-} from '@repo/design-system/ui/block-catch-up-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Button } from '@repo/design-system/ui/native/button';
-import { Icon } from '@repo/design-system/ui/native/icon';
+import * as BlockCatchUpState from '@repo/design-system/ui/block-catch-up-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { button } from '@repo/design-system/ui/native/button';
+import { icon } from '@repo/design-system/ui/native/icon';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { ArrowUpRight, Check, RotateCcw, Sparkles } from 'lucide';
 
-const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads }).make({
-  ...blockCatchUpState,
+const Control = Native.component({
+  ...BlockCatchUpState.blockCatchUpSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockCatchUpState.blockCatchUpState,
   view: (h, model) => {
     const { theme } = h.reads;
     const chrome = blockChrome(theme);
     const { running, idle, items, shown, listed, range, readCount, toolsRead, title, footerText } =
-      blockCatchUpView(model);
+      BlockCatchUpState.blockCatchUpView(model);
 
     const bodyText = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 14,
       lineHeight: 20,
       color: theme.fg,
     };
     const mutedText = { ...bodyText, color: theme.fgMuted };
     const smallMuted = {
-      fontFamily: nativeMetrics.fontFamily,
+      fontFamily: NativeTokens.nativeMetrics.fontFamily,
       fontSize: 12,
       lineHeight: 16,
       color: theme.fgMuted,
@@ -50,21 +40,21 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
     const rangeTabs = h.view
       .style({ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' })
       .children(
-        RANGES.map((r, i) =>
-          Button(h, {
+        BlockCatchUpData.RANGES.map((r, i) =>
+          button(h, {
             variant: model.range === i ? 'secondary' : 'ghost',
             size: 'sm',
             label: r.label,
-            onPress: Message.Range({ index: i }),
+            onPress: BlockCatchUpState.BlockCatchUpMessage.Range({ index: i }),
           }).key(`range-${i}`),
         ),
       );
 
-    const toolCard = (t: (typeof TOOLS)[number], i: number) => {
+    const toolCard = (t: (typeof BlockCatchUpData.TOOLS)[number], i: number) => {
       const count =
         items.length === 0
           ? 0
-          : UPDATES.filter((u) => u.tool === t.id && u.age <= range.days).length;
+          : BlockCatchUpData.UPDATES.filter((u) => u.tool === t.id && u.age <= range.days).length;
       const reading = running && i === toolsRead && !listed;
       const waiting = running && i > toolsRead && !listed;
       let toolStatus = `${count} updates`;
@@ -101,7 +91,7 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   fontWeight: '500',
                   color: nativeColor(t.fg),
@@ -127,21 +117,20 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
         ),
       h.view
         .style({ flexDirection: 'row', flexWrap: 'wrap', gap: 10 })
-        .children(TOOLS.map(toolCard)),
-      idle
-        ? Button(h, {
-            variant: 'primary',
-            label: 'Catch me up',
-            onPress: Message.Started(),
-          }).children(Icon(h, { icon: Sparkles, size: 16, color: theme.onAccent }))
-        : null,
+        .children(BlockCatchUpData.TOOLS.map(toolCard)),
+      idle &&
+        button(h, {
+          variant: 'primary',
+          label: 'Catch me up',
+          onPress: BlockCatchUpState.BlockCatchUpMessage.Started(),
+        }).children(icon(h, { icon: Sparkles, size: 16, color: theme.onAccent })),
     );
 
     const row = (u: CatchUpUpdate, i: number) => {
       const words = shown[i] ?? 0;
-      const tokens = tokenize(u.text);
+      const tokens = BlockCatchUpData.tokenize(u.text);
       const finished = words === tokens.length;
-      const tool = TOOLS.find((t) => t.id === u.tool) ?? TOOLS[0];
+      const tool = BlockCatchUpData.TOOLS.find((t) => t.id === u.tool) ?? BlockCatchUpData.TOOLS[0];
       const isRead = model.read.includes(u.id);
       return h.view
         .key(`update-${u.id}`)
@@ -160,7 +149,7 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
             .children(
               h.text
                 .style({
-                  fontFamily: nativeMetrics.fontFamily,
+                  fontFamily: NativeTokens.nativeMetrics.fontFamily,
                   fontSize: 12,
                   fontWeight: '500',
                   color: nativeColor(tool.fg),
@@ -170,70 +159,68 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
           h.view.style({ flex: 1, minWidth: 0, gap: 6 }).children(
             h.text
               .style({
-                fontFamily: nativeMetrics.fontFamily,
+                fontFamily: NativeTokens.nativeMetrics.fontFamily,
                 fontSize: 15,
                 lineHeight: 20,
                 color: isRead ? theme.fgMuted : theme.fg,
               })
               .children(tokens.slice(0, words).join('')),
-            finished
-              ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-                  h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
-                    u.people.map((p, j) => {
-                      const hue = HUE_COLORS[p.hue];
-                      return h.view
-                        .key(p.name)
-                        .style({
-                          width: 24,
-                          height: 24,
-                          borderRadius: 9999,
-                          backgroundColor: nativeColor(hue.bg),
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          marginLeft: j > 0 ? -6 : 0,
-                        })
-                        .children(
-                          h.text
-                            .style({
-                              fontFamily: nativeMetrics.fontFamily,
-                              fontSize: 10,
-                              fontWeight: '600',
-                              color: nativeColor(hue.fg),
-                            })
-                            .children(initials(p.name)),
-                        );
-                    }),
-                  ),
-                  h.text.style(smallMuted).children(u.meta),
-                )
-              : null,
-          ),
-          finished
-            ? h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
-                Button(h, {
-                  variant: 'ghost',
-                  size: 'icon-sm',
-                  label: `Open ${u.meta}`,
-                  onPress: Message.Opened({ id: u.id }),
-                }).children(Icon(h, { icon: ArrowUpRight, size: 14, color: theme.fg })),
-                Button(h, {
-                  variant: 'ghost',
-                  size: 'icon-sm',
-                  label: isRead ? `Mark ${u.meta} unread` : `Mark ${u.meta} read`,
-                  onPress: Message.Read({ id: u.id }),
-                }).children(
-                  Icon(h, {
-                    icon: Check,
-                    size: 14,
-                    color: isRead ? theme.successFg : theme.fgMuted,
+            finished &&
+              h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
+                h.view.style({ flexDirection: 'row', alignItems: 'center' }).children(
+                  u.people.map((p, j) => {
+                    const hue = BlockCatchUpData.HUE_COLORS[p.hue];
+                    return h.view
+                      .key(p.name)
+                      .style({
+                        width: 24,
+                        height: 24,
+                        borderRadius: 9999,
+                        backgroundColor: nativeColor(hue.bg),
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginLeft: j > 0 ? -6 : 0,
+                      })
+                      .children(
+                        h.text
+                          .style({
+                            fontFamily: NativeTokens.nativeMetrics.fontFamily,
+                            fontSize: 10,
+                            fontWeight: '600',
+                            color: nativeColor(hue.fg),
+                          })
+                          .children(BlockCatchUpData.initials(p.name)),
+                      );
                   }),
                 ),
-              )
-            : null,
+                h.text.style(smallMuted).children(u.meta),
+              ),
+          ),
+          finished &&
+            h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 4 }).children(
+              button(h, {
+                variant: 'ghost',
+                size: 'icon-sm',
+                label: `Open ${u.meta}`,
+                onPress: BlockCatchUpState.BlockCatchUpMessage.Opened({ id: u.id }),
+              }).children(icon(h, { icon: ArrowUpRight, size: 14, color: theme.fg })),
+              button(h, {
+                variant: 'ghost',
+                size: 'icon-sm',
+                label: isRead ? `Mark ${u.meta} unread` : `Mark ${u.meta} read`,
+                onPress: BlockCatchUpState.BlockCatchUpMessage.Read({ id: u.id }),
+              }).children(
+                icon(h, {
+                  icon: Check,
+                  size: 14,
+                  color: isRead ? theme.successFg : theme.fgMuted,
+                }),
+              ),
+            ),
         );
     };
 
-    const sections = RANKS.map((r) => ({
+    const sections = BlockCatchUpData.RANKS.map((r) => ({
       r,
       rows: items.map((u, i) => ({ u, i })).filter(({ u }) => u.rank === r.id),
     })).filter((s) => s.rows.length > 0 && s.rows.some(({ i }) => (shown[i] ?? 0) > 0));
@@ -265,25 +252,25 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
     let footerActions = null;
     if (!idle) {
       footerActions = running
-        ? Button(h, {
+        ? button(h, {
             variant: 'outline',
             size: 'sm',
             label: 'Stop reading',
-            onPress: Message.Stopped(),
+            onPress: BlockCatchUpState.BlockCatchUpMessage.Stopped(),
           })
         : h.view.style({ flexDirection: 'row', alignItems: 'center', gap: 8 }).children(
-            Button(h, {
+            button(h, {
               variant: 'ghost',
               size: 'sm',
               label: 'Read again',
-              onPress: Message.Started(),
-            }).children(Icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
-            Button(h, {
+              onPress: BlockCatchUpState.BlockCatchUpMessage.Started(),
+            }).children(icon(h, { icon: RotateCcw, size: 14, color: theme.fg })),
+            button(h, {
               variant: 'outline',
               size: 'sm',
               label: 'Mark all as read',
               disabled: readCount === items.length,
-              onPress: Message.AllRead(),
+              onPress: BlockCatchUpState.BlockCatchUpMessage.AllRead(),
             }),
           );
     }
@@ -322,7 +309,7 @@ const Control = Native.component({ ...blockCatchUpSpec, reads: nativeThemeReads 
 });
 
 /** Ranked catch-up digest that reads connected tools and streams updates. */
-export function BlockCatchUp<M>(h: ThemedH<M>, options: BlockCatchUpOptions = {}) {
+export function blockCatchUp<M>(h: ThemedH<M>, options: BlockCatchUpOptions = {}) {
   return Control(h, {
     key: options.key,
     props: options.className === undefined ? {} : { className: options.className },

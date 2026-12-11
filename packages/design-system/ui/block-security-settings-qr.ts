@@ -57,8 +57,8 @@ const dataCodewords = (version: number) => {
 };
 const countBits = (version: number) => (version >= 10 ? 16 : 8);
 
-const EXP = Array.from({ length: 512 }, () => 0);
-const LOG = Array.from({ length: 256 }, () => 0);
+const EXP = globalThis.Array.from({ length: 512 }, () => 0);
+const LOG = globalThis.Array.from({ length: 256 }, () => 0);
 {
   let x = 1;
   for (let i = 0; i < 255; i++) {
@@ -79,7 +79,7 @@ const mul = (a: number, b: number) =>
 const generator = (degree: number) => {
   let poly = [1];
   for (let i = 0; i < degree; i++) {
-    const next = Array.from({ length: poly.length + 1 }, () => 0);
+    const next = globalThis.Array.from({ length: poly.length + 1 }, () => 0);
     for (let j = 0; j < poly.length; j++) {
       const coef = poly[j] ?? 0;
       next[j] = (next[j] ?? 0) ^ coef;
@@ -92,7 +92,7 @@ const generator = (degree: number) => {
 
 const remainder = (data: ReadonlyArray<number>, degree: number) => {
   const gen = generator(degree);
-  const rem = Array.from({ length: degree }, () => 0);
+  const rem = globalThis.Array.from({ length: degree }, () => 0);
   for (const byte of data) {
     const factor = byte ^ (rem.shift() ?? 0);
     rem.push(0);
@@ -105,7 +105,7 @@ const remainder = (data: ReadonlyArray<number>, degree: number) => {
 
 const buildCodewords = (bytes: ReadonlyArray<number>, version: number) => {
   const capacity = dataCodewords(version);
-  const bits: Array<number> = [];
+  const bits: number[] = [];
   const push = (value: number, length: number) => {
     for (let i = length - 1; i >= 0; i--) {
       bits.push((value >>> i) & 1);
@@ -120,7 +120,7 @@ const buildCodewords = (bytes: ReadonlyArray<number>, version: number) => {
   while (bits.length % 8 !== 0) {
     bits.push(0);
   }
-  const data: Array<number> = [];
+  const data: number[] = [];
   for (let i = 0; i < bits.length; i += 8) {
     data.push(Number.parseInt(bits.slice(i, i + 8).join(''), 2));
   }
@@ -128,7 +128,7 @@ const buildCodewords = (bytes: ReadonlyArray<number>, version: number) => {
     data.push(pad);
   }
   const blockSpec = BLOCKS[version - 1] ?? { ec: 10, groups: [[1, 16]] as const };
-  const dataBlocks: Array<Array<number>> = [];
+  const dataBlocks: number[][] = [];
   let at = 0;
   for (const [count, size] of blockSpec.groups) {
     for (let i = 0; i < count; i++) {
@@ -137,7 +137,7 @@ const buildCodewords = (bytes: ReadonlyArray<number>, version: number) => {
     }
   }
   const ecBlocks = dataBlocks.map((block) => remainder(block, blockSpec.ec));
-  const out: Array<number> = [];
+  const out: number[] = [];
   const longest = Math.max(...dataBlocks.map((b) => b.length));
   for (let i = 0; i < longest; i++) {
     for (const block of dataBlocks) {
@@ -236,7 +236,7 @@ const penalty = (grid: ReadonlyArray<ReadonlyArray<boolean>>) => {
   return score;
 };
 
-const setCell = (grid: Array<Array<boolean>>, y: number, x: number, val: boolean) => {
+const setCell = (grid: boolean[][], y: number, x: number, val: boolean) => {
   const row = grid[y];
   if (row !== undefined) {
     row[x] = val;
@@ -294,7 +294,7 @@ const bestMaskedGrid = (
   codewords: ReadonlyArray<number>,
   size: number,
 ): QrGrid => {
-  const bits: Array<boolean> = [];
+  const bits: boolean[] = [];
   for (const cw of codewords) {
     for (let i = 7; i >= 0; i--) {
       bits.push(((cw >>> i) & 1) === 1);
@@ -315,8 +315,12 @@ const bestMaskedGrid = (
 
 const buildMatrix = (codewords: ReadonlyArray<number>, version: number): QrGrid => {
   const size = 17 + 4 * version;
-  const base = Array.from({ length: size }, () => Array.from({ length: size }, () => false));
-  const reserved = Array.from({ length: size }, () => Array.from({ length: size }, () => false));
+  const base = globalThis.Array.from({ length: size }, () =>
+    globalThis.Array.from({ length: size }, () => false),
+  );
+  const reserved = globalThis.Array.from({ length: size }, () =>
+    globalThis.Array.from({ length: size }, () => false),
+  );
   const put = (x: number, y: number, dark: boolean) => {
     if (x < 0 || y < 0 || x >= size || y >= size) {
       return;

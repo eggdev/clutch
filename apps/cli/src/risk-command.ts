@@ -3,20 +3,20 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { journeysPresent } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 import { parse } from 'yaml';
 
 import { commandResult } from '@/command-result';
-import { cliRoot } from '@/format';
-import { repositoryRoot, git, gitOrThrow } from '@/git';
-import { changeTier, classify, heldRules, needsLines, validateRiskConfig } from '@/risk/tiers';
+import * as Format from '@/format';
+import * as Git from '@/git';
+import * as Tiers from '@/risk/tiers';
 import type { RiskConfig } from '@/risk/tiers';
 
 const riskFile = '.clutch/risk.yaml';
 
 /** The remote default branch, such as `origin/main`, or `main` when the clone has no remote HEAD. */
 async function defaultBase(root: string) {
-  const remote = await git(root, 'rev-parse', '--abbrev-ref', 'origin/HEAD');
+  const remote = await Git.git(root, 'rev-parse', '--abbrev-ref', 'origin/HEAD');
   return remote.ok ? remote.out : 'main';
 }
 
@@ -28,7 +28,7 @@ async function loadRiskConfig(root: string): Promise<RiskConfig> {
     }
     throw error;
   });
-  const { config, errors } = validateRiskConfig(parse(text));
+  const { config, errors } = Tiers.validateRiskConfig(parse(text));
   if (!config) {
     throw new Error(
       errors.map((error) => `${riskFile}: ${error.path}: ${error.message}`).join('\n'),
@@ -39,10 +39,10 @@ async function loadRiskConfig(root: string): Promise<RiskConfig> {
       const list = JSON.parse(await readFile(path.join(root, rule.guardrails), 'utf-8')) as {
         patterns?: unknown;
       };
-      if (!Array.isArray(list.patterns)) {
+      if (!globalThis.Array.isArray(list.patterns)) {
         throw new TypeError(`${rule.guardrails} has no patterns list.`);
       }
-      rule.paths = [...(list.patterns as Array<string>), ...rule.paths];
+      rule.paths = [...(list.patterns as string[]), ...rule.paths];
     }
   }
   return config;
@@ -53,7 +53,13 @@ async function loadRiskConfig(root: string): Promise<RiskConfig> {
  * `head`. A rename counts as a deletion and an addition, so both paths count.
  */
 async function changedFiles(root: string, base: string, head: string) {
-  const out = await gitOrThrow(root, 'diff', '--name-only', '--no-renames', `${base}...${head}`);
+  const out = await Git.gitOrThrow(
+    root,
+    'diff',
+    '--name-only',
+    '--no-renames',
+    `${base}...${head}`,
+  );
   return out ? out.split('\n') : [];
 }
 
@@ -64,13 +70,13 @@ async function changedFiles(root: string, base: string, head: string) {
 async function changedLines(
   root: string,
   config: RiskConfig,
-  files: Array<string>,
+  files: string[],
   range: string,
-  dropped: Array<string>,
+  dropped: string[],
 ) {
-  const changed = new Map<string, Array<string>>();
-  for (const file of files.filter((candidate) => needsLines(config, candidate))) {
-    const diff = await gitOrThrow(
+  const changed = new Map<string, string[]>();
+  for (const file of files.filter((candidate) => Tiers.needsLines(config, candidate))) {
+    const diff = await Git.gitOrThrow(
       root,
       'diff',
       '-U0',
@@ -100,12 +106,12 @@ async function changedLines(
 }
 
 /** What the kickoff strip removes from the template's starter: `StarterRemovals` in tools/kickoff-removals.ts. */
-type StarterRemovals = { paths: Array<string>; configLines: Array<string> };
+type StarterRemovals = { paths: string[]; configLines: string[] };
 
 /** The functions of tools/kickoff-removals.ts that `clutch risk` reads. */
 type StripRule = {
   starterRemovals: (
-    run: (args: Array<string>) => Promise<string | null>,
+    run: (args: string[]) => Promise<string | null>,
     base: string,
   ) => Promise<StarterRemovals | null>;
   strippedPath: (removals: StarterRemovals, file: string) => boolean;
@@ -117,7 +123,7 @@ type StripRule = {
  * strip, so it exempts nothing and every change keeps its tier.
  */
 async function stripRule(): Promise<StripRule | null> {
-  const file = path.join(cliRoot, 'tools/kickoff-removals.ts');
+  const file = path.join(Format.cliRoot, 'tools/kickoff-removals.ts');
   return (await Bun.file(file).exists()) ? ((await import(file)) as StripRule) : null;
 }
 
@@ -135,7 +141,7 @@ async function strippedFiles(
   if (!rule || !removals) {
     return new Set<string>();
   }
-  const out = await gitOrThrow(
+  const out = await Git.gitOrThrow(
     root,
     'diff',
     '--name-only',
@@ -146,7 +152,7 @@ async function strippedFiles(
   return new Set(out.split('\n').filter((file) => file && rule.strippedPath(removals, file)));
 }
 
-async function run(args: Array<string>, cwd: string): Promise<number> {
+async function run(args: string[], cwd: string): Promise<number> {
   const { values } = parseArgs({
     args,
     options: {
@@ -155,13 +161,13 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
       json: { type: 'boolean' },
     },
   });
-  const root = await repositoryRoot(cwd);
+  const root = await Git.repositoryRoot(cwd);
   const loaded = await loadRiskConfig(root);
   const config = {
     ...loaded,
-    rules: heldRules(
+    rules: Tiers.heldRules(
       loaded.rules,
-      journeysPresent(
+      Catalog.journeysPresent(
         [...new Bun.Glob('features/*/journeys/*').scanSync(root)].map((journeyFile) => ({
           file: journeyFile,
           source: readFileSync(path.join(root, journeyFile), 'utf-8'),
@@ -175,18 +181,18 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
   const rule = await stripRule();
   const removals = rule
     ? await rule.starterRemovals(async (gitArgs) => {
-        const result = await git(root, ...gitArgs);
+        const result = await Git.git(root, ...gitArgs);
         return result.ok ? result.out : null;
       }, base)
     : null;
   const stripped = await strippedFiles(root, rule, removals, range);
   const lines = await changedLines(root, config, paths, range, removals?.configLines ?? []);
-  const files = classify(config, paths, lines).map((file) =>
+  const files = Tiers.classify(config, paths, lines).map((file) =>
     stripped.has(file.path)
       ? { path: file.path, tier: 'low' as const, pattern: 'kickoff strip' }
       : file,
   );
-  const tier = changeTier(files);
+  const tier = Tiers.changeTier(files);
   if (values.json) {
     console.log(JSON.stringify({ schemaVersion: 1, tier, base, head: values.head, files }));
     return 0;
@@ -199,6 +205,6 @@ async function run(args: Array<string>, cwd: string): Promise<number> {
 }
 
 /** `clutch risk`: the risk tier of the change from `--base` to `--head`, by the paths it touches. */
-export function riskCommand(args: Array<string>, cwd: string): Promise<number> {
+export function riskCommand(args: string[], cwd: string): Promise<number> {
   return commandResult(() => run(args, cwd), args.includes('--json'));
 }

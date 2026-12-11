@@ -3,16 +3,9 @@ import type {
   ContextCardsOptions,
 } from '@repo/design-system/ui/context-cards-options';
 import type { BadgeTone } from '@repo/design-system/ui/context-cards-state';
-import {
-  charsLabel,
-  contextCardsProps,
-  contextCardsSpec,
-  contextCardsState,
-  contextCardsView,
-  sourceLabel,
-} from '@repo/design-system/ui/context-cards-state';
+import * as ContextCardsState from '@repo/design-system/ui/context-cards-state';
 import { contextCards as s } from '@repo/design-system/ui/styles/context-cards';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { contextCardsWeb as w } from '@repo/design-system/ui/web/internal/context-cards.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
@@ -21,16 +14,16 @@ import { ArrowUpRight, TextAlignStart } from 'lucide';
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className ?? '';
 
-const badgeTone: Record<BadgeTone, typeof s.badgeAccent> = {
+const badgeTone: globalThis.Record<BadgeTone, typeof s.badgeAccent> = {
   error: s.badgeError,
   success: s.badgeSuccess,
   accent: s.badgeAccent,
 };
 
-const Control = Html.component(contextCardsSpec).make({
-  ...contextCardsState,
+const Control = Html.component(ContextCardsState.contextCardsSpec).make({
+  ...ContextCardsState.contextCardsState,
   view: (h, model) => {
-    const view = contextCardsView(model, h.props);
+    const view = ContextCardsState.contextCardsView(model, h.props);
     return h.div.class(css(s.root), h.props.className).children(
       h.div
         .class(css(s.header, w.headerEnter))
@@ -52,7 +45,7 @@ const Control = Html.component(contextCardsSpec).make({
                   .children(
                     h.span
                       .class(css(s.titleIcon))
-                      .children(Icon(h, { icon: TextAlignStart, size: 11, strokeWidth: 2.5 })),
+                      .children(icon(h, { icon: TextAlignStart, size: 11, strokeWidth: 2.5 })),
                     h.span.class(css(s.title, w.ellipsis)).children(chunk.title),
                   ),
                 h.span.class(css(s.chars, w.tabular)).children(chunk.chars),
@@ -60,7 +53,7 @@ const Control = Html.component(contextCardsSpec).make({
             h.p.class(css(s.body, w.bodyReset)).children(chunk.body),
             h.div.class(css(s.chipRow)).children(
               h.span
-                .attr('aria-label', sourceLabel(chunk))
+                .attr('aria-label', ContextCardsState.sourceLabel(chunk))
                 .class(
                   css(
                     s.chip,
@@ -75,7 +68,7 @@ const Control = Html.component(contextCardsSpec).make({
                     .class(css(s.badge, badgeTone[tone]))
                     .children(h.span.class(css(s.badgeText)).children(chunk.badge)),
                   h.span.class(css(s.chipLabel)).children(chunk.source),
-                  Icon(h, { icon: ArrowUpRight, size: 10, strokeWidth: 2.5 }),
+                  icon(h, { icon: ArrowUpRight, size: 10, strokeWidth: 2.5 }),
                 ),
             ),
           ),
@@ -85,15 +78,15 @@ const Control = Html.component(contextCardsSpec).make({
 });
 
 /** Retrieved knowledge chunks with their source chips. */
-export function ContextCards<M>(h: Html.H<M>, options: ContextCardsOptions = {}) {
+export function contextCards<M>(h: Html.H<M>, options: ContextCardsOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: contextCardsProps(options),
+    props: ContextCardsState.contextCardsProps(options),
   });
 }
 
 /** A single standalone context chunk card. */
-export function ContextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
+export function contextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
   const { title, chars, source, body, className } = options;
   return h.div.class(css(s.card), className).children(
     h.div
@@ -102,23 +95,21 @@ export function ContextCard<M>(h: Html.H<M>, options: ContextCardOptions) {
         h.span
           .class(css(s.titleGroup))
           .children(h.span.class(css(s.title, w.ellipsis)).children(title)),
-        chars === undefined
-          ? null
-          : h.span.class(css(s.chars, w.tabular)).children(charsLabel(chars)),
+        chars !== undefined &&
+          h.span.class(css(s.chars, w.tabular)).children(ContextCardsState.charsLabel(chars)),
       ),
-    body === undefined || body === '' ? null : h.p.class(css(s.body, w.bodyReset)).children(body),
-    source === undefined
-      ? null
-      : h.div.class(css(s.chipRow)).children(
-          h.span
-            .attr('aria-label', `Source: ${source.name}, ${source.kind}`)
-            .class(css(s.chip))
-            .children(
-              h.span
-                .class(css(s.badge, s.badgeAccent))
-                .children(h.span.class(css(s.badgeText)).children(source.kind)),
-              h.span.class(css(s.chipLabel)).children(source.name),
-            ),
-        ),
+    !(body === undefined || body === '') && h.p.class(css(s.body, w.bodyReset)).children(body),
+    source !== undefined &&
+      h.div.class(css(s.chipRow)).children(
+        h.span
+          .attr('aria-label', `Source: ${source.name}, ${source.kind}`)
+          .class(css(s.chip))
+          .children(
+            h.span
+              .class(css(s.badge, s.badgeAccent))
+              .children(h.span.class(css(s.badgeText)).children(source.kind)),
+            h.span.class(css(s.chipLabel)).children(source.name),
+          ),
+      ),
   );
 }

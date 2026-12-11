@@ -2,12 +2,12 @@ import type { ChoroplethChartOptions } from '@repo/design-system/ui/choropleth-c
 import { choroplethScene } from '@repo/design-system/ui/choropleth-chart-scene';
 import { chartsSpecialty as s } from '@repo/design-system/ui/styles/charts-specialty';
 import { specialtyWeb as web } from '@repo/design-system/ui/web/internal/charts-specialty.stylex';
-import { specialtyLegend, specialtyTip } from '@repo/design-system/ui/web/internal/specialty-tip';
+import * as SpecialtyTip from '@repo/design-system/ui/web/internal/specialty-tip';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
 /** Public web adapter for the shared choropleth geometry: regions colored by value that inspect on hover and zoom on press. */
-export function ChoroplethChart<M>(h: Html.H<M>, props: ChoroplethChartOptions<M>) {
+export function choroplethChart<M>(h: Html.H<M>, props: ChoroplethChartOptions<M>) {
   const scene = choroplethScene(props);
   const hovered =
     props.hoveredIndex !== undefined && props.hoveredIndex !== null && props.hoveredIndex >= 0
@@ -76,8 +76,8 @@ export function ChoroplethChart<M>(h: Html.H<M>, props: ChoroplethChartOptions<M
                 );
             }),
           ),
-        tip && specialtyTip(h, tip, scene),
+        tip && SpecialtyTip.specialtyTip(h, tip, scene),
       ),
-    specialtyLegend(h, scene.legend),
+    SpecialtyTip.specialtyLegend(h, scene.legend),
   );
 }

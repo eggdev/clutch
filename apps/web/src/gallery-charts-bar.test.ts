@@ -31,7 +31,7 @@ const chartRegion = Locator.make('bar chart region', (root) =>
 const runWeb = <E>(
   name: AdvancedBarRouteName,
   body: (
-    play: HtmlPlay.HtmlPlay<null, never, never, Record<never, never>>,
+    play: HtmlPlay.HtmlPlay<null, never, never, globalThis.Record<never, never>>,
   ) => Effect.Effect<void, E>,
 ) =>
   Effect.runPromise(

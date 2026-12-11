@@ -15,7 +15,7 @@ export type Issue = {
   title: string;
   phase: Phase;
   status: Status;
-  dependsOn: Array<string>;
+  dependsOn: string[];
   pr: string;
   owner: string;
   /** The path of the issue file, relative to the repository root. */
@@ -34,7 +34,7 @@ function oneOf<T extends string>(values: ReadonlyArray<T>, value: unknown): valu
 const show = (value: unknown) => JSON.stringify(value);
 
 /** One check per frontmatter field. Each returns a problem, or nothing when the value is fine. */
-const checks: Record<string, (value: unknown) => string | undefined> = {
+const checks: globalThis.Record<string, (value: unknown) => string | undefined> = {
   id: (value) =>
     typeof value === 'string' && idPattern.test(value)
       ? undefined
@@ -48,7 +48,8 @@ const checks: Record<string, (value: unknown) => string | undefined> = {
       ? undefined
       : `Expected one of ${statuses.join(', ')}. Got ${show(value)}.`,
   depends_on: (value) =>
-    Array.isArray(value) && value.every((dep) => typeof dep === 'string' && idPattern.test(dep))
+    globalThis.Array.isArray(value) &&
+    value.every((dep) => typeof dep === 'string' && idPattern.test(dep))
       ? undefined
       : 'Expected a list of issue ids.',
   pr: (value) =>
@@ -68,7 +69,7 @@ export function frontmatter(text: string) {
   return match && yaml !== undefined ? { yaml, end: match[0].length } : undefined;
 }
 
-function readFrontmatter(text: string): Record<string, unknown> | string {
+function readFrontmatter(text: string): globalThis.Record<string, unknown> | string {
   const block = frontmatter(text);
   if (!block) {
     return 'The file does not start with a --- frontmatter block.';
@@ -81,15 +82,12 @@ function readFrontmatter(text: string): Record<string, unknown> | string {
 }
 
 /** Reads one issue file. `file` is its path from the repository root. */
-export function parseIssue(
-  file: string,
-  text: string,
-): { issue?: Issue; errors: Array<IssueError> } {
+export function parseIssue(file: string, text: string): { issue?: Issue; errors: IssueError[] } {
   const data = readFrontmatter(text);
   if (typeof data === 'string') {
     return { errors: [{ file, message: data }] };
   }
-  const errors: Array<IssueError> = [];
+  const errors: IssueError[] = [];
   for (const field of Object.keys(data)) {
     if (field === 'goal') {
       if (typeof data[field] !== 'string' || !data[field].trim()) {
@@ -120,7 +118,7 @@ export function parseIssue(
     title: (data['title'] as string).trim(),
     phase: data['phase'] as Phase,
     status: data['status'] as Status,
-    dependsOn: data['depends_on'] as Array<string>,
+    dependsOn: data['depends_on'] as string[],
     pr: data['pr'] as string,
     owner: data['owner'] as string,
     file,
@@ -129,9 +127,9 @@ export function parseIssue(
 }
 
 /** Finds dependencies on missing issues, and dependency cycles. */
-export function checkGraph(issues: Array<Issue>): Array<IssueError> {
+export function checkGraph(issues: Issue[]): IssueError[] {
   const byId = new Map(issues.map((issue) => [issue.id, issue]));
-  const errors: Array<IssueError> = [];
+  const errors: IssueError[] = [];
   for (const issue of issues) {
     for (const dep of issue.dependsOn) {
       if (!byId.has(dep)) {
@@ -140,7 +138,7 @@ export function checkGraph(issues: Array<Issue>): Array<IssueError> {
     }
   }
   const state = new Map<string, 'visiting' | 'done'>();
-  const visit = (id: string, trail: Array<string>) => {
+  const visit = (id: string, trail: string[]) => {
     if (state.get(id) === 'done' || !byId.has(id)) {
       return;
     }
@@ -183,8 +181,8 @@ export async function readIssues(root: string) {
   const dir = path.join(root, issuesDir);
   const entries = await namesIn(dir);
   const names = entries.filter((name) => name.endsWith('.md')).toSorted();
-  const issues: Array<Issue> = [];
-  const errors: Array<IssueError> = [];
+  const issues: Issue[] = [];
+  const errors: IssueError[] = [];
   const seen = new Map<string, string>();
   for (const name of names) {
     const file = `${issuesDir}/${name}`;

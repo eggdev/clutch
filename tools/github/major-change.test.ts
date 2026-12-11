@@ -1,13 +1,14 @@
 import { expect, test } from 'bun:test';
 
 import type { ChangedFile } from '@tools/github/bot-rule';
-import { fake } from '@tools/github/fake-run';
-import { majorChange } from '@tools/github/major-change';
+import * as FakeRun from '@tools/github/fake-run';
+import * as MajorChange from '@tools/github/major-change';
 
 /** Whether pull request 7, with the title `headline` and the changed files `changed`, is a major change. */
-const majorOf = (headline: string, ...changed: Array<ChangedFile>) =>
-  majorChange(
-    fake([['gh api repos/eggdev/clutch/pulls/7 --jq .title', { out: `${headline}\n` }]]).run,
+const majorOf = (headline: string, ...changed: ChangedFile[]) =>
+  MajorChange.majorChange(
+    FakeRun.fake([['gh api repos/eggdev/clutch/pulls/7 --jq .title', { out: `${headline}\n` }]])
+      .run,
     'eggdev/clutch',
     '7',
     changed,

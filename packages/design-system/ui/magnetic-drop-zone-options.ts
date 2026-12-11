@@ -20,7 +20,7 @@ export type MagneticDropZoneOptions<M = never, F extends MagneticDropFile = Magn
   readonly title?: string | undefined;
   readonly hint?: string | undefined;
   /** The accepted files after every drop, choice or removal. */
-  readonly onFilesChange?: ((files: Array<F>) => M | undefined) | undefined;
+  readonly onFilesChange?: ((files: F[]) => M | undefined) | undefined;
   readonly className?: string | undefined;
   /**
    * Native only: opens the device's file picker and resolves with the chosen

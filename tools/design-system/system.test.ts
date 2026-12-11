@@ -3,14 +3,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { propReader } from '@tools/design-system/props';
-import {
-  componentsSection,
-  defaultFolders,
-  readMetas,
-  systemIndex,
-  systemModules,
-} from '@tools/design-system/system';
+import * as Props from '@tools/design-system/props';
+import * as System from '@tools/design-system/system';
 
 /** A scratch repository with `files`, removed after `use`. */
 async function withRepository<T>(files: Record<string, string>, use: (root: string) => T) {
@@ -36,12 +30,12 @@ test('the Components section of DESIGN.md names the folders and the modules outs
     '## Tokens',
     '- Folders: `elsewhere`',
   ].join('\n');
-  expect(await withRepository({ 'DESIGN.md': design }, componentsSection)).toEqual({
+  expect(await withRepository({ 'DESIGN.md': design }, System.componentsSection)).toEqual({
     folders: ['components/ui', 'packages/kit/web'],
     outside: ['block-*', 'ix-*'],
   });
-  expect(await withRepository({ 'DESIGN.md': '# Design\n' }, componentsSection)).toEqual({
-    folders: defaultFolders,
+  expect(await withRepository({ 'DESIGN.md': '# Design\n' }, System.componentsSection)).toEqual({
+    folders: System.defaultFolders,
     outside: [],
   });
 });
@@ -55,16 +49,17 @@ test('systemModules groups the hosts of a module, finds its meta and marks modul
         '- Outside the system: `block-*`',
       ].join('\n'),
       'packages/kit/package.json': '{ "name": "@repo/kit" }',
-      'packages/kit/ui/web/button.ts': 'export function Button() {}\nexport const buttonParts = 1;',
-      'packages/kit/ui/native/button.ts': 'export const Button = () => null;',
+      'packages/kit/ui/web/button.ts':
+        'export function button(h: unknown) { return h; }\nexport const buttonParts = 1;',
+      'packages/kit/ui/native/button.ts': 'export const button = (h: unknown) => h;',
       'packages/kit/ui/web/block-login.ts': 'export const BlockLogin = () => null;',
       'packages/kit/ui/web/helpers.ts': 'export const helper = 1;',
       'packages/kit/ui/web/button.test.ts': 'export const Probe = 1;',
-      'packages/kit/ui/button.meta.ts': "export const buttonMeta = { component: 'Button' };",
+      'packages/kit/ui/button.meta.ts': "export const buttonMeta = { component: 'button' };",
       'components/card.tsx': 'const Card = () => null;\nexport { Card, type CardProps };',
       'components/card.native.tsx': 'export const Card = () => null;',
     },
-    systemModules,
+    System.systemModules,
   );
   expect(
     modules.map(({ key, metaFile, outside, files, metas }) => ({
@@ -93,10 +88,10 @@ test('systemModules groups the hosts of a module, finds its meta and marks modul
       key: 'packages/kit/ui/button',
       metaFile: 'packages/kit/ui/button.meta.ts',
       outside: null,
-      metas: [{ component: 'Button' }],
+      metas: [{ component: 'button' }],
       files: [
-        ['packages/kit/ui/web/button.ts', 'web', '@repo/kit/ui/web/button', 'Button'],
-        ['packages/kit/ui/native/button.ts', 'native', '@repo/kit/ui/native/button', 'Button'],
+        ['packages/kit/ui/web/button.ts', 'web', '@repo/kit/ui/web/button', 'button'],
+        ['packages/kit/ui/native/button.ts', 'native', '@repo/kit/ui/native/button', 'button'],
       ],
     },
     {
@@ -127,7 +122,7 @@ test('readMetas reads literal metas and names each value that is not a literal',
         'export const brokenMeta = { component: shared.max, ...shared };',
       ].join('\n'),
     },
-    (root) => readMetas(path.join(root, 'button.meta.ts')),
+    (root) => System.readMetas(path.join(root, 'button.meta.ts')),
   );
   expect(read.metas).toEqual([
     {
@@ -160,7 +155,7 @@ test('propReader reads literal unions through aliases and imports, and booleans 
       ].join('\n'),
     },
     (root) => {
-      const read = propReader(root, [{ root: 'packages/kit', name: '@repo/kit' }]);
+      const read = Props.propReader(root, [{ root: 'packages/kit', name: '@repo/kit' }]);
       const file = 'packages/kit/ui/web/badge.ts';
       return [read(file, 'Badge'), read(file, 'Heading'), read(file, 'Text')];
     },
@@ -189,7 +184,7 @@ test('propReader reads the options of an overloaded component from its implement
       ].join('\n'),
     },
     (root) =>
-      propReader(root, [{ root: 'packages/kit', name: '@repo/kit' }])(
+      Props.propReader(root, [{ root: 'packages/kit', name: '@repo/kit' }])(
         'packages/kit/ui/web/icon.ts',
         'Icon',
       ),
@@ -213,7 +208,7 @@ test('systemIndex maps each import path to its module, host and components, with
         '};',
       ].join('\n'),
     },
-    (root) => systemIndex(root, systemModules(root)),
+    (root) => System.systemIndex(root, System.systemModules(root)),
   );
   expect(index.packageRoots).toEqual(['packages/design-system']);
   expect(index.imports).toEqual({

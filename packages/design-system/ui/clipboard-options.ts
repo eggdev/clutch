@@ -11,7 +11,7 @@ export type CopyButtonOptions<M = never> = {
    */
   readonly variant?: 'bordered' | 'inline' | 'plain';
   readonly onClick?: () => M | undefined;
-  readonly attrs?: Readonly<Record<string, string>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string>>;
   readonly writeText?: (value: string) => Promise<unknown>;
   /** The word spoken and shown after a copy, in English by default: `Copied`. */
   readonly labels?: { readonly copied?: string | undefined } | undefined;
@@ -30,5 +30,5 @@ export type InputCopyOptions = {
   readonly copiedTimeoutMs?: number;
   readonly disabled?: boolean;
   readonly className?: string;
-  readonly attrs?: Readonly<Record<string, string>>;
+  readonly attrs?: Readonly<globalThis.Record<string, string>>;
 };

@@ -1,22 +1,10 @@
 import { expect, test } from 'bun:test';
 
 import { terrainOptions } from '@repo/application/ui/gallery-activity-terrain';
-import { activityFigures, activityOpenHours } from '@repo/design-system/fixtures/activity-terrain';
-import { figureStats } from '@repo/design-system/ui/block-activity-terrain-data';
-import {
-  BlockActivityTerrainMessage as Message,
-  blockActivityTerrainProps,
-  blockActivityTerrainSpec,
-  blockActivityTerrainState,
-} from '@repo/design-system/ui/block-activity-terrain-state';
-import {
-  FLY_ZOOM,
-  pickCell,
-  terrainScene,
-  TERRAIN_VIEW,
-  worldX,
-  worldZ,
-} from '@repo/design-system/ui/block-terrain-scene';
+import * as ActivityTerrain from '@repo/design-system/fixtures/activity-terrain';
+import * as BlockActivityTerrainData from '@repo/design-system/ui/block-activity-terrain-data';
+import * as BlockActivityTerrainState from '@repo/design-system/ui/block-activity-terrain-state';
+import * as BlockTerrainScene from '@repo/design-system/ui/block-terrain-scene';
 import { terrainKeyMessage } from '@repo/design-system/ui/web/internal/block-terrain-keys';
 import { Effect, Layer, Schema } from 'effect';
 import type { Scope } from 'effect';
@@ -39,11 +27,15 @@ const Demo = Html.component({
 });
 
 const BOX = { width: 968, height: 528 };
-const counts = activityFigures[0]?.counts ?? [];
-const week = { counts, max: figureStats(counts).max, open: activityOpenHours };
-const scene = terrainScene({
+const counts = ActivityTerrain.activityFigures[0]?.counts ?? [];
+const week = {
+  counts,
+  max: BlockActivityTerrainData.figureStats(counts).max,
+  open: ActivityTerrain.activityOpenHours,
+};
+const scene = BlockTerrainScene.terrainScene({
   ...week,
-  view: TERRAIN_VIEW,
+  view: BlockTerrainScene.TERRAIN_VIEW,
   flat: 0,
   cell: '',
   dim: false,
@@ -61,7 +53,7 @@ const aim = {
 const bare = (hits: typeof scene.hits) => {
   for (let y = 2; y < BOX.height; y += 40) {
     for (let x = 2; x < BOX.width; x += 40) {
-      if (pickCell(hits, x, y) === null) {
+      if (BlockTerrainScene.pickCell(hits, x, y) === null) {
         return { x, y };
       }
     }
@@ -69,13 +61,13 @@ const bare = (hits: typeof scene.hits) => {
   return { x: -1, y: -1 };
 };
 const ground = bare(scene.hits);
-const flownScene = terrainScene({
+const flownScene = BlockTerrainScene.terrainScene({
   ...week,
   view: {
-    ...TERRAIN_VIEW,
-    zoom: FLY_ZOOM,
-    x: worldX(front?.hour ?? 0),
-    y: worldZ(front?.day ?? 0),
+    ...BlockTerrainScene.TERRAIN_VIEW,
+    zoom: BlockTerrainScene.FLY_ZOOM,
+    x: BlockTerrainScene.worldX(front?.hour ?? 0),
+    y: BlockTerrainScene.worldZ(front?.day ?? 0),
   },
   flat: 0,
   cell: aim.cell,
@@ -85,22 +77,27 @@ const flownScene = terrainScene({
 const flownGround = bare(flownScene.hits);
 
 /** The real state with its model printed and a button for each message under test. */
-const probes: ReadonlyArray<readonly [string, typeof Message.Type]> = [
-  ['fly in', Message.FlyIn({ cell: '2,9' })],
-  ['reset', Message.Reset()],
-  ['heatmap', Message.SetMode({ mode: 'heatmap' })],
-  ['measure', Message.Measured(BOX)],
-  ['press column', Message.Press(aim)],
-  ['lift column', Message.Lift({ x: aim.x + 1, y: aim.y })],
-  ['press ground', Message.Press(ground)],
-  ['press flown ground', Message.Press(flownGround)],
-  ['lift flown ground', Message.Lift(flownGround)],
-  ['lift ground', Message.Lift(ground)],
-  ['drag', Message.Drag({ dx: 30, dy: 0 })],
-  ['drop', Message.Drop()],
+const probes: ReadonlyArray<
+  readonly [string, typeof BlockActivityTerrainState.BlockActivityTerrainMessage.Type]
+> = [
+  ['fly in', BlockActivityTerrainState.BlockActivityTerrainMessage.FlyIn({ cell: '2,9' })],
+  ['reset', BlockActivityTerrainState.BlockActivityTerrainMessage.Reset()],
+  ['heatmap', BlockActivityTerrainState.BlockActivityTerrainMessage.SetMode({ mode: 'heatmap' })],
+  ['measure', BlockActivityTerrainState.BlockActivityTerrainMessage.Measured(BOX)],
+  ['press column', BlockActivityTerrainState.BlockActivityTerrainMessage.Press(aim)],
+  [
+    'lift column',
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Lift({ x: aim.x + 1, y: aim.y }),
+  ],
+  ['press ground', BlockActivityTerrainState.BlockActivityTerrainMessage.Press(ground)],
+  ['press flown ground', BlockActivityTerrainState.BlockActivityTerrainMessage.Press(flownGround)],
+  ['lift flown ground', BlockActivityTerrainState.BlockActivityTerrainMessage.Lift(flownGround)],
+  ['lift ground', BlockActivityTerrainState.BlockActivityTerrainMessage.Lift(ground)],
+  ['drag', BlockActivityTerrainState.BlockActivityTerrainMessage.Drag({ dx: 30, dy: 0 })],
+  ['drop', BlockActivityTerrainState.BlockActivityTerrainMessage.Drop()],
 ];
-const Probe = Html.component(blockActivityTerrainSpec).make({
-  ...blockActivityTerrainState,
+const Probe = Html.component(BlockActivityTerrainState.blockActivityTerrainSpec).make({
+  ...BlockActivityTerrainState.blockActivityTerrainState,
   view: (h, model) =>
     h.div.children(
       h.p
@@ -119,8 +116,8 @@ const Probe = Html.component(blockActivityTerrainSpec).make({
     ),
 });
 
-const props = blockActivityTerrainProps(terrainOptions(), false);
-const reduced = blockActivityTerrainProps(terrainOptions(), true);
+const props = BlockActivityTerrainState.blockActivityTerrainProps(terrainOptions(), false);
+const reduced = BlockActivityTerrainState.blockActivityTerrainProps(terrainOptions(), true);
 
 const run = <A>(body: Effect.Effect<A, unknown, Scope.Scope | TestHost.TestHost>) =>
   Effect.runPromise(
@@ -263,28 +260,46 @@ test('web terrain keys: arrows pick hours, Enter flies in, Escape resets, plus z
   const at = {
     mode: 'terrain',
     peakHour: 9,
-    open: activityOpenHours,
+    open: ActivityTerrain.activityOpenHours,
     cell: '',
     flown: false,
   } as const;
   // The first arrow lands on the busiest hour of the week, Monday 09:00.
-  expect(key(at, 'ArrowRight')).toEqual(Message.Highlight({ cell: '0,9' }));
-  expect(key({ ...at, cell: '0,9' }, 'ArrowRight')).toEqual(Message.Highlight({ cell: '0,10' }));
-  expect(key({ ...at, cell: '0,9' }, 'ArrowUp')).toEqual(Message.Highlight({ cell: '0,9' }));
-  expect(key({ ...at, cell: '0,9' }, 'ArrowDown')).toEqual(Message.Highlight({ cell: '1,9' }));
+  expect(key(at, 'ArrowRight')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: '0,9' }),
+  );
+  expect(key({ ...at, cell: '0,9' }, 'ArrowRight')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: '0,10' }),
+  );
+  expect(key({ ...at, cell: '0,9' }, 'ArrowUp')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: '0,9' }),
+  );
+  expect(key({ ...at, cell: '0,9' }, 'ArrowDown')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: '1,9' }),
+  );
   // Sunday opens at 07:00: moving down from Saturday 06:00 stays on an open hour.
-  expect(key({ ...at, cell: '5,6' }, 'ArrowDown')).toEqual(Message.Highlight({ cell: '6,7' }));
+  expect(key({ ...at, cell: '5,6' }, 'ArrowDown')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: '6,7' }),
+  );
   expect(key({ ...at, cell: '0,9', flown: true }, 'ArrowRight')).toEqual(
-    Message.FlyIn({ cell: '0,10' }),
+    BlockActivityTerrainState.BlockActivityTerrainMessage.FlyIn({ cell: '0,10' }),
   );
-  expect(key({ ...at, cell: '0,9' }, 'Enter')).toEqual(Message.FlyIn({ cell: '0,9' }));
+  expect(key({ ...at, cell: '0,9' }, 'Enter')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.FlyIn({ cell: '0,9' }),
+  );
   expect(key({ ...at, mode: 'heatmap', cell: '0,9' }, 'Enter')).toEqual(
-    Message.Highlight({ cell: '0,9' }),
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Highlight({ cell: '0,9' }),
   );
-  expect(key(at, 'Escape')).toEqual(Message.Reset());
-  expect(key(at, '+')).toEqual(Message.ZoomBy({ factor: 1.25 }));
-  expect(key(at, '-')).toEqual(Message.ZoomBy({ factor: 1 / 1.25 }));
-  expect(key(at, 'ArrowLeft', true)).toEqual(Message.Nudge({ yaw: -0.14, pitch: 0 }));
+  expect(key(at, 'Escape')).toEqual(BlockActivityTerrainState.BlockActivityTerrainMessage.Reset());
+  expect(key(at, '+')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({ factor: 1.25 }),
+  );
+  expect(key(at, '-')).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.ZoomBy({ factor: 1 / 1.25 }),
+  );
+  expect(key(at, 'ArrowLeft', true)).toEqual(
+    BlockActivityTerrainState.BlockActivityTerrainMessage.Nudge({ yaw: -0.14, pitch: 0 }),
+  );
   expect(key({ ...at, mode: 'heatmap' }, 'ArrowLeft', true)).toBeUndefined();
   expect(key(at, 'a')).toBeUndefined();
 });

@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { getCACertificates } from 'node:tls';
 
-import { tailnetHost } from '@repo/sync/types/tailnet.ts';
+import * as TailnetTs from '@repo/sync/types/tailnet.ts';
 import stylex from '@stylexjs/unplugin/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
@@ -61,7 +61,9 @@ const stylexOptions = {
 
 export default defineConfig(({ command, isPreview }) => {
   const tailnet =
-    command === 'serve' && !isPreview ? tailnetHost(process.env['DEV_TAILNET_HOST']) : undefined;
+    command === 'serve' && !isPreview
+      ? TailnetTs.tailnetHost(process.env['DEV_TAILNET_HOST'])
+      : undefined;
   return {
     resolve: {
       alias: {

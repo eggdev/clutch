@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import type { CacheMode } from '@/config';
-import { paths } from '@/config';
+import * as Config from '@/config';
 import type { Target } from '@/plan';
 
 export const runnerHome = '/home/runner';
@@ -21,7 +21,7 @@ export const stickyCaches = [
 ] as const;
 
 /** Host directory for one repository's sticky caches. */
-export function stickyRoot(repo: string, cacheBase = paths.cache): string {
+export function stickyRoot(repo: string, cacheBase = Config.paths.cache): string {
   return path.join(cacheBase, 'sticky', repo.replace('/', '__'));
 }
 
@@ -38,11 +38,11 @@ export function sandboxOptions(options: {
   readonly cacheBase?: string;
   readonly nxCache?: { url: string; token: string };
 }) {
-  const { repo, event, needsDocker, cacheMode, cacheBase = paths.cache } = options;
+  const { repo, event, needsDocker, cacheMode, cacheBase = Config.paths.cache } = options;
   const hostRoot = stickyRoot(repo, cacheBase);
-  const mounts: Array<string> = [];
-  const envs: Array<string> = [];
-  const hostDirs: Array<string> = [];
+  const mounts: string[] = [];
+  const envs: string[] = [];
+  const hostDirs: string[] = [];
   const setupLines = [
     `mkdir -p ${runnerHome}/lci ${runnerHome}/work ${runnerHome}/.cache/act && mkfifo -m 600 ${runnerHome}/lci/secrets && chown -R runner:runner ${runnerHome}/lci ${runnerHome}/work ${runnerHome}/.cache/act`,
   ];

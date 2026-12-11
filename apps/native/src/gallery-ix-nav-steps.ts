@@ -1,8 +1,8 @@
 import * as Native from '@effect/ui-native/Native';
-import { IxPagination } from '@repo/design-system/ui/native/ix-pagination';
-import { IxSegmentedControl } from '@repo/design-system/ui/native/ix-segmented-control';
-import { IxWizardSteps } from '@repo/design-system/ui/native/ix-wizard-steps';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { ixPagination } from '@repo/design-system/ui/native/ix-pagination';
+import { ixSegmentedControl } from '@repo/design-system/ui/native/ix-segmented-control';
+import { ixWizardSteps } from '@repo/design-system/ui/native/ix-wizard-steps';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -31,7 +31,7 @@ const SegmentedDemo = Native.component({
   name: 'IxSegmentedControlGalleryDemo',
   model: Schema.Struct({ layout: Schema.String }),
   message: SegmentedMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ layout: 'list' }),
   update: {
@@ -39,13 +39,13 @@ const SegmentedDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ flexDirection: 'column', gap: 24 }).children(
-      IxSegmentedControl(h, {
+      ixSegmentedControl(h, {
         key: 'range',
         label: 'Range',
         options: ranges,
         defaultValue: 'week',
       }),
-      IxSegmentedControl(h, {
+      ixSegmentedControl(h, {
         key: 'layout',
         label: 'Layout',
         options: layouts,
@@ -62,15 +62,15 @@ const PaginationDemo = Native.component({
   name: 'IxPaginationGalleryDemo',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
     h.view.style({ flexDirection: 'column', gap: 24 }).children(
-      IxPagination(h, { key: 'many', label: 'Results pages', count: 20, defaultPage: 1 }),
-      IxPagination(h, { key: 'few', label: 'Compact pages', count: 5, defaultPage: 3 }),
-      IxPagination(h, {
+      ixPagination(h, { key: 'many', label: 'Results pages', count: 20, defaultPage: 1 }),
+      ixPagination(h, { key: 'few', label: 'Compact pages', count: 5, defaultPage: 3 }),
+      ixPagination(h, {
         key: 'wide',
         label: 'Wide pages',
         count: 120,
@@ -89,7 +89,7 @@ const WizardDemo = Native.component({
   name: 'IxWizardStepsGalleryDemo',
   model: Schema.Struct({ complete: Schema.Boolean }),
   message: WizardMessage,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => ({ complete: false }),
   update: {
@@ -98,7 +98,7 @@ const WizardDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ width: '100%' }).children(
-      IxWizardSteps(h, {
+      ixWizardSteps(h, {
         key: 'main',
         complete: model.complete,
         onComplete: () => WizardMessage.Finished(),

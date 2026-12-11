@@ -5,10 +5,10 @@ import path from 'node:path';
 
 import { parse } from 'yaml';
 
-import { phaseNames, phaseStatuses } from '@/tickets/store';
+import * as Store from '@/tickets/store';
 import type { PhaseName, PhaseStatus } from '@/tickets/store';
 
-type StatusEntry = { prompt?: string; skills?: Array<string> };
+type StatusEntry = { prompt?: string; skills?: string[] };
 
 /** One entry of `.clutch/phases.yaml`: how the driver starts a phase. */
 export type PhaseEntry = {
@@ -17,12 +17,12 @@ export type PhaseEntry = {
   provider?: string;
   model?: string;
   workflow?: string;
-  skills?: Array<string>;
+  skills?: string[];
   prompt: string;
   check?: string;
-  needs?: Array<'device' | 'dev_stack'>;
+  needs?: ('device' | 'dev_stack')[];
   advance?: 'agent' | 'owner';
-  statuses?: Partial<Record<PhaseStatus, StatusEntry>>;
+  statuses?: Partial<globalThis.Record<PhaseStatus, StatusEntry>>;
 };
 
 export type PhaseFile = {
@@ -31,24 +31,24 @@ export type PhaseFile = {
   command?: string;
   limits: { threads: number; device: number };
   work_thread: { provider: string; model: string };
-  phases: Array<PhaseEntry>;
+  phases: PhaseEntry[];
 };
 
 export const phaseFilePath = (root: string) => path.join(root, '.clutch', 'phases.yaml');
 
-type Shape = Record<string, (value: unknown) => boolean>;
+type Shape = globalThis.Record<string, (value: unknown) => boolean>;
 
 const isText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
 const isCount = (value: unknown) => Number.isInteger(value) && (value as number) >= 0;
 const isList = (allowed?: ReadonlyArray<string>) => (value: unknown) =>
-  Array.isArray(value) &&
+  globalThis.Array.isArray(value) &&
   value.every((item) => isText(item) && (!allowed || allowed.includes(item as string)));
 const isOneOf = (allowed: ReadonlyArray<string>) => (value: unknown) =>
   allowed.includes(value as string);
 
 const statusShape: Shape = { prompt: isText, skills: isList() };
 const entryShape: Shape = {
-  id: isOneOf(phaseNames),
+  id: isOneOf(Store.phaseNames),
   thread: isOneOf(['work', 'own']),
   provider: isText,
   model: isText,
@@ -62,11 +62,11 @@ const entryShape: Shape = {
 };
 
 /** The error of each key of `value` that `shape` does not name or whose value it refuses. */
-function shapeErrors(where: string, value: unknown, shape: Shape, required: Array<string>) {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+function shapeErrors(where: string, value: unknown, shape: Shape, required: string[]) {
+  if (typeof value !== 'object' || value === null || globalThis.Array.isArray(value)) {
     return [`${where} must be a mapping.`];
   }
-  const record = value as Record<string, unknown>;
+  const record = value as globalThis.Record<string, unknown>;
   return [
     ...required.filter((key) => !(key in record)).map((key) => `${where} needs ${key}.`),
     ...Object.entries(record).flatMap(([key, item]) => {
@@ -89,7 +89,7 @@ function phaseFileErrors(data: unknown) {
       command: isText,
       limits: () => true,
       work_thread: () => true,
-      phases: Array.isArray,
+      phases: globalThis.Array.isArray,
     },
     ['schemaVersion', 'limits', 'work_thread', 'phases'],
   );
@@ -120,7 +120,7 @@ function phaseFileErrors(data: unknown) {
     }
     for (const [status, prompt] of Object.entries(entry?.statuses ?? {})) {
       errors.push(
-        ...(isOneOf(phaseStatuses)(status)
+        ...(isOneOf(Store.phaseStatuses)(status)
           ? shapeErrors(`${where}.statuses.${status}`, prompt, statusShape, [])
           : [`${where}.statuses has an unknown status: ${status}.`]),
       );

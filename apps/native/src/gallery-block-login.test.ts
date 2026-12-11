@@ -1,6 +1,6 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Effect, Layer, Schema } from 'effect';
 import { TestClock } from 'effect/testing';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -10,7 +10,7 @@ import { galleryBlockLogin } from '@/src/gallery-block-login';
 
 const Inner = Native.component({
   name: 'NativeLoginInner',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Null,
   message: Schema.Never,
 }).make({
@@ -26,7 +26,7 @@ const Root = Native.component({
 }).make({
   init: () => null,
   update: {},
-  view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+  view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
 });
 
 /** The first match: the gallery stacks the layouts in order, code first. */
@@ -43,7 +43,7 @@ const input = (placeholder: string) =>
       .slice(0, 1),
   );
 /** The n-th match, for the password layout's fields under the code layout's. */
-const nth = (n: number, keep: (props: Record<string, unknown>) => boolean) =>
+const nth = (n: number, keep: (props: globalThis.Record<string, unknown>) => boolean) =>
   Locator.make(`match ${n}`, (root) =>
     Locator.elements(root)
       .filter((node) => keep(node.props ?? {}))

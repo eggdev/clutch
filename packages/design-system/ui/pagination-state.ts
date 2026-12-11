@@ -8,7 +8,7 @@ import type { Component } from 'effect/ui';
 import { UiSchema } from 'effect/ui';
 
 const span = (from: number, to: number) =>
-  Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
+  globalThis.Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
 
 /** `page` kept inside 1 to `count`. */
 export function clampPage(page: number, count: number) {
@@ -26,7 +26,7 @@ export function paginationRange(
   page: number,
   siblings = 1,
   boundaries = 1,
-): Array<PaginationRangeItem> {
+): PaginationRangeItem[] {
   const last = Math.max(1, Math.trunc(count));
   const current = clampPage(page, last);
   if (last <= 2 * boundaries + 2 * siblings + 3) {

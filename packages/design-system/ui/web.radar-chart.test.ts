@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { RadarChartName } from '@repo/design-system/ui/radar-chart';
-import { RadarChart } from '@repo/design-system/ui/web/radar-chart';
+import { radarChart } from '@repo/design-system/ui/web/radar-chart';
 import { Schema, Effect, Layer } from 'effect';
 import { Html } from 'effect/ui/html';
 import { HtmlPlay } from 'effect/ui/html/testing';
@@ -15,7 +15,7 @@ const Root = (name: RadarChartName) =>
   }).make({
     init: () => null,
     update: {},
-    view: (h) => RadarChart(h, { name }),
+    view: (h) => radarChart(h, { name }),
   });
 
 const plot = Locator.make('radar plot', (root) =>

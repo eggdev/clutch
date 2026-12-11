@@ -1,12 +1,7 @@
-import { scale } from '@repo/design-system/ui/chart-palette';
+import * as ChartPalette from '@repo/design-system/ui/chart-palette';
 import { gaugeGeometry } from '@repo/design-system/ui/gauge-chart';
 import type { GaugeOptions } from '@repo/design-system/ui/gauge-options';
-import {
-  chartDefs,
-  chartGradient,
-  chartPath,
-  chartSurface,
-} from '@repo/design-system/ui/native/internal/chart-svg';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 function labelAlignment(align: GaugeOptions['labelAlign']) {
@@ -19,12 +14,12 @@ function labelAlignment(align: GaugeOptions['labelAlign']) {
   return 'center';
 }
 
-export function Gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
+export function gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
   const scene = gaugeGeometry(options);
   const gradientId = h.id('gauge-gradient', options.key ?? '');
   const brush = `url(#${gradientId})`;
   const { theme } = h.reads;
-  const svg = chartSurface
+  const svg = ChartSvg.chartSurface
     .style({ width: '100%', height: scene.height })
     .prop('vbWidth', scene.width)
     .prop('vbHeight', scene.height)
@@ -32,18 +27,18 @@ export function Gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
     .prop('bbHeight', scene.height)
     .children(
       scene.themeGradient &&
-        chartDefs.children(
-          chartGradient(gradientId, true, [
-            [0, scale[2], 1],
-            [1, scale[0], 1],
+        ChartSvg.chartDefs.children(
+          ChartSvg.chartGradient(gradientId, true, [
+            [0, ChartPalette.scale[2], 1],
+            [1, ChartPalette.scale[0], 1],
           ]),
         ),
       scene.notches.map((n) => {
         let fill = theme.line;
         if (scene.linear) {
-          fill = scene.themeGradient ? scale[2] : theme.press;
+          fill = scene.themeGradient ? ChartPalette.scale[2] : theme.press;
         }
-        return chartPath
+        return ChartSvg.chartPath
           .key(`background-${n.index}`)
           .prop('d', n.d)
           .prop('fill', n.background ?? fill)
@@ -52,7 +47,7 @@ export function Gauge<M>(h: ThemedH<M>, options: GaugeOptions) {
       scene.notches
         .filter((n) => n.active)
         .map((n) =>
-          chartPath
+          ChartSvg.chartPath
             .key(`active-${n.index}`)
             .prop('d', n.d)
             .prop('fill', scene.themeGradient ? brush : n.color)

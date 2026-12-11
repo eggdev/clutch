@@ -2,9 +2,9 @@ import { expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { cliRoot } from '@/format';
-import { gitOrThrow } from '@/git';
-import { commitAll, gitRepo } from '@/testing/git-repo';
+import * as Format from '@/format';
+import * as Git from '@/git';
+import * as GitRepo from '@/testing/git-repo';
 
 /**
  * The tests that start the CLI in several processes. On a loaded 4-core
@@ -15,7 +15,7 @@ const spawnBudget = 30_000;
 
 const main = path.join(import.meta.dir, 'main.ts');
 
-async function clutchRisk(root: string, ...args: Array<string>) {
+async function clutchRisk(root: string, ...args: string[]) {
   const proc = Bun.spawn([process.execPath, main, 'risk', ...args], {
     cwd: root,
     stdout: 'pipe',
@@ -29,28 +29,30 @@ async function clutchRisk(root: string, ...args: Array<string>) {
   return { stdout, stderr, code };
 }
 
-const read = (file: string) => readFile(path.join(cliRoot, file), 'utf-8');
+const read = (file: string) => readFile(path.join(Format.cliRoot, file), 'utf-8');
 
 /** A repo with Clutch's own risk rules and guardrail list, and a `change` branch that adds `files`. */
-async function changeOf(files: Array<string> | Record<string, string>) {
-  const repo = await gitRepo({
+async function changeOf(files: string[] | globalThis.Record<string, string>) {
+  const repo = await GitRepo.gitRepo({
     '.clutch/risk.yaml': await read('.clutch/risk.yaml'),
     'tools/guardrail-files.json': await read('tools/guardrail-files.json'),
   });
-  await gitOrThrow(repo.root, 'switch', '--quiet', '--create', 'change');
+  await Git.gitOrThrow(repo.root, 'switch', '--quiet', '--create', 'change');
   await repo.write(
-    Array.isArray(files) ? Object.fromEntries(files.map((file) => [file, 'changed\n'])) : files,
+    globalThis.Array.isArray(files)
+      ? Object.fromEntries(files.map((file) => [file, 'changed\n']))
+      : files,
   );
-  await commitAll(repo.root, 'Change');
+  await GitRepo.commitAll(repo.root, 'Change');
   return repo;
 }
 
 /** One run of `clutch risk` over a change: the tier of the change, and the tier of each file by its path. */
-async function riskOf(files: Array<string> | Record<string, string>) {
+async function riskOf(files: string[] | globalThis.Record<string, string>) {
   await using repo = await changeOf(files);
   const result = await clutchRisk(repo.root, '--base', 'main', '--json');
   expect(result.code).toBe(0);
-  const report: { tier: string; files: Array<{ path: string; tier: string }> } = JSON.parse(
+  const report: { tier: string; files: { path: string; tier: string }[] } = JSON.parse(
     result.stdout,
   );
   return {
@@ -193,7 +195,7 @@ test('the text output names the files at the change tier and the pattern that se
 });
 
 test('a missing risk file is an error that says so', async () => {
-  await using repo = await gitRepo({ 'docs/a.md': 'a\n' });
+  await using repo = await GitRepo.gitRepo({ 'docs/a.md': 'a\n' });
   const result = await clutchRisk(repo.root, '--base', 'main', '--json');
   expect(result.code).toBe(1);
   expect(JSON.parse(result.stdout)).toMatchObject({

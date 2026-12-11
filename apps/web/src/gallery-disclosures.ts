@@ -1,7 +1,7 @@
 import { button } from '@repo/design-system/ui/styles/button';
-import { Accordion } from '@repo/design-system/ui/web/accordion';
-import { Collapsible } from '@repo/design-system/ui/web/collapsible';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { accordion } from '@repo/design-system/ui/web/accordion';
+import { collapsible } from '@repo/design-system/ui/web/collapsible';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { ChevronsUpDown } from 'lucide';
@@ -111,7 +111,7 @@ export function galleryDisclosures<M>(h: Html.H<M>) {
     accordion: () =>
       h.div.class(stylex.props(layout.accordion).className).children(
         accordions.map((group) =>
-          Accordion(h, {
+          accordion(h, {
             ...group,
             view: (a) =>
               a.root().children(
@@ -128,7 +128,7 @@ export function galleryDisclosures<M>(h: Html.H<M>) {
               ),
           }),
         ),
-        Accordion(h, {
+        accordion(h, {
           key: 'files',
           type: 'multiple',
           headingLevel: 2,
@@ -149,7 +149,7 @@ export function galleryDisclosures<M>(h: Html.H<M>) {
     collapsible: () =>
       h.div.class(stylex.props(layout.wrap).className).children(
         sections.map((section) =>
-          Collapsible(h, {
+          collapsible(h, {
             key: section.key,
             defaultOpen: section.key === 'open',
             disabled: section.key === 'disabled',
@@ -173,7 +173,7 @@ export function galleryDisclosures<M>(h: Html.H<M>) {
                         ).className,
                       )
                       .children(
-                        Icon(h, { icon: ChevronsUpDown, size: 16 }),
+                        icon(h, { icon: ChevronsUpDown, size: 16 }),
                         h.span
                           .class(stylex.props(layout.srOnly).className)
                           .children(section.toggle),

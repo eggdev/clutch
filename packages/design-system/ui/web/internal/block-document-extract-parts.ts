@@ -1,5 +1,5 @@
-import { EXTRACT_INVOICE_ROWS } from '@repo/design-system/ui/block-document-extract-data';
-import { BlockDocumentExtractMessage as Message } from '@repo/design-system/ui/block-document-extract-state';
+import * as BlockDocumentExtractData from '@repo/design-system/ui/block-document-extract-data';
+import * as BlockDocumentExtractState from '@repo/design-system/ui/block-document-extract-state';
 import { blockDocumentExtractWeb as web } from '@repo/design-system/ui/web/internal/block-document-extract.stylex';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
@@ -54,7 +54,7 @@ export const FocusField = Mount.make(
 );
 
 export function renderInvoicePage(
-  h: Html.H<typeof Message.Type>,
+  h: Html.H<typeof BlockDocumentExtractState.BlockDocumentExtractMessage.Type>,
   has: (key: string) => boolean,
   active: string,
 ) {
@@ -66,9 +66,9 @@ export function renderInvoicePage(
         css(web.srcSpan, has(key) && web.srcReady, active === key && has(key) && web.srcActive),
       )
       .on('click', () => {
-        let msg: typeof Message.Type | undefined;
+        let msg: typeof BlockDocumentExtractState.BlockDocumentExtractMessage.Type | undefined;
         if (has(key)) {
-          msg = Message.Pointed({ key });
+          msg = BlockDocumentExtractState.BlockDocumentExtractMessage.Pointed({ key });
         }
         return msg;
       })
@@ -138,7 +138,7 @@ export function renderInvoicePage(
             ),
           ),
           h.tbody.children(
-            ...EXTRACT_INVOICE_ROWS.map(([id, item, qty, unit, amount]) =>
+            ...BlockDocumentExtractData.EXTRACT_INVOICE_ROWS.map(([id, item, qty, unit, amount]) =>
               h.tr
                 .key(`row-${id}`)
                 .children(

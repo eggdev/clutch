@@ -1,7 +1,7 @@
 import type { TagInputOptions } from '@repo/design-system/ui/field-options';
-import { tagBindings, tagMessage, tagSpec, tagState } from '@repo/design-system/ui/specialty-input';
+import * as SpecialtyInput from '@repo/design-system/ui/specialty-input';
 import { specialty } from '@repo/design-system/ui/styles/specialty-input';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon } from '@repo/design-system/ui/web/icon';
 import * as stylex from '@stylexjs/stylex';
 import { Effect } from 'effect';
 import { Component, Mount } from 'effect/ui';
@@ -23,8 +23,8 @@ const focus = Mount.make('TagInputFocus', {}, (node: unknown) =>
     return yield* Effect.never;
   }).pipe(Effect.scoped),
 );
-const Control = Html.component(tagSpec).make({
-  ...tagState,
+const Control = Html.component(SpecialtyInput.tagSpec).make({
+  ...SpecialtyInput.tagState,
   view: (h, model) => {
     const { value, placeholder, maxTags, disabled, attrs, className } = h.props;
     return h.div
@@ -44,8 +44,8 @@ const Control = Html.component(tagSpec).make({
                 h.button
                   .attrs({ type: 'button', 'aria-label': `Remove ${tag}` })
                   .class(stylex.props(specialty.remove).className)
-                  .on('click', tagMessage.Remove({ tag }))
-                  .children(Icon(h, { icon: X, size: 12 })),
+                  .on('click', SpecialtyInput.tagMessage.Remove({ tag }))
+                  .children(icon(h, { icon: X, size: 12 })),
             ),
         ),
         h.input
@@ -54,8 +54,8 @@ const Control = Html.component(tagSpec).make({
           .disabled(disabled || (maxTags !== undefined && value.length >= maxTags))
           .value(model.input)
           .class(stylex.props(specialty.plain, specialty.tagEntry).className)
-          .on('input', ({ value: input }) => tagMessage.Typed({ input }))
-          .on('blur', tagMessage.Add({}))
+          .on('input', ({ value: input }) => SpecialtyInput.tagMessage.Typed({ input }))
+          .on('blur', SpecialtyInput.tagMessage.Add({}))
           .on(
             'keydown',
             ({ key, composing }) => {
@@ -63,10 +63,10 @@ const Control = Html.component(tagSpec).make({
                 return;
               }
               if (key === 'Enter' || key === ',') {
-                return tagMessage.Add({});
+                return SpecialtyInput.tagMessage.Add({});
               }
               return key === 'Backspace' && !model.input && value.length
-                ? tagMessage.RemoveLast()
+                ? SpecialtyInput.tagMessage.RemoveLast()
                 : undefined;
             },
             { preventDefault: true },
@@ -74,6 +74,6 @@ const Control = Html.component(tagSpec).make({
       );
   },
 });
-export function TagInput<M>(h: Html.H<M>, options: TagInputOptions<M> = {}) {
-  return Control(h, tagBindings(options));
+export function tagInput<M>(h: Html.H<M>, options: TagInputOptions<M> = {}) {
+  return Control(h, SpecialtyInput.tagBindings(options));
 }

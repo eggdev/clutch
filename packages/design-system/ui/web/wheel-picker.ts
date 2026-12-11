@@ -1,13 +1,8 @@
 import { advancedPickers as styles } from '@repo/design-system/ui/styles/advanced-pickers';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
 import { advancedPickersWeb as web } from '@repo/design-system/ui/web/internal/advanced-pickers.stylex';
 import type { WheelPickerOptions } from '@repo/design-system/ui/wheel-picker-options';
-import {
-  wheelMessage,
-  wheelSpec,
-  wheelState,
-  windowRows,
-} from '@repo/design-system/ui/wheel-picker-state';
+import * as WheelPickerState from '@repo/design-system/ui/wheel-picker-state';
 import * as stylex from '@stylexjs/stylex';
 import type { Cause } from 'effect';
 import { Effect, Queue, Schema, Stream } from 'effect';
@@ -32,8 +27,8 @@ const WheelPickerEffects = Mount.makeStream(
   'WheelPickerEffects',
   { args: { uid: Schema.String } },
   (node: unknown) =>
-    Stream.callback<typeof wheelMessage.Type>(
-      (queue: Queue.Queue<typeof wheelMessage.Type, Cause.Done>) =>
+    Stream.callback<typeof WheelPickerState.wheelMessage.Type>(
+      (queue: Queue.Queue<typeof WheelPickerState.wheelMessage.Type, Cause.Done>) =>
         Effect.gen(function* () {
           if (!(node instanceof HTMLElement)) {
             return;
@@ -57,7 +52,7 @@ const WheelPickerEffects = Mount.makeStream(
             if (Math.abs(travelled) >= WHEEL_STEP) {
               const delta = travelled > 0 ? 1 : -1;
               travelled = 0;
-              Queue.offerUnsafe(queue, wheelMessage.Step({ column, delta }));
+              Queue.offerUnsafe(queue, WheelPickerState.wheelMessage.Step({ column, delta }));
             }
           };
           yield* Effect.acquireRelease(
@@ -70,8 +65,8 @@ const WheelPickerEffects = Mount.makeStream(
 
 const keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End']);
 
-const Control = Html.component(wheelSpec).make({
-  ...wheelState,
+const Control = Html.component(WheelPickerState.wheelSpec).make({
+  ...WheelPickerState.wheelState,
   view: (h, model) => {
     const { columns, label, className } = h.props;
     return h.div
@@ -87,8 +82,8 @@ const Control = Html.component(wheelSpec).make({
               .key(name)
               .attrs({ type: 'button', 'aria-label': `${name} ${column.label}`, tabindex: '-1' })
               .class(css(styles.wpStep, web.control, web.controlHover))
-              .on('click', wheelMessage.Step({ column: column.id, delta }))
-              .children(h.span.attr('aria-hidden', 'true').children(Icon(h, { icon, size: 14 })));
+              .on('click', WheelPickerState.wheelMessage.Step({ column: column.id, delta }))
+              .children(h.span.attr('aria-hidden', 'true').children(uiIcon(h, { icon, size: 14 })));
           return h.div
             .key(column.id)
             .class(css(styles.wpColumn))
@@ -111,12 +106,12 @@ const Control = Html.component(wheelSpec).make({
                   'keydown',
                   ({ key, ctrl, alt, meta }) =>
                     keys.has(key) || (key.length === 1 && key !== ' ' && !ctrl && !alt && !meta)
-                      ? wheelMessage.Key({ column: column.id, key })
+                      ? WheelPickerState.wheelMessage.Key({ column: column.id, key })
                       : undefined,
                   { preventDefault: true },
                 )
                 .children(
-                  ...windowRows(column, chosen).map((row) => {
+                  ...WheelPickerState.windowRows(column, chosen).map((row) => {
                     const option = row.index === null ? undefined : column.options[row.index];
                     const selected = row.offset === 0;
                     return h.div
@@ -135,7 +130,10 @@ const Control = Html.component(wheelSpec).make({
                       )
                       .on(
                         'click',
-                        wheelMessage.Jump({ column: column.id, index: row.index ?? chosen }),
+                        WheelPickerState.wheelMessage.Jump({
+                          column: column.id,
+                          index: row.index ?? chosen,
+                        }),
                       )
                       .children(
                         h.span
@@ -158,7 +156,7 @@ const Control = Html.component(wheelSpec).make({
  * go to the ends and a typed letter jumps to a match. A column can loop
  * (hours) or stop at its ends (AM and PM).
  */
-export function WheelPicker<M>(h: Html.H<M>, options: WheelPickerOptions<M>) {
+export function wheelPicker<M>(h: Html.H<M>, options: WheelPickerOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: {

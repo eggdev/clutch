@@ -31,7 +31,7 @@ async function formatter(root: string) {
   throw new Error(`Could not find oxfmt. Run \`bun install\` in ${root} first.`);
 }
 
-async function run(root: string, args: Array<string>, input?: string) {
+async function run(root: string, args: string[], input?: string) {
   const proc = Bun.spawn([...(await formatter(root)), ...args], {
     cwd: root,
     stdin: input === undefined ? 'ignore' : Buffer.from(input),

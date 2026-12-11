@@ -1,8 +1,8 @@
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { git, gitOrThrow } from '@/git';
-import { ownerPattern, phases } from '@/issues/parse';
+import * as Git from '@/git';
+import * as Parse from '@/issues/parse';
 
 const issuesDir = '.clutch/issues';
 const fileId = /^(CL-(\d{3,}))[a-z]?\.md$/u;
@@ -12,7 +12,7 @@ const idPattern = /^CL-\d{3,}[a-z]?$/u;
 type Range = { low: number; high: number };
 
 /** The id numbers of each phase. See .clutch/README.md#id-ranges. */
-const phaseRanges: Record<string, Range> = {
+const phaseRanges: globalThis.Record<string, Range> = {
   P0: { low: 1, high: 99 },
   P1: { low: 100, high: 199 },
   P2: { low: 200, high: 299 },
@@ -88,7 +88,7 @@ async function takenIds(root: string) {
   for (const name of local) {
     add(name);
   }
-  const refs = await gitOrThrow(
+  const refs = await Git.gitOrThrow(
     root,
     'for-each-ref',
     '--format=%(refname)',
@@ -96,7 +96,7 @@ async function takenIds(root: string) {
     'refs/remotes/origin',
   );
   for (const ref of refs.split('\n').filter((name) => name && !name.endsWith('/HEAD'))) {
-    const files = await git(root, 'ls-tree', '--name-only', ref, `${issuesDir}/`);
+    const files = await Git.git(root, 'ls-tree', '--name-only', ref, `${issuesDir}/`);
     for (const file of files.out.split('\n')) {
       add(path.basename(file));
     }
@@ -111,7 +111,7 @@ export function issueText(issue: {
   id: string;
   title: string;
   phase: string;
-  dependsOn: Array<string>;
+  dependsOn: string[];
   owner: string;
 }) {
   return [
@@ -150,14 +150,14 @@ type NewOptions = {
  */
 export async function newIssue(root: string, options: NewOptions) {
   const { phase, title } = options;
-  if (!phase || !(phases as ReadonlyArray<string>).includes(phase)) {
-    throw new Error(`--phase must be one of ${phases.join(', ')}.`);
+  if (!phase || !(Parse.phases as ReadonlyArray<string>).includes(phase)) {
+    throw new Error(`--phase must be one of ${Parse.phases.join(', ')}.`);
   }
   if (!title?.trim()) {
     throw new Error('--title needs the issue title.');
   }
   const owner = options.owner ?? 'agent';
-  if (!ownerPattern.test(owner)) {
+  if (!Parse.ownerPattern.test(owner)) {
     throw new Error(`Owner must be agent, brendan or an agent name. Got ${owner}.`);
   }
   const dependsOn = (options.depends ?? '')
@@ -168,9 +168,9 @@ export async function newIssue(root: string, options: NewOptions) {
   if (badDep) {
     throw new Error(`--depends takes issue ids such as CL-104. Got ${badDep}.`);
   }
-  const remotes = await gitOrThrow(root, 'remote');
+  const remotes = await Git.gitOrThrow(root, 'remote');
   if (remotes.split('\n').includes('origin')) {
-    await gitOrThrow(root, 'fetch', '--quiet', '--prune', 'origin');
+    await Git.gitOrThrow(root, 'fetch', '--quiet', '--prune', 'origin');
   }
   const taken = await takenIds(root);
   const id = options.range ? nextId(taken, parseRange(options.range)) : nextPhaseId(taken, phase);

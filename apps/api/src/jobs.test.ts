@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 
-import { SyncRpcs } from '@repo/sync/types/protocol';
+import * as Protocol from '@repo/sync/types/protocol';
 import { Deferred, Effect, Fiber, Stream } from 'effect';
 import { HttpServer } from 'effect/http';
 import { RpcClient } from 'effect/rpc';
 
-import { deltasOnly, socketClient as client, testServer as server } from '@/test/socket';
+import * as Socket from '@/test/socket';
 
 test('a route commit reaches each client, and the job runner then sends the job it asked for', async () => {
   const models = await Effect.runPromise(
@@ -13,11 +13,11 @@ test('a route commit reaches each client, and the job runner then sends the job 
       const address = yield* HttpServer.addressFormattedWith((value) => Effect.succeed(value));
       const url = `${address.replace('http', 'ws')}/sync`;
       return yield* Effect.gen(function* () {
-        const rpc = yield* RpcClient.make(SyncRpcs);
+        const rpc = yield* RpcClient.make(Protocol.SyncRpcs);
         const connected = yield* Deferred.make<boolean>();
         const reading = yield* rpc.Pull({ lastSyncId: 0, groups: ['space:general'] }).pipe(
           Stream.tap(() => Deferred.succeed(connected, true)),
-          Stream.map(deltasOnly),
+          Stream.map(Socket.deltasOnly),
           Stream.flatMap((deltas) => Stream.fromIterable(deltas)),
           Stream.flatMap((delta) => Stream.fromIterable(delta.changes)),
           Stream.map((change) => change.model),
@@ -40,8 +40,8 @@ test('a route commit reaches each client, and the job runner then sends the job 
         );
         expect(response.status).toBe(200);
         return yield* Fiber.join(reading).pipe(Effect.timeout('5 seconds'));
-      }).pipe(Effect.scoped, Effect.provide(client(url)));
-    }).pipe(Effect.provide(server)),
+      }).pipe(Effect.scoped, Effect.provide(Socket.socketClient(url)));
+    }).pipe(Effect.provide(Socket.testServer)),
   );
   // The probe package's route writes an item, and its job marks the item after the commit.
   expect(models).toEqual(['Item', 'ItemMark']);

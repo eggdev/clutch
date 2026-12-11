@@ -1,7 +1,7 @@
 import { color, font, leading, space, text } from '@repo/design-system/ui/tokens.stylex';
-import { IxPagination } from '@repo/design-system/ui/web/ix-pagination';
-import { IxSegmentedControl } from '@repo/design-system/ui/web/ix-segmented-control';
-import { IxWizardSteps } from '@repo/design-system/ui/web/ix-wizard-steps';
+import { ixPagination } from '@repo/design-system/ui/web/ix-pagination';
+import { ixSegmentedControl } from '@repo/design-system/ui/web/ix-segmented-control';
+import { ixWizardSteps } from '@repo/design-system/ui/web/ix-wizard-steps';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -54,13 +54,13 @@ const SegmentedDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.column).className).children(
-      IxSegmentedControl(h, {
+      ixSegmentedControl(h, {
         key: 'range',
         label: 'Range',
         options: ranges,
         defaultValue: 'week',
       }),
-      IxSegmentedControl(h, {
+      ixSegmentedControl(h, {
         key: 'layout',
         label: 'Layout',
         options: layouts,
@@ -80,9 +80,9 @@ const PaginationDemo = Html.component({
   update: {},
   view: (h) =>
     h.div.class(stylex.props(layout.column).className).children(
-      IxPagination(h, { key: 'many', label: 'Results pages', count: 20, defaultPage: 1 }),
-      IxPagination(h, { key: 'few', label: 'Compact pages', count: 5, defaultPage: 3 }),
-      IxPagination(h, {
+      ixPagination(h, { key: 'many', label: 'Results pages', count: 20, defaultPage: 1 }),
+      ixPagination(h, { key: 'few', label: 'Compact pages', count: 5, defaultPage: 3 }),
+      ixPagination(h, {
         key: 'wide',
         label: 'Wide pages',
         count: 120,
@@ -109,7 +109,7 @@ const WizardDemo = Html.component({
   },
   view: (h, model) =>
     h.div.class(stylex.props(layout.wizardWrap).className).children(
-      IxWizardSteps(h, {
+      ixWizardSteps(h, {
         key: 'main',
         complete: model.complete,
         onComplete: () => WizardMessage.Finished(),

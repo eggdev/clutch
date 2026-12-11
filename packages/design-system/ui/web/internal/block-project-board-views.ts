@@ -1,17 +1,11 @@
-import { withAlpha } from '@repo/design-system/ui/block-colors';
-import {
-  PEOPLE,
-  STAGES,
-  TAGS,
-  TEAM,
-  TONE_COLOR,
-} from '@repo/design-system/ui/block-project-board-data';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
+import * as BlockProjectBoardData from '@repo/design-system/ui/block-project-board-data';
 import type { BoardPerson, BoardTask } from '@repo/design-system/ui/block-project-board-data';
-import { BlockProjectBoardMessage as Message } from '@repo/design-system/ui/block-project-board-state';
+import * as BlockProjectBoardState from '@repo/design-system/ui/block-project-board-state';
 import type { BlockProjectBoardModel } from '@repo/design-system/ui/block-project-board-state';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
+import { button } from '@repo/design-system/ui/web/button';
+import { icon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockProjectBoardWeb as web } from '@repo/design-system/ui/web/internal/block-project-board.stylex';
 import * as stylex from '@stylexjs/stylex';
@@ -20,7 +14,7 @@ import { Component, Mount } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 import { ArrowLeft, ArrowRight, Calendar, MessageSquare } from 'lucide';
 
-export type BoardMessage = typeof Message.Type;
+export type BoardMessage = typeof BlockProjectBoardState.BlockProjectBoardMessage.Type;
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
   stylex.props(...styles).className;
@@ -65,10 +59,10 @@ function initialsAvatar<M>(
   person: BoardPerson,
   options: { readonly overlap?: boolean; readonly label?: boolean } = {},
 ) {
-  const toneColor = TONE_COLOR[person.tone];
+  const toneColor = BlockProjectBoardData.TONE_COLOR[person.tone];
   const base = h.span
     .class(css(web.avatar, options.overlap === true && web.avatarOverlap))
-    .style({ borderColor: toneColor, backgroundColor: withAlpha(toneColor, 0.18) })
+    .style({ borderColor: toneColor, backgroundColor: BlockColors.withAlpha(toneColor, 0.18) })
     .attr('title', person.name);
   const labelled =
     options.label === false
@@ -78,11 +72,11 @@ function initialsAvatar<M>(
 }
 
 export function avatarRow<M>(h: Html.H<M>) {
-  const shown = TEAM.slice(0, 4);
-  const more = TEAM.length - 4;
+  const shown = BlockProjectBoardData.TEAM.slice(0, 4);
+  const more = BlockProjectBoardData.TEAM.length - 4;
   return h.span
     .attr('role', 'img')
-    .attr('aria-label', TEAM.map((p) => p.name).join(', '))
+    .attr('aria-label', BlockProjectBoardData.TEAM.map((p) => p.name).join(', '))
     .class(css(web.avatarRow))
     .children(
       shown.map((p, index) =>
@@ -130,35 +124,36 @@ function moveButton(
   model: BlockProjectBoardModel,
 ) {
   const target = task.stage + dir;
-  const disabled = target < 0 || target >= STAGES.length;
-  let label = `Move "${task.title}" to ${STAGES[target]}`;
+  const disabled = target < 0 || target >= BlockProjectBoardData.STAGES.length;
+  let label = `Move "${task.title}" to ${BlockProjectBoardData.STAGES[target]}`;
   if (disabled) {
     label = dir < 0 ? 'Already in the first stage' : 'Already done';
   }
   let preferred = 0;
   if (model.focus !== null) {
     const inBounds =
-      task.stage + model.focus.dir >= 0 && task.stage + model.focus.dir < STAGES.length;
+      task.stage + model.focus.dir >= 0 &&
+      task.stage + model.focus.dir < BlockProjectBoardData.STAGES.length;
     preferred = inBounds ? model.focus.dir : -model.focus.dir;
   }
   const focusHere = model.focus !== null && model.focus.id === task.id && dir === preferred;
-  return Button(h, {
+  return button(h, {
     variant: 'ghost',
     size: 'icon-sm',
     disabled,
     className: css(web.moveBtn),
-    onPress: Message.Moved({ id: task.id, dir }),
+    onPress: BlockProjectBoardState.BlockProjectBoardMessage.Moved({ id: task.id, dir }),
   })
     .key(`${task.id}-${dir}`)
     .attr('aria-label', label)
     .onMount(FocusOnMove({ want: focusHere, seq: model.seq }))
-    .children(Icon(h, { icon: dir < 0 ? ArrowLeft : ArrowRight, size: 16 }));
+    .children(icon(h, { icon: dir < 0 ? ArrowLeft : ArrowRight, size: 16 }));
 }
 
 export function taskCard(h: Html.H<BoardMessage>, task: BoardTask, model: BlockProjectBoardModel) {
-  const tone = TAGS[task.tag] ?? 'blue';
-  const doneTask = task.stage === STAGES.length - 1;
-  const owner = PEOPLE[task.owner];
+  const tone = BlockProjectBoardData.TAGS[task.tag] ?? 'blue';
+  const doneTask = task.stage === BlockProjectBoardData.STAGES.length - 1;
+  const owner = BlockProjectBoardData.PEOPLE[task.owner];
 
   return h.li
     .key(task.id)
@@ -174,12 +169,12 @@ export function taskCard(h: Html.H<BoardMessage>, task: BoardTask, model: BlockP
               h.span
                 .attr('aria-hidden', 'true')
                 .class(css(web.tagDot))
-                .style({ backgroundColor: TONE_COLOR[tone] }),
+                .style({ backgroundColor: BlockProjectBoardData.TONE_COLOR[tone] }),
               task.tag,
             ),
           h.span
             .class(css(web.dateWrap))
-            .children(Icon(h, { icon: Calendar, size: 14 }), task.date),
+            .children(icon(h, { icon: Calendar, size: 14 }), task.date),
         ),
       h.h4.class(css(web.taskTitle, doneTask && web.taskTitleDone)).children(task.title),
       h.div
@@ -189,7 +184,7 @@ export function taskCard(h: Html.H<BoardMessage>, task: BoardTask, model: BlockP
           h.span
             .class(css(web.commentWrap))
             .children(
-              Icon(h, { icon: MessageSquare, size: 14 }),
+              icon(h, { icon: MessageSquare, size: 14 }),
               String(task.comments),
               h.span.class(css(blockChromeWeb.srOnly)).children('comments'),
             ),
@@ -204,32 +199,34 @@ export function addTaskForm(h: Html.H<BoardMessage>, draft: string) {
   return h.form
     .key('add-form')
     .class(css(web.addForm))
-    .on('submit', Message.Added(), { preventDefault: true })
+    .on('submit', BlockProjectBoardState.BlockProjectBoardMessage.Added(), { preventDefault: true })
     .on('keydown', ({ key }: { readonly key: string }) => {
       let msg: BoardMessage | undefined;
       if (key === 'Escape') {
-        msg = Message.ClosedAdd();
+        msg = BlockProjectBoardState.BlockProjectBoardMessage.ClosedAdd();
       }
       return msg;
     })
     .children(
-      Input(h, {})
+      input(h, {})
         .attr('placeholder', 'What needs doing?')
         .value(draft)
-        .on('input', ({ value }: { readonly value: string }) => Message.EditedDraft({ value }))
+        .on('input', ({ value }: { readonly value: string }) =>
+          BlockProjectBoardState.BlockProjectBoardMessage.EditedDraft({ value }),
+        )
         .attr('aria-label', 'New task title')
         .attr('autocomplete', 'off')
         .onMount(FocusOnCreate({ token: 2 })),
       h.div.class(css(web.addActions)).children(
-        Button(h, {
+        button(h, {
           variant: 'ghost',
           size: 'sm',
-          onPress: Message.ClosedAdd(),
+          onPress: BlockProjectBoardState.BlockProjectBoardMessage.ClosedAdd(),
         }).children('Done'),
-        Button(h, {
+        button(h, {
           size: 'sm',
           disabled: draft.trim() === '',
-          onPress: Message.Added(),
+          onPress: BlockProjectBoardState.BlockProjectBoardMessage.Added(),
         }).children('Add'),
       ),
     );

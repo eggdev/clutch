@@ -1,30 +1,21 @@
-import {
-  BAR_DELIVERED,
-  BAR_FAILED,
-  deliveryHeaders,
-  formatClock,
-  latencyLabel,
-  maskSecret,
-  payloadText,
-  statusLabel,
-  totals,
-} from '@repo/design-system/ui/block-webhooks-data';
+import * as BlockWebhooksData from '@repo/design-system/ui/block-webhooks-data';
 import type { Delivery, Endpoint } from '@repo/design-system/ui/block-webhooks-data';
-import { BlockWebhooksMessage as Message } from '@repo/design-system/ui/block-webhooks-state';
+import * as BlockWebhooksState from '@repo/design-system/ui/block-webhooks-state';
 import type { BlockWebhooksModel } from '@repo/design-system/ui/block-webhooks-state';
 import { blockChrome } from '@repo/design-system/ui/styles/block-chrome';
 import { blockWebhooks as s } from '@repo/design-system/ui/styles/block-webhooks';
 import { blockWebhooksDetail as dStyles } from '@repo/design-system/ui/styles/block-webhooks-detail';
-import { CopyButton } from '@repo/design-system/ui/web/copy-button';
-import { Icon } from '@repo/design-system/ui/web/icon';
+import { copyButton } from '@repo/design-system/ui/web/copy-button';
+import { icon } from '@repo/design-system/ui/web/icon';
 import { blockChromeWeb } from '@repo/design-system/ui/web/internal/block-chrome.stylex';
 import { blockWebhooksWeb as web } from '@repo/design-system/ui/web/internal/block-webhooks.stylex';
-import { Tabs } from '@repo/design-system/ui/web/tabs';
+import { tabs } from '@repo/design-system/ui/web/tabs';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { Html } from 'effect/ui/html';
 import { LoaderCircle, RotateCw } from 'lucide';
 
-type H = Html.H<typeof Message.Type>;
+type H = Html.H<typeof BlockWebhooksState.BlockWebhooksMessage.Type>;
 type PillTone = 'success' | 'warning' | 'danger' | 'neutral';
 
 const css = (...styles: ReadonlyArray<stylex.StyleXStyles | false | null | undefined>) =>
@@ -39,22 +30,14 @@ const button = (...looks: ReadonlyArray<stylex.StyleXStyles | false>) =>
     ...looks,
   );
 
-export const pillTone = (tone: PillTone) => {
-  switch (tone) {
-    case 'success': {
-      return s.pillSuccess;
-    }
-    case 'warning': {
-      return s.pillWarning;
-    }
-    case 'danger': {
-      return s.pillDanger;
-    }
-    case 'neutral': {
-      return s.pillNeutral;
-    }
-  }
-};
+export const pillTone = (tone: PillTone) =>
+  Match.value(tone).pipe(
+    Match.when('success', () => s.pillSuccess),
+    Match.when('warning', () => s.pillWarning),
+    Match.when('danger', () => s.pillDanger),
+    Match.when('neutral', () => s.pillNeutral),
+    Match.exhaustive,
+  );
 
 const deliveryTone = (state: Delivery['state']): PillTone => {
   if (state === 'retrying') {
@@ -68,13 +51,13 @@ const attemptNote = (d: Delivery | undefined): string => {
     return '';
   }
   if (d.retriedAt === null) {
-    return `Attempt ${d.attempt} of ${d.attempt}, posted at ${formatClock(d.at)}`;
+    return `Attempt ${d.attempt} of ${d.attempt}, posted at ${BlockWebhooksData.formatClock(d.at)}`;
   }
-  return `Attempt ${d.attempt} of ${d.attempt}, retried at ${formatClock(d.retriedAt)}`;
+  return `Attempt ${d.attempt} of ${d.attempt}, retried at ${BlockWebhooksData.formatClock(d.retriedAt)}`;
 };
 
 function hourlyChart(h: H, e: Endpoint) {
-  const t = totals(e);
+  const t = BlockWebhooksData.totals(e);
   const peak = Math.max(1, ...e.delivered.map((n, i) => n + (e.failed[i] ?? 0)));
   return h.div.class(css(dStyles.chartBlock)).children(
     h.div
@@ -86,7 +69,7 @@ function hourlyChart(h: H, e: Endpoint) {
             h.span
               .attr('aria-hidden', 'true')
               .class(css(dStyles.dot))
-              .style({ backgroundColor: BAR_DELIVERED }),
+              .style({ backgroundColor: BlockWebhooksData.BAR_DELIVERED }),
             `${t.delivered} delivered`,
           ),
         h.span
@@ -95,7 +78,7 @@ function hourlyChart(h: H, e: Endpoint) {
             h.span
               .attr('aria-hidden', 'true')
               .class(css(dStyles.dot))
-              .style({ backgroundColor: BAR_FAILED }),
+              .style({ backgroundColor: BlockWebhooksData.BAR_FAILED }),
             `${t.failed} failed`,
           ),
       ),
@@ -112,17 +95,19 @@ function hourlyChart(h: H, e: Endpoint) {
             .class(css(dStyles.barCol))
             .children(
               bad > 0
-                ? h.span.class(css(dStyles.barDot)).style({ backgroundColor: BAR_FAILED })
+                ? h.span
+                    .class(css(dStyles.barDot))
+                    .style({ backgroundColor: BlockWebhooksData.BAR_FAILED })
                 : '',
               bad > 0
                 ? h.span.class(css(dStyles.barSegment)).style({
                     height: `${Math.max(4, Math.round((bad / peak) * 128))}px`,
-                    backgroundColor: BAR_FAILED,
+                    backgroundColor: BlockWebhooksData.BAR_FAILED,
                   })
                 : '',
               h.span.class(css(dStyles.barSegment)).style({
                 height: `${Math.round((n / peak) * 128)}px`,
-                backgroundColor: BAR_DELIVERED,
+                backgroundColor: BlockWebhooksData.BAR_DELIVERED,
               }),
             );
         }),
@@ -137,18 +122,19 @@ function hourlyChart(h: H, e: Endpoint) {
 function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
   const d = e.deliveries.find((x) => x.id === model.delivery) ?? e.deliveries[0];
   const v1 = d === undefined ? undefined : model.sigs[d.id];
-  const hdrs = d === undefined ? { rows: [], fullText: '' } : deliveryHeaders(d, v1);
+  const hdrs =
+    d === undefined ? { rows: [], fullText: '' } : BlockWebhooksData.deliveryHeaders(d, v1);
   let copyText = '';
   if (d !== undefined) {
-    copyText = model.tab === 'headers' ? hdrs.fullText : payloadText(e, d);
+    copyText = model.tab === 'headers' ? hdrs.fullText : BlockWebhooksData.payloadText(e, d);
   }
   const retrying = d?.state === 'retrying';
 
-  return Tabs(h, {
+  return tabs(h, {
     key: 'webhooks-tabs',
     variant: 'underline',
     value: model.tab,
-    onValueChange: (value) => Message.SelectedTab({ value }),
+    onValueChange: (value) => BlockWebhooksState.BlockWebhooksMessage.SelectedTab({ value }),
     tabs: ['payload', 'headers'],
     view: (t) =>
       t.root({ className: css(dStyles.inspectorCol) }).children(
@@ -166,7 +152,9 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
                   .disabled(retrying)
                   .attr(
                     'aria-label',
-                    retrying ? `Retrying ${d.event}` : `Retry ${d.event} from ${formatClock(d.at)}`,
+                    retrying
+                      ? `Retrying ${d.event}`
+                      : `Retry ${d.event} from ${BlockWebhooksData.formatClock(d.at)}`,
                   )
                   .class(
                     button(
@@ -178,9 +166,9 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
                       retrying && blockChromeWeb.disabled,
                     ),
                   )
-                  .on('click', Message.Retried({ id: d.id }))
+                  .on('click', BlockWebhooksState.BlockWebhooksMessage.Retried({ id: d.id }))
                   .children(
-                    Icon(h, {
+                    icon(h, {
                       icon: retrying ? LoaderCircle : RotateCw,
                       size: 14,
                       className: css(retrying && web.spin),
@@ -190,7 +178,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
               : '',
             d === undefined
               ? ''
-              : CopyButton(h, {
+              : copyButton(h, {
                   key: 'webhooks-copy-body',
                   value: copyText,
                   label: model.tab === 'headers' ? 'Copy headers' : 'Copy payload',
@@ -210,7 +198,7 @@ function inspector(h: H, model: BlockWebhooksModel, e: Endpoint) {
                   .attr('tabindex', '0')
                   .attr('aria-label', 'Payload')
                   .class(css(dStyles.codeBox, dStyles.codeText, web.scrollBox, web.preText))
-                  .children(payloadText(e, d)),
+                  .children(BlockWebhooksData.payloadText(e, d)),
               ),
               t.content('headers')?.children(
                 h.dl
@@ -251,18 +239,20 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
             on && dStyles.historyRowOn,
           ),
         )
-        .on('click', Message.SelectedDelivery({ id: d.id }))
+        .on('click', BlockWebhooksState.BlockWebhooksMessage.SelectedDelivery({ id: d.id }))
         .children(
           h.span
             .class(
               css(s.pill, pillTone(deliveryTone(d.state)), s.pillStatus, blockChromeWeb.nowrap),
             )
-            .children(d.state === 'retrying' ? 'Retrying' : statusLabel(d)),
+            .children(d.state === 'retrying' ? 'Retrying' : BlockWebhooksData.statusLabel(d)),
           h.span.class(css(dStyles.eventName, blockChromeWeb.truncate)).children(d.event),
-          h.span.class(css(dStyles.clockText, blockChromeWeb.tabular)).children(formatClock(d.at)),
+          h.span
+            .class(css(dStyles.clockText, blockChromeWeb.tabular))
+            .children(BlockWebhooksData.formatClock(d.at)),
           h.span
             .class(css(dStyles.latencyText, blockChromeWeb.tabular))
-            .children(latencyLabel(d.ms)),
+            .children(BlockWebhooksData.latencyLabel(d.ms)),
         ),
     );
   };
@@ -277,8 +267,10 @@ export function renderEndpointDetail(h: H, model: BlockWebhooksModel, ep: Endpoi
           h.span.class(css(dStyles.metaText)).children(`Added by ${ep.addedBy} on ${ep.added}`),
           h.span.class(css(dStyles.secretGroup, dStyles.metaText)).children(
             'Secret',
-            h.span.class(css(dStyles.secretValue)).children(maskSecret(ep.secret)),
-            CopyButton(h, {
+            h.span
+              .class(css(dStyles.secretValue))
+              .children(BlockWebhooksData.maskSecret(ep.secret)),
+            copyButton(h, {
               key: `webhooks-copy-secret-${ep.id}`,
               value: ep.secret,
               label: 'Copy signing secret',

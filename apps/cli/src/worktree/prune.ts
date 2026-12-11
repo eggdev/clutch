@@ -94,9 +94,9 @@ async function keepReason(
 export async function pruneWorktrees(
   options: { readonly base: string; readonly cwd: string; readonly dryRun: boolean },
   steps: PruneSteps,
-): Promise<Array<PruneResult>> {
+): Promise<PruneResult[]> {
   const [, ...tasks] = await steps.backend.list();
-  const results: Array<PruneResult> = [];
+  const results: PruneResult[] = [];
   for (const record of tasks) {
     const { path: where, branch } = record;
     const verdict = await keepReason(record, options, steps);

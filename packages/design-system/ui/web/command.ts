@@ -6,30 +6,32 @@ import type {
   CommandShortcutOptions,
 } from '@repo/design-system/ui/command-options';
 import type { CommandConfig } from '@repo/design-system/ui/command-state';
-import { commandChildren, commandMessage } from '@repo/design-system/ui/command-state';
+import * as CommandState from '@repo/design-system/ui/command-state';
 import { command as styles } from '@repo/design-system/ui/styles/command';
-import { Dialog } from '@repo/design-system/ui/web/dialog';
-import { Control, commandPart } from '@repo/design-system/ui/web/internal/command-parts';
+import * as WebDialog from '@repo/design-system/ui/web/dialog';
+import * as CommandParts from '@repo/design-system/ui/web/internal/command-parts';
 import type { WebChild, WebCommandParts } from '@repo/design-system/ui/web/internal/command-parts';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import * as stylex from '@stylexjs/stylex';
+import { Match } from 'effect';
 import type { View } from 'effect/ui';
 import type { Html } from 'effect/ui/html';
 
 /** The message a key makes: the highlight moves or the item is chosen. */
 function messageOf(move: CommandMove | undefined, selected: string) {
-  switch (move?.kind) {
-    case 'choose': {
-      return commandMessage.Chosen({ value: selected });
-    }
-    case 'highlight': {
-      return commandMessage.Highlighted({ value: move.value });
-    }
-    default: {
-      // No move: the key stays the browser's.
-      return move;
-    }
+  if (move === undefined) {
+    // No move: the key stays the browser's.
+    return move;
   }
+  return Match.value(move).pipe(
+    Match.discriminator('kind')('choose', () =>
+      CommandState.commandMessage.Chosen({ value: selected }),
+    ),
+    Match.discriminator('kind')('highlight', ({ value }) =>
+      CommandState.commandMessage.Highlighted({ value }),
+    ),
+    Match.exhaustive,
+  );
 }
 
 function renderCommand<M>(
@@ -45,7 +47,7 @@ function renderCommand<M>(
   };
   const loop = options.loop === true;
   const vim = options.vimBindings !== false;
-  return Control(h, {
+  return CommandParts.Control(h, {
     key: options.key,
     props: { value: options.value, defaultValue: options.defaultValue },
     onEmit: {
@@ -53,8 +55,8 @@ function renderCommand<M>(
       Selected: ({ value }) => selects.get(value)?.(value),
     },
     view: (parts) => {
-      const { children, layout } = commandChildren(
-        commandPart<M>(h, parts, config, dialog),
+      const { children, layout } = CommandState.commandChildren(
+        CommandParts.commandPart<M>(h, parts, config, dialog),
         options.view,
       );
       const selected = layout?.selectedValue ?? '';
@@ -109,7 +111,7 @@ function renderCommand<M>(
  * })
  * ```
  */
-export function Command<M>(
+export function command<M>(
   h: Html.H<M>,
   options: CommandOptions<M, WebCommandParts<M>, View.Content<M>, WebChild<M>>,
 ) {
@@ -117,17 +119,17 @@ export function Command<M>(
 }
 
 /** `CommandShortcut`: a keyboard hint at the end of an item. */
-export function CommandShortcut<M>(h: Html.H<M>, options: CommandShortcutOptions = {}) {
+export function commandShortcut<M>(h: Html.H<M>, options: CommandShortcutOptions = {}) {
   return h.span.class(stylex.props(styles.shortcut).className, options.className);
 }
 
 /** `CommandDialog`: a command inside a dialog. */
-export function CommandDialog<M>(
+export function commandDialog<M>(
   h: Html.H<M>,
   options: CommandDialogOptions<M, WebCommandParts<M>, View.Content<M>, WebChild<M>>,
 ) {
-  const { key, open, defaultOpen, onOpenChange, ...command } = options;
-  return Dialog(h, {
+  const { key, open, defaultOpen, onOpenChange, ...commandOptions } = options;
+  return WebDialog.dialog(h, {
     ...(key === undefined ? {} : { key }),
     ...(open === undefined ? {} : { open }),
     ...(defaultOpen === undefined ? {} : { defaultOpen }),
@@ -139,7 +141,11 @@ export function CommandDialog<M>(
           d
             .content({ className: stylex.props(styles.dialogPanel).className })
             ?.children(
-              renderCommand(h, { ...command, key: `${key ?? 'command-dialog'}-command` }, true),
+              renderCommand(
+                h,
+                { ...commandOptions, key: `${key ?? 'command-dialog'}-command` },
+                true,
+              ),
             ),
         ),
   });

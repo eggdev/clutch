@@ -1,24 +1,17 @@
-import {
-  LOGIN_LAYOUTS,
-  LoginIntent as Intent,
-  loginBrand,
-  loginInitial,
-  loginPendingOf,
-  loginSample as sample,
-} from '@repo/application/ui/gallery-block-login';
-import { BlockLogin } from '@repo/design-system/ui/web/block-login';
+import * as GalleryBlockLogin from '@repo/application/ui/gallery-block-login';
+import { blockLogin } from '@repo/design-system/ui/web/block-login';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const Live = Html.component(sample.spec).make({
-  ...sample.state,
+const Live = Html.component(GalleryBlockLogin.loginSample.spec).make({
+  ...GalleryBlockLogin.loginSample.state,
   view: (h, model) => {
     const { data } = model;
-    return BlockLogin(h, {
+    return blockLogin(h, {
       key: `login-${data.layout}`,
       layout: data.layout,
-      ...loginBrand,
+      ...GalleryBlockLogin.loginBrand,
       ...(data.codeSentTo === null ? {} : { codeSentTo: data.codeSentTo }),
       codeStatus: data.codeStatus,
       codeError: data.codeError,
@@ -26,18 +19,30 @@ const Live = Html.component(sample.spec).make({
       error: data.error,
       notice: data.notice,
       done: data.done,
-      pending: loginPendingOf(model),
-      onSubmitEmail: (email) => sample.ask(Intent.SubmitEmail({ email })),
-      onVerifyCode: ({ email, code }) => sample.ask(Intent.VerifyCode({ email, code })),
-      onResendCode: (email) => sample.ask(Intent.ResendCode({ email })),
-      onChangeEmail: () => sample.ask(Intent.ChangeEmail()),
-      onPasskey: () => sample.ask(Intent.Passkey()),
-      onWorkAccount: () => sample.ask(Intent.WorkAccount()),
-      onSso: (email) => sample.ask(Intent.Sso({ email })),
+      pending: GalleryBlockLogin.loginPendingOf(model),
+      onSubmitEmail: (email) =>
+        GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.SubmitEmail({ email })),
+      onVerifyCode: ({ email, code }) =>
+        GalleryBlockLogin.loginSample.ask(
+          GalleryBlockLogin.LoginIntent.VerifyCode({ email, code }),
+        ),
+      onResendCode: (email) =>
+        GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.ResendCode({ email })),
+      onChangeEmail: () =>
+        GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.ChangeEmail()),
+      onPasskey: () => GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.Passkey()),
+      onWorkAccount: () =>
+        GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.WorkAccount()),
+      onSso: (email) =>
+        GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.Sso({ email })),
       onSubmitPassword: ({ email, password }) =>
-        sample.ask(Intent.SubmitPassword({ email, password })),
-      onForgotPassword: (email) => sample.ask(Intent.ForgotPassword({ email })),
-      onSignUp: ({ email }) => sample.ask(Intent.SignUp({ email })),
+        GalleryBlockLogin.loginSample.ask(
+          GalleryBlockLogin.LoginIntent.SubmitPassword({ email, password }),
+        ),
+      onForgotPassword: (email) =>
+        GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.ForgotPassword({ email })),
+      onSignUp: ({ email }) =>
+        GalleryBlockLogin.loginSample.ask(GalleryBlockLogin.LoginIntent.SignUp({ email })),
     });
   },
 });
@@ -48,8 +53,8 @@ export function galleryBlockLogin<M>(h: Html.H<M>) {
     'block-login': () =>
       blockStates(
         h,
-        ...LOGIN_LAYOUTS.map((layout) =>
-          Live(h, { key: `login-live-${layout}`, props: loginInitial(layout) }),
+        ...GalleryBlockLogin.LOGIN_LAYOUTS.map((layout) =>
+          Live(h, { key: `login-live-${layout}`, props: GalleryBlockLogin.loginInitial(layout) }),
         ),
       ),
   };

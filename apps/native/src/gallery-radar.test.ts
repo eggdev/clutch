@@ -1,7 +1,7 @@
 import * as Native from '@effect/ui-native/Native';
 import { TestDevice } from '@effect/ui-native/testing';
-import { RadarChart } from '@repo/design-system/ui/native/radar-chart';
-import { NativeThemeProvider, nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { radarChart } from '@repo/design-system/ui/native/radar-chart';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { RadarChartName } from '@repo/design-system/ui/radar-chart';
 import { Effect, Layer, Schema } from 'effect';
 import { Locator, Play, TestHost } from 'effect/ui/testing';
@@ -10,13 +10,13 @@ import { expect, test } from 'vitest';
 const Chart = (name: RadarChartName) =>
   Native.component({
     name: `RadarGalleryTest-${name}`,
-    reads: nativeThemeReads,
+    reads: Theme.nativeThemeReads,
     model: Schema.Null,
     message: Schema.Never,
   }).make({
     init: () => null,
     update: {},
-    view: (h) => RadarChart(h, { name }),
+    view: (h) => radarChart(h, { name }),
   });
 const Root = (name: RadarChartName) => {
   const Inner = Chart(name);
@@ -27,7 +27,7 @@ const Root = (name: RadarChartName) => {
   }).make({
     init: () => null,
     update: {},
-    view: (h) => NativeThemeProvider(h, { view: () => Inner(h, {}) }),
+    view: (h) => Theme.NativeThemeProvider(h, { view: () => Inner(h, {}) }),
   });
 };
 const byLabel = (label: string) =>

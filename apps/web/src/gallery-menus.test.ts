@@ -44,7 +44,7 @@ const released = TestClock.adjust('200 millis');
  */
 type Found = {
   readonly _tag: 'FoundTriggers';
-  readonly triggers: Array<string>;
+  readonly triggers: string[];
   readonly rtl: boolean;
 };
 const trackMenubar = Mount.makeStream(

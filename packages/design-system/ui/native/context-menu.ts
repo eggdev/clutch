@@ -7,7 +7,7 @@ import type { ThemedH } from '@repo/design-system/ui/native/theme';
  * opens it on a right click. A tap on the backdrop or the back request closes
  * it, and a pick runs its handler and closes it.
  */
-export function ContextMenu<M>(h: ThemedH<M>, options: ContextMenuOptions<M, NativeMenuTrigger>) {
+export function contextMenu<M>(h: ThemedH<M>, options: ContextMenuOptions<M, NativeMenuTrigger>) {
   return renderMenuSheet(h, {
     key: options.key,
     nodes: options.nodes,

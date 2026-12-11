@@ -2,17 +2,17 @@ import type { Actor } from '@repo/identity/types/actor';
 import type { ServerChange } from '@repo/sync/commands/server-change.server';
 import type { CommandDeclaration } from '@repo/sync/contract/command';
 import type { Contract } from '@repo/sync/contract/define';
-import { stamped } from '@repo/sync/contract/fields';
+import * as Fields from '@repo/sync/contract/fields';
 import type { Load } from '@repo/sync/contract/record';
-import { listLimit, toolsOf } from '@repo/sync/contract/tools';
+import * as Tools from '@repo/sync/contract/tools';
 import type { ToolDefinition } from '@repo/sync/contract/tools';
-import { EventLog } from '@repo/sync/service/event-log';
-import { settle } from '@repo/sync/service/settle';
+import * as ServiceEventLog from '@repo/sync/service/event-log';
+import * as Settle from '@repo/sync/service/settle';
 import { SyncGroups } from '@repo/sync/service/sync-groups';
 import type { Delta } from '@repo/sync/types/protocol';
 import { Clock, Effect, Stream } from 'effect';
 
-type Json = Readonly<Record<string, unknown>>;
+type Json = Readonly<globalThis.Record<string, unknown>>;
 
 /**
  * What a tool call gives back. An accepted write names its event and the
@@ -38,11 +38,11 @@ export type AgentTools<R> = {
     input: unknown,
     actor: Actor,
     callId: string,
-  ) => Effect.Effect<ToolResult, never, R | EventLog | SyncGroups>;
+  ) => Effect.Effect<ToolResult, never, R | ServiceEventLog.EventLog | SyncGroups>;
 };
 
 const isObject = (value: unknown): value is Json =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+  typeof value === 'object' && value !== null && !globalThis.Array.isArray(value);
 
 const refused = (code: string, reason: string): ToolResult => ({ ok: false, code, reason });
 
@@ -76,7 +76,7 @@ function loadFor(declared: Load, groupId: string, actor: Actor) {
     if (![...allowed.eager, ...allowed.lazy].includes(group)) {
       return refused('forbidden', `You may not read the records of this ${declared.prefix}.`);
     }
-    const log = yield* EventLog;
+    const log = yield* ServiceEventLog.EventLog;
     // One page at a time, from the last change of each record of the group.
     return yield* log.snapshot(actor.organizationId, group).pipe(
       Stream.runFold(
@@ -89,8 +89,9 @@ function loadFor(declared: Load, groupId: string, actor: Actor) {
 
 /** One page of a list tool: the fields named, sorted by ID, after the cursor, up to the limit. */
 function page(records: Map<string, Json>, fields: ReadonlyArray<string>, input: Json): ToolResult {
-  const asked = typeof input['limit'] === 'number' ? Math.trunc(input['limit']) : listLimit.usual;
-  const limit = Math.min(Math.max(asked, 1), listLimit.most);
+  const asked =
+    typeof input['limit'] === 'number' ? Math.trunc(input['limit']) : Tools.listLimit.usual;
+  const limit = Math.min(Math.max(asked, 1), Tools.listLimit.most);
   const cursor = typeof input['cursor'] === 'string' ? input['cursor'] : '';
   const after = [...records.keys()].toSorted().filter((id) => id > cursor);
   const ids = after.slice(0, limit);
@@ -154,12 +155,12 @@ function write<R>(
 ) {
   return Effect.gen(function* () {
     const now = new Date(yield* Clock.currentTimeMillis).toISOString();
-    const filled = stamped(declared.input, input, {
+    const filled = Fields.stamped(declared.input, input, {
       newId: () => crypto.randomUUID(),
       now: () => now,
     });
     // A tool call has no queue that could keep the write, so an outage is an answer.
-    const outcome = yield* settle(
+    const outcome = yield* Settle.settle(
       change,
       { id: `tool:${callId}`, command: declared.name, input: filled },
       actor,
@@ -193,7 +194,7 @@ export function agentTools<R>(
   changes: ReadonlyArray<ServerChange<R>>,
   contracts: ReadonlyArray<Contract>,
 ): AgentTools<R> {
-  const list = toolsOf(contracts);
+  const list = Tools.toolsOf(contracts);
   const tools = new Map(list.map((tool) => [tool.name, tool]));
   const serverChanges = new Map(changes.map((change) => [change.name, change]));
   const commands = new Map(

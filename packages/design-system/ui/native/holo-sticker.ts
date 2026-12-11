@@ -1,19 +1,10 @@
 import { Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { HoloStickerOptions } from '@repo/design-system/ui/holo-sticker-options';
-import {
-  HOLO_COLUMNS,
-  HOLO_DOTS,
-  HOLO_ROWS,
-  aimHoloSticker,
-  deriveHoloSticker,
-  holoStickerInit,
-  holoStickerMessage,
-  holoStickerSpec,
-} from '@repo/design-system/ui/holo-sticker-state';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { chartPath, chartSurface } from '@repo/design-system/ui/native/internal/chart-svg';
-import { holoSticker } from '@repo/design-system/ui/native/styles/micro-craft';
+import * as HoloStickerState from '@repo/design-system/ui/holo-sticker-state';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import * as ChartSvg from '@repo/design-system/ui/native/internal/chart-svg';
+import { holoSticker as holoStickerStyles } from '@repo/design-system/ui/native/styles/micro-craft';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 /** The peeled corner, on the sticker's 100-unit square: the fold's two ends and the corner's mirror image. */
@@ -22,36 +13,40 @@ const PERSPECTIVE = 700;
 
 const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
-const HoloStickerControl = Native.component(holoStickerSpec).make({
-  init: () => holoStickerInit(),
+const HoloStickerControl = Native.component(HoloStickerState.holoStickerSpec).make({
+  init: () => HoloStickerState.holoStickerInit(),
   update: {
-    Aimed: ($, { x, y }) => $.evolve(aimHoloSticker($.model, x, y)),
+    Aimed: ($, { x, y }) => $.evolve(HoloStickerState.aimHoloSticker($.model, x, y)),
     Rested: ($) => $.evolve({ x: 0, y: 0, engaged: false }),
   },
   parts: (p, model) => ({
-    ...deriveHoloSticker(p.props, model),
+    ...HoloStickerState.deriveHoloSticker(p.props, model),
     stage: p.part('view', (view, half: number) =>
       Pan(
         { view },
         {
           props: { threshold: 4 },
-          onMove: (g) => holoStickerMessage.Aimed({ x: clamp(g.dx / half), y: clamp(g.dy / half) }),
-          onEnd: () => holoStickerMessage.Rested(),
-          onCancel: () => holoStickerMessage.Rested(),
+          onMove: (g) =>
+            HoloStickerState.holoStickerMessage.Aimed({
+              x: clamp(g.dx / half),
+              y: clamp(g.dy / half),
+            }),
+          onEnd: () => HoloStickerState.holoStickerMessage.Rested(),
+          onCancel: () => HoloStickerState.holoStickerMessage.Rested(),
         },
       ),
     ),
   }),
 });
 
-export function HoloSticker<M>(h: ThemedH<M>, options: HoloStickerOptions) {
+export function holoSticker<M>(h: ThemedH<M>, options: HoloStickerOptions) {
   const { theme } = h.reads;
-  const styles = holoSticker(theme);
-  const side = nativeMetrics.spacing * (options.size ?? 32);
+  const styles = holoStickerStyles(theme);
+  const side = NativeTokens.nativeMetrics.spacing * (options.size ?? 32);
   const half = side / 2;
   const pitch = side / 12.5;
-  const originX = (side - (HOLO_COLUMNS - 1) * pitch) / 2;
-  const originY = (side - (HOLO_ROWS - 1) * pitch) / 2;
+  const originX = (side - (HoloStickerState.HOLO_COLUMNS - 1) * pitch) / 2;
+  const originY = (side - (HoloStickerState.HOLO_ROWS - 1) * pitch) / 2;
   const dot = pitch * 0.32;
   return HoloStickerControl(h, {
     key: options.key,
@@ -97,7 +92,7 @@ export function HoloSticker<M>(h: ThemedH<M>, options: HoloStickerOptions) {
                         { translateY: (parts.glareY - 50) * 0.6 },
                       ],
                     }),
-                  ...HOLO_DOTS.map((cell) =>
+                  ...HoloStickerState.HOLO_DOTS.map((cell) =>
                     h.view.key(`dot-${cell.col}-${cell.row}`).style({
                       ...styles.dot.view,
                       width: dot * 2,
@@ -119,14 +114,16 @@ export function HoloSticker<M>(h: ThemedH<M>, options: HoloStickerOptions) {
                       opacity: 0.16,
                     }),
                 ),
-              chartSurface
+              ChartSvg.chartSurface
                 .key('flap')
                 .prop('vbWidth', 100)
                 .prop('vbHeight', 100)
                 .prop('bbWidth', side)
                 .prop('bbHeight', side)
                 .style({ position: 'absolute', top: 0, left: 0, width: side, height: side })
-                .children(chartPath.prop('d', FLAP).prop('fill', theme.fg).prop('opacity', 0.9)),
+                .children(
+                  ChartSvg.chartPath.prop('d', FLAP).prop('fill', theme.fg).prop('opacity', 0.9),
+                ),
             ),
         ),
   });

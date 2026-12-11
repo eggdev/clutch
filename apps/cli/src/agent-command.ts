@@ -1,17 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
-import { markStage, stages } from '@/agent/mark';
+import * as Mark from '@/agent/mark';
 import type { Stage } from '@/agent/mark';
-import { buildPrompt, loadAgent, readIssueFile, readPull } from '@/agent/prompt';
+import * as Prompt from '@/agent/prompt';
 import { runAgent } from '@/agent/run';
 import { commandResult } from '@/command-result';
-import { originRepo, runGh } from '@/doctor/remote';
+import * as Remote from '@/doctor/remote';
 import type { Gh } from '@/doctor/remote';
-import { treeRoot } from '@/factory-command';
-import { repositoryRoot } from '@/git';
+import * as FactoryCommand from '@/factory-command';
+import * as Git from '@/git';
 
-export type AgentDeps = { gh?: Gh; env?: Record<string, string | undefined> };
+export type AgentDeps = { gh?: Gh; env?: globalThis.Record<string, string | undefined> };
 
 const usageText = [
   'clutch agent prompt <name> [--issue CL-NNN] [--pr <number>]',
@@ -19,7 +19,7 @@ const usageText = [
   'clutch agent mark <stage> [--pr <number>] [--issue CL-NNN] [--head SHA] [--note TEXT | --note-file PATH]',
 ].join('\n');
 
-function parse(args: Array<string>) {
+function parse(args: string[]) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -50,7 +50,7 @@ function parse(args: Array<string>) {
 }
 
 async function repoFor(cwd: string, flag: string | undefined) {
-  const repo = flag ?? (await originRepo(cwd));
+  const repo = flag ?? (await Remote.originRepo(cwd));
   if (!repo) {
     throw new Error('No GitHub origin remote. Pass --repo OWNER/NAME.');
   }
@@ -60,16 +60,16 @@ async function repoFor(cwd: string, flag: string | undefined) {
 /** Loads the agent and builds its prompt from the issue file and the PR. */
 async function preparePrompt(name: string, options: ReturnType<typeof parse>, cwd: string, gh: Gh) {
   const { values, pr } = options;
-  const root = await treeRoot(cwd, values.root);
+  const root = await FactoryCommand.treeRoot(cwd, values.root);
   const { project } = root;
-  const agent = await loadAgent(root.dir, project, name);
-  const issue = values.issue ? await readIssueFile(project, values.issue) : undefined;
+  const agent = await Prompt.loadAgent(root.dir, project, name);
+  const issue = values.issue ? await Prompt.readIssueFile(project, values.issue) : undefined;
   const pull =
-    pr === undefined ? undefined : await readPull(gh, await repoFor(cwd, values.repo), pr);
+    pr === undefined ? undefined : await Prompt.readPull(gh, await repoFor(cwd, values.repo), pr);
   return {
     agent,
     project,
-    prompt: buildPrompt(agent, {
+    prompt: Prompt.buildPrompt(agent, {
       ...(issue === undefined ? {} : { issue }),
       ...(pull === undefined ? {} : { pull }),
     }),
@@ -79,10 +79,10 @@ async function preparePrompt(name: string, options: ReturnType<typeof parse>, cw
 /** Resolves the mark's repository and note before saving or posting it. */
 async function mark(options: ReturnType<typeof parse>, role: Stage, cwd: string, gh: Gh) {
   const { values, pr } = options;
-  const root = await repositoryRoot(cwd);
+  const root = await Git.repositoryRoot(cwd);
   const repo = pr === undefined ? undefined : await repoFor(cwd, values.repo);
   const note = values['note-file'] ? await readFile(values['note-file'], 'utf-8') : values.note;
-  return markStage({
+  return Mark.markStage({
     gh,
     root,
     role,
@@ -94,9 +94,9 @@ async function mark(options: ReturnType<typeof parse>, role: Stage, cwd: string,
   });
 }
 
-async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
+async function run(args: string[], cwd: string, deps: AgentDeps) {
   const [sub, ...rest] = args;
-  const gh = deps.gh ?? runGh;
+  const gh = deps.gh ?? Remote.runGh;
   const options = parse(rest);
   const { values, positionals } = options;
   const [name, ...extra] = positionals;
@@ -114,9 +114,9 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
     const result = await runAgent({ agent, prompt, root: project, env: deps.env ?? process.env });
     return result.exitCode;
   }
-  const role = stages.find((stage) => stage === name);
+  const role = Mark.stages.find((stage) => stage === name);
   if (!role) {
-    throw new Error(`The stage is one of ${stages.join(', ')}, not ${name}.`);
+    throw new Error(`The stage is one of ${Mark.stages.join(', ')}, not ${name}.`);
   }
   const result = await mark(options, role, cwd, gh);
   if (values.json) {
@@ -140,10 +140,6 @@ async function run(args: Array<string>, cwd: string, deps: AgentDeps) {
  * with its harness and model, or records on the PR that a stage ran. It exits
  * with the harness's code for `run`, 0 for the others, and 1 on any failure.
  */
-export function agentCommand(
-  args: Array<string>,
-  cwd: string,
-  deps: AgentDeps = {},
-): Promise<number> {
+export function agentCommand(args: string[], cwd: string, deps: AgentDeps = {}): Promise<number> {
   return commandResult(() => run(args, cwd, deps), args.includes('--json'));
 }

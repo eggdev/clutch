@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
-import { proofFiles } from '@tools/contract-claims';
+import * as ContractClaims from '@tools/contract-claims';
 import { Option } from 'effect';
 
 /**
@@ -36,8 +36,8 @@ export type Broken = { readonly command: string; readonly claim: string };
  * line `The command <name> breaks a claim of its contract:`, and below it one
  * line `  <claim>, run <n>: ...` for each broken claim.
  */
-export function brokenClaims(output: string): Array<Broken> {
-  const found: Array<Broken> = [];
+export function brokenClaims(output: string): Broken[] {
+  const found: Broken[] = [];
   let command: string | undefined;
   for (const line of output.split('\n')) {
     const head = /^The command (\S+) breaks a claim of its contract:$/u.exec(line);
@@ -185,7 +185,7 @@ if (import.meta.main) {
   const args = process.argv.slice(2);
   const seed = flag(args, '--seed') ?? newSeed();
   const runs = flag(args, '--runs') ?? huntRuns;
-  process.exitCode = huntClaims(proofFiles(process.cwd()), seed, runs, {
+  process.exitCode = huntClaims(ContractClaims.proofFiles(process.cwd()), seed, runs, {
     env: process.env,
     log: (line) => console.log(line),
   });

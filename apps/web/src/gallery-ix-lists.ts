@@ -1,8 +1,4 @@
-import {
-  ixLoadMore,
-  ixLoadMoreHookInit,
-  ixLoadMoreHookSchema,
-} from '@repo/design-system/ui/ix-load-more-state';
+import * as IxLoadMoreState from '@repo/design-system/ui/ix-load-more-state';
 import {
   color,
   font,
@@ -12,8 +8,8 @@ import {
   text,
   weight,
 } from '@repo/design-system/ui/tokens.stylex';
-import { IxLoadMore } from '@repo/design-system/ui/web/ix-load-more';
-import { IxReorderList } from '@repo/design-system/ui/web/ix-reorder-list';
+import { ixLoadMore as uiIxLoadMore } from '@repo/design-system/ui/web/ix-load-more';
+import { ixReorderList } from '@repo/design-system/ui/web/ix-reorder-list';
 import * as stylex from '@stylexjs/stylex';
 import { Effect, Schema } from 'effect';
 import { Command, UiSchema } from 'effect/ui';
@@ -147,7 +143,7 @@ const ReorderDemo = Html.component({
     Committed: ($, { ids }) => $.evolve({ committed: ids.join(', ') }),
   },
   view: (h, model) => {
-    const items: Array<ScheduleItem> = [];
+    const items: ScheduleItem[] = [];
     for (const id of model.order) {
       const found = scheduleItems.find((entry) => entry.id === id);
       if (found) {
@@ -155,7 +151,7 @@ const ReorderDemo = Html.component({
       }
     }
     return h.div.class(stylex.props(layout.reorderWrap).className).children(
-      IxReorderList(h, {
+      ixReorderList(h, {
         key: 'schedule',
         label: 'Move-in schedule',
         items,
@@ -208,48 +204,50 @@ const LoadMoreDemo = Html.component({
   name: 'GalleryIxLoadMoreDemo',
   model: Schema.Struct({
     manual: Schema.Number,
-    manualHook: ixLoadMoreHookSchema,
+    manualHook: IxLoadMoreState.ixLoadMoreHookSchema,
     feed: Schema.Number,
-    feedHook: ixLoadMoreHookSchema,
+    feedHook: IxLoadMoreState.ixLoadMoreHookSchema,
   }),
   message: LoadMoreDemoMessage,
 }).make({
   init: () => ({
     manual: 6,
-    manualHook: ixLoadMoreHookInit(),
+    manualHook: IxLoadMoreState.ixLoadMoreHookInit(),
     feed: 10,
-    feedHook: ixLoadMoreHookInit(),
+    feedHook: IxLoadMoreState.ixLoadMoreHookInit(),
   }),
   update: {
     RequestedManual: ($, { manual }) => {
-      const [hook, id] = ixLoadMore.request($.model.manualHook, { manual });
+      const [hook, id] = IxLoadMoreState.ixLoadMore.request($.model.manualHook, { manual });
       const next = $.evolve({ manualHook: () => hook });
       return id === null ? next : next.run(waitBatch.make({ ms: 50, kind: 'manual', id }));
     },
     FinishedManual: ($, { id }) =>
       id === 1
-        ? $.evolve({ manualHook: (hook) => ixLoadMore.failed(hook, id) })
+        ? $.evolve({ manualHook: (hook) => IxLoadMoreState.ixLoadMore.failed(hook, id) })
         : $.evolve({
             manual: (n) => n + 3,
-            manualHook: (hook) => ixLoadMore.loaded(hook, id, id < 3),
+            manualHook: (hook) => IxLoadMoreState.ixLoadMore.loaded(hook, id, id < 3),
           }),
-    LeftManual: ($) => $.evolve({ manualHook: (hook) => ixLoadMore.sentinelLeft(hook) }),
+    LeftManual: ($) =>
+      $.evolve({ manualHook: (hook) => IxLoadMoreState.ixLoadMore.sentinelLeft(hook) }),
     RequestedFeed: ($, { manual }) => {
-      const [hook, id] = ixLoadMore.request($.model.feedHook, { manual });
+      const [hook, id] = IxLoadMoreState.ixLoadMore.request($.model.feedHook, { manual });
       const next = $.evolve({ feedHook: () => hook });
       return id === null ? next : next.run(waitBatch.make({ ms: 50, kind: 'feed', id }));
     },
     FinishedFeed: ($, { id }) =>
       $.evolve({
         feed: (n) => n + 4,
-        feedHook: (hook) => ixLoadMore.loaded(hook, id, id < 3),
+        feedHook: (hook) => IxLoadMoreState.ixLoadMore.loaded(hook, id, id < 3),
       }),
-    LeftFeed: ($) => $.evolve({ feedHook: (hook) => ixLoadMore.sentinelLeft(hook) }),
+    LeftFeed: ($) =>
+      $.evolve({ feedHook: (hook) => IxLoadMoreState.ixLoadMore.sentinelLeft(hook) }),
   },
   view: (h, model) => {
     const rows = (count: number) =>
       h.ul.class(stylex.props(layout.feedList).className).children(
-        Array.from({ length: count }, (_, index) =>
+        globalThis.Array.from({ length: count }, (_, index) =>
           h.li
             .key(String(index))
             .class(stylex.props(layout.feedRow).className)
@@ -260,9 +258,9 @@ const LoadMoreDemo = Html.component({
       h.section.class(stylex.props(layout.loadMoreSection).className).children(
         h.h2.class(stylex.props(layout.sectionHeading).className).children('Manual'),
         h.div.class(stylex.props(layout.feedBox).className).children(rows(model.manual)),
-        IxLoadMore(h, {
+        uiIxLoadMore(h, {
           key: 'manual',
-          status: ixLoadMore.status(model.manualHook),
+          status: IxLoadMoreState.ixLoadMore.status(model.manualHook),
           auto: false,
           onLoad: (manual) => LoadMoreDemoMessage.RequestedManual({ manual }),
           onSentinelLeave: () => LoadMoreDemoMessage.LeftManual(),
@@ -276,9 +274,9 @@ const LoadMoreDemo = Html.component({
           .class(stylex.props(layout.feedBox, layout.feedScroll).className)
           .children(
             rows(model.feed),
-            IxLoadMore(h, {
+            uiIxLoadMore(h, {
               key: 'feed',
-              status: ixLoadMore.status(model.feedHook),
+              status: IxLoadMoreState.ixLoadMore.status(model.feedHook),
               rootId: 'ix-load-more-feed',
               rootMargin: '0px',
               onLoad: (manual) => LoadMoreDemoMessage.RequestedFeed({ manual }),

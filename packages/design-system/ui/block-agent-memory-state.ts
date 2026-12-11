@@ -1,6 +1,6 @@
-import { beatSubscription, tokenize } from '@repo/design-system/ui/agent-kit';
-import { LEAD, NOTES, SUGGESTION, TODAY } from '@repo/design-system/ui/block-agent-memory-data';
-import { Schema } from 'effect';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAgentMemoryData from '@repo/design-system/ui/block-agent-memory-data';
+import { Match, Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 import type { Component } from 'effect/ui';
 
@@ -68,37 +68,39 @@ type Update = Component.Update<
 >;
 
 /** The words of the suggested note, and the beats it takes to write it. */
-export const suggestionWords = tokenize(SUGGESTION.text);
-export const totalBeats = LEAD + suggestionWords.length;
+export const suggestionWords = AgentKit.tokenize(BlockAgentMemoryData.SUGGESTION.text);
+export const totalBeats = BlockAgentMemoryData.LEAD + suggestionWords.length;
 
-const edit = ($: Update, m: typeof MemoryMessage.Type) => {
+const edit = (
+  $: Update,
+  m: Extract<typeof MemoryMessage.Type, { _tag: 'EditStarted' | 'EditSaved' | 'EditCancelled' }>,
+) => {
   const { model } = $;
-  switch (m._tag) {
-    case 'EditStarted': {
-      return $.evolve({
-        editing: m.id,
-        editText: model.notes.find((n) => n.id === m.id)?.text ?? '',
-      });
-    }
-    case 'EditSaved': {
-      const text = model.editText.trim();
-      if (model.editing === 0) {
-        return model;
-      }
-      if (text === '') {
-        return $.evolve({ editing: 0, editText: '' });
-      }
-      return $.evolve({
-        notes: model.notes.map((n) => (n.id === model.editing ? { ...n, text } : n)),
-        editing: 0,
-        editText: '',
-        status: `Updated: ${text}`,
-      });
-    }
-    default: {
-      return $.evolve({ editing: 0, editText: '' });
-    }
-  }
+  return Match.value(m).pipe(
+    Match.tagsExhaustive({
+      EditStarted: ({ id }) =>
+        $.evolve({
+          editing: id,
+          editText: model.notes.find((n) => n.id === id)?.text ?? '',
+        }),
+      EditSaved: () => {
+        const text = model.editText.trim();
+        if (model.editing === 0) {
+          return model;
+        }
+        if (text === '') {
+          return $.evolve({ editing: 0, editText: '' });
+        }
+        return $.evolve({
+          notes: model.notes.map((n) => (n.id === model.editing ? { ...n, text } : n)),
+          editing: 0,
+          editText: '',
+          status: `Updated: ${text}`,
+        });
+      },
+      EditCancelled: () => $.evolve({ editing: 0, editText: '' }),
+    }),
+  );
 };
 
 const forget = ($: Update, id: number) => {
@@ -137,7 +139,10 @@ const add = ($: Update) => {
     return model;
   }
   return $.evolve({
-    notes: [...model.notes, { id: model.nextId, cat: model.draftCat, text, source: TODAY }],
+    notes: [
+      ...model.notes,
+      { id: model.nextId, cat: model.draftCat, text, source: BlockAgentMemoryData.TODAY },
+    ],
     nextId: model.nextId + 1,
     draft: '',
     forgotten: null,
@@ -159,11 +164,16 @@ const beat = ($: Update) => {
     tick: totalBeats,
     notes: [
       ...model.notes,
-      { id: model.nextId, cat: SUGGESTION.cat, text: SUGGESTION.text, source: "From today's chat" },
+      {
+        id: model.nextId,
+        cat: BlockAgentMemoryData.SUGGESTION.cat,
+        text: BlockAgentMemoryData.SUGGESTION.text,
+        source: "From today's chat",
+      },
     ],
     nextId: model.nextId + 1,
     forgotten: null,
-    status: `Saved: ${SUGGESTION.text}`,
+    status: `Saved: ${BlockAgentMemoryData.SUGGESTION.text}`,
   });
 };
 
@@ -175,31 +185,25 @@ const view = (
   >,
 ) => {
   const { model } = $;
-  switch (m._tag) {
-    case 'Filtered': {
-      return $.evolve({ filter: m.cat });
-    }
-    case 'SearchToggled': {
-      return $.evolve({ searching: !model.searching, query: '' });
-    }
-    case 'Queried': {
-      return $.evolve({ query: m.value });
-    }
-    case 'UseMemories': {
-      return $.evolve({
-        useMemories: m.on,
-        status: m.on ? 'Fern will use your saved notes.' : 'Fern will not use your saved notes.',
-      });
-    }
-    case 'UseHistory': {
-      return $.evolve({
-        useHistory: m.on,
-        status: m.on
-          ? 'Fern can suggest notes from chats.'
-          : 'Fern will not suggest notes from chats.',
-      });
-    }
-  }
+  return Match.value(m).pipe(
+    Match.tagsExhaustive({
+      Filtered: ({ cat }) => $.evolve({ filter: cat }),
+      SearchToggled: () => $.evolve({ searching: !model.searching, query: '' }),
+      Queried: ({ value }) => $.evolve({ query: value }),
+      UseMemories: ({ on }) =>
+        $.evolve({
+          useMemories: on,
+          status: on ? 'Fern will use your saved notes.' : 'Fern will not use your saved notes.',
+        }),
+      UseHistory: ({ on }) =>
+        $.evolve({
+          useHistory: on,
+          status: on
+            ? 'Fern can suggest notes from chats.'
+            : 'Fern will not suggest notes from chats.',
+        }),
+    }),
+  );
 };
 
 const run = (
@@ -219,7 +223,7 @@ const run = (
 
 export const memoryState = {
   init: (): Model => ({
-    notes: NOTES,
+    notes: BlockAgentMemoryData.NOTES,
     nextId: 8,
     filter: 'All',
     searching: false,
@@ -236,47 +240,26 @@ export const memoryState = {
     tick: 0,
     run: 0,
   }),
-  update: ($: Update, m: typeof MemoryMessage.Type) => {
-    switch (m._tag) {
-      case 'Filtered':
-      case 'SearchToggled':
-      case 'Queried':
-      case 'UseMemories':
-      case 'UseHistory': {
-        return view($, m);
-      }
-      case 'EditStarted':
-      case 'EditSaved':
-      case 'EditCancelled': {
-        return edit($, m);
-      }
-      case 'EditTyped': {
-        return $.evolve({ editText: m.value });
-      }
-      case 'Forgot': {
-        return forget($, m.id);
-      }
-      case 'Restored': {
-        return restore($);
-      }
-      case 'DraftTyped': {
-        return $.evolve({ draft: m.value });
-      }
-      case 'DraftCategory': {
-        return $.evolve({ draftCat: m.cat });
-      }
-      case 'Added': {
-        return add($);
-      }
-      case 'SaveStarted':
-      case 'Stopped': {
-        return run($, m);
-      }
-      case 'Beat': {
-        return beat($);
-      }
-    }
-  },
+  update: ($: Update, m: typeof MemoryMessage.Type) =>
+    MemoryMessage.match(m, {
+      Filtered: (msg) => view($, msg),
+      SearchToggled: (msg) => view($, msg),
+      Queried: (msg) => view($, msg),
+      UseMemories: (msg) => view($, msg),
+      UseHistory: (msg) => view($, msg),
+      EditStarted: (msg) => edit($, msg),
+      EditSaved: (msg) => edit($, msg),
+      EditCancelled: (msg) => edit($, msg),
+      EditTyped: ({ value }) => $.evolve({ editText: value }),
+      Forgot: ({ id }) => forget($, id),
+      Restored: () => restore($),
+      DraftTyped: ({ value }) => $.evolve({ draft: value }),
+      DraftCategory: ({ cat }) => $.evolve({ draftCat: cat }),
+      Added: () => add($),
+      SaveStarted: (msg) => run($, msg),
+      Stopped: (msg) => run($, msg),
+      Beat: () => beat($),
+    }),
   /** One word at a time while today's chat is written into a note. Stop or Escape ends the run. */
   subscriptions: ({
     model,
@@ -285,7 +268,7 @@ export const memoryState = {
     readonly model: Model;
     readonly props: { readonly wordMs: number };
   }) => [
-    beatSubscription(
+    AgentKit.beatSubscription(
       'agent-memory-beat',
       model.saving === 'live',
       [model.run, model.tick],

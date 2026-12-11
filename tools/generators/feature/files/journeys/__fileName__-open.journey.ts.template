@@ -15,11 +15,11 @@
  * Driver: `mise exec -- bun run journey <%= fileName %>-open`
  * Limits: it proves only that the screen renders.
  */
-import { journey } from '@repo/journeys/testing/journey';
-import { accessible, heading, open, see, webOnly } from '@repo/journeys/testing/steps';
+import * as Journey from '@repo/journeys/testing/journey';
+import * as Steps from '@repo/journeys/testing/steps';
 
-export const <%= propertyName %>Open = journey('the <%= title %> screen opens', [
-  open('/<%= fileName %>'),
-  see(heading('<%= heading %>', 1)),
-  webOnly(accessible('<%= fileName %> screen'), 'axe reads a web page'),
+export const <%= propertyName %>Open = Journey.journey('the <%= title %> screen opens', [
+  Steps.open('/<%= fileName %>'),
+  Steps.see(Steps.heading('<%= heading %>', 1)),
+  Steps.webOnly(Steps.accessible('<%= fileName %> screen'), 'axe reads a web page'),
 ]);

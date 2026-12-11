@@ -1,4 +1,4 @@
-import { AvatarStatus, StatusIndicator } from '@repo/design-system/ui/web/status-indicator';
+import * as StatusIndicator from '@repo/design-system/ui/web/status-indicator';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -22,26 +22,27 @@ const layout = stylex.create({
 export function galleryStatusIndicator<M>(h: Html.H<M>) {
   return {
     'status-indicator': () =>
-      h.div
-        .class(stylex.props(layout.column).className)
-        .children(
-          h.div
-            .class(stylex.props(layout.wrap).className)
-            .children(
-              ...(['online', 'offline', 'busy', 'away', 'idle'] as const).map((status) =>
-                StatusIndicator(h, { status, showLabel: true }),
-              ),
+      h.div.class(stylex.props(layout.column).className).children(
+        h.div
+          .class(stylex.props(layout.wrap).className)
+          .children(
+            ...(['online', 'offline', 'busy', 'away', 'idle'] as const).map((status) =>
+              StatusIndicator.statusIndicator(h, { status, showLabel: true }),
             ),
-          h.div
-            .class(stylex.props(layout.row).className)
-            .children(
-              StatusIndicator(h, { status: 'online', size: 'sm' }),
-              StatusIndicator(h, { status: 'online', size: 'md', pulse: true }),
-              StatusIndicator(h, { status: 'online', size: 'lg', pulse: true, showLabel: true }),
-            ),
-          h.span
-            .class(stylex.props(layout.avatar).className)
-            .children('AL', AvatarStatus(h, { status: 'online' })),
+          ),
+        h.div.class(stylex.props(layout.row).className).children(
+          StatusIndicator.statusIndicator(h, { status: 'online', size: 'sm' }),
+          StatusIndicator.statusIndicator(h, { status: 'online', size: 'md', pulse: true }),
+          StatusIndicator.statusIndicator(h, {
+            status: 'online',
+            size: 'lg',
+            pulse: true,
+            showLabel: true,
+          }),
         ),
+        h.span
+          .class(stylex.props(layout.avatar).className)
+          .children('AL', StatusIndicator.avatarStatus(h, { status: 'online' })),
+      ),
   };
 }

@@ -29,10 +29,13 @@ export const replayMoments: ReadonlyArray<ReplayMoment> = [
 
 const g = (x: number, c: number, s: number) => Math.exp(-((x - c) ** 2) / (2 * s * s));
 
-export const replayTypical: ReadonlyArray<number> = Array.from({ length: REPLAY_STEPS }, (_, i) => {
-  const t = i / 6;
-  return Math.round(14 + 172 * g(t, 9.6, 1.75) + 118 * g(t, 13.4, 1.5) + 140 * g(t, 18.7, 1.45));
-});
+export const replayTypical: ReadonlyArray<number> = globalThis.Array.from(
+  { length: REPLAY_STEPS },
+  (_, i) => {
+    const t = i / 6;
+    return Math.round(14 + 172 * g(t, 9.6, 1.75) + 118 * g(t, 13.4, 1.5) + 140 * g(t, 18.7, 1.45));
+  },
+);
 
 export const replayToday: ReadonlyArray<number> = (() => {
   const rand = rng(2024);

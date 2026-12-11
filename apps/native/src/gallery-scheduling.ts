@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
 import type { CalendarEvent } from '@repo/design-system/ui/event-calendar-options';
 import type { GanttTask } from '@repo/design-system/ui/gantt-chart-options';
-import { EventCalendar } from '@repo/design-system/ui/native/event-calendar';
-import { GanttChart } from '@repo/design-system/ui/native/gantt-chart';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { eventCalendar } from '@repo/design-system/ui/native/event-calendar';
+import { ganttChart } from '@repo/design-system/ui/native/gantt-chart';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -114,7 +114,7 @@ const CalendarMessage = UiSchema.TaggedEnum({ Created: { event: EventSchema } })
 /** The caller side of the calendar: it keeps each event the New event button proposes. */
 const CalendarDemo = Native.component({
   name: 'GalleryEventCalendar',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ events: Schema.Array(EventSchema) }),
   message: CalendarMessage,
 }).make({
@@ -123,7 +123,7 @@ const CalendarDemo = Native.component({
     Created: ($, { event }) => $.evolve({ events: [...$.model.events, event] }),
   },
   view: (h, model) =>
-    EventCalendar(h, {
+    eventCalendar(h, {
       key: 'event-calendar',
       today: now,
       events: model.events,
@@ -137,7 +137,7 @@ export function galleryScheduling<M>(h: ThemedH<M>) {
   return {
     'event-calendar': () => CalendarDemo(h, { key: 'gallery-event-calendar' }),
     'gantt-chart': () =>
-      GanttChart(h, {
+      ganttChart(h, {
         key: 'gantt-chart',
         today: now,
         tasks,

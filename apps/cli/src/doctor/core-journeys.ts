@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-import { journeyKinds, coreJourneys } from '@repo/journeys/types/catalog';
+import * as Catalog from '@repo/journeys/types/catalog';
 
 import type { CoreJourney } from '@/clutch-config/core-journeys';
 import type { ClutchConfig } from '@/clutch-config/schema';
@@ -40,7 +40,7 @@ async function provenCoreJourneys(root: string) {
     }
     const folder = path.join(root, 'features', feature.name, 'journeys');
     for (const file of await entries(folder)) {
-      if (!journeyKinds.some(([suffix]) => file.name.endsWith(suffix))) {
+      if (!Catalog.journeyKinds.some(([suffix]) => file.name.endsWith(suffix))) {
         continue;
       }
       const header = headerOf(await readFile(path.join(folder, file.name), 'utf-8'));
@@ -107,7 +107,9 @@ export async function coreJourneyFindings(root: string, config: ClutchConfig | u
           },
         ];
   }
-  const adopted = coreJourneys.filter((name) => config.coreJourneys?.[name].status === 'adopted');
+  const adopted = Catalog.coreJourneys.filter(
+    (name) => config.coreJourneys?.[name].status === 'adopted',
+  );
   const budgets = missingBudgets(config, adopted).map((key) => ({
     id: `core:${key}`,
     kind: 'budget missing',

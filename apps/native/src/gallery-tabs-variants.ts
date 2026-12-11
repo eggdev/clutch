@@ -1,6 +1,6 @@
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Tabs } from '@repo/design-system/ui/native/tabs';
-import { TabsSubtle } from '@repo/design-system/ui/native/tabs-subtle';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { tabs } from '@repo/design-system/ui/native/tabs';
+import { tabsSubtle } from '@repo/design-system/ui/native/tabs-subtle';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Activity, Settings, Users } from 'lucide';
 
@@ -25,7 +25,7 @@ export function galleryTabsVariants<M>(h: ThemedH<M>) {
   const panel = { color: t.fgMuted, fontSize: 14, lineHeight: 20 };
   return {
     'tabs-subtle': () =>
-      TabsSubtle(h, {
+      tabsSubtle(h, {
         key: 'demo',
         defaultValue: 'overview',
         tabs: members.map((tab) => tab.value),
@@ -38,7 +38,7 @@ export function galleryTabsVariants<M>(h: ThemedH<M>) {
                 members.map((tab) =>
                   p
                     .trigger(tab.value, {
-                      icon: Icon(h, {
+                      icon: icon(h, {
                         icon: tab.icon,
                         size: 14,
                         color: p.value === tab.value ? t.fg : t.fgMuted,
@@ -64,7 +64,7 @@ export function galleryTabsVariants<M>(h: ThemedH<M>) {
           backgroundColor: t.surface,
         })
         .children(
-          Tabs(h, {
+          tabs(h, {
             key: 'underline',
             variant: 'underline',
             defaultValue: 'overview',

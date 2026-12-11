@@ -1,5 +1,5 @@
 import { color } from '@repo/design-system/ui/tokens.stylex';
-import { BlockAiInlineEdit } from '@repo/design-system/ui/web/block-ai-inline-edit';
+import { blockAiInlineEdit } from '@repo/design-system/ui/web/block-ai-inline-edit';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 
@@ -22,7 +22,7 @@ export function galleryBlockAiInlineEdit<M>(h: Html.H<M>) {
       blockFrame(h).children(
         h.div
           .class(stylex.props(layout.wrap).className)
-          .children(BlockAiInlineEdit(h, { key: 'ai-inline-edit' })),
+          .children(blockAiInlineEdit(h, { key: 'ai-inline-edit' })),
       ),
   };
 }

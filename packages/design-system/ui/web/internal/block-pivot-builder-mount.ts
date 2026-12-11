@@ -1,4 +1,4 @@
-import { BlockPivotBuilderMessage as Message } from '@repo/design-system/ui/block-pivot-builder-state';
+import * as BlockPivotBuilderState from '@repo/design-system/ui/block-pivot-builder-state';
 import { Effect, Queue, Schema, Stream } from 'effect';
 import { Component, Mount } from 'effect/ui';
 
@@ -22,7 +22,7 @@ export const pivotDragMount = Mount.makeStream(
   'BlockPivotBuilderDrag',
   { args: { on: Schema.String } },
   (node: unknown, _first, changes) =>
-    Stream.callback<typeof Message.Type>((queue) =>
+    Stream.callback<typeof BlockPivotBuilderState.BlockPivotBuilderMessage.Type>((queue) =>
       Effect.gen(function* () {
         if (!(node instanceof HTMLElement)) {
           return;
@@ -70,7 +70,11 @@ export const pivotDragMount = Mount.makeStream(
           lastKey = key;
           Queue.offerUnsafe(
             queue,
-            Message.DragMoved({ field, zone: target.zone, index: target.index }),
+            BlockPivotBuilderState.BlockPivotBuilderMessage.DragMoved({
+              field,
+              zone: target.zone,
+              index: target.index,
+            }),
           );
         };
 
@@ -141,11 +145,15 @@ export const pivotDragMount = Mount.makeStream(
             return;
           }
           if (dropped.zone === '') {
-            Queue.offerUnsafe(queue, Message.DragEnded());
+            Queue.offerUnsafe(queue, BlockPivotBuilderState.BlockPivotBuilderMessage.DragEnded());
           } else {
             Queue.offerUnsafe(
               queue,
-              Message.Dropped({ field: f, zone: dropped.zone, index: dropped.index }),
+              BlockPivotBuilderState.BlockPivotBuilderMessage.Dropped({
+                field: f,
+                zone: dropped.zone,
+                index: dropped.index,
+              }),
             );
           }
         };
@@ -154,7 +162,7 @@ export const pivotDragMount = Mount.makeStream(
           const was = dragging;
           finishCurrent();
           if (was) {
-            Queue.offerUnsafe(queue, Message.DragEnded());
+            Queue.offerUnsafe(queue, BlockPivotBuilderState.BlockPivotBuilderMessage.DragEnded());
           }
         };
 

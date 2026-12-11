@@ -1,19 +1,10 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { IxIconMorphOptions } from '@repo/design-system/ui/ix-icon-morph-options';
-import {
-  clampIconMorphIndex,
-  ixIconMorphEvents,
-  ixIconMorphMessage,
-  ixIconMorphSpec,
-  nextIconMorphIndex,
-  normalizeIconMorph,
-  resolveIconMorph,
-  toIconMorphIndex,
-} from '@repo/design-system/ui/ix-icon-morph-state';
-import { svgPaints } from '@repo/design-system/ui/native/internal/svg-paint';
-import { ixIconMorph } from '@repo/design-system/ui/native/styles/ix-icon-morph';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as IxIconMorphState from '@repo/design-system/ui/ix-icon-morph-state';
+import * as SvgPaint from '@repo/design-system/ui/native/internal/svg-paint';
+import { ixIconMorph as ixIconMorphStyles } from '@repo/design-system/ui/native/styles/ix-icon-morph';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const canvas = Native.defineView(() => new Native.ViewElement<never, never>('ixMorphSvg'), {
@@ -23,42 +14,47 @@ const canvas = Native.defineView(() => new Native.ViewElement<never, never>('ixM
 const vector = Native.defineView(() => new Native.Element<never, never>('ixMorphPath'), {
   viewName: 'RNSVGPath',
   defaults: { strokeLinecap: 1, strokeLinejoin: 1, fill: null },
-  props: svgPaints,
+  props: SvgPaint.svgPaints,
 });
 
 const IxIconMorphControl = Native.component({
-  ...ixIconMorphSpec,
-  reads: nativeThemeReads,
+  ...IxIconMorphState.ixIconMorphSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: ($) => ({
-    internal: toIconMorphIndex($.props.defaultActive ?? 0),
+    internal: IxIconMorphState.toIconMorphIndex($.props.defaultActive ?? 0),
   }),
   update: {
     ClickedToggle: ($) => {
       if ($.props.disabled) {
         return $.model;
       }
-      const { source } = resolveIconMorph($.props);
+      const { source } = IxIconMorphState.resolveIconMorph($.props);
       const count = source.length;
       if (count === 0) {
         return $.model;
       }
       const raw =
-        $.props.active === undefined ? $.model.internal : toIconMorphIndex($.props.active);
-      const wrapped = nextIconMorphIndex(raw, count);
+        $.props.active === undefined
+          ? $.model.internal
+          : IxIconMorphState.toIconMorphIndex($.props.active);
+      const wrapped = IxIconMorphState.nextIconMorphIndex(raw, count);
       return $.props.active === undefined
-        ? $.evolve({ internal: wrapped }).emit(ixIconMorphEvents.ActiveChanged({ index: wrapped }))
-        : $.emit(ixIconMorphEvents.ActiveChanged({ index: wrapped }));
+        ? $.evolve({ internal: wrapped }).emit(
+            IxIconMorphState.ixIconMorphEvents.ActiveChanged({ index: wrapped }),
+          )
+        : $.emit(IxIconMorphState.ixIconMorphEvents.ActiveChanged({ index: wrapped }));
     },
   },
   view: (h, model) => {
     const { props } = h;
-    const s = ixIconMorph(h.reads.theme);
-    const { source, names, mode } = resolveIconMorph(props);
+    const s = ixIconMorphStyles(h.reads.theme);
+    const { source, names, mode } = IxIconMorphState.resolveIconMorph(props);
     const count = source.length;
-    const raw = props.active === undefined ? model.internal : toIconMorphIndex(props.active);
-    const index = clampIconMorphIndex(raw, count);
-    const frames = normalizeIconMorph(source);
+    const raw =
+      props.active === undefined ? model.internal : IxIconMorphState.toIconMorphIndex(props.active);
+    const index = IxIconMorphState.clampIconMorphIndex(raw, count);
+    const frames = IxIconMorphState.normalizeIconMorph(source);
     const slots = frames[index] ?? [];
     const rotate = source[index]?.rotate ?? 0;
     const label = names[index] ?? '';
@@ -66,7 +62,7 @@ const IxIconMorphControl = Native.component({
     const isActive = index === 1;
     const { fg } = h.reads.theme;
 
-    const accessibilityState: Record<string, boolean> = {
+    const accessibilityState: globalThis.Record<string, boolean> = {
       disabled: props.disabled,
       ...(props.semantics === 'pressed' ? { selected: isActive } : {}),
       ...(props.semantics === 'expanded' ? { expanded: isActive } : {}),
@@ -75,7 +71,7 @@ const IxIconMorphControl = Native.component({
     const control = props.disabled
       ? h.view
       : Pressable(h, {
-          onPress: ixIconMorphMessage.ClickedToggle(),
+          onPress: IxIconMorphState.ixIconMorphMessage.ClickedToggle(),
           props: { pressedStyle: { opacity: 0.9 } },
         });
 
@@ -115,13 +111,13 @@ const IxIconMorphControl = Native.component({
                 ),
               ),
           ),
-        props.showLabel ? h.text.style(s.label.text).children(label) : null,
+        props.showLabel && h.text.style(s.label.text).children(label),
       );
   },
 });
 
 /** A toggle button whose icon morphs between SVG glyph states. */
-export function IxIconMorph<M>(h: ThemedH<M>, options: IxIconMorphOptions<M>) {
+export function ixIconMorph<M>(h: ThemedH<M>, options: IxIconMorphOptions<M>) {
   return IxIconMorphControl(h, {
     key: options.key,
     props: {

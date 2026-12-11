@@ -1,17 +1,6 @@
 import { Pressable } from '@effect/ui-native/kit';
-import {
-  TODAY,
-  calendarColors,
-  dayNumber,
-  monthDay,
-  timeRange,
-  weekdayLong,
-  weekdayShort,
-} from '@repo/design-system/ui/block-week-calendar-data';
-import {
-  BlockWeekCalendarMessage as Message,
-  blockWeekCalendarView,
-} from '@repo/design-system/ui/block-week-calendar-state';
+import * as BlockWeekCalendarData from '@repo/design-system/ui/block-week-calendar-data';
+import * as BlockWeekCalendarState from '@repo/design-system/ui/block-week-calendar-state';
 import type { BlockWeekCalendarModel } from '@repo/design-system/ui/block-week-calendar-state';
 import { nativeColor } from '@repo/design-system/ui/native/internal/block-color';
 import { blockWeekCalendar } from '@repo/design-system/ui/native/styles/block-week-calendar';
@@ -21,13 +10,14 @@ import {
 } from '@repo/design-system/ui/native/styles/block-week-calendar-body';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockWeekCalendarState.BlockWeekCalendarMessage.Type>;
 
 export function renderNativeSchedule(h: H, model: BlockWeekCalendarModel) {
   const { theme } = h.reads;
   const s = blockWeekCalendar(theme);
   const b = blockWeekCalendarBody(theme);
-  const { days, first, last, shownVisits, shownAllDay } = blockWeekCalendarView(model);
+  const { days, first, last, shownVisits, shownAllDay } =
+    BlockWeekCalendarState.blockWeekCalendarView(model);
   const activeDay = days.includes(model.anchor) ? model.anchor : first;
   const activeAllDay = shownAllDay.filter((a) => a.to >= first && a.from <= last);
   const activeVisits = shownVisits
@@ -37,22 +27,25 @@ export function renderNativeSchedule(h: H, model: BlockWeekCalendarModel) {
   return h.view.key('schedule').children(
     h.view.style(b.nativeDayStrip.view).children(
       days.map((day) => {
-        const today = day === TODAY;
+        const today = day === BlockWeekCalendarData.TODAY;
         const selected = day === activeDay;
         return Pressable(h, {
-          onPress: Message.Picked({ day }),
+          onPress: BlockWeekCalendarState.BlockWeekCalendarMessage.Picked({ day }),
           props: { pressedStyle: { opacity: 0.7 } },
         })
           .key(`head-${day}`)
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
-          .prop('accessibilityLabel', `${weekdayLong(day)}, ${monthDay(day)}`)
+          .prop(
+            'accessibilityLabel',
+            `${BlockWeekCalendarData.weekdayLong(day)}, ${BlockWeekCalendarData.monthDay(day)}`,
+          )
           .prop('accessibilityState', { selected })
           .style(s.dayCell.view)
           .children(
             h.text
               .style({ ...s.weekday.text, ...(today && s.weekdayToday.text) })
-              .children(weekdayShort(day)),
+              .children(BlockWeekCalendarData.weekdayShort(day)),
             h.view
               .style({
                 ...s.dayNumWrap.view,
@@ -66,47 +59,51 @@ export function renderNativeSchedule(h: H, model: BlockWeekCalendarModel) {
                     ...(today && s.dayNumOnAccent.text),
                     fontVariant: ['tabular-nums'],
                   })
-                  .children(String(dayNumber(day))),
+                  .children(String(BlockWeekCalendarData.dayNumber(day))),
               ),
           );
       }),
     ),
-    activeAllDay.length === 0
-      ? null
-      : h.view
-          .prop('accessibilityLabel', 'All-day events')
-          .style(b.nativeAllDayList.view)
-          .children(
-            activeAllDay.map((a) => {
-              const colors = calendarColors(a.cal);
-              return h.view
-                .key(a.id)
-                .style({
-                  ...b.allDayPill.view,
-                  borderLeftColor: nativeColor(colors.solid),
-                  backgroundColor: nativeColor(colors.tint),
-                })
-                .children(
-                  h.text
-                    .style(b.allDayPill.text)
-                    .children(`${a.title} (${monthDay(a.from)} to ${monthDay(a.to)})`),
-                );
-            }),
-          ),
+    activeAllDay.length !== 0 &&
+      h.view
+        .prop('accessibilityLabel', 'All-day events')
+        .style(b.nativeAllDayList.view)
+        .children(
+          activeAllDay.map((a) => {
+            const colors = BlockWeekCalendarData.calendarColors(a.cal);
+            return h.view
+              .key(a.id)
+              .style({
+                ...b.allDayPill.view,
+                borderLeftColor: nativeColor(colors.solid),
+                backgroundColor: nativeColor(colors.tint),
+              })
+              .children(
+                h.text
+                  .style(b.allDayPill.text)
+                  .children(
+                    `${a.title} (${BlockWeekCalendarData.monthDay(a.from)} to ${BlockWeekCalendarData.monthDay(a.to)})`,
+                  ),
+              );
+          }),
+        ),
     h.view
-      .prop('accessibilityLabel', `Events on ${weekdayLong(activeDay)}, ${monthDay(activeDay)}`)
+      .prop(
+        'accessibilityLabel',
+        `Events on ${BlockWeekCalendarData.weekdayLong(activeDay)}, ${BlockWeekCalendarData.monthDay(activeDay)}`,
+      )
       .style(b.nativeVisits.view)
       .children(
         activeVisits.length === 0
           ? h.text.style(b.agendaEmpty.text).children('Nothing booked')
           : activeVisits.map((v) => {
-              const colors = calendarColors(v.cal);
+              const colors = BlockWeekCalendarData.calendarColors(v.cal);
               return h.view
                 .key(v.id)
                 .prop('accessible', true)
                 .prop(
                   'accessibilityLabel',
-                  `${v.title}, ${colors.name}, ${timeRange(v.start, v.end)}`,
+                  `${v.title}, ${colors.name}, ${BlockWeekCalendarData.timeRange(v.start, v.end)}`,
                 )
                 .style({
                   ...b.nativeVisitCard.view,
@@ -117,7 +114,9 @@ export function renderNativeSchedule(h: H, model: BlockWeekCalendarModel) {
                   h.text.style(b.visitTitle.text).children(v.title),
                   h.text
                     .style({ ...b.visitTime.text, fontVariant: ['tabular-nums'] })
-                    .children(`${timeRange(v.start, v.end)} · ${colors.name}`),
+                    .children(
+                      `${BlockWeekCalendarData.timeRange(v.start, v.end)} · ${colors.name}`,
+                    ),
                 );
             }),
       ),
@@ -129,7 +128,7 @@ export function renderNativeAgenda(h: H, model: BlockWeekCalendarModel) {
   const s = blockWeekCalendar(theme);
   const bodyOwn = blockWeekCalendarBody(theme);
   const bodyOver = blockWeekCalendarBodyNative(theme);
-  const { days, shownVisits } = blockWeekCalendarView(model);
+  const { days, shownVisits } = BlockWeekCalendarState.blockWeekCalendarView(model);
 
   return h.view
     .key('agenda')
@@ -147,12 +146,14 @@ export function renderNativeAgenda(h: H, model: BlockWeekCalendarModel) {
             h.text
               .prop('accessibilityRole', 'header')
               .style({ ...bodyOwn.agendaHeading.text, ...bodyOver.agendaHeading.view })
-              .children(`${weekdayLong(day)}, ${monthDay(day)}`),
+              .children(
+                `${BlockWeekCalendarData.weekdayLong(day)}, ${BlockWeekCalendarData.monthDay(day)}`,
+              ),
             visits.length === 0
               ? h.text.style(bodyOwn.agendaEmpty.text).children('Nothing booked')
               : h.view.style(bodyOwn.agendaList.view).children(
                   visits.map((v) => {
-                    const colors = calendarColors(v.cal);
+                    const colors = BlockWeekCalendarData.calendarColors(v.cal);
                     return h.view
                       .key(v.id)
                       .style(bodyOwn.agendaItem.view)
@@ -166,7 +167,7 @@ export function renderNativeAgenda(h: H, model: BlockWeekCalendarModel) {
                             ...bodyOver.agendaTime.view,
                             fontVariant: ['tabular-nums'],
                           })
-                          .children(timeRange(v.start, v.end)),
+                          .children(BlockWeekCalendarData.timeRange(v.start, v.end)),
                         h.text.style(bodyOwn.agendaTitle.text).children(v.title),
                       );
                   }),

@@ -2,33 +2,26 @@ import { LayoutAnimation, Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
 import type { KanbanLabels, KanbanOptions } from '@repo/design-system/ui/kanban-options';
 import { kanbanLabels } from '@repo/design-system/ui/kanban-options';
-import {
-  adjacentKanbanColumn,
-  applyKanbanLayout,
-  kanbanLayout,
-  kanbanMessage,
-  kanbanSpec,
-  kanbanState,
-} from '@repo/design-system/ui/kanban-state';
+import * as KanbanState from '@repo/design-system/ui/kanban-state';
 import { fillLabel } from '@repo/design-system/ui/labels';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { dataError } from '@repo/design-system/ui/native/internal/data-state';
-import { Spinner } from '@repo/design-system/ui/native/spinner';
-import { kanban } from '@repo/design-system/ui/native/styles/kanban';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { icon as uiIcon } from '@repo/design-system/ui/native/icon';
+import * as DataState from '@repo/design-system/ui/native/internal/data-state';
+import { spinner } from '@repo/design-system/ui/native/spinner';
+import { kanban as kanbanStyles } from '@repo/design-system/ui/native/styles/kanban';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { View } from 'effect/ui';
 import { ArrowLeft, ArrowRight, GripVertical } from 'lucide';
 
 const KanbanControl = Native.component({
-  ...kanbanSpec,
-  reads: nativeThemeReads,
+  ...KanbanState.kanbanSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: kanbanState.init,
+  init: KanbanState.kanbanState.init,
   update: {
-    ...kanbanState.update,
+    ...KanbanState.kanbanState.update,
     MoveCard: ($, payload) => {
-      const next = kanbanState.update.MoveCard($, payload);
+      const next = KanbanState.kanbanState.update.MoveCard($, payload);
       return $.reads.theme.reducedMotion || !('viewTransition' in next)
         ? next
         : next.viewTransition([LayoutAnimation.spring]);
@@ -40,7 +33,10 @@ const KanbanControl = Native.component({
       (view, itemId: string, toColumnId: string, label: string, disabled: boolean) =>
         (disabled
           ? view
-          : Pressable({ view }, { onPress: kanbanMessage.MoveCard({ itemId, toColumnId }) })
+          : Pressable(
+              { view },
+              { onPress: KanbanState.kanbanMessage.MoveCard({ itemId, toColumnId }) },
+            )
         )
           .prop('accessible', true)
           .prop('accessibilityRole', 'button')
@@ -51,7 +47,7 @@ const KanbanControl = Native.component({
 });
 
 const skeletonColumns = <M>(h: ThemedH<M>, label: string) => {
-  const styles = kanban(h.reads.theme);
+  const styles = kanbanStyles(h.reads.theme);
   return h.view
     .prop('accessible', true)
     .prop('accessibilityRole', 'progressbar')
@@ -65,7 +61,7 @@ const skeletonColumns = <M>(h: ThemedH<M>, label: string) => {
           .style(styles.column.view)
           .children(
             h.view.style(styles.skeletonTitle.view),
-            Array.from({ length: cards }, (_, card) =>
+            globalThis.Array.from({ length: cards }, (_, card) =>
               h.view.key(`card-${card}`).style(styles.skeletonCard.view),
             ),
           ),
@@ -78,17 +74,17 @@ const skeletonColumns = <M>(h: ThemedH<M>, label: string) => {
  * column before or after. The caller owns the columns: each move arrives as
  * `onMove`.
  */
-export function Kanban<M, T, R = never>(
+export function kanban<M, T, R = never>(
   h: ThemedH<M>,
   options: KanbanOptions<M, T, Exclude<View.Content<M, R>, View.Text>>,
 ) {
-  const styles = kanban(h.reads.theme);
+  const styles = kanbanStyles(h.reads.theme);
   const labels: KanbanLabels = { ...kanbanLabels, ...options.labels };
   // With no `onMove` nothing could store a move, so the board is read-only.
   const readOnly = options.onMove === undefined;
   const disabled = options.disabled === true || readOnly;
   const pending = options.pending ?? [];
-  const layout = kanbanLayout(options.columns, options.getItemId);
+  const layout = KanbanState.kanbanLayout(options.columns, options.getItemId);
   const frame = h.view.prop('accessibilityLabel', options.label).style(styles.root.view);
 
   if (options.status === 'loading') {
@@ -96,7 +92,7 @@ export function Kanban<M, T, R = never>(
   }
   if (options.status === 'error') {
     return frame.children(
-      dataError(h, {
+      DataState.dataError(h, {
         message: options.errorMessage ?? labels.error,
         retryLabel: labels.retry,
         onRetry: options.onRetry?.(),
@@ -109,15 +105,18 @@ export function Kanban<M, T, R = never>(
     props: { columns: layout, disabled, pending },
     onEmit: {
       Moved: ({ columns, move }) =>
-        options.onMove?.(move, applyKanbanLayout(options.columns, columns, options.getItemId)),
+        options.onMove?.(
+          move,
+          KanbanState.applyKanbanLayout(options.columns, columns, options.getItemId),
+        ),
     },
     view: (parts) =>
       frame.children(
         h.view.style(styles.board.view).children(
           options.columns.map((column) => {
             const columnDisabled = options.disabled === true || column.disabled === true;
-            const before = adjacentKanbanColumn(layout, column.id, -1);
-            const after = adjacentKanbanColumn(layout, column.id, 1);
+            const before = KanbanState.adjacentKanbanColumn(layout, column.id, -1);
+            const after = KanbanState.adjacentKanbanColumn(layout, column.id, 1);
             const moveButton = (
               itemId: string,
               itemLabel: string,
@@ -137,7 +136,7 @@ export function Kanban<M, T, R = never>(
                   ...styles.moveButton.view,
                   ...(locked && styles.moveButtonDisabled.view),
                 })
-                .children(Icon(h, { icon, size: 14, color: h.reads.theme.fgMuted }));
+                .children(uiIcon(h, { icon, size: 14, color: h.reads.theme.fgMuted }));
 
             return h.view
               .key(column.id)
@@ -170,30 +169,26 @@ export function Kanban<M, T, R = never>(
                           .style({ ...styles.card.view, ...(busy && styles.cardPending.view) })
                           .children(
                             h.view.style(styles.cardRow.view).children(
-                              readOnly
-                                ? null
-                                : h.view.style(styles.grip.view).children(
-                                    Icon(h, {
-                                      icon: GripVertical,
-                                      size: 14,
-                                      color: h.reads.theme.fgMuted,
-                                    }),
-                                  ),
+                              !readOnly &&
+                                h.view.style(styles.grip.view).children(
+                                  uiIcon(h, {
+                                    icon: GripVertical,
+                                    size: 14,
+                                    color: h.reads.theme.fgMuted,
+                                  }),
+                                ),
                               h.view.style(styles.cardBody.view).children(options.renderItem(item)),
                             ),
-                            readOnly || (before === null && after === null && !busy)
-                              ? null
-                              : h.view
-                                  .style(styles.cardActions.view)
-                                  .children(
-                                    busy ? Spinner(h, { size: 'sm', label: labels.saving }) : null,
-                                    before === null
-                                      ? null
-                                      : moveButton(itemId, itemLabel, before, locked, ArrowLeft),
-                                    after === null
-                                      ? null
-                                      : moveButton(itemId, itemLabel, after, locked, ArrowRight),
-                                  ),
+                            !(readOnly || (before === null && after === null && !busy)) &&
+                              h.view
+                                .style(styles.cardActions.view)
+                                .children(
+                                  busy && spinner(h, { size: 'sm', label: labels.saving }),
+                                  before !== null &&
+                                    moveButton(itemId, itemLabel, before, locked, ArrowLeft),
+                                  after !== null &&
+                                    moveButton(itemId, itemLabel, after, locked, ArrowRight),
+                                ),
                           );
                       }),
                 ),

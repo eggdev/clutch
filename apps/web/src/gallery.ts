@@ -1,12 +1,13 @@
-import { galleryNames, hasGallerySample } from '@repo/application/ui/gallery';
-import { Alert } from '@repo/design-system/ui/web/alert';
-import { AspectRatio } from '@repo/design-system/ui/web/aspect-ratio';
-import { Button } from '@repo/design-system/ui/web/button';
-import { Separator } from '@repo/design-system/ui/web/separator';
-import { SidebarGroupLabel } from '@repo/design-system/ui/web/sidebar';
-import { Skeleton } from '@repo/design-system/ui/web/skeleton';
+import * as UiGallery from '@repo/application/ui/gallery';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { aspectRatio as uiAspectRatio } from '@repo/design-system/ui/web/aspect-ratio';
+import { button } from '@repo/design-system/ui/web/button';
+import { separator as uiSeparator } from '@repo/design-system/ui/web/separator';
+import * as WebSidebar from '@repo/design-system/ui/web/sidebar';
+import { skeleton } from '@repo/design-system/ui/web/skeleton';
 import * as stylex from '@stylexjs/stylex';
 import { Schema } from 'effect';
+import { AsyncResult } from 'effect/reactivity';
 import { Component, UiSchema } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { CircleAlert } from 'lucide';
@@ -104,7 +105,7 @@ const galleryGroups: ReadonlyArray<GalleryGroup> = [
 ];
 
 function groupedGalleryNames(names: ReadonlyArray<string>) {
-  const buckets = new Map<string, Array<string>>(galleryGroups.map((group) => [group.title, []]));
+  const buckets = new Map<string, string[]>(galleryGroups.map((group) => [group.title, []]));
   for (const key of names.toSorted((a, b) => a.localeCompare(b))) {
     const group = galleryGroups.find((candidate) => candidate.match(key));
     if (group) {
@@ -126,7 +127,7 @@ function groupedGalleryNames(names: ReadonlyArray<string>) {
 function aspectRatio<M>(h: Html.H<M>) {
   return h.div.class(stylex.props(styles.aspectRow).className).children(
     h.div.class(stylex.props(styles.wide).className).children(
-      AspectRatio(h, {
+      uiAspectRatio(h, {
         ratio: 16 / 9,
         className: stylex.props(styles.sample).className,
       }).children('16:9'),
@@ -134,7 +135,7 @@ function aspectRatio<M>(h: Html.H<M>) {
     h.div
       .class(stylex.props(styles.square).className)
       .children(
-        AspectRatio(h, { className: stylex.props(styles.sample).className }).children('1:1'),
+        uiAspectRatio(h, { className: stylex.props(styles.sample).className }).children('1:1'),
       ),
   );
 }
@@ -151,17 +152,17 @@ function separator<M>(h: Html.H<M>) {
             .class(stylex.props(styles.description).className)
             .children('Components for the web, without React.'),
         ),
-      Separator(h, { className: stylex.props(styles.divider).className }),
+      uiSeparator(h, { className: stylex.props(styles.divider).className }),
       h.div
         .class(stylex.props(styles.links).className)
         .children(
           h.span('Blog'),
-          Separator(h, { orientation: 'vertical' }).key('v1'),
+          uiSeparator(h, { orientation: 'vertical' }).key('v1'),
           h.span('Docs'),
-          Separator(h, { orientation: 'vertical' }).key('v2'),
+          uiSeparator(h, { orientation: 'vertical' }).key('v2'),
           h.span('Source'),
         ),
-      Separator(h, { decorative: false, className: stylex.props(styles.divider).className }),
+      uiSeparator(h, { decorative: false, className: stylex.props(styles.divider).className }),
     );
 }
 
@@ -175,7 +176,7 @@ const LinkSample = Html.component({
   update: { Pressed: ($) => $.model + 1 },
   view: (h, count) =>
     h.div.children(
-      Button(h, { label: 'link sm', variant: 'link', small: true, onPress: LinkMessage.Pressed() }),
+      button(h, { label: 'link sm', variant: 'link', small: true, onPress: LinkMessage.Pressed() }),
       count > 0 && h.output(String(count)),
     ),
 });
@@ -183,7 +184,7 @@ function linkButton<M>(h: Html.H<M>) {
   return LinkSample(h, {});
 }
 function sidebarLabel<M>(h: Html.H<M>) {
-  return SidebarGroupLabel(h).children('Workspace');
+  return WebSidebar.sidebarGroupLabel(h).children('Workspace');
 }
 
 const SampleMessage = UiSchema.TaggedEnum({ Pressed: {}, Changed: { value: Schema.Boolean } });
@@ -200,7 +201,7 @@ const SamplePage = Html.component({
       SampleMessage.Changed({ value }),
     );
     const { name } = h.props;
-    return hasGallerySample(samples, name) ? samples[name]() : h.p('Demo not found');
+    return UiGallery.hasGallerySample(samples, name) ? samples[name]() : h.p('Demo not found');
   },
 });
 const demos = {
@@ -229,8 +230,8 @@ function proposal<M>(h: Html.H<M>, name: string | undefined) {
     // The stage the proposal opens in, holding the shape of its header until the chunk loads.
     fallback: (result) =>
       h.main.class(stylex.props(styles.stage).className).children(
-        result._tag === 'Failure'
-          ? Alert(h, {
+        AsyncResult.isFailure(result)
+          ? WebAlert.alert(h, {
               variant: 'destructive',
               icon: CircleAlert,
               title: 'Could not load the proposal',
@@ -241,9 +242,9 @@ function proposal<M>(h: Html.H<M>, name: string | undefined) {
               .attr('aria-label', 'Loading proposal')
               .class('flex max-w-xl flex-col gap-3')
               .children(
-                Skeleton(h, { height: 7, width: 80, className: 'max-w-full' }),
-                Skeleton(h, { height: 5 }),
-                Skeleton(h, { height: 5, width: '66%' }),
+                skeleton(h, { height: 7, width: 80, className: 'max-w-full' }),
+                skeleton(h, { height: 5 }),
+                skeleton(h, { height: 5, width: '66%' }),
               ),
       ),
   });
@@ -271,12 +272,14 @@ function gallery<M>(h: Html.H<M>, name?: string) {
                 ),
             ),
           h.div.class(stylex.props(styles.groups).className).children(
-            groupedGalleryNames(galleryNames).map((section) =>
+            groupedGalleryNames(UiGallery.galleryNames).map((section) =>
               h.section
                 .key(section.title)
                 .class(stylex.props(styles.groupCard).className)
                 .children(
-                  SidebarGroupLabel(h).children(`${section.title} (${section.items.length})`),
+                  WebSidebar.sidebarGroupLabel(h).children(
+                    `${section.title} (${section.items.length})`,
+                  ),
                   h.ul.class(stylex.props(styles.index).className).children(
                     section.items.map((key) =>
                       h.li

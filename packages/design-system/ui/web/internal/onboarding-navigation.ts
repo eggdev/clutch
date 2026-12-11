@@ -6,7 +6,7 @@ import type { Html } from 'effect/ui/html';
 
 type ButtonBuilder<M> = ReturnType<Html.H<M>['button']['attr']>;
 
-const cx = (...styles: Array<(typeof s)[keyof typeof s]>) => stylex.props(...styles).className;
+const cx = (...styles: (typeof s)[keyof typeof s][]) => stylex.props(...styles).className;
 
 /**
  * The list of reached steps. It is visually hidden until focus enters it, so

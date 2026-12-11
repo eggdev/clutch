@@ -1,70 +1,76 @@
 import { LayoutAnimation, Pan } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import { nativeMetrics } from '@repo/design-system/ui/native-tokens';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { slideToUnlock } from '@repo/design-system/ui/native/styles/micro-craft';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as NativeTokens from '@repo/design-system/ui/native-tokens';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { slideToUnlock as slideToUnlockStyles } from '@repo/design-system/ui/native/styles/micro-craft';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import type { SlideToUnlockOptions } from '@repo/design-system/ui/slide-to-unlock-options';
-import {
-  SLIDE_HANDLE_STEPS,
-  cancelSlide,
-  deriveSlideToUnlock,
-  dragSlide,
-  grabSlide,
-  keySlide,
-  measureSlide,
-  panSlide,
-  releaseSlide,
-  settleSlide,
-  slideToUnlockEvents,
-  slideToUnlockInit,
-  slideToUnlockMessage,
-  slideToUnlockSpec,
-} from '@repo/design-system/ui/slide-to-unlock-state';
+import * as SlideToUnlockState from '@repo/design-system/ui/slide-to-unlock-state';
 import { Check, ChevronsRight } from 'lucide';
 
 const SlideToUnlockControl = Native.component({
-  ...slideToUnlockSpec,
-  reads: nativeThemeReads,
+  ...SlideToUnlockState.slideToUnlockSpec,
+  reads: Theme.nativeThemeReads,
 }).make({
-  init: ($) => slideToUnlockInit($.props),
+  init: ($) => SlideToUnlockState.slideToUnlockInit($.props),
   update: {
-    Grabbed: ($) => $.evolve(grabSlide(settleSlide($.props, $.model), $.props.disabled)),
-    Dragged: ($, { fraction }) => $.evolve(dragSlide(settleSlide($.props, $.model), fraction)),
-    Panned: ($, { dx }) => $.evolve(panSlide(settleSlide($.props, $.model), dx)),
-    Measured: ($, { travel }) => $.evolve(measureSlide($.model, travel)),
+    Grabbed: ($) =>
+      $.evolve(
+        SlideToUnlockState.grabSlide(
+          SlideToUnlockState.settleSlide($.props, $.model),
+          $.props.disabled,
+        ),
+      ),
+    Dragged: ($, { fraction }) =>
+      $.evolve(
+        SlideToUnlockState.dragSlide(SlideToUnlockState.settleSlide($.props, $.model), fraction),
+      ),
+    Panned: ($, { dx }) =>
+      $.evolve(SlideToUnlockState.panSlide(SlideToUnlockState.settleSlide($.props, $.model), dx)),
+    Measured: ($, { travel }) => $.evolve(SlideToUnlockState.measureSlide($.model, travel)),
     Released: ($) => {
-      const step = releaseSlide(settleSlide($.props, $.model));
+      const step = SlideToUnlockState.releaseSlide(
+        SlideToUnlockState.settleSlide($.props, $.model),
+      );
       const base = $.evolve(step.model);
-      const next = step.event === 'Unlocked' ? base.emit(slideToUnlockEvents.Unlocked()) : base;
+      const next =
+        step.event === 'Unlocked'
+          ? base.emit(SlideToUnlockState.slideToUnlockEvents.Unlocked())
+          : base;
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     Cancelled: ($) => {
-      const next = $.evolve(cancelSlide(settleSlide($.props, $.model)));
+      const next = $.evolve(
+        SlideToUnlockState.cancelSlide(SlideToUnlockState.settleSlide($.props, $.model)),
+      );
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
     Key: ($, { key }) => {
-      const step = keySlide(settleSlide($.props, $.model), key, $.props.disabled);
+      const step = SlideToUnlockState.keySlide(
+        SlideToUnlockState.settleSlide($.props, $.model),
+        key,
+        $.props.disabled,
+      );
       const base = $.evolve(step.model);
       let next = base;
       if (step.event === 'Unlocked') {
-        next = base.emit(slideToUnlockEvents.Unlocked());
+        next = base.emit(SlideToUnlockState.slideToUnlockEvents.Unlocked());
       } else if (step.event === 'Reset') {
-        next = base.emit(slideToUnlockEvents.Reset());
+        next = base.emit(SlideToUnlockState.slideToUnlockEvents.Reset());
       }
       return $.reads.theme.reducedMotion ? next : next.viewTransition([LayoutAnimation.spring]);
     },
   },
   parts: (p, model) => {
-    const derived = deriveSlideToUnlock(p.props, model);
-    const handleSize = nativeMetrics.spacing * SLIDE_HANDLE_STEPS;
+    const derived = SlideToUnlockState.deriveSlideToUnlock(p.props, model);
+    const handleSize = NativeTokens.nativeMetrics.spacing * SlideToUnlockState.SLIDE_HANDLE_STEPS;
     return {
       ...derived,
       travel: model.travel,
       track: p.part('view', (view) =>
         view.on('layout', ({ layout }) =>
-          slideToUnlockMessage.Measured({ travel: layout.width - handleSize }),
+          SlideToUnlockState.slideToUnlockMessage.Measured({ travel: layout.width - handleSize }),
         ),
       ),
       handle: p.part('view', (view) =>
@@ -73,28 +79,32 @@ const SlideToUnlockControl = Native.component({
           {
             props: { axis: 'x', threshold: 2 },
             onStart: () =>
-              derived.disabled || derived.unlocked ? undefined : slideToUnlockMessage.Grabbed(),
-            onMove: (g) => slideToUnlockMessage.Panned({ dx: g.dx }),
-            onEnd: () => slideToUnlockMessage.Released(),
-            onCancel: () => slideToUnlockMessage.Cancelled(),
+              derived.disabled || derived.unlocked
+                ? undefined
+                : SlideToUnlockState.slideToUnlockMessage.Grabbed(),
+            onMove: (g) => SlideToUnlockState.slideToUnlockMessage.Panned({ dx: g.dx }),
+            onEnd: () => SlideToUnlockState.slideToUnlockMessage.Released(),
+            onCancel: () => SlideToUnlockState.slideToUnlockMessage.Cancelled(),
           },
         ).on('accessibilityAction', ({ actionName }) => {
           if (actionName === 'increment') {
-            return slideToUnlockMessage.Key({ key: 'ArrowRight' });
+            return SlideToUnlockState.slideToUnlockMessage.Key({ key: 'ArrowRight' });
           }
           if (actionName === 'decrement') {
-            return slideToUnlockMessage.Key({ key: 'ArrowLeft' });
+            return SlideToUnlockState.slideToUnlockMessage.Key({ key: 'ArrowLeft' });
           }
-          return slideToUnlockMessage.Key({ key: derived.unlocked ? 'Home' : 'Enter' });
+          return SlideToUnlockState.slideToUnlockMessage.Key({
+            key: derived.unlocked ? 'Home' : 'Enter',
+          });
         }),
       ),
     };
   },
 });
 
-export function SlideToUnlock<M>(h: ThemedH<M>, options: SlideToUnlockOptions<M>) {
+export function slideToUnlock<M>(h: ThemedH<M>, options: SlideToUnlockOptions<M>) {
   const { theme } = h.reads;
-  const styles = slideToUnlock(theme);
+  const styles = slideToUnlockStyles(theme);
   const label = options.label ?? 'Slide to unlock';
   const unlockedLabel = options.unlockedLabel ?? 'Unlocked';
   return SlideToUnlockControl(h, {
@@ -151,7 +161,7 @@ export function SlideToUnlock<M>(h: ThemedH<M>, options: SlideToUnlockOptions<M>
                 ...(parts.disabled && { opacity: 0.5 }),
               })
               .children(
-                Icon(h, {
+                icon(h, {
                   icon: parts.unlocked ? Check : ChevronsRight,
                   size: 20,
                   color: theme.onAccent,

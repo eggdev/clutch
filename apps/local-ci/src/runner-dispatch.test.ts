@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { allowConsole } from '@tools/testing/console-guard';
+import * as ConsoleGuard from '@tools/testing/console-guard';
 
-import { createRunnerPool } from '@/runners';
+import * as Runners from '@/runners';
 import type { RunnersConfig, RunnersIo } from '@/runners';
 
 const repo = 'fixture/web';
@@ -20,13 +20,13 @@ function fixture(overrides: Partial<RunnersIo> = {}) {
     now: 100_000,
     discoveries: 0,
     cleanups: 0,
-    deleted: [] as Array<string>,
-    offline: [] as Array<string>,
-    starts: [] as Array<string>,
+    deleted: [] as string[],
+    offline: [] as string[],
+    starts: [] as string[],
     jobs: ['queued', 'queued', 'queued'],
   };
-  const exits: Array<(code: number) => void> = [];
-  const pool = createRunnerPool({
+  const exits: ((code: number) => void)[] = [];
+  const pool = Runners.createRunnerPool({
     hostname: () => 'box',
     now: () => log.now,
     exists: () => false,
@@ -100,8 +100,8 @@ test('two polls share one bounded registration batch and one cleanup per repo', 
 test('a failed registration or synchronous Docker failure leaves the slot reusable', async () => {
   let posts = 0;
   let starts = 0;
-  allowConsole('error', 'runners: setup failed for fixture/web job=0 slot=0');
-  allowConsole('error', 'runners: slot 1 could not start Docker');
+  ConsoleGuard.allowConsole('error', 'runners: setup failed for fixture/web job=0 slot=0');
+  ConsoleGuard.allowConsole('error', 'runners: slot 1 could not start Docker');
   const { pool, log } = fixture({
     postJson() {
       posts += 1;
@@ -135,7 +135,7 @@ test('a failed registration or synchronous Docker failure leaves the slot reusab
 
 test('a release coalesces early exits, refreshes demand, and does not wait ten seconds', async () => {
   const stop = new AbortController();
-  const waits: Array<number> = [];
+  const waits: number[] = [];
   const { pool, log, release } = fixture({
     async wait(ms, signal) {
       waits.push(ms);
@@ -163,7 +163,7 @@ test('a release coalesces early exits, refreshes demand, and does not wait ten s
 
 test('time spent registering counts towards the interval, and a full pool avoids more reads', async () => {
   const stop = new AbortController();
-  const waits: Array<number> = [];
+  const waits: number[] = [];
   const { pool, log, release } = fixture({
     postJson() {
       log.now += 250;
@@ -218,7 +218,7 @@ test('a broken image backs off across wakeups and cannot occupy every slot again
     ...config,
     repos: { ...config.repos, 'fixture/other': { image: 'other', labels, sticky_caches: false } },
   };
-  const jobs: Array<string> = [];
+  const jobs: string[] = [];
   const { pool, log } = fixture({
     spawnRunner(args) {
       const image = args.at(-1) ?? '';
@@ -240,7 +240,7 @@ test('a broken image backs off across wakeups and cannot occupy every slot again
 
 test('a stop during discovery suppresses all subsequent job requests', async () => {
   const stop = new AbortController();
-  const requests: Array<string> = [];
+  const requests: string[] = [];
   const { pool, log } = fixture({
     fetchJson(_, route) {
       requests.push(route);

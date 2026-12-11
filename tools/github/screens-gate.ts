@@ -12,9 +12,9 @@ type GateMode = (typeof gateModes)[number];
 export type ScreensConfig = {
   gate: GateMode;
   /** Globs of the files that a user can see. */
-  paths: Array<string>;
+  paths: string[];
   /** Globs that `paths` matches but a user cannot see, such as tests. */
-  exclude: Array<string>;
+  exclude: string[];
 };
 
 /** The template's user-visible paths: the web and native app source, feature screens and the design system. */
@@ -43,14 +43,14 @@ export const defaultScreens: ScreensConfig = {
   ],
 };
 
-const globs = (value: unknown, key: string, fallback: Array<string>) => {
+const globs = (value: unknown, key: string, fallback: string[]) => {
   if (value === undefined) {
     return fallback;
   }
   if (!Array.isArray(value) || !value.every((item) => typeof item === 'string' && item.trim())) {
     throw new Error(`screens.${key} in clutch.yaml must be a list of globs.`);
   }
-  return value as Array<string>;
+  return value as string[];
 };
 
 /** `screens` in the text of a clutch.yaml, with the defaults for each key it leaves out. A bad value throws. */

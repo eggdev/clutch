@@ -5,7 +5,7 @@ import type { RollingNumberOptions } from '@repo/design-system/ui/rolling-number
  * A number. Native draws it as plain text in the type of the text around it,
  * with digits of one width, so the number does not roll between values.
  */
-export function RollingNumber<M>(h: ThemedH<M>, options: RollingNumberOptions) {
+export function rollingNumber<M>(h: ThemedH<M>, options: RollingNumberOptions) {
   return h.text
     .key(options.key)
     .style({ fontVariant: ['tabular-nums'] })

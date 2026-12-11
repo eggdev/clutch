@@ -1,16 +1,4 @@
-import {
-  filterBuilderEvents,
-  filterBuilderMessage,
-  filterBuilderSpec,
-  filterIconKey,
-  filterIsMulti as isMulti,
-  filterNegations as negated,
-  filterNeedsValue,
-  filterOperatorLabel,
-  filterOperators,
-  isFilterOperator,
-  filterBuilderLabels,
-} from '@repo/design-system/ui/filter-builder-options';
+import * as UiFilterBuilderOptions from '@repo/design-system/ui/filter-builder-options';
 import type {
   FilterBuilderOptions,
   FilterPicker as PickerOf,
@@ -20,10 +8,15 @@ import type {
 import { fillLabel } from '@repo/design-system/ui/labels';
 import { Component } from 'effect/ui';
 
-type Model = typeof filterBuilderSpec.model.Type;
-type Props = typeof filterBuilderSpec.props.Type;
-type Msg = typeof filterBuilderMessage.Type;
-type Update = Component.Update<Model, Msg, typeof filterBuilderEvents.Type, Props>;
+type Model = typeof UiFilterBuilderOptions.filterBuilderSpec.model.Type;
+type Props = typeof UiFilterBuilderOptions.filterBuilderSpec.props.Type;
+type Msg = typeof UiFilterBuilderOptions.filterBuilderMessage.Type;
+type Update = Component.Update<
+  Model,
+  Msg,
+  typeof UiFilterBuilderOptions.filterBuilderEvents.Type,
+  Props
+>;
 export type FilterFieldProps = Props['fields'][number];
 export type FilterRuleModel = Model['rules'][number];
 
@@ -35,7 +28,7 @@ const commit = ($: Update, rules: ReadonlyArray<FilterRuleModel>, extra: Partial
       count: rules.length,
     }),
   }).emit(
-    filterBuilderEvents.Changed({
+    UiFilterBuilderOptions.filterBuilderEvents.Changed({
       rules: rules.map((r) => ({ field: r.field, operator: r.operator, values: [...r.values] })),
     }),
   );
@@ -58,10 +51,10 @@ const updatePicker = ($: Update, message: Msg) => {
 
 /** The values a rule keeps when its operator changes. */
 const keptValues = (operator: string, values: ReadonlyArray<string>) => {
-  if (!filterNeedsValue(operator)) {
+  if (!UiFilterBuilderOptions.filterNeedsValue(operator)) {
     return [];
   }
-  return isMulti(operator) ? values : values.slice(0, 1);
+  return UiFilterBuilderOptions.filterIsMulti(operator) ? values : values.slice(0, 1);
 };
 
 const updateValues = ($: Update, message: Msg) => {
@@ -81,7 +74,7 @@ const updateValues = ($: Update, message: Msg) => {
     if (rule === undefined) {
       return $.model;
     }
-    const multi = isMulti(rule.operator);
+    const multi = UiFilterBuilderOptions.filterIsMulti(rule.operator);
     const toggled = rule.values.includes(message.value)
       ? rule.values.filter((v) => v !== message.value)
       : [...rule.values, message.value];
@@ -103,7 +96,10 @@ const updateValues = ($: Update, message: Msg) => {
   if (message._tag === 'Negated') {
     return commit(
       $,
-      edit((r) => ({ ...r, operator: negated[r.operator] ?? r.operator })),
+      edit((r) => ({
+        ...r,
+        operator: UiFilterBuilderOptions.filterNegations[r.operator] ?? r.operator,
+      })),
       closed,
     );
   }
@@ -118,7 +114,7 @@ const updateRules = ($: Update, message: Msg) => {
       return $.model;
     }
     const fallback = field.type === 'text' ? 'contains' : 'any_of';
-    const values: Array<string> = [];
+    const values: string[] = [];
     const rule = {
       uid: $.model.nextUid,
       field: field.id,
@@ -150,7 +146,7 @@ const updateRules = ($: Update, message: Msg) => {
 };
 
 export const filterBuilderState = {
-  init: Component.define(filterBuilderSpec).init(($): Model => ({
+  init: Component.define(UiFilterBuilderOptions.filterBuilderSpec).init(($): Model => ({
     rules: $.props.defaultRules.map((r, i) => ({
       uid: i + 1,
       field: r.field,
@@ -195,9 +191,9 @@ const chipSummary = (
 export function filterChip(field: FilterFieldProps, rule: FilterRuleModel, words: Props['labels']) {
   const labels = rule.values.map((v) => field.options.find((o) => o.value === v)?.label ?? v);
   const count = labels.length;
-  const needs = filterNeedsValue(rule.operator);
+  const needs = UiFilterBuilderOptions.filterNeedsValue(rule.operator);
   const summary = chipSummary(field.type, needs, labels, words);
-  const op = filterOperatorLabel(field, rule.operator);
+  const op = UiFilterBuilderOptions.filterOperatorLabel(field, rule.operator);
   const aria = `${field.label} ${op}${needs && count > 0 ? ` ${summary}` : ''}`;
   const only = count === 1 ? field.options.find((o) => o.value === rule.values[0]) : undefined;
   return {
@@ -225,9 +221,9 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
     const items = props.fields.map((f) => ({
       key: f.id,
       label: f.label,
-      icon: filterIconKey(f),
+      icon: UiFilterBuilderOptions.filterIconKey(f),
       checked: false,
-      message: filterBuilderMessage.Added({ field: f.id }),
+      message: UiFilterBuilderOptions.filterBuilderMessage.Added({ field: f.id }),
     }));
     return {
       kind: 'list',
@@ -243,11 +239,11 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
     return {
       kind: 'list',
       label: fillLabel(props.labels.fieldOperator, { field: field.label }),
-      items: filterOperators(field).map((op) => ({
+      items: UiFilterBuilderOptions.filterOperators(field).map((op) => ({
         key: op,
-        label: filterOperatorLabel(field, op),
+        label: UiFilterBuilderOptions.filterOperatorLabel(field, op),
         checked: rule.operator === op,
-        message: filterBuilderMessage.SetOperator({ uid, operator: op }),
+        message: UiFilterBuilderOptions.filterBuilderMessage.SetOperator({ uid, operator: op }),
       })),
     };
   }
@@ -261,9 +257,9 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
           label: props.labels.duplicate,
           icon: 'copy',
           checked: false,
-          message: filterBuilderMessage.Duplicated({ uid }),
+          message: UiFilterBuilderOptions.filterBuilderMessage.Duplicated({ uid }),
         },
-        ...(negated[rule.operator] === undefined
+        ...(UiFilterBuilderOptions.filterNegations[rule.operator] === undefined
           ? []
           : [
               {
@@ -271,7 +267,7 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
                 label: props.labels.negate,
                 icon: 'ban',
                 checked: false,
-                message: filterBuilderMessage.Negated({ uid }),
+                message: UiFilterBuilderOptions.filterBuilderMessage.Negated({ uid }),
               },
             ]),
         {
@@ -280,7 +276,7 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
           icon: 'trash',
           checked: false,
           danger: true,
-          message: filterBuilderMessage.Removed({ uid }),
+          message: UiFilterBuilderOptions.filterBuilderMessage.Removed({ uid }),
         },
       ],
     };
@@ -291,7 +287,7 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
   if (field.type === 'text') {
     return {
       kind: 'text',
-      label: `${field.label} ${filterOperatorLabel(field, rule.operator)}`,
+      label: `${field.label} ${UiFilterBuilderOptions.filterOperatorLabel(field, rule.operator)}`,
       typeValue: props.labels.typeValue,
       value: rule.values[0] ?? '',
       uid,
@@ -310,14 +306,14 @@ export function filterPicker(props: Props, model: Model): FilterPicker | undefin
         label: o.label,
         tone: asTone(o.tone),
         checked: rule.values.includes(o.value),
-        message: filterBuilderMessage.PickedValue({ uid, value: o.value }),
+        message: UiFilterBuilderOptions.filterBuilderMessage.PickedValue({ uid, value: o.value }),
       })),
     ),
   };
 }
 
-const definedLabels = (labels: Partial<Record<string, string>> | undefined) => {
-  const out: Record<string, string> = {};
+const definedLabels = (labels: Partial<globalThis.Record<string, string>> | undefined) => {
+  const out: globalThis.Record<string, string> = {};
   for (const [operator, label] of Object.entries(labels ?? {})) {
     if (label !== undefined) {
       out[operator] = label;
@@ -344,7 +340,7 @@ export const filterBuilderProps = <M>(options: FilterBuilderOptions<M>): Props =
   })),
   label: options.label ?? 'Filters',
   clearLabel: options.clearLabel ?? 'Clear',
-  labels: { ...filterBuilderLabels, ...options.labels },
+  labels: { ...UiFilterBuilderOptions.filterBuilderLabels, ...options.labels },
   className: options.className ?? '',
 });
 
@@ -362,7 +358,7 @@ export const filterBuilderEmit = <M>(options: FilterBuilderOptions<M>) => ({
     options.onChange?.(
       rules.map((r) => ({
         field: r.field,
-        operator: isFilterOperator(r.operator) ? r.operator : 'is',
+        operator: UiFilterBuilderOptions.isFilterOperator(r.operator) ? r.operator : 'is',
         values: r.values,
       })),
     ),

@@ -4,19 +4,19 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { checkHarness, limits } from '@/bench/harness';
-import { renderResult, resultFile, writeResult } from '@/bench/report';
+import * as Harness from '@/bench/harness';
+import * as Report from '@/bench/report';
 import type { BenchResult } from '@/bench/report';
-import { liveCheckouts, runPair } from '@/bench/run';
+import * as Run from '@/bench/run';
 import type { PairResult } from '@/bench/run';
-import { loadSuite, pick } from '@/bench/suite';
+import * as Suite from '@/bench/suite';
 import { loadClutchConfig } from '@/clutch-config/load';
-import { factoryTreeRoot } from '@/factory/check';
-import { gitOrThrow } from '@/git';
+import * as Check from '@/factory/check';
+import * as Git from '@/git';
 
 /** Removes each scratch checkout when a person stops the run. */
 function stop(signal: NodeJS.Signals) {
-  for (const dir of liveCheckouts) {
+  for (const dir of Run.liveCheckouts) {
     rmSync(dir, { recursive: true, force: true });
   }
   process.exit(signal === 'SIGINT' ? 130 : 143);
@@ -36,7 +36,7 @@ function removeOnSignal() {
  * task of the suite with each config, one pair at a time. A run of the whole
  * suite writes its result file. A run with --config or --task only prints.
  */
-export async function benchCommand(args: Array<string>, cwd: string) {
+export async function benchCommand(args: string[], cwd: string) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -51,33 +51,33 @@ export async function benchCommand(args: Array<string>, cwd: string) {
     console.error('Run clutch bench <name>, with the name of a folder in benchmarks/.');
     return 1;
   }
-  const repo = await gitOrThrow(cwd, 'rev-parse', '--show-toplevel');
+  const repo = await Git.gitOrThrow(cwd, 'rev-parse', '--show-toplevel');
   const loaded = await loadClutchConfig(repo);
   if (loaded.kind === 'invalid') {
     throw new Error('clutch.yaml is not valid. Run `clutch doctor --check` to see why.');
   }
   const treeDir = path.resolve(
     repo,
-    factoryTreeRoot(loaded.kind === 'loaded' ? loaded.config : undefined),
+    Check.factoryTreeRoot(loaded.kind === 'loaded' ? loaded.config : undefined),
   );
-  const suite = await loadSuite(treeDir, name);
-  const configs = pick(suite.configs, values.config, '--config');
-  const tasks = pick(suite.tasks, values.task, '--task');
+  const suite = await Suite.loadSuite(treeDir, name);
+  const configs = Suite.pick(suite.configs, values.config, '--config');
+  const tasks = Suite.pick(suite.tasks, values.task, '--task');
   for (const config of configs) {
-    checkHarness(config.harness, config.model);
+    Harness.checkHarness(config.harness, config.model);
   }
   const logs = await mkdtemp(path.join(tmpdir(), `clutch-bench-${name}-logs-`));
   const progress = (text: string) => (values.json ? console.error(text) : console.log(text));
   progress(
-    `Running ${tasks.length} tasks with ${configs.length} configs. Each agent run stops after ${limits.minutes} minutes or ${limits.turns} turns. Logs: ${logs}`,
+    `Running ${tasks.length} tasks with ${configs.length} configs. Each agent run stops after ${Harness.limits.minutes} minutes or ${Harness.limits.turns} turns. Logs: ${logs}`,
   );
-  const runs: Array<PairResult> = [];
+  const runs: PairResult[] = [];
   const stopHandling = removeOnSignal();
   try {
     for (const task of tasks) {
       for (const config of configs) {
         const log = path.join(logs, `${task.name}-${config.name}.log`);
-        const run = await runPair(repo, suite, task, config, log);
+        const run = await Run.runPair(repo, suite, task, config, log);
         progress(
           `${task.name} with ${config.name}: ${run.pass ? 'pass' : 'fail'} (${run.exit}, ${run.seconds}s, ${run.lines} lines)`,
         );
@@ -90,21 +90,23 @@ export async function benchCommand(args: Array<string>, cwd: string) {
   const result: BenchResult = {
     benchmark: name,
     date: new Date().toISOString(),
-    commit: await gitOrThrow(repo, 'rev-parse', 'HEAD'),
+    commit: await Git.gitOrThrow(repo, 'rev-parse', 'HEAD'),
     agent: suite.agent,
-    limits,
+    limits: Harness.limits,
     runs,
   };
   const whole = values.config.length === 0 && values.task.length === 0;
-  const file = whole ? resultFile(path.join(treeDir, 'benchmarks', name), result) : undefined;
+  const file = whole
+    ? Report.resultFile(path.join(treeDir, 'benchmarks', name), result)
+    : undefined;
   if (file) {
-    await writeResult(file, result);
+    await Report.writeResult(file, result);
   }
   if (values.json) {
     console.log(JSON.stringify(result, null, 2));
     return 0;
   }
-  console.log(`\n${renderResult(result)}\n`);
+  console.log(`\n${Report.renderResult(result)}\n`);
   console.log(
     file
       ? `Wrote ${path.relative(cwd, file)}.`

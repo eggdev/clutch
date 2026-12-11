@@ -11,10 +11,10 @@ export const PERIODS: ReadonlyArray<{ readonly value: PeriodId; readonly label: 
 ];
 
 /** Budgets are monthly: a quarter is four months, the year to date ten. */
-const MONTHS: Readonly<Record<PeriodId, number>> = { month: 1, quarter: 4, ytd: 10 };
-const COLUMN: Readonly<Record<PeriodId, 0 | 1 | 2>> = { month: 0, quarter: 1, ytd: 2 };
+const MONTHS: Readonly<globalThis.Record<PeriodId, number>> = { month: 1, quarter: 4, ytd: 10 };
+const COLUMN: Readonly<globalThis.Record<PeriodId, 0 | 1 | 2>> = { month: 0, quarter: 1, ytd: 2 };
 
-export const PERIOD_NAME: Readonly<Record<PeriodId, string>> = {
+export const PERIOD_NAME: Readonly<globalThis.Record<PeriodId, string>> = {
   month: 'October 2026',
   quarter: 'July to October 2026',
   ytd: 'January to October 2026',

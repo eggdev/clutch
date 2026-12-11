@@ -11,7 +11,12 @@ export const recordStrengths: ReadonlyArray<RecordStrength> = [
   'none',
 ];
 
-const rank: Record<RecordStrength, number> = { none: 0, veryweak: 1, weak: 2, strong: 3 };
+const rank: globalThis.Record<RecordStrength, number> = {
+  none: 0,
+  veryweak: 1,
+  weak: 2,
+  strong: 3,
+};
 
 /** The rows that match the search (name, tags, last contact and strength) and the strength filter, by name. */
 export function filterRecords(

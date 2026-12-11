@@ -22,7 +22,7 @@ export type Context = {
   clock: Clock;
   log: (line: string) => void;
   /** Asks local CI to run checks `jobs` at `sha`: `local-ci test <repo> <sha> <job...>`. It returns at once. */
-  localCi: (sha: string, jobs: Array<string>) => Promise<Result>;
+  localCi: (sha: string, jobs: string[]) => Promise<Result>;
   /** Releases the default branch when it is still at `sha`. See tools/release/publish.ts. */
   release: (sha: string) => Promise<Released>;
   /** Deploys `sha`, the verified tip, through tools/deploy.ts. Returns the exit code. */

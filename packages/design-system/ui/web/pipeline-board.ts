@@ -1,25 +1,15 @@
 import type { KanbanColumn, KanbanMove } from '@repo/design-system/ui/kanban-options';
 import { fillLabel } from '@repo/design-system/ui/labels';
 import type { PipelineBoardOptions } from '@repo/design-system/ui/pipeline-board-options';
-import {
-  pipelineBoardEmit,
-  pipelineBoardMessage as Message,
-  pipelineBoardProps,
-  pipelineBoardSpec,
-  pipelineAnnouncement,
-  pipelineBoardState,
-  pipelineDropMessage,
-  pipelineViews,
-  pipelineVisible,
-} from '@repo/design-system/ui/pipeline-board-state';
+import * as PipelineBoardState from '@repo/design-system/ui/pipeline-board-state';
 import type { PipelineCardProps } from '@repo/design-system/ui/pipeline-board-state';
 import { workspaceViews as styles } from '@repo/design-system/ui/styles/workspace-views';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { dataError, dataLoading } from '@repo/design-system/ui/web/internal/data-state';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import * as DataState from '@repo/design-system/ui/web/internal/data-state';
 import { a11y } from '@repo/design-system/ui/web/internal/visually-hidden';
 import { workspaceViewsWeb as web } from '@repo/design-system/ui/web/internal/workspace-views.stylex';
-import { Kanban } from '@repo/design-system/ui/web/kanban';
-import { SearchInput } from '@repo/design-system/ui/web/search-input';
+import { kanban } from '@repo/design-system/ui/web/kanban';
+import { searchInput } from '@repo/design-system/ui/web/search-input';
 import * as stylex from '@stylexjs/stylex';
 import { Html } from 'effect/ui/html';
 import { ArrowLeft, ArrowRight } from 'lucide';
@@ -27,12 +17,12 @@ import { ArrowLeft, ArrowRight } from 'lucide';
 type Style = false | null | undefined | stylex.StaticStyles;
 const css = (...parts: ReadonlyArray<Style>) => stylex.props(...parts).className;
 
-const Control = Html.component(pipelineBoardSpec).make({
-  ...pipelineBoardState,
+const Control = Html.component(PipelineBoardState.pipelineBoardSpec).make({
+  ...PipelineBoardState.pipelineBoardState,
   view: (h, model) => {
     const { title, description, labels, pending, className } = h.props;
     const id = h.id('pipeline');
-    const columns = pipelineVisible(h.props, model);
+    const columns = PipelineBoardState.pipelineVisible(h.props, model);
     const list = model.view === 'list';
     const query = model.query.trim();
     const emptyText = query === '' ? labels.empty : fillLabel(labels.noMatches, { query });
@@ -42,11 +32,9 @@ const Control = Html.component(pipelineBoardSpec).make({
         .class(css(styles.cardBody))
         .children(
           h.span.class(css(styles.cardName)).children(card.name),
-          card.detail === '' ? null : h.span.class(css(styles.cardMeta)).children(card.detail),
-          card.age === ''
-            ? null
-            : h.span.class(css(styles.cardMeta, web.tabular)).children(card.age),
-          card.note === '' ? null : h.span.class(css(styles.cardMeta)).children(card.note),
+          card.detail !== '' && h.span.class(css(styles.cardMeta)).children(card.detail),
+          card.age !== '' && h.span.class(css(styles.cardMeta, web.tabular)).children(card.age),
+          card.note !== '' && h.span.class(css(styles.cardMeta)).children(card.note),
         );
 
     const step = (card: PipelineCardProps, to: string, delta: number, icon: typeof ArrowLeft) =>
@@ -58,8 +46,8 @@ const Control = Html.component(pipelineBoardSpec).make({
           disabled: pending.includes(card.id) ? '' : undefined,
         })
         .class(css(styles.moveButton, web.control))
-        .on('click', Message.Stepped({ id: card.id, delta }))
-        .children(Icon(h, { icon, size: 14 }));
+        .on('click', PipelineBoardState.pipelineBoardMessage.Stepped({ id: card.id, delta }))
+        .children(uiIcon(h, { icon, size: 14 }));
 
     const stages = () =>
       columns.map((column, index) =>
@@ -91,12 +79,10 @@ const Control = Html.component(pipelineBoardSpec).make({
                       h.span
                         .class(css(styles.cardActions))
                         .children(
-                          h.props.readOnly || columns[index - 1] === undefined
-                            ? null
-                            : step(card, columns[index - 1]?.label ?? '', -1, ArrowLeft),
-                          h.props.readOnly || columns[index + 1] === undefined
-                            ? null
-                            : step(card, columns[index + 1]?.label ?? '', 1, ArrowRight),
+                          !(h.props.readOnly || columns[index - 1] === undefined) &&
+                            step(card, columns[index - 1]?.label ?? '', -1, ArrowLeft),
+                          !(h.props.readOnly || columns[index + 1] === undefined) &&
+                            step(card, columns[index + 1]?.label ?? '', 1, ArrowRight),
                         ),
                     ),
                 ),
@@ -105,19 +91,19 @@ const Control = Html.component(pipelineBoardSpec).make({
 
     const body = () => {
       if (h.props.status === 'error') {
-        return dataError(h, {
+        return DataState.dataError(h, {
           message: h.props.errorMessage === '' ? labels.error : h.props.errorMessage,
           retryLabel: labels.retry,
-          onRetry: h.props.canRetry ? Message.Retried() : undefined,
+          onRetry: h.props.canRetry ? PipelineBoardState.pipelineBoardMessage.Retried() : undefined,
         });
       }
       if (h.props.status === 'loading' && list) {
-        return dataLoading(h, { label: labels.loading, rows: 4 });
+        return DataState.dataLoading(h, { label: labels.loading, rows: 4 });
       }
       if (list) {
         return stages();
       }
-      return Kanban(h, {
+      return kanban(h, {
         key: `${id}-board`,
         label: title,
         status: h.props.status === 'loading' ? 'loading' : 'ready',
@@ -132,7 +118,7 @@ const Control = Html.component(pipelineBoardSpec).make({
           ? {}
           : {
               onMove: (move: KanbanMove, next: ReadonlyArray<KanbanColumn<PipelineCardProps>>) =>
-                pipelineDropMessage(next, move),
+                PipelineBoardState.pipelineDropMessage(next, move),
             }),
       });
     };
@@ -144,24 +130,23 @@ const Control = Html.component(pipelineBoardSpec).make({
         h.div.class(css(styles.boardHeader)).children(
           h.div.children(
             h.p.class(css(styles.boardTitle)).children(title),
-            description === ''
-              ? null
-              : h.p.class(css(styles.boardDescription)).children(description),
+            description !== '' && h.p.class(css(styles.boardDescription)).children(description),
           ),
           h.div.class(css(styles.boardControls)).children(
             h.div.class(css(styles.boardSearch)).children(
-              SearchInput(h, {
+              searchInput(h, {
                 value: model.query,
                 attrs: { 'aria-label': labels.filter, placeholder: `${labels.filter}…` },
-                onInput: (value) => Message.Searched({ query: value }),
-                onClear: () => Message.Searched({ query: '' }),
+                onInput: (value) =>
+                  PipelineBoardState.pipelineBoardMessage.Searched({ query: value }),
+                onClear: () => PipelineBoardState.pipelineBoardMessage.Searched({ query: '' }),
               }),
             ),
             h.div
               .attrs({ role: 'radiogroup', 'aria-label': labels.views })
               .class(css(styles.viewSwitch))
               .children(
-                pipelineViews(labels).map((option) =>
+                PipelineBoardState.pipelineViews(labels).map((option) =>
                   h.button
                     .key(option.view)
                     .attrs({
@@ -176,7 +161,10 @@ const Control = Html.component(pipelineBoardSpec).make({
                         model.view === option.view && styles.viewButtonOn,
                       ),
                     )
-                    .on('click', Message.ViewChosen({ view: option.view }))
+                    .on(
+                      'click',
+                      PipelineBoardState.pipelineBoardMessage.ViewChosen({ view: option.view }),
+                    )
                     .children(option.label),
                 ),
               ),
@@ -186,7 +174,7 @@ const Control = Html.component(pipelineBoardSpec).make({
         h.div
           .attrs({ role: 'status', 'aria-live': 'polite' })
           .class(css(a11y.hidden))
-          .children(pipelineAnnouncement(h.props, model)),
+          .children(PipelineBoardState.pipelineAnnouncement(h.props, model)),
       );
   },
 });
@@ -199,10 +187,10 @@ const Control = Html.component(pipelineBoardSpec).make({
  * filter box narrows the cards by name, detail or note. The caller owns the
  * cards: each move arrives as `onMove`, and `applyPipelineMove` applies it.
  */
-export function PipelineBoard<M>(h: Html.H<M>, options: PipelineBoardOptions<M>) {
+export function pipelineBoard<M>(h: Html.H<M>, options: PipelineBoardOptions<M>) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
-    props: pipelineBoardProps(options),
-    onEmit: pipelineBoardEmit(options),
+    props: PipelineBoardState.pipelineBoardProps(options),
+    onEmit: PipelineBoardState.pipelineBoardEmit(options),
   });
 }

@@ -1,20 +1,9 @@
-import {
-  choroplethColors,
-  choroplethDataset,
-} from '@repo/design-system/ui/choropleth-chart-options';
+import * as UiChoroplethChartOptions from '@repo/design-system/ui/choropleth-chart-options';
 import type {
   ChoroplethChartOptions,
   ChoroplethDatum,
 } from '@repo/design-system/ui/choropleth-chart-options';
-import {
-  clamp,
-  formatCount,
-  insidePolygon,
-  placeTip,
-  polygonPath,
-  round,
-  stepIndex,
-} from '@repo/design-system/ui/specialty-chart-shared';
+import * as SpecialtyChartShared from '@repo/design-system/ui/specialty-chart-shared';
 import type { Point } from '@repo/design-system/ui/specialty-chart-shared';
 
 /** The map's extent in degrees: the longitudes of the world and the latitudes the regions span. */
@@ -25,16 +14,17 @@ const latSpan = 145;
 
 /** Renderer-neutral geometry of a choropleth: projected regions, their colors, the zoom, and the inspection card. */
 export function choroplethScene(options: ChoroplethChartOptions = {}) {
-  const data: ReadonlyArray<ChoroplethDatum> = options.data ?? choroplethDataset('value');
-  const colors = options.colors ?? choroplethColors;
+  const data: ReadonlyArray<ChoroplethDatum> =
+    options.data ?? UiChoroplethChartOptions.choroplethDataset('value');
+  const colors = options.colors ?? UiChoroplethChartOptions.choroplethColors;
   const width = Math.max(200, options.width ?? 640);
   const height = Math.max(120, options.height ?? Math.round((width * latSpan) / lonSpan));
   const bucketSize = Math.max(1, options.bucketSize ?? 90);
   const pad = 8;
   const scale = Math.min((width - pad * 2) / lonSpan, (height - pad * 2) / latSpan);
   const project = ([lon, lat]: readonly [number, number]): Point => ({
-    x: round(pad + (lon - west) * scale),
-    y: round(pad + (north - lat) * scale),
+    x: SpecialtyChartShared.round(pad + (lon - west) * scale),
+    y: SpecialtyChartShared.round(pad + (north - lat) * scale),
   });
   const regions = data.map((datum, index) => {
     const points = datum.ring.map(project);
@@ -46,19 +36,23 @@ export function choroplethScene(options: ChoroplethChartOptions = {}) {
       y0: Math.min(...ys),
       y1: Math.max(...ys),
     };
-    const bucket = clamp(Math.floor(datum.value / bucketSize), 0, colors.length - 1);
+    const bucket = SpecialtyChartShared.clamp(
+      Math.floor(datum.value / bucketSize),
+      0,
+      colors.length - 1,
+    );
     return {
       index,
       id: datum.id,
       name: datum.name,
       value: datum.value,
       points,
-      path: polygonPath(points),
+      path: SpecialtyChartShared.polygonPath(points),
       bounds,
       center: { x: (bounds.x0 + bounds.x1) / 2, y: (bounds.y0 + bounds.y1) / 2 },
       bucket,
       color: colors[bucket] ?? colors[0] ?? '',
-      summary: `${datum.name}: ${formatCount(datum.value)}`,
+      summary: `${datum.name}: ${SpecialtyChartShared.formatCount(datum.value)}`,
     };
   });
   const selected = regions.find((region) => region.id === options.selectedId);
@@ -73,10 +67,10 @@ export function choroplethScene(options: ChoroplethChartOptions = {}) {
     const zoomWidth = Math.max(wide, (tall * width) / height);
     const zoomHeight = (zoomWidth * height) / width;
     return {
-      x: round((x0 + x1) / 2 - zoomWidth / 2),
-      y: round((y0 + y1) / 2 - zoomHeight / 2),
-      width: round(zoomWidth),
-      height: round(zoomHeight),
+      x: SpecialtyChartShared.round((x0 + x1) / 2 - zoomWidth / 2),
+      y: SpecialtyChartShared.round((y0 + y1) / 2 - zoomHeight / 2),
+      width: SpecialtyChartShared.round(zoomWidth),
+      height: SpecialtyChartShared.round(zoomHeight),
     };
   })();
   const toBox = (point: Point): Point => ({
@@ -84,13 +78,13 @@ export function choroplethScene(options: ChoroplethChartOptions = {}) {
     y: ((point.y - view.y) / view.height) * height,
   });
   const graticule = [
-    ...Array.from({ length: 11 }, (_, i) => west + (i + 1) * 30).map((lon) => ({
+    ...globalThis.Array.from({ length: 11 }, (_, i) => west + (i + 1) * 30).map((lon) => ({
       key: `lon-${lon}`,
-      path: `M${round(project([lon, north]).x)},${round(project([lon, north]).y)} L${round(project([lon, -60]).x)},${round(project([lon, -60]).y)}`,
+      path: `M${SpecialtyChartShared.round(project([lon, north]).x)},${SpecialtyChartShared.round(project([lon, north]).y)} L${SpecialtyChartShared.round(project([lon, -60]).x)},${SpecialtyChartShared.round(project([lon, -60]).y)}`,
     })),
     ...[60, 30, 0, -30, -60].map((lat) => ({
       key: `lat-${lat}`,
-      path: `M${round(project([west, lat]).x)},${round(project([west, lat]).y)} L${round(project([west + lonSpan, lat]).x)},${round(project([west + lonSpan, lat]).y)}`,
+      path: `M${SpecialtyChartShared.round(project([west, lat]).x)},${SpecialtyChartShared.round(project([west, lat]).y)} L${SpecialtyChartShared.round(project([west + lonSpan, lat]).x)},${SpecialtyChartShared.round(project([west + lonSpan, lat]).y)}`,
     })),
   ];
   const label = options.valueLabel ?? 'Value';
@@ -116,10 +110,12 @@ export function choroplethScene(options: ChoroplethChartOptions = {}) {
       if (!region) {
         return null;
       }
-      return placeTip(
+      return SpecialtyChartShared.placeTip(
         {
           title: region.name,
-          rows: [{ label, value: formatCount(region.value), color: region.color }],
+          rows: [
+            { label, value: SpecialtyChartShared.formatCount(region.value), color: region.color },
+          ],
         },
         toBox(region.center),
         box,
@@ -129,10 +125,13 @@ export function choroplethScene(options: ChoroplethChartOptions = {}) {
     hit(x: number, y: number) {
       const sx = view.x + (x / width) * view.width;
       const sy = view.y + (y / height) * view.height;
-      const found = regions.findLast((region) => insidePolygon(region.points, sx, sy));
+      const found = regions.findLast((region) =>
+        SpecialtyChartShared.insidePolygon(region.points, sx, sy),
+      );
       return found ? found.index : -1;
     },
     /** The region an arrow key moves the inspection to; null clears. false when the key is no step. */
-    step: (current: number | null, key: string) => stepIndex(current, key, regions.length),
+    step: (current: number | null, key: string) =>
+      SpecialtyChartShared.stepIndex(current, key, regions.length),
   };
 }

@@ -2,16 +2,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { nativeApps } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { BuildConfiguration } from '@tools/native/build-identity';
-import { DeviceHostError } from '@tools/native/device-host';
+import * as DeviceHost from '@tools/native/device-host';
 import type { Platform } from '@tools/native/device-host';
-import {
-  checkBuildHost,
-  checkDeviceHost,
-  checkFingerprint,
-  safeAbsolutePathPattern,
-} from '@tools/native/preflight-checks';
+import * as PreflightChecks from '@tools/native/preflight-checks';
 import type {
   PreflightCheck,
   PreflightOptions,
@@ -81,7 +76,7 @@ function factoryRootOf(root: string): string {
   try {
     parsed = Bun.YAML.parse(readFileSync(file, 'utf-8'));
   } catch (error) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `clutch.yaml is not valid YAML: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
@@ -96,13 +91,13 @@ function resolveRunnerFile(root: string, runnerName?: string): string | null {
   const runnersDir = path.join(root, factoryRootOf(root), 'runners');
   if (runnerName !== undefined) {
     if (!runnerNamePattern.test(runnerName)) {
-      throw new DeviceHostError(
+      throw new DeviceHost.DeviceHostError(
         `The runner name "${runnerName}" must be lowercase kebab case, such as spark.`,
       );
     }
     const file = path.join(runnersDir, `${runnerName}.yaml`);
     if (!existsSync(file)) {
-      throw new DeviceHostError(
+      throw new DeviceHost.DeviceHostError(
         `No runner "${runnerName}": ${path.relative(root, file)} does not exist.`,
       );
     }
@@ -119,7 +114,7 @@ function resolveRunnerFile(root: string, runnerName?: string): string | null {
   }
   if (files.length > 1) {
     const names = files.map((name) => name.slice(0, -'.yaml'.length));
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `Multiple runner files exist in ${path.relative(root, runnersDir)} (${names.join(', ')}). Pass --runner <name>.`,
     );
   }
@@ -137,7 +132,7 @@ function optionalString(
     return undefined;
   }
   if (typeof value !== 'string' || !pattern.test(value)) {
-    throw new DeviceHostError(`${rel}: invalid ${field} (${String(value)}). ${reason}`);
+    throw new DeviceHost.DeviceHostError(`${rel}: invalid ${field} (${String(value)}). ${reason}`);
   }
   return value;
 }
@@ -147,7 +142,7 @@ function optionalPositiveInt(rel: string, field: string, value: unknown): number
     return undefined;
   }
   if (!isPositiveInt(value)) {
-    throw new DeviceHostError(`${rel}: ${field} must be a positive integer.`);
+    throw new DeviceHost.DeviceHostError(`${rel}: ${field} must be a positive integer.`);
   }
   return value;
 }
@@ -160,7 +155,7 @@ function parseNativeBuild(
     return { strategy: 'local-mac', minFreeGb: defaultMinFreeGb };
   }
   if (typeof raw !== 'object' || Array.isArray(raw)) {
-    throw new DeviceHostError(`${rel}: native_build must be an object.`);
+    throw new DeviceHost.DeviceHostError(`${rel}: native_build must be an object.`);
   }
   const build = raw as {
     strategy?: unknown;
@@ -169,7 +164,7 @@ function parseNativeBuild(
     min_free_gb?: unknown;
   };
   if (build.strategy !== 'eas' && build.strategy !== 'local-mac') {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `${rel}: invalid native_build.strategy (${String(build.strategy)}). Expected "eas" or "local-mac".`,
     );
   }
@@ -184,7 +179,7 @@ function parseNativeBuild(
     rel,
     'native_build.build_volume',
     build.build_volume,
-    safeAbsolutePathPattern,
+    PreflightChecks.safeAbsolutePathPattern,
     'Expected an absolute path using only [A-Za-z0-9._/@-].',
   );
   const minFreeGb = optionalPositiveInt(rel, 'native_build.min_free_gb', build.min_free_gb);
@@ -204,11 +199,11 @@ function parseDeviceHost(
     return { deviceHostKind: 't3-code' };
   }
   if (typeof raw !== 'object' || Array.isArray(raw)) {
-    throw new DeviceHostError(`${rel}: device_host must be an object.`);
+    throw new DeviceHost.DeviceHostError(`${rel}: device_host must be an object.`);
   }
   const host = raw as { kind?: unknown; min_free_gb?: unknown };
   if (host.kind !== 'simlock' && host.kind !== 't3-code' && host.kind !== 'local') {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `${rel}: invalid device_host.kind (${String(host.kind)}). Expected "simlock", "t3-code", or "local".`,
     );
   }
@@ -217,7 +212,9 @@ function parseDeviceHost(
     host.min_free_gb !== null &&
     !isPositiveInt(host.min_free_gb)
   ) {
-    throw new DeviceHostError(`${rel}: device_host.min_free_gb must be a positive integer.`);
+    throw new DeviceHost.DeviceHostError(
+      `${rel}: device_host.min_free_gb must be a positive integer.`,
+    );
   }
   return {
     deviceHostKind: host.kind,
@@ -236,12 +233,12 @@ function readRunnerNativeConfig(root: string, runnerName?: string): RunnerNative
   try {
     parsed = Bun.YAML.parse(readFileSync(file, 'utf-8'));
   } catch (error) {
-    throw new DeviceHostError(
+    throw new DeviceHost.DeviceHostError(
       `${rel} is not valid YAML: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-    throw new DeviceHostError(`${rel} must be a YAML object.`);
+    throw new DeviceHost.DeviceHostError(`${rel} must be a YAML object.`);
   }
   const record = parsed as { native_build?: unknown; device_host?: unknown };
   return {
@@ -255,24 +252,24 @@ export async function runNativePreflight(options: PreflightOptions): Promise<{
   readonly ok: boolean;
   readonly checks: ReadonlyArray<PreflightCheck>;
 }> {
-  const apps = nativeApps(options.root);
+  const apps = Apps.nativeApps(options.root);
   if (apps.length === 0) {
     return { ok: true, checks: [] };
   }
   const app = options.app ?? apps[0];
   if (!app || !apps.includes(app)) {
-    throw new DeviceHostError(`Name one native app: ${apps.join(', ')}.`);
+    throw new DeviceHost.DeviceHostError(`Name one native app: ${apps.join(', ')}.`);
   }
   const platform: Platform = options.platform ?? 'ios';
   const configuration: BuildConfiguration = options.configuration ?? 'Debug';
   const appRoot = path.join(options.root, 'apps', app);
   const runnerConfig = readRunnerNativeConfig(options.root, options.runnerName);
-  const checks: Array<PreflightCheck> = [
-    ...(await checkBuildHost(options.root, appRoot, runnerConfig, options)),
-    await checkFingerprint(options.root, appRoot, platform, options),
+  const checks: PreflightCheck[] = [
+    ...(await PreflightChecks.checkBuildHost(options.root, appRoot, runnerConfig, options)),
+    await PreflightChecks.checkFingerprint(options.root, appRoot, platform, options),
     await checkMetro(configuration, options),
   ];
-  const deviceCheck = await checkDeviceHost(runnerConfig, platform, options);
+  const deviceCheck = await PreflightChecks.checkDeviceHost(runnerConfig, platform, options);
   if (deviceCheck) {
     checks.push(deviceCheck);
   }
@@ -287,7 +284,7 @@ function emitError(log: (line: string) => void, message: string, json: boolean):
 /** CLI entry point for `bun run native:preflight`. */
 export async function nativePreflightCli(
   root: string,
-  args: Array<string>,
+  args: string[],
   overrides: Partial<PreflightOptions> = {},
 ): Promise<number> {
   const log = overrides.log ?? console.log;
@@ -300,7 +297,7 @@ export async function nativePreflightCli(
     device: boolean;
     json: boolean;
   };
-  let positionals: Array<string>;
+  let positionals: string[];
   try {
     ({ values, positionals } = parseArgs({
       args,

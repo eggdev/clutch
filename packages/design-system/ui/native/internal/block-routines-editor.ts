@@ -1,18 +1,12 @@
-import {
-  DAYS,
-  REPEATS,
-  minuteTime,
-  nextRunText,
-  parseTime,
-} from '@repo/design-system/ui/block-agent-routines-data';
+import * as BlockAgentRoutinesData from '@repo/design-system/ui/block-agent-routines-data';
 import type { Routine } from '@repo/design-system/ui/block-agent-routines-data';
-import { RoutinesMessage as Message } from '@repo/design-system/ui/block-agent-routines-state';
-import { PillTabs, TextButton } from '@repo/design-system/ui/native/internal/agent-kit';
+import * as BlockAgentRoutinesState from '@repo/design-system/ui/block-agent-routines-state';
+import * as AgentKit from '@repo/design-system/ui/native/internal/agent-kit';
 import { blockAgentRoutines } from '@repo/design-system/ui/native/styles/block-agent-routines';
 import { textField } from '@repo/design-system/ui/native/styles/text-field';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
-type H = ThemedH<typeof Message.Type>;
+type H = ThemedH<typeof BlockAgentRoutinesState.RoutinesMessage.Type>;
 type Style = Parameters<H['input']['style']>[0];
 
 const input = (h: H, label: string, extra: Style) => {
@@ -44,58 +38,61 @@ export const routineEditor = (h: H, r: Routine) => {
           .prop('submitBehavior', 'blurAndSubmit')
           .value(r.name)
           .on('input', ({ value }: { readonly value: string }) =>
-            Message.Rename({ id: r.id, value }),
+            BlockAgentRoutinesState.RoutinesMessage.Rename({ id: r.id, value }),
           )
-          .on('submit', () => Message.Open({ id: r.id })),
+          .on('submit', () => BlockAgentRoutinesState.RoutinesMessage.Open({ id: r.id })),
       ),
       h.view.style(s.field.view).children(
         label('Repeats'),
-        PillTabs(h, {
+        AgentKit.pillTabs(h, {
           key: `routine-repeat-${r.id}`,
           label: 'Repeats',
           value: sched.repeat,
-          tabs: REPEATS.map((o) => ({ value: o.value, label: o.label })),
-          onChange: (v) => Message.Repeat({ id: r.id, value: v }),
+          tabs: BlockAgentRoutinesData.REPEATS.map((o) => ({ value: o.value, label: o.label })),
+          onChange: (v) => BlockAgentRoutinesState.RoutinesMessage.Repeat({ id: r.id, value: v }),
           raised: true,
         }),
       ),
-      sched.repeat === 'weekly'
-        ? h.view.style(s.field.view).children(
-            label('Day'),
-            PillTabs(h, {
-              key: `routine-day-${r.id}`,
-              label: 'Day',
-              value: String(sched.day),
-              tabs: DAYS.map((d, i) => ({ value: String(i), label: d })),
-              onChange: (v) => Message.Day({ id: r.id, value: Number(v) }),
-              raised: true,
-            }),
-          )
-        : null,
+      sched.repeat === 'weekly' &&
+        h.view.style(s.field.view).children(
+          label('Day'),
+          AgentKit.pillTabs(h, {
+            key: `routine-day-${r.id}`,
+            label: 'Day',
+            value: String(sched.day),
+            tabs: BlockAgentRoutinesData.DAYS.map((d, i) => ({ value: String(i), label: d })),
+            onChange: (v) =>
+              BlockAgentRoutinesState.RoutinesMessage.Day({ id: r.id, value: Number(v) }),
+            raised: true,
+          }),
+        ),
       h.view.style(s.field.view).children(
         label(hourly ? 'Minute past the hour' : 'Time'),
         hourly
           ? input(h, 'Minute past the hour', s.minuteInput.view)
               .prop('keyboardType', 'number-pad')
-              .value(String(parseTime(sched.time)[1]))
+              .value(String(BlockAgentRoutinesData.parseTime(sched.time)[1]))
               .on('input', ({ value }: { readonly value: string }) =>
-                Message.Time({ id: r.id, value: minuteTime(value) }),
+                BlockAgentRoutinesState.RoutinesMessage.Time({
+                  id: r.id,
+                  value: BlockAgentRoutinesData.minuteTime(value),
+                }),
               )
           : input(h, 'Time', s.timeInput.view)
               .prop('keyboardType', 'numbers-and-punctuation')
               .prop('placeholder', 'HH:MM')
               .value(sched.time)
               .on('input', ({ value }: { readonly value: string }) =>
-                Message.Time({ id: r.id, value }),
+                BlockAgentRoutinesState.RoutinesMessage.Time({ id: r.id, value }),
               ),
       ),
       h.view.style(s.editorFoot.view).children(
-        h.text.style(s.nextRun.text).children(nextRunText(r)),
-        TextButton(h, {
+        h.text.style(s.nextRun.text).children(BlockAgentRoutinesData.nextRunText(r)),
+        AgentKit.textButton(h, {
           label: `Done editing ${r.name}`,
           text: 'Done',
           variant: 'primary',
-          onPress: Message.Open({ id: r.id }),
+          onPress: BlockAgentRoutinesState.RoutinesMessage.Open({ id: r.id }),
         }),
       ),
     );

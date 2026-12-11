@@ -1,27 +1,22 @@
 import { terrainOptions } from '@repo/application/ui/gallery-activity-terrain';
-import {
-  LoadIntent,
-  loadInitial,
-  loadSimulator,
-  loadStatus,
-} from '@repo/application/ui/gallery-analytics';
-import { BlockActivityTerrain } from '@repo/design-system/ui/web/block-activity-terrain';
+import * as GalleryAnalytics from '@repo/application/ui/gallery-analytics';
+import { blockActivityTerrain } from '@repo/design-system/ui/web/block-activity-terrain';
 import { Html } from 'effect/ui/html';
 
 import { blockStates } from '@/src/gallery-block-states';
 
-const activity = loadSimulator('GalleryBlockActivityTerrain');
+const activity = GalleryAnalytics.loadSimulator('GalleryBlockActivityTerrain');
 
 /** The activity failed to load; Retry loads it. */
 const Failing = Html.component(activity.spec).make({
   ...activity.state,
   view: (h, model) =>
-    BlockActivityTerrain(h, {
+    blockActivityTerrain(h, {
       key: 'activity-terrain',
       ...terrainOptions(model.data.status === 'ready'),
-      status: loadStatus(model.data.status),
+      status: GalleryAnalytics.loadStatus(model.data.status),
       errorMessage: 'Could not load the activity. Try again.',
-      onRetry: () => activity.ask(LoadIntent.Retried()),
+      onRetry: () => activity.ask(GalleryAnalytics.LoadIntent.Retried()),
     }),
 });
 
@@ -31,10 +26,10 @@ export function galleryBlockActivityTerrain<M>(h: Html.H<M>) {
     'block-activity-terrain': () =>
       blockStates(
         h,
-        BlockActivityTerrain(h, { key: 'activity-terrain', ...terrainOptions() }),
-        BlockActivityTerrain(h, { key: 'loading', ...terrainOptions(false), status: 'loading' }),
-        Failing(h, { key: 'error', props: loadInitial('activity', 'error') }),
-        BlockActivityTerrain(h, { key: 'empty', ...terrainOptions(false) }),
+        blockActivityTerrain(h, { key: 'activity-terrain', ...terrainOptions() }),
+        blockActivityTerrain(h, { key: 'loading', ...terrainOptions(false), status: 'loading' }),
+        Failing(h, { key: 'error', props: GalleryAnalytics.loadInitial('activity', 'error') }),
+        blockActivityTerrain(h, { key: 'empty', ...terrainOptions(false) }),
       ),
   };
 }

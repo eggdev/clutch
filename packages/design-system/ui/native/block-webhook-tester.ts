@@ -1,40 +1,31 @@
 import { Pressable } from '@effect/ui-native/kit';
 import * as Native from '@effect/ui-native/Native';
-import {
-  EVENTS,
-  TESTER_MASKED,
-  TESTER_SECRET,
-} from '@repo/design-system/ui/block-webhook-tester-data';
+import * as BlockWebhookTesterData from '@repo/design-system/ui/block-webhook-tester-data';
 import type { BlockWebhookTesterOptions } from '@repo/design-system/ui/block-webhook-tester-options';
-import {
-  BlockWebhookTesterMessage as Message,
-  blockWebhookTesterSpec,
-  blockWebhookTesterState,
-  blockWebhookTesterView,
-} from '@repo/design-system/ui/block-webhook-tester-state';
-import { CopyButton } from '@repo/design-system/ui/native/copy-button';
-import { Icon } from '@repo/design-system/ui/native/icon';
-import { Input } from '@repo/design-system/ui/native/input';
-import {
-  renderTesterDeliveries,
-  renderTesterResult,
-} from '@repo/design-system/ui/native/internal/block-webhook-tester-sections';
-import { Select } from '@repo/design-system/ui/native/select';
+import * as BlockWebhookTesterState from '@repo/design-system/ui/block-webhook-tester-state';
+import { copyButton } from '@repo/design-system/ui/native/copy-button';
+import { icon } from '@repo/design-system/ui/native/icon';
+import { input } from '@repo/design-system/ui/native/input';
+import * as BlockWebhookTesterSections from '@repo/design-system/ui/native/internal/block-webhook-tester-sections';
+import { select } from '@repo/design-system/ui/native/select';
 import { blockChrome } from '@repo/design-system/ui/native/styles/block-chrome';
 import {
-  blockWebhookTester,
+  blockWebhookTester as blockWebhookTesterStyles,
   blockWebhookTesterNative,
 } from '@repo/design-system/ui/native/styles/block-webhook-tester';
-import { TextArea } from '@repo/design-system/ui/native/text-area';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { textArea } from '@repo/design-system/ui/native/text-area';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { CircleCheck, Eye, EyeOff, LoaderCircle, PenLine, Send, TriangleAlert } from 'lucide';
 
-const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeThemeReads }).make({
-  ...blockWebhookTesterState,
+const Control = Native.component({
+  ...BlockWebhookTesterState.blockWebhookTesterSpec,
+  reads: Theme.nativeThemeReads,
+}).make({
+  ...BlockWebhookTesterState.blockWebhookTesterState,
   view: (h, model) => {
     const { theme } = h.reads;
-    const own = blockWebhookTester(theme);
+    const own = blockWebhookTesterStyles(theme);
     const over = blockWebhookTesterNative(theme);
     const chrome = blockChrome(theme);
     const s = {
@@ -61,7 +52,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
       done2,
       activeStep,
       responseSub,
-    } = blockWebhookTesterView(model);
+    } = BlockWebhookTesterState.blockWebhookTesterView(model);
 
     const steps = [
       {
@@ -140,15 +131,14 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
                           ...(!step.done && isActive && s.stepBadgeActive.view),
                         })
                         .children(
-                          Icon(h, {
+                          icon(h, {
                             icon: isActive ? LoaderCircle : step.icon,
                             size: 12,
                             color: badgeColorFor(step.done, isActive),
                           }),
                         ),
-                      i < steps.length - 1
-                        ? h.view.style({ ...s.stepLine.view, ...(lineDone && s.stepLineDone.view) })
-                        : null,
+                      i < steps.length - 1 &&
+                        h.view.style({ ...s.stepLine.view, ...(lineDone && s.stepLineDone.view) }),
                     ),
                     h.text.style(s.stepLabel.text).children(step.label),
                     h.text.style(s.stepSub.text).children(step.sub),
@@ -163,26 +153,30 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
               h.view
                 .style(s.methodPill.view)
                 .children(h.text.style(s.methodPill.text).children('POST')),
-              Input(h)
+              input(h)
                 .prop('accessibilityLabel', 'Endpoint')
                 .prop('keyboardType', 'url')
                 .value(model.endpoint)
                 .on('input', ({ value }: { readonly value: string }) =>
-                  Message.TypedEndpoint({ value }),
+                  BlockWebhookTesterState.BlockWebhookTesterMessage.TypedEndpoint({ value }),
                 ),
             ),
           ),
           h.view.style({ ...s.field.view, ...s.eventField.view }).children(
             h.text.style(s.fieldLabel.text).children('Event'),
-            Select(h, {
+            select(h, {
               key: 'webhook-tester-event',
               id: 'webhook-tester-event',
               value: model.event,
-              onValueChange: (value) => Message.PickedEvent({ value }),
-              items: EVENTS,
+              onValueChange: (value) =>
+                BlockWebhookTesterState.BlockWebhookTesterMessage.PickedEvent({ value }),
+              items: BlockWebhookTesterData.EVENTS,
               view: (sel) => [
                 sel.trigger({ attrs: { 'aria-label': 'Event' } }, sel.value()),
-                sel.content({}, ...EVENTS.map((e) => sel.item({ value: e.value }))),
+                sel.content(
+                  {},
+                  ...BlockWebhookTesterData.EVENTS.map((e) => sel.item({ value: e.value })),
+                ),
               ],
             }),
           ),
@@ -192,9 +186,13 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
               h.text
                 .prop('numberOfLines', 1)
                 .style(s.secretText.text)
-                .children(model.secretShown ? TESTER_SECRET : TESTER_MASKED),
+                .children(
+                  model.secretShown
+                    ? BlockWebhookTesterData.TESTER_SECRET
+                    : BlockWebhookTesterData.TESTER_MASKED,
+                ),
               Pressable(h, {
-                onPress: Message.ToggledSecret(),
+                onPress: BlockWebhookTesterState.BlockWebhookTesterMessage.ToggledSecret(),
                 props: { hitSlop: 8, pressedStyle: { opacity: 0.7 } },
               })
                 .prop('accessible', true)
@@ -206,27 +204,28 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
                 .prop('accessibilityState', { selected: model.secretShown })
                 .style({ ...chrome.button.view, ...s.iconBtn.view })
                 .children(
-                  Icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14, color: theme.fg }),
+                  icon(h, { icon: model.secretShown ? EyeOff : Eye, size: 14, color: theme.fg }),
                 ),
-              CopyButton(h, {
+              copyButton(h, {
                 key: 'webhook-tester-copy-secret',
-                value: TESTER_SECRET,
+                value: BlockWebhookTesterData.TESTER_SECRET,
                 label: 'Copy signing secret',
               }),
             ),
           ),
         ),
         h.view.style(s.editorSection.view).children(
-          TextArea(h, {
+          textArea(h, {
             label: 'Test payload, JSON',
             hideLabel: true,
             rows: 10,
             value: model.text,
-            onUpdate: (value) => Message.TypedPayload({ value }),
+            onUpdate: (value) =>
+              BlockWebhookTesterState.BlockWebhookTesterMessage.TypedPayload({ value }),
           }),
           h.view.style(s.statusBar.view).children(
             h.view.style(s.statusRow.view).children(
-              Icon(h, {
+              icon(h, {
                 icon: checked.ok && endpointValid ? CircleCheck : TriangleAlert,
                 size: 14,
                 color: checked.ok && endpointValid ? theme.trendUp : theme.errorFg,
@@ -238,7 +237,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
             ),
             (checked.ok
               ? Pressable(h, {
-                  onPress: Message.Formatted(),
+                  onPress: BlockWebhookTesterState.BlockWebhookTesterMessage.Formatted(),
                   props: { pressedStyle: { opacity: 0.7 } },
                 })
               : h.view
@@ -254,7 +253,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
         h.view.style(s.sendRow.view).children(
           (canSend
             ? Pressable(h, {
-                onPress: Message.SendPressed(),
+                onPress: BlockWebhookTesterState.BlockWebhookTesterMessage.SendPressed(),
                 props: { pressedStyle: { opacity: 0.85 } },
               })
             : h.view
@@ -265,12 +264,12 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
             .prop('accessibilityState', { disabled: !canSend, busy })
             .style(sendBtnLook.view)
             .children(
-              Icon(h, { icon: busy ? LoaderCircle : Send, size: 14, color: theme.onAccent }),
+              icon(h, { icon: busy ? LoaderCircle : Send, size: 14, color: theme.onAccent }),
               h.text.style(sendBtnLook.text).children(sendLabel),
             ),
         ),
-        renderTesterResult(h, model),
-        renderTesterDeliveries(h, model),
+        BlockWebhookTesterSections.renderTesterResult(h, model),
+        BlockWebhookTesterSections.renderTesterDeliveries(h, model),
       );
   },
 });
@@ -279,7 +278,7 @@ const Control = Native.component({ ...blockWebhookTesterSpec, reads: nativeTheme
  * Webhook tester: edit a JSON test payload, sign it with HMAC-SHA-256, send it
  * to a simulated endpoint, inspect response body/headers/request and retry failures.
  */
-export function BlockWebhookTester<M>(h: ThemedH<M>, options: BlockWebhookTesterOptions = {}) {
+export function blockWebhookTester<M>(h: ThemedH<M>, options: BlockWebhookTesterOptions = {}) {
   return Control(h, {
     ...(options.key === undefined ? {} : { key: options.key }),
     props: options.className === undefined ? {} : { className: options.className },

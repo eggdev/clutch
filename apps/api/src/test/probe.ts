@@ -1,16 +1,16 @@
-import { spaceGroup } from '@repo/access/contract/access';
+import * as Access from '@repo/access/contract/access';
 import { serverChange } from '@repo/sync/commands/server-change.server';
-import { upsertChange } from '@repo/sync/contract/change';
-import { command, localChange } from '@repo/sync/contract/command';
-import { clientPackage, defineContract } from '@repo/sync/contract/define';
-import { text } from '@repo/sync/contract/fields';
+import * as Change from '@repo/sync/contract/change';
+import * as ContractCommand from '@repo/sync/contract/command';
+import * as Define from '@repo/sync/contract/define';
+import * as Fields from '@repo/sync/contract/fields';
 import { job } from '@repo/sync/contract/job';
-import { load, record } from '@repo/sync/contract/record';
+import * as ContractRecord from '@repo/sync/contract/record';
 import { route } from '@repo/sync/contract/route';
 import type { SqlDatabase } from '@repo/sync/service/database';
-import { defineJob, Outbox } from '@repo/sync/service/jobs';
-import { bodyOf, defineRoute } from '@repo/sync/service/routes';
-import { serverPackage } from '@repo/sync/service/server-package.server';
+import * as Jobs from '@repo/sync/service/jobs';
+import * as Routes from '@repo/sync/service/routes';
+import * as ServerPackage from '@repo/sync/service/server-package.server';
 import { commitAsSystem } from '@repo/sync/service/system-write';
 import { Effect } from 'effect';
 import { HttpServerResponse } from 'effect/http';
@@ -25,25 +25,25 @@ import type { TestPackage } from '@/server';
  * kickoff replaces the product packages. It keeps no table: the engine's own
  * record state holds its records.
  */
-const title = text({ max: 80 });
+const title = Fields.text({ max: 80 });
 
 /** An item in a space. Only members of the space get it. */
-const itemRecord = record('Item', {
+const itemRecord = ContractRecord.record('Item', {
   fields: { id: 'string', spaceId: 'string', title },
-  groups: [spaceGroup.by('spaceId')],
+  groups: [Access.spaceGroup.by('spaceId')],
 });
 
 /** The mark that the job leaves on an item after the commit that wrote it. Its ID is `mark:<item ID>`. */
-const markRecord = record('ItemMark', {
+const markRecord = ContractRecord.record('ItemMark', {
   fields: { id: 'string', spaceId: 'string' },
-  groups: [spaceGroup.by('spaceId')],
+  groups: [Access.spaceGroup.by('spaceId')],
 });
 
 /**
  * Adds an item to a space. It shows at once, and the server confirms it
  * later. It is a tool too, so a test can prove who may write through MCP.
  */
-export const addItem = command('probe/add-item', {
+export const addItem = ContractCommand.command('probe/add-item', {
   input: { id: 'new-id', spaceId: 'string', title },
   waits: 'local',
   access: 'group',
@@ -52,7 +52,7 @@ export const addItem = command('probe/add-item', {
 });
 
 /** The items of a space. An agent reads them through its tool, so a test can see what a call wrote. */
-const itemsOf = load('probe/items-of-space', itemRecord, spaceGroup, {
+const itemsOf = ContractRecord.load('probe/items-of-space', itemRecord, Access.spaceGroup, {
   tool: { says: 'List the items of a space, by the ID of the space.', fields: ['title'] },
 });
 
@@ -66,7 +66,7 @@ const postItem = route('probe/post-item', {
   says: 'A test posts one item, as a webhook would.',
 });
 
-const probeContract = defineContract('probe', {
+const probeContract = Define.defineContract('probe', {
   records: [itemRecord, markRecord],
   commands: [addItem],
   loads: [itemsOf],
@@ -75,18 +75,18 @@ const probeContract = defineContract('probe', {
 });
 
 /** The client half: the item shows in the object pool before the server confirms it. */
-export const probeClient = clientPackage(probeContract, [
-  localChange(addItem, (draft, input) =>
+export const probeClient = Define.clientPackage(probeContract, [
+  ContractCommand.localChange(addItem, (draft, input) =>
     draft.put(itemRecord, { id: input.id, spaceId: input.spaceId, title: input.title }),
   ),
 ]);
 
-const markItem = defineJob(markItemJob, ({ id, spaceId }, { organizationId, commit }) =>
+const markItem = Jobs.defineJob(markItemJob, ({ id, spaceId }, { organizationId, commit }) =>
   organizationId === null
     ? Effect.void
     : commit(() =>
         Effect.succeed([
-          upsertChange(markRecord, { id: `mark:${id}`, spaceId }, { organizationId }),
+          Change.upsertChange(markRecord, { id: `mark:${id}`, spaceId }, { organizationId }),
         ]),
       ),
 );
@@ -98,26 +98,26 @@ function writeItem(
   organizationId: string,
 ) {
   return Effect.gen(function* () {
-    const outbox = yield* Outbox;
+    const outbox = yield* Jobs.Outbox;
     yield* outbox.enqueue(
       db,
       markItem,
       { id: item.id, spaceId: item.spaceId },
       { id: `probe/mark:${item.id}`, organizationId },
     );
-    return [upsertChange(itemRecord, item, { organizationId })];
+    return [Change.upsertChange(itemRecord, item, { organizationId })];
   });
 }
 
 const addItemServer = serverChange(addItem, {
-  group: (input) => Effect.succeed(spaceGroup.of(input.spaceId)),
+  group: (input) => Effect.succeed(Access.spaceGroup.of(input.spaceId)),
   run: ({ id, spaceId, title: name }, { db, actor }) =>
     writeItem(db, { id, spaceId, title: name }, actor.organizationId),
 });
 
-const postItemRoute = defineRoute(postItem, (request) =>
+const postItemRoute = Routes.defineRoute(postItem, (request) =>
   Effect.gen(function* () {
-    const event = bodyOf(postItem, yield* request.text);
+    const event = Routes.bodyOf(postItem, yield* request.text);
     if (event === undefined) {
       return HttpServerResponse.text('The body is not an item.', { status: 400 });
     }
@@ -129,7 +129,7 @@ const postItemRoute = defineRoute(postItem, (request) =>
   }),
 );
 
-export const probeServer: TestPackage = serverPackage(probeContract, {
+export const probeServer: TestPackage = ServerPackage.serverPackage(probeContract, {
   changes: [addItemServer],
   jobs: [markItem],
   routes: [postItemRoute],

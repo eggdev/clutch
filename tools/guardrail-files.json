@@ -25,8 +25,10 @@
     "tools/agent-hooks/**",
     "tools/hooks/**",
     ".agents/hooks/**",
+    ".agents/traits/**",
     ".claude/settings.json",
     ".codex/hooks.json",
+    ".clutch/effect-traits.yaml",
     ".githooks/**",
     ".github/workflows/**",
     ".github/CODEOWNERS",
@@ -130,6 +132,8 @@
     "packages/design-system/ui/native-tokens.ts": "Generated palette values, checked against theme.css; defines no independent rule.",
     "packages/design-system/ui/options.ts": "Shared design-system component options contract checked by tools/check-design-system.ts; defines no guardrail rule.",
     ".clutch/design-system.json": "tools/check-design-system.ts generates it from the components and their metadata, and fails in CI when it differs. It sets no rule of its own: the metadata it copies is a guardrail.",
+    "packages/sync/runtime/pool.ts": "Exempted by path in tools/lint/determinism-policy.mjs as the client sync pool clock/id default owner; not read as a rule file.",
+    "packages/sync/runtime/tools.server.ts": "Exempted by path in tools/lint/determinism-policy.mjs as the server sync command clock/id default owner; not read as a rule file.",
     "packages/design-system/ui/theme-roles.json": "tools/design-tokens.ts generates it from theme.css, and check-design-tokens fails when it differs. It sets no rule of its own: theme.css is a guardrail."
   }
 }

@@ -5,11 +5,7 @@ import type {
   TooltipProviderOptions,
 } from '@repo/design-system/ui/popover-options';
 import { tooltip as styles } from '@repo/design-system/ui/styles/tooltip';
-import {
-  motionClass,
-  positionerClass,
-  SnapToPixel,
-} from '@repo/design-system/ui/web/internal/popper';
+import * as Popper from '@repo/design-system/ui/web/internal/popper';
 import { TooltipControl } from '@repo/design-system/ui/web/internal/tooltip-control';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
@@ -34,7 +30,7 @@ function openState(open: boolean, instant: string | undefined): TooltipOpenState
  * press and the pointer leaving close it. Inside a `TooltipProvider`, a
  * tooltip that opens soon after another closed skips its delay.
  */
-export function Tooltip<M, R = never>(
+export function tooltip<M, R = never>(
   h: Html.H<M>,
   options: TooltipOptions<M, Parts<M>, View.Content<M, R>>,
 ) {
@@ -59,7 +55,7 @@ export function Tooltip<M, R = never>(
             .popup(
               h.div.class(
                 stylex.props(styles.popup).className,
-                motionClass(kit.open, kit.side, kit.align, slow),
+                Popper.motionClass(kit.open, kit.side, kit.align, slow),
                 contentOptions.className,
               ),
             )
@@ -69,7 +65,9 @@ export function Tooltip<M, R = never>(
             .forward((node) =>
               kit
                 .positioner(
-                  h.div.class(positionerClass(slow ? 'slow' : 'quick')).onMount(SnapToPixel()),
+                  h.div
+                    .class(Popper.positionerClass(slow ? 'slow' : 'quick'))
+                    .onMount(Popper.SnapToPixel()),
                 )
                 .children(node),
             );
@@ -83,7 +81,7 @@ export function Tooltip<M, R = never>(
  * Groups the tooltips in its view: once one has opened, the next opens at once
  * until `skipDelayDuration` after the last one closed.
  */
-export function TooltipProvider<M, R = never>(
+export function tooltipProvider<M, R = never>(
   h: Html.H<M>,
   options: TooltipProviderOptions<View.Content<M, R>>,
 ) {

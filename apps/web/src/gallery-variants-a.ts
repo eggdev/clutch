@@ -1,9 +1,9 @@
-import { Accordion } from '@repo/design-system/ui/web/accordion';
-import { Alert, AlertDescription, AlertTitle } from '@repo/design-system/ui/web/alert';
-import { Badge } from '@repo/design-system/ui/web/badge';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { Input } from '@repo/design-system/ui/web/input';
-import { Progress } from '@repo/design-system/ui/web/progress';
+import { accordion } from '@repo/design-system/ui/web/accordion';
+import * as WebAlert from '@repo/design-system/ui/web/alert';
+import { badge } from '@repo/design-system/ui/web/badge';
+import { icon as uiIcon } from '@repo/design-system/ui/web/icon';
+import { input } from '@repo/design-system/ui/web/input';
+import { progress } from '@repo/design-system/ui/web/progress';
 import * as stylex from '@stylexjs/stylex';
 import type { Html } from 'effect/ui/html';
 import { Info, Mail, Search, TriangleAlert } from 'lucide';
@@ -65,7 +65,7 @@ const dotted = <M>(
   h: Html.H<M>,
   variant: 'success-light' | 'warning-light' | 'error',
   label: string,
-) => Badge(h, { variant, dot: true, label }).key(label);
+) => badge(h, { variant, dot: true, label }).key(label);
 
 export function galleryVariantsA<M>(h: Html.H<M>) {
   const field = (icon: typeof Search, label: string, placeholder: string, type: string) =>
@@ -73,13 +73,13 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
       .key(label)
       .class(stylex.props(layout.field).className)
       .children(
-        Icon(h, {
+        uiIcon(h, {
           icon,
           size: 14,
           strokeWidth: 1.5,
           className: stylex.props(layout.leading).className,
         }),
-        Input(h, { className: 'pl-8' })
+        input(h, { className: 'pl-8' })
           .attr('type', type)
           .attr('placeholder', placeholder)
           .attr('aria-label', label),
@@ -87,7 +87,7 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
   return {
     'accordion-bordered': () =>
       h.div.class(stylex.props(layout.box).className).children(
-        Accordion(h, {
+        accordion(h, {
           key: 'bordered',
           type: 'single',
           collapsible: true,
@@ -112,7 +112,7 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
       ),
     'accordion-flush': () =>
       h.div.class(stylex.props(layout.box).className).children(
-        Accordion(h, {
+        accordion(h, {
           key: 'flush',
           type: 'single',
           collapsible: true,
@@ -138,7 +138,7 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
     'alert-with-icons': () =>
       h.div.class(stylex.props(layout.box).className).children(
         h.div.class(stylex.props(layout.column).className).children(
-          Alert(h, {
+          WebAlert.alert(h, {
             size: 'sm',
             icon: Info,
             iconStrokeWidth: 1.5,
@@ -146,12 +146,12 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
           })
             .key('info')
             .children(
-              AlertTitle(h, { size: 'sm' }).children('Info'),
-              AlertDescription(h, { className: 'text-fg-muted' }).children(
+              WebAlert.alertTitle(h, { size: 'sm' }).children('Info'),
+              WebAlert.alertDescription(h, { className: 'text-fg-muted' }).children(
                 'Your plan renews in 3 days.',
               ),
             ),
-          Alert(h, {
+          WebAlert.alert(h, {
             variant: 'destructive',
             size: 'sm',
             icon: TriangleAlert,
@@ -160,8 +160,8 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
           })
             .key('warning')
             .children(
-              AlertTitle(h, { size: 'sm' }).children('Warning'),
-              AlertDescription(h).children('Disk usage is at 92% capacity.'),
+              WebAlert.alertTitle(h, { size: 'sm' }).children('Warning'),
+              WebAlert.alertDescription(h).children('Disk usage is at 92% capacity.'),
             ),
         ),
       ),
@@ -191,7 +191,7 @@ export function galleryVariantsA<M>(h: Html.H<M>) {
               .key(label)
               .children(
                 h.div.class(stylex.props(layout.label).className).children(label),
-                Progress(h, { size, value, label }),
+                progress(h, { size, value, label }),
               ),
           ),
         ),

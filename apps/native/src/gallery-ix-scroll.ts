@@ -1,9 +1,9 @@
 import * as Native from '@effect/ui-native/Native';
-import { Button } from '@repo/design-system/ui/native/button';
-import { IxHideOnScroll } from '@repo/design-system/ui/native/ix-hide-on-scroll';
-import { IxScrollSpy } from '@repo/design-system/ui/native/ix-scroll-spy';
-import { IxStickyHeader } from '@repo/design-system/ui/native/ix-sticky-header';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import { button } from '@repo/design-system/ui/native/button';
+import { ixHideOnScroll } from '@repo/design-system/ui/native/ix-hide-on-scroll';
+import { ixScrollSpy } from '@repo/design-system/ui/native/ix-scroll-spy';
+import { ixStickyHeader } from '@repo/design-system/ui/native/ix-sticky-header';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
@@ -19,12 +19,12 @@ const spySections = [
 const spyCopy =
   'Each section is tall enough that the strip above has to follow the scroll position. The line that picks the active section moves down the container as it scrolls, so the last section can become active even when it is shorter than the container.';
 
-const stickyRows = Array.from(
+const stickyRows = globalThis.Array.from(
   { length: 24 },
   (_, index) => `Unit ${100 + index} walkthrough completed with no open items.`,
 );
 
-const hideRows = Array.from(
+const hideRows = globalThis.Array.from(
   { length: 24 },
   (_, index) => `Inspection note ${index + 1}: unit ${100 + index} walkthrough completed.`,
 );
@@ -35,7 +35,7 @@ const SpyDemoMessage = UiSchema.TaggedEnum({
 
 const NativeScrollSpyDemo = Native.component({
   name: 'NativeGalleryIxScrollSpyDemo',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({ active: Schema.String }),
   message: SpyDemoMessage,
 }).make({
@@ -45,7 +45,7 @@ const NativeScrollSpyDemo = Native.component({
   },
   view: (h, model) =>
     h.view.style({ gap: 16 }).children(
-      IxScrollSpy(h, {
+      ixScrollSpy(h, {
         key: 'spy',
         sections: spySections,
         activeId: model.active,
@@ -90,7 +90,7 @@ export function galleryIxScroll<M>(h: ThemedH<M>) {
   return {
     'ix-scroll-spy': () => NativeScrollSpyDemo(h, { key: 'native-gallery-ix-scroll-spy' }),
     'ix-sticky-header': () =>
-      IxStickyHeader(h, {
+      ixStickyHeader(h, {
         key: 'notes',
         title: 'Inspection notes',
         subtitle: 'Building A, level 3',
@@ -107,7 +107,7 @@ export function galleryIxScroll<M>(h: ThemedH<M>) {
           ),
       }),
     'ix-hide-on-scroll': () =>
-      IxHideOnScroll(h, {
+      ixHideOnScroll(h, {
         key: 'notes',
         maxHeight: 240,
         label: 'Inspection notes',
@@ -122,7 +122,7 @@ export function galleryIxScroll<M>(h: ThemedH<M>) {
             h.text
               .style({ color: h.reads.theme.fg, fontSize: 14, fontWeight: '500' })
               .children('Inspections'),
-            Button(h, { variant: 'outline', size: 'sm', label: 'Filter' }),
+            button(h, { variant: 'outline', size: 'sm', label: 'Filter' }),
           ),
         children: h.view
           .style({ gap: 8, paddingHorizontal: 12, paddingBottom: 12 })

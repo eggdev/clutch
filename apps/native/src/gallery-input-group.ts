@@ -1,36 +1,36 @@
-import { Input } from '@repo/design-system/ui/native/input';
-import { InputGroup } from '@repo/design-system/ui/native/input-group';
+import { input } from '@repo/design-system/ui/native/input';
+import { inputGroup } from '@repo/design-system/ui/native/input-group';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 export function galleryInputGroup<M>(h: ThemedH<M>) {
   return {
     'input-group': () =>
       h.view.style({ gap: 16, width: 360 }).children(
-        InputGroup(h, {
+        inputGroup(h, {
           prefix: 'https://',
           suffix: '.com',
-          children: Input(h).prop('placeholder', 'mysite').prop('accessibilityLabel', 'Site'),
+          children: input(h).prop('placeholder', 'mysite').prop('accessibilityLabel', 'Site'),
         }),
-        InputGroup(h, {
+        inputGroup(h, {
           prefix: '$',
-          children: Input(h).prop('placeholder', '0.00').prop('accessibilityLabel', 'Amount'),
+          children: input(h).prop('placeholder', '0.00').prop('accessibilityLabel', 'Amount'),
         }),
-        InputGroup(h, {
+        inputGroup(h, {
           suffix: 'kg',
           size: 'sm',
-          children: Input(h, { size: 'sm' })
+          children: input(h, { size: 'sm' })
             .prop('placeholder', 'Weight')
             .prop('accessibilityLabel', 'Weight'),
         }),
-        InputGroup(h, {
+        inputGroup(h, {
           prefix: '@',
           error: true,
-          children: Input(h).prop('value', 'taken-name').prop('accessibilityLabel', 'Handle'),
+          children: input(h).prop('value', 'taken-name').prop('accessibilityLabel', 'Handle'),
         }),
-        InputGroup(h, {
+        inputGroup(h, {
           prefix: 'ID',
           disabled: true,
-          children: Input(h, { disabled: true })
+          children: input(h, { disabled: true })
             .prop('placeholder', 'Disabled')
             .prop('accessibilityLabel', 'Disabled'),
         }),

@@ -1,11 +1,11 @@
-import { palette } from '@repo/design-system/ui/chart-palette';
+import * as ChartPalette from '@repo/design-system/ui/chart-palette';
 import type { RadialChartName } from '@repo/design-system/ui/radial-chart';
 
 type RadialRow = {
   readonly key: string;
   readonly label: string;
   readonly color: string;
-  readonly values: Readonly<Record<string, number>>;
+  readonly values: Readonly<globalThis.Record<string, number>>;
 };
 type RadialSeries = {
   readonly key: string;
@@ -56,7 +56,7 @@ const browsers = [
 const browserRows: ReadonlyArray<RadialRow> = browsers.map(({ key, label, value }, index) => ({
   key,
   label,
-  color: palette[index] ?? palette[0],
+  color: ChartPalette.palette[index] ?? ChartPalette.palette[0],
   values: { visitors: value },
 }));
 const visitors: ReadonlyArray<RadialSeries> = [{ key: 'visitors', label: 'Visitors' }];
@@ -84,7 +84,7 @@ const base: Omit<RadialVariant, 'title' | 'rows' | 'series'> = {
 };
 const named = { heading: false, names: 'row' } as const;
 
-export const variants: Record<RadialChartName, RadialVariant> = {
+export const variants: globalThis.Record<RadialChartName, RadialVariant> = {
   'chart-radial': {
     ...base,
     title: 'Radial Chart',
@@ -122,7 +122,7 @@ export const variants: Record<RadialChartName, RadialVariant> = {
     innerRadius: 65,
     outerRadius: 95,
     axis: true,
-    rows: [single('safari', 'Safari', 1260, palette[1])],
+    rows: [single('safari', 'Safari', 1260, ChartPalette.palette[1])],
     series: visitors,
     background: true,
     discs: [86, 74],
@@ -146,13 +146,13 @@ export const variants: Record<RadialChartName, RadialVariant> = {
       {
         key: 'january',
         label: 'January',
-        color: palette[0],
+        color: ChartPalette.palette[0],
         values: { desktop: 1260, mobile: 570 },
       },
     ],
     series: [
-      { key: 'mobile', label: 'Mobile', color: palette[1] },
-      { key: 'desktop', label: 'Desktop', color: palette[0] },
+      { key: 'mobile', label: 'Mobile', color: ChartPalette.palette[1] },
+      { key: 'desktop', label: 'Desktop', color: ChartPalette.palette[0] },
     ],
     stacked: true,
     cornerRadius: 5,
@@ -167,7 +167,7 @@ export const variants: Record<RadialChartName, RadialVariant> = {
     innerRadius: 80,
     outerRadius: 90,
     axis: true,
-    rows: [single('safari', 'Safari', 200, palette[1])],
+    rows: [single('safari', 'Safari', 200, ChartPalette.palette[1])],
     series: visitors,
     background: true,
     cornerRadius: 10,

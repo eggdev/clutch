@@ -1,4 +1,4 @@
-import { source, totalUnits } from '@repo/design-system/ui/block-reply-data';
+import * as BlockReplyData from '@repo/design-system/ui/block-reply-data';
 import type { Block, Source } from '@repo/design-system/ui/block-reply-data';
 
 export type Reply = {
@@ -9,16 +9,16 @@ export type Reply = {
   readonly blocks: ReadonlyArray<Block>;
 };
 
-const REPLIES: readonly [Reply, ...Array<Reply>] = [
+const REPLIES: readonly [Reply, ...Reply[]] = [
   {
     seconds: 4,
     thought:
       "The person wants fewer Monday no-shows at Harbour Street. I should check the reminder settings and last month's no-show list before suggesting changes.",
     strip: 'Read clinic records',
     sources: [
-      source(1, 'Reminder settings', 'Harbour Street, Settings', 'blue', 'R'),
-      source(2, 'No-shows in October', 'Reports, Visits', 'green', 'N'),
-      source(3, 'Room schedule', 'Harbour Street, Rooms', 'orange', 'R'),
+      BlockReplyData.source(1, 'Reminder settings', 'Harbour Street, Settings', 'blue', 'R'),
+      BlockReplyData.source(2, 'No-shows in October', 'Reports, Visits', 'green', 'N'),
+      BlockReplyData.source(3, 'Room schedule', 'Harbour Street, Rooms', 'orange', 'R'),
     ],
     blocks: [
       {
@@ -63,8 +63,8 @@ const REPLIES: readonly [Reply, ...Array<Reply>] = [
       'The person wants a short message for a patient whose visit moved. I should look up the booking, then keep the message to three lines.',
     strip: 'Looked up the booking',
     sources: [
-      source(1, 'Booking, Thursday 10:15', 'Harbour Street, Bookings', 'blue', 'B'),
-      source(2, "Dr. Osei's calendar", 'Harbour Street, Calendar', 'green', 'C'),
+      BlockReplyData.source(1, 'Booking, Thursday 10:15', 'Harbour Street, Bookings', 'blue', 'B'),
+      BlockReplyData.source(2, "Dr. Osei's calendar", 'Harbour Street, Calendar', 'green', 'C'),
     ],
     blocks: [
       { kind: 'p', runs: ['Here is a message you can send to the patient', { cite: 1 }, ':'] },
@@ -93,8 +93,8 @@ const REPLIES: readonly [Reply, ...Array<Reply>] = [
       'The person wants to know which rooms are free this week. I should read the room calendar and report the gaps by day.',
     strip: 'Checked the room calendar',
     sources: [
-      source(1, 'Room calendar, this week', 'Harbour Street, Rooms', 'blue', 'R'),
-      source(2, 'Standing room holds', 'Harbour Street, Settings', 'orange', 'S'),
+      BlockReplyData.source(1, 'Room calendar, this week', 'Harbour Street, Rooms', 'blue', 'R'),
+      BlockReplyData.source(2, 'Standing room holds', 'Harbour Street, Settings', 'orange', 'S'),
     ],
     blocks: [
       { kind: 'p', runs: ['Three rooms sit empty on Wednesday afternoons', { cite: 1 }, ':'] },
@@ -144,7 +144,7 @@ export const arrived = (
   return shown < 0 ? units : shown;
 };
 
-export const unitsOf = (reply: number) => totalUnits(REPLIES[reply]?.blocks ?? []);
+export const unitsOf = (reply: number) => BlockReplyData.totalUnits(REPLIES[reply]?.blocks ?? []);
 export const replyAt = (reply: number): Reply => REPLIES[reply] ?? REPLIES[0];
 
 export type Turn = {

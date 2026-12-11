@@ -2,8 +2,8 @@ import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { branchPrefixOf } from '@tools/github/branch-prefix';
-import { clutch, must, prWithHead } from '@tools/github/github';
+import * as BranchPrefix from '@tools/github/branch-prefix';
+import * as Github from '@tools/github/github';
 import type { Run } from '@tools/github/stack';
 import { Option } from 'effect';
 
@@ -12,13 +12,15 @@ const tracker = '.clutch/TRACKER.md';
 /** The prefix of an agent's branch, from clutch.yaml at `root`. See `branchPrefixOf`. */
 export async function branchPrefix(root: string) {
   const file = Bun.file(path.join(root, 'clutch.yaml'));
-  return branchPrefixOf((await file.exists()) ? Bun.YAML.parse(await file.text()) : null);
+  return BranchPrefix.branchPrefixOf(
+    (await file.exists()) ? Bun.YAML.parse(await file.text()) : null,
+  );
 }
 
 type Pr = { number: number; url: string; title: string; body: string; head: string; base: string };
 
 async function view(run: Run, number: string): Promise<Pr> {
-  const out = await must(run, [
+  const out = await Github.must(run, [
     'gh',
     'pr',
     'view',
@@ -64,8 +66,16 @@ async function resolve(run: Run, root: string, target: string) {
   let branch = target;
   if (idPattern.test(target)) {
     const prefix = `${await branchPrefix(root)}${numberOf(target)}-`;
-    const out = await must(run, ['gh', 'pr', 'list', '--state', 'open', '--json', 'headRefName']);
-    const heads = (JSON.parse(out || '[]') as Array<{ headRefName: string }>)
+    const out = await Github.must(run, [
+      'gh',
+      'pr',
+      'list',
+      '--state',
+      'open',
+      '--json',
+      'headRefName',
+    ]);
+    const heads = (JSON.parse(out || '[]') as { headRefName: string }[])
       .map((pr) => pr.headRefName)
       .filter((head) => head.startsWith(prefix));
     if (heads.length !== 1) {
@@ -73,7 +83,7 @@ async function resolve(run: Run, root: string, target: string) {
     }
     branch = Option.getOrThrow(Option.fromUndefinedOr(heads[0]));
   }
-  const found = await prWithHead(run, branch);
+  const found = await Github.prWithHead(run, branch);
   if (!found) {
     throw new Error(`No open PR has the head ${branch}.`);
   }
@@ -88,13 +98,13 @@ const forkKey = (branch: string) => `branch.${branch}.clutchForkPoint`;
  * other commits, `pr sync` replays only the branch's own commits.
  */
 export async function recordForkPoint(run: Run, branch: string, base: string) {
-  const point = await must(run, ['git', 'merge-base', 'HEAD', `origin/${base}`]);
-  await must(run, ['git', 'config', forkKey(branch), point]);
+  const point = await Github.must(run, ['git', 'merge-base', 'HEAD', `origin/${base}`]);
+  await Github.must(run, ['git', 'config', forkKey(branch), point]);
 }
 
 /** The files with a merge conflict. */
 async function conflicts(run: Run) {
-  const out = await must(run, ['git', 'diff', '--name-only', '--diff-filter=U']);
+  const out = await Github.must(run, ['git', 'diff', '--name-only', '--diff-filter=U']);
   return out.split('\n').filter(Boolean);
 }
 
@@ -115,7 +125,7 @@ async function contains(run: Run, commit: string, of: string) {
  * force push, newest first. They are where a branch stacked on it may fork.
  */
 async function forcePushedHeads(run: Run, base: string) {
-  const below = await prWithHead(run, base);
+  const below = await Github.prWithHead(run, base);
   if (!below) {
     return [];
   }
@@ -177,8 +187,8 @@ async function rebase(run: Run, branch: string, base: string) {
       );
     }
     // In a rebase, "ours" is the base that the commits are replayed onto.
-    await must(run, ['git', 'checkout', '--ours', '--', tracker]);
-    await must(run, ['git', 'add', tracker]);
+    await Github.must(run, ['git', 'checkout', '--ours', '--', tracker]);
+    await Github.must(run, ['git', 'add', tracker]);
     step = await run(['git', '-c', 'core.editor=true', 'rebase', '--continue']);
   }
 }
@@ -199,17 +209,17 @@ export async function sync(
   }) => Promise<number>,
 ) {
   const pr = await resolve(run, root, target);
-  if ((await must(run, ['git', 'status', '--porcelain'])) !== '') {
+  if ((await Github.must(run, ['git', 'status', '--porcelain'])) !== '') {
     throw new Error('Commit or stash your changes before pr sync.');
   }
-  if ((await must(run, ['git', 'branch', '--show-current'])) !== pr.head) {
-    await must(run, ['git', 'switch', pr.head]);
+  if ((await Github.must(run, ['git', 'branch', '--show-current'])) !== pr.head) {
+    await Github.must(run, ['git', 'switch', pr.head]);
   }
-  await must(run, ['git', 'fetch', '--prune', 'origin']);
+  await Github.must(run, ['git', 'fetch', '--prune', 'origin']);
   await rebase(run, pr.head, pr.base);
   // The branch now sits on the base's tip, the fork point for the next sync.
   await recordForkPoint(run, pr.head, pr.base);
-  await must(run, ['bun', 'run', 'validate'], { inherit: true });
+  await Github.must(run, ['bun', 'run', 'validate'], { inherit: true });
   const folder = await mkdtemp(path.join(tmpdir(), 'pr-sync-'));
   const body = path.join(folder, 'body.md');
   await writeFile(body, pr.body);
@@ -219,9 +229,9 @@ export async function sync(
 /** An issue's record in the tracker, from `clutch issues --json`. */
 type Tracked = { id: string; status: string; pr: string; file: string };
 
-async function trackedIssues(run: Run): Promise<Array<Tracked>> {
-  const out = await must(run, clutch('issues', '--json'));
-  return (JSON.parse(out) as { issues: Array<Tracked> }).issues;
+async function trackedIssues(run: Run): Promise<Tracked[]> {
+  const out = await Github.must(run, Github.clutch('issues', '--json'));
+  return (JSON.parse(out) as { issues: Tracked[] }).issues;
 }
 
 /**
@@ -244,9 +254,9 @@ async function commitDone(run: Run, issue: Tracked, url?: string) {
     return false;
   }
   const link = url === undefined ? [] : ['--pr', url];
-  await must(run, clutch('issues', 'set', issue.id, 'done', ...link));
-  await must(run, ['git', 'add', issue.file]);
-  await must(run, [
+  await Github.must(run, Github.clutch('issues', 'set', issue.id, 'done', ...link));
+  await Github.must(run, ['git', 'add', issue.file]);
+  await Github.must(run, [
     'git',
     'commit',
     '--quiet',
@@ -292,7 +302,7 @@ export async function ready(run: Run, root: string, id: string, number: string) 
   if (!pr.head.startsWith(expected)) {
     console.log(`Note: the branch ${pr.head} does not start with ${expected}.`);
   }
-  if ((await must(run, ['git', 'branch', '--show-current'])) !== pr.head) {
+  if ((await Github.must(run, ['git', 'branch', '--show-current'])) !== pr.head) {
     throw new Error(`Switch to ${pr.head}, the branch of #${pr.number}, first.`);
   }
   const tracked = await trackedIssues(run);

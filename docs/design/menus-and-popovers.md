@@ -11,7 +11,7 @@ The chooser for every overlay is in [overlays](./overlays.md#choose-the-overlay)
 
 ```ts
 // Correct: from packages/design-system/ui/web/block-model-picker.ts
-Popover(h, {
+popover(h, {
   key: 'model-picker-popover',
   open: model.open,
   onOpenChange: (open) => Message.Opened({ open }),
@@ -20,25 +20,25 @@ Popover(h, {
 });
 ```
 
-Incorrect: a `Tooltip` as an `IconButton`'s only name. Give the button `ariaLabel`, then let the tooltip repeat it.
+Incorrect: a `tooltip` as an `iconButton`'s only name. Give the button `ariaLabel`, then let the tooltip repeat it.
 
 ## DropdownMenu and ContextMenu
 
-Use `DropdownMenu` for actions on one thing. Use `Select` to pick a value in a form.
+Use `dropdownMenu` for actions on one thing. Use `select` to pick a value in a form.
 Build the menu from nodes: `menuItem`, `menuCheckboxItem`, `menuRadioGroup` with `menuRadioItem`, `menuLabel`, `menuSeparator`, `menuGroup` and `menuSub`.
 A `menuItem` takes `value`, `onSelect`, `shortcut`, `disabled` and `destructive`.
 `side` defaults to `bottom` and `align` to `center`. Pass `align: 'end'` for a menu at the right edge.
 
 - Put a destructive item last, after a `menuSeparator`, with `destructive: true`.
-- The trigger is a `Button` or `IconButton` in product code. A raw `h.button` fails `repo-components/design-system-only`.
-- A `ContextMenu` is never the only way in. Because: a touch screen has no right click.
+- The trigger is a `button` or `iconButton` in product code. A raw `h.button` fails `repo-components/design-system-only`.
+- A `contextMenu` is never the only way in. Because: a touch screen has no right click.
 
 ```ts
 // Correct: from packages/design-system/ui/web/block-team-members.ts, with a design-system trigger.
-DropdownMenu(h, {
+dropdownMenu(h, {
   key,
   align: 'end',
-  trigger: Button(h, { label: value, variant: 'ghost', size: 'sm', accessibleName: label }),
+  trigger: button(h, { label: value, variant: 'ghost', size: 'sm', accessibleName: label }),
   nodes: [
     menuRadioGroup(
       { value, onValueChange: onChange },
@@ -48,7 +48,7 @@ DropdownMenu(h, {
 });
 
 // Incorrect: Menu is the older flat API, and a delete sits first with no separator.
-Menu(h, {
+menu(h, {
   label: 'Actions',
   open,
   items: [

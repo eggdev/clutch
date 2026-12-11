@@ -1,10 +1,10 @@
 import * as Native from '@effect/ui-native/Native';
 import type { DayModifiers } from '@repo/design-system/ui/calendar-options';
-import { CalendarSelectionSchema } from '@repo/design-system/ui/calendar-state';
-import { Calendar } from '@repo/design-system/ui/native/calendar';
+import * as CalendarState from '@repo/design-system/ui/calendar-state';
+import { calendar } from '@repo/design-system/ui/native/calendar';
 import type { NativeCalendarComponents } from '@repo/design-system/ui/native/internal/calendar-parts';
-import { renderText, renderView } from '@repo/design-system/ui/native/internal/calendar-parts';
-import { nativeThemeReads } from '@repo/design-system/ui/native/theme';
+import * as CalendarParts from '@repo/design-system/ui/native/internal/calendar-parts';
+import * as Theme from '@repo/design-system/ui/native/theme';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -30,14 +30,14 @@ const customComponents: NativeCalendarComponents = {
       .style({ color: h.reads.theme.fg, fontSize: 16 })
       .children(orientation === 'left' ? '‹' : '›'),
   CaptionLabel: (h, props) =>
-    renderText(h, {
+    CalendarParts.renderText(h, {
       ...props,
       children: props.children.map((child) =>
         typeof child === 'string' ? child.toUpperCase() : child,
       ),
     }),
   Day: (h, props) =>
-    renderView(h, {
+    CalendarParts.renderView(h, {
       ...props,
       props: { ...props.props, testID: props.modifiers['today'] ? 'today' : 'day' },
     }),
@@ -55,12 +55,12 @@ const customComponents: NativeCalendarComponents = {
       dp,
     ),
   Footer: (h, props) =>
-    renderText(h, {
+    CalendarParts.renderText(h, {
       ...props,
       style: { ...props.style, marginTop: 8, fontSize: 12, fontStyle: 'italic' },
     }),
   Weekday: (h, props) =>
-    renderText(h, {
+    CalendarParts.renderText(h, {
       ...props,
       children: props.children.map((child) =>
         typeof child === 'string' ? child.slice(0, 1) : child,
@@ -70,21 +70,21 @@ const customComponents: NativeCalendarComponents = {
 
 const Message = UiSchema.TaggedEnum({
   Logged: { text: Schema.String },
-  PickedAuckland: { date: CalendarSelectionSchema },
-  PickedLosAngeles: { date: CalendarSelectionSchema },
-  PickedModifiers: { date: CalendarSelectionSchema },
+  PickedAuckland: { date: CalendarState.CalendarSelectionSchema },
+  PickedLosAngeles: { date: CalendarState.CalendarSelectionSchema },
+  PickedModifiers: { date: CalendarState.CalendarSelectionSchema },
 });
 /** A line of the event log. */
 const log = (text: string) => Message.Logged({ text });
 
 export const CalendarPropsDemo = Native.component({
   name: 'CalendarPropsGallery',
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
   model: Schema.Struct({
     log: Schema.Array(Schema.String),
-    auckland: CalendarSelectionSchema,
-    losAngeles: CalendarSelectionSchema,
-    booked: CalendarSelectionSchema,
+    auckland: CalendarState.CalendarSelectionSchema,
+    losAngeles: CalendarState.CalendarSelectionSchema,
+    booked: CalendarState.CalendarSelectionSchema,
   }),
   message: Message,
 }).make({
@@ -107,7 +107,7 @@ export const CalendarPropsDemo = Native.component({
       h.view.style({ gap: 24, padding: 16 }).children(
         h.view.style({ gap: 8 }).children(
           title('timeZone Pacific/Auckland (today is the 16th there)'),
-          Calendar(h, {
+          calendar(h, {
             key: 'tz-auckland',
             mode: 'single',
             today,
@@ -120,7 +120,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('timeZone America/Los_Angeles, week numbers, ISO weeks'),
-          Calendar(h, {
+          calendar(h, {
             key: 'tz-la',
             mode: 'single',
             today,
@@ -135,7 +135,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('numerals arab, week numbers'),
-          Calendar(h, {
+          calendar(h, {
             key: 'numerals',
             mode: 'single',
             today,
@@ -149,7 +149,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('broadcastCalendar, week numbers'),
-          Calendar(h, {
+          calendar(h, {
             key: 'broadcast',
             mode: 'single',
             today,
@@ -160,7 +160,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('broadcastCalendar, no outside days, February'),
-          Calendar(h, {
+          calendar(h, {
             key: 'broadcast-feb',
             mode: 'single',
             today,
@@ -172,7 +172,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('components: Chevron, CaptionLabel, Day, DayButton, Footer, Weekday'),
-          Calendar(h, {
+          calendar(h, {
             key: 'components',
             mode: 'single',
             today,
@@ -183,7 +183,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('formatters and labels'),
-          Calendar(h, {
+          calendar(h, {
             key: 'formatters',
             mode: 'single',
             today,
@@ -216,7 +216,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('modifiers, modifiersStyles, styles'),
-          Calendar(h, {
+          calendar(h, {
             key: 'modifiers',
             mode: 'single',
             today,
@@ -250,7 +250,7 @@ export const CalendarPropsDemo = Native.component({
         ),
         h.view.style({ gap: 8 }).children(
           title('onDayClick, onPrevClick, onNextClick, onMonthChange'),
-          Calendar(h, {
+          calendar(h, {
             key: 'events',
             mode: 'single',
             today,

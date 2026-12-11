@@ -1,4 +1,4 @@
-import { Steps } from '@repo/design-system/ui/native/steps';
+import { steps as uiSteps } from '@repo/design-system/ui/native/steps';
 import type { ThemedH } from '@repo/design-system/ui/native/theme';
 
 const steps = [
@@ -14,8 +14,8 @@ export function gallerySteps<M>(h: ThemedH<M>) {
       h.view
         .style({ flexDirection: 'column', gap: 40, width: 720, maxWidth: '100%' })
         .children(
-          Steps(h, { steps, currentStep: 1 }),
-          Steps(h, { steps: steps.slice(0, 3), currentStep: 2, orientation: 'vertical' }),
+          uiSteps(h, { steps, currentStep: 1 }),
+          uiSteps(h, { steps: steps.slice(0, 3), currentStep: 2, orientation: 'vertical' }),
         ),
   };
 }

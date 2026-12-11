@@ -1,4 +1,4 @@
-import { shortDate } from '@repo/design-system/ui/advanced-cartesian/format';
+import * as Format from '@repo/design-system/ui/advanced-cartesian/format';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -105,7 +105,7 @@ export type MiniChartSpec = {
   };
   /** `vertical` lays the bars along the x axis, with the categories down the y axis. */
   readonly layout?: 'horizontal' | 'vertical';
-  readonly data: ReadonlyArray<Readonly<Record<string, string | number>>>;
+  readonly data: ReadonlyArray<Readonly<globalThis.Record<string, string | number>>>;
   readonly x: MiniAxis;
   readonly y: MiniAxis;
   readonly grid: { readonly horizontal?: boolean; readonly vertical?: boolean };
@@ -212,8 +212,8 @@ export const legendHoverChart: MiniChartSpec = {
   width: 640,
   height: 213,
   margin: { top: 5, right: 12, bottom: 5, left: 5 },
-  data: Array.from({ length: 24 }, (_, i) => ({
-    date: shortDate(new Date(2025, 0, 1 + i)),
+  data: globalThis.Array.from({ length: 24 }, (_, i) => ({
+    date: Format.shortDate(new Date(2025, 0, 1 + i)),
     revenue: wave(i),
     cost: Math.round(520 + Math.cos(i * 0.5) * 140 + i * 8),
   })),

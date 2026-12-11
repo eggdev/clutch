@@ -99,7 +99,7 @@ export type SupplyPalette = {
   readonly outline: string;
 };
 
-export const SUPPLY_PALETTES: Readonly<Record<SupplyKind, SupplyPalette>> = {
+export const SUPPLY_PALETTES: Readonly<globalThis.Record<SupplyKind, SupplyPalette>> = {
   gloves: {
     base: '#5c9cf5',
     paler: '#a6c9fa',

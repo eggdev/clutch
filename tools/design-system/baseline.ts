@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { baselineFile, baselineText } from '@tools/lint/component-policy.mjs';
+import * as ComponentPolicyMjs from '@tools/lint/component-policy.mjs';
 
 /**
  * The design baseline: the old findings of the design lint and of
@@ -31,7 +31,7 @@ const designPlugins = new Set(['repo-components', 'repo-classes', 'repo-ui']);
 
 /** The committed baseline, or none. */
 export function readBaseline(root: string): Counts {
-  const file = path.join(root, baselineFile);
+  const file = path.join(root, ComponentPolicyMjs.baselineFile);
   if (!existsSync(file)) {
     return {};
   }
@@ -73,8 +73,8 @@ export function writeBaseline(root: string, counts: Counts) {
       ]),
   );
   writeFileSync(
-    path.join(root, baselineFile),
-    formatJson(baselineFile, {
+    path.join(root, ComponentPolicyMjs.baselineFile),
+    formatJson(ComponentPolicyMjs.baselineFile, {
       schemaVersion: 1,
       about:
         'Old design findings by file, rule and text. `bun tools/check-design-system.ts` lowers each count; it never raises one. See docs/contributing/setup/checks.md#design-baseline.',
@@ -115,8 +115,8 @@ export function compareBaseline(
   checked: (file: string, rule: string) => boolean,
 ) {
   const present = tally(findings);
-  const added: Array<Located> = [];
-  const stale: Array<Stale> = [];
+  const added: Located[] = [];
+  const stale: Stale[] = [];
   const seen = new Map<string, number>();
   for (const finding of findings) {
     const key = JSON.stringify([finding.file, finding.rule, finding.text]);
@@ -163,7 +163,7 @@ type Diagnostic = {
   code: string;
   message: string;
   filename: string;
-  labels?: Array<{ span: { offset: number; length: number; line: number } }>;
+  labels?: { span: { offset: number; length: number; line: number } }[];
 };
 
 /**
@@ -171,7 +171,7 @@ type Diagnostic = {
  * `REPO_LINT_ALL=1` asks, and names each finding by the source text of its
  * span, as the lint rule's baseline does. Oxlint's spans count UTF-8 bytes.
  */
-export function lintFindings(root: string, files: ReadonlyArray<string>): Array<Located> {
+export function lintFindings(root: string, files: ReadonlyArray<string>): Located[] {
   const existing = files.filter((file) => existsSync(path.join(root, file)));
   if (existing.length === 0) {
     return [];
@@ -192,8 +192,8 @@ export function lintFindings(root: string, files: ReadonlyArray<string>): Array<
     throw new Error(`The design lint did not run: ${run.stderr.toString() || output}`);
   }
   const sources = new Map<string, Buffer>();
-  const found: Array<Located> = [];
-  for (const item of (JSON.parse(output) as { diagnostics: Array<Diagnostic> }).diagnostics) {
+  const found: Located[] = [];
+  for (const item of (JSON.parse(output) as { diagnostics: Diagnostic[] }).diagnostics) {
     const match = /^([\w-]+)\((.+)\)$/u.exec(item.code);
     const span = item.labels?.[0]?.span;
     if (!match?.[1] || !designPlugins.has(match[1]) || !span) {
@@ -207,7 +207,9 @@ export function lintFindings(root: string, files: ReadonlyArray<string>): Array<
     found.push({
       file,
       rule: `${match[1]}/${match[2]}`,
-      text: baselineText(bytes.subarray(span.offset, span.offset + span.length).toString()),
+      text: ComponentPolicyMjs.baselineText(
+        bytes.subarray(span.offset, span.offset + span.length).toString(),
+      ),
       line: span.line,
       problem: item.message,
       fix: '',

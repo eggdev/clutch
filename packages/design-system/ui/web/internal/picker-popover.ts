@@ -1,8 +1,8 @@
 import type { PopoverAlign } from '@repo/design-system/ui/popover-options';
-import { popperMessage, popperSpec, popperState } from '@repo/design-system/ui/popover-state';
+import * as PopoverState from '@repo/design-system/ui/popover-state';
 import { datePicker } from '@repo/design-system/ui/styles/date-picker';
 import { popover } from '@repo/design-system/ui/styles/popover';
-import { popperContent } from '@repo/design-system/ui/web/internal/popper';
+import * as Popper from '@repo/design-system/ui/web/internal/popper';
 import * as stylex from '@stylexjs/stylex';
 import type { View } from 'effect/ui';
 import { Html } from 'effect/ui/html';
@@ -12,8 +12,8 @@ import { Popover as KitPopover } from 'effect/ui/kit';
 // `w-auto p-0` content merged into the popup's own style in one
 // `stylex.props` call, so it wins over the popup's width and padding.
 
-const Control = Html.component(popperSpec).make({
-  ...popperState,
+const Control = Html.component(PopoverState.popperSpec).make({
+  ...PopoverState.popperState,
   parts: (p, model) =>
     p.child(KitPopover, {
       props: {
@@ -26,8 +26,8 @@ const Control = Html.component(popperSpec).make({
         collisionPadding: 0,
       },
       onEmit: {
-        RequestedOpen: () => popperMessage.SetOpen({ open: true }),
-        RequestedClose: () => popperMessage.SetOpen({ open: false }),
+        RequestedOpen: () => PopoverState.popperMessage.SetOpen({ open: true }),
+        RequestedClose: () => PopoverState.popperMessage.SetOpen({ open: false }),
         Settled: () => {
           /* Open state already changed on the request. */
         },
@@ -47,7 +47,7 @@ export type PickerPopoverParts<M> = {
 };
 
 /** A popover of a picker: its trigger button and its calendar popup. */
-export function PickerPopover<M, R = never>(
+export function pickerPopover<M, R = never>(
   h: Html.H<M>,
   options: {
     readonly key: string;
@@ -66,7 +66,7 @@ export function PickerPopover<M, R = never>(
             .attr('type', 'button')
             .attr('data-state', kit.open ? 'open' : 'closed'),
         content: () =>
-          popperContent(h, kit, {
+          Popper.popperContent(h, kit, {
             className: stylex.props(popover.popup, datePicker.popup).className,
             select: true,
           }),

@@ -2,17 +2,17 @@ import { expect, test } from 'bun:test';
 import { mkdir, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { gitOrThrow } from '@/git';
-import { commitAll, gitRepo } from '@/testing/git-repo';
-import { gitBackend } from '@/worktree/git-backend';
+import * as Git from '@/git';
+import * as GitRepo from '@/testing/git-repo';
+import * as GitBackend from '@/worktree/git-backend';
 import type { ListedWorktree } from '@/worktree/list';
-import { pruneWorktrees } from '@/worktree/prune';
+import * as Prune from '@/worktree/prune';
 
 type Pr = NonNullable<ListedWorktree['pr']>;
 
 /** Makes the checkout at `where` look unused for two days, past prune's wait. */
 async function age(where: string) {
-  const gitDir = await gitOrThrow(where, 'rev-parse', '--absolute-git-dir');
+  const gitDir = await Git.gitOrThrow(where, 'rev-parse', '--absolute-git-dir');
   const old = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
   for (const file of ['HEAD', 'index', 'logs/HEAD']) {
     // A checkout that never staged anything has no index file.
@@ -26,21 +26,21 @@ async function age(where: string) {
  * the commits count as held by a remote without a real remote.
  */
 async function fixture() {
-  const repo = await gitRepo({ 'README.md': '# Shop\n' });
-  const backend = gitBackend(repo.root);
+  const repo = await GitRepo.gitRepo({ 'README.md': '# Shop\n' });
+  const backend = GitBackend.gitBackend(repo.root);
   const prs = new Map<string, Pr>();
   const at = (name: string) => path.join(repo.parent, 'wt', name);
   const add = async (name: string) => {
-    await gitOrThrow(repo.root, 'worktree', 'add', '--quiet', '-b', name, at(name), 'main');
+    await Git.gitOrThrow(repo.root, 'worktree', 'add', '--quiet', '-b', name, at(name), 'main');
     return at(name);
   };
   const commit = async (name: string, file = `${name}.txt`) => {
     await writeFile(path.join(at(name), file), `${file}\n`);
-    await commitAll(at(name), file);
-    return gitOrThrow(at(name), 'rev-parse', 'HEAD');
+    await GitRepo.commitAll(at(name), file);
+    return Git.gitOrThrow(at(name), 'rev-parse', 'HEAD');
   };
   const push = (name: string) =>
-    gitOrThrow(repo.root, 'update-ref', `refs/remotes/origin/${name}`, name);
+    Git.gitOrThrow(repo.root, 'update-ref', `refs/remotes/origin/${name}`, name);
   const pr = (name: string, state: string, head: string) =>
     prs.set(name, { number: prs.size + 1, url: 'https://example.test', state, head });
   /** A finished task: one commit, pushed, with a PR in `state` at that commit. */
@@ -50,10 +50,10 @@ async function fixture() {
     await push(name);
     pr(name, state, head);
   };
-  const log: Array<string> = [];
-  const stopped: Array<string> = [];
+  const log: string[] = [];
+  const stopped: string[] = [];
   const prune = (options: { dryRun?: boolean; cwd?: string } = {}) =>
-    pruneWorktrees(
+    Prune.pruneWorktrees(
       { base: 'main', cwd: options.cwd ?? repo.root, dryRun: options.dryRun ?? false },
       {
         backend,
@@ -66,7 +66,7 @@ async function fixture() {
       },
     );
   const branches = async () => {
-    const out = await gitOrThrow(repo.root, 'branch', '--format=%(refname:short)');
+    const out = await Git.gitOrThrow(repo.root, 'branch', '--format=%(refname:short)');
     return out.split('\n').toSorted();
   };
   const paths = async () => {
@@ -83,7 +83,7 @@ test('prune removes a squash-merged checkout and its branch, and a closed one bu
   await f.finished('closed', 'CLOSED');
   // A squash merge leaves the branch's commits off main.
   await f.repo.write({ 'squash.txt': 'squash\n' });
-  await commitAll(f.repo.root, 'Squash merge');
+  await GitRepo.commitAll(f.repo.root, 'Squash merge');
   const results = await f.prune();
   // git lists the checkouts by name.
   expect(results.map(({ branch, action }) => [branch, action])).toEqual([
@@ -117,7 +117,7 @@ test('prune keeps a new checkout without a PR, a new detached one, and one with 
   await f.add('fresh');
   await f.finished('open', 'OPEN');
   const detached = path.join(f.repo.parent, 'wt', 'detached');
-  await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', detached, 'main');
+  await Git.gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', detached, 'main');
   const results = await f.prune();
   expect(results.map(({ action, reason }) => [action, reason])).toEqual([
     ['kept', 'it was used in the last 24 hours'],
@@ -134,12 +134,12 @@ test('prune removes an unused checkout without a PR whose changes are all in the
   // A lane that an integration PR merged: its branch never had a PR of its own.
   await f.add('lane');
   await f.commit('lane');
-  await gitOrThrow(f.repo.root, 'merge', '--quiet', '--no-ff', '--no-edit', 'lane');
+  await Git.gitOrThrow(f.repo.root, 'merge', '--quiet', '--no-ff', '--no-edit', 'lane');
   // A review checkout of a commit that main now holds.
   const review = path.join(f.repo.parent, 'wt', 'review');
-  await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', review, 'main');
+  await Git.gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', review, 'main');
   await f.repo.write({ 'later.txt': 'later\n' });
-  await commitAll(f.repo.root, 'Later work');
+  await GitRepo.commitAll(f.repo.root, 'Later work');
   await f.add('idle');
   for (const name of ['lane', 'review', 'idle']) {
     await f.age(f.at(name));
@@ -161,9 +161,9 @@ test('prune keeps an unused checkout without a PR that holds changes the base la
   await f.commit('work');
   await f.push('work');
   const detached = path.join(f.repo.parent, 'wt', 'detached');
-  await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', detached, 'main');
+  await Git.gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '--detach', detached, 'main');
   await writeFile(path.join(detached, 'spike.txt'), 'spike\n');
-  await commitAll(detached, 'Spike');
+  await GitRepo.commitAll(detached, 'Spike');
   await f.age(f.at('work'));
   await f.age(detached);
   const results = await f.prune();
@@ -181,7 +181,7 @@ test('prune removes an unused checkout of a closed PR when main holds its change
   await f.finished('rebased', 'CLOSED');
   await f.commit('rebased', 'more.txt');
   await f.repo.write({ 'rebased.txt': 'rebased.txt\n', 'more.txt': 'more.txt\n' });
-  await commitAll(f.repo.root, 'Integration merge');
+  await GitRepo.commitAll(f.repo.root, 'Integration merge');
   const recent = await f.prune({ dryRun: true });
   expect(recent.map(({ reason }) => reason)).toEqual(['it has 1 commit(s) that no remote holds']);
   await f.age(f.at('rebased'));
@@ -234,7 +234,7 @@ test('prune reports a removal that fails and goes on to the next checkout', asyn
   await using _repo = f.repo;
   await f.finished('locked', 'MERGED');
   await f.finished('merged', 'MERGED');
-  await gitOrThrow(f.repo.root, 'worktree', 'lock', f.at('locked'));
+  await Git.gitOrThrow(f.repo.root, 'worktree', 'lock', f.at('locked'));
   const results = await f.prune();
   expect(results.map(({ branch, action }) => [branch, action])).toEqual([
     ['locked', 'failed'],
@@ -249,11 +249,11 @@ test('prune finds a worktree that T3 Code made under ~/.t3/worktrees', async () 
   await using _repo = f.repo;
   const t3 = path.join(f.repo.parent, 'home', '.t3', 'worktrees', 'shop', 'sh-1000');
   const branch = 'clutch/sh-1000-fix';
-  await gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '-b', branch, t3, 'main');
+  await Git.gitOrThrow(f.repo.root, 'worktree', 'add', '--quiet', '-b', branch, t3, 'main');
   await writeFile(path.join(t3, 'fix.txt'), 'fix\n');
-  await commitAll(t3, 'Fix');
-  await gitOrThrow(f.repo.root, 'merge', '--quiet', '--no-ff', '--no-edit', branch);
-  f.pr(branch, 'MERGED', await gitOrThrow(t3, 'rev-parse', 'HEAD'));
+  await GitRepo.commitAll(t3, 'Fix');
+  await Git.gitOrThrow(f.repo.root, 'merge', '--quiet', '--no-ff', '--no-edit', branch);
+  f.pr(branch, 'MERGED', await Git.gitOrThrow(t3, 'rev-parse', 'HEAD'));
   const results = await f.prune();
   expect(results.map(({ path: where, action }) => [where, action])).toEqual([[t3, 'removed']]);
   expect(await f.branches()).toEqual(['main']);
@@ -263,7 +263,7 @@ test('prune keeps a checkout when failed stop still records processes', async ()
   const f = await fixture();
   await using _repo = f.repo;
   await f.repo.write({ '.gitignore': '.data/\n' });
-  await commitAll(f.repo.root, 'Ignore runtime state');
+  await GitRepo.commitAll(f.repo.root, 'Ignore runtime state');
   await f.finished('live', 'MERGED');
   const where = f.at('live');
   await mkdir(path.join(where, '.data'), { recursive: true });
@@ -274,14 +274,14 @@ test('prune keeps a checkout when failed stop still records processes', async ()
       children: [123],
     }),
   );
-  const results = await pruneWorktrees(
+  const results = await Prune.pruneWorktrees(
     { base: 'main', cwd: f.repo.root, dryRun: false },
     {
-      backend: gitBackend(f.repo.root),
+      backend: GitBackend.gitBackend(f.repo.root),
       findPr: async () => ({
         number: 1,
         state: 'MERGED',
-        head: await gitOrThrow(where, 'rev-parse', 'HEAD'),
+        head: await Git.gitOrThrow(where, 'rev-parse', 'HEAD'),
         url: 'https://example.test',
       }),
       stopServers: () => Promise.reject(new Error('Process stop failed')),

@@ -4,16 +4,7 @@ import type {
   EventCalendarView,
   SchedulingColor,
 } from '@repo/design-system/ui/event-calendar-options';
-import {
-  atMinutes,
-  dayStart,
-  minutesOf,
-  monthStart,
-  shiftDays,
-  shiftMonths,
-  textFor,
-  weekStart,
-} from '@repo/design-system/ui/scheduling-time';
+import * as SchedulingTime from '@repo/design-system/ui/scheduling-time';
 import type { CalendarText, LoadingShape } from '@repo/design-system/ui/scheduling-time';
 import { Schema } from 'effect';
 import type { Component } from 'effect/ui';
@@ -44,9 +35,14 @@ const viewDays = { week: 7, day: 1, agenda: AGENDA_DAYS, month: 42 } as const;
 export function rangeDays(view: EventCalendarView, anchor: number, weekStartsOn: number) {
   const first =
     view === 'day' || view === 'agenda'
-      ? dayStart(anchor)
-      : weekStart(view === 'month' ? monthStart(anchor) : anchor, weekStartsOn);
-  return Array.from({ length: viewDays[view] }, (_, i) => shiftDays(first, i));
+      ? SchedulingTime.dayStart(anchor)
+      : SchedulingTime.weekStart(
+          view === 'month' ? SchedulingTime.monthStart(anchor) : anchor,
+          weekStartsOn,
+        );
+  return globalThis.Array.from({ length: viewDays[view] }, (_, i) =>
+    SchedulingTime.shiftDays(first, i),
+  );
 }
 
 export const calendarTitle = (
@@ -62,7 +58,9 @@ export const calendarTitle = (
   return view === 'day' ? t.full(first) : t.range(first, days.at(-1) ?? first);
 };
 const stepAnchor = (view: EventCalendarView, anchor: number, direction: number) =>
-  view === 'month' ? shiftMonths(anchor, direction) : shiftDays(anchor, viewDays[view] * direction);
+  view === 'month'
+    ? SchedulingTime.shiftMonths(anchor, direction)
+    : SchedulingTime.shiftDays(anchor, viewDays[view] * direction);
 
 export const clampColor = (n: number): SchedulingColor =>
   n === 2 || n === 3 || n === 4 || n === 5 ? n : 1;
@@ -144,7 +142,11 @@ type Update = Component.Update<Model, typeof eventCalendarMessage.Type, typeof e
 
 const rangeOf = (props: Props, view: EventCalendarView, anchor: number) => {
   const days = rangeDays(view, anchor, props.weekStartsOn);
-  return { view, start: days[0] ?? anchor, end: shiftDays(days.at(-1) ?? anchor, 1) };
+  return {
+    view,
+    start: days[0] ?? anchor,
+    end: SchedulingTime.shiftDays(days.at(-1) ?? anchor, 1),
+  };
 };
 const moved = ($: Update, view: EventCalendarView, anchor: number) =>
   $.evolve({ view, anchor }).emit(events.ViewChanged(rangeOf($.props, view, anchor)));
@@ -152,33 +154,25 @@ const moved = ($: Update, view: EventCalendarView, anchor: number) =>
 export const eventCalendarBehavior = {
   init: ($: { readonly props: Props }): Model => ({
     view: $.props.defaultView,
-    anchor: dayStart($.props.defaultDate),
+    anchor: SchedulingTime.dayStart($.props.defaultDate),
     selected: '',
   }),
   update: ($: Update, m: typeof eventCalendarMessage.Type) => {
     const { model, props } = $;
-    switch (m._tag) {
-      case 'ViewChosen': {
-        return m.view === model.view ? model : moved($, m.view, model.anchor);
-      }
-      case 'Stepped': {
-        return moved($, model.view, stepAnchor(model.view, model.anchor, m.direction));
-      }
-      case 'WentToday': {
-        return moved($, model.view, dayStart(props.today));
-      }
-      case 'OpenedDay': {
-        return moved($, 'day', dayStart(m.day));
-      }
-      case 'Selected': {
-        return m.id === model.selected
+    return eventCalendarMessage.match(m, {
+      ViewChosen: ({ view }) => (view === model.view ? model : moved($, view, model.anchor)),
+      Stepped: ({ direction }) =>
+        moved($, model.view, stepAnchor(model.view, model.anchor, direction)),
+      WentToday: () => moved($, model.view, SchedulingTime.dayStart(props.today)),
+      OpenedDay: ({ day }) => moved($, 'day', SchedulingTime.dayStart(day)),
+      Selected: ({ id }) =>
+        id === model.selected
           ? $.evolve({ selected: '' })
-          : $.evolve({ selected: m.id }).emit(events.EventSelected({ id: m.id }));
-      }
-      case 'Created': {
+          : $.evolve({ selected: id }).emit(events.EventSelected({ id })),
+      Created: () => {
         // A one-hour draft on the open day; the caller adds it to `events` to keep it.
         const hour = Math.min(Math.max(9, props.dayStartHour), Math.max(0, props.dayEndHour - 1));
-        const start = atMinutes(model.anchor, hour * 60);
+        const start = SchedulingTime.atMinutes(model.anchor, hour * 60);
         const made = {
           // The count of events the caller holds keeps each press's id unique once it keeps the last.
           id: `new-${start}-${props.events.length}`,
@@ -189,11 +183,9 @@ export const eventCalendarBehavior = {
           color: 1,
         };
         return $.evolve({ selected: made.id }).emit(events.EventCreated(made));
-      }
-      case 'Retried': {
-        return $.emit(events.RetryPressed());
-      }
-    }
+      },
+      Retried: () => $.emit(events.RetryPressed()),
+    });
   },
 };
 
@@ -282,10 +274,10 @@ function placeDay(
   boundsStart: number,
 ): ReadonlyArray<PlacedEvent> {
   const sorted = items.toSorted((a, b) => a.start - b.start || b.end - a.end);
-  const out: Array<PlacedEvent> = [];
-  let cluster: Array<{ item: (typeof sorted)[number]; col: number }> = [];
+  const out: PlacedEvent[] = [];
+  let cluster: { item: (typeof sorted)[number]; col: number }[] = [];
   let clusterEnd = -1;
-  const columnEnds: Array<number> = [];
+  const columnEnds: number[] = [];
   const flush = () => {
     const cols = Math.max(1, ...cluster.map((c) => c.col + 1));
     for (const { item, col } of cluster) {
@@ -317,11 +309,11 @@ function placeDay(
 
 /** What the views draw: the days of the range with their events, laid out for the view. */
 export function eventCalendarScene(props: Props, model: Model) {
-  const t = textFor(props.locale);
+  const t = SchedulingTime.textFor(props.locale);
   const now = props.today;
   const view: EventCalendarView = model.view;
   const days = rangeDays(view, model.anchor, props.weekStartsOn);
-  const today = dayStart(now);
+  const today = SchedulingTime.dayStart(now);
   const boundsStart = props.dayStartHour * 60;
   const boundsEnd = Math.max(boundsStart + 60, props.dayEndHour * 60);
   const all: ReadonlyArray<SceneEvent> = props.events.map((e) => {
@@ -336,7 +328,7 @@ export function eventCalendarScene(props: Props, model: Model) {
     };
   });
   const eventsOn = (day: number) => {
-    const next = shiftDays(day, 1);
+    const next = SchedulingTime.shiftDays(day, 1);
     return all
       .filter((e) => e.start < next && (e.end > day || (e.end === e.start && e.start >= day)))
       .toSorted((a, b) => Number(b.allDay) - Number(a.allDay) || a.start - b.start);
@@ -348,9 +340,12 @@ export function eventCalendarScene(props: Props, model: Model) {
     const spans = list
       .filter((e) => !e.allDay)
       .map((event) => {
-        const start = Math.max(boundsStart, event.start >= ms ? minutesOf(event.start) : 0);
-        const endsLater = dayStart(Math.max(event.start, event.end - 1)) > ms;
-        const end = endsLater ? 1440 : minutesOf(event.end);
+        const start = Math.max(
+          boundsStart,
+          event.start >= ms ? SchedulingTime.minutesOf(event.start) : 0,
+        );
+        const endsLater = SchedulingTime.dayStart(Math.max(event.start, event.end - 1)) > ms;
+        const end = endsLater ? 1440 : SchedulingTime.minutesOf(event.end);
         return { event, start, end: Math.min(boundsEnd, Math.max(end, start + 15)) };
       })
       .filter((s) => s.start < boundsEnd && s.end > boundsStart);
@@ -369,7 +364,7 @@ export function eventCalendarScene(props: Props, model: Model) {
       placed: timed ? placeDay(spans, boundsStart) : [],
     };
   });
-  const nowMinutes = minutesOf(now);
+  const nowMinutes = SchedulingTime.minutesOf(now);
   const todayIndex = days.indexOf(today);
   return {
     view,
@@ -380,11 +375,11 @@ export function eventCalendarScene(props: Props, model: Model) {
     title: calendarTitle(view, model.anchor, days, t),
     weekdays: sceneDays.slice(0, 7).map((d) => d.weekday),
     days: sceneDays,
-    weeks: Array.from({ length: 6 }, (_, r) => sceneDays.slice(r * 7, r * 7 + 7)),
+    weeks: globalThis.Array.from({ length: 6 }, (_, r) => sceneDays.slice(r * 7, r * 7 + 7)),
     agenda: sceneDays.filter((d) => d.events.length > 0),
-    hours: Array.from({ length: Math.ceil((boundsEnd - boundsStart) / 60) }, (_, i) => ({
+    hours: globalThis.Array.from({ length: Math.ceil((boundsEnd - boundsStart) / 60) }, (_, i) => ({
       key: String(i),
-      label: i === 0 ? '' : t.hour(atMinutes(today, (props.dayStartHour + i) * 60)),
+      label: i === 0 ? '' : t.hour(SchedulingTime.atMinutes(today, (props.dayStartHour + i) * 60)),
     })),
     minutes: boundsEnd - boundsStart,
     nowTop:

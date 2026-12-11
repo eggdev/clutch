@@ -1,7 +1,7 @@
 import type { ComponentMeta } from '@repo/design-system/ui/component-meta';
 
 export const blockExplodedViewMeta = {
-  component: 'BlockExplodedView',
+  component: 'blockExplodedView',
   whenNotToUse: [
     {
       when: 'Showing the figures themselves, for someone to read or act on.',
@@ -11,5 +11,5 @@ export const blockExplodedViewMeta = {
   ],
   aliases: ['exploded diagram', 'layer breakdown', 'screen anatomy', 'scrollytelling'],
   example:
-    "BlockExplodedView(h, { key: 'exploded-view', title: 'Inside the takings screen', screen: explodedScreen, currency: 'USD', steps: explodedSteps, layers: explodedLayers, empty: { title: 'Nothing on this screen yet' } })",
+    "blockExplodedView(h, { key: 'exploded-view', title: 'Inside the takings screen', screen: explodedScreen, currency: 'USD', steps: explodedSteps, layers: explodedLayers, empty: { title: 'Nothing on this screen yet' } })",
 } satisfies ComponentMeta;

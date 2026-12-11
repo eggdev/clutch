@@ -38,7 +38,7 @@ export const thinkingTraceSpec = {
   message: ThinkingTraceMessage,
 } as const;
 
-export const VARIANTS: Record<ThinkingTraceVariant, TraceVariant> = {
+export const VARIANTS: globalThis.Record<ThinkingTraceVariant, TraceVariant> = {
   Steps: {
     active: 'Thinking',
     done: 'Thought for 4 seconds',

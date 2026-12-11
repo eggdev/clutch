@@ -1,4 +1,4 @@
-import { hueColors } from '@repo/design-system/ui/block-colors';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 
 /** A single status row shown in `BlockProjectOverview`. */
 export type ProjectCount = {
@@ -9,7 +9,7 @@ export type ProjectCount = {
 };
 
 export const defaultProjectCounts: ReadonlyArray<ProjectCount> = [
-  { id: 'in-progress', label: 'In Progress', count: 8, color: hueColors.violet.fill },
-  { id: 'in-review', label: 'In Review', count: 3, color: hueColors.sky.fill },
-  { id: 'completed', label: 'Completed', count: 24, color: hueColors.emerald.fill },
+  { id: 'in-progress', label: 'In Progress', count: 8, color: BlockColors.hueColors.violet.fill },
+  { id: 'in-review', label: 'In Review', count: 3, color: BlockColors.hueColors.sky.fill },
+  { id: 'completed', label: 'Completed', count: 24, color: BlockColors.hueColors.emerald.fill },
 ];

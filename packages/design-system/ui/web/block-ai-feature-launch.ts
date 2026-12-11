@@ -1,31 +1,18 @@
-import { toneColors } from '@repo/design-system/ui/agent-kit';
-import {
-  BENEFITS,
-  CELL,
-  GRID,
-  ROOMS,
-  STAGES,
-  TIMES,
-  WAITLIST,
-} from '@repo/design-system/ui/block-ai-feature-launch-data';
+import * as AgentKit from '@repo/design-system/ui/agent-kit';
+import * as BlockAiFeatureLaunchData from '@repo/design-system/ui/block-ai-feature-launch-data';
 import type { BlockAiFeatureLaunchOptions } from '@repo/design-system/ui/block-ai-feature-launch-options';
-import {
-  LaunchMessage as Message,
-  launchSpec,
-  launchState,
-  launchView,
-} from '@repo/design-system/ui/block-ai-feature-launch-state';
-import { hueColors, withAlpha } from '@repo/design-system/ui/block-colors';
+import * as BlockAiFeatureLaunchState from '@repo/design-system/ui/block-ai-feature-launch-state';
+import * as BlockColors from '@repo/design-system/ui/block-colors';
 import { blockAiFeatureLaunch as styles } from '@repo/design-system/ui/styles/block-ai-feature-launch';
-import { Icon } from '@repo/design-system/ui/web/icon';
-import { agentButton, css, srOnly } from '@repo/design-system/ui/web/internal/agent-kit';
+import { icon } from '@repo/design-system/ui/web/icon';
+import * as InternalAgentKit from '@repo/design-system/ui/web/internal/agent-kit';
 import { blockAiFeatureLaunchWeb as web } from '@repo/design-system/ui/web/internal/block-ai-feature-launch.stylex';
-import { Switch } from '@repo/design-system/ui/web/switch';
+import { switchControl } from '@repo/design-system/ui/web/switch';
 import { Html } from 'effect/ui/html';
 import { Check, Sparkles } from 'lucide';
 
-type H = Html.H<typeof Message.Type>;
-type View = ReturnType<typeof launchView>;
+type H = Html.H<typeof BlockAiFeatureLaunchState.LaunchMessage.Type>;
+type View = ReturnType<typeof BlockAiFeatureLaunchState.launchView>;
 
 const cell = (h: H, kind: string, r: number, c: number, v: View) => {
   const free = kind === 'f';
@@ -33,39 +20,53 @@ const cell = (h: H, kind: string, r: number, c: number, v: View) => {
   if (!free) {
     return h.span
       .key(`cell-${r}-${c}`)
-      .class(css(...base))
-      .style({ backgroundColor: kind === 'b' ? CELL.booked : CELL.empty });
+      .class(InternalAgentKit.css(...base))
+      .style({
+        backgroundColor:
+          kind === 'b' ? BlockAiFeatureLaunchData.CELL.booked : BlockAiFeatureLaunchData.CELL.empty,
+      });
   }
   return h.span
     .key(`cell-${r}-${c}`)
-    .class(css(...base, !v.filled && styles.cellFree))
+    .class(InternalAgentKit.css(...base, !v.filled && styles.cellFree))
     .style(
       v.filled
-        ? { backgroundColor: CELL.filled, color: CELL.filledInk }
-        : { backgroundColor: CELL.free, color: CELL.freeInk, borderColor: CELL.freeLine },
+        ? {
+            backgroundColor: BlockAiFeatureLaunchData.CELL.filled,
+            color: BlockAiFeatureLaunchData.CELL.filledInk,
+          }
+        : {
+            backgroundColor: BlockAiFeatureLaunchData.CELL.free,
+            color: BlockAiFeatureLaunchData.CELL.freeInk,
+            borderColor: BlockAiFeatureLaunchData.CELL.freeLine,
+          },
     )
-    .children(v.filled ? Icon(h, { icon: Check, size: 14 }) : 'Free');
+    .children(v.filled ? icon(h, { icon: Check, size: 14 }) : 'Free');
 };
 
 const schedule = (h: H, v: View) =>
   h.div
     .attr('aria-hidden', 'true')
-    .class(css(styles.schedule))
+    .class(InternalAgentKit.css(styles.schedule))
     .children(
       h.div
         .key('rooms')
-        .class(css(styles.row))
+        .class(InternalAgentKit.css(styles.row))
         .children(
-          h.span.key('spacer').class(css(styles.spacer)),
-          ROOMS.map((room) => h.span.key(room).class(css(styles.roomLabel)).children(room)),
+          h.span.key('spacer').class(InternalAgentKit.css(styles.spacer)),
+          BlockAiFeatureLaunchData.ROOMS.map((room) =>
+            h.span.key(room).class(InternalAgentKit.css(styles.roomLabel)).children(room),
+          ),
         ),
-      TIMES.map((time, r) =>
+      BlockAiFeatureLaunchData.TIMES.map((time, r) =>
         h.div
           .key(`time-${time}`)
-          .class(css(styles.row))
+          .class(InternalAgentKit.css(styles.row))
           .children(
-            h.span.class(css(styles.rowLabel)).children(time),
-            (GRID[r] ?? '').split('').map((kind, c) => cell(h, kind, r, c, v)),
+            h.span.class(InternalAgentKit.css(styles.rowLabel)).children(time),
+            (BlockAiFeatureLaunchData.GRID[r] ?? '')
+              .split('')
+              .map((kind, c) => cell(h, kind, r, c, v)),
           ),
       ),
     );
@@ -74,35 +75,37 @@ const waitlist = (h: H, v: View) =>
   h.ul
     .key('waitlist')
     .attr('aria-hidden', 'true')
-    .class(css(styles.waitlist, web.plain, web.fade))
+    .class(InternalAgentKit.css(styles.waitlist, web.plain, web.fade))
     .style({ opacity: v.asking ? '1' : '0' })
     .children(
-      WAITLIST.map((w, i) => {
+      BlockAiFeatureLaunchData.WAITLIST.map((w, i) => {
         const yes = v.filled && i === 0;
         const answer = yes ? 'Yes!' : 'Me too';
-        const hue = hueColors[w.hue];
+        const hue = BlockColors.hueColors[w.hue];
         return h.li
           .key(`wait-${w.initial}`)
-          .class(css(styles.waiter, web.fade))
+          .class(InternalAgentKit.css(styles.waiter, web.fade))
           .style({
-            backgroundColor: yes ? CELL.filled : CELL.waiter,
-            color: yes ? CELL.filledInk : 'var(--fg-muted)',
+            backgroundColor: yes
+              ? BlockAiFeatureLaunchData.CELL.filled
+              : BlockAiFeatureLaunchData.CELL.waiter,
+            color: yes ? BlockAiFeatureLaunchData.CELL.filledInk : 'var(--fg-muted)',
             ...(v.filled && i > 0 ? { opacity: '0.6' } : {}),
           })
           .children(
             h.span
               .attr('aria-hidden', 'true')
-              .class(css(styles.waiterAvatar))
-              .style({ backgroundColor: withAlpha(hue.fill, 0.2), color: hue.ink })
+              .class(InternalAgentKit.css(styles.waiterAvatar))
+              .style({ backgroundColor: BlockColors.withAlpha(hue.fill, 0.2), color: hue.ink })
               .children(w.initial),
-            v.filled ? answer : h.span.class(css(web.pulse)).children('...'),
+            v.filled ? answer : h.span.class(InternalAgentKit.css(web.pulse)).children('...'),
           );
       }),
     );
 
 const dots = (h: H, v: View) =>
-  h.div.class(css(styles.dots)).children(
-    STAGES.map((s, i) => ({ s, i }))
+  h.div.class(InternalAgentKit.css(styles.dots)).children(
+    BlockAiFeatureLaunchData.STAGES.map((s, i) => ({ s, i }))
       .filter(({ i }) => v.seen(i))
       .map(({ s, i }) =>
         h.button
@@ -110,14 +113,14 @@ const dots = (h: H, v: View) =>
           .attr('type', 'button')
           .attr('aria-label', `Show step ${i + 1} of ${v.steps}: ${s.title}`)
           .attr('aria-current', i === v.stage ? 'step' : undefined)
-          .class(css(styles.dotButton, web.dotButton))
-          .on('click', Message.Picked({ index: i }))
+          .class(InternalAgentKit.css(styles.dotButton, web.dotButton))
+          .on('click', BlockAiFeatureLaunchState.LaunchMessage.Picked({ index: i }))
           .children(
             h.span
               .attr('aria-hidden', 'true')
-              .class(css(styles.dot, web.grow))
+              .class(InternalAgentKit.css(styles.dot, web.grow))
               .style({
-                backgroundColor: toneColors.blue.solid,
+                backgroundColor: AgentKit.toneColors.blue.solid,
                 opacity: i === v.stage ? '1' : '0.5',
                 width: i === v.stage ? `${6 + v.progress * 26}px` : '6px',
               }),
@@ -125,92 +128,102 @@ const dots = (h: H, v: View) =>
       ),
   );
 
-const Control = Html.component(launchSpec).make({
-  ...launchState,
+const Control = Html.component(BlockAiFeatureLaunchState.launchSpec).make({
+  ...BlockAiFeatureLaunchState.launchState,
   view: (h, model) => {
-    const v = launchView(model);
+    const v = BlockAiFeatureLaunchState.launchView(model);
     return h.section
       .attr('aria-label', 'Feature launch card')
-      .class(css(styles.card), h.props.className)
-      .on('pointerenter', Message.Holding({ on: true }))
-      .on('pointerleave', Message.Holding({ on: false }))
-      .on('focusin', Message.Holding({ on: true }))
-      .on('focusout', Message.Holding({ on: false }))
+      .class(InternalAgentKit.css(styles.card), h.props.className)
+      .on('pointerenter', BlockAiFeatureLaunchState.LaunchMessage.Holding({ on: true }))
+      .on('pointerleave', BlockAiFeatureLaunchState.LaunchMessage.Holding({ on: false }))
+      .on('focusin', BlockAiFeatureLaunchState.LaunchMessage.Holding({ on: true }))
+      .on('focusout', BlockAiFeatureLaunchState.LaunchMessage.Holding({ on: false }))
       .children(
-        h.div.class(css(styles.stage)).children(schedule(h, v), waitlist(h, v)),
+        h.div.class(InternalAgentKit.css(styles.stage)).children(schedule(h, v), waitlist(h, v)),
         h.div
-          .class(css(styles.tour))
+          .class(InternalAgentKit.css(styles.tour))
           .children(
             dots(h, v),
-            h.span.class(css(styles.count, web.tabular)).children(`${v.stage + 1} of ${v.steps}`),
+            h.span
+              .class(InternalAgentKit.css(styles.count, web.tabular))
+              .children(`${v.stage + 1} of ${v.steps}`),
           ),
         h.div
-          .class(css(styles.step))
+          .class(InternalAgentKit.css(styles.step))
           .attr('aria-live', 'off')
           .children(
             h.p
-              .class(css(styles.stepTitle))
+              .class(InternalAgentKit.css(styles.stepTitle))
               .children(
-                Icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)' }),
-                STAGES[v.stage]?.title ?? '',
+                icon(h, { icon: Sparkles, size: 14, color: 'var(--accent)' }),
+                BlockAiFeatureLaunchData.STAGES[v.stage]?.title ?? '',
               ),
-            h.p.class(css(styles.stepText)).children(STAGES[v.stage]?.text ?? ''),
+            h.p
+              .class(InternalAgentKit.css(styles.stepText))
+              .children(BlockAiFeatureLaunchData.STAGES[v.stage]?.text ?? ''),
           ),
-        h.h2.class(css(styles.title)).children('Fill cancelled slots without a phone call'),
+        h.h2
+          .class(InternalAgentKit.css(styles.title))
+          .children('Fill cancelled slots without a phone call'),
         h.p
-          .class(css(styles.lead))
+          .class(InternalAgentKit.css(styles.lead))
           .children(
             'Gap filler offers every freed slot to your waitlist, then books the first yes.',
           ),
-        h.ul.class(css(styles.benefits, web.plain)).children(
-          BENEFITS.map((b) =>
+        h.ul.class(InternalAgentKit.css(styles.benefits, web.plain)).children(
+          BlockAiFeatureLaunchData.BENEFITS.map((b) =>
             h.li
               .key(b.text)
-              .class(css(styles.benefit))
+              .class(InternalAgentKit.css(styles.benefit))
               .children(
                 h.span
                   .attr('aria-hidden', 'true')
-                  .class(css(styles.benefitTile))
+                  .class(InternalAgentKit.css(styles.benefitTile))
                   .style({ backgroundColor: b.wash, color: b.ink })
-                  .children(Icon(h, { icon: b.icon, size: 14 })),
+                  .children(icon(h, { icon: b.icon, size: 14 })),
                 b.text,
               ),
           ),
         ),
-        h.div.class(css(styles.switchRow)).children(
+        h.div.class(InternalAgentKit.css(styles.switchRow)).children(
           h.div
-            .class(css(styles.switchLabel))
+            .class(InternalAgentKit.css(styles.switchLabel))
             .children(
               h.label
                 .attr('for', 'launch-switch')
-                .class(css(styles.switchTitle))
+                .class(InternalAgentKit.css(styles.switchTitle))
                 .children('Turn on for my workspace'),
               h.span
                 .attr('id', 'launch-hint')
-                .class(css(styles.switchHint))
+                .class(InternalAgentKit.css(styles.switchHint))
                 .children('Only admins see this switch'),
             ),
-          Switch(h, {
+          switchControl(h, {
             key: 'launch',
             id: 'launch-switch',
             checked: model.enabled,
-            onCheckedChange: (on) => Message.Switched({ on }),
+            onCheckedChange: (on) => BlockAiFeatureLaunchState.LaunchMessage.Switched({ on }),
             attrs: { 'aria-describedby': 'launch-hint' },
           }),
         ),
         h.div
-          .class(css(styles.actions))
+          .class(InternalAgentKit.css(styles.actions))
           .children(
             model.note === ''
-              ? h.p.key('note').attr('role', 'status').class(srOnly)
-              : h.p.key('note').attr('role', 'status').class(css(styles.note)).children(model.note),
-            agentButton(h, { variant: 'outline', height: 9, pad: 4, ink: true })
+              ? h.p.key('note').attr('role', 'status').class(InternalAgentKit.srOnly)
+              : h.p
+                  .key('note')
+                  .attr('role', 'status')
+                  .class(InternalAgentKit.css(styles.note))
+                  .children(model.note),
+            InternalAgentKit.agentButton(h, { variant: 'outline', height: 9, pad: 4, ink: true })
               .key('learn')
-              .on('click', Message.Learned())
+              .on('click', BlockAiFeatureLaunchState.LaunchMessage.Learned())
               .children('Learn more'),
-            agentButton(h, { variant: 'primary', height: 9, pad: 4 })
+            InternalAgentKit.agentButton(h, { variant: 'primary', height: 9, pad: 4 })
               .key('try')
-              .on('click', Message.Tried())
+              .on('click', BlockAiFeatureLaunchState.LaunchMessage.Tried())
               .children('Try it now'),
           ),
       );
@@ -225,7 +238,7 @@ const Control = Html.component(launchSpec).make({
  * Nothing is sent anywhere: "Try it now" and "Learn more" only say what they
  * would do.
  */
-export function BlockAiFeatureLaunch<M>(h: Html.H<M>, options: BlockAiFeatureLaunchOptions = {}) {
+export function blockAiFeatureLaunch<M>(h: Html.H<M>, options: BlockAiFeatureLaunchOptions = {}) {
   const reducedMotion =
     options.reducedMotion ??
     (typeof window !== 'undefined' &&

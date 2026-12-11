@@ -1,12 +1,5 @@
 import { simulator } from '@repo/application/ui/gallery-simulator';
-import {
-  BACKUP_CODES,
-  CODES_FILE_NAME,
-  CODES_HEADING,
-  SAMPLE_CODE,
-  SECRET,
-  TWO_FACTOR_QR,
-} from '@repo/design-system/fixtures/two-factor-setup';
+import * as TwoFactorSetup from '@repo/design-system/fixtures/two-factor-setup';
 import { Schema } from 'effect';
 import { UiSchema } from 'effect/ui';
 
@@ -25,12 +18,12 @@ const TwoFactorData = Schema.Struct({
 type Data = typeof TwoFactorData.Type;
 
 const checked = (data: Data, code: string): Data =>
-  code === SAMPLE_CODE
+  code === TwoFactorSetup.SAMPLE_CODE
     ? { ...data, codeStatus: 'success', codeError: '' }
     : {
         ...data,
         codeStatus: 'error',
-        codeError: `That code did not match. Codes change every 30 seconds, so use the newest one. Try ${SAMPLE_CODE}.`,
+        codeError: `That code did not match. Codes change every 30 seconds, so use the newest one. Try ${TwoFactorSetup.SAMPLE_CODE}.`,
       };
 
 /** The server checks a code in 700 ms (only `SAMPLE_CODE` passes) and turns two-factor on. */
@@ -58,9 +51,9 @@ export const twoFactorInitial: typeof twoFactorSample.spec.props.Type = {
 };
 
 export const twoFactorData = {
-  secret: SECRET,
-  qr: TWO_FACTOR_QR,
-  backupCodes: BACKUP_CODES,
-  codesHeading: CODES_HEADING,
-  codesFileName: CODES_FILE_NAME,
+  secret: TwoFactorSetup.SECRET,
+  qr: TwoFactorSetup.TWO_FACTOR_QR,
+  backupCodes: TwoFactorSetup.BACKUP_CODES,
+  codesHeading: TwoFactorSetup.CODES_HEADING,
+  codesFileName: TwoFactorSetup.CODES_FILE_NAME,
 };

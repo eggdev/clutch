@@ -26,7 +26,7 @@ The table keeps its own sort, search, page and checked rows, and reports each th
 
 ```ts
 // Correct: from apps/web/src/gallery-data-tables.ts
-DataTable(h, {
+dataTable(h, {
   key: 'properties',
   label: 'Properties',
   data: rows,
@@ -54,4 +54,4 @@ The caller owns the search, the strength filter and the selection. It passes `se
 ## DataGrid and Table parts
 
 - **DataGrid:** untyped rows keyed by `id`. A column `kind` is `text` (the default), `stack`, `number` or `currency`. It emits sort and page changes for the server.
-- **Table:** the parts `Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableFooter` and `TableCaption`, with no state. `TableRow` takes `selected`.
+- **Table:** the parts `table`, `tableHeader`, `tableBody`, `tableRow`, `tableHead`, `tableCell`, `tableFooter` and `tableCaption`, with no state. `tableRow` takes `selected`.

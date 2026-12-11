@@ -19,17 +19,17 @@ Every date control takes `today` from the caller. Because: a view never reads th
 
 ## DatePicker and DateRangePicker
 
-A button that names the chosen date and opens a calendar, in a popover on web and a modal on native. `DateRangePicker` takes a required `label`, such as "Report period". It shows above the trigger, as a field's label does, and starts the trigger's accessible name.
+A button that names the chosen date and opens a calendar, in a popover on web and a modal on native. `dateRangePicker` takes a required `label`, such as "Report period". It shows above the trigger, as a field's label does, and starts the trigger's accessible name.
 
 - `value` with `onChange` is controlled: the caller stores each pick. `value` alone seeds the picker's own.
-- `DateRangePicker` takes `presets`, each `{ label, range: { from, to } }`, in a row above the calendar. The caller builds them from `today`.
-- `DateRangePicker` takes `min` and `max` to bound the days a user can pick. It shows 2 months on web and 1 on native; `numberOfMonths` changes it.
+- `dateRangePicker` takes `presets`, each `{ label, range: { from, to } }`, in a row above the calendar. The caller builds them from `today`.
+- `dateRangePicker` takes `min` and `max` to bound the days a user can pick. It shows 2 months on web and 1 on native; `numberOfMonths` changes it.
 - `locale` is a BCP 47 tag, such as `"de-DE"`, for the trigger's words. An unknown tag falls back to English.
-- `DatePicker` takes `placeholder`. `DateRangePicker` takes `labels` for its placeholder, the preset list's name and Clear. Both default to English.
+- `datePicker` takes `placeholder`. `dateRangePicker` takes `labels` for its placeholder, the preset list's name and Clear. Both default to English.
 
 ```ts
 // Correct: from apps/web/src/gallery-calendar.ts
-DateRangePicker(h, {
+dateRangePicker(h, {
   key: 'main',
   label: 'Report period',
   today,
@@ -40,7 +40,7 @@ DateRangePicker(h, {
 });
 
 // Incorrect: a date typed as text, with no calendar and no format check.
-Input(h, { placeholder: 'MM/DD/YYYY' });
+input(h, { placeholder: 'MM/DD/YYYY' });
 ```
 
 ## TimePicker

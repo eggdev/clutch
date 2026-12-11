@@ -166,7 +166,7 @@ function compareCard(column: number | null): InsightCard {
   const latestPistachio = PISTACHIO_POINTS.at(-1) ?? 1.15;
   const maxMint = Math.max(...MINT_POINTS.map((v) => Math.abs(v)));
   const maxPistachio = Math.max(...PISTACHIO_POINTS.map((v) => Math.abs(v)));
-  const columns: Array<InsightColumn> = MINT_POINTS.map((mint, index) => {
+  const columns: InsightColumn[] = MINT_POINTS.map((mint, index) => {
     const pistachio = PISTACHIO_POINTS[index] ?? 0;
     return {
       index,
@@ -212,7 +212,7 @@ function anomalyCard(metric: 'spend' | 'usage', column: number | null): InsightC
   const max = Math.max(...points);
   const formatValue = (v: number) => (metric === 'spend' ? formatMoney(v) : `${Math.round(v)} kWh`);
   const threshold = metric === 'spend' ? '$2,112 threshold' : '82 kWh threshold';
-  const columns: Array<InsightColumn> = points.map((value, index) => ({
+  const columns: InsightColumn[] = points.map((value, index) => ({
     index,
     label: `Point ${index + 1}: ${formatValue(value)}`,
     bars: [{ pct: scaleBar(value, max), tone: 'error' }],

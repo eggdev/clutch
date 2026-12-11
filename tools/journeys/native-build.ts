@@ -1,8 +1,8 @@
 import path from 'node:path';
 
-import { nativeApps } from '@tools/apps';
+import * as Apps from '@tools/apps';
 import type { FingerprintTool } from '@tools/native/build';
-import { installedOn } from '@tools/native/device-host';
+import * as NativeDeviceHost from '@tools/native/device-host';
 import type { DeviceHost, Platform } from '@tools/native/device-host';
 
 /**
@@ -20,12 +20,12 @@ export async function deviceBuildProblem(
   host: DeviceHost,
   tool: (appRoot: string) => Promise<FingerprintTool>,
 ): Promise<string | null> {
-  const apps = nativeApps(root);
+  const apps = Apps.nativeApps(root);
   if (apps.length !== 1) {
     return `The native journeys need one native app, and the repository has ${apps.length}. Keep one app under apps/ with a native dependency.`;
   }
   const install = `\`AGENT_DEVICE=${host.id()} mise exec -- bun run native:build --platform ${platform} --install\``;
-  const installed = installedOn(root, host);
+  const installed = NativeDeviceHost.installedOn(root, host);
   if (installed === null) {
     return `This checkout installed no build on the opened device. Install it: ${install}.`;
   }
