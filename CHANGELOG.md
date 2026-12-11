@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.49.1 (2026-12-11)
+
+### Fixes and maintenance
+
+- fix(local-ci): stop 422 retry loops and mark quota limits permanent
+
 ## 2.49.0 (2026-12-10)
 
 ### Features
