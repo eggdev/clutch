@@ -6,6 +6,7 @@ import type { CacheMode, Limits } from '@/config';
 import { paths, readPrivate } from '@/config';
 import type { Action, Outcome, Plan, Target } from '@/plan';
 import { dotenv, outcomeOf, parseEnv, planJob, redact } from '@/plan';
+import { runnerHome, sandboxOptions } from '@/sandbox-options';
 
 export type JobRequest = {
   repo: string;
@@ -16,6 +17,8 @@ export type JobRequest = {
   overrides: Record<string, string>;
   image: string;
   cacheMode?: CacheMode;
+  dockerNetwork?: string;
+  nxCache?: { url: string; token: string };
   /** The value of `github.token` inside the job. */
   token: string;
   secrets: Record<string, string>;
@@ -27,88 +30,7 @@ export type JobRequest = {
 };
 
 const label = 'local-ci=1';
-const home = '/home/runner';
-
-/** Sticky cache slots persisted per repository on the host NVMe drive. */
-export const stickyCaches = [
-  { key: 'bun', containerPath: `${home}/.bun/install/cache`, env: 'BUN_INSTALL_CACHE_DIR' },
-  { key: 'mise', containerPath: `${home}/.local/share/mise`, env: 'MISE_DATA_DIR' },
-  {
-    key: 'playwright',
-    containerPath: `${home}/.cache/ms-playwright`,
-    env: 'PLAYWRIGHT_BROWSERS_PATH',
-  },
-  { key: 'nx', containerPath: `${home}/.cache/nx`, env: 'NX_CACHE_DIRECTORY' },
-  { key: 'dafny', containerPath: `${home}/.cache/dafny`, env: 'DAFNY_TOOLCHAIN_DIR' },
-  { key: 'proofs', containerPath: `${home}/.cache/proofs`, env: 'CLUTCH_PROOF_CACHE_DIR' },
-] as const;
-
-/** Host directory for one repository's sticky caches. */
-export function stickyRoot(repo: string, cacheBase = paths.cache): string {
-  return path.join(cacheBase, 'sticky', repo.replace('/', '__'));
-}
-
-/**
- * Computes Docker `--mount` arguments, container env vars and setup script for
- * a job sandbox. Non-Docker jobs run directly in the ephemeral container via
- * `act --platform <label>=-self-hosted`, skipping DinD and `docker save|load`.
- */
-export function sandboxOptions(options: {
-  readonly repo: string;
-  readonly event: Target['event'];
-  readonly needsDocker: boolean;
-  readonly cacheMode: CacheMode;
-  readonly cacheBase?: string;
-}) {
-  const { repo, event, needsDocker, cacheMode, cacheBase = paths.cache } = options;
-  const hostRoot = stickyRoot(repo, cacheBase);
-  const mounts: Array<string> = [];
-  const envs: Array<string> = [];
-  const hostDirs: Array<string> = [];
-  const setupLines = [`mkfifo -m 600 ${home}/lci/secrets && chown -R runner:runner ${home}`];
-
-  if (needsDocker) {
-    mounts.push('--privileged', '--mount', 'type=volume,dst=/var/lib/docker');
-    setupLines.push(
-      'dockerd >/var/log/dockerd.log 2>&1 &',
-      'for i in $(seq 60); do docker info >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1',
-    );
-  }
-
-  if (cacheMode !== 'off') {
-    const readOnly = cacheMode === 'read-only-pr' && event === 'pull_request';
-    for (const slot of stickyCaches) {
-      const hostDir = path.join(hostRoot, slot.key);
-      hostDirs.push(hostDir);
-      if (readOnly) {
-        const roPath = `${home}/.sticky-ro/${slot.key}`;
-        mounts.push('--mount', `type=bind,src=${hostDir},dst=${roPath},readonly`);
-        setupLines.push(
-          `mkdir -p ${slot.containerPath} && cp -a ${roPath}/. ${slot.containerPath}/ 2>/dev/null || true`,
-          `chown -R runner:runner ${slot.containerPath}`,
-        );
-      } else {
-        mounts.push('--mount', `type=bind,src=${hostDir},dst=${slot.containerPath}`);
-        setupLines.push(`chown -R runner:runner ${slot.containerPath}`);
-      }
-      envs.push('--env', `${slot.env}=${slot.containerPath}`);
-    }
-  }
-
-  return {
-    mounts,
-    envs,
-    hostDirs,
-    setupScript: setupLines.join('\n'),
-    platformTarget: (image: string) => (needsDocker ? image : '-self-hosted'),
-    /**
-     * act's `--bind` mounts the checkout into a job container. A self-hosted job
-     * has no container, and with `--bind` act skips the copy of the checkout into
-     * its host workspace, so every step ran in an empty folder.
-     */
-    actFlags: needsDocker ? ['--bind'] : [],
-  };
-}
+const home = runnerHome;
 let counter = 0;
 
 type Ready = { plan: Plan; secrets: Record<string, string> };
@@ -288,26 +210,28 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
     event: target.event,
     needsDocker: plan.needsDocker,
     cacheMode: request.cacheMode ?? 'read-write',
+    ...(request.nxCache ? { nxCache: request.nxCache } : {}),
   });
-  for (const dir of sandbox.hostDirs) {
-    await mkdir(dir, { recursive: true });
-  }
+  await Promise.all(sandbox.hostDirs.map((dir) => mkdir(dir, { recursive: true })));
+  const net = request.dockerNetwork ? ['--network', request.dockerNetwork] : [];
   const create = [
     ...`run --detach --name ${name} --label ${label} ${size} --pids-limit 16384`.split(' '),
+    ...net,
     ...sandbox.mounts,
   ];
   await docker(...create, image);
   await docker('exec', name, 'mkdir', '-p', `${home}/.cache/act`);
   await docker('cp', '--quiet', `${run}/.`, `${name}:${home}`);
-  // act takes an overridden action from a folder, under the name that the workflow pins.
   const local: Array<string> = [];
   for (const action of plan.actions) {
     const other = request.overrides[action.repo];
     const dir = await fetchAction(action, other);
     await (dir ? docker('cp', '--quiet', dir, `${name}:${home}/.cache/act/`) : null);
     if (dir && other) {
-      const folder = `${home}/.cache/act/${path.basename(dir)}`;
-      local.push('--local-repository', `${action.repo}@${action.ref}=${folder}`);
+      local.push(
+        '--local-repository',
+        `${action.repo}@${action.ref}=${home}/.cache/act/${path.basename(dir)}`,
+      );
     }
   }
   await docker('exec', '--user', '0', name, 'sh', '-c', sandbox.setupScript);
@@ -347,7 +271,10 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   });
   await mkdir(path.dirname(request.logFile), { recursive: true });
   const log = createWriteStream(request.logFile);
-  const hidden = [request.token, ...Object.values(secrets)].join('\n').split('\n');
+  const hidden = [request.token, request.nxCache?.token ?? '', ...Object.values(secrets)]
+    .filter(Boolean)
+    .join('\n')
+    .split('\n');
   let succeeded = false;
   let rest = '';
   for await (const chunk of act.stdout.pipeThrough(new TextDecoderStream())) {
@@ -363,23 +290,25 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   clearTimeout(timer);
   await Promise.race([feed, Bun.sleep(5000)]);
   if (!stopped) {
-    const kept = `${request.logFile.replace(/\.log$/u, '')}-artifacts`;
-    await quiet(docker('cp', '--quiet', `${name}:${home}/artifacts`, kept));
+    await quiet(
+      docker(
+        'cp',
+        '--quiet',
+        `${name}:${home}/artifacts`,
+        `${request.logFile.replace(/\.log$/u, '')}-artifacts`,
+      ),
+    );
   }
   return outcomeOf({
     exit,
     succeeded,
     seconds: (Date.now() - started) / 1000,
-    ...(stopped === undefined ? {} : { stopped }),
+    ...(stopped ? { stopped } : {}),
     minutes,
   });
 }
 
-/**
- * Runs one job of one commit and returns the commit status to post. The job runs
- * in a new container that mounts nothing from the host and holds its own Docker
- * daemon. The container, its volume and the checkout go away when the job ends.
- */
+export type ReadyResult = Ready;
 export async function runJob(request: JobRequest): Promise<Outcome> {
   const id = `${Math.floor(Date.now() / 1000)}${String((counter += 1) % 1000).padStart(3, '0')}`;
   const run = path.join(paths.cache, 'runs', id);
@@ -388,10 +317,9 @@ export async function runJob(request: JobRequest): Promise<Outcome> {
   }
   try {
     const ready = await prepare(request, run, path.join(run, 'work', path.basename(request.repo)));
-    if (typeof ready === 'string') {
-      return { state: 'error', description: ready, terminal: true };
-    }
-    return await runAct(request, id, run, ready);
+    return typeof ready === 'string'
+      ? { state: 'error', description: ready, terminal: true }
+      : await runAct(request, id, run, ready);
   } finally {
     await quiet(docker('rm', '-f', '-v', `local-ci-${id}`));
     await rm(run, { recursive: true, force: true });

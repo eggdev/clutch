@@ -3,7 +3,8 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { checkout, ensureCommit, sandboxOptions, stickyCaches, stickyRoot } from '@/sandbox';
+import { checkout, ensureCommit } from '@/sandbox';
+import { sandboxOptions, stickyCaches, stickyRoot } from '@/sandbox-options';
 
 const git = async (...args: Array<string>) => {
   const run = Bun.spawn(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
@@ -74,11 +75,24 @@ test('non-Docker jobs skip DinD and mount per-repo sticky caches with cache_mode
   expect(direct.actFlags).toEqual([]);
   expect(direct.mounts).not.toContain('--privileged');
   expect(direct.setupScript).not.toContain('dockerd');
+  expect(direct.setupScript).toContain('stat -c %u');
   expect(direct.hostDirs).toHaveLength(stickyCaches.length);
   expect(direct.hostDirs[0]).toStartWith(stickyRoot('eggdev/clutch', '/tmp/lci'));
   expect(direct.envs).toContain('BUN_INSTALL_CACHE_DIR=/home/runner/.bun/install/cache');
   expect(direct.envs).toContain('NX_CACHE_DIRECTORY=/home/runner/.cache/nx');
   expect(direct.envs).toContain('CLUTCH_PROOF_CACHE_DIR=/home/runner/.cache/proofs');
+
+  const remoteNx = sandboxOptions({
+    repo: 'eggdev/clutch',
+    event: 'pull_request',
+    needsDocker: false,
+    cacheMode: 'read-write',
+    cacheBase: '/tmp/lci',
+    nxCache: { url: 'http://nx-cache:4190', token: 'tok-xyz' },
+  });
+  expect(remoteNx.hostDirs.some((dir) => dir.endsWith('/nx'))).toBe(false);
+  expect(remoteNx.envs).toContain('NX_SELF_HOSTED_REMOTE_CACHE_SERVER=http://nx-cache:4190');
+  expect(remoteNx.envs).toContain('NX_SELF_HOSTED_REMOTE_CACHE_ACCESS_TOKEN=tok-xyz');
 
   const roPr = sandboxOptions({
     repo: 'eggdev/clutch',
