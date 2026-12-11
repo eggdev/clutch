@@ -344,3 +344,95 @@ test('each head gets its own comment, a rerun of a head updates it, and foreign 
     next,
   ]);
 });
+
+test('review workspace includes judgment traits for TypeScript diffs and skips lint-held traits', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'local-ci-review-traits-'));
+  const source = path.join(dir, 'source');
+  const work = path.join(dir, 'work');
+  try {
+    await git('init', '--quiet', source);
+    await Bun.write(path.join(source, 'AGENTS.md'), 'base instructions');
+    for (const file of [
+      'docs/contributing/project-intent.md',
+      'docs/contributing/harness-engineering.md',
+      'docs/principles/index.md',
+    ]) {
+      await Bun.write(path.join(source, file), `base context: ${file}`);
+    }
+    const reviewPage = await readFile(
+      path.resolve(import.meta.dir, '../../../docs/contributing/review.md'),
+      'utf-8',
+    );
+    await Bun.write(path.join(source, 'docs/contributing/review.md'), reviewPage);
+    await Bun.write(path.join(source, 'tools/guardrail-files.json'), '{"patterns":[]}');
+    await Bun.write(path.join(source, '.clutch/risk.yaml'), 'tiers: {}\n');
+    await Bun.write(
+      path.join(source, '.clutch/effect-traits.yaml'),
+      'heldBy:\n  linted-trait: repo-effect/linted\n',
+    );
+    await Bun.write(
+      path.join(source, '.agents/traits/linted-trait.md'),
+      '---\nname: linted-trait\n---\nMechanically enforced.\n',
+    );
+    await Bun.write(
+      path.join(source, '.agents/traits/judgment-trait.md'),
+      '---\nname: judgment-trait\n---\nCheck naming intent.\n',
+    );
+    await git('-C', source, 'add', '.');
+    await git(
+      '-C',
+      source,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'base',
+    );
+    const base = await git('-C', source, 'rev-parse', 'HEAD');
+    await Bun.write(path.join(source, 'feature.ts'), 'export const value = 1;\n');
+    await git('-C', source, 'add', '.');
+    await git(
+      '-C',
+      source,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'ts change',
+    );
+    const head = await git('-C', source, 'rev-parse', 'HEAD');
+    await mkdir(work);
+    const input = await prepareReview(path.join(source, '.git'), base, head, work);
+    expect(input.matchedTraits).toContain('## judgment-trait');
+    expect(input.matchedTraits).not.toContain('linted-trait');
+    expect(await readFile(path.join(work, 'matched-traits.md'), 'utf-8')).toBe(
+      input.matchedTraits ?? '',
+    );
+
+    const docsWork = path.join(dir, 'docs-work');
+    await Bun.write(path.join(source, 'notes.md'), '# Notes\n');
+    await git('-C', source, 'add', 'notes.md');
+    await git(
+      '-C',
+      source,
+      '-c',
+      'user.name=Test',
+      '-c',
+      'user.email=test@example.com',
+      'commit',
+      '-qm',
+      'docs only',
+    );
+    const docsHead = await git('-C', source, 'rev-parse', 'HEAD');
+    await mkdir(docsWork);
+    const docsInput = await prepareReview(path.join(source, '.git'), head, docsHead, docsWork);
+    expect(docsInput.matchedTraits).toBeNull();
+    expect(await Bun.file(path.join(docsWork, 'matched-traits.md')).exists()).toBe(false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

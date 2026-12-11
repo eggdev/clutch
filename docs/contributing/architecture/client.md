@@ -129,6 +129,7 @@ and layout rules, and [styling](./styling.md) for cross-platform compilation.
 - `packages/sync/ui/client.ts`
 - [Client performance](./client-performance.md)
 - [Lint rules for client code](../setup/lint-rules.md#client-code)
+- [Effect UI coding traits](../../../.agents/traits/) and [trait manifest](../../../.clutch/effect-traits.yaml)
 
 ## Framework capabilities and ownership
 

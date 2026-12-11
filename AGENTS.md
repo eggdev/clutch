@@ -9,6 +9,7 @@ This codebase is yours to own. Hold every screen to a product bar, not a demo ba
 - For any UI change, follow [DESIGN.md](./DESIGN.md) and compose from `packages/design-system`.
 - A feature is not done when it only works. Each state is designed and shown on screen at phone and desktop widths. See [the product bar](./docs/principles/product-bar.md).
 - To build a feature, start from the [Add a feature](./docs/contributing/index.md#add-a-feature) recipe.
+- Follow the Effect and Effect UI coding traits in [.agents/traits/](./.agents/traits/) (manifest in [.clutch/effect-traits.yaml](./.clutch/effect-traits.yaml)).
 - `validate`, the merge gate and the [deliver skill](./.agents/skills/deliver/SKILL.md) lock the process. Follow what they print. Open a process doc only when one sends you there.
 - "Log this" means [capture the owner's words](./.clutch/README.md#capture) without starting work.
 - Record friction that costs more than five minutes with `mise exec -- bun run clutch friction add`.
