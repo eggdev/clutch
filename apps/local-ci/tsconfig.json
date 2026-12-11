@@ -11,6 +11,7 @@
   "include": [
     "src/**/*.ts",
     "../../tools/github/review-rules.ts",
-    "../../tools/github/screens-gate.ts"
+    "../../tools/github/screens-gate.ts",
+    "../../tools/testing/console-guard.ts"
   ]
 }
