@@ -253,13 +253,20 @@ test('email verification repeats cleanly and rejects foreign inbox links before 
           core: true,
           baseURL: app.url.toString(),
         });
-        if (foreignLink) {
-          await expect(running).rejects.toThrow(
-            'Inbox link origin https://foreign.example.test does not match app origin',
+        if (foreignLink || fail) {
+          // Let Playwright finish its I/O before Bun matches the error.
+          const failure = await running.catch((error: unknown) => error);
+          expect(failure).toBeInstanceOf(Error);
+          expect(String(failure)).toContain(
+            foreignLink
+              ? 'Inbox link origin https://foreign.example.test does not match app origin'
+              : 'toBeVisible',
           );
-          expect(first.url()).toBe(app.url.toString());
+          if (foreignLink) {
+            expect(first.url()).toBe(app.url.toString());
+          }
         } else {
-          await (fail ? expect(running).rejects.toThrow('toBeVisible') : running);
+          await running;
         }
         expect(readdirSync(folder)).toEqual([]);
       } finally {
