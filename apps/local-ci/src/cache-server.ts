@@ -4,10 +4,10 @@ import { mkdir, readFile, rename, unlink, utimes, writeFile } from 'node:fs/prom
 import os from 'node:os';
 import path from 'node:path';
 
-export const defaultCacheHost = '0.0.0.0';
-export const defaultCachePort = 4190;
-export const defaultMaxCacheBytes = 15 * 1024 ** 3;
-export const defaultMaxEntryBytes = 512 * 1024 ** 2;
+const defaultCacheHost = '0.0.0.0';
+const defaultCachePort = 4190;
+const defaultMaxCacheBytes = 15 * 1024 ** 3;
+const defaultMaxEntryBytes = 512 * 1024 ** 2;
 
 const hashPattern = /^[A-Za-z0-9_-]{8,128}$/u;
 

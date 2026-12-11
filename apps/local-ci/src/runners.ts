@@ -130,7 +130,7 @@ const defaultIo: RunnersIo = {
   hostname: () => os.hostname().split('.')[0] ?? 'spark',
 };
 
-export function loadRunnersConfig(file = path.join(paths.config, 'runners.yaml')): RunnersConfig {
+function loadRunnersConfig(file = path.join(paths.config, 'runners.yaml')): RunnersConfig {
   const raw = parse(readFileSync(file, 'utf-8')) as Partial<RunnersConfig>;
   return {
     poll_seconds: raw.poll_seconds ?? 10,
@@ -145,7 +145,7 @@ export function loadRunnersConfig(file = path.join(paths.config, 'runners.yaml')
 }
 
 /** Builds `docker run` flags without secrets; caller supplies secret values in env. */
-export function buildRunnerArgs(
+function buildRunnerArgs(
   name: string,
   repo: string,
   rc: RunnerRepoConfig,

@@ -308,7 +308,6 @@ async function runAct(request: JobRequest, id: string, run: string, ready: Ready
   });
 }
 
-export type ReadyResult = Ready;
 export async function runJob(request: JobRequest): Promise<Outcome> {
   const id = `${Math.floor(Date.now() / 1000)}${String((counter += 1) % 1000).padStart(3, '0')}`;
   const run = path.join(paths.cache, 'runs', id);
