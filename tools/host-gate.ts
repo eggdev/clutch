@@ -146,7 +146,11 @@ export function loadAdjustedParallel(
   baseParallel: number,
   cores = availableParallelism(),
   load1m = loadavg()[0] ?? 0,
+  env: Env = process.env,
 ): number {
+  if (env['GITHUB_ACTIONS'] === 'true' || env['CLUTCH_HOST_GATE'] === 'off') {
+    return baseParallel;
+  }
   if (load1m >= cores) {
     return Math.max(2, Math.floor(baseParallel / 3));
   }

@@ -65,11 +65,12 @@ test('withHostSlot acquires a slot, reclaims stale PID locks, waits on live lock
   }
 });
 
-test('loadAdjustedParallel scales down only when 1m load crosses host thresholds', () => {
-  expect(loadAdjustedParallel(12, 20, 4)).toBe(12);
-  expect(loadAdjustedParallel(12, 20, 12)).toBe(6);
-  expect(loadAdjustedParallel(12, 20, 20)).toBe(4);
-  expect(loadAdjustedParallel(4, 20, 30)).toBe(2);
+test('loadAdjustedParallel scales down only on local hosts when 1m load crosses thresholds', () => {
+  expect(loadAdjustedParallel(12, 20, 4, {})).toBe(12);
+  expect(loadAdjustedParallel(12, 20, 12, {})).toBe(6);
+  expect(loadAdjustedParallel(12, 20, 20, {})).toBe(4);
+  expect(loadAdjustedParallel(4, 20, 30, {})).toBe(2);
+  expect(loadAdjustedParallel(12, 6, 30, { GITHUB_ACTIONS: 'true' })).toBe(12);
 });
 
 test('localNxCacheEnv reads token when healthy and falls back cleanly otherwise', async () => {
