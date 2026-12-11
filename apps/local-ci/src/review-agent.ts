@@ -78,11 +78,14 @@ export function cliFailure(exit: number, out: string, err: string) {
   const tooLong = /prompt is too long|context (?:length|window)|too many (?:input )?tokens/iu.test(
     text,
   );
+  const quotaExhausted = /weekly limit|usage limit|hit your .*limit/iu.test(text);
   if (tooLong) {
     reason = 'Agent review CLI failed: the prompt is too long for the model';
   } else if (/not logged in|log ?in|authenticat|api key|\b401\b/iu.test(text)) {
     reason = 'Agent review CLI failed; check host login';
-  } else if (/rate.?limit|usage limit|overloaded|\b429\b|\b529\b/iu.test(text)) {
+  } else if (quotaExhausted) {
+    reason = 'Agent review CLI failed: the model hit a usage or weekly limit';
+  } else if (/rate.?limit|overloaded|\b429\b|\b529\b/iu.test(text)) {
     reason = 'Agent review CLI failed: the model is rate limited or overloaded';
   }
   const detail = [
@@ -91,7 +94,7 @@ export function cliFailure(exit: number, out: string, err: string) {
     `stderr (last ${stderrTail} bytes):`,
     err.slice(-stderrTail),
   ].join('\n');
-  return { reason, detail: `${detail}\n`, permanent: tooLong };
+  return { reason, detail: `${detail}\n`, permanent: tooLong || quotaExhausted };
 }
 
 export function agentEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {

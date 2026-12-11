@@ -20,6 +20,11 @@ type Io = {
   api: (token: string, method: string, route: string, body?: unknown) => Promise<unknown>;
 };
 
+const maxDeliveryAttempts = 20;
+
+const permanentDeliveryError = (error: unknown) =>
+  /GitHub answered (404|410|422)\b/u.test(String(error));
+
 /**
  * The persisted records in `state.json`, keyed by `<repo>@<sha>` for each commit
  * and `<repo>#<target>` for each target, and the delivery of their final statuses.
@@ -80,8 +85,15 @@ export function createStore(stateDir: string, io: Io) {
       delete record.pending?.[job];
     } catch (error) {
       pending.attempts += 1;
-      pending.retryAt = io.now() + Math.min(300_000, 1000 * 2 ** Math.min(pending.attempts, 9));
-      console.log(`${repo}@${sha} ${job}: status delivery will retry: ${String(error)}`);
+      if (permanentDeliveryError(error) || pending.attempts >= maxDeliveryAttempts) {
+        console.log(
+          `${repo}@${sha} ${job}: dropping status delivery after ${pending.attempts} attempt(s): ${String(error)}`,
+        );
+        delete record.pending?.[job];
+      } else {
+        pending.retryAt = io.now() + Math.min(300_000, 1000 * 2 ** Math.min(pending.attempts, 9));
+        console.log(`${repo}@${sha} ${job}: status delivery will retry: ${String(error)}`);
+      }
     }
     await save();
   }
