@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.50.2 (2026-12-11)
+
+### Fixes and maintenance
+
+- fix(local-ci): mount /var/lib/docker volume on Spark runner containers
+
 ## 2.50.1 (2026-12-11)
 
 ### Fixes and maintenance
