@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.50.6 (2026-12-11)
+
+### Fixes and maintenance
+
+- Start GitHub Actions runners together and refresh the queue as soon as a slot opens.
+
 ## 2.50.5 (2026-12-11)
 
 ### Fixes and maintenance
