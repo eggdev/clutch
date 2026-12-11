@@ -249,7 +249,7 @@ describe('emits a native style module', () => {
     expect(code).toContain(
       'export const x = (t: NativePalette) => ({ base: { view: { minHeight: nativeMetrics.controlHeight }, text: { color: t.fg } } }) as const;',
     );
-    expect(code).toContain("import { nativeMetrics } from '@repo/design-system/ui/native-tokens';");
+    expect(code).toContain("import * as NativeTokens from '@repo/design-system/ui/native-tokens';");
   });
 
   test('names an unused palette and leaves out an unused metrics import', () => {

@@ -62,11 +62,11 @@ test('a generated feature extends its shared behavior once and executes on both 
   for (const platform of ['web', 'native']) {
     const file = `features/proof/${platform}/proof-screen.ts`;
     const source = tree.read(file, 'utf-8') ?? '';
-    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { Button } from '@repo/design-system/ui/${platform}/button';\n`;
+    const imports = `import { Component } from 'effect/ui';\nimport { AsyncResult } from 'effect/reactivity';\nimport { ProofMessage, proofLayers } from '@features/proof/model/proof';\nimport { button } from '@repo/design-system/ui/${platform}/button';\n`;
     const additions =
       platform === 'web'
-        ? `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
-        : `Button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), Text(h).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => Text(h).children(value) })`;
+        ? `button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), h.p.children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => h.p.children(value) })`
+        : `button(h, { label: 'Increment', onPress: ProofMessage.Clicked() }), text(h).children(String(model.value)), AsyncResult.match(h.queries.info, { onInitial: () => null, onFailure: () => null, onSuccess: ({ value }) => text(h).children(value) })`;
     tree.write(
       file,
       imports +

@@ -174,12 +174,24 @@ export function addFeature(tree: Tree, options: FeatureOptions) {
         : `import { ${screen} } from '@features/${name.fileName}/native/${name.fileName}-screen';`;
     const call =
       platform === 'web'
-        ? `${name.className}: () => ${screen}(h, { fallback: () => Skeleton(h, { className: 'h-96 w-full' }) }),`
+        ? `${name.className}: () => ${screen}(h, { fallback: () => skeleton(h, { className: 'h-96 w-full' }) }),`
         : `${name.className}: () => ${screen}(s, {}),`;
-    const wired = source.replace('NotFound:', `${call}\nNotFound:`);
+    const lastNotFound = source.lastIndexOf('NotFound:');
+    let wired = `${source.slice(0, lastNotFound)}${call}\n${source.slice(lastNotFound)}`;
+    if (platform === 'web') {
+      wired = wired
+        .replace(
+          /(function titleFor[\s\S]*?)(NotFound:)/u,
+          `$1${name.className}: () => \`${substitutions.heading} · \${appName}\`,\n    $2`,
+        )
+        .replace(
+          /(function sectionFor[\s\S]*?)(NotFound:)/u,
+          `$1${name.className}: () => '${substitutions.heading}',\n    $2`,
+        );
+    }
     // The lazy screen's fallback holds the space of the screen while its code loads.
-    const skeleton = "import { Skeleton } from '@repo/design-system/ui/web/skeleton';";
-    const withSkeleton = wired.includes(skeleton) ? wired : `${skeleton}\n${wired}`;
+    const skeletonImport = "import { skeleton } from '@repo/design-system/ui/web/skeleton';";
+    const withSkeleton = wired.includes(skeletonImport) ? wired : `${skeletonImport}\n${wired}`;
     tree.write(
       appFile,
       platform === 'web'

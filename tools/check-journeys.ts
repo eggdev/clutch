@@ -84,6 +84,7 @@ export function missingJourneys(
 
 function coreDeclaration(file: ts.SourceFile) {
   const bindings = new Map<string, string>();
+  const namespaces = new Set<string>();
   const declarations: ts.VariableDeclaration[] = [];
   for (const statement of file.statements) {
     if (ts.isImportDeclaration(statement)) {
@@ -93,16 +94,23 @@ function coreDeclaration(file: ts.SourceFile) {
         !ts.isStringLiteral(module) ||
         !['@repo/journeys/testing/journey', '@repo/journeys/testing/steps'].includes(module.text) ||
         statement.importClause?.name ||
-        !imports ||
-        !ts.isNamedImports(imports)
+        !imports
       ) {
-        return 'Core journeys import only named journey and step builders.';
+        return 'Core journeys import only named or namespace journey and step builders.';
       }
-      for (const item of imports.elements) {
-        if (statement.importClause?.isTypeOnly || item.isTypeOnly) {
-          continue;
+      if (ts.isNamespaceImport(imports)) {
+        if (!statement.importClause?.isTypeOnly) {
+          namespaces.add(imports.name.text);
         }
-        bindings.set(item.name.text, (item.propertyName ?? item.name).text);
+      } else if (ts.isNamedImports(imports)) {
+        for (const item of imports.elements) {
+          if (statement.importClause?.isTypeOnly || item.isTypeOnly) {
+            continue;
+          }
+          bindings.set(item.name.text, (item.propertyName ?? item.name).text);
+        }
+      } else {
+        return 'Core journeys import only named or namespace journey and step builders.';
       }
     } else if (ts.isVariableStatement(statement)) {
       declarations.push(...statement.declarationList.declarations);
@@ -110,7 +118,7 @@ function coreDeclaration(file: ts.SourceFile) {
       return 'Core journeys contain only imports and one literal journey declaration.';
     }
   }
-  return { declarations, bindings };
+  return { declarations, bindings, namespaces };
 }
 
 function coreEntry(
@@ -182,13 +190,25 @@ function sharedCoreProblems(journey: Journey, source: string, root: string): str
   if (typeof declaration === 'string') {
     return fail(declaration);
   }
-  const { declarations, bindings } = declaration;
+  const { declarations, bindings, namespaces } = declaration;
   const declared = declarations.length === 1 ? declarations[0] : undefined;
   const call = declared && ts.isIdentifier(declared.name) ? declared.initializer : undefined;
-  const called = (node: ts.Node): string | undefined =>
-    ts.isCallExpression(node) && ts.isIdentifier(node.expression)
-      ? bindings.get(node.expression.text)
-      : undefined;
+  const called = (node: ts.Node): string | undefined => {
+    if (!ts.isCallExpression(node)) {
+      return undefined;
+    }
+    if (ts.isIdentifier(node.expression)) {
+      return bindings.get(node.expression.text);
+    }
+    if (
+      ts.isPropertyAccessExpression(node.expression) &&
+      ts.isIdentifier(node.expression.expression) &&
+      namespaces.has(node.expression.expression.text)
+    ) {
+      return node.expression.name.text;
+    }
+    return undefined;
+  };
   const steps =
     call &&
     ts.isCallExpression(call) &&
@@ -265,6 +285,7 @@ function headerProblems(root: string, journey: Journey): string[] {
     problems.push(`${journey.file}: the header has no \`${name}:\` line. Add it.`);
   }
   const syntax = ts.createSourceFile(journey.file, source, ts.ScriptTarget.Latest, true);
+  const journeyNamespaces = new Set<string>();
   const builders = new Set(
     syntax.statements.flatMap((statement) => {
       if (
@@ -276,6 +297,10 @@ function headerProblems(root: string, journey: Journey): string[] {
         return [];
       }
       const bindings = statement.importClause?.namedBindings;
+      if (bindings && ts.isNamespaceImport(bindings)) {
+        journeyNamespaces.add(bindings.name.text);
+        return [];
+      }
       return bindings && ts.isNamedImports(bindings)
         ? bindings.elements
             .filter(
@@ -293,11 +318,17 @@ function headerProblems(root: string, journey: Journey): string[] {
     .flatMap((statement) => statement.declarationList.declarations)
     .filter((declaration) => {
       const value = declaration.initializer;
+      if (!value || !ts.isCallExpression(value)) {
+        return false;
+      }
+      if (ts.isIdentifier(value.expression)) {
+        return builders.has(value.expression.text);
+      }
       return (
-        value &&
-        ts.isCallExpression(value) &&
-        ts.isIdentifier(value.expression) &&
-        builders.has(value.expression.text)
+        ts.isPropertyAccessExpression(value.expression) &&
+        ts.isIdentifier(value.expression.expression) &&
+        journeyNamespaces.has(value.expression.expression.text) &&
+        value.expression.name.text === 'journey'
       );
     });
   if (declared.length !== 1) {

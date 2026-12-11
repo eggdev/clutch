@@ -1,17 +1,17 @@
-import { Card, CardContent, CardHeader } from '@repo/design-system/ui/web/card';
-import { Empty } from '@repo/design-system/ui/web/empty';
-import { Screen } from '@repo/design-system/ui/web/screen';
+import * as <%= className %>Model from '@features/<%= fileName %>/model/<%= fileName %>';
+import * as WebCard from '@repo/design-system/ui/web/card';
+import { empty } from '@repo/design-system/ui/web/empty';
+import { screen } from '@repo/design-system/ui/web/screen';
 import { Html } from 'effect/ui/html';
-import { <%= propertyName %>Definition, <%= propertyName %>Logic } from '@features/<%= fileName %>/model/<%= fileName %>';
 
-export const <%= className %>Screen = Html.component(<%= propertyName %>Definition).make({
-  ...<%= propertyName %>Logic,
+export const <%= className %>Screen = Html.component(<%= className %>Model.<%= propertyName %>Definition).make({
+  ...<%= className %>Model.<%= propertyName %>Logic,
   view: (h) =>
-    Screen(h).children(
-      Card(h).children(
-        CardHeader(h).children(h.h1.class('text-heading font-semibold tracking-heading text-fg').children('<%= heading %>')),
-        CardContent(h).children(
-          Empty(h, {
+    screen(h).children(
+      WebCard.card(h).children(
+        WebCard.cardHeader(h).children(h.h1.class('text-heading font-semibold tracking-heading text-fg').children('<%= heading %>')),
+        WebCard.cardContent(h).children(
+          empty(h, {
             title: 'Nothing here yet',
             description: 'Replace this starter panel with the feature screen from DESIGN.md.',
           }),

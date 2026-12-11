@@ -39,11 +39,11 @@ test('a package, a command and a feature pass lint, the structure check and the 
   FeatureGeneratorTs.addFeature(tree, { name: 'billing' });
   const contract = tree.read('packages/billing/contract/billing.ts', 'utf-8') ?? '';
   expect(contract).toContain(
-    "export const archiveInvoice = command('billing/archive-invoice', {\n  input: { id: 'string', at: 'now' },\n  waits: 'server',\n  access: 'group',\n  refuses: [],\n  tool: 'none',\n});",
+    "export const archiveInvoice = CommandContract.command('billing/archive-invoice', {\n  input: { id: 'string', at: 'now' },\n  waits: 'server',\n  access: 'group',\n  refuses: [],\n  tool: 'none',\n});",
   );
   expect(contract).toContain('records: [invoiceRecord],');
   expect(contract).toContain('commands: [archiveInvoice, openInvoice],');
-  expect(contract).toContain("import { command } from '@repo/sync/contract/command';");
+  expect(contract).toContain("import * as CommandContract from '@repo/sync/contract/command';");
   expect(tree.exists('packages/billing/commands/archive-invoice.server.ts')).toBe(true);
   expect(tree.exists('packages/billing/commands/archive-invoice.ts')).toBe(false);
   expect(tree.exists('packages/billing/commands/open-invoice.ts')).toBe(true);
@@ -54,18 +54,18 @@ test('a package, a command and a feature pass lint, the structure check and the 
     'group:',
   );
   expect(tree.read('packages/billing/commands/open-invoice.ts', 'utf-8')).toContain(
-    'export const openInvoiceLocal = localChange(openInvoice, (draft, input) => {',
+    'export const openInvoiceLocal = CommandContract.localChange(Contract.openInvoice, (draft, input) => {',
   );
   expect(contract).toContain(
     "export const sendInvoiceJob = job('billing/send-invoice', { payload: {} });",
   );
   expect(contract).toContain('jobs: [sendInvoiceJob],');
   expect(tree.read('packages/billing/jobs/send-invoice.ts', 'utf-8')).toContain(
-    'export const sendInvoice = defineJob(sendInvoiceJob, () => Effect.void);',
+    'export const sendInvoice = Jobs.defineJob(Contract.sendInvoiceJob, () => Effect.void);',
   );
   // The runtime files list the package. The sync generator writes each app's list, so no app file changes here.
   expect(tree.read('packages/billing/runtime/client.ts', 'utf-8')).toContain(
-    'export const billingClient = clientPackage(billingContract, [openInvoiceLocal]);',
+    'export const billingClient = Define.clientPackage(Contract.billingContract, [openInvoiceLocal]);',
   );
   // Each package with a contract proves its claims, so check-contract passes on a new package.
   expect(tree.read('packages/billing/runtime/contract-claims.test.ts', 'utf-8')).toContain(
@@ -73,7 +73,7 @@ test('a package, a command and a feature pass lint, the structure check and the 
   );
   const server = tree.read('packages/billing/runtime/server.server.ts', 'utf-8') ?? '';
   expect(server).toContain(
-    'export const billingServer = serverPackage(billingContract, {\n  changes: [archiveInvoiceServer, openInvoiceServer],\n  jobs: [sendInvoice],\n  routes: [],\n  migrate: migrateBilling,\n});',
+    'export const billingServer = ServerPackage.serverPackage(Contract.billingContract, {\n  changes: [archiveInvoiceServer, openInvoiceServer],\n  jobs: [sendInvoice],\n  routes: [],\n  migrate: migrateBilling,\n});',
   );
   expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/api/src/packages.ts');
   expect(tree.listChanges().map((change) => change.path)).not.toContain('apps/web/lib/packages.ts');
@@ -91,7 +91,7 @@ test('a package, a command and a feature pass lint, the structure check and the 
   for (const platform of ['web', 'native']) {
     expect(tree.exists(`apps/${platform}/src/routes.ts`)).toBe(false);
     expect(tree.read(`features/billing/${platform}/billing-screen.ts`, 'utf-8')).toContain(
-      '...billingLogic',
+      '...BillingModel.billingLogic',
     );
   }
   expect(tree.read('apps/web/src/app.ts', 'utf-8')).toContain(
@@ -99,8 +99,8 @@ test('a package, a command and a feature pass lint, the structure check and the 
   );
   // The lazy screen holds its space while its code loads, with no loading text.
   const webApp = tree.read('apps/web/src/app.ts', 'utf-8') ?? '';
-  expect(webApp).toContain("import { Skeleton } from '@repo/design-system/ui/web/skeleton';");
-  expect(webApp).toContain("fallback: () => Skeleton(h, { className: 'h-96 w-full' })");
+  expect(webApp).toContain("import { skeleton } from '@repo/design-system/ui/web/skeleton';");
+  expect(webApp).toContain("fallback: () => skeleton(h, { className: 'h-96 w-full' })");
   expect(webApp).not.toContain("'Loading…'");
   expect(tree.read('apps/native/src/app.ts', 'utf-8')).toContain(
     "import { BillingScreen } from '@features/billing/native/billing-screen'",
@@ -117,7 +117,7 @@ test('a package, a command and a feature pass lint, the structure check and the 
     JSON.parse(tree.read('features/billing/package.json', 'utf-8') ?? '{}').dependencies,
   ).toHaveProperty('@repo/application', 'workspace:*');
   expect(tree.read('features/billing/journeys/billing-open.journey.ts', 'utf-8')).toContain(
-    "open('/billing'),",
+    "Steps.open('/billing'),",
   );
   expect(tree.exists('features/billing/journeys/billing-open.pw.ts')).toBe(false);
   expect(tree.read('oxlint.config.ts', 'utf-8')).toContain(

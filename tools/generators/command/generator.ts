@@ -18,7 +18,7 @@ export type CommandOptions = {
 function declarationOf(options: CommandOptions, fileName: string, propertyName: string) {
   return [
     '/** Say what the command changes, who may run it and how it can be refused. */',
-    `export const ${propertyName} = command('${options.package}/${fileName}', {`,
+    `export const ${propertyName} = CommandContract.command('${options.package}/${fileName}', {`,
     "  input: { id: 'string', at: 'now' },",
     `  waits: '${options.waits}',`,
     `  access: '${options.access}',`,
@@ -33,11 +33,11 @@ function declarationOf(options: CommandOptions, fileName: string, propertyName: 
 function clientRegistration(packageName: string) {
   const base = names(packageName).propertyName;
   return [
-    `import { ${base}Contract } from '@repo/${packageName}/contract/${packageName}';`,
-    "import { clientPackage } from '@repo/sync/contract/define';",
+    `import * as Contract from '@repo/${packageName}/contract/${packageName}';`,
+    "import * as Define from '@repo/sync/contract/define';",
     '',
     '/** The client half of this package. The client apps list it in `packages`. */',
-    `export const ${base}Client = clientPackage(${base}Contract, []);`,
+    `export const ${base}Client = Define.clientPackage(Contract.${base}Contract, []);`,
     '',
   ].join('\n');
 }
@@ -46,11 +46,11 @@ function clientRegistration(packageName: string) {
 function serverRegistration(packageName: string) {
   const base = names(packageName).propertyName;
   return [
-    `import { ${base}Contract } from '@repo/${packageName}/contract/${packageName}';`,
-    "import { serverPackage } from '@repo/sync/service/server-package.server';",
+    `import * as Contract from '@repo/${packageName}/contract/${packageName}';`,
+    "import * as ServerPackage from '@repo/sync/service/server-package.server';",
     '',
     '/** The server half of this package. The server app lists it in `packages`. */',
-    `export const ${base}Server = serverPackage(${base}Contract, { changes: [], jobs: [], routes: [] });`,
+    `export const ${base}Server = ServerPackage.serverPackage(Contract.${base}Contract, { changes: [], jobs: [], routes: [] });`,
     '',
   ].join('\n');
 }
@@ -95,7 +95,10 @@ export function addCommand(tree: Tree, options: CommandOptions) {
     source,
     declarationOf(options, name.fileName, name.propertyName),
   );
-  source = RegistryTs.mergeNamedImport(source, '@repo/sync/contract/command', ['command'], false);
+  source = RegistryTs.addImport(
+    source,
+    "import * as CommandContract from '@repo/sync/contract/command';",
+  );
   source = RegistryTs.addToArray(source, { property: 'commands' }, name.propertyName);
   tree.write(contractFile, source);
 

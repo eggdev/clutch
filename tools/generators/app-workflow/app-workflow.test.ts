@@ -63,9 +63,13 @@ describe('app-workflow generator', () => {
     );
 
     const contract = tree.read('packages/billing/contract/billing.ts', 'utf-8') ?? '';
-    expect(contract).toContain("workflow('billing/approval', approvalMachine)");
-    expect(contract).toContain("workflowStateRecord('ApprovalWorkflowState', approvalWorkflow");
-    expect(contract).toContain('workflowEffectJob(approvalWorkflow)');
+    expect(contract).toContain(
+      "SyncWorkflow.workflow('billing/approval', ApprovalMachine.approvalMachine)",
+    );
+    expect(contract).toContain(
+      "SyncWorkflow.workflowStateRecord('ApprovalWorkflowState', approvalWorkflow",
+    );
+    expect(contract).toContain('SyncWorkflow.workflowEffectJob(approvalWorkflow)');
     expect(contract).toContain('workflows: [approvalWorkflow]');
 
     const server = tree.read('packages/billing/runtime/server.server.ts', 'utf-8') ?? '';

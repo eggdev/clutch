@@ -83,14 +83,12 @@ test('a kind group adds its record to the contract, its field, and its table and
     group: 'space:spaceId',
   });
   const contract = tree.read('packages/ledger/contract/ledger.ts', 'utf-8') ?? '';
-  expect(contract).toContain("import { record } from '@repo/sync/contract/record';");
+  expect(contract).toContain("import * as SyncRecord from '@repo/sync/contract/record';");
   expect(contract).toContain("import type { RowOf } from '@repo/sync/contract/record';");
-  expect(contract).toContain("import { defineGroup } from '@repo/sync/contract/groups';");
+  expect(contract).toContain("import * as Groups from '@repo/sync/contract/groups';");
+  expect(contract).toContain("import * as EngineGroups from '@repo/sync/contract/engine-groups';");
   expect(contract).toContain(
-    "import { organizationGroup } from '@repo/sync/contract/engine-groups';",
-  );
-  expect(contract).toContain(
-    "export const accountRecord = record('Account', {\n  fields: { id: 'string', spaceId: 'string', createdAt: 'string', updatedAt: 'string' },\n  groups: [defineGroup('space').by('spaceId')],\n});",
+    "export const accountRecord = SyncRecord.record('Account', {\n  fields: { id: 'string', spaceId: 'string', createdAt: 'string', updatedAt: 'string' },\n  groups: [Groups.defineGroup('space').by('spaceId')],\n});",
   );
   expect(contract).toContain('export type Account = RowOf<typeof accountRecord>;');
   expect(contract).toContain('records: [entryRecord, accountRecord],');
@@ -102,8 +100,8 @@ test('a kind group adds its record to the contract, its field, and its table and
   );
   const mapping = tree.read('packages/ledger/repo/account.ts', 'utf-8') ?? '';
   expect(mapping).toContain('spaceId: row.spaceId,');
-  expect(mapping).toContain("import { accountRecord } from '@repo/ledger/contract/ledger';");
-  expect(mapping).toContain('upsertChange(accountRecord, toRecord(row)');
+  expect(mapping).toContain("import * as Contract from '@repo/ledger/contract/ledger';");
+  expect(mapping).toContain('Change.upsertChange(Contract.accountRecord, toRecord(row)');
   expect(tree.read('packages/ledger/repo/account.test.ts', 'utf-8')).toContain(
     "spaceId: 'space-1',",
   );
@@ -115,11 +113,9 @@ test('user and org records use the built-in helpers, and one import line per mod
   RecordGeneratorTs.recordGenerator(tree, { package: 'ledger', name: 'draft', group: 'user' });
   RecordGeneratorTs.recordGenerator(tree, { package: 'ledger', name: 'notice', group: 'org' });
   const contract = tree.read('packages/ledger/contract/ledger.ts', 'utf-8') ?? '';
-  expect(contract).toContain("groups: [userGroup.by('userId')],");
-  expect(contract).toContain('groups: [organizationGroup.ofScope],');
-  expect(contract).toContain(
-    "import { organizationGroup, userGroup } from '@repo/sync/contract/engine-groups';",
-  );
+  expect(contract).toContain("groups: [EngineGroups.userGroup.by('userId')],");
+  expect(contract).toContain('groups: [EngineGroups.organizationGroup.ofScope],');
+  expect(contract).toContain("import * as EngineGroups from '@repo/sync/contract/engine-groups';");
   expect(contract.split("from '@repo/sync/contract/record'")).toHaveLength(3);
   expect(contract).toContain('records: [entryRecord, draftRecord, noticeRecord],');
   expect(tree.read('packages/ledger/repo/notice.ts', 'utf-8')).not.toContain('spaceId');

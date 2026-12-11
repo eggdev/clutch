@@ -163,24 +163,24 @@ const stylexTokens = () => {
 /** What each theme variable is on native, for the native style emitter. */
 const nativeValues = (): NativeValues => {
   const variables = new Map<string, string>([
-    ['font-sans', 'nativeMetrics.fontFamily'],
-    ['font-mono', 'nativeMetrics.monoFamily'],
+    ['font-sans', 'NativeTokens.nativeMetrics.fontFamily'],
+    ['font-mono', 'NativeTokens.nativeMetrics.monoFamily'],
   ]);
   for (const role of paletteRoles()) {
     variables.set(role, `t.${camel(role)}`);
   }
   for (const [key, name] of Object.entries(sizeVars)) {
-    variables.set(name, `nativeMetrics.${key}`);
+    variables.set(name, `NativeTokens.nativeMetrics.${key}`);
   }
   for (const [key, name] of Object.entries(lineHeightVars)) {
-    variables.set(`${name}--line-height`, `nativeMetrics.${key}`);
+    variables.set(`${name}--line-height`, `NativeTokens.nativeMetrics.${key}`);
   }
   for (const [name, raw] of themeBlock('@theme static')) {
     if (name.startsWith('font-weight-')) {
       variables.set(name, JSON.stringify(raw));
     }
   }
-  return { variables, spacing: 'nativeMetrics.spacing' };
+  return { variables, spacing: 'NativeTokens.nativeMetrics.spacing' };
 };
 
 const tokens = stylexTokens();

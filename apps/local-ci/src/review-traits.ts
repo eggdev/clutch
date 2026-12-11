@@ -10,7 +10,7 @@ type TraitsManifest = {
   heldBy?: globalThis.Record<string, string>;
 };
 
-export function heldTraitNames(manifestText: string | null): Set<string> {
+function heldTraitNames(manifestText: string | null): Set<string> {
   if (!manifestText) {
     return new Set();
   }

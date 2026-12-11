@@ -87,7 +87,7 @@ function packageListWithout(text: string, file: string) {
   return replaceOnce(
     file,
     listed,
-    /,\s*notes(?:Client|Server)\b|\bnotes(?:Client|Server),\s*/u,
+    /,\s*(?:[A-Za-z_]\w*\.)?notes(?:Client|Server)\b|\b(?:[A-Za-z_]\w*\.)?notes(?:Client|Server),\s*/u,
     '',
   );
 }
@@ -98,12 +98,12 @@ const Home = Native.component({
   name: 'Home',
   model: Schema.Null,
   message: Schema.Never,
-  reads: nativeThemeReads,
+  reads: Theme.nativeThemeReads,
 }).make({
   init: () => null,
   update: {},
   view: (h) =>
-    Screen(h).children(h.view.style({ padding: 32 }).children(Heading(h).children('Home'))),
+    screen(h).children(h.view.style({ padding: 32 }).children(heading(h).children('Home'))),
 });
 
 `;
@@ -125,28 +125,33 @@ const edits: Record<string, (text: string, file: string) => string> = {
     replaceOnce(
       file,
       dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
-      'Home: () => Home(h, {}),',
-      'Home: () => Screen(h).children(h.h1.children(appName)),',
+      /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(h, \{\}\),/u,
+      'Home: () => screen(h).children(h.h1.children(appName)),',
     ),
   'apps/native/src/app.ts': (text, file) =>
     replaceOnce(
       file,
-      dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
-      'const Message = UiSchema.TaggedEnum({',
-      `${nativeHome}const Message = UiSchema.TaggedEnum({`,
+      replaceOnce(
+        file,
+        dropLine(file, dropLine(file, text, importsExample), /^\s*Notes: \(\{ search \}\) =>/u),
+        /Home: \(\) => (?:[A-Za-z_]\w*\.)?Home\(s, \{\}\),/u,
+        'Home: () => Home(s, {}),',
+      ),
+      'const NavigationMessage = UiSchema.TaggedEnum({',
+      `${nativeHome}const NavigationMessage = UiSchema.TaggedEnum({`,
     ),
   'apps/api/src/main.ts': (text, file) =>
     replaceOnce(
       file,
       dropLine(file, text, importsExample),
-      'Layer.provide(WebhookSignatureLive), ',
+      /Layer\.provide\((?:[A-Za-z_]\w*\.)?WebhookSignatureLive\), /u,
       '',
     ),
   'apps/api/src/test/socket.ts': (text, file) =>
     dropLine(
       file,
       dropLine(file, text, importsExample),
-      /^\s*Layer\.provide\(WebhookSignatureTest\),$/u,
+      /^\s*Layer\.provide\((?:[A-Za-z_]\w*\.)?WebhookSignatureTest\),$/u,
     ),
   'docs/contributing/architecture/primitives.yaml': (text) => {
     const doc = parseDocument(text);

@@ -69,13 +69,13 @@ function addContract(tree: Tree, directory: string, name: ReturnType<typeof name
   tree.write(
     `${directory}/contract/${name.fileName}.ts`,
     [
-      "import { defineContract } from '@repo/sync/contract/define';",
+      "import * as Define from '@repo/sync/contract/define';",
       '',
       '/**',
       ` * The contract of ${title}: each record, command and load function of the`,
       ' * package. The object pool, the server, the manifest and each tool read it.',
       ' */',
-      `export const ${name.propertyName}Contract = defineContract('${name.fileName}', {`,
+      `export const ${name.propertyName}Contract = Define.defineContract('${name.fileName}', {`,
       '  records: [],',
       '  commands: [],',
       '  loads: [],',

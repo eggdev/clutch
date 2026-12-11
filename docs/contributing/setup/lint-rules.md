@@ -134,16 +134,16 @@ whether a passing assertion proves an outcome that matters.
 ## Effect code
 
 [Effect policy test cases](../../../tools/lint/client-rules.test.ts) cover
-callback purity, edge execution and tagged errors, and
+callback purity, edge execution and tagged errors.
 [Effect trait tests](../../../tools/lint/effect-traits.test.ts) cover the
-mechanical rules from [`.agents/traits/`](../../../.agents/traits/)
-(`no-switch`, `use-null-for-stateless-model`, `keep-effect-import-names`,
-`evolve-model-fields`, `render-optional-children-with-and`,
-`prefer-union-variant-guards`, `prefer-effect-array-helpers`,
-`pascal-case-components-only`, plus `repo-imports/namespace-imports` and
-`no-nested-ternary`). The manifest in
-[`.clutch/effect-traits.yaml`](../../../.clutch/effect-traits.yaml) maps each
-adopted trait to its lint rule or review pass. See
+mechanical rules from [`.agents/traits/`](../../../.agents/traits/).
+These include `no-switch`, `use-null-for-stateless-model`,
+`keep-effect-import-names`, `evolve-model-fields`,
+`render-optional-children-with-and`, `prefer-union-variant-guards`,
+`prefer-effect-array-helpers`, `pascal-case-components-only`,
+`repo-imports/namespace-imports` and `no-nested-ternary`.
+The manifest in [`.clutch/effect-traits.yaml`](../../../.clutch/effect-traits.yaml)
+maps each adopted trait to its lint rule or review pass. See
 [server boundaries](../architecture/server.md#edges-and-errors).
 
 ## Determinism

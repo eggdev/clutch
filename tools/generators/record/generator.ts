@@ -49,9 +49,8 @@ function groupValues(choice: GroupChoice) {
     return {
       groupField: '',
       groupKind: 'org',
-      groupRef: 'organizationGroup.ofScope',
-      groupImport: 'organizationGroup',
-      groupModule: '@repo/sync/contract/engine-groups',
+      groupRef: 'EngineGroups.organizationGroup.ofScope',
+      groupImportLine: "import * as EngineGroups from '@repo/sync/contract/engine-groups';",
       groupNote: 'Every actor in the organization gets them.',
     };
   }
@@ -59,18 +58,16 @@ function groupValues(choice: GroupChoice) {
     return {
       groupField: choice.field,
       groupKind: 'user',
-      groupRef: `userGroup.by('${choice.field}')`,
-      groupImport: 'userGroup',
-      groupModule: '@repo/sync/contract/engine-groups',
+      groupRef: `EngineGroups.userGroup.by('${choice.field}')`,
+      groupImportLine: "import * as EngineGroups from '@repo/sync/contract/engine-groups';",
       groupNote: `Only the user in \`${choice.field}\` gets each one.`,
     };
   }
   return {
     groupField: choice.field,
     groupKind: choice.kind,
-    groupRef: `defineGroup('${choice.kind}').by('${choice.field}')`,
-    groupImport: 'defineGroup',
-    groupModule: '@repo/sync/contract/groups',
+    groupRef: `Groups.defineGroup('${choice.kind}').by('${choice.field}')`,
+    groupImportLine: "import * as Groups from '@repo/sync/contract/groups';",
     groupNote: `Only actors who load the \`${choice.kind}\` group in \`${choice.field}\` get each one. Use the group of the package that owns \`${choice.kind}\` groups if it exports one.`,
   };
 }
@@ -105,7 +102,7 @@ function recordDeclaration(
     ` * ${className} records in the object pool. Screens read them through the sync`,
     ` * hooks in \`@repo/sync/ui/\`. ${values.groupNote}`,
     ' */',
-    `export const ${property}Record = record('${className}', {`,
+    `export const ${property}Record = SyncRecord.record('${className}', {`,
     `  fields: { ${fields} },`,
     `  groups: [${values.groupRef}],`,
     '});',
@@ -212,9 +209,9 @@ export function addRecord(tree: Tree, options: RecordOptions): GroupChoice {
     source,
     recordDeclaration(name.className, name.propertyName, values),
   );
-  next = RegistryTs.mergeNamedImport(next, '@repo/sync/contract/record', ['record'], false);
+  next = RegistryTs.addImport(next, "import * as SyncRecord from '@repo/sync/contract/record';");
   next = RegistryTs.mergeNamedImport(next, '@repo/sync/contract/record', ['RowOf'], true);
-  next = RegistryTs.mergeNamedImport(next, values.groupModule, [values.groupImport], false);
+  next = RegistryTs.addImport(next, values.groupImportLine);
   next = RegistryTs.addToArray(next, { property: 'records' }, property);
   tree.write(contractFile, next);
   WorkspaceTs.addDependencies(tree, directory, { '@repo/sync': 'workspace:*' }, ['../sync']);

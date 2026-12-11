@@ -69,11 +69,11 @@ export function addJob(tree: Tree, options: JobOptions) {
     tree,
     file,
     [
-      `import { ${contract} } from '@repo/${options.package}/contract/${options.package}';`,
-      "import { serverPackage } from '@repo/sync/service/server-package.server';",
+      `import * as Contract from '@repo/${options.package}/contract/${options.package}';`,
+      "import * as ServerPackage from '@repo/sync/service/server-package.server';",
       '',
       '/** The server half of this package. The server app lists it in `packages`. */',
-      `export const ${names(options.package).propertyName}Server = serverPackage(${contract}, { changes: [], jobs: [], routes: [] });`,
+      `export const ${names(options.package).propertyName}Server = ServerPackage.serverPackage(Contract.${contract}, { changes: [], jobs: [], routes: [] });`,
       '',
     ].join('\n'),
   );
