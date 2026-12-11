@@ -127,6 +127,9 @@ export default defineConfig({
     // The rule reads each call to a name that ends in `Error` as a missing `new`.
     // TypeScript checks what a `throw` throws.
     'unicorn/throw-new-error': 'off',
+    // Effect's data-first combinators (`Effect.map(self, fn)`, `Option.map(self, fn)`,
+    // `Array.filter(self, fn)`) take two arguments and trip this array-method heuristic.
+    'unicorn/no-array-method-this-argument': 'off',
     // Destructure objects. `items[0]` reads better than `const [item] = items`.
     'prefer-destructuring': ['error', { object: true, array: false }],
     // `x as unknown as T` and widen-then-assert are casts that skip the type

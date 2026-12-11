@@ -26,23 +26,16 @@ export class Access extends Context.Service<
   }
 >()('access/Access') {}
 
-/**
- * The access check for a record in a space: the general space, or a space
- * the actor is a member of. It runs in the transaction it is given.
- */
 function canUseSpace(db: SqlDatabase, actor: Actor, spaceId: string) {
   return spaceId === ContractAccess.generalSpaceId
     ? Effect.succeed(true)
-    : Membership.findMembership(db, actor.organizationId, spaceId, actor.userId).pipe(
-        Effect.map(Boolean),
+    : Effect.map(
+        Membership.findMembership(db, actor.organizationId, spaceId, actor.userId),
+        Boolean,
       );
 }
 
-/**
- * The write check for a record of one sync group. The actor's organization
- * and own user group pass. A space group passes for a member of the space.
- * Every other group fails, so a new kind of group needs a rule here first.
- */
+// Fail closed on unknown group kinds so every new sync group requires an explicit access rule here.
 function canUseGroup(db: SqlDatabase, actor: Actor, group: string) {
   if (
     group === EngineGroups.organizationGroup.of(actor.organizationId) ||
@@ -50,35 +43,36 @@ function canUseGroup(db: SqlDatabase, actor: Actor, group: string) {
   ) {
     return Effect.succeed(true);
   }
+
   const spaceId = ContractAccess.spaceGroup.idOf(group);
+
   return spaceId === undefined ? Effect.succeed(false) : canUseSpace(db, actor, spaceId);
 }
 
 const AccessLive = Layer.effect(Access)(
   Effect.gen(function* () {
     const db = yield* Database;
+
     return {
       groupsFor: (actor) =>
-        Membership.spacesOf(db, actor.organizationId, actor.userId).pipe(
-          Effect.map((spaceIds) => ({
-            eager: [
-              EngineGroups.organizationGroup.of(actor.organizationId),
-              EngineGroups.userGroup.of(actor.userId),
-            ],
-            lazy: [ContractAccess.generalSpaceId, ...spaceIds].map(ContractAccess.spaceGroup.of),
-          })),
-        ),
+        Effect.map(Membership.spacesOf(db, actor.organizationId, actor.userId), (spaceIds) => ({
+          eager: [
+            EngineGroups.organizationGroup.of(actor.organizationId),
+            EngineGroups.userGroup.of(actor.userId),
+          ],
+          lazy: [ContractAccess.generalSpaceId, ...spaceIds].map(ContractAccess.spaceGroup.of),
+        })),
       canUseGroup,
     };
   }),
 );
 
-/**
- * The sync engine's `SyncGroups` seam, filled by access. A server app
- * provides this Layer next to `SyncServer`. It also gives `Access`.
- */
-export const SyncGroupsFromAccess = Layer.effect(SyncGroups)(
-  Access.pipe(
-    Effect.map((access) => ({ groupsFor: access.groupsFor, canUse: access.canUseGroup })),
+export const SyncGroupsFromAccess = Layer.provideMerge(
+  Layer.effect(SyncGroups)(
+    Effect.map(Access, (access) => ({
+      groupsFor: access.groupsFor,
+      canUse: access.canUseGroup,
+    })),
   ),
-).pipe(Layer.provideMerge(AccessLive));
+  AccessLive,
+);

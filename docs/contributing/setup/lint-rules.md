@@ -64,7 +64,7 @@ each [component's metadata](../architecture/styling.md#component-metadata).
 | `max-label-chars`        | A literal label or child longer than `limits.maxLabelChars`                                                                                                                                               |
 | `max-per-view`           | More calls in one file than `limits.maxPerView` allows, counting each listed value and each `or` match                                                                                                    |
 | `no-fixtures`            | An import of a package's `fixtures/` sample data outside a test, a gallery file, a journey or another fixture                                                                                             |
-| `require-button-variant` | A product `Button` without an explicit `variant`, so screens keep one primary action                                                                                                                      |
+| `require-button-variant` | A product `button` without an explicit `variant`, so screens keep one primary action                                                                                                                      |
 
 `no-restyle`, the limits and `require-button-variant` cover `apps/` and
 `features/`, not tests or gallery demos. A restyle message names the fix.
@@ -93,15 +93,15 @@ An existing ratchet's count can only go down.
 that a machine can see, in `apps/web`, `apps/native` and `features`. The
 design system, its gallery demos and tests are exempt.
 
-| Rule                         | Fails                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------- |
-| `repo-ui/no-loading-text`    | Loading as plain text in `.children(...)`, such as `'Loading…'`. Use `Skeleton`       |
-| `repo-ui/placeholder-label`  | A placeholder with no visible label: no `Field`, `label`, `h.label`, id or labelledby |
-| `repo-ui/icon-button-name`   | An `IconButton` with no `ariaLabel`, `aria-label` or `accessibilityLabel` of its own  |
-| `repo-ui/control-label`      | A `Switch` or `Checkbox` named only by `aria-label`, in a row that shows a title      |
-| `repo-ui/vague-action-label` | A button labelled "OK", "Submit" or "Yes"                                             |
+| Rule                         | Fails                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| `repo-ui/no-loading-text`    | Loading as plain text in `.children(...)`, such as `'Loading…'`. Use `skeleton`         |
+| `repo-ui/placeholder-label`  | A placeholder with no visible label: no `field`, `label`, `h.label`, id or labelledby   |
+| `repo-ui/icon-button-name`   | An `iconButton` with no `ariaLabel`, `aria-label` or `accessibilityLabel` of its own    |
+| `repo-ui/control-label`      | A `switchControl` or `checkbox` named only by `aria-label`, in a row that shows a title |
+| `repo-ui/vague-action-label` | A button labelled "OK", "Submit" or "Yes"                                               |
 
-The rules read the Effect UI call style, `Button(h, { label })` and
+The rules read the Effect UI call style, `button(h, { label })` and
 `h.p.children(...)`. They follow no value through a variable, so check those
 cases in review. Old findings wait in the
 [design baseline](./checks.md#design-baseline), by file, rule and text. The
@@ -134,12 +134,22 @@ whether a passing assertion proves an outcome that matters.
 ## Effect code
 
 [Effect policy test cases](../../../tools/lint/client-rules.test.ts) cover
-callback purity, edge execution and tagged errors. See
+callback purity, edge execution and tagged errors, and
+[Effect trait tests](../../../tools/lint/effect-traits.test.ts) cover the
+mechanical rules from [`.agents/traits/`](../../../.agents/traits/)
+(`no-switch`, `use-null-for-stateless-model`, `keep-effect-import-names`,
+`evolve-model-fields`, `render-optional-children-with-and`,
+`prefer-union-variant-guards`, `prefer-effect-array-helpers`,
+`pascal-case-components-only`, plus `repo-imports/namespace-imports` and
+`no-nested-ternary`). The manifest in
+[`.clutch/effect-traits.yaml`](../../../.clutch/effect-traits.yaml) maps each
+adopted trait to its lint rule or review pass. See
 [server boundaries](../architecture/server.md#edges-and-errors).
 
 ## Determinism
 
-Use a stamped command input for an ID or time that a replay must preserve.
+Use a stamped command input for client IDs or times that a replay must preserve,
+and Effect `Clock`, `Random` or `SecureRandom` in server product code.
 [Determinism tests](../../../tools/lint/determinism-policy.test.ts) show
 where the lint rule applies.
 

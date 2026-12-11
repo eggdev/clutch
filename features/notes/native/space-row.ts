@@ -4,13 +4,11 @@ import * as NativeTokens from '@repo/design-system/ui/native-tokens';
 import { button } from '@repo/design-system/ui/native/button';
 import * as NativeSidebar from '@repo/design-system/ui/native/sidebar';
 import * as Theme from '@repo/design-system/ui/native/theme';
+import { Array } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Component } from 'effect/ui';
 
-/**
- * One space in the spaces panel: the row opens the space, and its button joins
- * or leaves it. The row is a 44pt touch target, and the item stretches to fill it.
- */
+// Keep a 44pt minimum row height so the sidebar item fills the native touch target.
 export const SpaceRow = Native.component({
   ...ModelSpaceRow.spaceRowDefinition,
   reads: Theme.nativeThemeReads,
@@ -19,17 +17,21 @@ export const SpaceRow = Native.component({
     ...ModelSpaceRow.spaceRowLogic,
     view: (h) => {
       const result = h.queries.space;
+
       if (!AsyncResult.isSuccess(result) || !result.value) {
         return h.view;
       }
+
       const { name } = result.value;
       const member =
-        AsyncResult.isSuccess(h.queries.membership) && h.queries.membership.value.length > 0;
+        AsyncResult.isSuccess(h.queries.membership) &&
+        Array.isReadonlyArrayNonEmpty(h.queries.membership.value);
       const pending =
         h.isRunning(ModelSpaceRow.ChangeMembership) ||
         (AsyncResult.isSuccess(h.queries.pending) && h.queries.pending.value);
       const leaveLabel = pending ? 'Leaving…' : 'Leave';
       const joinLabel = pending ? 'Joining…' : 'Join';
+
       return h.view
         .style({
           flexDirection: 'row',

@@ -8,6 +8,7 @@ import { field } from '@repo/design-system/ui/web/field';
 import { input } from '@repo/design-system/ui/web/input';
 import { text } from '@repo/design-system/ui/web/text';
 import * as Typography from '@repo/design-system/ui/web/typography';
+import { Option } from 'effect';
 import { Component } from 'effect/ui';
 import { Html, HtmlKeyboard } from 'effect/ui/html';
 
@@ -17,10 +18,14 @@ export const AuthScreen = Html.component(Auth.authScreenDefinition)
     view: (h, model) => {
       const isSignUp = h.props.mode === 'sign-up';
       const title = AuthFrame.authTitle(h.props.mode);
+
       if (model.loadingSession) {
         return AuthFrame.authLoading(h, h.props.mode);
       }
-      if (model.signedInEmail !== null) {
+
+      if (Option.isSome(model.maybeSignedInEmail)) {
+        const signedInEmail = model.maybeSignedInEmail.value;
+
         return AuthFrame.authCanvas(h).children(
           h.section
             .class('flex w-full max-w-md flex-col items-center gap-6')
@@ -50,7 +55,7 @@ export const AuthScreen = Html.component(Auth.authScreenDefinition)
                       .class('rounded-control border border-line bg-press px-3 py-2.5')
                       .children(
                         Typography.muted(h).children('Account'),
-                        h.div.class('break-all').children(text(h).children(model.signedInEmail)),
+                        h.div.class('break-all').children(text(h).children(signedInEmail)),
                       ),
                     button(h, {
                       label: 'Sign out',
@@ -70,8 +75,10 @@ export const AuthScreen = Html.component(Auth.authScreenDefinition)
             ),
         );
       }
+
       const busyLabel = isSignUp ? 'Creating account…' : 'Signing in…';
       const submitLabel = model.busy ? busyLabel : title;
+
       return AuthFrame.authCanvas(h).children(
         h.div.class('flex w-full max-w-md flex-col items-center gap-6').children(
           AuthFrame.brandMark(h),
@@ -98,11 +105,11 @@ export const AuthScreen = Html.component(Auth.authScreenDefinition)
                 ),
                 WebCard.cardContent(h).children(
                   h.div.class('flex flex-col gap-4').children(
-                    model.error !== null &&
+                    Option.isSome(model.maybeError) &&
                       WebAlert.alert(h, {
                         variant: 'destructive',
                         size: 'sm',
-                        description: model.error,
+                        description: model.maybeError.value,
                       }),
                     isSignUp &&
                       field(h, {

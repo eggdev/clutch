@@ -4,7 +4,7 @@ import type { Update } from '@repo/application/ui/update';
 import * as Notes from '@repo/notes/contract/notes';
 import { Note } from '@repo/notes/ui/note';
 import * as Client from '@repo/sync/ui/client';
-import { Effect, Schema } from 'effect';
+import { Effect, Option, Record, Schema } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { Command, Component, UiSchema } from 'effect/ui';
 
@@ -13,7 +13,7 @@ export const NoteEditorMessage = UiSchema.TaggedEnum({
   UpdatedTitle: { title: Schema.String },
   FinishedEditing: {},
   PressedEscape: {},
-  ReceivedTitle: { title: Schema.NullOr(Schema.String) },
+  ReceivedTitle: { maybeTitle: Schema.Option(Schema.String) },
 });
 
 export class RenameNote extends Command.Service<RenameNote>()('notes/RenameNote', {
@@ -21,8 +21,9 @@ export class RenameNote extends Command.Service<RenameNote>()('notes/RenameNote'
   mode: 'queue',
 }) {
   static readonly layer = this.toLayer(
-    Client.ClientSync.pipe(
-      Effect.map((pool) => (input) => Effect.sync(() => pool.run(Notes.renameNote, input))),
+    Effect.map(
+      Client.ClientSync,
+      (pool) => (input) => Effect.sync(() => pool.run(Notes.renameNote, input)),
     ),
   );
 }
@@ -41,30 +42,40 @@ export const editorDefinition = {
         result: AsyncResult.AsyncResult<{ readonly title: string } | undefined, unknown>,
       ) =>
         NoteEditorMessage.ReceivedTitle({
-          title: AsyncResult.isSuccess(result) ? (result.value?.title ?? null) : null,
+          maybeTitle: AsyncResult.isSuccess(result)
+            ? Option.fromNullishOr(result.value?.title)
+            : Option.none(),
         }),
     },
   },
 };
+
 const EditorDef = Component.define(editorDefinition);
 
 export const editorLogic = {
   init: EditorDef.init(() => ({ draft: '', saved: '' })),
+
   update: {
     ClickedDelete: ($: Update<typeof EditorDef>) => $.run(DeleteNote.make({ id: $.props.id })),
+
     ReceivedTitle: (
       $: Update<typeof EditorDef>,
-      { title }: typeof NoteEditorMessage.cases.ReceivedTitle.Type,
+      { maybeTitle }: typeof NoteEditorMessage.cases.ReceivedTitle.Type,
     ) => {
-      if (title === null) {
+      if (Option.isNone(maybeTitle)) {
         return $.model;
       }
-      const current = $.reads.drafts[$.props.id] ?? $.model;
+
+      const title = maybeTitle.value;
+      const maybeDraft = Record.get($.reads.drafts, $.props.id);
+      const current = Option.getOrElse(maybeDraft, () => $.model);
+
       return $.evolve({
         saved: title,
         draft: current.draft === current.saved ? title : current.draft,
       });
     },
+
     UpdatedTitle: (
       $: Update<typeof EditorDef>,
       { title }: typeof NoteEditorMessage.cases.UpdatedTitle.Type,
@@ -77,6 +88,7 @@ export const editorLogic = {
           saved: $.model.saved,
         }),
       ),
+
     PressedEscape: ($: Update<typeof EditorDef>) =>
       $.evolve({ draft: $.model.saved }).send(
         ModelNoteDrafts.NoteDrafts,
@@ -86,6 +98,7 @@ export const editorLogic = {
           saved: $.model.saved,
         }),
       ),
+
     FinishedEditing: ($: Update<typeof EditorDef>) => {
       const title = $.model.draft.trim();
       const saved = title || $.model.saved;
@@ -93,6 +106,7 @@ export const editorLogic = {
         ModelNoteDrafts.NoteDrafts,
         ModelNoteDrafts.DraftMessage.KeptDraft({ id: $.props.id, draft: saved, saved }),
       );
+
       return title && title !== $.model.saved
         ? next.run(RenameNote.make({ id: $.props.id, title }))
         : next;
@@ -100,14 +114,15 @@ export const editorLogic = {
   },
 };
 
-/** Adapt editing completion to a host command without redefining draft or rename behavior. */
 export function editorLogicWith<R>(finished: Command.Command<Component.Noop, R>) {
   return {
     ...editorLogic,
     update: {
       ...editorLogic.update,
+
       PressedEscape: ($: Update<typeof EditorDef>) =>
         $.combine(editorLogic.update.PressedEscape).run(finished),
+
       FinishedEditing: ($: Update<typeof EditorDef>) =>
         $.combine(editorLogic.update.FinishedEditing).run(finished),
     },

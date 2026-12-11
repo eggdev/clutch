@@ -12,6 +12,7 @@ import { screen } from '@repo/design-system/ui/web/screen';
 import { textField } from '@repo/design-system/ui/web/text-field';
 import * as Typography from '@repo/design-system/ui/web/typography';
 import * as ContractNotes from '@repo/notes/contract/notes';
+import { Array, Option } from 'effect';
 import { Component } from 'effect/ui';
 import { Html } from 'effect/ui/html';
 import { VirtualList } from 'effect/ui/kit';
@@ -20,10 +21,15 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
   .make({
     ...Notes.notesLogic,
     view: (h, model) => {
-      const { member, space, count, ids, rejection } = Notes.notesContent(
+      const { member, maybeSpace, maybeCount, ids, maybeRejection } = Notes.notesContent(
         h.props.spaceId,
         h.queries,
       );
+      const spaceName = Option.getOrElse(
+        Option.map(maybeSpace, (space) => space.name),
+        () => 'General',
+      );
+
       return screen(h)
         .class('@container')
         .children(
@@ -32,10 +38,10 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
             .children(
               h.section.class('flex flex-col gap-4 @xl:min-w-0 @xl:flex-1').children(
                 h.div.class('flex items-baseline justify-between gap-3').children(
-                  Typography.h1(h).children(space?.name ?? 'General'),
-                  count !== undefined &&
+                  Typography.h1(h).children(spaceName),
+                  Option.isSome(maybeCount) &&
                     badge(h, {
-                      label: count === 1 ? '1 note' : `${count} notes`,
+                      label: maybeCount.value === 1 ? '1 note' : `${maybeCount.value} notes`,
                       variant: 'outline',
                       size: 'sm',
                       className: 'tabular-nums',
@@ -64,15 +70,15 @@ export const NotesScreen = Html.component(Notes.notesDefinition)
                       onPress: Notes.NotesMessage.SubmittedNote(),
                     }),
                   ),
-                rejection &&
+                Option.isSome(maybeRejection) &&
                   WebAlert.alert(h, {
                     variant: 'destructive',
                     size: 'sm',
-                    description: rejection.reason,
+                    description: maybeRejection.value.reason,
                   }),
                 ModelNoteDrafts.NoteDrafts(h, {
                   view: () =>
-                    ids.length > 0
+                    Array.isReadonlyArrayNonEmpty(ids)
                       ? VirtualList(h, {
                           props: { keys: ids, itemSize: 56, initialCount: 10 },
                           view: (list) =>

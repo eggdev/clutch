@@ -11,7 +11,13 @@ import { TestHost } from 'effect/ui/testing';
 const AuthComponent = Component.define(Auth.authScreenDefinition)
   .make({
     ...Auth.authScreenLogic,
-    view: (h, model) => h.el('div').children(model.signedInEmail ?? model.error ?? h.props.mode),
+    view: (h, model) =>
+      h.el('div').children(
+        Option.getOrElse(
+          Option.orElse(model.maybeSignedInEmail, () => model.maybeError),
+          () => h.props.mode,
+        ),
+      ),
   })
   .pipe(Component.provide(Auth.AuthCommandsLayer));
 
@@ -58,16 +64,18 @@ test('sign-up validates short passwords, registers a user, signs out, and sign-i
         signUp.send(Auth.AuthMessage.TypedPassword({ value: 'short' }));
         signUp.send(Auth.AuthMessage.Submitted());
         yield* TestHost.settle;
-        expect(signUp.model()?.error).toBe('Use at least 8 characters for your password.');
+        expect(signUp.model()?.maybeError).toEqual(
+          Option.some('Use at least 8 characters for your password.'),
+        );
 
         signUp.send(Auth.AuthMessage.TypedPassword({ value: 'long-enough-password' }));
         signUp.send(Auth.AuthMessage.Submitted());
         yield* TestHost.settle;
-        expect(signUp.model()?.signedInEmail).toBe('ada@example.test');
+        expect(signUp.model()?.maybeSignedInEmail).toEqual(Option.some('ada@example.test'));
 
         signUp.send(Auth.AuthMessage.ClickedSignOut());
         yield* TestHost.settle;
-        expect(signUp.model()?.signedInEmail).toBeNull();
+        expect(signUp.model()?.maybeSignedInEmail).toEqual(Option.none());
 
         const signIn = yield* TestHost.mount(AuthComponent, { mode: 'sign-in' });
         yield* TestHost.settle;
@@ -75,12 +83,12 @@ test('sign-up validates short passwords, registers a user, signs out, and sign-i
         signIn.send(Auth.AuthMessage.TypedPassword({ value: 'wrong-password' }));
         signIn.send(Auth.AuthMessage.Submitted());
         yield* TestHost.settle;
-        expect(signIn.model()?.error).toBe('Invalid email or password.');
+        expect(signIn.model()?.maybeError).toEqual(Option.some('Invalid email or password.'));
 
         signIn.send(Auth.AuthMessage.TypedPassword({ value: 'long-enough-password' }));
         signIn.send(Auth.AuthMessage.Submitted());
         yield* TestHost.settle;
-        expect(signIn.model()?.signedInEmail).toBe('ada@example.test');
+        expect(signIn.model()?.maybeSignedInEmail).toEqual(Option.some('ada@example.test'));
       }),
     ).pipe(
       Effect.provide(

@@ -8,6 +8,7 @@ import { screen } from '@repo/design-system/ui/native/screen';
 import { text } from '@repo/design-system/ui/native/text';
 import { textField } from '@repo/design-system/ui/native/text-field';
 import * as Theme from '@repo/design-system/ui/native/theme';
+import { Option } from 'effect';
 import { Component } from 'effect/ui';
 
 export const AuthScreen = Native.component({
@@ -19,7 +20,10 @@ export const AuthScreen = Native.component({
     view: (h, model) => {
       const isSignUp = h.props.mode === 'sign-up';
       const title = isSignUp ? 'Create account' : 'Sign in';
-      if (model.signedInEmail !== null) {
+
+      if (Option.isSome(model.maybeSignedInEmail)) {
+        const signedInEmail = model.maybeSignedInEmail.value;
+
         return screen(h).children(
           h.view
             .style({
@@ -29,7 +33,7 @@ export const AuthScreen = Native.component({
             .children(
               heading(h, 1).children('Signed in'),
               NativeList.list(h).children(
-                NativeList.listItem(h).children(text(h).children(model.signedInEmail)),
+                NativeList.listItem(h).children(text(h).children(signedInEmail)),
                 NativeList.listItem(h).children(
                   button(h, {
                     label: 'Sign out',
@@ -42,7 +46,9 @@ export const AuthScreen = Native.component({
             ),
         );
       }
+
       const busyLabel = isSignUp ? 'Creating account…' : 'Signing in…';
+
       return screen(h).children(
         h.view
           .style({
@@ -51,7 +57,8 @@ export const AuthScreen = Native.component({
           })
           .children(
             heading(h, 1).children(title),
-            model.error !== null && text(h).prop('role', 'alert').children(model.error),
+            Option.isSome(model.maybeError) &&
+              text(h).prop('role', 'alert').children(model.maybeError.value),
             NativeList.list(h).children(
               isSignUp &&
                 NativeList.listItem(h).children(

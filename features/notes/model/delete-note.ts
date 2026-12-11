@@ -8,8 +8,9 @@ export class DeleteNote extends Command.Service<DeleteNote>()('notes/DeleteNote'
   mode: 'queue',
 }) {
   static readonly layer = this.toLayer(
-    Client.ClientSync.pipe(
-      Effect.map((pool) => (input) => Effect.sync(() => pool.run(Notes.deleteNote, input))),
+    Effect.map(
+      Client.ClientSync,
+      (pool) => (input) => Effect.sync(() => pool.run(Notes.deleteNote, input)),
     ),
   );
 }

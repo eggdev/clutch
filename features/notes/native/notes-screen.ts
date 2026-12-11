@@ -15,6 +15,7 @@ import * as Theme from '@repo/design-system/ui/native/theme';
 import * as Typography from '@repo/design-system/ui/native/typography';
 import * as ContractNotes from '@repo/notes/contract/notes';
 import type { ClientSync } from '@repo/sync/ui/client';
+import { Array, Option } from 'effect';
 import type { Router } from 'effect/ui';
 import { Component } from 'effect/ui';
 
@@ -33,10 +34,15 @@ export const NotesScreen = Native.component({
       Native.ViewEvents,
       'safeArea'
     > => {
-      const { member, space, count, ids, rejection } = Notes.notesContent(
+      const { member, maybeSpace, maybeCount, ids, maybeRejection } = Notes.notesContent(
         h.props.spaceId,
         h.queries,
       );
+      const spaceName = Option.getOrElse(
+        Option.map(maybeSpace, (space) => space.name),
+        () => 'General',
+      );
+
       return screen(h).children(
         h.view
           .style({
@@ -45,9 +51,11 @@ export const NotesScreen = Native.component({
           })
           .children(
             NativeList.listHeader(h).children(
-              heading(h).children(space?.name ?? 'General'),
-              count !== undefined &&
-                Typography.muted(h).children(count === 1 ? '1 note' : `${count} notes`),
+              heading(h).children(spaceName),
+              Option.isSome(maybeCount) &&
+                Typography.muted(h).children(
+                  maybeCount.value === 1 ? '1 note' : `${maybeCount.value} notes`,
+                ),
             ),
             !member &&
               NativeList.listNote(h).children(
@@ -68,13 +76,13 @@ export const NotesScreen = Native.component({
                 }),
               ),
             ),
-            rejection &&
+            Option.isSome(maybeRejection) &&
               NativeAlert.alert(h, {
                 variant: 'destructive',
                 size: 'sm',
-                description: rejection.reason,
+                description: maybeRejection.value.reason,
               }),
-            ids.length === 0 &&
+            Array.isReadonlyArrayEmpty(ids) &&
               NativeList.listNote(h).children('No notes yet. Type a title above, then press Add.'),
           ),
         ModelNoteDrafts.NoteDrafts(h, {
