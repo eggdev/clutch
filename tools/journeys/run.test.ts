@@ -7,6 +7,28 @@ import * as Run from '@tools/journeys/run';
 import type { Sink } from '@tools/journeys/run';
 import { inRepo } from '@tools/testing/in-repo';
 
+test('a clean server exit cancels its deadline and only a stuck server gets SIGKILL', async () => {
+  const signals: string[] = [];
+  await Run.stopServers(
+    { kill: (signal) => signals.push(`clean ${signal}`), exited: Promise.resolve(0) },
+    0,
+  );
+  const stuck = Promise.withResolvers<number>();
+  await Run.stopServers(
+    {
+      kill(signal) {
+        signals.push(`stuck ${signal}`);
+        if (signal === 'SIGKILL') {
+          stuck.resolve(137);
+        }
+      },
+      exited: stuck.promise,
+    },
+    0,
+  );
+  expect(signals).toEqual(['clean SIGINT', 'stuck SIGINT', 'stuck SIGKILL']);
+});
+
 /** A web app: it depends on React, and it has a dev target. */
 const app = JSON.stringify({
   dependencies: { react: '19.2.3' },

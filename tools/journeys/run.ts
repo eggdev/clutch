@@ -1,5 +1,4 @@
 import { appendFileSync, existsSync, readdirSync, rmSync, statSync } from 'node:fs';
-import { availableParallelism, loadavg } from 'node:os';
 import path from 'node:path';
 
 import * as CheckJourneys from '@tools/check-journeys';
@@ -85,6 +84,20 @@ async function allUp(apps: ReadonlyArray<DevApp>, urls: ReadonlyMap<string, stri
   return states.every(Boolean);
 }
 
+/** Cancel the deadline on exit so it doesn't keep the journey process alive. */
+export async function stopServers(
+  dev: Pick<Bun.Subprocess, 'kill' | 'exited'>,
+  timeoutMs = 15_000,
+) {
+  dev.kill('SIGINT');
+  const deadline = setTimeout(() => dev.kill('SIGKILL'), timeoutMs);
+  try {
+    await dev.exited;
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
 /** Starts the missing dev servers through the dev command, and waits until each one answers. */
 async function startServers(
   root: string,
@@ -111,18 +124,8 @@ async function startServers(
     }
     await Bun.sleep(500);
   }
-  dev.kill('SIGINT');
-  await dev.exited;
+  await stopServers(dev);
   throw new Error('The dev servers did not answer within 180 seconds.');
-}
-
-async function stopServers(dev: Bun.Subprocess) {
-  dev.kill('SIGINT');
-  const stopped = await Promise.race([dev.exited, Bun.sleep(15_000).then(() => null)]);
-  if (stopped === null) {
-    dev.kill('SIGKILL');
-    await dev.exited;
-  }
 }
 
 /** The folder that holds the tries that the journey test writes in each run. */
@@ -252,15 +255,13 @@ async function runJourneys(
 ) {
   const budget = budgetSum(root, selected);
   const dir = runsDir(root);
-  const lowWorkers =
-    !sink.env['JOURNEY_WORKERS'] && (loadavg()[0] ?? 0) > availableParallelism() * 0.5;
   const code = await runPlaywright(
     root,
     selected.map((journey) => journey.file),
     url,
     budget,
     {
-      ...(lowWorkers ? { JOURNEY_WORKERS: '1' } : {}),
+      ...HostGate.journeyWorkerEnv(sink.env),
       JOURNEY_MEASURES_DIR: dir,
       JOURNEY_BUDGETS: JSON.stringify(budgets),
       JOURNEY_INBOX: JSON.stringify(Journeys.inboxCommandOf(root) ?? []),

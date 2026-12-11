@@ -73,6 +73,14 @@ test('loadAdjustedParallel scales down only on local hosts when 1m load crosses 
   expect(HostGate.loadAdjustedParallel(12, 6, 30, { GITHUB_ACTIONS: 'true' })).toBe(12);
 });
 
+test('only busy local hosts cap journey workers, respecting explicit overrides', () => {
+  expect(HostGate.journeyWorkerEnv({}, 20, 10)).toEqual({});
+  expect(HostGate.journeyWorkerEnv({}, 20, 12)).toEqual({ JOURNEY_WORKERS: '1' });
+  expect(HostGate.journeyWorkerEnv({ JOURNEY_WORKERS: '3' }, 20, 18)).toEqual({});
+  expect(HostGate.journeyWorkerEnv({ GITHUB_ACTIONS: 'true' }, 6, 30)).toEqual({});
+  expect(HostGate.journeyWorkerEnv({ CLUTCH_HOST_GATE: 'off' }, 6, 30)).toEqual({});
+});
+
 test('localNxCacheEnv reads token when healthy and falls back cleanly otherwise', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'host-gate-cache-'));
   try {

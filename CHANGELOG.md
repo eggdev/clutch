@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.50.6 (2026-12-11)
+
+### Fixes and maintenance
+
+- Start GitHub Actions runners together and refresh the queue as soon as a slot opens.
+
+## 2.50.5 (2026-12-11)
+
+### Fixes and maintenance
+
+- Require the browser fixtures to reject when the tested operation fails.
+
+## 2.50.4 (2026-12-11)
+
+### Fixes and maintenance
+
+- Remove idle waits from browser tests and journey shutdown.
+
+## 2.50.3 (2026-12-11)
+
+### Fixes and maintenance
+
+- Stop PR body edits from cancelling in-flight CI runs.
+
 ## 2.50.2 (2026-12-11)
 
 ### Fixes and maintenance
